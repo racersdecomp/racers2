@@ -17,15 +17,15 @@ enum eShakeKind {
 // One camera shake of cEffectCameraShaker (PS2 sCamShake; member names from the PS2 debug layout).
 // SIZE 0x34
 struct sCamShake {
-	int m_type;            // 0x00 eShakeKind
-	Vector m_pos;          // 0x04 centre of a local shake
-	float m_ttl;           // 0x10 lifetime
-	float m_timeLeft;      // 0x14
-	float m_radius;        // 0x18 reach of a local shake
-	float m_initialMag;    // 0x1c
-	float m_currentMag;    // 0x20 fades from m_initialMag over the lifetime
-	Vector m_shaker;       // 0x24 current camera offset (random walk, damped)
-	cLegoRacer* m_exclude; // 0x30 the racer passed in (PS2 pExclude; no reader decompiled)
+	int Type;            // 0x00 eShakeKind
+	Vector Pos;          // 0x04 centre of a local shake
+	float TTL;           // 0x10 lifetime
+	float TimeLeft;      // 0x14
+	float Radius;        // 0x18 reach of a local shake
+	float InitialMag;    // 0x1c
+	float CurrentMag;    // 0x20 fades from m_initialMag over the lifetime
+	Vector Shaker;       // 0x24 current camera offset (random walk, damped)
+	cLegoRacer* pExclude; // 0x30 the racer passed in (PS2 pExclude; no reader decompiled)
 };
 
 // Unit 0x46fab0 - 0x4700f0: a pool of up to 32 short-lived entries (no vtable). Its init and shut
@@ -35,7 +35,7 @@ class cEffectCameraShaker {
 public:
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void Shutdown(); // PS2 name (no PC body; return type not attested)
-	cEffectCameraShaker() : m_count(0) {}
+	cEffectCameraShaker() : m_Count(0) {}
 
 	void Update(float p_time); // update (not decompiled)
 	void StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c);
@@ -48,8 +48,8 @@ public:
 	void FUN_00479030a() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
 	void FUN_00479030b() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
 
-	sCamShake m_items[32]; // 0x000
-	int m_count;               // 0x680
+	sCamShake m_Items[32]; // 0x000
+	int m_Count;               // 0x680
 };
 
 #endif // UNK0X684_H

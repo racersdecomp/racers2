@@ -11,14 +11,14 @@ public:
 	// budget is below its size (whl1): its one out-of-line copy follows 0x44b3d0.
 	// FUNCTION: LEGORACERS2 0x44bda0
 	cRGBA(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-		: m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a)
+		: Red(p_r), Green(p_g), Blue(p_b), Alpha(p_a)
 	{
 	}
 
-	unsigned char m_r; // 0x00 Red
-	unsigned char m_g; // 0x01 Green
-	unsigned char m_b; // 0x02 Blue
-	unsigned char m_a; // 0x03 Alpha
+	unsigned char Red; // 0x00 Red
+	unsigned char Green; // 0x01 Green
+	unsigned char Blue; // 0x02 Blue
+	unsigned char Alpha; // 0x03 Alpha
 };
 
 #endif // RGBA_H

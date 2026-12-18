@@ -15,10 +15,10 @@
 struct sSkidQuad {
 	int SetQuad(cRenderGroup* p_mesh); // PS2 SetQuad(cRenderGroup*)
 
-	int m_id;               // 0x00 first vertex index
-	Vector m_pos[4];         // 0x04
-	cBGRA m_color[4];   // 0x34
-	cTextureUV m_uv[4];        // 0x44
+	int m_Id;               // 0x00 first vertex index
+	Vector m_Pos[4];         // 0x04
+	cBGRA m_Color[4];   // 0x34
+	cTextureUV m_Uv[4];        // 0x44
 };
 
 class cEffectSkidmarks;
@@ -33,21 +33,21 @@ struct cWheelTrack {
 	void Open(float p_width, const Vector* p_pos, int p_unused, const cBGRA* p_color, cEffectSkidmarks* p_skid);
 	int GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color, cEffectSkidmarks* p_skid);
 
-	float m_width;      // 0x00
+	float TrackWidth;      // 0x00
 	Vector Position[2];  // 0x04 (PS2 Position Vector[2]) left, right edge of the last quad
-	cBGRA m_color; // 0x1c
-	Vector m_last;       // 0x20 last position
+	cBGRA Colour; // 0x1c
+	Vector Pos;       // 0x20 last position
 	Vector Side;       // 0x2c
 	Vector Dir;      // 0x38
-	int m_active;       // 0x44
-	int m_index;        // 0x48
-	float m_age;        // 0x4c
+	int InUse;       // 0x44
+	int QuadIndex;        // 0x48
+	float TextureCoord;        // 0x4c
 };
 
 // Assigning through an int parameter loads the whole dword before the word store.
 inline void FUN_inline_SetStageTex(cTextureBlend* p_stage, int p_tex)
 {
-	p_stage->m_textureIndex = (short) p_tex;
+	p_stage->TextureIndex = (short) p_tex;
 }
 
 // Kind of trail (PS2 eTrailType): picks the textures and the ribbon shape.
@@ -79,16 +79,16 @@ public:
 	int IsInitialised() const;
 
 	cWheelTrack* WheelTracks; // 0x04
-	int m_used;           // 0x08
-	int m_counter;        // 0x0c
-	int m_maxQuads;       // 0x10
-	int m_capacity;       // 0x14
-	int m_mask;           // 0x18
-	cRenderGroup* m_mesh; // 0x1c (PS2 pRenderGroup)
-	int m_tex;            // 0x20
-	int m_textures[2];    // 0x24 (PS2 Textures int[2])
-	eTrailType m_type;    // 0x2c
-	int m_flags;          // 0x30
+	int WheelTracksNum;           // 0x08
+	int QuadsNum;        // 0x0c
+	int MaxQuads;       // 0x10
+	int MaxWheelTracks;       // 0x14
+	int QuadsWarper;           // 0x18
+	cRenderGroup* pRenderGroup; // 0x1c (PS2 pRenderGroup)
+	int MaterialIndex;            // 0x20
+	int Textures[2];    // 0x24 (PS2 Textures int[2])
+	eTrailType Type;    // 0x2c
+	int RenderFrameCounter;          // 0x30
 	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)
 public: // PS2 method names
 };

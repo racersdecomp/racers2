@@ -19,19 +19,19 @@ struct sInitShootingStars : public sInitCObject {
 	{
 	}
 
-	int m_count;              // 0x34 number of stars
-	float m_rate;             // 0x38 spawn rate
+	int m_Count;              // 0x34 number of stars
+	float m_Rate;             // 0x38 spawn rate
 };
 
 // One star.
 // SIZE 0x20
 struct sShootingStar {
-	sShootingStar() { m_time = -1.0f; }
+	sShootingStar() { m_Time = -1.0f; }
 
-	Vector m_pos;   // 0x00 start of the streak (fixed)
-	float m_speed; // 0x0c
-	Vector m_end;   // 0x10 end of the streak, moving
-	float m_time;  // 0x1c negative when the slot is free
+	Vector m_Pos;   // 0x00 start of the streak (fixed)
+	float m_Speed; // 0x0c
+	Vector m_End;   // 0x10 end of the streak, moving
+	float m_Time;  // 0x1c negative when the slot is free
 };
 
 // SIZE 0xb4
@@ -48,13 +48,13 @@ public:
 	void Render();           // 0x479a90 queue for drawing
 	void RenderDirectly(void* p_unused); // VTable0x34: 0x479ac0 draw
 
-	sInitShootingStars m_params;   // 0x58
-	cRenderGroup* m_mesh;            // 0x94
-	sShootingStar* m_stars;        // 0x98
-	Vector m_dir;                   // 0x9c direction the streaks move in
-	int m_material;                // 0xa8
-	cBGRA m_color;                 // 0xac UNSURE-NAME type: vertex colour (SetColour)
-	float m_threshold;             // 0xb0 a spawn needs a random value above this
+	sInitShootingStars m_Params;   // 0x58
+	cRenderGroup* m_pMesh;            // 0x94
+	sShootingStar* m_pStars;        // 0x98
+	Vector m_Dir;                   // 0x9c direction the streaks move in
+	int m_Material;                // 0xa8
+	cBGRA m_Color;                 // 0xac UNSURE-NAME type: vertex colour (SetColour)
+	float m_Threshold;             // 0xb0 a spawn needs a random value above this
 };
 
 // VTABLE: LEGORACERS2 0x5330e4

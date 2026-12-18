@@ -44,7 +44,7 @@ inline cRenderGroup* GetGroupMeshes(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
 	if (group != 0) {
-		return group->m_meshes;
+		return group->pRenderGroups;
 	}
 	return 0;
 }
@@ -52,7 +52,7 @@ inline cRenderGroup* GetGroupMeshes(cModel* p_model, int p_type)
 inline int GetGroupCount(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
-	return group != 0 ? group->m_numMeshes : 0;
+	return group != 0 ? group->NumRenderGroups : 0;
 }
 
 // Whether two points coincide (each component within 0.0001).
@@ -85,15 +85,15 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 	int t;
 
 	gpRenderer->InitialiseProjectedShadows();
-	if (m_shadow == 0) {
-		m_shadow = new sShadowInfo;
+	if (pShadowFaceInfo == 0) {
+		pShadowFaceInfo = new sShadowInfo;
 	}
 
-	int user = m_shadow->m_instance++;
+	int user = pShadowFaceInfo->Instance++;
 	if (p_texture != 0) {
-		m_shadow->m_textureIndex = gpRenderer->LoadTexture((const char*) p_texture, tMapTypeBase, -1, 1, 1);
+		pShadowFaceInfo->TextureIndex = gpRenderer->LoadTexture((const char*) p_texture, tMapTypeBase, -1, 1, 1);
 		if (user < 0x20) {
-			m_shadow->m_projected |= 1 << user;
+			pShadowFaceInfo->Projected |= 1 << user;
 		}
 	}
 
@@ -101,13 +101,13 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		return;
 	}
 
-	if (m_shadow->m_pNormals == 0) {
+	if (pShadowFaceInfo->pNormals == 0) {
 		if (FUN_inline_FindGroup(2) == 0) {
 			type = 1;
 		}
 
 		for (i = 0, numFaces = 0; i < GetGroupCount(this, type); i++) {
-			numFaces += (unsigned short) GetGroupMeshes(this, type)[i].m_numFaces;
+			numFaces += (unsigned short) GetGroupMeshes(this, type)[i].NumFaces;
 		}
 
 		if (numFaces > 1000) {
@@ -125,10 +125,10 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			vbase = 0;
 			for (meshIndex = 0; meshIndex < GetGroupCount(this, type); meshIndex++) {
 				cVertexBuffer* vb = GetGroupMeshes(this, type)[meshIndex].m_pVertexBuffer;
-				cPrimitiveBuffer* ib = GetGroupMeshes(this, type)[meshIndex].m_pPrimitiveBuffer;
-				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].m_numFaces;
+				cPrimitiveBuffer* ib = GetGroupMeshes(this, type)[meshIndex].pPrimitiveBuffer;
+				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].NumFaces;
 				int vcount = vb->GetNumVertices();
-				if (ib->m_primitiveType == tTriangleListPrimitive) {
+				if (ib->m_PrimitiveType == tTriangleListPrimitive) {
 					if (vb->Open(0, vcount, 0, 0) == 1) {
 						vb->SetVertex(0);
 						if (vcount > 0) {
@@ -142,13 +142,13 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 						vb->Close(0);
 					}
 
-					int locked = ib->Open(0, ib->m_currentIndices - ib->m_vertexIndices, 0);
+					int locked = ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0);
 					if (locked == 1) {
 						if (numTris > 0) {
 							for (t = 0; t < numTris; t++) {
-								faces[numFaces].m_idx[0] = ib->m_vertexIndices[t * 3] + vbase;
-								faces[numFaces].m_idx[1] = ib->m_vertexIndices[t * 3 + 1] + vbase;
-								faces[numFaces].m_idx[2] = ib->m_vertexIndices[t * 3 + 2] + vbase;
+								faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
+								faces[numFaces].m_idx[1] = ib->m_pVertexIndices[t * 3 + 1] + vbase;
+								faces[numFaces].m_idx[2] = ib->m_pVertexIndices[t * 3 + 2] + vbase;
 								v0 = &vectors[faces[numFaces].m_idx[0]];
 								v1 = &vectors[faces[numFaces].m_idx[1]];
 								v2 = &vectors[faces[numFaces].m_idx[2]];
@@ -332,12 +332,12 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			}
 		}
 
-		m_shadow->m_pNormals = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
-		Vector* outFace = (Vector*) m_shadow->m_pNormals;
-		m_shadow->m_pEdges = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
-		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_pEdges;
-		m_shadow->m_numEdges = retry;
-		m_shadow->m_numNormals = kept;
+		pShadowFaceInfo->pNormals = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
+		Vector* outFace = (Vector*) pShadowFaceInfo->pNormals;
+		pShadowFaceInfo->pEdges = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
+		sShadowOutEdge* out = (sShadowOutEdge*) pShadowFaceInfo->pEdges;
+		pShadowFaceInfo->NumEdges = retry;
+		pShadowFaceInfo->NumNormals = kept;
 		for (i = 0; i < kept; i++) {
 			*outFace = faces[i].m_normal;
 			outFace++;
@@ -377,7 +377,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 	}
 
 	if (user < 0x20) {
-		m_shadow->m_volumes |= 1 << user;
+		pShadowFaceInfo->Volumes |= 1 << user;
 	}
 }
 
@@ -392,10 +392,10 @@ float Facing[1000];
 void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 {
 	Matrix matrix;
-	Quaternion* rot = &p_inst.m_rot;
+	Quaternion* rot = &p_inst.Rot;
 	matrix = *rot;
-	Vector light = p_inst.m_lights.m_globalDirection;
-	if (gpRenderer->UsesShadowVolumes() != 0 && (m_shadow != 0 ? m_shadow->m_pNormals != 0 : 0) && m_shadow->m_visible != 0) {
+	Vector light = p_inst.Lights.GlobalDirection;
+	if (gpRenderer->UsesShadowVolumes() != 0 && (pShadowFaceInfo != 0 ? pShadowFaceInfo->pNormals != 0 : 0) && pShadowFaceInfo->Visible != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);
 		light *= transposed;
@@ -403,8 +403,8 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 		ext *= 50.0f;
 
 		float* dots = Facing;
-		int n = m_shadow->m_numNormals;
-		Vector* face = (Vector*) m_shadow->m_pNormals;
+		int n = pShadowFaceInfo->NumNormals;
+		Vector* face = (Vector*) pShadowFaceInfo->pNormals;
 		for (; n > 0; n--) {
 			float z = light.m_z * face->m_z;
 			*dots = light.m_y * face->m_y + z + light.m_x * face->m_x;
@@ -412,7 +412,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 			dots++;
 		}
 
-		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_pEdges + m_shadow->m_numEdges;
+		sShadowOutEdge* end = (sShadowOutEdge*) pShadowFaceInfo->pEdges + pShadowFaceInfo->NumEdges;
 		cVertexBuffer* vb = gpRenderer->GetShadowBuffer();
 		int count = 0;
 		if (vb != 0 && vb->Open(0, 0, 1, 1) == 1) {
@@ -420,7 +420,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 			int stride = vb->GetVertexSize();
 			vb->SetVertex(0);
 			int selected;
-			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_pEdges; edge < end; edge++) {
+			for (sShadowOutEdge* edge = (sShadowOutEdge*) pShadowFaceInfo->pEdges; edge < end; edge++) {
 				int front = 0;
 				if ((*(unsigned int*) &Facing[edge->m_face[0]] & 0x80000000) == 0) {
 					front = 1;
@@ -467,7 +467,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 
 			vb->Close(1);
 			if (count > 0) {
-				gpRenderer->SetWorldMatrix(rot, &p_inst.m_pos);
+				gpRenderer->SetWorldMatrix(rot, &p_inst.Pos);
 				gpRenderer->RenderShadowVolume(count);
 			}
 		}
@@ -479,32 +479,32 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 // FUNCTION: LEGORACERS2 0x4c6c90
 void cModel::DeleteShadowInfo()
 {
-	if (m_shadow != 0) {
-		m_shadow->m_instance--;
-		if (m_shadow->m_instance <= 0x1f) {
-			unsigned int bit = 1 << m_shadow->m_instance;
-			if ((bit & m_shadow->m_volumes) != 0) {
-				m_shadow->m_volumes &= ~bit;
-				if (m_shadow->m_volumes == 0) {
-					if (m_shadow->m_pEdges != 0) {
+	if (pShadowFaceInfo != 0) {
+		pShadowFaceInfo->Instance--;
+		if (pShadowFaceInfo->Instance <= 0x1f) {
+			unsigned int bit = 1 << pShadowFaceInfo->Instance;
+			if ((bit & pShadowFaceInfo->Volumes) != 0) {
+				pShadowFaceInfo->Volumes &= ~bit;
+				if (pShadowFaceInfo->Volumes == 0) {
+					if (pShadowFaceInfo->pEdges != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->FreeMemory(m_shadow->m_pEdges);
+						mm->FreeMemory(pShadowFaceInfo->pEdges);
 					}
 
-					if (m_shadow->m_pNormals != 0) {
+					if (pShadowFaceInfo->pNormals != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->FreeMemory(m_shadow->m_pNormals);
+						mm->FreeMemory(pShadowFaceInfo->pNormals);
 					}
 				}
 			}
 
-			if ((m_shadow->m_projected & (1 << m_shadow->m_instance)) != 0) {
-				gpRenderer->UnloadTexture(m_shadow->m_textureIndex, 1);
+			if ((pShadowFaceInfo->Projected & (1 << pShadowFaceInfo->Instance)) != 0) {
+				gpRenderer->UnloadTexture(pShadowFaceInfo->TextureIndex, 1);
 			}
 
-			if (m_shadow->m_instance == 0) {
-				delete m_shadow;
-				m_shadow = 0;
+			if (pShadowFaceInfo->Instance == 0) {
+				delete pShadowFaceInfo;
+				pShadowFaceInfo = 0;
 			}
 		}
 
@@ -517,29 +517,29 @@ void cModel::DeleteShadowInfo()
 // FUNCTION: LEGORACERS2 0x4c6d60
 sShadowInfo* sShadowInfo::operator=(const sShadowInfo& p_other)
 {
-	m_numEdges = p_other.m_numEdges;
-	m_numNormals = p_other.m_numNormals;
-	m_visible = p_other.m_visible;
-	m_textureIndex = p_other.m_textureIndex;
-	m_projected = 0;
-	m_volumes = 0;
-	m_instance = 0;
-	if (p_other.m_textureIndex != -1) {
-		gpRenderer->LoadTexture(m_textureIndex);
-		m_projected |= 1 << m_instance;
+	NumEdges = p_other.NumEdges;
+	NumNormals = p_other.NumNormals;
+	Visible = p_other.Visible;
+	TextureIndex = p_other.TextureIndex;
+	Projected = 0;
+	Volumes = 0;
+	Instance = 0;
+	if (p_other.TextureIndex != -1) {
+		gpRenderer->LoadTexture(TextureIndex);
+		Projected |= 1 << Instance;
 	}
 
-	if (p_other.m_pNormals != 0) {
+	if (p_other.pNormals != 0) {
 		cMemorySystem* faces = cMemorySystem::GetMemorySys();
-		m_pNormals = (char*) faces->GetMemory(m_numNormals * 12, "Shadow face info");
+		pNormals = (char*) faces->GetMemory(NumNormals * 12, "Shadow face info");
 		cMemorySystem* edges = cMemorySystem::GetMemorySys();
-		m_pEdges = (char*) edges->GetMemory(m_numEdges * 0x24, "Shadow edge info");
-		fmemcpy(m_pEdges, p_other.m_pEdges, m_numEdges * 0x24);
-		fmemcpy(m_pNormals, p_other.m_pNormals, m_numNormals * 12);
-		m_volumes |= 1 << m_instance;
+		pEdges = (char*) edges->GetMemory(NumEdges * 0x24, "Shadow edge info");
+		fmemcpy(pEdges, p_other.pEdges, NumEdges * 0x24);
+		fmemcpy(pNormals, p_other.pNormals, NumNormals * 12);
+		Volumes |= 1 << Instance;
 	}
 
-	m_instance++;
+	Instance++;
 	return this;
 }
 
@@ -551,18 +551,18 @@ void cModel::ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size)
 	if (p_tag == 0x30414853) {
 		if (gpRenderer->UsesShadowVolumes() == 1) {
 			gpRenderer->InitialiseProjectedShadows();
-			m_shadow = new sShadowInfo;
-			p_file.Read(&m_shadow->m_numNormals, 4, 1);
+			pShadowFaceInfo = new sShadowInfo;
+			p_file.Read(&pShadowFaceInfo->NumNormals, 4, 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			m_shadow->m_pNormals = (char*) mm->GetMemory(m_shadow->m_numNormals * 12, "Shadow face info");
-			p_file.Read(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
-			p_file.Read(&m_shadow->m_numEdges, 4, 1);
+			pShadowFaceInfo->pNormals = (char*) mm->GetMemory(pShadowFaceInfo->NumNormals * 12, "Shadow face info");
+			p_file.Read(pShadowFaceInfo->pNormals, pShadowFaceInfo->NumNormals * 12, 1);
+			p_file.Read(&pShadowFaceInfo->NumEdges, 4, 1);
 			mm = cMemorySystem::GetMemorySys();
-			m_shadow->m_pEdges = (char*) mm->GetMemory(m_shadow->m_numEdges * 0x24, "Shadow edge info");
-			p_file.Read(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
-			m_shadow->m_volumes |= 1 << m_shadow->m_instance;
-			m_shadow->m_instance++;
-			m_globalLight = 1;
+			pShadowFaceInfo->pEdges = (char*) mm->GetMemory(pShadowFaceInfo->NumEdges * 0x24, "Shadow edge info");
+			p_file.Read(pShadowFaceInfo->pEdges, pShadowFaceInfo->NumEdges * 0x24, 1);
+			pShadowFaceInfo->Volumes |= 1 << pShadowFaceInfo->Instance;
+			pShadowFaceInfo->Instance++;
+			GlobalLight = 1;
 			return;
 		}
 
@@ -585,26 +585,26 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 	flat.m_x = 0;
 	flat.m_y = 0;
 	flat.m_z = 0;
-	sShadowInfo* shadow = p_inst.m_pModel->m_shadow;
-	if (shadow->m_visible != 0 && m_numProjectedShadows >= 1) {
-		int texture = shadow->m_textureIndex;
+	sShadowInfo* shadow = p_inst.pModel->pShadowFaceInfo;
+	if (shadow->Visible != 0 && NumProjectedShadows >= 1) {
+		int texture = shadow->TextureIndex;
 		if (texture == -1) {
-			texture = m_shadowTextureIndex;
+			texture = ShadowTextureIndex;
 		}
 
-		m_pShadowRenderGroup->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) texture;
-		cVertexBuffer* vb = m_pShadowRenderGroup->m_pVertexBuffer;
-		cPrimitiveBuffer* ib = m_pShadowRenderGroup->m_pPrimitiveBuffer;
+		pShadowRenderGroup->FUN_inline_GetLayers()->Blends[0].TextureIndex = (short) texture;
+		cVertexBuffer* vb = pShadowRenderGroup->m_pVertexBuffer;
+		cPrimitiveBuffer* ib = pShadowRenderGroup->pPrimitiveBuffer;
 		cTextureUV uv;
 		Matrix matrix;
 		Matrix objectMatrix;
-		matrix = p_inst.m_rot;
+		matrix = p_inst.Rot;
 		Vector up;
 		up.Set(matrix.Get(1), matrix.Get(4), matrix.Get(7));
-		Vector pos = p_inst.m_pos;
+		Vector pos = p_inst.Pos;
 		float upY;
 		if ((upY = up.Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
-			float fade = p_inst.m_fade;
+			float fade = p_inst.Fade;
 			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
 			colour *= strength;
 			fwd.m_x = matrix.Get(2);
@@ -617,8 +617,8 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			shadow->GetCorners(corners);
 			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
 			// reciprocals to the same two slots), so the source reused up
-			up.m_x = 1.0f / (shadow->m_width + shadow->m_width);
-			up.m_z = 1.0f / (shadow->m_length + shadow->m_length);
+			up.m_x = 1.0f / (shadow->Width + shadow->Width);
+			up.m_z = 1.0f / (shadow->Length + shadow->Length);
 			for (int c = 0; c < 4; c++) {
 				Vector* corner = &corners[c];
 				flat.m_x = side.Dot(*corner);
@@ -629,19 +629,19 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 				corner->m_z = pos.m_z + corner->m_z;
 			}
 
-			cModel* model = p_inst.m_pModel;
+			cModel* model = p_inst.pModel;
 			float topY;
 			float botY;
-			if (model->m_bounds != 0) {
-				float y0 = model->m_bounds->m_corners[0].m_y;
+			if (model->pBoundingBox != 0) {
+				float y0 = model->pBoundingBox->Corners[0].m_y;
 				topY = y0 + pos.m_y;
-				float y1 = model->m_bounds->m_corners[1].m_y;
+				float y1 = model->pBoundingBox->Corners[1].m_y;
 				botY = y1 + pos.m_y;
 			}
 			else {
-				float radius = model->m_radius;
+				float radius = model->Radius;
 				topY = radius + pos.m_y;
-				radius = model->m_radius;
+				radius = model->Radius;
 				botY = pos.m_y - radius;
 			}
 
@@ -649,19 +649,19 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			q = ox;
 			vb->SetDirectAccess(1);
 			ib->SetDirectAccess(1);
-			cSimpleList* list = m_pShadowTerrains;
+			cSimpleList* list = pShadowTerrains;
 			int index = 0;
 			if (list->m_count > 0) {
 				do {
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
-					Vector* ilp = object->m_pPhysicsObject->GetPos();
+					Vector* ilp = object->pPhysicsObject->GetPos();
 					ox = *ilp;
-					objectMatrix = *object->m_pPhysicsObject->GetMatrix();
-					m_pShadowRenderGroup->m_numFaces = 0;
+					objectMatrix = *object->pPhysicsObject->GetMatrix();
+					pShadowRenderGroup->NumFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
-							GetTerrainGeometry((cTerrain2*) object, &q, corners, 4, *m_pShadowRenderGroup, 0);
-							int n = (unsigned short) m_pShadowRenderGroup->m_numVertices;
+							GetTerrainGeometry((cTerrain2*) object, &q, corners, 4, *pShadowRenderGroup, 0);
+							int n = (unsigned short) pShadowRenderGroup->NumVertices;
 							q *= objectMatrix;
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
 							// uses its own `flat`, ox is zeroed through Set), left operand numbered first; the
@@ -690,8 +690,8 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 									r.m_x = r.m_x + ox.m_x;
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
-									uv.m_u = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
-									uv.m_v = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
+									uv.U = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
+									uv.V = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
 									vb->SetTextureCoord(0, uv);
 									vb->SetColour(colour2);
 									vb->SetNextVertex();
@@ -699,7 +699,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								} while (n != 0);
 							}
 							else {
-								m_pShadowRenderGroup->m_numFaces = 0;
+								pShadowRenderGroup->NumFaces = 0;
 							}
 
 							ib->Close(1, 0);
@@ -708,14 +708,14 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 						vb->Close(1);
 					}
 
-					if ((unsigned short) m_pShadowRenderGroup->m_numFaces > 0) {
-						Vector* objectPos = object->m_pPhysicsObject->GetPos();
-						Matrix* objectMat = object->m_pPhysicsObject->GetMatrix();
+					if ((unsigned short) pShadowRenderGroup->NumFaces > 0) {
+						Vector* objectPos = object->pPhysicsObject->GetPos();
+						Matrix* objectMat = object->pPhysicsObject->GetMatrix();
 						SetWorldMatrix(objectMat, objectPos);
-						ProcessAndRenderGeometry(*m_pShadowRenderGroup);
+						ProcessAndRenderGeometry(*pShadowRenderGroup);
 					}
 
-					list = m_pShadowTerrains;
+					list = pShadowTerrains;
 					index++;
 				} while (index < list->m_count);
 			}
@@ -739,7 +739,7 @@ void sShadowInfo::SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b)
 	max.m_x = -2147483648.0f;
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
-	Vector* corner = p_bounds.m_corners;
+	Vector* corner = p_bounds.Corners;
 	for (int i = 8; i != 0; i--) {
 		if (min.m_x > corner->m_x) {
 			min.m_x = corner->m_x;
@@ -769,11 +769,11 @@ void sShadowInfo::SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b)
 	}
 
 	// Width and length hold the half extents until they are scaled (PS2 store order).
-	m_width = (max.m_x - min.m_x) * 0.5f;
-	m_length = (max.m_z - min.m_z) * 0.5f;
-	m_offset = Vector(m_width + min.m_x, 0, m_length + min.m_z);
-	m_width *= p_a;
-	m_length *= p_b;
+	Width = (max.m_x - min.m_x) * 0.5f;
+	Length = (max.m_z - min.m_z) * 0.5f;
+	Offset = Vector(Width + min.m_x, 0, Length + min.m_z);
+	Width *= p_a;
+	Length *= p_b;
 }
 
 // FUNCTION: LEGORACERS2 0x4c7700
@@ -783,7 +783,7 @@ void sShadowInfo::SetNoOffset()
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;
-	m_offset = zero;
+	Offset = zero;
 }
 
 // The four corners of the projected shadow quad, in a strip order, around the centre (x and z) with
@@ -792,19 +792,19 @@ void sShadowInfo::SetNoOffset()
 void sShadowInfo::GetCorners(Vector* p_out)
 {
 	Vector* p = p_out;
-	p->m_x = m_offset.m_x - m_width;
+	p->m_x = Offset.m_x - Width;
 	p->m_y = 0;
-	p->m_z = m_length + m_offset.m_z;
+	p->m_z = Length + Offset.m_z;
 	p++;
-	p->m_x = m_width + m_offset.m_x;
+	p->m_x = Width + Offset.m_x;
 	p->m_y = 0;
-	p->m_z = m_length + m_offset.m_z;
+	p->m_z = Length + Offset.m_z;
 	p++;
-	p->m_x = m_offset.m_x - m_width;
+	p->m_x = Offset.m_x - Width;
 	p->m_y = 0;
-	p->m_z = m_offset.m_z - m_length;
+	p->m_z = Offset.m_z - Length;
 	p++;
-	p->m_x = m_width + m_offset.m_x;
+	p->m_x = Width + Offset.m_x;
 	p->m_y = 0;
-	p->m_z = m_offset.m_z - m_length;
+	p->m_z = Offset.m_z - Length;
 }

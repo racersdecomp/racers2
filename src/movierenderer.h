@@ -14,16 +14,16 @@
 // One corner of a tile's screen-space quad (FVF 0x1c4: XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20
 struct sMovieVertex {
-	sMovieVertex() : m_z(0.0f), m_diffuse(0, 0, 0, 0), m_specular(0, 0, 0, 0) {}
+	sMovieVertex() : m_Z(0.0f), m_Diffuse(0, 0, 0, 0), m_Specular(0, 0, 0, 0) {}
 
-	float m_x;                // 0x00
-	float m_y;                // 0x04
-	float m_z;                // 0x08
-	float m_rhw;              // 0x0c
-	cBGRA m_diffuse;          // 0x10
-	cBGRA m_specular;         // 0x14
-	float m_tu;               // 0x18
-	float m_tv;               // 0x1c
+	float m_X;                // 0x00
+	float m_Y;                // 0x04
+	float m_Z;                // 0x08
+	float m_Rhw;              // 0x0c
+	cBGRA m_Diffuse;          // 0x10
+	cBGRA m_Specular;         // 0x14
+	float m_Tu;               // 0x18
+	float m_Tv;               // 0x1c
 };
 
 // SIZE 0x278
@@ -43,22 +43,22 @@ public:
 	int IsPlaying(IMediaEvent* p_events); // false once EC_COMPLETE arrives. UNSURE-NAME
 	void CopyFrame(); // copy the frame into the textures. UNSURE-NAME
 
-	LONG m_width;                         // 0x148
-	LONG m_height;                        // 0x14c
-	LONG m_pitch;                         // 0x150 bytes per source row (RGB24 / RGB32, 4-aligned)
-	IDirect3DTexture8* m_sysTextures[8];  // 0x154 system-memory tiles, locked and filled
-	IDirect3DTexture8* m_textures[8];     // 0x174 the default-pool tiles they are copied to
+	LONG m_Width;                         // 0x148
+	LONG m_Height;                        // 0x14c
+	LONG m_Pitch;                         // 0x150 bytes per source row (RGB24 / RGB32, 4-aligned)
+	IDirect3DTexture8* m_SysTextures[8];  // 0x154 system-memory tiles, locked and filled
+	IDirect3DTexture8* m_Textures[8];     // 0x174 the default-pool tiles they are copied to
 	int m_numTextures;                    // 0x194
-	int m_cols;                           // 0x198 tiles across
-	int m_rows;                           // 0x19c tiles down
-	int m_bytesPerPixel;                  // 0x1a0 of the source (3 or 4)
-	D3DFORMAT m_format;                   // 0x1a4
-	int m_tileWidth;                      // 0x1a8
-	int m_tileHeight;                     // 0x1ac
-	sMovieVertex m_vertices[4];           // 0x1b0
-	cTextureEntrySub m_formatInfo;        // 0x230 channel shifts (6 bytes), bytes per pixel at +0x1c
-	int m_ready;                          // 0x250
-	D3DSURFACE_DESC m_desc;               // 0x254 the back buffer
+	int m_Cols;                           // 0x198 tiles across
+	int m_Rows;                           // 0x19c tiles down
+	int m_BytesPerPixel;                  // 0x1a0 of the source (3 or 4)
+	D3DFORMAT m_Format;                   // 0x1a4
+	int m_TileWidth;                      // 0x1a8
+	int m_TileHeight;                     // 0x1ac
+	sMovieVertex m_Vertices[4];           // 0x1b0
+	cTextureEntrySub m_FormatInfo;        // 0x230 channel shifts (6 bytes), bytes per pixel at +0x1c
+	int m_Ready;                          // 0x250
+	D3DSURFACE_DESC m_Desc;               // 0x254 the back buffer
 	int m_unk0x274;                       // 0x274
 };
 

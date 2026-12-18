@@ -22,11 +22,11 @@ void cScreenPrint::InitialiseObject()
 
 	sTextStringProps desc;
 	desc.m_font = 0; // no font yet: FixUpFonts sets it once the fonts are loaded
-	desc.m_layer = 14;
+	desc.Layer = 14;
 	float y = 0;
 	for (int i = 0; i < 4; i++) {
 		desc.SetPosition(0.1f, y + 0.7f);
-		m_texts[i] = g_overlayManager.GetTextString(desc, -1);
+		Texts[i] = g_overlayManager.GetTextString(desc, -1);
 		y = y + 0.04f;
 	}
 }
@@ -35,9 +35,9 @@ void cScreenPrint::InitialiseObject()
 void cScreenPrint::ShutDownObject()
 {
 	for (int i = 3; i >= 0; i--) {
-		if (m_texts[i]) {
-			m_texts[i]->Free();
-			m_texts[i] = 0;
+		if (Texts[i]) {
+			Texts[i]->Free();
+			Texts[i] = 0;
 		}
 	}
 	cObject::ShutDownObject();
@@ -46,7 +46,7 @@ void cScreenPrint::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x45f8a0
 int cScreenPrint::UpdateObject(float p_time)
 {
-	if (gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox] == 0) {
+	if (gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox] == 0) {
 		for (int i = 0; i < 4; i++) {
 			ClearString(i);
 		}
@@ -58,10 +58,10 @@ int cScreenPrint::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x45f8d0
 void cScreenPrint::FixUpFonts()
 {
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
+	cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
 	for (int i = 0; i < 4; i++) {
-		if (m_texts[i]) {
-			m_texts[i]->SetFont(*font);
+		if (Texts[i]) {
+			Texts[i]->SetFont(*font);
 		}
 	}
 }
@@ -69,16 +69,16 @@ void cScreenPrint::FixUpFonts()
 // FUNCTION: LEGORACERS2 0x45f900
 void cScreenPrint::SetStringText(char* p_text, int p_slot)
 {
-	if (gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox]) {
-		m_texts[p_slot]->SetText((unsigned char*) p_text, 0, 0);
+	if (gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox]) {
+		Texts[p_slot]->SetText((unsigned char*) p_text, 0, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x45f930
 void cScreenPrint::ClearString(int p_slot)
 {
-	if (m_texts[p_slot]) {
-		m_texts[p_slot]->SetText(-1, 0, 0);
+	if (Texts[p_slot]) {
+		Texts[p_slot]->SetText(-1, 0, 0);
 	}
 }
 

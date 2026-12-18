@@ -76,8 +76,8 @@ cRegisterFoyerStartPos RegisterFoyerStartPos = cRegisterFoyerStartPos("cFoyerSta
 // FUNCTION: LEGORACERS2 0x43a2b0
 void cFoyerStartPos::InitialiseObject()
 {
-	if (gTheGameManager.m_pFoyerManager) {
-		gTheGameManager.m_pFoyerManager->RegisterStartPos(this);
+	if (gTheGameManager.pFoyerManager) {
+		gTheGameManager.pFoyerManager->RegisterStartPos(this);
 	}
 
 	cObject::InitialiseObject();
@@ -86,8 +86,8 @@ void cFoyerStartPos::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x43a2d0
 void cFoyerStartPos::ShutDownObject()
 {
-	if (gTheGameManager.m_pFoyerManager) {
-		gTheGameManager.m_pFoyerManager->UnregisterStartPos(this);
+	if (gTheGameManager.pFoyerManager) {
+		gTheGameManager.pFoyerManager->UnregisterStartPos(this);
 	}
 
 	cObject::ShutDownObject();
@@ -95,19 +95,19 @@ void cFoyerStartPos::ShutDownObject()
 
 // FUNCTION: LEGORACERS2 0x43a2f0
 cFoyerManager::cFoyerManager(sInitFoyerManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_state(tFoyerStateNone), m_nextState(tFoyerStateNone), m_hotSpot(-1), m_racer(0), m_hasPos(0),
-	  m_teleportWorld(-1), m_exploreMode(0), m_exploreRequested(0), m_scriptList(0), m_script(-1)
+	: cObject(tGeneral, p_desc, 0), m_State(tFoyerStateNone), m_NextState(tFoyerStateNone), m_HotSpot(-1), m_pRacer(0), m_HasPos(0),
+	  m_TeleportWorld(-1), m_ExploreMode(0), m_ExploreRequested(0), m_pScriptList(0), m_Script(-1)
 {
 	int i;
 	for (i = 0; i < 13; i++) {
-		m_hotSpots[i] = 0;
+		m_HotSpots[i] = 0;
 	}
 
 	for (i = 0; i < 13; i++) {
-		m_startPos[i] = 0;
+		m_StartPos[i] = 0;
 	}
 
-	cEventList** jump = &m_jumps[0][0];
+	cEventList** jump = &m_Jumps[0][0];
 	for (i = 0; i < 25; i++) {
 		jump[i] = 0;
 	}
@@ -130,95 +130,95 @@ void cFoyerManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x43a3d0
 void cFoyerManager::Begin()
 {
-	m_state = tFoyerStateStart;
-	m_exploreMode = m_exploreRequested;
-	m_exploreRequested = 0;
-	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x530c78);
+	m_State = tFoyerStateStart;
+	m_ExploreMode = m_ExploreRequested;
+	m_ExploreRequested = 0;
+	gTheGameManager.pSecondaryEffectsManager->FadeScreen(2, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43a410
 void cFoyerManager::RegisterHotSpot(const cFoyerHotSpot* p_spot)
 {
-	m_hotSpots[p_spot->m_index] = (cFoyerHotSpot*) p_spot;
+	m_HotSpots[p_spot->m_Index] = (cFoyerHotSpot*) p_spot;
 }
 
 // FUNCTION: LEGORACERS2 0x43a420
 void cFoyerManager::UnregisterHotSpot(const cFoyerHotSpot* p_spot)
 {
-	m_hotSpots[p_spot->m_index] = 0;
+	m_HotSpots[p_spot->m_Index] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43a440
 void cFoyerManager::RegisterStartPos(const cFoyerStartPos* p_pos)
 {
-	int slot = p_pos->m_slot;
+	int slot = p_pos->m_Slot;
 	if (slot >= 0 && slot < 13) {
-		m_startPos[slot] = (cFoyerStartPos*) p_pos;
+		m_StartPos[slot] = (cFoyerStartPos*) p_pos;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43a460
 void cFoyerManager::UnregisterStartPos(const cFoyerStartPos* p_pos)
 {
-	int slot = p_pos->m_slot;
+	int slot = p_pos->m_Slot;
 	if (slot >= 0 && slot < 13) {
-		m_startPos[slot] = 0;
+		m_StartPos[slot] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43a480
 int cFoyerManager::UpdateObject(float p_time)
 {
-	switch (m_state) {
+	switch (m_State) {
 	case tFoyerStateStart: {
-		m_hotSpot = -1;
+		m_HotSpot = -1;
 		int slot;
-		if (gpRaceData->m_adventureMode != 0 && m_exploreMode == 0) {
-			slot = gTheGameManager.m_pStoryManager->m_foyerStartSlot;
+		if (gpRaceData->AdventureMode != 0 && m_ExploreMode == 0) {
+			slot = gTheGameManager.pStoryManager->m_FoyerStartSlot;
 		}
 		else {
 			slot = tFoyerHotSpotJumpPoint;
 		}
 
-		cFoyerStartPos* start = m_startPos[slot];
-		m_racer->SetPosition(start->m_pos, 1);
-		m_racer->SetOrientation(start->m_rot, 1);
-		gTheGameManager.m_pHUDManager->GetHUDForRacer(m_racer);
+		cFoyerStartPos* start = m_StartPos[slot];
+		m_pRacer->SetPosition(start->m_Pos, 1);
+		m_pRacer->SetOrientation(start->m_Rot, 1);
+		gTheGameManager.pHUDManager->GetHUDForRacer(m_pRacer);
 		SetTargetPos(1);
-		m_scriptList = 0;
-		cStoryManager* save = gTheGameManager.m_pStoryManager;
-		int scene = save->GetJumpPointScript(gpRaceData->m_worldID);
-		m_script = scene;
+		m_pScriptList = 0;
+		cStoryManager* save = gTheGameManager.pStoryManager;
+		int scene = save->GetJumpPointScript(gpRaceData->WorldID);
+		m_Script = scene;
 		if (scene != -1) {
 			if (scene == tFoyerScriptIntro) {
-				m_scriptList = cEventList::GetEventList("foyer_intro");
+				m_pScriptList = cEventList::GetEventList("foyer_intro");
 			}
 			else if (scene == tFoyerScriptWorldCompleted) {
-				m_scriptList = cEventList::GetEventList("world_completed");
+				m_pScriptList = cEventList::GetEventList("world_completed");
 			}
 			else {
-				m_scriptList = cEventList::GetEventList(g_progressScriptNames[scene].m_name);
+				m_pScriptList = cEventList::GetEventList(g_progressScriptNames[scene].Name);
 			}
-			if (m_scriptList) {
-				m_scriptList->Activate(m_racer, 1);
-				m_state = tFoyerStateScript;
+			if (m_pScriptList) {
+				m_pScriptList->Activate(m_pRacer, 1);
+				m_State = tFoyerStateScript;
 				SetTargetPos(0);
 			}
 			else {
-				m_script = -1;
+				m_Script = -1;
 			}
 		}
 
-		if (m_scriptList == 0) {
-			m_state = tFoyerStateIdle;
+		if (m_pScriptList == 0) {
+			m_State = tFoyerStateIdle;
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		gTheGameManager.PlayMusic(tMusicFoyer, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
 		SetBossGate();
-		if (gpRaceData->m_worldID == tWorldSandyBay) {
-			SetChallengePositions(gTheGameManager.m_pStoryManager->m_storyScript);
+		if (gpRaceData->WorldID == tWorldSandyBay) {
+			SetChallengePositions(gTheGameManager.pStoryManager->m_StoryScript);
 		}
 
 		FUN_inline_GetLoopTimeController()->ResetTimer(0);
@@ -227,23 +227,23 @@ int cFoyerManager::UpdateObject(float p_time)
 	case tFoyerStateIdle: {
 		int spot = -1;
 		for (int i = 0; i < 13; i++) {
-			if (m_hotSpots[i]) {
-				if (m_hotSpots[i]->CheckObjectActivation(*(m_racer->GetPosition()))) {
-					spot = m_hotSpots[i]->m_index;
+			if (m_HotSpots[i]) {
+				if (m_HotSpots[i]->CheckObjectActivation(*(m_pRacer->GetPosition()))) {
+					spot = m_HotSpots[i]->m_Index;
 					break;
 				}
 			}
 		}
 
-		if (m_hotSpot != spot) {
+		if (m_HotSpot != spot) {
 			switch (spot) {
 			case tFoyerHotSpotRace:
 			case tFoyerHotSpotRace + 1:
 			case tFoyerHotSpotRace + 2:
 			case tFoyerHotSpotRace + 3:
 			case tFoyerHotSpotBossRace: {
-				cTrackLockData bits = gTheGameManager.m_pStoryManager->m_raceBits;
-				if (bits.IsTrackUnlocked(gpRaceData->m_worldID, spot + 1) || gpRaceData->m_adventureMode == 0) {
+				cTrackLockData bits = gTheGameManager.pStoryManager->m_RaceBits;
+				if (bits.IsTrackUnlocked(gpRaceData->WorldID, spot + 1) || gpRaceData->AdventureMode == 0) {
 					GoToRace(spot + 1);
 				}
 				break;
@@ -255,129 +255,129 @@ int cFoyerManager::UpdateObject(float p_time)
 			case tFoyerHotSpotBonus + 2:
 				break;
 			case tFoyerHotSpotJumpPoint: {
-				int index = gTheGameManager.m_pStoryManager->GetStartOfFoyerScript(tWorldSandyBay);
-				cEventList* scene = m_jumps[0][index - tFoyerScriptJumpShort];
+				int index = gTheGameManager.pStoryManager->GetStartOfFoyerScript(tWorldSandyBay);
+				cEventList* scene = m_Jumps[0][index - tFoyerScriptJumpShort];
 				if (scene) {
-					scene->Activate(m_racer, 1);
-					m_script = index;
-					m_scriptList = scene;
-					m_state = tFoyerStateScript;
+					scene->Activate(m_pRacer, 1);
+					m_Script = index;
+					m_pScriptList = scene;
+					m_State = tFoyerStateScript;
 					SetTargetPos(0);
 				}
 				break;
 			}
 			default:
-				gTheGameManager.m_tools.m_pScreenPrinter->ClearString(0);
+				gTheGameManager.Tools.pScreenPrinter->ClearString(0);
 			}
 		}
 
-		m_hotSpot = spot;
+		m_HotSpot = spot;
 		return 1;
 	}
 	case tFoyerStateScript: {
-		if (m_scriptList->IsRunning()) {
+		if (m_pScriptList->IsRunning()) {
 			break;
 		}
 
-		cEventList* scene = m_scriptList;
-		m_scriptList = 0;
-		switch (m_script) {
+		cEventList* scene = m_pScriptList;
+		m_pScriptList = 0;
+		switch (m_Script) {
 		case tStoryScriptWorkmanChallenge:
 		case tStoryScriptPostmanChallenge:
 		case tStoryScriptFiremanChallenge:
 		case tStoryScriptPolicemanChallenge:
-			GoToRace(m_script - tStoryScriptWorkmanChallenge + 1);
+			GoToRace(m_Script - tStoryScriptWorkmanChallenge + 1);
 			break;
 		case tFoyerScriptJumpShort:
 		case tFoyerScriptJumpFull: {
-			int result = scene->m_result;
+			int result = scene->m_Result;
 			if (result == tEventListResultYes) {
-				GoToWorld(m_hotSpot - tFoyerHotSpotJumpPoint);
+				GoToWorld(m_HotSpot - tFoyerHotSpotJumpPoint);
 			}
 			else if (result == tEventListResultNo) {
-				gTheGameManager.m_pStoryManager->AtJumpPointNotTeleporting();
-				m_state = tFoyerStateIdle;
+				gTheGameManager.pStoryManager->AtJumpPointNotTeleporting();
+				m_State = tFoyerStateIdle;
 			}
 			else {
 				SetTargetPos(1);
-				m_state = tFoyerStateIdle;
+				m_State = tFoyerStateIdle;
 			}
 			break;
 		}
 		case tFoyerScriptGoAway:
 		case tFoyerScriptNoJump:
 		case tFoyerScriptDefeatBosses:
-			gTheGameManager.m_pStoryManager->AtJumpPointNotTeleporting();
-			m_state = tFoyerStateIdle;
+			gTheGameManager.pStoryManager->AtJumpPointNotTeleporting();
+			m_State = tFoyerStateIdle;
 			break;
 		default:
-			m_state = tFoyerStateIdle;
+			m_State = tFoyerStateIdle;
 			SetTargetPos(1);
-			if (gpRaceData->m_worldID == tWorldSandyBay) {
-				SetChallengePositions(m_script + 1);
+			if (gpRaceData->WorldID == tWorldSandyBay) {
+				SetChallengePositions(m_Script + 1);
 			}
 		}
 
-		if (m_scriptList == 0) {
-			m_script = -1;
+		if (m_pScriptList == 0) {
+			m_Script = -1;
 			return 1;
 		}
 		break;
 	}
 	case tFoyerStateFade:
-		if (gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->m_mode == 0) {
-			m_state = m_nextState;
-			m_nextState = tFoyerStateNone;
+		if (gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->m_State == 0) {
+			m_State = m_NextState;
+			m_NextState = tFoyerStateNone;
 			return 1;
 		}
 		break;
 	case tFoyerStateStartRace: {
 		EndFoyer();
-		gpRaceData->m_raceType = tRaceTypeAdventureRace;
+		gpRaceData->RaceType = tRaceTypeAdventureRace;
 		FUN_inline_SecondaryManager()->SetRaceData();
-		int next = gpRaceData->m_worldID;
-		gTheGameManager.m_gameState = tGSDestroyWorld;
-		gTheGameManager.m_waiting = 0;
-		gTheGameManager.m_nextWorld = next;
+		int next = gpRaceData->WorldID;
+		gTheGameManager.GameState = tGSDestroyWorld;
+		gTheGameManager.Waiting = 0;
+		gTheGameManager.m_NextWorld = next;
 		return 1;
 	}
 	case tFoyerStateTeleport:
 		EndFoyer();
-		gTheGameManager.m_pStoryManager->TeleportToWorld(m_teleportWorld);
-		m_teleportWorld = -1;
+		gTheGameManager.pStoryManager->TeleportToWorld(m_TeleportWorld);
+		m_TeleportWorld = -1;
 		return 1;
 	case tFoyerStateStartBonus: {
 		EndFoyer();
-		gpRaceData->m_raceType = tRaceTypeBonusGame;
+		gpRaceData->RaceType = tRaceTypeBonusGame;
 		FUN_inline_SecondaryManager()->SetRaceData();
-		int next = gpRaceData->m_worldID;
-		gTheGameManager.m_gameState = tGSDestroyWorld;
-		gTheGameManager.m_waiting = 0;
-		gTheGameManager.m_nextWorld = next;
+		int next = gpRaceData->WorldID;
+		gTheGameManager.GameState = tGSDestroyWorld;
+		gTheGameManager.Waiting = 0;
+		gTheGameManager.m_NextWorld = next;
 		return 1;
 	}
 	case tFoyerStatePrompt: {
-		unsigned int buttons = FUN_inline_SecondaryManager()->m_pControls->ReadButtons() & 0x202;
+		unsigned int buttons = FUN_inline_SecondaryManager()->pControls->ReadButtons() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
 		if (m_unk0x158 < 0.0f || buttons != 0) {
-			gTheGameManager.m_pNPCTextManager->RemoveNPCText();
+			gTheGameManager.pNPCTextManager->RemoveNPCText();
 			FreezePlayers(0);
-			m_state = tFoyerStateIdle;
+			m_State = tFoyerStateIdle;
 		}
 		break;
 	}
 	case tFoyerStateQuit:
 		EndFoyer();
-		if (m_exploreMode == 0 && m_exploreRequested == 0) {
-			gTheGameManager.m_gameState = tGSDestroyWorld;
-			gTheGameManager.m_waiting = 0;
+		if (m_ExploreMode == 0 && m_ExploreRequested == 0) {
+			gTheGameManager.GameState = tGSDestroyWorld;
+			gTheGameManager.Waiting = 0;
 			return 1;
 		}
 
-		int next = gpRaceData->m_worldID;
-		gTheGameManager.m_gameState = tGSDestroyWorld;
-		gTheGameManager.m_waiting = 0;
-		gTheGameManager.m_nextWorld = next;
+		int next = gpRaceData->WorldID;
+		gTheGameManager.GameState = tGSDestroyWorld;
+		gTheGameManager.Waiting = 0;
+		gTheGameManager.m_NextWorld = next;
 	}
 
 	return 1;
@@ -388,10 +388,10 @@ void cFoyerManager::EndFoyer()
 {
 	gTheGameManager.StopMusic();
 	gpInputSystem->SwitchAllForceFeedback(0);
-	m_racer->FreezePlayer(1);
-	gTheGameManager.m_pHUDManager->ClearAllHUDs();
+	m_pRacer->FreezePlayer(1);
+	gTheGameManager.pHUDManager->ClearAllHUDs();
 	gTheGameManager.DestroyFoyer();
-	m_state = tFoyerStateNone;
+	m_State = tFoyerStateNone;
 }
 
 // FUNCTION: LEGORACERS2 0x43aab0
@@ -403,45 +403,45 @@ void cFoyerManager::QuitFoyer()
 // FUNCTION: LEGORACERS2 0x43aac0
 void cFoyerManager::GoToWorld(int p_a)
 {
-	m_state = tFoyerStateTeleport;
-	m_teleportWorld = p_a;
-	gTheGameManager.m_pStoryManager->m_foyerStartSlot = gpRaceData->m_worldID + tFoyerHotSpotJumpPoint;
+	m_State = tFoyerStateTeleport;
+	m_TeleportWorld = p_a;
+	gTheGameManager.pStoryManager->m_FoyerStartSlot = gpRaceData->WorldID + tFoyerHotSpotJumpPoint;
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
 void cFoyerManager::GoToRace(int p_raceNumber)
 {
-	gpRaceData->m_trackID = p_raceNumber;
-	if (gpRaceData->m_worldID) {
+	gpRaceData->TrackID = p_raceNumber;
+	if (gpRaceData->WorldID) {
 		DoScreenFade(tFoyerStateStartRace);
-		gTheGameManager.m_pStoryManager->m_foyerStartSlot = p_raceNumber - 1;
+		gTheGameManager.pStoryManager->m_FoyerStartSlot = p_raceNumber - 1;
 	} else {
-		m_state = tFoyerStateStartRace;
-		gTheGameManager.m_pStoryManager->m_foyerStartSlot = p_raceNumber - 1;
+		m_State = tFoyerStateStartRace;
+		gTheGameManager.pStoryManager->m_FoyerStartSlot = p_raceNumber - 1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43ab40
 void cFoyerManager::GoToBonus(int p_a, int p_b)
 {
-	gpRaceData->m_trackID = p_a + 1;
+	gpRaceData->TrackID = p_a + 1;
 	DoScreenFade(tFoyerStateStartBonus);
-	gTheGameManager.m_pStoryManager->m_foyerStartSlot = p_b + tFoyerHotSpotBonus;
+	gTheGameManager.pStoryManager->m_FoyerStartSlot = p_b + tFoyerHotSpotBonus;
 }
 
 // FUNCTION: LEGORACERS2 0x43ab70
 void cFoyerManager::DoScreenFade(eFoyerStateType p_nextState)
 {
-	m_state = tFoyerStateFade;
-	m_nextState = p_nextState;
-	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(3, c_unk0x530c78);
+	m_State = tFoyerStateFade;
+	m_NextState = p_nextState;
+	gTheGameManager.pSecondaryEffectsManager->FadeScreen(3, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43aba0
 void cFoyerManager::FreezePlayers(int p_freeze)
 {
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		m_racer->FreezePlayer(p_freeze);
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		m_pRacer->FreezePlayer(p_freeze);
 	}
 
 	SetTargetPos(p_freeze == 0);
@@ -450,11 +450,11 @@ void cFoyerManager::FreezePlayers(int p_freeze)
 // FUNCTION: LEGORACERS2 0x43abf0
 int cFoyerManager::GetTargetPos(Vector& p_out)
 {
-	if (!m_hasPos) {
+	if (!m_HasPos) {
 		return 0;
 	}
 
-	p_out = m_pos;
+	p_out = m_Pos;
 	return 1;
 }
 
@@ -463,10 +463,10 @@ void cFoyerManager::SetTargetPos(int p_a)
 {
 	int other;
 	eStoryScript script;
-	if (gpRaceData->m_adventureMode != 0 && m_exploreMode == 0) {
+	if (gpRaceData->AdventureMode != 0 && m_ExploreMode == 0) {
 		if (p_a != 0) {
-			m_hasPos = 1;
-			gTheGameManager.m_pStoryManager->GetFoyerTarget(script, other);
+			m_HasPos = 1;
+			gTheGameManager.pStoryManager->GetFoyerTarget(script, other);
 			if (script != tStoryScriptNone) {
 				SetFoyerTargetTrigger(script);
 				return;
@@ -478,7 +478,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 			}
 		}
 
-		m_hasPos = 0;
+		m_HasPos = 0;
 	}
 }
 
@@ -488,10 +488,10 @@ void cFoyerManager::SetFoyerTargetTrigger(int p_index)
 	if (p_index >= 0 && p_index <= 6) {
 		cPositionalObj* object = (cPositionalObj*) cObject::GetcObject(g_progressScriptNames[p_index], 1, 0);
 		if (object) {
-			m_pos = object->m_pos;
-			m_hasPos = 1;
+			m_Pos = object->m_Pos;
+			m_HasPos = 1;
 		} else {
-			m_hasPos = 0;
+			m_HasPos = 0;
 		}
 	}
 }
@@ -499,12 +499,12 @@ void cFoyerManager::SetFoyerTargetTrigger(int p_index)
 // FUNCTION: LEGORACERS2 0x43ad10
 void cFoyerManager::SetFoyerTargetHotSpot(eFoyerHotSpotType p_index)
 {
-	cFoyerHotSpot* spot = m_hotSpots[p_index];
+	cFoyerHotSpot* spot = m_HotSpots[p_index];
 	if (spot) {
-		m_pos = spot->m_pos;
-		m_hasPos = 1;
+		m_Pos = spot->m_Pos;
+		m_HasPos = 1;
 	} else {
-		m_hasPos = 0;
+		m_HasPos = 0;
 	}
 }
 
@@ -525,7 +525,7 @@ void cFoyerManager::LoadJumpPointScripts(int p_set)
 
 			for (int j = 0; j < jumpCount; j++) {
 				GetJumpPointScriptFileName(name, p_set, i, j);
-				m_jumps[i][j] = cEventList::Create(name);
+				m_Jumps[i][j] = cEventList::Create(name);
 			}
 		}
 	}
@@ -539,10 +539,10 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 	for (int i = setCount - 1; i >= 0; i--) {
 		if (i != p_set) {
 			for (int j = 4; j >= 0; j--) {
-				if (m_jumps[i][j]) {
+				if (m_Jumps[i][j]) {
 					GetJumpPointScriptFileName(name, p_set, i, j);
 					cEventList::Destroy(name);
-					m_jumps[i][j] = 0;
+					m_Jumps[i][j] = 0;
 				}
 			}
 		}
@@ -557,13 +557,13 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int 
 	if (HasCommandLineSwitch("/levelname")) {
 		GetForceFeedbackDevice("/levelname", levelName, 0x40);
 		if (strcmp(levelName, "geoff#\\default world") == 0) {
-			sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", ScriptNameDirs[p_set],
+			sprintf(p_out.Name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", ScriptNameDirs[p_set],
 					ScriptNamePrefixes[p_world], ScriptNames[p_jump]);
 			return;
 		}
 	}
 
-	sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", ScriptNameDirs[p_set], ScriptNamePrefixes[p_world],
+	sprintf(p_out.Name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", ScriptNameDirs[p_set], ScriptNamePrefixes[p_world],
 			ScriptNames[p_jump]);
 }
 
@@ -571,10 +571,10 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int 
 void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 {
 	if (p_trigger != -1) {
-		m_scriptList = cEventList::GetEventList(g_progressScriptNames[p_trigger].m_name);
-		if (m_scriptList) {
-			m_script = p_trigger;
-			m_state = tFoyerStateScript;
+		m_pScriptList = cEventList::GetEventList(g_progressScriptNames[p_trigger].Name);
+		if (m_pScriptList) {
+			m_Script = p_trigger;
+			m_State = tFoyerStateScript;
 			SetTargetPos(0);
 		}
 	}
@@ -583,16 +583,16 @@ void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 // FUNCTION: LEGORACERS2 0x43b000
 void cFoyerManager::ActivateJumpPointScript(int p_world)
 {
-	int trigger = gTheGameManager.m_pStoryManager->GetStartOfFoyerScript(p_world);
-	cEventList* cutscene = m_jumps[p_world][trigger - tFoyerScriptJumpShort];
+	int trigger = gTheGameManager.pStoryManager->GetStartOfFoyerScript(p_world);
+	cEventList* cutscene = m_Jumps[p_world][trigger - tFoyerScriptJumpShort];
 	if (cutscene) {
 		if (!cutscene->IsRunning()) {
-			cutscene->Activate(m_racer, 1);
-			m_script = trigger;
-			m_scriptList = cutscene;
-			m_state = tFoyerStateScript;
+			cutscene->Activate(m_pRacer, 1);
+			m_Script = trigger;
+			m_pScriptList = cutscene;
+			m_State = tFoyerStateScript;
 			SetTargetPos(0);
-			m_hotSpot = p_world + tFoyerHotSpotJumpPoint;
+			m_HotSpot = p_world + tFoyerHotSpotJumpPoint;
 		}
 	}
 }
@@ -600,29 +600,29 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 // FUNCTION: LEGORACERS2 0x43b070
 void cFoyerManager::SetBossGate()
 {
-	if (gpRaceData->m_worldID != tWorldSandyBay && m_exploreMode == 0) {
-		cStoryManager* save = gTheGameManager.m_pStoryManager;
+	if (gpRaceData->WorldID != tWorldSandyBay && m_ExploreMode == 0) {
+		cStoryManager* save = gTheGameManager.pStoryManager;
 		cObject* barrier = cObject::GetcObject(String24("boss_barrier"), 0, 0);
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);
-		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_worldID, 5)) {
+		if (save->m_RaceBits.IsTrackUnlocked(gpRaceData->WorldID, 5)) {
 			if (barrier) {
 				barrier->GetControl().SetRenderSleep(1);
-				cCollisionSystem::DisableCollisions(barrier->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::DisableCollisions(barrier->pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier2) {
 				barrier2->GetControl().SetRenderSleep(0);
-				cCollisionSystem::EnableCollisions(barrier2->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::EnableCollisions(barrier2->pPhysicsObject->GetCollisionObject());
 			}
 		} else {
 			if (barrier2) {
 				barrier2->GetControl().SetRenderSleep(1);
-				cCollisionSystem::DisableCollisions(barrier2->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::DisableCollisions(barrier2->pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier) {
 				barrier->GetControl().SetRenderSleep(0);
-				cCollisionSystem::EnableCollisions(barrier->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::EnableCollisions(barrier->pPhysicsObject->GetCollisionObject());
 			}
 		}
 	}
@@ -645,8 +645,8 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			// Index the table itself, not &c_unk0x530c78: the standalone exe has no table after its float.
 			String24 name(Positions[slot + i * 2 - 1]);
 			cDirectionalObj* spot = (cDirectionalObj*) cObject::GetcObject(name, 1, 0);
-			character->SetPos(spot->m_pos);
-			character->SetRot(spot->m_rot);
+			character->SetPos(spot->m_Pos);
+			character->SetRot(spot->m_Rot);
 		} else {
 			character->SetPos(Hidden);
 		}
@@ -656,13 +656,13 @@ void cFoyerManager::SetChallengePositions(int p_state)
 	}
 
 	if (p_state == tStoryScriptIntro2) {
-		cStoryManager* story = gTheGameManager.m_pStoryManager;
-		if (story->m_raceBits.HasWorldBeenVisited(tWorldSandyBay)) {
+		cStoryManager* story = gTheGameManager.pStoryManager;
+		if (story->m_RaceBits.HasWorldBeenVisited(tWorldSandyBay)) {
 			cEventList* scene = cEventList::GetEventList("intro");
 			cGeneralMobile* node = (cGeneralMobile*) scene->GetActorSkeleton(1);
 			cDirectionalObj* spot = (cDirectionalObj*) cObject::GetcObject(String24("intro2_sparkypos"), 1, 0);
-			node->SetPos(spot->m_pos);
-			node->SetRot(spot->m_rot);
+			node->SetPos(spot->m_Pos);
+			node->SetRot(spot->m_Rot);
 		}
 	}
 }

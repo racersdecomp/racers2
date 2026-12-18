@@ -14,17 +14,17 @@
 
 // FUNCTION: LEGORACERS2 0x4b7550
 cLocalisationStringsManager::cLocalisationStringsManager()
-	: m_extensions(NULL), m_NumFiles(0)
+	: m_pFileExtensions(NULL), m_NumFiles(0)
 {
 	m_MaxFileSize = 0;
 	m_pBufferSpace = NULL;
-	m_numStrings = 0;
-	m_records = NULL;
-	m_strings = NULL;
-	m_lookup = NULL;
+	m_NumStrings = 0;
+	m_pOffsets = NULL;
+	m_Strings = NULL;
+	m_pOrderLookupTable = NULL;
 
 	String24 notAString("Not A String");
-	char* src = notAString.m_name;
+	char* src = notAString.Name;
 	wchar_t* dst = m_NotAString;
 	char c;
 	do {
@@ -37,16 +37,16 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 // FUNCTION: LEGORACERS2 0x4b75c0
 void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char* p_extensions, int p_numLanguages)
 {
-	m_fileName = p_name;
+	m_FileName = p_name;
 	m_NumFiles = p_numLanguages;
-	m_extensions = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
+	m_pFileExtensions = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
 		p_numLanguages * 4,
 		"Localisation - File extension array space"
 	);
 
 	int i;
 	const char* src = p_extensions;
-	char* dst = (char*) m_extensions;
+	char* dst = (char*) m_pFileExtensions;
 	for (i = 0; i < p_numLanguages; i++) {
 		strcpy(dst, src);
 		src += 4;
@@ -56,7 +56,7 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	m_MaxFileSize = 0;
 	for (i = 0; i < p_numLanguages; i++) {
 		SetFileExtension(i);
-		cFile file(m_fileName.m_name, tFileRead, NULL);
+		cFile file(m_FileName.Name, tFileRead, NULL);
 		int size = file.Size();
 		if (size > m_MaxFileSize) {
 			m_MaxFileSize = size;
@@ -67,7 +67,7 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	m_pBufferSpace = (int*) mm->GetMemory(m_MaxFileSize, "Localisation strings buffer");
 
 	SetFileExtension(0);
-	cFile file(m_fileName.m_name, tFileRead, NULL);
+	cFile file(m_FileName.Name, tFileRead, NULL);
 	int offset;
 	file.Read(&offset, 4, 1);
 	offset = offset * 4 + 8;
@@ -75,7 +75,7 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	file.CloseFile();
 
 	int count = *(int*) ((char*) m_pBufferSpace + offset);
-	m_lookup = (sLocalisationLookup*) cMemorySystem::GetMemorySys()->GetMemory(
+	m_pOrderLookupTable = (sLocalisationLookup*) cMemorySystem::GetMemorySys()->GetMemory(
 		count * 8,
 		"Localisation strings order lookup"
 	);
@@ -84,10 +84,10 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 // FUNCTION: LEGORACERS2 0x4b7740
 void cLocalisationStringsManager::Destroy()
 {
-	if (m_lookup) {
+	if (m_pOrderLookupTable) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_lookup);
-		m_lookup = NULL;
+		mm->FreeMemory(m_pOrderLookupTable);
+		m_pOrderLookupTable = NULL;
 	}
 
 	if (m_pBufferSpace) {
@@ -96,14 +96,14 @@ void cLocalisationStringsManager::Destroy()
 		m_pBufferSpace = NULL;
 	}
 
-	if (m_extensions) {
+	if (m_pFileExtensions) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_extensions);
-		m_extensions = NULL;
+		mm->FreeMemory(m_pFileExtensions);
+		m_pFileExtensions = NULL;
 	}
 
 	m_NumFiles = 0;
-	m_numStrings = 0;
+	m_NumStrings = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b77b0
@@ -124,7 +124,7 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 	}
 	else {
 		SetFileExtension(p_language);
-		cFile file(m_fileName.m_name, tFileRead, NULL);
+		cFile file(m_FileName.Name, tFileRead, NULL);
 		int size = file.Size();
 		file.Read(m_pBufferSpace, size, 1);
 		file.CloseFile();
@@ -132,25 +132,25 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 
 	int* p = m_pBufferSpace;
 	p += *p + 3;
-	m_numStrings = *p++;
-	m_records = (char*) p;
+	m_NumStrings = *p++;
+	m_pOffsets = (char*) p;
 
-	for (int i = 0; i < m_numStrings; i++) {
+	for (int i = 0; i < m_NumStrings; i++) {
 		p = (int*) ((char*) p + m_StringLookupEntrySize - 4);
-		*p -= (m_numStrings - i) * m_StringLookupEntrySize;
+		*p -= (m_NumStrings - i) * m_StringLookupEntrySize;
 		*p = (*p + m_StringLookupEntrySize - 4) >> 1;
 		p++;
 	}
 
-	m_strings = (wchar_t*) p;
+	m_Strings = (wchar_t*) p;
 	SetUpOrderLookupTable();
 }
 
 // FUNCTION: LEGORACERS2 0x4b78c0
 int cLocalisationStringsManager::GetString(int p_index, wchar_t*& p_string)
 {
-	if (p_index >= 0 && p_index < m_numStrings) {
-		p_string = m_strings + *(int*) (m_records + m_StringLookupEntrySize * (p_index + 1) - 4);
+	if (p_index >= 0 && p_index < m_NumStrings) {
+		p_string = m_Strings + *(int*) (m_pOffsets + m_StringLookupEntrySize * (p_index + 1) - 4);
 		return 1;
 	}
 
@@ -162,7 +162,7 @@ int cLocalisationStringsManager::GetString(int p_index, wchar_t*& p_string)
 int cLocalisationStringsManager::GetString(const String24& p_key, wchar_t*& p_string)
 {
 	int lo = 0;
-	int hi = m_numStrings - 1;
+	int hi = m_NumStrings - 1;
 	int index = -1;
 
 	while (index == -1) {
@@ -171,10 +171,10 @@ int cLocalisationStringsManager::GetString(const String24& p_key, wchar_t*& p_st
 		}
 
 		int mid = ((hi - lo) >> 1) + lo;
-		sLocalisationLookup* entry = &m_lookup[mid];
-		int cmp = strcmp(p_key.m_name, entry->m_key);
+		sLocalisationLookup* entry = &m_pOrderLookupTable[mid];
+		int cmp = strcmp(p_key.Name, entry->m_pKey);
 		if (cmp == 0) {
-			index = entry->m_index;
+			index = entry->m_Index;
 		}
 		else if (cmp < 0) {
 			hi = mid - 1;
@@ -190,27 +190,27 @@ int cLocalisationStringsManager::GetString(const String24& p_key, wchar_t*& p_st
 // FUNCTION: LEGORACERS2 0x4b79c0
 void cLocalisationStringsManager::SetFileExtension(int p_language)
 {
-	char* ext = m_fileName.GetFileExtension();
+	char* ext = m_FileName.GetFileExtension();
 	if (ext) {
-		strcpy(ext, m_extensions[p_language]);
+		strcpy(ext, m_pFileExtensions[p_language]);
 		return;
 	}
 
 	char buffer[12];
-	sprintf(buffer, ".%s", m_extensions[p_language]);
-	strcat(m_fileName.m_name, buffer);
+	sprintf(buffer, ".%s", m_pFileExtensions[p_language]);
+	strcat(m_FileName.Name, buffer);
 }
 
 // FUNCTION: LEGORACERS2 0x4b7a60
 void cLocalisationStringsManager::SetUpOrderLookupTable()
 {
-	char* key = m_records;
-	for (int i = 0; i < m_numStrings; i++, key += m_StringLookupEntrySize) {
+	char* key = m_pOffsets;
+	for (int i = 0; i < m_NumStrings; i++, key += m_StringLookupEntrySize) {
 		int lo = 0;
 		int hi = i;
 		while (lo < hi) {
 			int mid = ((hi - lo) >> 1) + lo;
-			int cmp = strcmp(m_lookup[mid].m_key, key);
+			int cmp = strcmp(m_pOrderLookupTable[mid].m_pKey, key);
 			if (cmp == 0) {
 				lo = mid;
 				break;
@@ -228,11 +228,11 @@ void cLocalisationStringsManager::SetUpOrderLookupTable()
 		}
 
 		for (int j = i - 1; j >= lo; j--) {
-			m_lookup[j + 1] = m_lookup[j];
+			m_pOrderLookupTable[j + 1] = m_pOrderLookupTable[j];
 		}
 
-		m_lookup[lo].m_key = key;
-		m_lookup[lo].m_index = i;
+		m_pOrderLookupTable[lo].m_pKey = key;
+		m_pOrderLookupTable[lo].m_Index = i;
 	}
 }
 

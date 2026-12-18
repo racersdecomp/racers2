@@ -8,19 +8,19 @@ struct cTextureUV {
 	cTextureUV() {}
 	cTextureUV(float p_u, float p_v)
 	{
-		m_u = p_u;
-		m_v = p_v;
+		U = p_u;
+		V = p_v;
 	}
 	// Both components in place (no temporary): texture corners (0x40b6f0, the 0x47e3e0 node texture) and the
 	// whole-texture uv pairs; the original stores the constants straight into the member. UNSURE-NAME
 	void Set(float p_u, float p_v)
 	{
-		m_u = p_u;
-		m_v = p_v;
+		U = p_u;
+		V = p_v;
 	}
 
-	float m_u; // 0x00
-	float m_v; // 0x04
+	float U; // 0x00
+	float V; // 0x04
 };
 
 #endif // TEXTUREUV_H

@@ -12,7 +12,7 @@
 #define DUSTPUFFS_FILE "C:\\Dev\\Lego Racers 2\\Game Code\\Effects\\Dust Puffs.cpp"
 
 // FUNCTION: LEGORACERS2 0x470710
-cEffectDustPuffs::cEffectDustPuffs() : m_head(0), m_tail(0), m_texture(-1)
+cEffectDustPuffs::cEffectDustPuffs() : m_Bottom(0), m_Top(0), m_Texture(-1)
 {
 }
 
@@ -20,37 +20,37 @@ cEffectDustPuffs::cEffectDustPuffs() : m_head(0), m_tail(0), m_texture(-1)
 void cEffectDustPuffs::Initialise()
 {
 	for (int i = 0; i < 0x200; i++) {
-		m_nodes[i] = 0;
+		m_pParticles[i] = 0;
 	}
 
 	// Original line 47 of Dust Puffs.cpp.
 	LR2_ASSERT_AT(47, DUSTPUFFS_FILE, !IsInitialised(), "Object Already Initialised");
 
-	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", tMapTypeBase, -1, 1, 1);
-	m_head = 0;
-	m_tail = 0;
+	m_Texture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", tMapTypeBase, -1, 1, 1);
+	m_Bottom = 0;
+	m_Top = 0;
 	gParticleManager.RegisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4707b0
 int cEffectDustPuffs::IsInitialised() const
 {
-	return m_texture != -1;
+	return m_Texture != -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4707c0
 void cEffectDustPuffs::FreeAllParticles()
 {
 	for (unsigned int i = 0; i < 0x200; i++) {
-		m_head = i;
-		if (ParticleIsValid(m_nodes[i])) {
+		m_Bottom = i;
+		if (ParticleIsValid(m_pParticles[i])) {
 			FreeParticle(i);
 		}
-		m_nodes[i] = 0;
+		m_pParticles[i] = 0;
 	}
 
-	m_head = 0;
-	m_tail = 0;
+	m_Bottom = 0;
+	m_Top = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x470810
@@ -58,16 +58,16 @@ void cEffectDustPuffs::Shutdown()
 {
 	FreeAllParticles();
 	gParticleManager.UnregisterRenderer(this);
-	cRenderer::Instance()->UnloadTexture(m_texture, 1);
-	m_texture = -1;
+	cRenderer::Instance()->UnloadTexture(m_Texture, 1);
+	m_Texture = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x470850
 int cEffectDustPuffs::Update()
 {
 	unsigned int end = FUN_inline_End();
-	for (unsigned int i = m_head; i < end; i++) {
-		cParticle* node = m_nodes[i & 0x1ff];
+	for (unsigned int i = m_Bottom; i < end; i++) {
+		cParticle* node = m_pParticles[i & 0x1ff];
 		if (!UpdateParticle(node)) {
 			FreeParticle(i & 0x1ff);
 		}
@@ -115,7 +115,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 
 	cBGRA color = p_node->GetColourStore();
 	color *= fade;
-	p_node->m_colour = color;
+	p_node->Colour = color;
 	p_node->m_userInts[0]++;
 	return 1;
 }
@@ -123,7 +123,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 // FUNCTION: LEGORACERS2 0x4709e0
 void cEffectDustPuffs::Render()
 {
-	cRenderer::Instance()->m_caches[0]->Add(tEffectRenderer, 0, this, 0);
+	cRenderer::Instance()->Caches[0]->Add(tEffectRenderer, 0, this, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
@@ -132,18 +132,18 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 
 	unsigned int end = FUN_inline_End();
-	unsigned int i = m_head;
+	unsigned int i = m_Bottom;
 
 	for (; i < end; i++) {
-		cParticle* node = m_nodes[i & 0x1ff];
+		cParticle* node = m_pParticles[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			cRenderer::Instance()->SetupParticleRendering(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->SetupParticleRendering(node->Texture.Page, node->Transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
 
-	for (i = m_head; i < end; i++) {
-		cParticle* node = m_nodes[i & 0x1ff];
+	for (i = m_Bottom; i < end; i++) {
+		cParticle* node = m_pParticles[i & 0x1ff];
 		if (ParticleIsValid(node)) {
 			cRenderer::Instance()->RenderParticle(*node);
 		}
@@ -155,17 +155,17 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 // FUNCTION: LEGORACERS2 0x470ad0
 void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_color, float p_size, float p_unused)
 {
-	if (cRenderer::Instance()->m_detailLevel > 3) {
+	if (cRenderer::Instance()->DetailLevel > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
 			node->SetColour(p_color);
 			node->SetColourStore(p_color);
 			node->FUN_inline_SetSize(p_size, p_size);
-			node->m_maxSize = 0.25f;
+			node->MaxSize = 0.25f;
 			node->GetPosition() = p_pos;
 			node->m_userInts[0] = 0;
-			node->m_transparency = tAdditiveColour;
-			node->m_texture = cTextureRect(m_texture, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
+			node->Transparency = tAdditiveColour;
+			node->Texture = cTextureRect(m_Texture, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 		}
 	}
 }
@@ -179,13 +179,13 @@ int cEffectDustPuffs::ParticleIsValid(cParticle* p_node) const
 // FUNCTION: LEGORACERS2 0x470bb0
 int cEffectDustPuffs::FreeParticle(unsigned int p_index)
 {
-	if (!ParticleIsValid(m_nodes[p_index])) {
+	if (!ParticleIsValid(m_pParticles[p_index])) {
 		return 0;
 	}
 
-	gParticleManager.FreeParticle(m_nodes[p_index]);
-	m_nodes[p_index] = 0;
-	m_head++;
+	gParticleManager.FreeParticle(m_pParticles[p_index]);
+	m_pParticles[p_index] = 0;
+	m_Bottom++;
 	return 1;
 }
 
@@ -197,15 +197,15 @@ cParticle* cEffectDustPuffs::GetFreeParticle()
 		return 0;
 	}
 
-	if (m_tail >= 0xffffffff) {
+	if (m_Top >= 0xffffffff) {
 		FreeAllParticles();
 	}
 
-	unsigned int index = m_tail++ & 0x1ff;
-	if (ParticleIsValid(m_nodes[index])) {
+	unsigned int index = m_Top++ & 0x1ff;
+	if (ParticleIsValid(m_pParticles[index])) {
 		FreeParticle(index);
 	}
 
-	m_nodes[index] = node;
+	m_pParticles[index] = node;
 	return node;
 }

@@ -23,7 +23,7 @@ typedef cEventList cBonusSound; // (scripttrigger.h; g13's cutscene.h)
 // View of the particle that cTriggerManager::m_node points to (the marker over the nearest passenger).
 struct sBonusListener {
 	char m_unk0x00[0x10]; // 0x00
-	Vector m_position;     // 0x10 cParticle position. UNSURE-NAME
+	Vector m_Position;     // 0x10 cParticle position. UNSURE-NAME
 };
 
 #endif // BONUSSUPPORT_H

@@ -12,14 +12,14 @@ cRegisterFoyerHotSpot RegisterFoyerHotSpot = cRegisterFoyerHotSpot("cFoyerHotSpo
 void cFoyerHotSpot::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	gTheGameManager.m_pFoyerManager->RegisterHotSpot(this);
+	gTheGameManager.pFoyerManager->RegisterHotSpot(this);
 }
 
 // FUNCTION: LEGORACERS2 0x43c310
 void cFoyerHotSpot::ShutDownObject()
 {
-	if (gTheGameManager.m_pFoyerManager) {
-		gTheGameManager.m_pFoyerManager->UnregisterHotSpot(this);
+	if (gTheGameManager.pFoyerManager) {
+		gTheGameManager.pFoyerManager->UnregisterHotSpot(this);
 	}
 
 	cObject::ShutDownObject();
@@ -29,10 +29,10 @@ void cFoyerHotSpot::ShutDownObject()
 int cFoyerHotSpot::CheckObjectActivation(const Vector& p_pos) const
 {
 	Vector d = p_pos;
-	d -= m_pos;
+	d -= m_Pos;
 
 	float distSq = d.GetLengthSquared();
-	if (m_radiusSq > distSq) {
+	if (m_RadiusSq > distSq) {
 		return 1;
 	}
 

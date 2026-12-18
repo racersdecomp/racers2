@@ -17,10 +17,10 @@ class cSoundVoice;
 
 // Four colour bytes; the packed ARGB value is read through a cast.
 struct sColorBytes {
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
+	unsigned char m_R;
+	unsigned char m_G;
+	unsigned char m_B;
+	unsigned char m_A;
 };
 
 // The singleton. Slot 4 builds the sprites, the sound and the light, slot 7 releases them.
@@ -43,13 +43,13 @@ public:
 
 	int m_unk0x58;                  // 0x58
 	void* m_unk0x5c;                // 0x5c
-	int m_active;                   // 0x60
-	float m_time;                   // 0x64
-	float m_phase;                  // 0x68
-	cOverlay* m_sprites[3];   // 0x6c
-	cSoundVoice* m_voice;           // 0x78
-	cParticle* m_node;       // 0x7c
-	int m_texture;                  // 0x80
+	int m_Active;                   // 0x60
+	float m_Time;                   // 0x64
+	float m_Phase;                  // 0x68
+	cOverlay* m_Sprites[3];   // 0x6c
+	cSoundVoice* m_pVoice;           // 0x78
+	cParticle* m_pNode;       // 0x7c
+	int m_Texture;                  // 0x80
 };
 
 

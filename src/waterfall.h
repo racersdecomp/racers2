@@ -28,21 +28,21 @@ struct sInitWaterFall : public sInitCObject {
 	{
 	}
 
-	String24 m_source;            // 0x34 name of the object whose model gives the path of the fall
-	int m_mode;                  // 0x4c 0 - 3: direction in which the texture scrolls
-	cRGBA m_color;                // 0x50 r, g, b, a (PS2 cRGBA)
-	float m_intensity;           // 0x54 0 - 1
-	float m_scroll[2];           // 0x58 texture scroll per update
-	String24 m_second;            // 0x60 name of the water sheet the fall lands in
-	float m_scale;               // 0x78
+	String24 m_Source;            // 0x34 name of the object whose model gives the path of the fall
+	int m_Mode;                  // 0x4c 0 - 3: direction in which the texture scrolls
+	cRGBA m_Color;                // 0x50 r, g, b, a (PS2 cRGBA)
+	float m_Intensity;           // 0x54 0 - 1
+	float m_Scroll[2];           // 0x58 texture scroll per update
+	String24 m_Second;            // 0x60 name of the water sheet the fall lands in
+	float m_Scale;               // 0x78
 };
 
 // A vertex of the path of the fall, with the direction it faces and the distance to the previous one.
 // SIZE 0x1c
 struct sWaterFallPoint {
-	Vector m_pos;   // 0x00
-	Vector m_dir;   // 0x0c
-	float m_dist;  // 0x18
+	Vector m_Pos;   // 0x00
+	Vector m_Dir;   // 0x0c
+	float m_Dist;  // 0x18
 };
 
 // SIZE 0x4dc
@@ -68,27 +68,27 @@ public:
 	void CreateWaterDrops();
 	void UpdateWaterDrops();
 
-	sInitWaterFall m_desc;                // 0x058
-	cObject* m_target;                    // 0x0d4 object found by m_desc.m_source
-	cObject* m_target2;                   // 0x0d8 object found by m_desc.m_second
-	cParticle* m_spray[0x20];      // 0x0dc
-	cParticle* m_drops[0x20];      // 0x15c
-	cParticle* m_splash[0x40];     // 0x1dc
-	sWaterFallPoint m_points[16];         // 0x2dc
+	sInitWaterFall m_Desc;                // 0x058
+	cObject* m_pTarget;                    // 0x0d4 object found by m_desc.m_source
+	cObject* m_pTarget2;                   // 0x0d8 object found by m_desc.m_second
+	cParticle* m_Spray[0x20];      // 0x0dc
+	cParticle* m_Drops[0x20];      // 0x15c
+	cParticle* m_Splash[0x40];     // 0x1dc
+	sWaterFallPoint m_Points[16];         // 0x2dc
 	int m_numPoints;                      // 0x49c
-	int m_texDrop;                        // 0x4a0 water droplet texture
-	int m_texSmoke;                       // 0x4a4 smoke texture
+	int m_TexDrop;                        // 0x4a0 water droplet texture
+	int m_TexSmoke;                       // 0x4a4 smoke texture
 	float m_minY;                         // 0x4a8
-	float m_length;                       // 0x4ac total length of the path
-	float m_scrollU;                      // 0x4b0
-	float m_scrollV;                      // 0x4b4
-	float m_radius;                       // 0x4b8
+	float m_Length;                       // 0x4ac total length of the path
+	float m_ScrollU;                      // 0x4b0
+	float m_ScrollV;                      // 0x4b4
+	float m_Radius;                       // 0x4b8
 	int m_numSpray;                       // 0x4bc
 	int m_numDrops;                       // 0x4c0
 	int m_numSplash;                      // 0x4c4
-	cBGRA m_color;                   // 0x4c8
-	Vector m_centre;                       // 0x4cc
-	int m_isEditor;                      // 0x4d8 1 in the editor: the targets are re-fetched every update
+	cBGRA m_Color;                   // 0x4c8
+	Vector m_Centre;                       // 0x4cc
+	int m_IsEditor;                      // 0x4d8 1 in the editor: the targets are re-fetched every update
 };
 
 // Description of a steam point, 0xa0 bytes (the object keeps a copy at +0x58).
@@ -99,21 +99,21 @@ struct sInitSteamPoint : public sInitCObject {
 	{
 	}
 
-	Vector m_pos;              // 0x34
-	Quaternion m_rot;          // 0x40
-	cRGBA m_color;             // 0x50 r, g, b, a (PS2 cRGBA)
-	float m_lifetime;          // 0x54 seconds a particle lives; the fade ticks and scales are fractions of it
-	float m_sizeGrowth;        // 0x58 size added per unit of particle age
-	float m_baseSize;          // 0x5c size at age 0
-	float m_emitRadius;        // 0x60 radius the particles are emitted in
-	float m_height;            // 0x64 height of the cone
+	Vector m_Pos;              // 0x34
+	Quaternion m_Rot;          // 0x40
+	cRGBA m_Color;             // 0x50 r, g, b, a (PS2 cRGBA)
+	float m_Lifetime;          // 0x54 seconds a particle lives; the fade ticks and scales are fractions of it
+	float m_SizeGrowth;        // 0x58 size added per unit of particle age
+	float m_BaseSize;          // 0x5c size at age 0
+	float m_EmitRadius;        // 0x60 radius the particles are emitted in
+	float m_Height;            // 0x64 height of the cone
 	float m_unk0x68;           // 0x68 particle count / 16
-	float m_speed;             // 0x6c emission speed
-	float m_spin;              // 0x70 spin per unit of age
-	float m_opacity;           // 0x74 opacity of the colour
-	String24 m_target;         // 0x78 name of the object the point is attached to
-	Vector m_offset;           // 0x90 offset from that object
-	int m_startAsleep;         // 0x9c nonzero = the point starts with render and update asleep. UNSURE-NAME
+	float m_Speed;             // 0x6c emission speed
+	float m_Spin;              // 0x70 spin per unit of age
+	float m_Opacity;           // 0x74 opacity of the colour
+	String24 m_Target;         // 0x78 name of the object the point is attached to
+	Vector m_Offset;           // 0x90 offset from that object
+	int m_StartAsleep;         // 0x9c nonzero = the point starts with render and update asleep. UNSURE-NAME
 };
 
 // SIZE 0x150
@@ -133,23 +133,23 @@ public:
 	void AttachToObject(cMobilePhysics* p_object, Vector& p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();
 
-	sInitSteamPoint m_desc;               // 0x058
-	cParticle** m_particles;       // 0x0f8
+	sInitSteamPoint m_Desc;               // 0x058
+	cParticle** m_ppParticles;       // 0x0f8
 	int m_numParticles;                   // 0x0fc
-	int m_texture;                        // 0x100
-	cBGRA m_color;                   // 0x104
-	cBGRA m_color2;                  // 0x108
-	Vector m_velocity;                     // 0x10c
-	Vector m_velocity2;                    // 0x118
-	Vector m_centre;                       // 0x124
-	float m_radius;                       // 0x130
-	float m_rate;                         // 0x134
-	int m_fadeInEnd;                     // 0x138 age (x256) at which the fade-in ends
-	int m_fadeOutStart;                  // 0x13c age at which the fade-out starts
-	int m_fadeOutEnd;                    // 0x140 age at which the particle is freed
-	int m_fadeInScale;                   // 0x144 opacity scale of the fade-in
-	int m_fadeOutScale;                  // 0x148 opacity scale of the fade-out
-	cAtomPhysics* m_attached;                 // 0x14c
+	int m_Texture;                        // 0x100
+	cBGRA m_Color;                   // 0x104
+	cBGRA m_Color2;                  // 0x108
+	Vector m_Velocity;                     // 0x10c
+	Vector m_Velocity2;                    // 0x118
+	Vector m_Centre;                       // 0x124
+	float m_Radius;                       // 0x130
+	float m_Rate;                         // 0x134
+	int m_FadeInEnd;                     // 0x138 age (x256) at which the fade-in ends
+	int m_FadeOutStart;                  // 0x13c age at which the fade-out starts
+	int m_FadeOutEnd;                    // 0x140 age at which the particle is freed
+	int m_FadeInScale;                   // 0x144 opacity scale of the fade-in
+	int m_FadeOutScale;                  // 0x148 opacity scale of the fade-out
+	cAtomPhysics* m_pAttached;                 // 0x14c
 };
 
 class cObjectFactory;

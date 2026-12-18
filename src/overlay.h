@@ -18,70 +18,70 @@ class cLocalisationStringsManager;
 
 // SIZE 0x58
 struct cOverlay {
-	cOverlay() : m_flags(0) {}
+	cOverlay() : Flags(0) {}
 
 	void ReInitialise(const sOverlayProps* p_desc);                  // init
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
 	void SetPosition(const sPoint& p_pos);
-	const sPoint& GetPosition() const { return m_desc.m_rect[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
+	const sPoint& GetPosition() const { return Desc.Positions[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
 	void MovePosition(const sPoint& p_delta);
 	void SetSize(const sPoint& p_size);                               // negative components are kept
 	void GetSize(sPoint& p_size);
 	void GetOverlayBounds(sPoint& p_min, sPoint& p_max) const;
 	void SetTexture(const cTextureUV& p_uv0, const cTextureUV& p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
-	void SetTextureRect(const cTextureRect& p_rect) { m_desc.m_texture = p_rect; } // inline; 0x419cb0 and 0x433c50 count it
+	void SetTextureRect(const cTextureRect& p_rect) { Desc.Texture = p_rect; } // inline; 0x419cb0 and 0x433c50 count it
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetAngle(float p_unk);
-	float GetAngle() const { return m_desc.m_angle; } // op64 (worldsnow.cpp). UNSURE-NAME
+	float GetAngle() const { return Desc.Angle; } // op64 (worldsnow.cpp). UNSURE-NAME
 	void SetLayer(int p_layer);
 	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);           // clip rectangle
 
-	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
-	sOverlayProps m_desc; // 0x04
+	unsigned int Flags;      // 0x00 bit 0: in use, bit 1: visible
+	sOverlayProps Desc; // 0x04
 	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
 // SIZE 0x34
 struct sTextStringProps {
-	void SetPosition(float p_x, float p_y) { m_pos = sPoint(p_x, p_y); } // op63: was a file-local copy in screenprinter.cpp. UNSURE-NAME
-	sTextStringProps() : m_font(0), m_color(0xffffffffu)
+	void SetPosition(float p_x, float p_y) { Position = sPoint(p_x, p_y); } // op63: was a file-local copy in screenprinter.cpp. UNSURE-NAME
+	sTextStringProps() : m_font(0), Colour(0xffffffffu)
 	{
-		m_flags = 0;
-		m_layer = 0;
-		m_scale = 1.0f;
-		m_speed = 0;
-		m_viewport = tOverlayCameraFull;
-		m_clip[0] = sPoint(0.0f, 0.0f);
-		m_clip[1] = sPoint(1.0f, 1.0f);
+		TextFlags = 0;
+		Layer = 0;
+		Scale = 1.0f;
+		WorkTime = 0;
+		OverlayCamera = tOverlayCameraFull;
+		ClipWindow[0] = sPoint(0.0f, 0.0f);
+		ClipWindow[1] = sPoint(1.0f, 1.0f);
 	}
 
 	struct cFont* m_font;  // 0x00
-	cBGRA m_color;         // 0x04 PS2 Colour
-	sPoint m_pos;           // 0x08 PS2 Position
-	sPoint m_clip[2];       // 0x10 PS2 ClipWindow
-	unsigned int m_flags;  // 0x20 bits 0-1: alignment (1 centre, 2 right), 2: fixed width digits,
+	cBGRA Colour;         // 0x04 PS2 Colour
+	sPoint Position;           // 0x08 PS2 Position
+	sPoint ClipWindow[2];       // 0x10 PS2 ClipWindow
+	unsigned int TextFlags;  // 0x20 bits 0-1: alignment (1 centre, 2 right), 2: fixed width digits,
 	                       //      3: scaled, 4: typewriter, 5: wave, 6: pulse
-	int m_layer;           // 0x24
-	float m_scale;         // 0x28
-	float m_speed;         // 0x2c
-	eOverlayCamera m_viewport; // 0x30
+	int Layer;           // 0x24
+	float Scale;         // 0x28
+	float WorkTime;         // 0x2c
+	eOverlayCamera OverlayCamera; // 0x30
 };
 
 // One glyph of a font: its place in a font texture. The u / v / du / dv values are texture
 // coordinates after the constructor has finished; w / h are pixel sizes.
 // SIZE 0x1c
 struct sFontGlyph {
-	int m_texture; // 0x00
-	float m_u;     // 0x04
-	float m_v;     // 0x08
-	float m_w;     // 0x0c
-	float m_h;     // 0x10
-	float m_du;    // 0x14
-	float m_dv;    // 0x18
+	int m_Texture; // 0x00
+	float m_U;     // 0x04
+	float m_V;     // 0x08
+	float m_W;     // 0x0c
+	float m_H;     // 0x10
+	float m_Du;    // 0x14
+	float m_Dv;    // 0x18
 };
 
 // Font used by cTextString and the on-screen fonts (unit 0x4c3450, font.cpp). Built from a .tga
@@ -91,8 +91,8 @@ struct cFont {
 	// The glyph size from a scale in 640 x 480 screen units (op63: was fontset.cpp's file-local copy). UNSURE-NAME
 	void SetSize(float p_x, float p_y)
 	{
-		m_xScale = p_x * 0.0015625f;
-		m_yScale = p_y * 0.0020833334f;
+		XScale = p_x * 0.0015625f;
+		YScale = p_y * 0.0020833334f;
 	}
 	// The original's constructors are inline and call out-of-line initialisers: 0x4c3540 returns
 	// 1 / 0 (ignored by every caller) and 0x4c3ed0 returns nothing, so neither is a real
@@ -114,25 +114,25 @@ struct cFont {
 
 	// Scaled metrics: the same products are written at every text layout site (text string, text box,
 	// HUD, special glyphs), i.e. one accessor each.
-	float GetHeight() const { return m_maxHeight * m_yScale; }
-	float GetSpaceWidth() const { return m_spaceWidth * m_xScale; }
-	float GetNumberWidth() const { return (m_pixelsBetweenCharacters + m_maxNumberWidth) * m_xScale; }
+	float GetHeight() const { return MaxHeight * YScale; }
+	float GetSpaceWidth() const { return SpaceWidth * XScale; }
+	float GetNumberWidth() const { return (PixelsBetweenCharacters + MaxNumberWidth) * XScale; }
 
-	int m_id;                       // 0x00
-	int m_bits;                     // 0x04 bits per pixel of the glyph bitmaps
-	int m_numGlyphs;                // 0x08
-	int m_material;                  // 0x0c
+	int Handle;                       // 0x00
+	int BitsPerPixel;                     // 0x04 bits per pixel of the glyph bitmaps
+	int Characters;                // 0x08
+	int Material;                  // 0x0c
 	int TextureSize;                  // 0x10 width and height of each font texture
-	float m_xScale;                // 0x14 character width scale
-	float m_yScale;                // 0x18 character height scale
-	float m_maxWidth;                // 0x1c widest glyph - 2
-	float m_maxHeight;                // 0x20 glyph row height
-	float m_maxNumberWidth;                // 0x24 widest digit
-	float m_spaceWidth;                // 0x28 width of a space
-	float m_pixelsBetweenCharacters;                // 0x2c 1.0 (gap added to every width)
-	sFontGlyph m_glyphs[0x100];     // 0x30
+	float XScale;                // 0x14 character width scale
+	float YScale;                // 0x18 character height scale
+	float MaxWidth;                // 0x1c widest glyph - 2
+	float MaxHeight;                // 0x20 glyph row height
+	float MaxNumberWidth;                // 0x24 widest digit
+	float SpaceWidth;                // 0x28 width of a space
+	float PixelsBetweenCharacters;                // 0x2c 1.0 (gap added to every width)
+	sFontGlyph CharacterInfo[0x100];     // 0x30
 	unsigned char CharacterLookup[0x100]; // 0x1c30 character -> glyph index (0xff: none)
-	int m_ids[8];                   // 0x1d30 texture ids
+	int TexturePages[8];                   // 0x1d30 texture ids
 	int NumTextures;                   // 0x1d50
 };
 
@@ -140,9 +140,9 @@ struct cFont {
 // VTABLE: LEGORACERS2 0x535ca0
 class cTextString {
 public:
-	cTextString() : m_flags(0), StringWidth(0)
+	cTextString() : Flags(0), StringWidth(0)
 	{
-		m_text[0] = 0;
+		Text[0] = 0;
 	}
 	~cTextString() {}
 
@@ -172,12 +172,12 @@ public:
 	int GetNumChars() const;                                          // length
 	void GetStringBounds(sPoint& p_min, sPoint& p_max) const;               // bounds
 
-	wchar_t m_text[0x100];          // 0x004
-	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible
-	sTextStringProps m_desc;        // 0x208
-	unsigned char m_markers[8];     // 0x23c positions of the special glyphs in m_text
-	int m_numMarkers;               // 0x244
-	float m_time;                   // 0x248
+	wchar_t Text[0x100];          // 0x004
+	unsigned int Flags;           // 0x204 bit 0: in use, bit 1: visible
+	sTextStringProps Desc;        // 0x208
+	unsigned char Markers[8];     // 0x23c positions of the special glyphs in m_text
+	int NumMarkers;               // 0x244
+	float Time;                   // 0x248
 	int Counter;                        // 0x24c PS2 Counter: typewriter position
 	float StringWidth;              // 0x250 PS2 StringWidth
 	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, unreferenced (no PC code) (hdr28)
@@ -185,14 +185,14 @@ public:
 
 // SIZE 0x08
 struct sOverlaySpriteNode {
-	cOverlay* m_item;     // 0x00
-	sOverlaySpriteNode* m_next; // 0x04
+	cOverlay* m_pItem;     // 0x00
+	sOverlaySpriteNode* m_pNext; // 0x04
 };
 
 // SIZE 0x08
 struct sOverlayTextNode {
-	cTextString* m_item;     // 0x00
-	sOverlayTextNode* m_next; // 0x04
+	cTextString* m_pItem;     // 0x00
+	sOverlayTextNode* m_pNext; // 0x04
 };
 
 class cSpecialCharManager; // special glyph table: specialglyphs.h (moved above cOverlayManager, hdr28)
@@ -217,18 +217,18 @@ public:
 	void UnregisterLocalisationManager(cLocalisationStringsManager* p_unk);
 	void RegisterSpecialCharManager(cSpecialCharManager* p_unk);
 
-	cOverlay m_sprites[300];          // 0x00058
-	sOverlaySpriteNode m_spriteNodes[300];  // 0x06778
-	sOverlaySpriteNode* m_spriteFree;       // 0x070d8
-	sOverlaySpriteNode* m_spriteLayers[16]; // 0x070dc
-	cTextString m_texts[200];              // 0x0711c
-	sOverlayTextNode m_textNodes[200];      // 0x242bc
-	sOverlayTextNode* m_textFree;           // 0x248fc
-	sOverlayTextNode* m_textLayers[16];     // 0x24900
-	int m_numFrontLayers;                   // 0x24940 layers drawn by RenderOverlay(1)
+	cOverlay Overlays[300];          // 0x00058
+	sOverlaySpriteNode OverlayListItems[300];  // 0x06778
+	sOverlaySpriteNode* m_pOverlayListFree;       // 0x070d8
+	sOverlaySpriteNode* m_pOverlayListLayer[16]; // 0x070dc
+	cTextString TextStrings[200];              // 0x0711c
+	sOverlayTextNode TextStringListItems[200];      // 0x242bc
+	sOverlayTextNode* m_pTextStringListFree;           // 0x248fc
+	sOverlayTextNode* m_pTextStringListLayer[16];     // 0x24900
+	int m_NumLayersOnTop;                   // 0x24940 layers drawn by RenderOverlay(1)
 	int m_bSplitScreenHorizontal;                       // 0x24944
-	cLocalisationStringsManager* m_pLocalisationManager;// 0x24948
-	cSpecialCharManager* m_pSpecialCharManager;   // 0x2494c
+	cLocalisationStringsManager* pLocalisationManager;// 0x24948
+	cSpecialCharManager* pSpecialCharManager;   // 0x2494c
 	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, unreferenced (no PC code) (hdr28)
 	void CopyOverlay(cOverlay* p_overlay); // PS2 cOverlayManager::CopyOverlay(cOverlay*) (Overlay.cpp, unreferenced); declaration only, no PC body; return type not attested (op126)
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG

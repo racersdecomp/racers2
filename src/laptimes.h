@@ -14,7 +14,7 @@ struct cTimerText {
 	void SetBlankTime(char p_c);    // fill all digits with p_c
 	void ConvertTimeToText(float p_time); // format
 
-	char m_text[9]; // 0x00
+	char m_Text[9]; // 0x00
 };
 
 // Description of a lap timer: the sInitCObject head and the sizes of its two lists. UNSURE-NAME: PS2 names no
@@ -31,15 +31,15 @@ struct sInitLapTimer : public sInitCObject {
 // Running time split into whole seconds and the fraction of the current second.
 // SIZE 0x08
 struct sLapTime {
-	sLapTime(float p_sec, float p_frac) : m_sec(p_sec), m_frac(p_frac) {}
+	sLapTime(float p_sec, float p_frac) : Sec(p_sec), Frac(p_frac) {}
 	void Clear() // stores through the clock's own this: the reset keeps the paused-flag load below them
 	{
-		m_frac = 0;
-		m_sec = 0;
+		Frac = 0;
+		Sec = 0;
 	}
 
-	float m_sec;  // 0x00
-	float m_frac; // 0x04
+	float Sec;  // 0x00
+	float Frac; // 0x04
 };
 
 // SIZE 0x8c
@@ -55,20 +55,20 @@ public:
 	// FUNCTION: LEGORACERS2 0x4c1830
 	int UpdateObject(float p_dt) // VTable0x18
 	{
-		if (m_paused) {
+		if (Paused) {
 			return 0;
 		}
 
-		m_total.m_frac += p_dt;
-		while (m_total.m_frac > 1.0f) {
-			m_total.m_frac -= 1.0f;
-			m_total.m_sec += 1.0f;
+		RaceTime.Frac += p_dt;
+		while (RaceTime.Frac > 1.0f) {
+			RaceTime.Frac -= 1.0f;
+			RaceTime.Sec += 1.0f;
 		}
 
-		m_lap.m_frac += p_dt;
-		while (m_lap.m_frac > 1.0f) {
-			m_lap.m_frac -= 1.0f;
-			m_lap.m_sec += 1.0f;
+		CurrentLapTime.Frac += p_dt;
+		while (CurrentLapTime.Frac > 1.0f) {
+			CurrentLapTime.Frac -= 1.0f;
+			CurrentLapTime.Sec += 1.0f;
 		}
 
 		return 1;
@@ -80,23 +80,23 @@ public:
 
 	void FUN_inline_Reset() // the checkpoint supervisor's restart
 	{
-		m_total.Clear();
-		m_lap.Clear();
-		m_numBest = 0;
-		m_numLaps = 0;
+		RaceTime.Clear();
+		CurrentLapTime.Clear();
+		NumBestLapTimes = 0;
+		NumLapTimes = 0;
 	}
 
-	int m_paused;      // 0x58
-	sLapTime m_total; // 0x5c race time
-	sLapTime m_lap;   // 0x64 time of the current lap
-	float m_lastLap;   // 0x6c
-	float m_splitTime;     // 0x70
-	int m_maxLaps;     // 0x74
-	int m_numLaps;     // 0x78
-	float* m_laps;     // 0x7c
-	int m_maxBest;     // 0x80
-	int m_numBest;     // 0x84
-	float* m_best;     // 0x88 sorted, fastest first
+	int Paused;      // 0x58
+	sLapTime RaceTime; // 0x5c race time
+	sLapTime CurrentLapTime;   // 0x64 time of the current lap
+	float PreviousLapTime;   // 0x6c
+	float SplitTime;     // 0x70
+	int MaxLapTimesToStore;     // 0x74
+	int NumLapTimes;     // 0x78
+	float* pLapTimes;     // 0x7c
+	int MaxBestLapTimesToStore;     // 0x80
+	int NumBestLapTimes;     // 0x84
+	float* pBestLapTimes;     // 0x88 sorted, fastest first
 };
 
 struct sInitCObject;
@@ -116,9 +116,9 @@ public:
 	cLapTimer* GetLapTimer(int p_maxLaps, int p_maxBest); // get a free timer
 	void RequestLapTimesMemStore(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
 
-	cLapTimer* m_timers[8]; // 0x58
-	float* m_pool;          // 0x78
-	int m_poolUsed;         // 0x7c
+	cLapTimer* m_Timers[8]; // 0x58
+	float* m_pPool;          // 0x78
+	int m_PoolUsed;         // 0x7c
 	void FreeLapTimer(cLapTimer*); // PS2 (no PC body; return type assumed)
 	void FreeLapTimesMemStore(cLapTimer*); // PS2 (no PC body; return type assumed)
 };

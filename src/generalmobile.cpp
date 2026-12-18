@@ -29,9 +29,9 @@ cGeneralMobileReplayChecker gTheReplayChecker;
 
 // FUNCTION: LEGORACERS2 0x4bce10
 cGeneralMobile::cGeneralMobile(eObjType p_type, sInitGeneralMobile* p_desc)
-	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &p_desc->m_body)
+	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &p_desc->m_Body)
 {
-	CreateRenderObject(p_desc->m_model, FUN_inline_GetPos(), FUN_inline_GetRot(), p_desc->m_mobileFlags.m_bit0);
+	CreateRenderObject(p_desc->m_Model, FUN_inline_GetPos(), FUN_inline_GetRot(), p_desc->m_MobileFlags.m_Bit0);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcea0
@@ -43,7 +43,7 @@ cGeneralMobile::~cGeneralMobile()
 // FUNCTION: LEGORACERS2 0x4bced0
 void cGeneralMobile::InitialiseObject()
 {
-	m_pRenderObject->Initialise();
+	pRenderObject->Initialise();
 	InitMobilePhysics(this);
 	cObject::InitialiseObject();
 }
@@ -52,7 +52,7 @@ void cGeneralMobile::InitialiseObject()
 void cGeneralMobile::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	m_pRenderObject->ShutDown();
+	pRenderObject->ShutDown();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf10
@@ -70,29 +70,29 @@ int cGeneralMobile::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4bcf30
 void cGeneralMobile::RelinkToOcclusion(cOcclusionDeterminer* p_a)
 {
-	p_a->GetOcclusionLink(m_pRenderObject->m_pos, FUN_inline_GetRadius(), m_occlusion);
+	p_a->GetOcclusionLink(pRenderObject->Pos, FUN_inline_GetRadius(), Occlusion);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60
 void cGeneralMobileFadable::Render()
 {
-	if (m_pRenderObject && (m_renderInAllCameras || gpCurrentCamera == m_pRenderCam)) {
+	if (pRenderObject && (m_RenderInAllCameras || gpCurrentCamera == m_pRenderCam)) {
 		if (IsVisible() == 1) {
-			if (m_fadeValue > 0.0f) {
-				FUN_inline_SetFade(m_pRenderObject, m_fadeValue);
+			if (m_FadeValue > 0.0f) {
+				FUN_inline_SetFade(pRenderObject, m_FadeValue);
 			}
 
-			if (m_fadeValue < 1.0f) {
-				m_pRenderObject->Render();
+			if (m_FadeValue < 1.0f) {
+				pRenderObject->Render();
 			}
 		}
 		else {
-			if (m_fadeValue > 0.0f) {
-				FUN_inline_SetFade(m_pRenderObject, m_fadeValue);
+			if (m_FadeValue > 0.0f) {
+				FUN_inline_SetFade(pRenderObject, m_FadeValue);
 			}
 
-			if (m_fadeValue < 1.0f) {
-				m_pRenderObject->RenderShadow();
+			if (m_FadeValue < 1.0f) {
+				pRenderObject->RenderShadow();
 			}
 		}
 	}

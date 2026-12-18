@@ -10,35 +10,35 @@
 // FUNCTION: LEGORACERS2 0x47b230
 cEffectWind::cEffectWind()
 {
-	m_pos.m_x = 0;
-	m_pos.m_y = 0;
-	m_pos.m_z = 0;
-	m_gust.m_x = 0;
-	m_gust.m_y = 0;
-	m_gust.m_z = 0;
-	m_strength = 5.0f;
-	m_interval = 0.5f;
-	m_timer = 0;
+	m_WindVel.m_x = 0;
+	m_WindVel.m_y = 0;
+	m_WindVel.m_z = 0;
+	m_WindDelta.m_x = 0;
+	m_WindDelta.m_y = 0;
+	m_WindDelta.m_z = 0;
+	m_Strength = 5.0f;
+	m_Swirl = 0.5f;
+	m_TimeBeforeChange = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47b260
 void cEffectWind::Update()
 {
-	m_OldWindVel = m_pos;
-	m_timer = m_timer - cAtomPhysics::PhysicsDeltaTime;
-	if (m_timer <= 0.0f) {
-		float range = (0.01f * m_strength) * cAtomPhysics::PhysicsDeltaTime;
-		float gx = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
-		float gy = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);
-		float gz = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
+	m_OldWindVel = m_WindVel;
+	m_TimeBeforeChange = m_TimeBeforeChange - cAtomPhysics::PhysicsDeltaTime;
+	if (m_TimeBeforeChange <= 0.0f) {
+		float range = (0.01f * m_Strength) * cAtomPhysics::PhysicsDeltaTime;
+		float gx = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_SignedScale(2.0f * range);
+		float gy = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_SignedScale(range);
+		float gz = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_SignedScale(2.0f * range);
 		Vector gust(gx, gy, gz);
-		m_gust = gust;
-		m_timer = FUN_inline_NonCriticalScaled(m_interval) + 0.3f;
+		m_WindDelta = gust;
+		m_TimeBeforeChange = FUN_inline_NonCriticalScaled(m_Swirl) + 0.3f;
 	}
 	else {
-		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;
-		m_pos.m_y = m_gust.m_y * 0.1f + m_pos.m_y;
-		m_pos.m_z = m_gust.m_z * 0.1f + m_pos.m_z;
+		m_WindVel.m_x = m_WindDelta.m_x * 0.1f + m_WindVel.m_x;
+		m_WindVel.m_y = m_WindDelta.m_y * 0.1f + m_WindVel.m_y;
+		m_WindVel.m_z = m_WindDelta.m_z * 0.1f + m_WindVel.m_z;
 	}
 }
 
@@ -47,12 +47,12 @@ Vector* cEffectWind::GetGust(float p_scale)
 {
 	float scale = p_scale * 0.003f;
 	Vector v;
-	float rx = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	float rx = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_x = (rx + rx) - scale;
-	float ry = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	float ry = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_y = (ry + ry) - scale;
-	float rz = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	float rz = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_z = (rz + rz) - scale;
-	m_offset = v;
-	return &m_offset;
+	m_Gust = v;
+	return &m_Gust;
 }

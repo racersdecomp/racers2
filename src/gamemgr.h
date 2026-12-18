@@ -22,7 +22,7 @@ struct sCreditsString {
 	inline float GetBottom();                                                                    // bottom edge of the text
 	inline void FitToScreenWidth();                                                                     // shrink it to fit the screen
 
-	cTextString* m_text; // 0x00
+	cTextString* m_pText; // 0x00
 };
 
 // The overlay texts of a credits screen: count, pointers, a scroll window and an active flag. PS2 cCredits.
@@ -32,31 +32,31 @@ public:
 	cCredits()
 	{
 		for (int i = 0; i < 180; i++) {
-			m_items[i].m_text = 0;
+			m_Items[i].m_pText = 0;
 		}
 
-		m_count = 0;
-		m_active = 0;
+		m_Count = 0;
+		m_Active = 0;
 	}
 
 	void Stop(); // free the texts
 	void InitText(); // credits: create the texts (racemanager.cpp)
 
-	int m_count;                 // 0x00
-	sCreditsString m_items[180]; // 0x04
-	float m_top;            // 0x2d4 top of the first text
-	sPoint m_windowMin;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
-	sPoint m_windowMax;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
-	float m_scrollStep;            // 0x2e8 scroll step per frame
-	int m_active;                // 0x2ec
+	int m_Count;                 // 0x00
+	sCreditsString m_Items[180]; // 0x04
+	float m_Top;            // 0x2d4 top of the first text
+	sPoint m_WindowMin;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
+	sPoint m_WindowMax;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
+	float m_ScrollStep;            // 0x2e8 scroll step per frame
+	int m_Active;                // 0x2ec
 };
 
 // One object record of a world file (.WRL): the record header (tag 'OBMG', class name), the description
 // size, then the description itself (m_descSize bytes, of which only the common head is typed here).
 struct sGmWorldRecord {
-	sObjectRecordHeader m_header; // 0x00
-	int m_descSize;               // 0x20
-	sObjectDesc m_desc;           // 0x24 (variable size)
+	sObjectRecordHeader m_Header; // 0x00
+	int m_DescSize;               // 0x20
+	sObjectDesc m_Desc;           // 0x24 (variable size)
 };
 
 // The world object that is created for a race (0x345c bytes, constructed by 0x49ae10): it loads a
@@ -79,22 +79,22 @@ public:
 
 	// One frame of the nested load stack (0x24 bytes): the layer name, then the objects it owns.
 	struct sFrame {
-		String24 m_name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
-		int m_first;    // 0x18 index of its first object in the object list
-		int m_count;    // 0x1c number of objects it owns
-		int m_universal; // 0x20 wanted state of layer bit 0xfd (1 for "Static"). PS2 Universal
+		String24 m_Name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
+		int m_First;    // 0x18 index of its first object in the object list
+		int m_Count;    // 0x1c number of objects it owns
+		int m_Universal; // 0x20 wanted state of layer bit 0xfd (1 for "Static"). PS2 Universal
 	};
 
 	// m_fileName (0x58, from the base): the world file name
 	sGmWorldRecord* pWorldFile;  // 0xd8 the kept records, copied together
-	int m_numRecords;                // 0xdc
-	sGmWorldRecord* m_records[0xc80]; // 0xe0 pointers into pWorldFile
+	int NumObjects;                // 0xdc
+	sGmWorldRecord* pObjInits[0xc80]; // 0xe0 pointers into pWorldFile
 	cLayerManager* pLayerManager;   // 0x32e0 created from the record named "ceLayerManager"
-	int m_numObjects;                // 0x32e4
-	cObject** m_objects;             // 0x32e8 objects in creation order
+	int NumObjectsLoaded;                // 0x32e4
+	cObject** ppLoadedObjects;             // 0x32e8 objects in creation order
 	cObject** ppSortedObjects;       // 0x32ec the same, stably sorted by type category
 	int NumLayerMasksLoaded;                 // 0x32f0
-	sFrame m_frames[10];             // 0x32f4
+	sFrame LoadedLayerMasks[10];             // 0x32f4
 };
 
 // Instance: stubs_g6.h (inline, cCinematicDirector::Instance).

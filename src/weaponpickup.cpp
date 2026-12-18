@@ -54,18 +54,18 @@ void cWeaponPickup::InitialiseObject()
 {
 	int zero = 0;
 	if (!(GetControl().GetMemAlloced())) {
-		m_child = new cGeneralMobile(8, &MyInitSpinBrickGM);
-		m_child->GetControl().SetNoAutoDelete(1);
+		m_pChild = new cGeneralMobile(8, &MyInitSpinBrickGM);
+		m_pChild->GetControl().SetNoAutoDelete(1);
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 String1 = String24("Rev");
 		static sFileName Filename1 = sFileName("Game Data\\sounds\\common\\weppick.vag");
-		sInitSoundEffect desc(String1, Filename1, m_name);
+		sInitSoundEffect desc(String1, Filename1, Name);
 		sound->SfxAddSound(&desc, this, zero);
-		m_sound = sound->SfxGetSound(this, &String1);
-		m_sound->SetVol(1.0f, 1.0f);
-		m_sound->SetPitch(1.0f);
-		m_sound->SetFlags(0x80);
-		m_sound->StopSound();
+		m_pSound = sound->SfxGetSound(this, &String1);
+		m_pSound->SetVol(1.0f, 1.0f);
+		m_pSound->SetPitch(1.0f);
+		m_pSound->SetFlags(0x80);
+		m_pSound->StopSound();
 		Vector* p = GetPos();
 		Vector pos;
 		pos.m_x = p->m_x;
@@ -76,15 +76,15 @@ void cWeaponPickup::InitialiseObject()
 	}
 
 	cGeneralStatic::InitialiseObject();
-	cObject::m_radius = 1.0f;
-	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
+	cObject::Radius = 1.0f;
+	gTheGameManager.pWeaponsManager->RegisterPickup(this);
 	GetControl().SetAIData(tAIDataPickup);
-	m_child->InitialiseObject();
-	cCollisionSystem::DisableCollisions(m_child->m_pCollObject);
+	m_pChild->InitialiseObject();
+	cCollisionSystem::DisableCollisions(m_pChild->pCollObject);
 	m_unk0xbc = zero;
-	m_spinAngle = (float) zero;
-	m_bobTime = (float) zero;
-	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+	m_SpinAngle = (float) zero;
+	m_BobTime = (float) zero;
+	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
 		SetStatus(zero);
 	}
 	else {
@@ -96,41 +96,41 @@ void cWeaponPickup::InitialiseObject()
 void cWeaponPickup::ShutDownObject()
 {
 	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	m_child->ShutDownObject();
+	m_pChild->ShutDownObject();
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	cSoundInterface::GetSoundSystem(1)->SfxRemoveSound(m_sound);
-	if (m_child) {
-		delete m_child;
+	cSoundInterface::GetSoundSystem(1)->SfxRemoveSound(m_pSound);
+	if (m_pChild) {
+		delete m_pChild;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x489600
 int cWeaponPickup::UpdateObject(float p_time)
 {
-	switch (m_state) {
+	switch (m_State) {
 	case tWeaponPickupDisabled:
 		return 0;
 	case tWeaponPickupRespawning:
-		p_time = m_timer - p_time;
-		m_timer = p_time;
+		p_time = m_Timer - p_time;
+		m_Timer = p_time;
 		if (p_time < 0.0f) {
-			m_timer = 0.0f;
+			m_Timer = 0.0f;
 			SetStatus(tWeaponPickupAvailable);
 			return 0;
 		}
 		break;
 	case tWeaponPickupAvailable:
 		UpdateFloatingBrick(p_time);
-		p_time = p_time + m_timer;
-		m_timer = p_time;
+		p_time = p_time + m_Timer;
+		m_Timer = p_time;
 		if (p_time > 0.05f) {
-			m_timer = p_time - 0.05f;
+			m_Timer = p_time - 0.05f;
 			return 0;
 		}
 		break;
 	case tWeaponPickupCollected:
-		p_time = m_timer - p_time;
-		m_timer = p_time;
+		p_time = m_Timer - p_time;
+		m_Timer = p_time;
 		if (p_time < 0.0f) {
 			SetStatus(tWeaponPickupRespawning);
 			return 0;
@@ -143,33 +143,33 @@ int cWeaponPickup::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4896e0
 void cWeaponPickup::SetStatus(int p_state)
 {
-	cCollisionObject* handle = m_pCollObject;
+	cCollisionObject* handle = pCollObject;
 	switch (p_state) {
 	default:
-		m_state = tWeaponPickupDisabled;
-		m_timer = 0.0f;
+		m_State = tWeaponPickupDisabled;
+		m_Timer = 0.0f;
 		GetControl().SetRenderSleep(1);
-		m_child->GetControl().SetRenderSleep(1);
+		m_pChild->GetControl().SetRenderSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
 	case tWeaponPickupCollected:
 		GetControl().SetRenderSleep(1);
-		m_child->GetControl().SetRenderSleep(1);
-		m_timer = cWeaponPickup::m_WaitTime;
-		m_state = tWeaponPickupCollected;
+		m_pChild->GetControl().SetRenderSleep(1);
+		m_Timer = cWeaponPickup::m_WaitTime;
+		m_State = tWeaponPickupCollected;
 		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
 	case tWeaponPickupAvailable:
 		GetControl().SetRenderSleep(0);
-		m_child->GetControl().SetRenderSleep(0);
-		m_timer = 0.0f;
-		m_state = tWeaponPickupAvailable;
+		m_pChild->GetControl().SetRenderSleep(0);
+		m_Timer = 0.0f;
+		m_State = tWeaponPickupAvailable;
 		cCollisionSystem::EnableCollisions(handle);
 		UpdateFloatingBrick(0.0f);
 		return;
 	case tWeaponPickupRespawning:
-		m_state = tWeaponPickupRespawning;
-		m_timer = cWeaponPickup::m_SpawnTime;
+		m_State = tWeaponPickupRespawning;
+		m_Timer = cWeaponPickup::m_SpawnTime;
 		return;
 	}
 }
@@ -177,7 +177,7 @@ void cWeaponPickup::SetStatus(int p_state)
 // FUNCTION: LEGORACERS2 0x489850
 void cWeaponPickup::PlayPickupSound()
 {
-	m_sound->StartSound();
+	m_pSound->StartSound();
 }
 
 #ifndef FUN_INLINE_QUAT4
@@ -196,9 +196,9 @@ struct sPickupRot {
 int cWeaponPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	sHitInfo* hit = (sHitInfo*) p_contact;
-	cObject* other = hit->m_a->m_owner;
+	cObject* other = hit->m_pA->m_pOwner;
 	if (this == other) {
-		other = hit->m_b->m_owner;
+		other = hit->m_pB->m_pOwner;
 	}
 	other->ProcessMessage(g_hitAPickup, this);
 	return 1;
@@ -208,23 +208,23 @@ int cWeaponPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
 	Vector pos = *GetPos();
-	float t = p_dt + m_bobTime;
-	m_bobTime = t;
-	p_dt = p_dt + m_spinAngle;
-	m_spinAngle = p_dt;
+	float t = p_dt + m_BobTime;
+	m_BobTime = t;
+	p_dt = p_dt + m_SpinAngle;
+	m_SpinAngle = p_dt;
 	pos.m_y = sinf(t * 3.0f) * 0.2f + pos.m_y;
 	Quaternion rot;
 	rot.V = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.R = sinf(p_dt);
-	m_child->SetPos(pos);
-	m_child->SetRot(rot);
+	m_pChild->SetPos(pos);
+	m_pChild->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x489980
 void cWeaponPickup::Render()
 {
 	if (IsVisible() != 0) {
-		gTheGameManager.m_pWeaponsManager->RenderPickupBand(this);
+		gTheGameManager.pWeaponsManager->RenderPickupBand(this);
 	}
 }
 

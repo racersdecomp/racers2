@@ -8,21 +8,21 @@ class cLegoUniqueBlocks;
 struct sBCDGridVector {
 	sBCDGridVector()
 	{
-		m_x = 0;
-		m_y = 0;
-		m_z = 0;
+		m_X = 0;
+		m_Y = 0;
+		m_Z = 0;
 	}
 	// the car builder's static grid constants store these three bytes. PS2 sBCDGridVector: its ctor is absent from PS2 function list
 	sBCDGridVector(unsigned char p_x, unsigned char p_y, unsigned char p_z)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
+		m_X = p_x;
+		m_Y = p_y;
+		m_Z = p_z;
 	}
 
-	unsigned char m_x; // 0x00
-	unsigned char m_y; // 0x01
-	unsigned char m_z; // 0x02
+	unsigned char m_X; // 0x00
+	unsigned char m_Y; // 0x01
+	unsigned char m_Z; // 0x02
 	unsigned char m_pad; // 0x03
 };
 
@@ -30,8 +30,8 @@ struct sBCDGridVector {
 // SIZE 0x0c
 struct sBrickCollisionHeader {
 	int m_unk0x00;     // 0x00
-	sBCDGridVector m_origin; // 0x04 (carbuilder.cpp)
-	sBCDGridVector m_size; // 0x08
+	sBCDGridVector m_Origin; // 0x04 (carbuilder.cpp)
+	sBCDGridVector m_Size; // 0x08
 };
 
 // Collision data of every brick of a cLegoUniqueBlocks list, read from the bricks' .BCD files into one
@@ -47,11 +47,11 @@ public:
 	unsigned char* FindVoxelFlags(int p_brick, int p_rot, const sBCDGridVector* p_cell); // PS2 name: the flag byte GetVoxelFlags reads
 	unsigned char GetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell);
 
-	cLegoUniqueBlocks* m_bricks;                  // 0x00
-	char* m_buffer;                           // 0x04
-	int m_count;                              // 0x08
-	sBrickCollisionHeader* m_headers[0x200];  // 0x0c
-	unsigned char* m_cells[0x200];            // 0x80c
+	cLegoUniqueBlocks* m_pBricks;                  // 0x00
+	char* m_pBuffer;                           // 0x04
+	int m_Count;                              // 0x08
+	sBrickCollisionHeader* m_Headers[0x200];  // 0x0c
+	unsigned char* m_Cells[0x200];            // 0x80c
 	void ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max); // PS2, unreferenced (no PC code) (hdr29)
 	void SaveBlockCollisionData(int p_brick); // PS2, unreferenced (no PC code) (hdr29)
 	void GetGridPosFromModelPos(int p_brick, int p_rot, const Vector& p_pos, sBCDGridVector& p_cell); // PS2, unreferenced (no PC code) (hdr29)

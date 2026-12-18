@@ -54,14 +54,14 @@ static const char* SpecialStrings[3] = {"~~ACC", "~~BRK", "~~REV"};
 
 // FUNCTION: LEGORACERS2 0x437970
 cTextBox::cTextBox(sInitTextBox* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
-	  m_currJibberIndex(-1), m_voiceTime(0), m_text(0)
+	: cObject(tGeneral, p_desc, 0), Active(0), CurrNPCID(-1), TextFinished(0), m_PlayerIndex(0), TextSpeed(1.0f), pJibberSound(0),
+	  CurrJibberIndex(-1), SoundTimer(0), pNameString(0)
 {
 	for (int line = 0; line < 4; line++) {
-		m_lineTexts[line] = 0;
+		pString[line] = 0;
 	}
 	for (int i = 0; i < 11; i++) {
-		m_sprites[i] = 0;
+		pOverlay[i] = 0;
 	}
 }
 
@@ -77,13 +77,13 @@ cTextBox::~cTextBox()
 void cTextBox::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_baseSpeed = g_textBoxDefaultSpeed;
+	TextBoxCharTime = g_textBoxDefaultSpeed;
 }
 
 // FUNCTION: LEGORACERS2 0x437a50
 void cTextBox::ShutDownObject()
 {
-	cTextString** text = &m_lineTexts[3];
+	cTextString** text = &pString[3];
 	int i = 4;
 	do {
 		if (*text != 0) {
@@ -94,12 +94,12 @@ void cTextBox::ShutDownObject()
 		i--;
 	} while (i != 0);
 
-	if (m_text != 0) {
-		m_text->Free();
-		m_text = 0;
+	if (pNameString != 0) {
+		pNameString->Free();
+		pNameString = 0;
 	}
 
-	cOverlay** sprite = &m_sprites[10];
+	cOverlay** sprite = &pOverlay[10];
 	i = 11;
 	do {
 		if (*sprite != 0) {
@@ -116,82 +116,82 @@ void cTextBox::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x437ac0
 int cTextBox::UpdateObject(float p_dt)
 {
-	if (m_active == 0) {
+	if (Active == 0) {
 		return 0;
 	}
 
 	UpdateJibber(p_dt);
-	if (m_done != 0) {
+	if (TextFinished != 0) {
 		return 0;
 	}
 
-	m_timer = p_dt * m_speed + m_timer;
-	if (m_timer >= g_unk0x530a08 && CheckForDownPress() != 0) {
-		m_timer = 0.0f;
-		m_wait = 0.0f;
+	TextBoxTimer = p_dt * TextSpeed + TextBoxTimer;
+	if (TextBoxTimer >= g_unk0x530a08 && CheckForDownPress() != 0) {
+		TextBoxTimer = 0.0f;
+		LineWaitTime = 0.0f;
 	}
 
-	if (m_curLine >= m_numLines && !(m_timer < m_wait)) {
-		m_done = 1;
-		m_baseSpeed = g_textBoxDefaultSpeed;
+	if (NumLinesDisplayed >= NumLines && !(TextBoxTimer < LineWaitTime)) {
+		TextFinished = 1;
+		TextBoxCharTime = g_textBoxDefaultSpeed;
 		return 1;
 	}
 
-	if (!(m_timer < m_wait)) {
-		int next = (m_last + 1) % m_maxLines;
-		m_timer = m_timer - m_wait;
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
+	if (!(TextBoxTimer < LineWaitTime)) {
+		int next = (PrevStringIndex + 1) % MaxLines;
+		TextBoxTimer = TextBoxTimer - LineWaitTime;
+		cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
 		float lineHeight = font->GetHeight() + g_textBoxLineSpacing;
 
 		// Scroll the lines that are already shown.
-		for (int i = 1; i < m_maxLines; i++) {
-			int line = m_curLine - i;
+		for (int i = 1; i < MaxLines; i++) {
+			int line = NumLinesDisplayed - i;
 			if (line < 0) {
 				break;
 			}
 			int index = next - i;
 			if (index < 0) {
-				index += m_maxLines;
+				index += MaxLines;
 			}
-			m_lineTexts[index]->SetText(m_lines[line], 0, 0);
+			pString[index]->SetText(Lines[line], 0, 0);
 		}
 
 		sPoint pos;
-		if (m_curLine >= m_maxLines) {
-			for (int i = 0; i < m_maxLines; i++) {
+		if (NumLinesDisplayed >= MaxLines) {
+			for (int i = 0; i < MaxLines; i++) {
 				if (i != next) {
 					pos = sPoint(0.0f, -lineHeight);
-					m_lineTexts[i]->MovePosition(pos);
+					pString[i]->MovePosition(pos);
 				}
 			}
 		}
 
-		int shown = m_curLine;
-		if (shown > m_maxLines - 1) {
-			shown = m_maxLines - 1;
+		int shown = NumLinesDisplayed;
+		if (shown > MaxLines - 1) {
+			shown = MaxLines - 1;
 		}
-		pos = m_pos;
-		pos.m_x += TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x;
+		pos = TextBoxPos;
+		pos.m_X += TextBoxHeadSize.m_X + TextBoxHeadOffset.m_X;
 		pos += TextBoxTextOffset;
-		pos.m_y += (float) (shown + 1) * lineHeight;
-		m_lineTexts[next]->SetPosition(pos, -1);
-		m_lineTexts[next]->SetText(m_lines[m_curLine], 0, 0);
-		int length = m_lineTexts[next]->GetNumChars();
-		m_wait = (float) length * m_baseSpeed;
-		m_lineTexts[next]->SetText(m_lines[m_curLine], 0x10, m_baseSpeed / m_speed);
-		m_last = next;
-		m_curLine++;
-		if (m_curLine >= m_numLines) {
-			m_sprites[10]->SetVisibility(0);
+		pos.m_Y += (float) (shown + 1) * lineHeight;
+		pString[next]->SetPosition(pos, -1);
+		pString[next]->SetText(Lines[NumLinesDisplayed], 0, 0);
+		int length = pString[next]->GetNumChars();
+		LineWaitTime = (float) length * TextBoxCharTime;
+		pString[next]->SetText(Lines[NumLinesDisplayed], 0x10, TextBoxCharTime / TextSpeed);
+		PrevStringIndex = next;
+		NumLinesDisplayed++;
+		if (NumLinesDisplayed >= NumLines) {
+			pOverlay[10]->SetVisibility(0);
 		}
 	}
 
-	if (m_curLine < m_numLines) {
-		if (((int) (m_timer * 100.0f) & 0x7f) < 0x40) {
-			m_sprites[10]->SetVisibility(1);
+	if (NumLinesDisplayed < NumLines) {
+		if (((int) (TextBoxTimer * 100.0f) & 0x7f) < 0x40) {
+			pOverlay[10]->SetVisibility(1);
 		}
 		else {
-			m_sprites[10]->SetVisibility(0);
+			pOverlay[10]->SetVisibility(0);
 		}
 	}
 	return 1;
@@ -208,32 +208,32 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
 	sPoint size = p_size;
-	cOverlayTextureManager* res = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* res = gTheGameManager.pOverlayTextureManager;
 
-	m_speaker = p_speaker;
-	m_active = 1;
-	m_done = 0;
-	m_mode = p_mode;
-	m_player = p_player;
-	m_timer = 0;
-	m_wait = 0;
-	m_pos = p_pos;
-	m_maxLines = p_maxLines;
-	m_curLine = 0;
-	m_last = -1;
-	m_currJibberIndex = -1;
+	CurrNPCID = p_speaker;
+	Active = 1;
+	TextFinished = 0;
+	m_JibberFlags = p_mode;
+	m_PlayerIndex = p_player;
+	TextBoxTimer = 0;
+	LineWaitTime = 0;
+	TextBoxPos = p_pos;
+	MaxLines = p_maxLines;
+	NumLinesDisplayed = 0;
+	PrevStringIndex = -1;
+	CurrJibberIndex = -1;
 
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
 	sOverlayProps desc;
-	desc.m_rect[0] = sPoint(0.0f, 0.0f);
-	desc.m_rect[1] = TextBoxCornerSize;
-	desc.m_transparency = tAdditiveAlphaOptimised;
+	desc.Positions[0] = sPoint(0.0f, 0.0f);
+	desc.Positions[1] = TextBoxCornerSize;
+	desc.Transparency = tAdditiveAlphaOptimised;
 
-	cOverlay** sprite = &m_sprites[0];
+	cOverlay** sprite = &pOverlay[0];
 	const cTextureRect* tpl = res->FUN_inline_Entry(40);
 	int i = 9;
 	do {
-		desc.m_texture = *tpl;
+		desc.Texture = *tpl;
 		if (*sprite == 0) {
 			*sprite = g_overlayManager.GetOverlay(desc);
 		}
@@ -243,25 +243,25 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 		i--;
 	} while (i != 0);
 
-	if (m_sprites[9] == 0) {
-		m_sprites[9] = g_overlayManager.GetOverlay(desc);
+	if (pOverlay[9] == 0) {
+		pOverlay[9] = g_overlayManager.GetOverlay(desc);
 	}
-	m_sprites[9]->SetLayer(6);
+	pOverlay[9]->SetLayer(6);
 
-	desc.m_texture = *res->FUN_inline_Entry(49);
-	if (m_sprites[10] == 0) {
-		m_sprites[10] = g_overlayManager.GetOverlay(desc);
+	desc.Texture = *res->FUN_inline_Entry(49);
+	if (pOverlay[10] == 0) {
+		pOverlay[10] = g_overlayManager.GetOverlay(desc);
 	}
-	m_sprites[10]->SetLayer(6);
+	pOverlay[10]->SetLayer(6);
 
 	// The texts: the speaker's name and four lines.
 	sTextStringProps textDesc;
-	textDesc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
-	textDesc.m_layer = 6;
-	if (m_text == 0) {
-		m_text = g_overlayManager.GetTextString(textDesc, -1);
+	textDesc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
+	textDesc.Layer = 6;
+	if (pNameString == 0) {
+		pNameString = g_overlayManager.GetTextString(textDesc, -1);
 	}
-	cTextString** line = &m_lineTexts[0];
+	cTextString** line = &pString[0];
 	int j = 4;
 	do {
 		if (*line == 0) {
@@ -271,17 +271,17 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 		j--;
 	} while (j != 0);
 
-	float height = (TextBoxArrowSize.m_y + TextBoxArrowOffset.m_y) + SplitUpText(p_text, size);
-	if (height < (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y) {
-		height = (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y;
+	float height = (TextBoxArrowSize.m_Y + TextBoxArrowOffset.m_Y) + SplitUpText(p_text, size);
+	if (height < (TextBoxHeadOffset.m_Y + TextBoxHeadOffset.m_Y) + TextBoxHeadSize.m_Y) {
+		height = (TextBoxHeadOffset.m_Y + TextBoxHeadOffset.m_Y) + TextBoxHeadSize.m_Y;
 	}
-	if (size.m_y <= 0.0f) {
-		size.m_y = height;
+	if (size.m_Y <= 0.0f) {
+		size.m_Y = height;
 	}
 
-	sPoint textPos = m_pos;
-	textPos.m_x = ((TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x) + textPos.m_x) + TextBoxTextOffset.m_x;
-	textPos.m_y = textPos.m_y + TextBoxTextOffset.m_y;
+	sPoint textPos = TextBoxPos;
+	textPos.m_X = ((TextBoxHeadSize.m_X + TextBoxHeadOffset.m_X) + textPos.m_X) + TextBoxTextOffset.m_X;
+	textPos.m_Y = textPos.m_Y + TextBoxTextOffset.m_Y;
 
 	if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
 		const char* name;
@@ -292,76 +292,76 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 		}
 		char buffer[8];
 		strcpy(buffer, name);
-		m_text->SetText((unsigned char*) buffer, 0, 0);
+		pNameString->SetText((unsigned char*) buffer, 0, 0);
 	} else {
-		m_text->SetText(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
+		pNameString->SetText(g_textBoxSpeakers[p_speaker].m_TextId, 0, 0);
 	}
-	m_text->SetPosition(textPos, -1);
-	m_text->SetColour(NiceRedColour);
+	pNameString->SetPosition(textPos, -1);
+	pNameString->SetColour(NiceRedColour);
 
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
-		icon = res->GetPlayerFaceIndex(&gpRaceData->m_racerData[p_speaker - tNPCTypePlayer1].m_character);
+		icon = res->GetPlayerFaceIndex(&gpRaceData->RacerData[p_speaker - tNPCTypePlayer1].Character);
 	} else {
-		icon = g_textBoxSpeakers[p_speaker].m_icon;
+		icon = g_textBoxSpeakers[p_speaker].m_Icon;
 	}
 	if (icon == -1) {
-		m_sprites[9]->SetVisibility(0);
+		pOverlay[9]->SetVisibility(0);
 	} else {
 		sPoint iconSize = TextBoxHeadSize;
 		sPoint iconPos = p_pos;
 		iconPos += TextBoxHeadOffset;
-		m_sprites[9]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(icon));
-		m_sprites[9]->SetPosition(iconPos);
-		m_sprites[9]->SetSize(iconSize);
+		pOverlay[9]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(icon));
+		pOverlay[9]->SetPosition(iconPos);
+		pOverlay[9]->SetSize(iconSize);
 	}
 
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	sPoint pos = p_pos;
-	m_sprites[0]->SetPosition(pos);
-	pos.m_x = FrameSpan(size.m_x, TextBoxCornerSize.m_x) + pos.m_x;
-	m_sprites[1]->SetPosition(pos);
-	pos.m_y = FrameSpan(size.m_y, TextBoxCornerSize.m_y) + pos.m_y;
-	m_sprites[2]->SetPosition(pos);
-	pos.m_x = p_pos.m_x;
-	m_sprites[3]->SetPosition(pos);
+	pOverlay[0]->SetPosition(pos);
+	pos.m_X = FrameSpan(size.m_X, TextBoxCornerSize.m_X) + pos.m_X;
+	pOverlay[1]->SetPosition(pos);
+	pos.m_Y = FrameSpan(size.m_Y, TextBoxCornerSize.m_Y) + pos.m_Y;
+	pOverlay[2]->SetPosition(pos);
+	pos.m_X = p_pos.m_X;
+	pOverlay[3]->SetPosition(pos);
 
 	sPoint edge;
-	edge.m_x = size.m_x - (TextBoxCornerSize.m_x + TextBoxCornerSize.m_x);
-	edge.m_y = TextBoxCornerSize.m_y;
+	edge.m_X = size.m_X - (TextBoxCornerSize.m_X + TextBoxCornerSize.m_X);
+	edge.m_Y = TextBoxCornerSize.m_Y;
 	pos = p_pos;
-	pos.m_x = pos.m_x + TextBoxCornerSize.m_x;
-	m_sprites[4]->SetPosition(pos);
-	m_sprites[4]->SetSize(edge);
-	pos.m_y = FrameSpan(size.m_y, TextBoxCornerSize.m_y) + pos.m_y;
-	m_sprites[6]->SetPosition(pos);
-	m_sprites[6]->SetSize(edge);
+	pos.m_X = pos.m_X + TextBoxCornerSize.m_X;
+	pOverlay[4]->SetPosition(pos);
+	pOverlay[4]->SetSize(edge);
+	pos.m_Y = FrameSpan(size.m_Y, TextBoxCornerSize.m_Y) + pos.m_Y;
+	pOverlay[6]->SetPosition(pos);
+	pOverlay[6]->SetSize(edge);
 
-	edge.m_x = TextBoxCornerSize.m_x;
-	edge.m_y = size.m_y - (TextBoxCornerSize.m_y + TextBoxCornerSize.m_y);
+	edge.m_X = TextBoxCornerSize.m_X;
+	edge.m_Y = size.m_Y - (TextBoxCornerSize.m_Y + TextBoxCornerSize.m_Y);
 	pos = p_pos;
-	pos.m_y = pos.m_y + TextBoxCornerSize.m_y;
-	m_sprites[7]->SetPosition(pos);
-	m_sprites[7]->SetSize(edge);
-	pos.m_x = FrameSpan(size.m_x, TextBoxCornerSize.m_x) + pos.m_x;
-	m_sprites[5]->SetPosition(pos);
-	m_sprites[5]->SetSize(edge);
+	pos.m_Y = pos.m_Y + TextBoxCornerSize.m_Y;
+	pOverlay[7]->SetPosition(pos);
+	pOverlay[7]->SetSize(edge);
+	pos.m_X = FrameSpan(size.m_X, TextBoxCornerSize.m_X) + pos.m_X;
+	pOverlay[5]->SetPosition(pos);
+	pOverlay[5]->SetSize(edge);
 
 	pos = p_pos;
-	edge.m_x = size.m_x - (TextBoxCornerSize.m_x + TextBoxCornerSize.m_x);
-	edge.m_y = size.m_y - (TextBoxCornerSize.m_y + TextBoxCornerSize.m_y);
+	edge.m_X = size.m_X - (TextBoxCornerSize.m_X + TextBoxCornerSize.m_X);
+	edge.m_Y = size.m_Y - (TextBoxCornerSize.m_Y + TextBoxCornerSize.m_Y);
 	pos += TextBoxCornerSize;
-	m_sprites[8]->SetPosition(pos);
-	m_sprites[8]->SetSize(edge);
+	pOverlay[8]->SetPosition(pos);
+	pOverlay[8]->SetSize(edge);
 
 	// The cursor in the lower right corner.
 	sPoint cursorPos = p_pos;
 	sPoint cursorSize = TextBoxArrowSize;
-	cursorPos.m_x = ((size.m_x - TextBoxArrowSize.m_x) * 0.5f + cursorPos.m_x) + TextBoxArrowOffset.m_x;
-	cursorPos.m_y = ((size.m_y - TextBoxArrowSize.m_y) - TextBoxArrowOffset.m_y) + cursorPos.m_y;
-	m_sprites[10]->SetPosition(cursorPos);
-	m_sprites[10]->SetSize(cursorSize);
+	cursorPos.m_X = ((size.m_X - TextBoxArrowSize.m_X) * 0.5f + cursorPos.m_X) + TextBoxArrowOffset.m_X;
+	cursorPos.m_Y = ((size.m_Y - TextBoxArrowSize.m_Y) - TextBoxArrowOffset.m_Y) + cursorPos.m_Y;
+	pOverlay[10]->SetPosition(cursorPos);
+	pOverlay[10]->SetSize(cursorSize);
 
 	StartJibber();
 }
@@ -370,26 +370,26 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 // FUNCTION: LEGORACERS2 0x438540
 void cTextBox::End()
 {
-	m_active = 0;
+	Active = 0;
 	EndJibber();
 
 	int i;
 	for (i = 3; i >= 0; i--) {
-		if (m_lineTexts[i] != 0) {
-			m_lineTexts[i]->Free();
-			m_lineTexts[i] = 0;
+		if (pString[i] != 0) {
+			pString[i]->Free();
+			pString[i] = 0;
 		}
 	}
 
-	if (m_text != 0) {
-		m_text->Free();
-		m_text = 0;
+	if (pNameString != 0) {
+		pNameString->Free();
+		pNameString = 0;
 	}
 
 	for (i = 10; i >= 0; i--) {
-		if (m_sprites[i] != 0) {
-			m_sprites[i]->Free();
-			m_sprites[i] = 0;
+		if (pOverlay[i] != 0) {
+			pOverlay[i]->Free();
+			pOverlay[i] = 0;
 		}
 	}
 }
@@ -401,8 +401,8 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 		return 0.0f;
 	}
 
-	float maxWidth = ((p_width.m_x - (TextBoxTextOffset.m_x + TextBoxTextOffset.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
+	float maxWidth = ((p_width.m_X - (TextBoxTextOffset.m_X + TextBoxTextOffset.m_X)) - TextBoxHeadOffset.m_X) - TextBoxHeadSize.m_X;
+	cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
 	float lineHeight = font->GetHeight() + g_textBoxLineSpacing;
 	float spaceWidth = font->GetSpaceWidth();
 
@@ -411,9 +411,9 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 	CopyOverText(p_text, CharBuffer, 0x100, consumed, copied);
 
 	int numWords = 0;
-	m_numLines = 0;
+	NumLines = 0;
 	wchar_t* next = p_text + consumed;
-	wchar_t* line = m_lines[0];
+	wchar_t* line = Lines[0];
 	wchar_t* word = Word;
 	wchar_t* src = CharBuffer;
 	float lineWidth = 0;
@@ -429,7 +429,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 			// "XXX": the player's name.
 			saved = src + 3;
 			inMacro = 1;
-			src = gpGameData->m_playerName[m_player].m_chars;
+			src = gpGameData->m_PlayerName[m_PlayerIndex].Chars;
 			continue;
 		}
 
@@ -500,12 +500,12 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 		}
 
 		if (newLine == 1) {
-			if (m_numLines < 0x18) {
+			if (NumLines < 0x18) {
 				*line = 0;
-				m_numLines++;
+				NumLines++;
 				lineWidth = wordWidth;
 				numWords = 0;
-				line = m_lines[m_numLines];
+				line = Lines[NumLines];
 				newLine = 0;
 			} else {
 				finished = 1;
@@ -526,11 +526,11 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 		}
 	}
 
-	int count = m_numLines;
-	if (count > m_maxLines) {
-		count = m_maxLines;
+	int count = NumLines;
+	if (count > MaxLines) {
+		count = MaxLines;
 	}
-	return (float) (count + 1) * lineHeight + TextBoxTextOffset.m_y;
+	return (float) (count + 1) * lineHeight + TextBoxTextOffset.m_Y;
 }
 
 // FUNCTION: LEGORACERS2 0x438940
@@ -551,7 +551,7 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 	p_consumed = 0;
 	p_copied = 0;
 	int inside = 0;
-	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
+	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
 	int full = 0;
 
 	for (;;) {
@@ -631,8 +631,8 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 			}
 		}
 		if (match) {
-			cControllerConfig* cfg = (cControllerConfig*) gTheGameManager.m_pSecondaryManager;
-			p_out = (wchar_t*) cfg->GetButtonText(&gpGameData->m_controllerMappings[m_player], index);
+			cControllerConfig* cfg = (cControllerConfig*) gTheGameManager.pSecondaryManager;
+			p_out = (wchar_t*) cfg->GetButtonText(&gpGameData->m_ControllerMappings[m_PlayerIndex], index);
 			return length;
 		}
 		index++;
@@ -643,18 +643,18 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 // FUNCTION: LEGORACERS2 0x438b50
 void cTextBox::SetTextSpeed(float p_speed)
 {
-	m_speed = p_speed;
-	if (m_voice != 0) {
+	TextSpeed = p_speed;
+	if (pJibberSound != 0) {
 		float pitch;
 		if (p_speed == 0.0f) {
 			pitch = 1.0f;
 		} else {
 			pitch = p_speed;
 		}
-		m_voice->SetPitch(pitch);
+		pJibberSound->SetPitch(pitch);
 	}
 
-	cTextString** text = &m_lineTexts[0];
+	cTextString** text = &pString[0];
 	int i = 4;
 	do {
 		if (*text != 0) {
@@ -662,9 +662,9 @@ void cTextBox::SetTextSpeed(float p_speed)
 			if (p_speed == 0.0f) {
 				speed = 3.4028235e38f; // FLT_MAX: a literal (the original's sits between the two vtables, arc3)
 			} else {
-				speed = m_baseSpeed / p_speed;
+				speed = TextBoxCharTime / p_speed;
 			}
-			(*text)->m_desc.m_speed = speed;
+			(*text)->Desc.WorkTime = speed;
 		}
 		text++;
 		i--;
@@ -674,9 +674,9 @@ void cTextBox::SetTextSpeed(float p_speed)
 // FUNCTION: LEGORACERS2 0x438be0
 int cTextBox::CheckForDownPress()
 {
-	if (gTheGameManager.m_gameState != tGSSecondaries) {
-		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
+	if (gTheGameManager.GameState != tGSSecondaries) {
+		for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
+			if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman) {
 				sEdgeControlData* info = gpRaceData->m_pRacer[i]->GetEdgeControlData(0);
 				if ((info->AxesBits & 8) != 0) {
 					return 1;
@@ -691,48 +691,48 @@ int cTextBox::CheckForDownPress()
 void cTextBox::StartJibber()
 {
 	EndJibber();
-	if (m_mode != tTextBoxJibberFlagNoJibber && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
-		m_voice = GetRandomJibber(m_speaker, m_currJibberIndex);
-		m_voice->SetPitch(m_speed);
-		m_voice->StartSound();
+	if (m_JibberFlags != tTextBoxJibberFlagNoJibber && CurrNPCID > -1 && g_textBoxSpeakers[CurrNPCID].m_VoiceSet != -1) {
+		pJibberSound = GetRandomJibber(CurrNPCID, CurrJibberIndex);
+		pJibberSound->SetPitch(TextSpeed);
+		pJibberSound->StartSound();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x438c90
 void cTextBox::EndJibber()
 {
-	if (m_voice != 0) {
-		m_voice->StopSound();
-		m_voice = 0;
+	if (pJibberSound != 0) {
+		pJibberSound->StopSound();
+		pJibberSound = 0;
 	}
-	m_voiceTime = 0;
+	SoundTimer = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x438cb0
 void cTextBox::UpdateJibber(float p_dt)
 {
-	if (m_mode == tTextBoxJibberFlagNoJibber || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
+	if (m_JibberFlags == tTextBoxJibberFlagNoJibber || CurrNPCID <= -1 || g_textBoxSpeakers[CurrNPCID].m_VoiceSet == -1) {
 		EndJibber();
 		return;
 	}
 
-	if (m_voice != 0) {
-		m_voiceTime = p_dt + m_voiceTime;
-		if (m_voiceTime < 0.05f) {
+	if (pJibberSound != 0) {
+		SoundTimer = p_dt + SoundTimer;
+		if (SoundTimer < 0.05f) {
 			return;
 		}
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-		int id = m_voice->GetSoundIndex();
+		int id = pJibberSound->GetSoundIndex();
 		if (sound->GetSoundStatus(id) != 0) {
 			return;
 		}
 		EndJibber();
 	}
 
-	if (m_done == 0) {
-		m_voice = GetRandomJibber(m_speaker, m_currJibberIndex);
-		m_voice->SetPitch(m_speed);
-		m_voice->StartSound();
+	if (TextFinished == 0) {
+		pJibberSound = GetRandomJibber(CurrNPCID, CurrJibberIndex);
+		pJibberSound->SetPitch(TextSpeed);
+		pJibberSound->StartSound();
 	}
 }
 
@@ -741,37 +741,37 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	int set;
-	if (m_mode == tTextBoxJibberFlagAngry) {
+	if (m_JibberFlags == tTextBoxJibberFlagAngry) {
 		set = 5;
 	} else if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
-		set = (gpRaceData->m_racerData[p_speaker - tNPCTypePlayer1].m_male != 0) + 1;
+		set = (gpRaceData->RacerData[p_speaker - tNPCTypePlayer1].bMale != 0) + 1;
 	} else {
-		set = g_textBoxSpeakers[p_speaker].m_voiceSet;
+		set = g_textBoxSpeakers[p_speaker].m_VoiceSet;
 	}
 
-	int count = g_textBoxVoices[set].m_count;
+	int count = g_textBoxVoices[set].m_Count;
 	if (p_last >= 0) {
 		count--;
 	}
 
-	cRandomInt* random = &cRandom::GetRandomWrapper()->m_int1;
-	random->m_seed = random->m_add + random->m_mul * random->m_seed;
-	int pick = (int) ((random->m_seed >> 8) * count) >> 24;
+	cRandomInt* random = &cRandom::GetRandomWrapper()->m_Int1;
+	random->m_Seed = random->m_Add + random->m_Mul * random->m_Seed;
+	int pick = (int) ((random->m_Seed >> 8) * count) >> 24;
 	if (p_last >= 0 && pick >= p_last) {
 		pick++;
 	}
 	p_last = pick;
 
 	String24 name;
-	sprintf(name.m_name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
-	cObject* owner = gTheGameManager.m_pNPCTextManager;
+	sprintf(name.Name, "%s%d", g_textBoxVoices[set].m_pKey, p_last + 1);
+	cObject* owner = gTheGameManager.pNPCTextManager;
 	return sound->SfxGetSound(owner, &name);
 }
 
 // FUNCTION: LEGORACERS2 0x438e50
 cTextBoxManager::cTextBoxManager(sInitTextBoxManager* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_boxes[0] = 0;
+	Boxes[0] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x438eb0
@@ -791,11 +791,11 @@ void cTextBoxManager::InitialiseObject()
 		{
 			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);
-			desc.m_name = String24(buffer);
+			desc.ObjName = String24(buffer);
 		}
-		m_boxes[0] = new cTextBox(&desc);
-		m_boxes[0]->InitialiseObject();
-		cObjectControl* boxFlags = &m_boxes[0]->GetControl();
+		Boxes[0] = new cTextBox(&desc);
+		Boxes[0]->InitialiseObject();
+		cObjectControl* boxFlags = &Boxes[0]->GetControl();
 		boxFlags->SetNoAutoDelete(1);
 	}
 	cObject::InitialiseObject();
@@ -805,10 +805,10 @@ void cTextBoxManager::InitialiseObject()
 void cTextBoxManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (m_boxes[0] != 0) {
-		m_boxes[0]->ShutDownObject();
-		delete m_boxes[0];
-		m_boxes[0] = 0;
+	if (Boxes[0] != 0) {
+		Boxes[0]->ShutDownObject();
+		delete Boxes[0];
+		Boxes[0] = 0;
 	}
 }
 
@@ -817,9 +817,9 @@ void cTextBoxManager::ShutDownObject()
 cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
-		if (m_boxes[i]->m_active == 0) {
-			m_boxes[i]->Begin(p_text, p_pos, p_size, p_id, p_unk, p_mode, p_arg);
-			return m_boxes[i];
+		if (Boxes[i]->Active == 0) {
+			Boxes[i]->Begin(p_text, p_pos, p_size, p_id, p_unk, p_mode, p_arg);
+			return Boxes[i];
 		}
 	}
 
@@ -829,21 +829,21 @@ cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sPoint& p_pos, co
 // FUNCTION: LEGORACERS2 0x439030
 void cTextBoxManager::EndAllTextBoxes()
 {
-	if (m_boxes[0]->m_active != 0) {
-		m_boxes[0]->End();
+	if (Boxes[0]->Active != 0) {
+		Boxes[0]->End();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x439040
 void cTextBoxManager::SetTextSpeed(float p_speed)
 {
-	m_boxes[0]->SetTextSpeed(p_speed);
+	Boxes[0]->SetTextSpeed(p_speed);
 }
 
 // FUNCTION: LEGORACERS2 0x439050
 void cTextBoxManager::OverrideTextBoxCharTime(float p_speed)
 {
-	m_boxes[0]->m_baseSpeed = p_speed;
+	Boxes[0]->TextBoxCharTime = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x439060

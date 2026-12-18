@@ -8,26 +8,26 @@
 // FUNCTION: LEGORACERS2 0x478110
 cLaserEffect::cLaserEffect(sInitLaser* p_desc)
 	: cObject(tGeneral, p_desc, 0),
-	  m_start(p_desc->m_start),
-	  m_end(p_desc->m_end),
-	  m_unk0x8c(p_desc->m_curveType),
-	  m_color(p_desc->m_rgba),
-	  m_count(p_desc->m_segmentCount), m_tubeRadius(p_desc->m_tubeRadius), m_spiralRadius(p_desc->m_spiralRadius),
-	  m_spiralTurns(p_desc->m_spiralTurns)
+	  m_Start(p_desc->m_Start),
+	  m_End(p_desc->m_End),
+	  m_unk0x8c(p_desc->m_CurveType),
+	  m_Color(p_desc->m_Rgba),
+	  m_Count(p_desc->m_SegmentCount), m_TubeRadius(p_desc->m_TubeRadius), m_SpiralRadius(p_desc->m_SpiralRadius),
+	  m_SpiralTurns(p_desc->m_SpiralTurns)
 {
-	m_dir = m_end;
-	m_dir -= m_start;
-	m_dir.Normalise();
-	m_curve.m_type = p_desc->m_curveType;
-	m_curve.m_offset = p_desc->m_offset;
-	m_curve.m_amplitude = p_desc->m_amplitude;
-	m_curve.m_phase = p_desc->m_phase;
-	m_curve.m_frequency = p_desc->m_frequency;
-	if (p_desc->m_tailFraction != 0.0f) {
-		m_tailAlphaStep = FloatToInt(255.0f / ((float) m_count * p_desc->m_tailFraction));
+	m_Dir = m_End;
+	m_Dir -= m_Start;
+	m_Dir.Normalise();
+	m_Curve.m_Type = p_desc->m_CurveType;
+	m_Curve.m_Offset = p_desc->m_Offset;
+	m_Curve.m_Amplitude = p_desc->m_Amplitude;
+	m_Curve.m_Phase = p_desc->m_Phase;
+	m_Curve.m_Frequency = p_desc->m_Frequency;
+	if (p_desc->m_TailFraction != 0.0f) {
+		m_TailAlphaStep = FloatToInt(255.0f / ((float) m_Count * p_desc->m_TailFraction));
 	}
 	else {
-		m_tailAlphaStep = 0;
+		m_TailAlphaStep = 0;
 	}
 }
 
@@ -43,86 +43,86 @@ cLaserEffect::~cLaserEffect()
 void cLaserEffect::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_bolts = new cQuadRing[m_count];
+		m_pBolts = new cQuadRing[m_Count];
 
-		Vector delta = m_end;
-		delta -= m_start;
-		float step = DOUBLE_PI * m_spiralTurns / m_count;
+		Vector delta = m_End;
+		delta -= m_Start;
+		float step = DOUBLE_PI * m_SpiralTurns / m_Count;
 
 		Vector perp;
-		PerpendicularVector(perp, m_dir);
+		PerpendicularVector(perp, m_Dir);
 
 		int i = 0;
 		float angle = 0.0f;
 		float nextAngle;
-		for (; i < m_count; i++, angle = nextAngle) {
-			float startFraction = (float) i / (float) m_count;
-			float endFraction = (float) (i + 1) / (float) m_count;
+		for (; i < m_Count; i++, angle = nextAngle) {
+			float startFraction = (float) i / (float) m_Count;
+			float endFraction = (float) (i + 1) / (float) m_Count;
 
 			Vector centreA = delta;
 			Vector offsetA = perp;
 			centreA *= startFraction;
-			centreA += m_start;
-			RotVectorAroundAnAxis(offsetA, m_dir, angle, 0);
-			offsetA *= m_spiralRadius;
+			centreA += m_Start;
+			RotVectorAroundAnAxis(offsetA, m_Dir, angle, 0);
+			offsetA *= m_SpiralRadius;
 			centreA += offsetA;
 
 			Vector centreB = delta;
 			centreB *= endFraction;
-			centreB += m_start;
+			centreB += m_Start;
 			Vector offsetB = perp;
 			nextAngle = angle + step;
-			RotVectorAroundAnAxis(offsetB, m_dir, nextAngle, 0);
-			offsetB *= m_spiralRadius;
+			RotVectorAroundAnAxis(offsetB, m_Dir, nextAngle, 0);
+			offsetB *= m_SpiralRadius;
 			centreB += offsetB;
 
 			cVectorRing ringA;
 			cVectorRing ringB;
-			ringA.Build(centreA, m_dir, m_tubeRadius);
-			ringB.Build(centreB, m_dir, m_tubeRadius);
-			m_bolts[i].Build(ringA, ringB, m_color);
+			ringA.Build(centreA, m_Dir, m_TubeRadius);
+			ringB.Build(centreB, m_Dir, m_TubeRadius);
+			m_pBolts[i].Build(ringA, ringB, m_Color);
 		}
 
-		if (m_tailAlphaStep == 0) {
-			m_curveObj = CreateWave(&m_curve);
+		if (m_TailAlphaStep == 0) {
+			m_pCurveObj = CreateWave(&m_Curve);
 		}
 		else {
-			float half = (float) m_count * 0.5f;
-			m_curve.m_offset = half;
-			m_curve.m_amplitude = half;
-			m_curveObj = CreateWave(&m_curve);
+			float half = (float) m_Count * 0.5f;
+			m_Curve.m_Offset = half;
+			m_Curve.m_Amplitude = half;
+			m_pCurveObj = CreateWave(&m_Curve);
 		}
 	}
 
 	cObject::InitialiseObject();
-	m_time = 0.0f;
+	m_Time = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x478620
 void cLaserEffect::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (m_curveObj) {
-		delete m_curveObj; // the virtual deleting destructor (slot 0)
+	if (m_pCurveObj) {
+		delete m_pCurveObj; // the virtual deleting destructor (slot 0)
 	}
-	delete m_bolts;
+	delete m_pBolts;
 }
 
 // FUNCTION: LEGORACERS2 0x478650
 int cLaserEffect::UpdateObject(float p_time)
 {
-	p_time = p_time + m_time;
-	m_time = p_time;
-	int intensity = FloatToInt(m_curveObj->Evaluate(p_time));
-	if (m_tailAlphaStep == 0) {
+	p_time = p_time + m_Time;
+	m_Time = p_time;
+	int intensity = FloatToInt(m_pCurveObj->Evaluate(p_time));
+	if (m_TailAlphaStep == 0) {
 		if (intensity < 0) {
 			intensity = 0;
 		}
 		else if (intensity > 255) {
 			intensity = 255;
 		}
-		cQuadRing* bolt = m_bolts;
-		for (int i = 0; i < m_count; i++, bolt++) {
+		cQuadRing* bolt = m_pBolts;
+		for (int i = 0; i < m_Count; i++, bolt++) {
 			bolt->SetAlpha(intensity);
 		}
 	}
@@ -130,18 +130,18 @@ int cLaserEffect::UpdateObject(float p_time)
 		if (intensity < 0) {
 			intensity = 0;
 		}
-		else if (intensity > m_count - 1) {
-			intensity = m_count - 1;
+		else if (intensity > m_Count - 1) {
+			intensity = m_Count - 1;
 		}
 		int alpha = 255;
-		int n = m_count - 1;
+		int n = m_Count - 1;
 		while (n--) {
 			intensity--;
 			if (intensity < 0) {
-				intensity = m_count - 1;
+				intensity = m_Count - 1;
 			}
-			m_bolts[intensity].SetAlpha(alpha);
-			alpha -= m_tailAlphaStep;
+			m_pBolts[intensity].SetAlpha(alpha);
+			alpha -= m_TailAlphaStep;
 			if (alpha < 15) {
 				alpha = 15;
 			}
@@ -153,8 +153,8 @@ int cLaserEffect::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x478770
 void cLaserEffect::Render()
 {
-	cQuadRing* bolt = m_bolts;
-	for (int i = 0; i < m_count; i++, bolt++) {
+	cQuadRing* bolt = m_pBolts;
+	for (int i = 0; i < m_Count; i++, bolt++) {
 		bolt->Render();
 	}
 }
@@ -163,21 +163,21 @@ void cLaserEffect::Render()
 void cQuadRing::SetAlpha(unsigned char p_alpha)
 {
 	for (int i = 0; i < 8; i++) {
-		m_quads[i].m_verts[0].m_color.m_alpha = p_alpha;
-		m_quads[i].m_verts[1].m_color.m_alpha = p_alpha;
-		m_quads[i].m_verts[2].m_color.m_alpha = p_alpha;
-		m_quads[i].m_verts[3].m_color.m_alpha = p_alpha;
+		m_Quads[i].m_Verts[0].m_Color.Alpha = p_alpha;
+		m_Quads[i].m_Verts[1].m_Color.Alpha = p_alpha;
+		m_Quads[i].m_Verts[2].m_Color.Alpha = p_alpha;
+		m_Quads[i].m_Verts[3].m_Color.Alpha = p_alpha;
 	}
-	m_alpha = p_alpha;
+	m_Alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4787e0
 void cQuadRing::Render()
 {
-	cPolygon* quad = m_quads;
+	cPolygon* quad = m_Quads;
 	for (int i = 0; i < 8; i++, quad++) {
-		int handle = gpRenderer->GetZOrder(&quad->m_verts[0].m_pos);
-		gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, handle);
+		int handle = gpRenderer->GetZOrder(&quad->m_Verts[0].m_Pos);
+		gpRenderer->Caches[0]->Add(tPolygon, 0, quad, handle);
 	}
 }
 
@@ -188,35 +188,35 @@ cTextureRect rect = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.
 // FUNCTION: LEGORACERS2 0x478890
 void cQuadRing::Build(const cVectorRing& p_ringA, const cVectorRing& p_ringB, const cBGRA& p_color)
 {
-	cPolygon* quad = m_quads;
+	cPolygon* quad = m_Quads;
 	for (int i = 0; i < 8; i++, quad++) {
 		int j = i - 1;
 		if (i == 0) {
 			j = 7;
 		}
-		quad->m_verts[0].m_pos = p_ringA.m_pts[i];
-		quad->m_verts[1].m_pos = p_ringB.m_pts[i];
-		quad->m_verts[2].m_pos = p_ringA.m_pts[j];
-		quad->m_verts[3].m_pos = p_ringB.m_pts[j];
+		quad->m_Verts[0].m_Pos = p_ringA.m_Pts[i];
+		quad->m_Verts[1].m_Pos = p_ringB.m_Pts[i];
+		quad->m_Verts[2].m_Pos = p_ringA.m_Pts[j];
+		quad->m_Verts[3].m_Pos = p_ringB.m_Pts[j];
 		cBGRA color = p_color;
-		quad->m_verts[0].m_color = color;
-		quad->m_verts[1].m_color = color;
-		quad->m_verts[2].m_color = color;
-		quad->m_verts[3].m_color = color;
-		quad->m_verts[0].m_color.m_alpha = 0xff;
-		quad->m_verts[1].m_color.m_alpha = 0xff;
-		quad->m_verts[2].m_color.m_alpha = 0xff;
-		quad->m_verts[3].m_color.m_alpha = 0xff;
-		quad->m_texture = rect.m_page;
-		quad->m_verts[0].m_uv[0].m_x = rect.m_uv[0].m_u;
-		quad->m_verts[1].m_uv[0].m_x = rect.m_uv[1].m_u;
-		quad->m_verts[2].m_uv[0].m_x = rect.m_uv[0].m_u;
-		quad->m_verts[3].m_uv[0].m_x = rect.m_uv[1].m_u;
-		quad->m_verts[0].m_uv[0].m_y = rect.m_uv[0].m_v;
-		quad->m_verts[1].m_uv[0].m_y = rect.m_uv[0].m_v;
-		quad->m_verts[2].m_uv[0].m_y = rect.m_uv[1].m_v;
-		quad->m_verts[3].m_uv[0].m_y = rect.m_uv[1].m_v;
-		quad->m_blend = 1;
+		quad->m_Verts[0].m_Color = color;
+		quad->m_Verts[1].m_Color = color;
+		quad->m_Verts[2].m_Color = color;
+		quad->m_Verts[3].m_Color = color;
+		quad->m_Verts[0].m_Color.Alpha = 0xff;
+		quad->m_Verts[1].m_Color.Alpha = 0xff;
+		quad->m_Verts[2].m_Color.Alpha = 0xff;
+		quad->m_Verts[3].m_Color.Alpha = 0xff;
+		quad->m_Texture = rect.Page;
+		quad->m_Verts[0].m_Uv[0].m_X = rect.Uv[0].U;
+		quad->m_Verts[1].m_Uv[0].m_X = rect.Uv[1].U;
+		quad->m_Verts[2].m_Uv[0].m_X = rect.Uv[0].U;
+		quad->m_Verts[3].m_Uv[0].m_X = rect.Uv[1].U;
+		quad->m_Verts[0].m_Uv[0].m_Y = rect.Uv[0].V;
+		quad->m_Verts[1].m_Uv[0].m_Y = rect.Uv[0].V;
+		quad->m_Verts[2].m_Uv[0].m_Y = rect.Uv[1].V;
+		quad->m_Verts[3].m_Uv[0].m_Y = rect.Uv[1].V;
+		quad->m_Blend = 1;
 	}
 }
 
@@ -226,7 +226,7 @@ void cVectorRing::Build(const Vector& p_centre, const Vector& p_axis, float p_ra
 	float step = DOUBLE_PI * 0.125f;
 	Vector start;
 	PerpendicularVector(start, p_axis);
-	Vector* point = m_pts;
+	Vector* point = m_Pts;
 	for (int i = 0; i < 8; i++, point++) {
 		float* pointZ = &point->m_z;
 		*point = start;

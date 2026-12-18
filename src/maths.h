@@ -247,10 +247,10 @@ struct Quaternion {
 struct cCompressedQuat {
 	cCompressedQuat& operator=(const Quaternion& p_quat); // pack
 
-	int m_x : 10;
-	int m_y : 10;
-	int m_z : 10;
-	int m_negW : 2;
+	int m_X : 10;
+	int m_Y : 10;
+	int m_Z : 10;
+	int m_NegW : 2;
 };
 
 // Row-major 3x3 matrix; vectors are columns (v' = M v, see Vector::operator*=).
@@ -269,26 +269,26 @@ struct Matrix {
 	Matrix& TransposedDiagMatMul(const MatDiag& p_d, const Matrix& p_m);    // diag(d) * transpose(m) (PS2 signature)
 
 	// UNSURE-NAME (Get / SetColumn / SetElement / GetColumn: op65, were FUN_inline_)
-	float Get(int p_index) const { return (&m_m[0][0])[p_index]; }
+	float Get(int p_index) const { return (&m[0][0])[p_index]; }
 
 	void SetColumn(int p_col, float p_x, float p_y, float p_z)
 	{
-		m_m[0][p_col] = p_x;
-		m_m[1][p_col] = p_y;
-		m_m[2][p_col] = p_z;
+		m[0][p_col] = p_x;
+		m[1][p_col] = p_y;
+		m[2][p_col] = p_z;
 	}
 	// One element from a by-value float (rep1: the column copy from a Vector goes element by element through the
 	// FPU, fld/fstp per element, in lightning's original; the by-value float overload above loads all three first).
-	void SetElement(int p_row, int p_col, float p_v) { m_m[p_row][p_col] = p_v; }
+	void SetElement(int p_row, int p_col, float p_v) { m[p_row][p_col] = p_v; }
 	void SetColumn(int p_col, const Vector& p_v)
 	{
 		SetElement(0, p_col, p_v.m_x);
 		SetElement(1, p_col, p_v.m_y);
 		SetElement(2, p_col, p_v.m_z);
 	}
-	Vector GetColumn(int p_col) const { return Vector(m_m[0][p_col], m_m[1][p_col], m_m[2][p_col]); }
+	Vector GetColumn(int p_col) const { return Vector(m[0][p_col], m[1][p_col], m[2][p_col]); }
 
-	float m_m[3][3]; // 0x00
+	float m[3][3]; // 0x00
 	Matrix& CreateSkewSymmetric(const Vector& p_v); // PS2, unreferenced (no PC code) (hdr28)
 };
 
@@ -299,22 +299,22 @@ struct MatDiag {
 	MatDiag() {}
 	MatDiag(float p_x, float p_y, float p_z)
 	{
-		m_diag[0] = p_x;
-		m_diag[1] = p_y;
-		m_diag[2] = p_z;
+		Diag[0] = p_x;
+		Diag[1] = p_y;
+		Diag[2] = p_z;
 	}
 
 	// UNSURE-NAME (op65: cMobilePhysics scales its body-frame inverse inertia with it; PS2 stores the three
 	// copied elements, then the three scaled ones, as Vector *= does)
 	MatDiag& operator*=(float p_s)
 	{
-		m_diag[0] *= p_s;
-		m_diag[1] *= p_s;
-		m_diag[2] *= p_s;
+		Diag[0] *= p_s;
+		Diag[1] *= p_s;
+		Diag[2] *= p_s;
 		return *this;
 	}
 
-	float m_diag[3]; // 0x00 PS2 Diag
+	float Diag[3]; // 0x00 PS2 Diag
 };
 
 void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, unsigned int p_normalise);

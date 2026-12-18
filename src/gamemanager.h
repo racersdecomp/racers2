@@ -111,18 +111,18 @@ struct sPlayerName {
 	sPlayerName(const wchar_t* p_name);     // 0x40af30
 	int operator==(const sPlayerName& p_other) const; // PS2 name; absent from PS2 function list and no PC body (return type assumed)
 
-	wchar_t m_chars[10]; // 0x00 (PS2 String)
+	wchar_t Chars[10]; // 0x00 (PS2 String)
 };
 
 // One best time (PS2 sBestTime).
 // SIZE 0x18
 struct sBestTime {
 	// FUNCTION: LEGORACERS2 0x4071a0
-	sBestTime() : m_time(-1.0f) {}
-	sBestTime(const sPlayerName& p_playerName, float p_time) : m_playerName(p_playerName), m_time(p_time) {}
+	sBestTime() : Time(-1.0f) {}
+	sBestTime(const sPlayerName& p_playerName, float p_time) : PlayerName(p_playerName), Time(p_time) {}
 
-	sPlayerName m_playerName; // 0x00
-	float m_time;             // 0x14
+	sPlayerName PlayerName; // 0x00
+	float Time;             // 0x14
 };
 
 // Values of sMapping::m_kind (PS2 sMapping::SourceAxisDir, an int). UNSURE-NAME: ours, from the source control
@@ -136,22 +136,22 @@ struct sLegoControllerMappings {
 	// axis for an axis kind.
 	// SIZE 0x08
 	struct sMapping {
-		sMapping() : m_kind(0), m_value(0) {}
+		sMapping() : Kind(0), Value(0) {}
 
-		int m_kind;  // 0x00
-		int m_value; // 0x04
+		int Kind;  // 0x00
+		int Value; // 0x04
 	};
 
 	// FUNCTION: LEGORACERS2 0x4071f0
 	sLegoControllerMappings() {}
 	void MapController(cController* p_controller); // send the configuration to the controller
 
-	int m_joystickDeviceIndex;                // 0x00
-	eDeviceType m_chosenDevice;               // 0x04 keyboard or joystick
-	int m_analog;                             // 0x08
-	sMapping m_keyboardAxisMappings[2];       // 0x0c
-	sMapping m_keyboardButtonMappings[9];     // 0x1c used when m_chosenDevice is tKeyboard
-	sMapping m_joystickButtonMappings[9];     // 0x64 used otherwise
+	int m_JoystickDeviceIndex;                // 0x00
+	eDeviceType m_ChosenDevice;               // 0x04 keyboard or joystick
+	int m_Analog;                             // 0x08
+	sMapping m_KeyboardAxisMappings[2];       // 0x0c
+	sMapping m_KeyboardButtonMappings[9];     // 0x1c used when m_chosenDevice is tKeyboard
+	sMapping m_JoystickButtonMappings[9];     // 0x64 used otherwise
 };
 
 typedef sLegoControllerMappings::sMapping sMapping; // file-scope spelling for the many readers
@@ -167,9 +167,9 @@ public:
 	sBestTime* GetBestLapTime(int p_world, int p_track);
 	sBestTime* GetBestBonusTime(int p_world, int p_difficulty);
 
-	sBestTime m_bestLapTimes[25];   // 0x000
-	sBestTime m_bestRaceTimes[25];  // 0x258
-	sBestTime m_bestBonusTimes[25]; // 0x4b0
+	sBestTime BestLapTimes[25];   // 0x000
+	sBestTime BestRaceTimes[25];  // 0x258
+	sBestTime BestBonusTimes[25]; // 0x4b0
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder)
 	void GetBestRaceTime(int, int); // cBestTimes::GetBestRaceTime(int,int): absent from PS2 function list, no PC body
 };
@@ -199,10 +199,10 @@ struct cTrackLockData {
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
 	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }
 
-	unsigned int m_trackLockData; // 0x00
-	unsigned int m_bonusLockData; // 0x04
-	int m_ids[5];           // 0x08 -1 terminated
-	unsigned int m_visitedWorlds; // 0x1c
+	unsigned int TrackLockData; // 0x00
+	unsigned int BonusLockData; // 0x04
+	int WorldUnlockOrder[5];           // 0x08 -1 terminated
+	unsigned int VisitedWorlds; // 0x1c
 };
 
 // The cars that start locked, by their index in DefaultCarNames. UNSURE-NAME: from the .ccd file names.
@@ -218,7 +218,7 @@ struct cCarLockData {
 	int IsCarUnlocked(int p_id) const;
 	void Merge(const cCarLockData& p_other);
 
-	unsigned int m_flags; // 0x00
+	unsigned int Flags; // 0x00
 };
 
 
@@ -243,22 +243,22 @@ enum eRacerType {
 // sRaceData::RacerData, PS2 sInitRacerData[8] (ps2_types: same layout and member names).
 // SIZE 0x344
 struct sInitRacerData {
-	int m_racerID;                   // 0x00
-	int m_networkID;                 // 0x04
-	int m_racerType;                 // 0x08 kind of opponent (1..6)
-	int m_controlType;               // 0x0c 1 = human, 2 = computer, 4 = copy of another racer
-	int m_camera;                    // 0x10
-	int m_startGridPos;              // 0x14
-	int m_ghostMode;                 // 0x18
-	int m_forceFeedback;             // 0x1c
-	sBrickCreationWrapper m_bricks;  // 0x20
-	Vector m_seatPos;                // 0x314
-	sCarBuilderEntry* m_pWheelData;  // 0x320 PS2 sLegoWheelData*
-	sCharacterInfo m_character;      // 0x324
-	int m_male;                      // 0x334
-	float m_wheelUpgrade;            // 0x338
-	float m_shieldUpgrade;           // 0x33c
-	float m_engineUpgrade;           // 0x340
+	int RacerID;                   // 0x00
+	int NetworkID;                 // 0x04
+	int RacerType;                 // 0x08 kind of opponent (1..6)
+	int ControlType;               // 0x0c 1 = human, 2 = computer, 4 = copy of another racer
+	int Camera;                    // 0x10
+	int StartGridPos;              // 0x14
+	int GhostMode;                 // 0x18
+	int ForceFeedback;             // 0x1c
+	sBrickCreationWrapper Bricks;  // 0x20
+	Vector SeatPos;                // 0x314
+	sCarBuilderEntry* pWheelData;  // 0x320 PS2 sLegoWheelData*
+	sCharacterInfo Character;      // 0x324
+	int bMale;                      // 0x334
+	float WheelUpgrade;            // 0x338
+	float ShieldUpgrade;           // 0x33c
+	float EngineUpgrade;           // 0x340
 };
 
 // The description a racer is made from (PS2 sInitLegoRacer): one per player, at cGameManager + 0x110. The
@@ -267,27 +267,27 @@ struct sInitRacerData {
 struct sInitLegoRacer : public sInitCObject {
 	sInitLegoRacer(const sInitCObject& p_head, const sInitRacerData& p_racer) : sInitCObject(p_head)
 	{
-		m_racerID = p_racer.m_racerID;
-		m_racerType = p_racer.m_racerType;
-		m_controlType = p_racer.m_controlType;
-		m_ghostMode = p_racer.m_ghostMode;
+		m_RacerID = p_racer.RacerID;
+		m_RacerType = p_racer.RacerType;
+		m_ControlType = p_racer.ControlType;
+		m_GhostMode = p_racer.GhostMode;
 		m_pCamera = 0;
-		m_forceFeedback = p_racer.m_forceFeedback;
-		m_wheelUpgrade = p_racer.m_wheelUpgrade;
-		m_shieldUpgrade = p_racer.m_shieldUpgrade;
-		m_engineUpgrade = p_racer.m_engineUpgrade;
+		m_ForceFeedback = p_racer.ForceFeedback;
+		m_WheelUpgrade = p_racer.WheelUpgrade;
+		m_ShieldUpgrade = p_racer.ShieldUpgrade;
+		m_EngineUpgrade = p_racer.EngineUpgrade;
 	}
 
-	int m_racerID;         // 0x34
-	int m_networkID;       // 0x38 (not set by the constructor)
-	int m_racerType;       // 0x3c
-	int m_controlType;     // 0x40
-	int m_ghostMode;       // 0x44
+	int m_RacerID;         // 0x34
+	int m_NetworkID;       // 0x38 (not set by the constructor)
+	int m_RacerType;       // 0x3c
+	int m_ControlType;     // 0x40
+	int m_GhostMode;       // 0x44
 	void* m_pCamera;       // 0x48
-	int m_forceFeedback;   // 0x4c
-	float m_wheelUpgrade;  // 0x50
-	float m_shieldUpgrade; // 0x54
-	float m_engineUpgrade; // 0x58
+	int m_ForceFeedback;   // 0x4c
+	float m_WheelUpgrade;  // 0x50
+	float m_ShieldUpgrade; // 0x54
+	float m_EngineUpgrade; // 0x58
 };
 
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
@@ -327,25 +327,25 @@ enum eWorldID { tWorldSandyBay = 0, tWorldArctic = 1, tWorldDino = 2, tWorldMars
 // cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it.
 // SIZE 0x1af0
 struct sRaceData {
-	eGameType m_gameType;          // 0x0000
-	int m_adventureMode;           // 0x0004
-	eRaceType m_raceType;          // 0x0008
-	int m_worldID;                 // 0x000c
-	int m_trackID;                 // 0x0010
-	int m_numberOfLaps;            // 0x0014
-	int m_numberOfRacers;          // 0x0018
-	eViewportSetup m_viewportSetup; // 0x001c
-	float m_currentDifficulty;     // 0x0020
-	int m_catchUp;                 // 0x0024
+	eGameType GameType;          // 0x0000
+	int AdventureMode;           // 0x0004
+	eRaceType RaceType;          // 0x0008
+	int WorldID;                 // 0x000c
+	int TrackID;                 // 0x0010
+	int NumberOfLaps;            // 0x0014
+	int NumberOfRacers;          // 0x0018
+	eViewportSetup ViewportSetup; // 0x001c
+	float CurrentDifficulty;     // 0x0020
+	int CatchUp;                 // 0x0024
 	class cLegoRacer* m_pRacer[8]; // 0x0028 the players: AI / driver objects (aisupervisor.h)
 	class cTerrain2* m_pBaseTerrain; // 0x0048 PS2 cLegoTerrain (registers itself)
-	sInitRacerData m_racerData[8]; // 0x004c
-	int m_numLeagueRaces;          // 0x1a6c
-	int m_currLeagueRace;          // 0x1a70
-	int m_numLeagueWins;           // 0x1a74
-	int m_leagueWorldIDs[10];      // 0x1a78
-	int m_leagueTrackIDs[10];      // 0x1aa0
-	int m_leagueNumLaps[10];       // 0x1ac8
+	sInitRacerData RacerData[8]; // 0x004c
+	int NumLeagueRaces;          // 0x1a6c
+	int CurrLeagueRace;          // 0x1a70
+	int NumLeagueWins;           // 0x1a74
+	int LeagueWorldIDs[10];      // 0x1a78
+	int LeagueTrackIDs[10];      // 0x1aa0
+	int LeagueNumLaps[10];       // 0x1ac8
 
 	class cLegoRacer* FUN_inline_Racer(int p_index) { return m_pRacer[p_index]; }
 };
@@ -358,35 +358,35 @@ extern sRaceData* gpRaceData;
 struct sGameData {
 	void SetPlayerName(const sPlayerName& p_name, int p_index); // 0x40ad30
 
-	float m_version;                                   // 0x0000
-	sPlayerName m_playerName[2];                       // 0x0004
-	int m_numberOfLapsPerTrack[25];                    // 0x002c [world * 5 + track - 1]
-	int m_numberOfRacers;                              // 0x0090
-	eViewportSetup m_viewportSetup;                    // 0x0094
-	float m_musicVolume;                               // 0x0098
-	float m_sFXVolume;                                 // 0x009c
-	int m_soundQuality;                                // 0x00a0
-	int m_catchUp;                                     // 0x00a4
-	int m_rumbleOn[2];                                 // 0x00a8
-	eLanguageType m_language;                          // 0x00b0
-	sLegoControllerMappings m_controllerMappings[2];         // 0x00b4
-	int m_detailLevel;                                 // 0x020c
-	int m_imageQuality;                                // 0x0210
-	int m_graphicsCompression;                         // 0x0214
+	float m_Version;                                   // 0x0000
+	sPlayerName m_PlayerName[2];                       // 0x0004
+	int m_NumberOfLapsPerTrack[25];                    // 0x002c [world * 5 + track - 1]
+	int m_NumberOfRacers;                              // 0x0090
+	eViewportSetup m_ViewportSetup;                    // 0x0094
+	float m_MusicVolume;                               // 0x0098
+	float m_SFXVolume;                                 // 0x009c
+	int m_SoundQuality;                                // 0x00a0
+	int m_CatchUp;                                     // 0x00a4
+	int m_RumbleOn[2];                                 // 0x00a8
+	eLanguageType m_Language;                          // 0x00b0
+	sLegoControllerMappings m_ControllerMappings[2];         // 0x00b4
+	int m_DetailLevel;                                 // 0x020c
+	int m_ImageQuality;                                // 0x0210
+	int m_GraphicsCompression;                         // 0x0214
 	eVideoRAMScheme m_vRAMSchemeGame;                  // 0x0218
 	eVideoRAMScheme m_vRAMSchemeSecondaries;           // 0x021c
-	cTrackLockData m_trackLockData;                    // 0x0220
-	cCarLockData m_carLockData;                        // 0x0240
-	cBestTimes m_bestTimes;                            // 0x0244
-	sBrickCreationWrapper m_garageCars[40];            // 0x094c 8 saved cars per world
-	sCharacterInfo m_storedCharacters[2];              // 0x7f6c
-	int m_lastSelectedCharacter[2];                    // 0x7f8c
-	int m_lastSelectedCar[2];                          // 0x7f94
-	int m_lastSelectedWorld;                           // 0x7f9c
+	cTrackLockData m_TrackLockData;                    // 0x0220
+	cCarLockData m_CarLockData;                        // 0x0240
+	cBestTimes m_BestTimes;                            // 0x0244
+	sBrickCreationWrapper m_GarageCars[40];            // 0x094c 8 saved cars per world
+	sCharacterInfo m_StoredCharacters[2];              // 0x7f6c
+	int m_LastSelectedCharacter[2];                    // 0x7f8c
+	int m_LastSelectedCar[2];                          // 0x7f94
+	int m_LastSelectedWorld;                           // 0x7f9c
 	enum { c_flagCount0x80d0 = 5 };
-	int m_lastSelectedTrack[c_flagCount0x80d0];        // 0x7fa0 flags, all set to 1 by InitialiseGameData (one loop)
-	unsigned int m_magicNumber;                        // 0x7fb4
-	int m_checkSum;                                    // 0x7fb8
+	int m_LastSelectedTrack[c_flagCount0x80d0];        // 0x7fa0 flags, all set to 1 by InitialiseGameData (one loop)
+	unsigned int m_MagicNumber;                        // 0x7fb4
+	int m_CheckSum;                                    // 0x7fb8
 };
 
 // The Game Manager object (0x5543f8, gamemanager.h): a cObject (name "Game Manager", built from its
@@ -397,7 +397,7 @@ struct sGameData {
 // PS2 sGameToolsRemovable.
 // SIZE 0x04
 struct sGameToolsRemovable {
-	cScreenPrint* m_pScreenPrinter; // 0x00
+	cScreenPrint* pScreenPrinter; // 0x00
 };
 
 // PS2 sInitGameManager (cGameManager::cGameManager(sInitGameManager*)): the description is an sInitCObject head built as a temporary and copied in
@@ -473,47 +473,47 @@ public:
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, float p_a);
 
-	eGameStateType m_gameState;    // 0x58 PS2 GameState
-	int m_waiting;               // 0x5c
-	int m_nextWorld;               // 0x60
-	int m_initialisedOK;               // 0x64
-	int m_bootVideosPlayed;               // 0x68
-	cPauseDetector* m_pPauseDetector;   // 0x6c
-	cLegoPauseController* m_pPauseController;     // 0x70
-	cLocalisationStringsManager* m_pLocalisationStringsManager;    // 0x74
-	cSecondaryManager* m_pSecondaryManager;    // 0x78 (0x554470)
-	cRaceManager* m_pRaceManager;       // 0x7c
-	cBattleManager* m_pBattleManager;       // 0x80
-	cFoyerManager* m_pFoyerManager;       // 0x84
-	cHUDManager* m_pHUDManager;      // 0x88 PS2 pHUDManager
-	cStoryManager* m_pStoryManager;       // 0x8c
-	cOverlayTextureManager* m_pOverlayTextureManager; // 0x90 PS2 pOverlayTextureManager
-	cTextBoxManager* m_pTextBoxManager;       // 0x94
-	cNPCTextManager* m_pNPCTextManager;       // 0x98
-	cBodypartManager* m_pBodypartManager; // 0x9c PS2 pBodypartManager
-	cLegoUniqueBlocks* m_pUniqueBlocksManager; // 0xa0 PS2 pUniqueBlocksManager
-	cEffectsManager* m_pEffectsManager;  // 0xa4
-	cSecondaryEffectsManager* m_pSecondaryEffectsManager; // 0xa8
-	cWeaponsManager* m_pWeaponsManager;   // 0xac
-	cMenuManager* m_pMenuManager;        // 0xb0 "Menu Manager" (frontend.h)
-	cLegoSpecialCharManager* m_pSpecialCharManager; // 0xb4
-	cNetworkControl* m_pNetControl;  // 0xb8 PS2 pNetControl
-	cBonusGameManager* m_pBonusGameManager; // 0xbc PS2 cBonusGameManager*
-	cKillSphereSupervisor* m_pKillSphereSupervisor; // 0xc0 PS2 pKillSphereSupervisor
-	cReverbAreaManager* m_pReverbAreaManager; // 0xc4 PS2 pReverbAreaManager
-	cDemoManager* m_pDemoManager;     // 0xc8
-	cLegoFontManager* m_pFontManager; // 0xcc
-	cCollisionSFXManager* m_pCollSFXManager; // 0xd0 PS2 pCollSFXManager
-	cLoadingScreensManager* m_pLoadingScreensManager;   // 0xd4
-	cCredits* m_pEndCredits;      // 0xd8
-	cLegoWorld* m_pWorld;         // 0xdc
-	int m_loadedWorldID;               // 0xe0
-	cCamera* m_pCameras[3];       // 0xe4
-	cController* m_pControllers[8];   // 0xf0 PS2 pControllers is cController*[2]; the PC keeps one per racer (InitialiseObject fills 8)
-	sInitLegoRacer* m_pRacerInitData[8]; // 0x110
-	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
-	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
-	sGameToolsRemovable m_tools;              // 0x9bdc PS2 Tools
+	eGameStateType GameState;    // 0x58 PS2 GameState
+	int Waiting;               // 0x5c
+	int m_NextWorld;               // 0x60
+	int m_InitialisedOK;               // 0x64
+	int m_BootVideosPlayed;               // 0x68
+	cPauseDetector* pPauseDetector;   // 0x6c
+	cLegoPauseController* pPauseController;     // 0x70
+	cLocalisationStringsManager* pLocalisationStringsManager;    // 0x74
+	cSecondaryManager* pSecondaryManager;    // 0x78 (0x554470)
+	cRaceManager* pRaceManager;       // 0x7c
+	cBattleManager* pBattleManager;       // 0x80
+	cFoyerManager* pFoyerManager;       // 0x84
+	cHUDManager* pHUDManager;      // 0x88 PS2 pHUDManager
+	cStoryManager* pStoryManager;       // 0x8c
+	cOverlayTextureManager* pOverlayTextureManager; // 0x90 PS2 pOverlayTextureManager
+	cTextBoxManager* pTextBoxManager;       // 0x94
+	cNPCTextManager* pNPCTextManager;       // 0x98
+	cBodypartManager* pBodypartManager; // 0x9c PS2 pBodypartManager
+	cLegoUniqueBlocks* pUniqueBlocksManager; // 0xa0 PS2 pUniqueBlocksManager
+	cEffectsManager* pEffectsManager;  // 0xa4
+	cSecondaryEffectsManager* pSecondaryEffectsManager; // 0xa8
+	cWeaponsManager* pWeaponsManager;   // 0xac
+	cMenuManager* pMenuManager;        // 0xb0 "Menu Manager" (frontend.h)
+	cLegoSpecialCharManager* pSpecialCharManager; // 0xb4
+	cNetworkControl* pNetControl;  // 0xb8 PS2 pNetControl
+	cBonusGameManager* pBonusGameManager; // 0xbc PS2 cBonusGameManager*
+	cKillSphereSupervisor* pKillSphereSupervisor; // 0xc0 PS2 pKillSphereSupervisor
+	cReverbAreaManager* pReverbAreaManager; // 0xc4 PS2 pReverbAreaManager
+	cDemoManager* pDemoManager;     // 0xc8
+	cLegoFontManager* pFontManager; // 0xcc
+	cCollisionSFXManager* pCollSFXManager; // 0xd0 PS2 pCollSFXManager
+	cLoadingScreensManager* pLoadingScreensManager;   // 0xd4
+	cCredits* pEndCredits;      // 0xd8
+	cLegoWorld* pWorld;         // 0xdc
+	int LoadedWorldID;               // 0xe0
+	cCamera* pCameras[3];       // 0xe4
+	cController* pControllers[8];   // 0xf0 PS2 pControllers is cController*[2]; the PC keeps one per racer (InitialiseObject fills 8)
+	sInitLegoRacer* pRacerInitData[8]; // 0x110
+	sGameData GameData;                   // 0x130 (the pointer at 0x53e3bc)
+	sRaceData RaceData;                   // 0x80ec (the pointer at 0x53e3c0)
+	sGameToolsRemovable Tools;              // 0x9bdc PS2 Tools
 };
 
 extern sGameData* gpGameData;

@@ -34,19 +34,19 @@ int cCheckPointSupervisor::VisualisationOn = 0;
 
 // FUNCTION: LEGORACERS2 0x4bb9f0
 cCheckPoint::cCheckPoint(sInitCheckPoint& p_desc)
-	: cGeneralStatic(9, &p_desc), m_index(p_desc.m_index), m_progress(p_desc.m_progress), m_gate(p_desc.m_gate),
-	  m_radius(p_desc.m_radius), m_model(0), m_activeModel(0)
+	: cGeneralStatic(9, &p_desc), m_Index(p_desc.m_Index), m_Progress(p_desc.m_Progress), m_Gate(p_desc.m_Gate),
+	  m_Radius(p_desc.m_Radius), m_pModel(0), m_pActiveModel(0)
 {
 	int i;
 	for (i = 3; i >= 0; i--) {
-		m_next[i] = p_desc.m_next[i];
+		m_Next[i] = p_desc.m_Next[i];
 	}
 
 	for (i = 3; i >= 0; i--) {
-		m_weight[i] = p_desc.m_weight[i];
+		m_Weight[i] = p_desc.m_Weight[i];
 	}
 
-	unsigned char group = p_desc.m_flags.LayerNumber;
+	unsigned char group = p_desc.State.LayerNumber;
 	cLayerMask mask;
 	unsigned int fill = 0;
 	if (group == 0xfc) {
@@ -54,15 +54,15 @@ cCheckPoint::cCheckPoint(sInitCheckPoint& p_desc)
 	}
 
 	for (i = 0; i < 8; i++) {
-		mask.m_bits[i] = fill;
+		mask.Bits[i] = fill;
 	}
 
 	if (group != 0xfc) {
 		mask.FlipLayer(group);
 	}
 
-	m_supervisor = (cCheckPointSupervisor*) cObject::GetcObject(p_desc.m_parentName, 1, &mask);
-	m_supervisor->RegisterCheckPoint(this);
+	m_pSupervisor = (cCheckPointSupervisor*) cObject::GetcObject(p_desc.ParentName, 1, &mask);
+	m_pSupervisor->RegisterCheckPoint(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb00
@@ -76,16 +76,16 @@ void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
 	GetControl().SetAIData(tAIDataCheckpoint);
-	cModel* model = m_pRenderObject->m_pModel;
-	m_model = model;
-	m_activeModel = model;
+	cModel* model = pRenderObject->pModel;
+	m_pModel = model;
+	m_pActiveModel = model;
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb50
 void cCheckPoint::ShutDownObject()
 {
-	m_pRenderObject->m_pModel = m_model;
+	pRenderObject->pModel = m_pModel;
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
@@ -113,8 +113,8 @@ static inline float GateDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 // FUNCTION: LEGORACERS2 0x4bbb70
 int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float& p_distSq)
 {
-	cGeneralMobile* racer = p_racer->m_racer;
-	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->DistanceSquared(m_gate.m_centre);
+	cGeneralMobile* racer = p_racer->pObject;
+	float distSq = FUN_inline_GetPos(*racer->cObject::pPhysicsObject)->DistanceSquared(m_Gate.m_Centre);
 	p_distSq = distSq;
 
 	if (distSq > GetRadius() * GetRadius()) {
@@ -122,13 +122,13 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	}
 
 	Vector p = p_racer->GetLastPos();
-	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::pPhysicsObject); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Vector cur = pos;
 	Vector da_v = GateSub(GetGateCentre(), p);
 	const Vector& gn = GetGateNormal(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float da = GateDot(da_v, gn);
-	Vector db_v = GateSub(m_gate.m_centre, cur);
-	float db = GateDot(db_v, m_gate.m_normal);
+	Vector db_v = GateSub(m_Gate.m_Centre, cur);
+	float db = GateDot(db_v, m_Gate.m_Normal);
 
 	Vector hit;
 	if (da == 0.0f) {
@@ -150,7 +150,7 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
 			Vector dir = GateSub(pos, p);
 			hit = p;
-			float t = da / GateDot(dir, m_gate.m_normal);
+			float t = da / GateDot(dir, m_Gate.m_Normal);
 			hit.AddScaled(dir, t);
 		}
 		else {
@@ -158,15 +158,15 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 		}
 	}
 
-	int count = m_gate.m_count;
-	Vector* vert = m_gate.m_verts;
+	int count = m_Gate.m_Count;
+	Vector* vert = m_Gate.m_Verts;
 	Vector* prev = &vert[count - 1];
 	for (int i = 0; i < count; i++, vert++) {
 		Vector u = GateSub(*prev, hit);
 		Vector v = GateSub(*vert, hit);
 		Vector n;
 		n.Cross(u, v);
-		if (GateDot(n, m_gate.m_normal) < 0.0f) {
+		if (GateDot(n, m_Gate.m_Normal) < 0.0f) {
 			return 0;
 		}
 
@@ -178,13 +178,13 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 
 // FUNCTION: LEGORACERS2 0x4bbf60
 cCheckPointSupervisor::cCheckPointSupervisor(sInitCheckPointSupervisor& p_desc)
-	: cObject(tGeneral, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
-	  m_count(p_desc.m_count),
-	  m_start(p_desc.m_start),
-	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
+	: cObject(tGeneral, &p_desc, 0), m_pLapTimer(0), m_Reset(1), m_Laps(1), m_Loop(0),
+	  m_Count(p_desc.m_Count),
+	  m_Start(p_desc.m_Start),
+	  m_RacerCount(0), m_HumanCount(0), m_Finished(0), m_unk0x364(0)
 {
 	for (int i = 0; i < 50; i++) {
-		m_checkPoints[i] = 0;
+		m_CheckPoints[i] = 0;
 	}
 }
 
@@ -201,14 +201,14 @@ void cCheckPointSupervisor::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced()) && !cApplication::GetApp()->IsEditor()) {
 		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_emptyName));
-		m_lapTimer = new cLapTimerManager(&desc);
-		m_lapTimer->GetControl().SetNoAutoDelete(1);
+		m_pLapTimer = new cLapTimerManager(&desc);
+		m_pLapTimer->GetControl().SetNoAutoDelete(1);
 	}
 
 	cObject::InitialiseObject();
 
 	if (!cApplication::GetApp()->IsEditor()) {
-		m_lapTimer->InitialiseObject();
+		m_pLapTimer->InitialiseObject();
 	}
 }
 
@@ -216,32 +216,32 @@ void cCheckPointSupervisor::InitialiseObject()
 void cCheckPointSupervisor::ShutDownObject()
 {
 	if (!cApplication::GetApp()->IsEditor()) {
-		m_lapTimer->ShutDownObject();
+		m_pLapTimer->ShutDownObject();
 	}
 
 	cObject::ShutDownObject();
 
 	if (!cApplication::GetApp()->IsEditor()) {
-		delete m_lapTimer;
+		delete m_pLapTimer;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4bc160
 void cCheckPointSupervisor::ResetCheckPointSystem()
 {
-	for (int i = 0; i < m_racerCount; i++) {
-		m_racers[i].ResetInfo();
+	for (int i = 0; i < m_RacerCount; i++) {
+		m_Racers[i].ResetInfo();
 	}
 
-	m_finished = 0;
-	m_reset = 1;
+	m_Finished = 0;
+	m_Reset = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bc1c0
 int cCheckPointSupervisor::UpdateObject(float p_time)
 {
 	static int RacePositions[8]; // racer indices in race order (0x67a048; PS2 function-local RacePositions)
-	if (!m_count) {
+	if (!m_Count) {
 		return 0;
 	}
 
@@ -249,18 +249,18 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		VisualiseCPLinks();
 	}
 
-	if (!m_reset) {
-		m_finished = 0;
+	if (!m_Reset) {
+		m_Finished = 0;
 		int last = 0;
-		cCheckPointObjectInfo* racer = m_racers;
+		cCheckPointObjectInfo* racer = m_Racers;
 		int i;
 
-		for (i = 0; i < m_racerCount; i++, racer++) {
+		for (i = 0; i < m_RacerCount; i++, racer++) {
 			racer->FUN_inline_ResetFlags(); // inline setter: keeps the store before the lap load
 
 			int lap = racer->GetLap();
 			if (lap > racer->GetNumLaps()) {
-				m_finished++;
+				m_Finished++;
 				if (racer->GetRacePosition() >= last) {
 					last = racer->GetRacePosition();
 				}
@@ -277,12 +277,12 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				int* next;
 				int nextCount;
 				if (!from) {
-					next = &m_start;
+					next = &m_Start;
 					nextCount = 1;
 				}
 				else {
 					nextCount = 4;
-					next = m_checkPoints[from - 1]->m_next;
+					next = m_CheckPoints[from - 1]->m_Next;
 				}
 
 				int crossed = 0;
@@ -292,11 +292,11 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				for (int j = 0; j < nextCount; j++, next++) {
 					if (*next) {
 						float dist;
-						cCheckPoint* cp = m_checkPoints[*next - 1];
+						cCheckPoint* cp = m_CheckPoints[*next - 1];
 						if (cp->DoObjectToCPCheck(racer, p_time, dist)) {
 							racer->CurrentCPIndex = *next;
 							crossed = 1;
-							racer->m_flags |= 1;
+							racer->StateFlags |= 1;
 							best = *next;
 							bestDist = 0.0f;
 							break;
@@ -314,84 +314,84 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				}
 
 				racer->NearestCPIndex = best;
-				racer->m_distance = sqrtf(bestDist);
-				Vector& dir = racer->m_direction; // UNSURE-REF: reference local reproduces original order; author intent unverified
-				dir = m_checkPoints[best - 1]->m_gate.m_centre;
-				Vector* pos = racer->m_racer->GetPos();
+				racer->NearestCPDist = sqrtf(bestDist);
+				Vector& dir = racer->NearestCPDir; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				dir = m_CheckPoints[best - 1]->m_Gate.m_Centre;
+				Vector* pos = racer->pObject->GetPos();
 				dir.m_x -= pos->m_x;
 				dir.m_y -= pos->m_y;
 				dir.m_z -= pos->m_z;
 				cCheckPointObjectInfo* state = racer;
 				state->NearestCPDirNormalised = 0;
-				state->m_progress = CalculateLapLinePos(from, best, state->m_distance, crossed);
+				state->LapLinePos = CalculateLapLinePos(from, best, state->NearestCPDist, crossed);
 
-				if (crossed && best == m_start) {
-					racer->IncrementLap(m_laps, m_loop);
+				if (crossed && best == m_Start) {
+					racer->IncrementLap(m_Laps, m_Loop);
 				}
 			}
 		}
 
-		if (m_humanCount > 0) {
-			for (i = last; i <= m_humanCount - 1; i++) {
-				if (i == m_humanCount - 1) {
-					m_racers[RacePositions[i]].m_place = m_humanCount;
+		if (m_HumanCount > 0) {
+			for (i = last; i <= m_HumanCount - 1; i++) {
+				if (i == m_HumanCount - 1) {
+					m_Racers[RacePositions[i]].RacePosition = m_HumanCount;
 					break;
 				}
 
 				int b = RacePositions[i + 1];
 				int a = RacePositions[i];
-				if (m_racers[b].GetTotal() > m_racers[a].GetTotal()) {
+				if (m_Racers[b].GetTotal() > m_Racers[a].GetTotal()) {
 					RacePositions[i] = b;
 					RacePositions[i + 1] = a;
 				}
 
-				m_racers[RacePositions[i]].m_place = i + 1;
+				m_Racers[RacePositions[i]].RacePosition = i + 1;
 			}
 		}
 
-		if (m_humanCount) {
-			for (i = 1; i <= m_count; i++) {
-				cCheckPoint* cp = m_checkPoints[i - 1];
-				cp->m_pRenderObject->m_pModel = cp->m_model;
+		if (m_HumanCount) {
+			for (i = 1; i <= m_Count; i++) {
+				cCheckPoint* cp = m_CheckPoints[i - 1];
+				cp->pRenderObject->pModel = cp->m_pModel;
 			}
 
-			if (m_racers[0].GetLap() <= m_laps) {
+			if (m_Racers[0].GetLap() <= m_Laps) {
 				int* next;
 				int nextCount;
-				if (!m_racers[0].CurrentCPIndex) {
-					next = &m_start;
+				if (!m_Racers[0].CurrentCPIndex) {
+					next = &m_Start;
 					nextCount = 1;
 				}
 				else {
 					nextCount = 4;
-					next = m_checkPoints[m_racers[0].CurrentCPIndex - 1]->m_next;
+					next = m_CheckPoints[m_Racers[0].CurrentCPIndex - 1]->m_Next;
 				}
 
 				for (int j = nextCount; j > 0; j--, next++) {
 					if (*next) {
-						cCheckPoint* cp = m_checkPoints[*next - 1];
-						cp->m_pRenderObject->m_pModel = cp->m_activeModel;
+						cCheckPoint* cp = m_CheckPoints[*next - 1];
+						cp->pRenderObject->pModel = cp->m_pActiveModel;
 					}
 				}
 			}
 		}
 	}
 
-	cCheckPointObjectInfo* r = m_racers;
-	for (int k = 0; k < m_racerCount; k++, r++) {
-		if (r->m_racer) {
-			r->m_lastPos = *r->m_racer->GetPos();
+	cCheckPointObjectInfo* r = m_Racers;
+	for (int k = 0; k < m_RacerCount; k++, r++) {
+		if (r->pObject) {
+			r->ObjWorldPos = *r->pObject->GetPos();
 		}
 	}
 
-	m_reset = 0;
+	m_Reset = 0;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bc580
 void cCheckPointSupervisor::RegisterCheckPoint(cCheckPoint* p_checkPoint)
 {
-	m_checkPoints[p_checkPoint->m_index - 1] = p_checkPoint;
+	m_CheckPoints[p_checkPoint->m_Index - 1] = p_checkPoint;
 }
 
 // FUNCTION: LEGORACERS2 0x4bc5a0
@@ -400,24 +400,24 @@ cCheckPointObjectInfo* cCheckPointSupervisor::RegisterObject(cGeneralMobile* p_r
 	int found = 1;
 	cCheckPointObjectInfo* racer = FUN_inline_Find(p_racer);
 	if (!racer) {
-		racer = &m_racers[m_racerCount];
+		racer = &m_Racers[m_RacerCount];
 		found = 0;
 	}
 
-	racer->m_racer = p_racer;
+	racer->pObject = p_racer;
 	if (p_racer) {
 		racer->FUN_inline_UpdatePos();
 	}
 
 	racer->CurrentCPIndex = 0;
-	racer->m_lap = 0;
-	racer->m_laps = m_laps;
-	racer->m_progress = 0;
+	racer->Lap = 0;
+	racer->NumLaps = m_Laps;
+	racer->LapLinePos = 0;
 
 	if (!found) {
-		racer->m_place = 0;
+		racer->RacePosition = 0;
 
-		int laps = m_laps;
+		int laps = m_Laps;
 		int a = laps / 2 + 1;
 		if (a >= 5) {
 			a = 5;
@@ -427,11 +427,11 @@ cCheckPointObjectInfo* cCheckPointSupervisor::RegisterObject(cGeneralMobile* p_r
 			laps = 9;
 		}
 
-		racer->m_timer = m_lapTimer->GetLapTimer(laps, a);
-		m_racerCount++;
+		racer->pTimer = m_pLapTimer->GetLapTimer(laps, a);
+		m_RacerCount++;
 
 		if (p_human) {
-			m_humanCount++;
+			m_HumanCount++;
 		}
 	}
 
@@ -443,7 +443,7 @@ void cCheckPointSupervisor::ChangeRegisteredObject(cGeneralMobile* p_old, cGener
 {
 	cCheckPointObjectInfo* racer = FUN_inline_Find(p_old);
 	if (racer) {
-		racer->m_racer = p_new;
+		racer->pObject = p_new;
 		if (p_new) {
 			racer->FUN_inline_UpdatePos();
 		}
@@ -453,12 +453,12 @@ void cCheckPointSupervisor::ChangeRegisteredObject(cGeneralMobile* p_old, cGener
 // FUNCTION: LEGORACERS2 0x4bc700
 void cCheckPointSupervisor::ResetTimers()
 {
-	for (int i = 0; i < m_racerCount; i++) {
-		cLapTimer* timer = m_racers[i].m_timer;
+	for (int i = 0; i < m_RacerCount; i++) {
+		cLapTimer* timer = m_Racers[i].pTimer;
 		if (timer) {
 			timer->FUN_inline_Reset();
-			if (!timer->m_paused) {
-				timer->m_paused = 1;
+			if (!timer->Paused) {
+				timer->Paused = 1;
 			}
 		}
 	}
@@ -467,10 +467,10 @@ void cCheckPointSupervisor::ResetTimers()
 // FUNCTION: LEGORACERS2 0x4bc760
 void cCheckPointSupervisor::StartTimers()
 {
-	for (int i = 0; i < m_racerCount; i++) {
-		cLapTimer* timer = m_racers[i].m_timer;
-		if (timer && timer->m_paused) {
-			timer->m_paused = 0;
+	for (int i = 0; i < m_RacerCount; i++) {
+		cLapTimer* timer = m_Racers[i].pTimer;
+		if (timer && timer->Paused) {
+			timer->Paused = 0;
 		}
 	}
 }
@@ -487,22 +487,22 @@ float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_d
 		}
 	}
 	else {
-		progress = m_checkPoints[p_to - 1]->m_progress;
+		progress = m_CheckPoints[p_to - 1]->m_Progress;
 		if (!p_crossed) {
-			if (p_to == m_start) {
+			if (p_to == m_Start) {
 				progress = 1.0f;
 			}
 
-			cCheckPoint* from = m_checkPoints[p_from - 1];
-			float base = from->m_progress;
+			cCheckPoint* from = m_CheckPoints[p_from - 1];
+			float base = from->m_Progress;
 			int i;
 			for (i = 0; i < 4; i++) {
-				if (from->m_next[i] == p_to) {
+				if (from->m_Next[i] == p_to) {
 					break;
 				}
 			}
 
-			float weight = from->m_weight[i];
+			float weight = from->m_Weight[i];
 			float t = 1.0f - p_dist * weight;
 			if (t < 0.0f) {
 				t = 0.0f;
@@ -518,25 +518,25 @@ float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_d
 // FUNCTION: LEGORACERS2 0x4bc860
 void cCheckPointSupervisor::VisualiseCPLinks()
 {
-	if (m_count && cApplication::GetApp()->IsEditor()) {
+	if (m_Count && cApplication::GetApp()->IsEditor()) {
 		{
 			cRGBA colour;
-			colour.m_b = 0;
-			colour.m_r = 0xff;
-			colour.m_g = 0xff;
-			colour.m_a = 0xff;
+			colour.Blue = 0;
+			colour.Red = 0xff;
+			colour.Green = 0xff;
+			colour.Alpha = 0xff;
 			vizSetColour(colour);
 		}
 
-		for (int i = 1; i <= m_count; i++) {
-			cCheckPoint* cp = m_checkPoints[i - 1];
-			Vector from = *cp->cObject::m_pPhysicsObject->GetPos();
+		for (int i = 1; i <= m_Count; i++) {
+			cCheckPoint* cp = m_CheckPoints[i - 1];
+			Vector from = *cp->cObject::pPhysicsObject->GetPos();
 			from += Vector(0.0f, 3.0f, 0.0f);
 
-			int* next = cp->m_next;
+			int* next = cp->m_Next;
 			for (int j = 4; j != 0; j--, next++) {
-				if (*next && *next <= m_count) {
-					Vector to = *m_checkPoints[*next - 1]->cObject::m_pPhysicsObject->GetPos();
+				if (*next && *next <= m_Count) {
+					Vector to = *m_CheckPoints[*next - 1]->cObject::pPhysicsObject->GetPos();
 					to += Vector(0.0f, 3.0f, 0.0f);
 
 					Vector a = from;
@@ -558,10 +558,10 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 // FUNCTION: LEGORACERS2 0x4bca20
 cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_checkPoint)
-	: m_racer(p_racer), CurrentCPIndex(p_checkPoint), NearestCPIndex(0), m_distance(0), m_direction(0, 0, 0), NearestCPDirNormalised(0), m_lap(0),
-	  m_progress(0), m_flags(0), m_place(0), m_timer(0)
+	: pObject(p_racer), CurrentCPIndex(p_checkPoint), NearestCPIndex(0), NearestCPDist(0), NearestCPDir(0, 0, 0), NearestCPDirNormalised(0), Lap(0),
+	  LapLinePos(0), StateFlags(0), RacePosition(0), pTimer(0)
 {
-	if (p_racer && m_racer) {
+	if (p_racer && pObject) {
 		FUN_inline_UpdatePos();
 	}
 }
@@ -570,9 +570,9 @@ cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_chec
 Vector* cCheckPointObjectInfo::GetCPDir()
 {
 	if (!NearestCPDirNormalised) {
-		if (m_distance > 0.001f) {
-			float inv = 1.0f / m_distance;
-			m_direction *= inv;
+		if (NearestCPDist > 0.001f) {
+			float inv = 1.0f / NearestCPDist;
+			NearestCPDir *= inv;
 			NearestCPDirNormalised = 1;
 		}
 		else {
@@ -581,17 +581,17 @@ Vector* cCheckPointObjectInfo::GetCPDir()
 			up.m_y = 0;
 			up.m_z = 1.0f;
 			NearestCPDirNormalised = 1;
-			m_direction = up;
+			NearestCPDir = up;
 		}
 	}
 
-	return &m_direction;
+	return &NearestCPDir;
 }
 
 // FUNCTION: LEGORACERS2 0x4bcb10
 void cCheckPointObjectInfo::ResetInfo()
 {
-	if (m_racer) {
+	if (pObject) {
 		FUN_inline_UpdatePos();
 	}
 
@@ -600,38 +600,38 @@ void cCheckPointObjectInfo::ResetInfo()
 	zero.m_y = 0;
 	zero.m_z = 0;
 	CurrentCPIndex = 0;
-	m_direction = zero;
-	m_distance = 0;
-	m_lap = 0;
-	m_progress = 0;
-	m_place = 0;
+	NearestCPDir = zero;
+	NearestCPDist = 0;
+	Lap = 0;
+	LapLinePos = 0;
+	RacePosition = 0;
 
-	if (m_timer) {
-		m_timer->FUN_inline_Reset();
+	if (pTimer) {
+		pTimer->FUN_inline_Reset();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4bcba0
 void cCheckPointObjectInfo::IncrementLap(int p_laps, int p_loop)
 {
-	if (m_lap > 0) {
-		m_flags |= 4;
-		if (m_timer->NewLap()) {
-			m_flags |= 8;
+	if (Lap > 0) {
+		StateFlags |= 4;
+		if (pTimer->NewLap()) {
+			StateFlags |= 8;
 		}
 	}
 	else {
-		m_flags |= 2;
+		StateFlags |= 2;
 	}
 
-	if (++m_lap > p_laps) {
+	if (++Lap > p_laps) {
 		if (p_loop) {
-			m_lap = 1;
+			Lap = 1;
 			return;
 		}
 
-		if (!m_timer->m_paused) {
-			m_timer->m_paused = 1;
+		if (!pTimer->Paused) {
+			pTimer->Paused = 1;
 		}
 	}
 }

@@ -21,7 +21,7 @@ public:
 	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);                // clip rectangle
 	void GetBounds(sPoint& p_min, sPoint& p_max);                            // bounds
 
-	cTextString* m_texts[2]; // 0x00
+	cTextString* m_Texts[2]; // 0x00
 };
 
 #endif // TEXTPAIR_H

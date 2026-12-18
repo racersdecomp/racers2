@@ -43,33 +43,33 @@ class cControllerMapper {
 public:
 	cControllerMapper()
 	{
-		m_destControlType = tDestControlDigitalButton;
-		m_targetIndex = 0;
-		m_deviceType = tKeyboard;
-		m_deviceId = 0;
-		m_sourceControlType = tSourceControlDigitalButton;
-		m_inputIndex = 0;
+		m_DestControlType = tDestControlDigitalButton;
+		m_TargetIndex = 0;
+		m_DeviceType = tKeyboard;
+		m_DeviceId = 0;
+		m_SourceControlType = tSourceControlDigitalButton;
+		m_InputIndex = 0;
 	}
 
 	// UNSURE-NAME: the device a binding reads; only a joystick has an index.
 	void SetDevice(eDeviceType p_deviceType, int p_deviceId)
 	{
-		m_deviceId = 0;
-		m_deviceType = p_deviceType;
+		m_DeviceId = 0;
+		m_DeviceType = p_deviceType;
 		if (p_deviceType == tKeyboard) {
-			m_deviceId = 0;
+			m_DeviceId = 0;
 		}
 		else if (p_deviceType == tJoystick) {
-			m_deviceId = p_deviceId;
+			m_DeviceId = p_deviceId;
 		}
 	}
 
-	eDestControlType m_destControlType;     // 0x00 PS2 DestControlType
-	int m_targetIndex; // 0x04 axis or button number
-	eDeviceType m_deviceType; // 0x08 keyboard: manager m_keyboard, mouse: m_mouse, joystick: input manager device
-	int m_deviceId;    // 0x0c
-	eSourceControlType m_sourceControlType; // 0x10 analogue: device vtable +0x0c; digital: vtable +0x08
-	int m_inputIndex;  // 0x14
+	eDestControlType m_DestControlType;     // 0x00 PS2 DestControlType
+	int m_TargetIndex; // 0x04 axis or button number
+	eDeviceType m_DeviceType; // 0x08 keyboard: manager m_keyboard, mouse: m_mouse, joystick: input manager device
+	int m_DeviceId;    // 0x0c
+	eSourceControlType m_SourceControlType; // 0x10 analogue: device vtable +0x0c; digital: vtable +0x08
+	int m_InputIndex;  // 0x14
 };
 
 class cController;
@@ -90,18 +90,18 @@ public:
 	cControlData* GetLastUsedData();                                  // latest state
 	void AddNewData(const cControlData* p_state, unsigned int p_from, unsigned int p_to); // record
 
-	volatile int m_valid;                        // 0x00 cleared when the history wraps; match-only: volatile gives the load-into-ecx before == 1 in 0x4b90b0; plain int, local copy, record-pointer copy and inline ValidForSaving() accessor all give cmp [eax],1 (93.79%); PS2 ValidForSaving is a plain int member and PS2 has no SaveController; reason for volatile UNVERIFIED
-	void* m_owner;                       // 0x04
-	int m_device;                        // 0x08
-	cControlData* m_history;         // 0x0c 0x4000 frames, "Controller Data"
-	cControlData m_state;            // 0x10 state sampled this frame
+	volatile int ValidForSaving;                        // 0x00 cleared when the history wraps; match-only: volatile gives the load-into-ecx before == 1 in 0x4b90b0; plain int, local copy, record-pointer copy and inline ValidForSaving() accessor all give cmp [eax],1 (93.79%); PS2 ValidForSaving is a plain int member and PS2 has no SaveController; reason for volatile UNVERIFIED
+	void* pUser;                       // 0x04
+	int UserID;                        // 0x08
+	cControlData* pData;         // 0x0c 0x4000 frames, "Controller Data"
+	cControlData CurrentData;            // 0x10 state sampled this frame
 	int NumMappings;                   // 0x14
 	cControllerMapper ControlMappings[14];   // 0x18
-	cInputDevice* m_pInputDevice;  // 0x168 overrides the bindings' devices
-	unsigned int m_lastFrame;            // 0x16c last recorded frame, -1 for none
-	int m_record;                        // 0x170
-	int m_doesNotReplay;                      // 0x174 = !m_record
-	int m_isRemote;                      // 0x178
+	cInputDevice* pInputDevice;  // 0x168 overrides the bindings' devices
+	unsigned int m_HighInputFrame;            // 0x16c last recorded frame, -1 for none
+	int RecordData;                        // 0x170
+	int DoesNotReplay;                      // 0x174 = !m_record
+	int IsRemote;                      // 0x178
 	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code)
 	void WrapBuffer(); // PS2, unreferenced (no PC code)
 	void ResetBuffer(); // PS2 cController::ResetBuffer(), unreferenced: no PC body
@@ -112,36 +112,36 @@ struct sControllerTimeVal {
 	// Microsecond-normalised subtract / add. UNSURE-NAME
 	void Subtract(const sControllerTimeVal& p_other)
 	{
-		m_usec -= p_other.m_usec;
-		while (m_usec & 0x80000000) {
-			m_usec += 1000000;
-			m_sec--;
+		m_Usec -= p_other.m_Usec;
+		while (m_Usec & 0x80000000) {
+			m_Usec += 1000000;
+			m_Sec--;
 		}
 
-		m_sec -= p_other.m_sec;
+		m_Sec -= p_other.m_Sec;
 	}
 	void Add(const sControllerTimeVal& p_other)
 	{
-		m_usec += p_other.m_usec;
-		while (m_usec >= 1000000) {
-			m_usec -= 1000000;
-			m_sec++;
+		m_Usec += p_other.m_Usec;
+		while (m_Usec >= 1000000) {
+			m_Usec -= 1000000;
+			m_Sec++;
 		}
 
-		m_sec += p_other.m_sec;
+		m_Sec += p_other.m_Sec;
 	}
 
-	unsigned int m_sec;  // 0x00
-	unsigned int m_usec; // 0x04
+	unsigned int m_Sec;  // 0x00
+	unsigned int m_Usec; // 0x04
 };
 
 // Times in seconds + microseconds and in game ticks.
 // SIZE 0x18
 struct cPhysicsTimeInfo {
-	sControllerTimeVal m_real; // 0x00 timer time
-	sControllerTimeVal m_game; // 0x08 timer time minus time spent paused
-	unsigned int m_ticks;     // 0x10 timer time in ticks (m_rate per second)
-	unsigned int m_gameTicks; // 0x14
+	sControllerTimeVal m_Real; // 0x00 timer time
+	sControllerTimeVal m_Game; // 0x08 timer time minus time spent paused
+	unsigned int m_Ticks;     // 0x10 timer time in ticks (m_rate per second)
+	unsigned int m_GameTicks; // 0x14
 };
 
 // The data of the controller manager cControlInterface (its only use; name ours, UNSURE-NAME): a base without
@@ -151,78 +151,78 @@ struct sControlInterfaceData {
 	// Inline; run by the static initialiser 0x4b93e0 on g_controlInterface before the vtable store.
 	sControlInterfaceData()
 	{
-		m_frame = (unsigned int) -1;
-		m_rate = 0;
-		m_ticksPerFrame = 0;
+		m_Frame = (unsigned int) -1;
+		m_Rate = 0;
+		m_TicksPerFrame = 0;
 		m_numRecords = 0;
 		m_unk0x14 = 0;
-		m_physicsTick = 0;
-		m_keyRampStep = 0.1f;
-		m_keyReturnStep = 0.1f;
-		m_axisReturnMode = tAxisReturnHalve;
-		m_paused = 0;
-		m_mirrorSteering = 0;
-		m_pauseTime.m_real.m_sec = 0;
-		m_pauseTime.m_real.m_usec = 0;
-		m_pauseTime.m_game.m_sec = 0;
-		m_pauseTime.m_game.m_usec = 0;
-		m_pauseTime.m_ticks = 0;
-		m_pauseTime.m_gameTicks = 0;
-		m_pausedTime.m_sec = 0;
-		m_pausedTime.m_usec = 0;
+		m_PhysicsTick = 0;
+		m_KeyRampStep = 0.1f;
+		m_KeyReturnStep = 0.1f;
+		m_AxisReturnMode = tAxisReturnHalve;
+		m_Paused = 0;
+		m_MirrorSteering = 0;
+		m_PauseTime.m_Real.m_Sec = 0;
+		m_PauseTime.m_Real.m_Usec = 0;
+		m_PauseTime.m_Game.m_Sec = 0;
+		m_PauseTime.m_Game.m_Usec = 0;
+		m_PauseTime.m_Ticks = 0;
+		m_PauseTime.m_GameTicks = 0;
+		m_PausedTime.m_Sec = 0;
+		m_PausedTime.m_Usec = 0;
 		m_unk0x8c = 0;
 		m_unk0x90 = 0;
-		m_pausedTicks = 0;
+		m_PausedTicks = 0;
 		m_unk0x98 = 0;
-		m_retryStart.m_real.m_sec = 0;
-		m_retryStart.m_real.m_usec = 0;
-		m_retryStart.m_game.m_sec = 0;
-		m_retryStart.m_game.m_usec = 0;
-		m_retryStart.m_ticks = 0;
-		m_retryStart.m_gameTicks = 0;
-		m_retryElapsed.m_sec = 0;
-		m_retryElapsed.m_usec = 0;
+		m_RetryStart.m_Real.m_Sec = 0;
+		m_RetryStart.m_Real.m_Usec = 0;
+		m_RetryStart.m_Game.m_Sec = 0;
+		m_RetryStart.m_Game.m_Usec = 0;
+		m_RetryStart.m_Ticks = 0;
+		m_RetryStart.m_GameTicks = 0;
+		m_RetryElapsed.m_Sec = 0;
+		m_RetryElapsed.m_Usec = 0;
 		m_unk0xbc = 0;
 		m_unk0xc0 = 0;
 		m_unk0xc4 = 0;
 		m_unk0xc8 = 0;
 		for (int i = 0; i < 12; i++) {
-			m_records[i] = 0;
+			m_Records[i] = 0;
 		}
 	}
 
-	volatile unsigned int m_frame;          // 0x04 last sampled frame, -1 for none
-	unsigned int GetFrame() { return m_frame; } // UNSURE-NAME
-	unsigned int m_rate;                    // 0x08 ticks per second
-	unsigned int m_ticksPerFrame;           // 0x0c
+	volatile unsigned int m_Frame;          // 0x04 last sampled frame, -1 for none
+	unsigned int GetFrame() { return m_Frame; } // UNSURE-NAME
+	unsigned int m_Rate;                    // 0x08 ticks per second
+	unsigned int m_TicksPerFrame;           // 0x0c
 	int m_numRecords;                       // 0x10
 	int m_unk0x14;                          // 0x14
-	volatile unsigned int m_physicsTick;    // 0x18 physics tick being simulated; selects the input frame to read. UNSURE-NAME
-	unsigned int m_frameOffset;             // 0x1c
-	float m_keyRampStep;                    // 0x20 0.1: key axis ramp per input frame. UNSURE-NAME
-	float m_keyReturnStep;                  // 0x24 0.1: released key axis return per input frame. UNSURE-NAME
-	int m_axisReturnMode;                   // 0x28 eAxisReturnMode, starts as halve. UNSURE-NAME
-	cController* m_records[12];             // 0x2c
-	cInputDevice* m_keyboard;               // 0x5c device of the keyboard bindings. UNSURE-NAME
-	cInputDevice* m_mouse;                  // 0x60 device of the mouse bindings. UNSURE-NAME
-	volatile int m_paused;                  // 0x64
-	int m_mirrorSteering;                   // 0x68 negate axis 0 (mirror mode cheat). UNSURE-NAME
-	cPhysicsTimeInfo m_pauseTime;            // 0x6c
-	sControllerTimeVal m_pausedTime;        // 0x84 time spent paused
+	volatile unsigned int m_PhysicsTick;    // 0x18 physics tick being simulated; selects the input frame to read. UNSURE-NAME
+	unsigned int m_FrameOffset;             // 0x1c
+	float m_KeyRampStep;                    // 0x20 0.1: key axis ramp per input frame. UNSURE-NAME
+	float m_KeyReturnStep;                  // 0x24 0.1: released key axis return per input frame. UNSURE-NAME
+	int m_AxisReturnMode;                   // 0x28 eAxisReturnMode, starts as halve. UNSURE-NAME
+	cController* m_Records[12];             // 0x2c
+	cInputDevice* m_pKeyboard;               // 0x5c device of the keyboard bindings. UNSURE-NAME
+	cInputDevice* m_pMouse;                  // 0x60 device of the mouse bindings. UNSURE-NAME
+	volatile int m_Paused;                  // 0x64
+	int m_MirrorSteering;                   // 0x68 negate axis 0 (mirror mode cheat). UNSURE-NAME
+	cPhysicsTimeInfo m_PauseTime;            // 0x6c
+	sControllerTimeVal m_PausedTime;        // 0x84 time spent paused
 	int m_unk0x8c;                          // 0x8c
 	int m_unk0x90;                          // 0x90
-	unsigned int m_pausedTicks;             // 0x94
+	unsigned int m_PausedTicks;             // 0x94
 	int m_unk0x98;                          // 0x98
-	cPhysicsTimeInfo m_retryStart;           // 0x9c time the retry interval started. UNSURE-NAME
-	sControllerTimeVal m_retryElapsed;      // 0xb4 real time since m_retryStart. UNSURE-NAME
+	cPhysicsTimeInfo m_RetryStart;           // 0x9c time the retry interval started. UNSURE-NAME
+	sControllerTimeVal m_RetryElapsed;      // 0xb4 real time since m_retryStart. UNSURE-NAME
 	int m_unk0xbc;                          // 0xbc
 	int m_unk0xc0;                          // 0xc0
 	int m_unk0xc4;                          // 0xc4
 	int m_unk0xc8;                          // 0xc8
-	MMRESULT m_timer;                       // 0xcc polling timer event (controlpoll.cpp)
+	MMRESULT m_Timer;                       // 0xcc polling timer event (controlpoll.cpp)
 	int m_unk0xd0;                          // 0xd0
 	int m_unk0xd4;                          // 0xd4
-	HANDLE m_mutex;                         // 0xd8 "ATDControlInterfacePollMutex"
+	HANDLE m_Mutex;                         // 0xd8 "ATDControlInterfacePollMutex"
 	int m_unk0xdc;                          // 0xdc
 };
 

@@ -12,13 +12,13 @@
 class cPositionalObj : public cObject {
 public:
 	// The head plus the position from the subclass's own description (UNSURE-SIG: PS2 inlines this ctor; op169).
-	cPositionalObj(sInitCObject* p_desc, const Vector& p_pos) : cObject(tGeneral, p_desc, 0), m_pos(p_pos) {}
+	cPositionalObj(sInitCObject* p_desc, const Vector& p_pos) : cObject(tGeneral, p_desc, 0), m_Pos(p_pos) {}
 
 	// Returns sizeof(*this); every subclass overrides it (0x40ed40 here).
 	// FUNCTION: LEGORACERS2 0x40ed40
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	Vector m_pos; // 0x58
+	Vector m_Pos; // 0x58
 };
 
 #endif // POSOBJECT_H

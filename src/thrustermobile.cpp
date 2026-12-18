@@ -15,9 +15,9 @@
 
 // FUNCTION: LEGORACERS2 0x451cd0
 cThrusterMobile::cThrusterMobile(sThrusterMobileDesc* p_desc)
-	: cGeneralMobile(9, p_desc), m_flaresAdded(0), m_flareColour(p_desc->m_flareColour),
-	  m_steamColour(p_desc->m_steamColour), m_engineFlareColour(p_desc->m_engineFlareColour),
-	  m_engineFlareTexture(p_desc->m_engineFlareTexture)
+	: cGeneralMobile(9, p_desc), m_FlaresAdded(0), m_FlareColour(p_desc->m_FlareColour),
+	  m_SteamColour(p_desc->m_SteamColour), m_EngineFlareColour(p_desc->m_EngineFlareColour),
+	  m_EngineFlareTexture(p_desc->m_EngineFlareTexture)
 {
 }
 
@@ -38,56 +38,56 @@ void cThrusterMobile::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		sInitSteamPoint desc;
-		desc.m_color = m_steamColour;
+		desc.m_Color = m_SteamColour;
 		desc.m_unk0x68 = 1.0f;
-		desc.m_sizeGrowth = -0.45f;
-		desc.m_lifetime = 0.5f;
-		desc.m_speed = 0.15f;
-		desc.m_height = 0.25f;
-		desc.m_emitRadius = 0.5f;
-		desc.m_baseSize = 0.75f;
-		desc.m_opacity = 1.0f;
-		desc.m_spin = 0.5f;
-		desc.m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-		m_steamPoint01 = new cSteamPoint(&desc);
-		m_steamPoint01->InitialiseObject();
-		m_steamPoint02 = new cSteamPoint(&desc);
-		m_steamPoint02->InitialiseObject();
+		desc.m_SizeGrowth = -0.45f;
+		desc.m_Lifetime = 0.5f;
+		desc.m_Speed = 0.15f;
+		desc.m_Height = 0.25f;
+		desc.m_EmitRadius = 0.5f;
+		desc.m_BaseSize = 0.75f;
+		desc.m_Opacity = 1.0f;
+		desc.m_Spin = 0.5f;
+		desc.m_Rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		m_pSteamPoint01 = new cSteamPoint(&desc);
+		m_pSteamPoint01->InitialiseObject();
+		m_pSteamPoint02 = new cSteamPoint(&desc);
+		m_pSteamPoint02->InitialiseObject();
 	}
 
 	cGeneralMobile::InitialiseObject();
 	GetControl().SetAIData(tAIDataIgnored);
-	if (m_flaresAdded == 0) {
-		m_flaresAdded = 1;
+	if (m_FlaresAdded == 0) {
+		m_FlaresAdded = 1;
 		sInitFlare flare;
 		// UNSURE-REF: reference local reproduces original order; author intent unverified
-		cRGBA& thruster = m_flareColour;
-		flare.m_color = cBGRA(0xffffffffu);
-		flare.m_texture = 0;
-		flare.m_attach = this;
-		flare.m_color.m_red = thruster.m_r;
-		flare.m_color.m_green = thruster.m_g;
-		flare.m_color.m_blue = thruster.m_b;
-		flare.m_color.m_alpha = thruster.m_a;
-		flare.m_size = 1.25f;
+		cRGBA& thruster = m_FlareColour;
+		flare.m_Color = cBGRA(0xffffffffu);
+		flare.m_Texture = 0;
+		flare.m_pAttach = this;
+		flare.m_Color.Red = thruster.Red;
+		flare.m_Color.Green = thruster.Green;
+		flare.m_Color.Blue = thruster.Blue;
+		flare.m_Color.Alpha = thruster.Alpha;
+		flare.m_Size = 1.25f;
 		Vector pos;
 		GetEffectPosition(pos, "THRUSTERPOS01");
-		flare.m_pos = pos;
-		gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
-		m_steamPoint01->AttachToObject(this, pos);
+		flare.m_Pos = pos;
+		gTheGameManager.pEffectsManager->m_pFXFlares->StartFlare(flare);
+		m_pSteamPoint01->AttachToObject(this, pos);
 		GetEffectPosition(pos, "THRUSTERPOS02");
-		flare.m_pos = pos;
-		gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
-		m_steamPoint02->AttachToObject(this, pos);
+		flare.m_Pos = pos;
+		gTheGameManager.pEffectsManager->m_pFXFlares->StartFlare(flare);
+		m_pSteamPoint02->AttachToObject(this, pos);
 		if (GetEffectPosition(pos, "FLAREPOS01")) {
-			flare.m_pos = pos;
-			flare.m_color.m_red = m_engineFlareColour.m_r;
-			flare.m_color.m_green = m_engineFlareColour.m_g;
-			flare.m_color.m_blue = m_engineFlareColour.m_b;
-			flare.m_color.m_alpha = m_engineFlareColour.m_a;
-			flare.m_size = 6.0f;
-			flare.m_texture = m_engineFlareTexture;
-			gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
+			flare.m_Pos = pos;
+			flare.m_Color.Red = m_EngineFlareColour.Red;
+			flare.m_Color.Green = m_EngineFlareColour.Green;
+			flare.m_Color.Blue = m_EngineFlareColour.Blue;
+			flare.m_Color.Alpha = m_EngineFlareColour.Alpha;
+			flare.m_Size = 6.0f;
+			flare.m_Texture = m_EngineFlareTexture;
+			gTheGameManager.pEffectsManager->m_pFXFlares->StartFlare(flare);
 		}
 	}
 }
@@ -96,10 +96,10 @@ void cThrusterMobile::InitialiseObject()
 void cThrusterMobile::ShutDownObject()
 {
 	cGeneralMobile::ShutDownObject();
-	m_steamPoint02->ShutDownObject();
-	delete m_steamPoint02;
-	m_steamPoint01->ShutDownObject();
-	delete m_steamPoint01;
+	m_pSteamPoint02->ShutDownObject();
+	delete m_pSteamPoint02;
+	m_pSteamPoint01->ShutDownObject();
+	delete m_pSteamPoint01;
 }
 
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
@@ -112,24 +112,24 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
 	p_out = zero;
-	cModel* model = m_pRenderObject->m_pModel;
-	int count = model->m_groups->m_numMeshes;
+	cModel* model = pRenderObject->pModel;
+	int count = model->pDetailLevels->NumRenderGroups;
 	int i;
 	for (i = 0; i < count; i++) {
-		cRenderGroup* mesh = &model->m_groups->m_meshes[i];
+		cRenderGroup* mesh = &model->pDetailLevels->pRenderGroups[i];
 		cTextureBlend* layer = mesh->FUN_inline_FindLayer(0);
 		int id;
 		if (layer) {
-			id = layer->m_textureIndex;
+			id = layer->TextureIndex;
 		} else {
 			id = -1;
 		}
 
 		cBaseTexture* texture = (cBaseTexture*) gpRenderer->GetTexture(id);
-		sFileName file(texture->m_name);
+		sFileName file(texture->m_Name);
 		String24 base;
 		file.GetSmallerName(base);
-		if (strcmp(p_name, base.m_name) == 0) {
+		if (strcmp(p_name, base.Name) == 0) {
 			cVertexBuffer* verts = mesh->m_pVertexBuffer;
 			int n = verts->GetNumVertices();
 			verts->Open(0, n, 0, 0);
@@ -147,7 +147,7 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 			}
 
 			verts->Close(0);
-			gpRenderer->GetMaterial(mesh->m_material)->m_transparency = 2.0f;
+			gpRenderer->GetMaterial(mesh->Material)->m_Transparency = 2.0f;
 			float scale = 1.0f / (float) n;
 			p_out.m_x = scale * p_out.m_x;
 			p_out.m_y = scale * p_out.m_y;

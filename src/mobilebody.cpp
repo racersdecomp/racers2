@@ -39,11 +39,11 @@ const float cMobilePhysics::MaxPhysicsSpeed = 331.0f;
 // GLOBAL: LEGORACERS2 0x535380
 const float cMobilePhysics::DefaultAccelDueToGravity = -9.81f;
 // GLOBAL: LEGORACERS2 0x535384
-const float cMobilePhysics::m_SleepingMinVelSq = 0.2f;
+const float cMobilePhysics::SleepingMinVelSq = 0.2f;
 // GLOBAL: LEGORACERS2 0x535388
-const float cMobilePhysics::m_DampingMinwSq = 50.0f;
+const float cMobilePhysics::DampingMinwSq = 50.0f;
 // GLOBAL: LEGORACERS2 0x53538c
-const float cMobilePhysics::m_SleepingMinwSq = 5.0f;
+const float cMobilePhysics::SleepingMinwSq = 5.0f;
 // GLOBAL: LEGORACERS2 0x535390
 const int cMobilePhysics::MobilePhysicsGroupValueMin = 100;
 // GLOBAL: LEGORACERS2 0x535394
@@ -92,17 +92,17 @@ void cMobilePhysics::ChangeGravity(float p_gravity)
 float cMobilePhysics::DeltaTime = 1.0f / (float) (int) cAtomPhysics::PhysicsFPS; // frame time step
 
 // FUNCTION: LEGORACERS2 0x4a6070
-cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_desc) : cAtomPhysics(p_owner, &p_desc->m_placement)
+cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_desc) : cAtomPhysics(p_owner, &p_desc->InitAtomPhys)
 {
-	m_delayedWakeup = 0;
-	m_delayedSleep = 0;
-	m_physicsGroup = NextMobileGroup;
+	DelayedWakeup = 0;
+	DelayedSleep = 0;
+	PhysicsGroup = NextMobileGroup;
 	NextMobileGroup = NextMobileGroup + 1;
-	m_mass = p_desc->m_mass;
-	m_invMass = 1.0f / m_mass;
-	m_invIBody = p_desc->m_unitInvIBody;
-	m_invIBody *= m_invMass;
-	m_pInitDataStore = (sInitMobilePhysics*) p_desc;
+	Mass = p_desc->Mass;
+	InvMass = 1.0f / Mass;
+	InvIBody = p_desc->UnitInvIBody;
+	InvIBody *= InvMass;
+	pInitDataStore = (sInitMobilePhysics*) p_desc;
 	InitMobilePhysics(p_owner);
 }
 
@@ -130,33 +130,33 @@ void cMobilePhysics::BumpMobilePhysicsValue()
 void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
-	m_foundContact = 0;
-	m_p = zero;
-	m_l = zero;
-	m_vel = zero;
-	m_w = zero;
-	m_f = zero;
-	m_t = zero;
+	FoundContact = 0;
+	P = zero;
+	L = zero;
+	Vel = zero;
+	w = zero;
+	F = zero;
+	T = zero;
 	StoreCurrentInvI();
 	UpdateVelAndw();
-	m_offsetPos = Vector(0.0f, 0.0f, 0.0f);
-	m_offsetOri = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	m_physicsGroup = MobilePhysicsGroupValue;
-	m_oldPhysicsGroup = MobilePhysicsGroupValue;
-	m_pParentPhys = 0;
+	OffsetPos = Vector(0.0f, 0.0f, 0.0f);
+	OffsetOri = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	PhysicsGroup = MobilePhysicsGroupValue;
+	OldPhysicsGroup = MobilePhysicsGroupValue;
+	pParentPhys = 0;
 	BumpMobilePhysicsValue();
-	if (m_pInitDataStore) {
-		if (m_pInitDataStore->m_mass > g_unk0x5353e8) {
+	if (pInitDataStore) {
+		if (pInitDataStore->Mass > g_unk0x5353e8) {
 			int fixed = 1;
 			if (!IsMobile(0)) {
 				fixed = 0;
 			}
-			m_pathedMobile = fixed;
+			PathedMobile = fixed;
 		}
-		m_pos = m_pInitDataStore->m_placement.m_pos;
-		m_rot = m_pInitDataStore->m_placement.m_rot;
-		m_matrix = m_rot;
-		m_delayedWakeup = 0;
+		Pos = pInitDataStore->InitAtomPhys.Pos;
+		Rot = pInitDataStore->InitAtomPhys.Q;
+		m_matrix = Rot;
+		DelayedWakeup = 0;
 		StoreCurrentInvI();
 	}
 }
@@ -164,19 +164,19 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 // FUNCTION: LEGORACERS2 0x4a63b0
 void cAtomPhysics::SetPos(const Vector& p_pos)
 {
-	m_pos = p_pos;
-	if (m_owner->m_pRenderObject) {
-		m_owner->StoreSubFrameState(m_pos, m_rot);
+	Pos = p_pos;
+	if (pOwner->pRenderObject) {
+		pOwner->StoreSubFrameState(Pos, Rot);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a63f0
 void cAtomPhysics::SetRot(const Quaternion& p_rot)
 {
-	m_rot = p_rot;
-	m_matrix = m_rot;
-	if (m_owner->m_pRenderObject) {
-		m_owner->StoreSubFrameState(m_pos, m_rot);
+	Rot = p_rot;
+	m_matrix = Rot;
+	if (pOwner->pRenderObject) {
+		pOwner->StoreSubFrameState(Pos, Rot);
 	}
 }
 
@@ -184,7 +184,7 @@ void cAtomPhysics::SetRot(const Quaternion& p_rot)
 sPhysicalSurfaceProps* cAtomPhysics::GetSurfaceProps()
 {
 	cSurfaceManagerBase* manager = cSurfaceManagerBase::pSurfaceManager;
-	return manager->GetpSurface(m_surfaceIndex);
+	return manager->GetpSurface(SurfaceIndex);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
@@ -197,31 +197,31 @@ void cAtomPhysics::GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vect
 void cMobilePhysics::StoreCurrentInvI()
 {
 	Matrix tmp;
-	tmp.TransposedDiagMatMul(m_invIBody, m_matrix);
-	m_invI.GetMatMul(m_matrix, tmp);
+	tmp.TransposedDiagMatMul(InvIBody, m_matrix);
+	InvI.GetMatMul(m_matrix, tmp);
 }
 
 // FUNCTION: LEGORACERS2 0x4a64c0
 void cMobilePhysics::UpdateVelAndw()
 {
-	float invMass = m_invMass;
-	Vector& ang = m_l; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	Vector& angVel = m_w; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	m_vel.m_x = invMass * m_p.m_x;
-	m_vel.m_y = invMass * m_p.m_y;
-	m_vel.m_z = invMass * m_p.m_z;
+	float invMass = InvMass;
+	Vector& ang = L; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Vector& angVel = w; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Vel.m_x = invMass * P.m_x;
+	Vel.m_y = invMass * P.m_y;
+	Vel.m_z = invMass * P.m_z;
 	angVel = ang;
-	angVel *= m_invI;
+	angVel *= InvI;
 
-	float speed = m_vel.m_z * m_vel.m_z + m_vel.m_y * m_vel.m_y + m_vel.m_x * m_vel.m_x;
+	float speed = Vel.m_z * Vel.m_z + Vel.m_y * Vel.m_y + Vel.m_x * Vel.m_x;
 	if (speed > MaxPhysicsSpeedSq) {
 		float scale = sqrtf(MaxPhysicsSpeedSq / speed);
-		m_p.m_x = scale * m_p.m_x;
-		m_p.m_y = scale * m_p.m_y;
-		m_p.m_z = scale * m_p.m_z;
-		m_vel.m_x = scale * m_vel.m_x;
-		m_vel.m_y = scale * m_vel.m_y;
-		m_vel.m_z = scale * m_vel.m_z;
+		P.m_x = scale * P.m_x;
+		P.m_y = scale * P.m_y;
+		P.m_z = scale * P.m_z;
+		Vel.m_x = scale * Vel.m_x;
+		Vel.m_y = scale * Vel.m_y;
+		Vel.m_z = scale * Vel.m_z;
 	}
 	float spin = angVel.m_z * angVel.m_z + angVel.m_y * angVel.m_y + angVel.m_x * angVel.m_x;
 	if (spin > MaxPhysicsAngSpeedSq) {
@@ -253,15 +253,15 @@ int cMobilePhysics::AttachedUpdatePhysics()
 // FUNCTION: LEGORACERS2 0x4a6620
 int cMobilePhysics::StandardPreparePhysics()
 {
-	if (m_pParentPhys) {
+	if (pParentPhys) {
 		return AttachedPreparePhysics();
 	}
-	m_t.SetScaled(m_l, PhysicsDampingConst);
-	m_f.SetScaled(m_p, PhysicsDampingConst);
-	m_f.m_y = AccelDueToGravity * m_mass + m_f.m_y;
-	if (m_pathedMobile) {
-		m_t = Vector(0.0f, 0.0f, 0.0f);
-		m_f = Vector(0.0f, 0.0f, 0.0f);
+	T.SetScaled(L, PhysicsDampingConst);
+	F.SetScaled(P, PhysicsDampingConst);
+	F.m_y = AccelDueToGravity * Mass + F.m_y;
+	if (PathedMobile) {
+		T = Vector(0.0f, 0.0f, 0.0f);
+		F = Vector(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }
@@ -269,11 +269,11 @@ int cMobilePhysics::StandardPreparePhysics()
 // FUNCTION: LEGORACERS2 0x4a6710
 void cMobilePhysics::CheckIfObjectCanSleepNow()
 {
-	if (m_foundContact && m_vel.GetLengthSquared() < 0.01f && m_w.GetLengthSquared() < 0.5f) {
-		cObjectControl& flags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	if (FoundContact && Vel.GetLengthSquared() < 0.01f && w.GetLengthSquared() < 0.5f) {
+		cObjectControl& flags = pOwner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetPhysicsSleep(1);
 	}
-	m_foundContact = 0;
+	FoundContact = 0;
 }
 
 
@@ -281,42 +281,42 @@ void cMobilePhysics::CheckIfObjectCanSleepNow()
 // FUNCTION: LEGORACERS2 0x4a67b0
 int cMobilePhysics::StandardUpdatePhysics()
 {
-	if (m_pParentPhys) {
+	if (pParentPhys) {
 		return AttachedUpdatePhysics();
 	}
 	CheckIfObjectCanSleepNow();
-	cObjectControl& ownerFlags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& ownerFlags = pOwner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (ownerFlags.EditorSleepAll | ownerFlags.GetPhysicsSleep()) {
 		return 0;
 	}
-	if (m_pathedMobile) {
+	if (PathedMobile) {
 		return 0;
 	}
 
 	// Semi-implicit Euler step: position, momenta, then the rotation quaternion.
-	m_pos.AddScaled(m_vel, DeltaTime);
-	m_p.AddScaled(m_f, DeltaTime);
-	m_l.AddScaled(m_t, DeltaTime);
+	Pos.AddScaled(Vel, DeltaTime);
+	P.AddScaled(F, DeltaTime);
+	L.AddScaled(T, DeltaTime);
 
-	Quaternion spinQuat(m_w, 0.0f);
-	spinQuat *= m_rot;
+	Quaternion spinQuat(w, 0.0f);
+	spinQuat *= Rot;
 	float half = DeltaTime * 0.5f;
 	spinQuat.Scale(half);
 
 	float halfSq = DeltaTime * DeltaTime * 0.5f;
-	m_pos.AddScaled(m_f, halfSq * m_invMass);
+	Pos.AddScaled(F, halfSq * InvMass);
 
-	Vector torque = m_t;
-	torque *= m_invI;
+	Vector torque = T;
+	torque *= InvI;
 	Quaternion torqueQuat(torque, 0.0f);
-	torqueQuat *= m_rot;
+	torqueQuat *= Rot;
 	halfSq = halfSq * 0.5f;
 	torqueQuat.Scale(halfSq);
 
-	m_rot.Add(torqueQuat);
-	m_rot.Add(spinQuat);
-	m_rot.Normalise();
-	m_matrix = m_rot;
+	Rot.Add(torqueQuat);
+	Rot.Add(spinQuat);
+	Rot.Normalise();
+	m_matrix = Rot;
 	StoreCurrentInvI();
 	UpdateVelAndw();
 	return 1;
@@ -330,21 +330,21 @@ void cAtomPhysics::TryToSleep()
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (self->CanBePutToSleep()) {
-		if (self->m_vel.GetLengthSquared() <= cMobilePhysics::m_SleepingMinVelSq) {
-			float spin = self->m_w.GetLengthSquared();
-			if (spin < cMobilePhysics::m_SleepingMinwSq) {
-				self->m_foundContact = 1;
+		if (self->Vel.GetLengthSquared() <= cMobilePhysics::SleepingMinVelSq) {
+			float spin = self->w.GetLengthSquared();
+			if (spin < cMobilePhysics::SleepingMinwSq) {
+				self->FoundContact = 1;
 				return;
 			}
-			if (spin < cMobilePhysics::m_DampingMinwSq) {
-				self->m_l *= 0.7f;
-				self->m_w *= 0.5f;
+			if (spin < cMobilePhysics::DampingMinwSq) {
+				self->L *= 0.7f;
+				self->w *= 0.5f;
 				Vector zero = Vector(0.0f, 0.0f, 0.0f);
-				self->m_t = zero;
+				self->T = zero;
 			}
 		}
 	}
-	self->m_foundContact = 0;
+	self->FoundContact = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6bb0
@@ -352,15 +352,15 @@ void cAtomPhysics::LinkToParentPhysics(cAtomPhysics* p_other, int p_flag)
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (p_flag == 0) {
-		self->m_offsetPos = *self->GetPos();
-		self->m_offsetOri = *self->GetRot();
-		self->m_oldPhysicsGroup = self->m_physicsGroup;
+		self->OffsetPos = *self->GetPos();
+		self->OffsetOri = *self->GetRot();
+		self->OldPhysicsGroup = self->PhysicsGroup;
 		int id = p_other->GetPhysicsGroup();
-		self->m_pParentPhys = p_other;
-		self->m_physicsGroup = id;
+		self->pParentPhys = p_other;
+		self->PhysicsGroup = id;
 		return;
 	}
-	self->m_pParentPhys = p_other;
+	self->pParentPhys = p_other;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6c30
@@ -368,45 +368,45 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (p_flag == 0) {
-		self->m_pos = *self->GetPos();
-		self->m_rot = *self->GetRot();
-		self->m_matrix = self->m_rot;
+		self->Pos = *self->GetPos();
+		self->Rot = *self->GetRot();
+		self->m_matrix = self->Rot;
 		Vector zero(0.0f, 0.0f, 0.0f);
-		self->m_t = zero;
-		self->m_f = zero;
-		self->m_physicsGroup = self->m_oldPhysicsGroup;
+		self->T = zero;
+		self->F = zero;
+		self->PhysicsGroup = self->OldPhysicsGroup;
 
 		Vector velocity;
-		self->GetOffsetFromParentVelWS(self->m_offsetPos, velocity);
-		float scale = self->m_mass;
-		self->m_p.SetScaled(velocity, scale);
-		self->m_l = Vector(0.0f, 0.0f, 0.0f);
+		self->GetOffsetFromParentVelWS(self->OffsetPos, velocity);
+		float scale = self->Mass;
+		self->P.SetScaled(velocity, scale);
+		self->L = Vector(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 
 		cMobilePhysics* source = (cMobilePhysics*) self->GetpParentPhysics();
 		if (!source->IsMobile(0)) {
-			self->m_w = Vector(0.0f, 0.0f, 0.0f);
+			self->w = Vector(0.0f, 0.0f, 0.0f);
 		}
 		else {
-			self->m_w = source->m_w;
+			self->w = source->w;
 		}
 		Matrix inverse;
-		inverse.Invert(self->m_invI);
-		self->m_l = self->m_w;
-		self->m_l *= inverse;
+		inverse.Invert(self->InvI);
+		self->L = self->w;
+		self->L *= inverse;
 		self->UpdateVelAndw();
 	}
 
-	self->m_pParentPhys = 0;
+	self->pParentPhys = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6e00
 Vector* cMobilePhysics::GetAttachedPos() const
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
-	Vector rel = m_offsetPos;
-	rel *= *m_pParentPhys->GetMatrix();
-	Vector* parentPos = m_pParentPhys->GetPos();
+	Vector rel = OffsetPos;
+	rel *= *pParentPhys->GetMatrix();
+	Vector* parentPos = pParentPhys->GetPos();
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
@@ -419,33 +419,33 @@ Vector* cMobilePhysics::GetAttachedPos() const
 void cAtomPhysics::GetRelativeAttachedPos(Vector& p_out)
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
-	p_out = self->m_offsetPos;
-	p_out *= *self->m_pParentPhys->GetMatrix();
+	p_out = self->OffsetPos;
+	p_out *= *self->pParentPhys->GetMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
 void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 {
 	Vector r;
-	if (!m_pParentPhys->IsMobile(0)) {
+	if (!pParentPhys->IsMobile(0)) {
 		r.m_x = 0.0f;
 		r.m_y = 0.0f;
 		r.m_z = 0.0f;
 		p_out = r;
 		return;
 	}
-	cMobilePhysics* parent = (cMobilePhysics*) m_pParentPhys;
+	cMobilePhysics* parent = (cMobilePhysics*) pParentPhys;
 	r = p_rel;
 	r *= *parent->GetMatrix();
 	// p_out = parent velocity + parent angular velocity x r
-	float x = r.m_z * parent->m_w.m_y - r.m_y * parent->m_w.m_z;
-	float y = r.m_x * parent->m_w.m_z - r.m_z * parent->m_w.m_x;
-	p_out.m_z = r.m_y * parent->m_w.m_x - r.m_x * parent->m_w.m_y;
+	float x = r.m_z * parent->w.m_y - r.m_y * parent->w.m_z;
+	float y = r.m_x * parent->w.m_z - r.m_z * parent->w.m_x;
+	p_out.m_z = r.m_y * parent->w.m_x - r.m_x * parent->w.m_y;
 	p_out.m_x = x;
 	p_out.m_y = y;
-	p_out.m_x = p_out.m_x + parent->m_vel.m_x;
-	p_out.m_y = p_out.m_y + parent->m_vel.m_y;
-	p_out.m_z = parent->m_vel.m_z + p_out.m_z;
+	p_out.m_x = p_out.m_x + parent->Vel.m_x;
+	p_out.m_y = p_out.m_y + parent->Vel.m_y;
+	p_out.m_z = parent->Vel.m_z + p_out.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
@@ -460,27 +460,27 @@ Matrix* cMobilePhysics::GetAttachedMat() const
 Quaternion* cMobilePhysics::GetAttachedQ() const
 {
 	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
-	Temp.Quaternion::operator=(*m_pParentPhys->GetRot());
-	Temp *= m_offsetOri;
+	Temp.Quaternion::operator=(*pParentPhys->GetRot());
+	Temp *= OffsetOri;
 	return &Temp;
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0
 void cMobilePhysics::SetAttachedPos(const Vector& p_pos)
 {
-	Vector* pos = &m_offsetPos;
+	Vector* pos = &OffsetPos;
 	*pos = p_pos;
-	*pos -= *m_pParentPhys->GetPos();
+	*pos -= *pParentPhys->GetPos();
 	Matrix parentMatrix;
-	parentMatrix = *m_pParentPhys->GetRot();
+	parentMatrix = *pParentPhys->GetRot();
 	pos->TransposedMatMul(parentMatrix);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
 void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 {
-	m_offsetOri = *m_pParentPhys->GetRot();
-	m_offsetOri.SetConjugate(m_offsetOri) *= p_rot;
+	OffsetOri = *pParentPhys->GetRot();
+	OffsetOri.SetConjugate(OffsetOri) *= p_rot;
 }
 
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit
@@ -488,7 +488,7 @@ void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x4a7190
 cWorldProperties::cWorldProperties(sInitWorldProperties* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	cMobilePhysics::ChangeGravity(p_desc->m_gravity);
+	cMobilePhysics::ChangeGravity(p_desc->m_Gravity);
 }
 
 // Factory registered under the class name; its vtable is at 0x53543c.

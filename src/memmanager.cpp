@@ -46,38 +46,38 @@ cMemorySystem* cMemorySystem::GetMemorySys()
 // FUNCTION: LEGORACERS2 0x4a3f30
 void cMemorySystem::EnterFunction()
 {
-	if (m_busy == 1) {
+	if (m_Busy == 1) {
 		Fatal("Thread overlap, make this wait till its ok");
 	}
 
-	m_busy = 1;
+	m_Busy = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3f60
 void cMemorySystem::ExitFunction()
 {
-	if (m_busy == 0) {
+	if (m_Busy == 0) {
 		Fatal("Exiting function without entering???");
 	}
 
-	m_busy = 0;
+	m_Busy = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3f80
 cMemorySystem::cMemorySystem()
 {
-	m_engineShutDown = 0;
-	m_busy = 0;
-	m_useCrt = 0;
+	m_EngineShutDown = 0;
+	m_Busy = 0;
+	m_UseCrt = 0;
 	gpCurr = NULL;
 
 	unsigned int size = cApplication::GetApp()->memGetHeapSize();
 
-	m_heap = NULL;
+	m_pHeap = NULL;
 	sMemBlock* mem;
 	do {
 		mem = (sMemBlock*) AllocAligned(size, 16);
-		m_heap = mem;
+		m_pHeap = mem;
 		if (!mem) {
 			size -= 0x2000;
 		}
@@ -85,19 +85,19 @@ cMemorySystem::cMemorySystem()
 
 	g_lastAllocatedBlock = mem;
 	g_memoryHighWater = size;
-	m_heapSize = size;
-	m_heapStart = m_heap;
+	m_HeapSize = size;
+	m_pHeapStart = m_pHeap;
 	m_numFreeBlocks = 1;
-	m_heapEnd = (char*) m_heap + size;
-	InitBlock(m_heap, m_heapEnd, size);
+	m_pHeapEnd = (char*) m_pHeap + size;
+	InitBlock(m_pHeap, m_pHeapEnd, size);
 
-	sMemBlock* block = m_heap;
+	sMemBlock* block = m_pHeap;
 	gpHeaders = block;
 	gpHighHeaders = block;
 	gpCurr = block;
-	block->m_next = NULL;
-	block->m_prev = NULL;
-	m_freeUnits = block->m_size;
+	block->m_pNext = NULL;
+	block->m_pPrev = NULL;
+	m_FreeUnits = block->m_Size;
 
 	void* test = InternalMalloc(size - 0x810, 1);
 	if (test) {
@@ -109,13 +109,13 @@ cMemorySystem::cMemorySystem()
 // FUNCTION: LEGORACERS2 0x4a4040
 void cMemorySystem::SetEngineShutDown()
 {
-	m_engineShutDown = 1;
+	m_EngineShutDown = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4050
 void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 {
-	if (m_useCrt) {
+	if (m_UseCrt) {
 		return malloc(p_size);
 	}
 
@@ -141,7 +141,7 @@ void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 // FUNCTION: LEGORACERS2 0x4a40d0
 void* cMemorySystem::GetMemoryHigh(size_t p_size, char* p_tag)
 {
-	if (m_useCrt) {
+	if (m_UseCrt) {
 		return malloc(p_size);
 	}
 
@@ -167,7 +167,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, char* p_tag)
 // FUNCTION: LEGORACERS2 0x4a4150
 void cMemorySystem::FreeMemory(void* p_ptr)
 {
-	if (m_useCrt) {
+	if (m_UseCrt) {
 		free(p_ptr);
 		return;
 	}
@@ -206,13 +206,13 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 		return NULL;
 	}
 
-	unsigned int blockSize = block->m_size;
+	unsigned int blockSize = block->m_Size;
 	unsigned int remain = blockSize - units;
 
 	if (remain <= 1) {
 		// Use the whole block.
 		if (p_front) {
-			gpCurr = gpCurr->m_next;
+			gpCurr = gpCurr->m_pNext;
 			if (!gpCurr) {
 				gpCurr = gpHeaders;
 			}
@@ -221,29 +221,29 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 			InternalFixgpCurr();
 		}
 
-		if (block->m_prev) {
-			block->m_prev->m_next = block->m_next;
+		if (block->m_pPrev) {
+			block->m_pPrev->m_pNext = block->m_pNext;
 		}
 		else {
-			gpHeaders = block->m_next;
+			gpHeaders = block->m_pNext;
 		}
 
-		if (block->m_next) {
-			block->m_next->m_prev = block->m_prev;
+		if (block->m_pNext) {
+			block->m_pNext->m_pPrev = block->m_pPrev;
 		}
 		else {
-			gpHighHeaders = block->m_prev;
+			gpHighHeaders = block->m_pPrev;
 		}
 
-		block->m_next = NULL;
-		block->m_prev = NULL;
+		block->m_pNext = NULL;
+		block->m_pPrev = NULL;
 
 		if (block == gpCurr) {
 			InternalFixgpCurr();
 		}
 
 		m_numFreeBlocks--;
-		m_freeUnits -= blockSize;
+		m_FreeUnits -= blockSize;
 		return block + 1;
 	}
 
@@ -253,29 +253,29 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 		// Take the front of the block, the rest stays in the free list.
 		alloc = block;
 		block += units;
-		block->m_size = alloc->m_size - units;
-		block->m_next = alloc->m_next;
-		block->m_prev = alloc->m_prev;
-		alloc->m_size = units;
-		alloc->m_next = NULL;
-		alloc->m_prev = NULL;
+		block->m_Size = alloc->m_Size - units;
+		block->m_pNext = alloc->m_pNext;
+		block->m_pPrev = alloc->m_pPrev;
+		alloc->m_Size = units;
+		alloc->m_pNext = NULL;
+		alloc->m_pPrev = NULL;
 
-		if (!block->m_prev) {
+		if (!block->m_pPrev) {
 			gpHeaders = block;
 		}
 		else {
-			block->m_prev->m_next = block;
+			block->m_pPrev->m_pNext = block;
 		}
 
-		if (block->m_next) {
-			block->m_next->m_prev = block;
+		if (block->m_pNext) {
+			block->m_pNext->m_pPrev = block;
 		}
 		else {
 			gpHighHeaders = block;
 		}
 
 		gpCurr = block;
-		gpCurr = gpCurr->m_next;
+		gpCurr = gpCurr->m_pNext;
 		if (!gpCurr) {
 			gpCurr = gpHeaders;
 		}
@@ -283,13 +283,13 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 	else {
 		// Take the end of the block.
 		alloc = block + remain;
-		block->m_size = remain;
-		alloc->m_size = units;
-		alloc->m_next = NULL;
-		alloc->m_prev = NULL;
+		block->m_Size = remain;
+		alloc->m_Size = units;
+		alloc->m_pNext = NULL;
+		alloc->m_pPrev = NULL;
 	}
 
-	m_freeUnits -= units;
+	m_FreeUnits -= units;
 	return alloc + 1;
 }
 
@@ -298,16 +298,16 @@ void cMemorySystem::InternalFree(void* p_ptr)
 {
 	sMemBlock* block = (sMemBlock*) p_ptr - 1;
 	sMemBlock* prev = gpHeaders;
-	sMemBlock* next = prev->m_next;
+	sMemBlock* next = prev->m_pNext;
 	sMemBlock** link = &gpHeaders;
 
-	m_freeUnits += block->m_size;
+	m_FreeUnits += block->m_Size;
 
 	while (1) {
 		if (block >= next && next) {
-			link = &prev->m_next;
-			prev = prev->m_next;
-			next = prev->m_next;
+			link = &prev->m_pNext;
+			prev = prev->m_pNext;
+			next = prev->m_pNext;
 		}
 		else {
 			break;
@@ -315,53 +315,53 @@ void cMemorySystem::InternalFree(void* p_ptr)
 	}
 
 	if (block > prev) {
-		block->m_prev = prev;
-		block->m_next = next;
-		prev->m_next = block;
+		block->m_pPrev = prev;
+		block->m_pNext = next;
+		prev->m_pNext = block;
 
 		if (next) {
-			next->m_prev = block;
+			next->m_pPrev = block;
 		}
 		else {
 			gpHighHeaders = block;
 		}
 	}
 	else {
-		block->m_prev = prev->m_prev;
-		block->m_next = prev;
+		block->m_pPrev = prev->m_pPrev;
+		block->m_pNext = prev;
 		*link = block;
-		prev->m_prev = block;
+		prev->m_pPrev = block;
 	}
 
 	m_numFreeBlocks++;
 
-	sMemBlock* prevEnd = prev + prev->m_size;
-	sMemBlock* blockEnd = block + block->m_size;
+	sMemBlock* prevEnd = prev + prev->m_Size;
+	sMemBlock* blockEnd = block + block->m_Size;
 
 	if (prevEnd == block) {
 		if (blockEnd == next) {
-			prev->m_next = next->m_next;
-			if (next->m_next) {
-				next->m_next->m_prev = prev;
+			prev->m_pNext = next->m_pNext;
+			if (next->m_pNext) {
+				next->m_pNext->m_pPrev = prev;
 			}
 
-			prev->m_size += next->m_size + block->m_size;
+			prev->m_Size += next->m_Size + block->m_Size;
 			m_numFreeBlocks -= 2;
-			if (!prev->m_next) {
+			if (!prev->m_pNext) {
 				gpHighHeaders = prev;
 				InternalFixgpCurr();
 				return;
 			}
 		}
 		else {
-			prev->m_next = block->m_next;
-			if (block->m_next) {
-				block->m_next->m_prev = prev;
+			prev->m_pNext = block->m_pNext;
+			if (block->m_pNext) {
+				block->m_pNext->m_pPrev = prev;
 			}
 
-			prev->m_size += block->m_size;
+			prev->m_Size += block->m_Size;
 			m_numFreeBlocks--;
-			if (!prev->m_next) {
+			if (!prev->m_pNext) {
 				gpHighHeaders = prev;
 				InternalFixgpCurr();
 				return;
@@ -369,27 +369,27 @@ void cMemorySystem::InternalFree(void* p_ptr)
 		}
 	}
 	else if (blockEnd == next) {
-		block->m_next = next->m_next;
-		if (next->m_next) {
-			next->m_next->m_prev = block;
+		block->m_pNext = next->m_pNext;
+		if (next->m_pNext) {
+			next->m_pNext->m_pPrev = block;
 		}
 		else {
 			gpHighHeaders = block;
 		}
 
-		block->m_size += next->m_size;
+		block->m_Size += next->m_Size;
 		m_numFreeBlocks--;
 	}
 	else if (blockEnd == prev) {
-		block->m_next = prev->m_next;
-		if (prev->m_next) {
-			prev->m_next->m_prev = block;
+		block->m_pNext = prev->m_pNext;
+		if (prev->m_pNext) {
+			prev->m_pNext->m_pPrev = block;
 		}
 		else {
 			gpHighHeaders = block;
 		}
 
-		block->m_size += prev->m_size;
+		block->m_Size += prev->m_Size;
 		m_numFreeBlocks--;
 	}
 
@@ -403,8 +403,8 @@ void cMemorySystem::InternalFixgpCurr()
 	sMemBlock* last;
 
 	do {
-		if (block->m_next) {
-			if (gpCurr >= block && gpCurr < block->m_next) {
+		if (block->m_pNext) {
+			if (gpCurr >= block && gpCurr < block->m_pNext) {
 				gpCurr = block;
 				return;
 			}
@@ -415,7 +415,7 @@ void cMemorySystem::InternalFixgpCurr()
 		}
 
 		last = block;
-		block = block->m_next;
+		block = block->m_pNext;
 	} while (block);
 
 	gpCurr = last;
@@ -427,8 +427,8 @@ sMemBlock* cMemorySystem::FindBestBlock(sMemBlock** p_start, unsigned int p_unit
 	sMemBlock* block = *p_start;
 
 	do {
-		if (block->m_size < p_units) {
-			block = block->m_next;
+		if (block->m_Size < p_units) {
+			block = block->m_pNext;
 			if (!block) {
 				block = gpHeaders;
 			}
@@ -447,8 +447,8 @@ sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 	sMemBlock* block = *p_start;
 
 	do {
-		if (block->m_size < p_units) {
-			block = block->m_prev;
+		if (block->m_Size < p_units) {
+			block = block->m_pPrev;
 		}
 		else {
 			break;
@@ -461,9 +461,9 @@ sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 // FUNCTION: LEGORACERS2 0x4a4510
 void cMemorySystem::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size)
 {
-	p_block->m_size = p_size >> 4;
-	p_block->m_next = NULL;
-	p_block->m_prev = NULL;
+	p_block->m_Size = p_size >> 4;
+	p_block->m_pNext = NULL;
+	p_block->m_pPrev = NULL;
 }
 
 // Walks the heap forwards and backwards twice, touching every byte. The original body tested
@@ -475,8 +475,8 @@ int cMemorySystem::FreeSpaceRemaining()
 	char* p;
 
 	for (int pass = 0; pass < 2; pass++) {
-		p = (char*) m_heap + 1;
-		for (unsigned int i = 1; i < m_heapSize; i++) {
+		p = (char*) m_pHeap + 1;
+		for (unsigned int i = 1; i < m_HeapSize; i++) {
 			if (*p) {
 				p++;
 			}
@@ -485,8 +485,8 @@ int cMemorySystem::FreeSpaceRemaining()
 			}
 		}
 
-		p = m_heapEnd - 1;
-		for (unsigned int j = 1; j < m_heapSize; j++) {
+		p = m_pHeapEnd - 1;
+		for (unsigned int j = 1; j < m_HeapSize; j++) {
 			if (*p) {
 				p--;
 			}

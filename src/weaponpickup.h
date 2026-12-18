@@ -19,13 +19,13 @@ public:
 
 struct sHitParty {
 	int m_unk0x00;
-	cObject* m_owner; // 0x04
+	cObject* m_pOwner; // 0x04
 };
 
 struct sHitInfo {
 	char m_unk0x00[0x28];
-	sHitParty* m_a; // 0x28
-	sHitParty* m_b; // 0x2c
+	sHitParty* m_pA; // 0x28
+	sHitParty* m_pB; // 0x2c
 };
 
 // cWeaponPickup::m_state / SetStatus. UNSURE-NAME: no PS2 enum; names from what SetStatus and UpdateObject do.
@@ -59,13 +59,13 @@ public:
 	void UpdateFloatingBrick(float p_dt);
 	void PlayPickupSound();
 
-	int m_state;      // 0xb4
-	float m_timer;    // 0xb8
+	int m_State;      // 0xb4
+	float m_Timer;    // 0xb8
 	int m_unk0xbc;    // 0xbc
-	cGeneralMobile* m_child; // 0xc0 the spinning brick model
-	float m_spinAngle; // 0xc4 angle of the brick's spin about the vertical. UNSURE-NAME
-	float m_bobTime;  // 0xc8 phase of the up-and-down bobbing. UNSURE-NAME
-	cSoundVoice* m_sound; // 0xcc
+	cGeneralMobile* m_pChild; // 0xc0 the spinning brick model
+	float m_SpinAngle; // 0xc4 angle of the brick's spin about the vertical. UNSURE-NAME
+	float m_BobTime;  // 0xc8 phase of the up-and-down bobbing. UNSURE-NAME
+	cSoundVoice* m_pSound; // 0xcc
 };
 
 // VTABLE: LEGORACERS2 0x533a8c

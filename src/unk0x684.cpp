@@ -28,10 +28,10 @@ void cEffectCameraShaker::Update(float p_time)
 	int i;
 
 	// Age the entries and drop the expired ones.
-	sCamShake* item = m_items;
-	for (i = 0; i < m_count; i++, item++) {
-		item->m_timeLeft -= p_time;
-		if (item->m_timeLeft < 0.0f) {
+	sCamShake* item = m_Items;
+	for (i = 0; i < m_Count; i++, item++) {
+		item->TimeLeft -= p_time;
+		if (item->TimeLeft < 0.0f) {
 			StopAShake(i);
 			item--;
 			i--;
@@ -39,77 +39,77 @@ void cEffectCameraShaker::Update(float p_time)
 	}
 
 	// Scale and accelerate the velocities.
-	for (i = 0; i < m_count; i++) {
-		item = &m_items[i];
-		switch (item->m_type) {
+	for (i = 0; i < m_Count; i++) {
+		item = &m_Items[i];
+		switch (item->Type) {
 		case tShakeGlobalConstant:
 		case tShakeLocalConstant:
-			item->m_currentMag = item->m_initialMag;
+			item->CurrentMag = item->InitialMag;
 			break;
 		default:
-			item->m_currentMag = (item->m_timeLeft / item->m_ttl) * item->m_initialMag;
+			item->CurrentMag = (item->TimeLeft / item->TTL) * item->InitialMag;
 			break;
 		}
 
-		float scale = item->m_currentMag * 0.01f;
+		float scale = item->CurrentMag * 0.01f;
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		float r = rnd->m_float1.rand();
-		item->m_shaker.m_x = ((r * scale + r * scale) - scale) + item->m_shaker.m_x;
+		float r = rnd->m_Float1.rand();
+		item->Shaker.m_x = ((r * scale + r * scale) - scale) + item->Shaker.m_x;
 
-		cRandqfloat& f1 = cRandom::GetRandomWrapper()->m_float1; // named: orders the seed multiply as the original (X16) // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cRandqfloat& f1 = cRandom::GetRandomWrapper()->m_Float1; // named: orders the seed multiply as the original (X16) // UNSURE-REF: reference local reproduces original order; author intent unverified
 		float r2 = (f1.FUN_inline_Next() - 1.0f) * scale;
-		item->m_shaker.m_y = ((r2 + r2) - scale) + item->m_shaker.m_y;
+		item->Shaker.m_y = ((r2 + r2) - scale) + item->Shaker.m_y;
 
-		float r3 = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-		item->m_shaker.m_z = ((r3 + r3) - scale) + item->m_shaker.m_z;
+		float r3 = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
+		item->Shaker.m_z = ((r3 + r3) - scale) + item->Shaker.m_z;
 
-		item->m_shaker *= 0.8f;
+		item->Shaker *= 0.8f;
 	}
 
 	// Sum the push on each car.
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		cLegoRacer* kart = gpRaceData->m_pRacer[i];
 		if (kart) {
-			cCamera* car = kart->m_camera;
+			cCamera* car = kart->m_pCamera;
 			if (car) {
 				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
 				Vector sum(0.0f, 0.0f, 0.0f);
-				for (int j = 0; j < m_count; j++) {
-					sCamShake* item = &m_items[j];
+				for (int j = 0; j < m_Count; j++) {
+					sCamShake* item = &m_Items[j];
 					sShakerVec push;
-					if (item->m_type >= tShakeLocalFading && item->m_type <= tShakeLocalConstant) {
+					if (item->Type >= tShakeLocalFading && item->Type <= tShakeLocalConstant) {
 						sShakerVec d;
-						d.Vector::operator=(item->m_pos);
+						d.Vector::operator=(item->Pos);
 						Vector* pos = car->GetPos();
 						d -= *pos;
 						float dist = d.LengthSqZyx();
 						dist = (float) sqrt(dist);
-						if (!(dist < item->m_radius)) {
+						if (!(dist < item->Radius)) {
 							continue;
 						}
 
-						float f = (item->m_radius - dist) / item->m_radius;
-						push.Vector::operator=(item->m_shaker);
-						push *= item->m_currentMag;
+						float f = (item->Radius - dist) / item->Radius;
+						push.Vector::operator=(item->Shaker);
+						push *= item->CurrentMag;
 						push *= f;
 					}
 					else {
-						float s = item->m_currentMag;
-						push.Vector::operator=(item->m_shaker);
+						float s = item->CurrentMag;
+						push.Vector::operator=(item->Shaker);
 						push *= s;
 					}
 
 					sum += push;
 
 					// Rumble on the first frame of an entry.
-					if (kart->m_racerControl == 1) {
+					if (kart->m_RacerControl == 1) {
 						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();
 							if (device && device->IsAForceFeedbackDevice()) {
-								if (p_time + item->m_timeLeft == item->m_ttl) {
-									cInputDevice* rumble = kart->m_forceFeedback.m_device;
-									float life = item->m_ttl;
+								if (p_time + item->TimeLeft == item->TTL) {
+									cInputDevice* rumble = kart->m_ForceFeedback.m_pDevice;
+									float life = item->TTL;
 									if (rumble) {
 										float mag = (float) sqrt(push.LengthSqZyx());
 										if (mag >= 0.05f) {
@@ -130,7 +130,7 @@ void cEffectCameraShaker::Update(float p_time)
 					}
 				}
 
-				car->m_shakeDelta = sum;
+				car->m_ShakeDelta = sum;
 			}
 		}
 	}
@@ -141,15 +141,15 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c
 {
 	sCamShake* item = GetNextShake();
 	if (item) {
-		item->m_timeLeft = item->m_ttl = p_a;
-		item->m_currentMag = item->m_initialMag = p_b;
-		item->m_type = tShakeGlobalFading;
+		item->TimeLeft = item->TTL = p_a;
+		item->CurrentMag = item->InitialMag = p_b;
+		item->Type = tShakeGlobalFading;
 		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
-		item->m_shaker = zero;
-		item->m_exclude = p_c;
+		item->Shaker = zero;
+		item->pExclude = p_c;
 	}
 }
 
@@ -162,31 +162,31 @@ void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
-		item->m_type = p_kind;
-		item->m_pos = p_pos;
-		item->m_ttl = p_a;
-		item->m_timeLeft = p_a;
-		item->m_radius = p_b;
-		item->m_initialMag = p_c;
-		item->m_currentMag = p_c;
-		item->m_shaker = zero;
-		item->m_exclude = p_d;
+		item->Type = p_kind;
+		item->Pos = p_pos;
+		item->TTL = p_a;
+		item->TimeLeft = p_a;
+		item->Radius = p_b;
+		item->InitialMag = p_c;
+		item->CurrentMag = p_c;
+		item->Shaker = zero;
+		item->pExclude = p_d;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x470090
 sCamShake* cEffectCameraShaker::GetNextShake()
 {
-	if (m_count == 32) {
+	if (m_Count == 32) {
 		return 0;
 	}
 
-	return &m_items[m_count++];
+	return &m_Items[m_Count++];
 }
 
 // FUNCTION: LEGORACERS2 0x4700b0
 void cEffectCameraShaker::StopAShake(int p_index)
 {
-	m_count--;
-	m_items[p_index] = m_items[m_count];
+	m_Count--;
+	m_Items[p_index] = m_Items[m_Count];
 }

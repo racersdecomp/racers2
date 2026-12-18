@@ -21,38 +21,38 @@ enum eRenderStateSource {
 // One state assignment: SetRenderState (D3DRENDERSTATETYPE) or SetTextureStageState (D3DTEXTURESTAGESTATETYPE).
 // SIZE 0x10
 struct sRenderState {
-	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
+	sRenderState() : m_Type(7) {} // the state of a fresh list node (0x4abea0)
 	// Inline; out-of-line copy where the inliner budget runs out.
 	// FUNCTION: LEGORACERS2 0x4e4e60
 	sRenderState(int p_state, int p_value) // render state
 	{
-		m_type = 0;
-		m_state = p_state;
-		m_value = p_value;
+		m_Type = 0;
+		m_State = p_state;
+		m_Value = p_value;
 	}
 
 	// FUNCTION: LEGORACERS2 0x4e4e80
 	sRenderState(int p_state, int p_value, int p_stage) // texture stage state
 	{
-		m_type = 1;
-		m_state = p_state;
-		m_value = p_value;
-		m_stage = p_stage;
+		m_Type = 1;
+		m_State = p_state;
+		m_Value = p_value;
+		m_Stage = p_stage;
 	}
 
 	// A render state whose value is computed when the pass is applied (see eRenderStateSource); m_value is not
 	// stored.
 	sRenderState(eRenderStateSource p_source, int p_state)
 	{
-		m_type = p_source;
-		m_state = p_state;
+		m_Type = p_source;
+		m_State = p_state;
 	}
 
 
-	int m_type;  // 0x00 0 = render state, 1 = texture stage state
-	int m_state; // 0x04
-	int m_value; // 0x08
-	int m_stage; // 0x0c texture stage, type 1 only
+	int m_Type;  // 0x00 0 = render state, 1 = texture stage state
+	int m_State; // 0x04
+	int m_Value; // 0x08
+	int m_Stage; // 0x0c texture stage, type 1 only
 };
 
 // SIZE 0x14
@@ -61,8 +61,8 @@ struct sRenderStateNode {
 	// FUNCTION: LEGORACERS2 0x4abea0
 	sRenderStateNode() {}
 
-	sRenderState m_state;     // 0x00
-	sRenderStateNode* m_next; // 0x10
+	sRenderState m_State;     // 0x00
+	sRenderStateNode* m_pNext; // 0x10
 };
 
 struct cTextureBlends;
@@ -73,7 +73,7 @@ struct sRenderPass {
 	// FUNCTION: LEGORACERS2 0x4e4ea0
 	void SetStageMapType(int p_mapType, int p_stage)
 	{
-		m_stageMapTypes[p_stage] = p_mapType;
+		m_StageMapTypes[p_stage] = p_mapType;
 		if (m_maxIndex < p_stage) {
 			m_maxIndex = p_stage;
 		}
@@ -84,36 +84,36 @@ struct sRenderPass {
 	void UsePointMipFilter();                 // sets every D3DTSS_MIPFILTER assignment to D3DTEXF_POINT
 	int Apply(cTextureBlends* p_tex);         // sets the states and textures; returns m_drawsGeometry
 
-	int m_stageMapTypes[8];    // 0x00 index = texture stage, value = map type of the layer to bind; -1 = none
-	sRenderStateNode* m_head;  // 0x20
+	int m_StageMapTypes[8];    // 0x00 index = texture stage, value = map type of the layer to bind; -1 = none
+	sRenderStateNode* m_pHead;  // 0x20
 	int m_unk0x24;             // 0x24
 	int m_maxIndex;            // 0x28 highest stage set in m_stageMapTypes
-	int m_drawsGeometry;       // 0x2c 1 = draw the geometry after Apply; 0 = state-only pass
+	int m_DrawsGeometry;       // 0x2c 1 = draw the geometry after Apply; 0 = state-only pass
 };
 
 // SIZE 0xc4
 struct sMaterial {
 	sMaterial(); // 0x4abeb0: called by the display constructor
 
-	sRenderPass m_passes[4]; // 0x00
+	sRenderPass m_Passes[4]; // 0x00
 	int m_numPasses;         // 0xc0
 };
 
 // Entry of the tier table at 0x3490.
 struct sMaterialTier {
-	int m_enabled;   // 0x00
-	int m_priority;  // 0x04
+	int m_Enabled;   // 0x00
+	int m_Priority;  // 0x04
 };
 
 // Entry of the texture stage setups at 0x34e0.
 struct sMaterialSlot {
-	int m_op1;       // 0x00 D3DTEXTUREOP that has to be supported
-	int m_a;         // 0x04
-	int m_b;         // 0x08
-	int m_op2;       // 0x0c second D3DTEXTUREOP that has to be supported
-	int m_c;         // 0x10
-	int m_d;         // 0x14
-	int m_e;         // 0x18
+	int m_Op1;       // 0x00 D3DTEXTUREOP that has to be supported
+	int m_A;         // 0x04
+	int m_B;         // 0x08
+	int m_Op2;       // 0x0c second D3DTEXTUREOP that has to be supported
+	int m_C;         // 0x10
+	int m_D;         // 0x14
+	int m_E;         // 0x18
 };
 
 // The materials, built on demand per map type mask, and the device capability tables behind the choice.
@@ -137,15 +137,15 @@ public:
 	int ValidateNewMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag); // rolls back on failure
 	void AliasMaterial(int p_id, int p_other); // makes mask p_id use p_other's material
 
-	sMaterial m_materials[32];       // 0x0000
-	sRenderStateNode m_nodes[256];   // 0x1880
-	unsigned char m_index[0x800];    // 0x2c80 id -> material, 0xff when none
+	sMaterial m_Materials[32];       // 0x0000
+	sRenderStateNode m_Nodes[256];   // 0x1880
+	unsigned char m_Index[0x800];    // 0x2c80 id -> material, 0xff when none
 	int m_numMaterials;              // 0x3480
 	int m_numNodes;                  // 0x3484
-	int m_savedNumMaterials;         // 0x3488
-	int m_savedNumNodes;             // 0x348c
-	sMaterialTier m_tiers[10];       // 0x3490
-	sMaterialSlot m_slots[9];        // 0x34e0
+	int m_SavedNumMaterials;         // 0x3488
+	int m_SavedNumNodes;             // 0x348c
+	sMaterialTier m_Tiers[10];       // 0x3490
+	sMaterialSlot m_Slots[9];        // 0x34e0
 	char m_unk0x35dc[0x35f8 - 0x35dc]; // 0x35dc
 	cTextureBlends m_unk0x35f8;    // 0x35f8 (its constructor 0x479490 is called from cDisplay's)
 };

@@ -66,18 +66,18 @@ struct sInitCinematicCamera : public sInitCObject {
 
 // FUNCTION: LEGORACERS2 0x45b2b0
 cCinematicCamera::cCinematicCamera(sInitCinematicCamera* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_spline(0), m_trackSpline(0), m_noRegister(p_desc->m_noRegister)
+	: cObject(tGeneral, p_desc, 0), m_pSpline(0), m_pTrackSpline(0), m_NoRegister(p_desc->m_noRegister)
 {
 	Matrix matrix;
 	const Quaternion& rot = p_desc->m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	matrix = rot;
-	m_direction.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+	m_Direction.Set(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]);
 	const Vector& pos = p_desc->m_pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	m_position = pos;
-	m_lookAtPos = pos;
-	m_lookAtPos += m_direction;
-	m_direction.m_y = 0;
-	m_direction.Normalise();
+	m_Position = pos;
+	m_LookAtPos = pos;
+	m_LookAtPos += m_Direction;
+	m_Direction.m_y = 0;
+	m_Direction.Normalise();
 	GetControl().SetUpdateSleep(1);
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
@@ -87,12 +87,12 @@ cCinematicCamera::cCinematicCamera(sInitCinematicCamera* p_desc)
 void cCinematicCamera::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		if (m_noRegister == 0) {
+		if (m_NoRegister == 0) {
 			cCinematicDirector* manager = cCinematicDirector::Instance();
 			manager->RegisterCamera(this);
 		}
 
-		char* space = strrchr(m_name.m_name, ' ');
+		char* space = strrchr(Name.Name, ' ');
 		int index = space ? atoi(space + 1) : 0;
 		char buffer[64];
 
@@ -116,19 +116,19 @@ void cCinematicCamera::InitialiseObject()
 void cCinematicCamera::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	delete m_spline;
+	delete m_pSpline;
 }
 
 // FUNCTION: LEGORACERS2 0x45b4c0
 int cCinematicCamera::CanFilmPosition(const Vector& p_pos)
 {
 	Vector delta = p_pos;
-	delta -= m_position;
+	delta -= m_Position;
 	float lengthSq = delta.GetLengthSquared();
 	if (lengthSq <= cCinematicCamera::MAX_DISTANCE_TO_CAMERA && lengthSq >= cCinematicCamera::MIN_DISTANCE_TO_CAMERA) {
 		delta.m_y = 0;
 		delta.Normalise();
-		if (delta.Dot(m_direction) >= 0) {
+		if (delta.Dot(m_Direction) >= 0) {
 			return 1;
 		}
 	}
@@ -139,32 +139,32 @@ int cCinematicCamera::CanFilmPosition(const Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x45b580
 void cCinematicCamera::SetSpline(cSpline* p_spline)
 {
-	m_spline = new cCinematicSpline;
-	m_spline->SetSpline(p_spline);
+	m_pSpline = new cCinematicSpline;
+	m_pSpline->SetSpline(p_spline);
 }
 
 // FUNCTION: LEGORACERS2 0x45b5c0
 cCinematicSpline* cCinematicCamera::GetSpline()
 {
-	return m_spline;
+	return m_pSpline;
 }
 
 // FUNCTION: LEGORACERS2 0x45b5d0
 void cCinematicCamera::SetTrackSpline(const cSpline* p_target)
 {
-	m_trackSpline = p_target;
-	m_trackStart = p_target->m_points[0].m_pos;
-	m_trackDirection = p_target->m_points[1].m_pos;
-	m_trackDirection -= m_trackStart;
-	m_trackInvLengthSq = 1.0f / m_trackDirection.GetLengthSquared();
+	m_pTrackSpline = p_target;
+	m_TrackStart = p_target->m_pPoints[0].m_Pos;
+	m_TrackDirection = p_target->m_pPoints[1].m_Pos;
+	m_TrackDirection -= m_TrackStart;
+	m_TrackInvLengthSq = 1.0f / m_TrackDirection.GetLengthSquared();
 }
 
 // FUNCTION: LEGORACERS2 0x45b660
 float cCinematicCamera::GetTrackPosition(const Vector* p_pos)
 {
 	Vector delta = *p_pos;
-	delta -= m_trackStart;
-	float t = delta.Dot(m_trackDirection) * m_trackInvLengthSq;
+	delta -= m_TrackStart;
+	float t = delta.Dot(m_TrackDirection) * m_TrackInvLengthSq;
 	if (t < 0) {
 		return 0;
 	}
@@ -178,7 +178,7 @@ float cCinematicCamera::GetTrackPosition(const Vector* p_pos)
 
 // FUNCTION: LEGORACERS2 0x45b6f0
 cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_trackPosition(p_desc->m_placement.m_pos)
+	: cObject(tGeneral, p_desc, 0), m_TrackPosition(p_desc->m_Placement.Pos)
 {
 	GetControl().SetUpdateSleep(1);
 	GetControl().SetRenderSleep(1);

@@ -27,7 +27,7 @@ int cModel::NoMipping;
 inline int cModel::IsVisible(float p_radius, const Vector* p_pos) const
 {
 	cCamera* camera = gpCurrentCamera;
-	return camera->m_transCullingPlanes.IsSphereClipped(p_pos, p_radius);
+	return camera->TransCullingPlanes.IsSphereClipped(p_pos, p_radius);
 }
 
 inline int cModel::GetZOrder(float p_dist)
@@ -37,7 +37,7 @@ inline int cModel::GetZOrder(float p_dist)
 
 static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
-	p_renderer->m_caches[0]->Add(tRenderGroup, p_inst, p_mesh, p_light);
+	p_renderer->Caches[0]->Add(tRenderGroup, p_inst, p_mesh, p_light);
 }
 
 // A mesh's world position: the instance position plus the group's per-mesh offset, built in a local and returned by
@@ -45,10 +45,10 @@ static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRende
 static inline Vector OffsetPosition(const cRenderObject& p_inst, const Vector* p_offset)
 {
 	Vector result;
-	result.m_x = p_inst.m_pos.m_x;
+	result.m_x = p_inst.Pos.m_x;
 	result.m_x += p_offset->m_x;
-	result.m_y = p_offset->m_y + p_inst.m_pos.m_y;
-	result.m_z = p_offset->m_z + p_inst.m_pos.m_z;
+	result.m_y = p_offset->m_y + p_inst.Pos.m_y;
+	result.m_z = p_offset->m_z + p_inst.Pos.m_z;
 	return result;
 }
 
@@ -56,37 +56,37 @@ static inline Vector OffsetPosition(const cRenderObject& p_inst, const Vector* p
 void cModel::Render(cRenderObject& p_inst)
 {
 	Vector pos;
-	p_inst.m_bit3 = IsVisible(m_radius, &p_inst.m_pos);
+	p_inst.Bit3 = IsVisible(Radius, &p_inst.Pos);
 
 	int unk;
-	if (p_inst.m_bounds) {
+	if (p_inst.pBounds) {
 		unk = gpRenderer->GetZOrder(p_inst.GetCentreOffset());
 	}
 	else {
-		unk = GetZOrder(p_inst.m_dist);
+		unk = GetZOrder(p_inst.Dist);
 	}
 
-	p_inst.m_owner->PreRenderFunc();
+	p_inst.pOwner->PreRenderFunc();
 
-	int index = p_inst.m_projectedRadius < cModel::MipScreenSize;
-	if (cModel::NoMipping == 1 && m_radius > 25.0f) {
+	int index = p_inst.ProjectedRadius < cModel::MipScreenSize;
+	if (cModel::NoMipping == 1 && Radius > 25.0f) {
 		index = 0;
 	}
 
-	if (index >= m_numGroups) {
-		index = m_numGroups - 1;
+	if (index >= NumDetailLevels) {
+		index = NumDetailLevels - 1;
 	}
 
 	sModelGroup* group = &GetGroups()[index];
 
 	if (p_inst.IsFading()) {
-		if (m_pSortedDetail) {
-			group = m_pSortedDetail;
+		if (pSortedDetail) {
+			group = pSortedDetail;
 		}
 
 		cRenderGroup* mesh = group->GetRenderGroups();
-		cRenderGroup* end = mesh + group->m_numMeshes;
-		Vector* offset = group->m_pPositions;
+		cRenderGroup* end = mesh + group->NumRenderGroups;
+		Vector* offset = group->pPositions;
 
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
@@ -103,19 +103,19 @@ void cModel::Render(cRenderObject& p_inst)
 	}
 	else {
 		cRenderGroup* mesh = group->GetRenderGroups();
-		cRenderGroup* end = mesh + group->m_numMeshes;
+		cRenderGroup* end = mesh + group->NumRenderGroups;
 
 		for (; mesh < end; mesh++) {
-			if (gpRenderer->GetMaterial(mesh->m_material)->m_transparencyType) {
+			if (gpRenderer->GetMaterial(mesh->Material)->m_TransparencyType) {
 				DrawMesh(gpRenderer, &p_inst, mesh, unk);
 			}
 			else {
 				cTextureBlend* layer = mesh->FUN_inline_GetLayers()->FUN_inline_FindBlend(0);
 				int texture;
-				if (!layer || (texture = layer->m_textureIndex) == -1) {
+				if (!layer || (texture = layer->TextureIndex) == -1) {
 					texture = 0;
 				}
-				gpRenderer->m_caches[1]->Add(tRenderGroup, &p_inst, mesh, texture);
+				gpRenderer->Caches[1]->Add(tRenderGroup, &p_inst, mesh, texture);
 			}
 		}
 	}
@@ -131,88 +131,88 @@ inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_unk, 
 // FUNCTION: LEGORACERS2 0x4a7510
 void cModel::RenderDirectly(cRenderObject& p_obj) const
 {
-	int visible = IsVisible(m_radius, &p_obj.m_pos);
+	int visible = IsVisible(Radius, &p_obj.Pos);
 
-	p_obj.m_owner->PreRenderFunc();
+	p_obj.pOwner->PreRenderFunc();
 
-	int index = p_obj.m_projectedRadius < cModel::MipScreenSize;
-	if (cModel::NoMipping == 1 && m_radius > 25.0f) {
+	int index = p_obj.ProjectedRadius < cModel::MipScreenSize;
+	if (cModel::NoMipping == 1 && Radius > 25.0f) {
 		index = 0;
 	}
 
-	if (index >= m_numGroups) {
-		index = m_numGroups - 1;
+	if (index >= NumDetailLevels) {
+		index = NumDetailLevels - 1;
 	}
 	sModelGroup* group = &GetGroups()[index];
-	gpRenderer->m_pLastRenderObject = &p_obj;
+	gpRenderer->pLastRenderObject = &p_obj;
 
-	gpRenderer->SetWorldMatrix(&p_obj.m_rot, &p_obj.m_pos);
+	gpRenderer->SetWorldMatrix(&p_obj.Rot, &p_obj.Pos);
 
-	if (p_obj.m_bounds) {
-		SetupObjectLights(&p_obj, m_bounds->m_radius, m_globalLight, p_obj.m_lights);
+	if (p_obj.pBounds) {
+		SetupObjectLights(&p_obj, pBoundingBox->Radius, GlobalLight, p_obj.Lights);
 	}
 	else {
-		gpRenderer->SetupLights(&p_obj.m_pos, p_obj.m_pModel->m_radius, m_globalLight, p_obj.m_lights);
+		gpRenderer->SetupLights(&p_obj.Pos, p_obj.pModel->Radius, GlobalLight, p_obj.Lights);
 	}
 
 	cRenderGroup* mesh;
 	cRenderGroup* end;
 	if (p_obj.IsFading()) {
-		if (m_pSortedDetail) {
-			group = m_pSortedDetail;
+		if (pSortedDetail) {
+			group = pSortedDetail;
 		}
 
 		mesh = group->GetRenderGroups();
-		end = mesh + group->m_numMeshes;
+		end = mesh + group->NumRenderGroups;
 
 		for (; mesh < end; mesh++) {
 			mesh->SetNoClipping(!visible);
 
-			cMaterial* material = gpRenderer->GetMaterial(mesh->m_material);
-			eTransparencyType blended = material->m_transparencyType;
-			float opacity = material->m_transparency;
-			material->m_transparencyType = tAdditiveAlpha;
+			cMaterial* material = gpRenderer->GetMaterial(mesh->Material);
+			eTransparencyType blended = material->m_TransparencyType;
+			float opacity = material->m_Transparency;
+			material->m_TransparencyType = tAdditiveAlpha;
 
-			float alpha = p_obj.m_fade;
+			float alpha = p_obj.Fade;
 			if (blended == tAdditiveAlpha) {
 				alpha = 1.0f - (1.0f - opacity) * (1.0f - alpha);
 			}
 
-			material->m_transparency = alpha;
+			material->m_Transparency = alpha;
 			gpRenderer->ProcessAndRenderGeometry(*mesh);
-			material->m_transparency = opacity;
-			material->m_transparencyType = blended;
+			material->m_Transparency = opacity;
+			material->m_TransparencyType = blended;
 		}
 	}
 	else {
 		mesh = group->GetRenderGroups();
-		end = mesh + group->m_numMeshes;
+		end = mesh + group->NumRenderGroups;
 
 		for (; mesh < end; mesh++) {
 			mesh->SetNoClipping(!visible);
 
-			if (!p_obj.m_bit4) {
+			if (!p_obj.Bit4) {
 				gpRenderer->ProcessAndRenderGeometry(*mesh);
 			}
 			else {
-				if (p_obj.m_bit5 == 1) {
+				if (p_obj.Bit5 == 1) {
 					gpRenderer->ProcessAndRenderGeometry(*mesh);
 				}
 
 				cTextureBlends saved;
-				int material = p_obj.m_materialIndex;
+				int material = p_obj.MaterialIndex;
 				int oldMaterial;
 				if (material != -1) {
-					oldMaterial = mesh->m_material;
-					mesh->m_material = material;
+					oldMaterial = mesh->Material;
+					mesh->Material = material;
 				}
 
 				if (p_obj.HasLayer()) {
 					saved = *mesh->FUN_inline_GetLayers();
-					mesh->FUN_inline_GetLayers()->m_effects = 0;
-					mesh->FUN_inline_GetLayers()->m_numEffects = 0;
-					mesh->FUN_inline_GetLayers()->m_numCoords = 1;
-					mesh->FUN_inline_GetLayers()->FUN_inline_Add(p_obj.m_textureBlend);
+					mesh->FUN_inline_GetLayers()->Effects = 0;
+					mesh->FUN_inline_GetLayers()->NumEffects = 0;
+					mesh->FUN_inline_GetLayers()->NumCoords = 1;
+					mesh->FUN_inline_GetLayers()->FUN_inline_Add(p_obj.TextureBlend);
 					gpRenderer->CreateRenderSetup(*mesh);
 				}
 
@@ -223,7 +223,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 				}
 
 				if (material != -1) {
-					mesh->m_material = oldMaterial;
+					mesh->Material = oldMaterial;
 				}
 			}
 		}
@@ -234,18 +234,18 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 int sModelCacheEntry::IsModelSame(const char* p_name)
 {
 	if (!cApplication::GetApp()->IsEditor()) {
-		return stricmp(p_name, m_name) == 0;
+		return stricmp(p_name, m_Name) == 0;
 	}
 
 	int len = strlen(p_name);
-	int nameLen = strlen(m_name);
+	int nameLen = strlen(m_Name);
 
-	if (strnicmp(p_name, m_name, len) == 0) {
+	if (strnicmp(p_name, m_Name, len) == 0) {
 		if (len == nameLen) {
 			return 1;
 		}
 
-		if (m_name[nameLen - 1] == '~' && len == nameLen - 1) {
+		if (m_Name[nameLen - 1] == '~' && len == nameLen - 1) {
 			return 1;
 		}
 	}
@@ -256,21 +256,21 @@ int sModelCacheEntry::IsModelSame(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4a79a0
 void sModelCacheEntry::StoreNewRecord(cModel* p_model, const char* p_name)
 {
-	m_model = p_model;
-	strcpy(m_name, p_name);
-	m_refCount = 1;
+	m_pModel = p_model;
+	strcpy(m_Name, p_name);
+	m_RefCount = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4a79e0
 cModel* cModelCache::GetLoadedModelPointer(const char* p_name)
 {
-	for (unsigned int i = 0; i < m_count; i++) {
-		if (!m_entries[i].m_model) {
+	for (unsigned int i = 0; i < m_Count; i++) {
+		if (!m_Entries[i].m_pModel) {
 			return 0;
 		}
 
-		if (m_entries[i].IsModelSame(p_name)) {
-			return m_entries[i].m_model;
+		if (m_Entries[i].IsModelSame(p_name)) {
+			return m_Entries[i].m_pModel;
 		}
 	}
 
@@ -282,36 +282,36 @@ void cModelCache::StoreNewModel(cModel* p_model, const char* p_name)
 {
 	unsigned int i;
 	for (i = 0; i < 0x200; i++) {
-		if (!m_entries[i].m_model) {
+		if (!m_Entries[i].m_pModel) {
 			break;
 		}
 	}
 
-	m_entries[i].StoreNewRecord(p_model, p_name);
-	m_count++;
+	m_Entries[i].StoreNewRecord(p_model, p_name);
+	m_Count++;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7a70
 int cModelCache::DeleteModel(cModel* p_model)
 {
 	unsigned int i;
-	for (i = 0; i < m_count; i++) {
-		if (m_entries[i].m_model == p_model) {
+	for (i = 0; i < m_Count; i++) {
+		if (m_Entries[i].m_pModel == p_model) {
 			break;
 		}
 	}
 
-	if (m_entries[i].m_refCount > 1) {
-		m_entries[i].m_refCount--;
+	if (m_Entries[i].m_RefCount > 1) {
+		m_Entries[i].m_RefCount--;
 		return 0;
 	}
 
-	m_count--;
-	for (; i < m_count; i++) {
-		m_entries[i] = m_entries[i + 1];
+	m_Count--;
+	for (; i < m_Count; i++) {
+		m_Entries[i] = m_Entries[i + 1];
 	}
 
-	m_entries[i].FUN_inline_Clear();
+	m_Entries[i].FUN_inline_Clear();
 
 	delete p_model;
 	return 1;
@@ -321,13 +321,13 @@ int cModelCache::DeleteModel(cModel* p_model)
 void cModelCache::AddNewReference(cModel* p_model)
 {
 	unsigned int i;
-	for (i = 0; i < m_count; i++) {
-		if (m_entries[i].m_model == p_model) {
+	for (i = 0; i < m_Count; i++) {
+		if (m_Entries[i].m_pModel == p_model) {
 			break;
 		}
 	}
 
-	m_entries[i].m_refCount++;
+	m_Entries[i].m_RefCount++;
 }
 
 // Built by the compiler-generated static initialiser at 0x4a7b60 / 0x4a7b70.
@@ -337,22 +337,22 @@ cModelCache ModelTracker;
 // FUNCTION: LEGORACERS2 0x4a7ba0
 cModel::~cModel()
 {
-	m_resources.UnloadResources();
+	Resources.UnloadResources();
 
-	if (m_pCollData) {
-		cCollisionSystem::FreeMemory(m_pCollData);
-		m_pCollData = 0;
+	if (pCollData) {
+		cCollisionSystem::FreeMemory(pCollData);
+		pCollData = 0;
 	}
 
 	SetShadowable(0, 0, 1);
 
-	if (m_pRenderSkin) {
-		delete m_pRenderSkin;
-		m_pRenderSkin = 0;
+	if (pRenderSkin) {
+		delete pRenderSkin;
+		pRenderSkin = 0;
 	}
 
 	if (GetGroups()) {
-		for (int i = m_numGroups - 1; i >= 0; i--) {
+		for (int i = NumDetailLevels - 1; i >= 0; i--) {
 			GetGroups()[i].Delete();
 		}
 
@@ -360,39 +360,39 @@ cModel::~cModel()
 	}
 
 	cRenderer::Instance()->DeletePlatformSpecificGeometry(this);
-	m_resources.Shutdown();
+	Resources.Shutdown();
 
-	if (m_bounds) {
-		delete m_bounds;
+	if (pBoundingBox) {
+		delete pBoundingBox;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a7c60
 void sModelGroup::Delete()
 {
-	if (m_meshes) {
-		delete[] m_meshes;
-		m_meshes = 0;
+	if (pRenderGroups) {
+		delete[] pRenderGroups;
+		pRenderGroups = 0;
 	}
 
-	if (m_pPositions) {
-		delete m_pPositions;
-		m_pPositions = 0;
+	if (pPositions) {
+		delete pPositions;
+		pPositions = 0;
 	}
 
-	m_numMeshes = 0;
+	NumRenderGroups = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7cc0
 cRenderGroup::~cRenderGroup()
 {
-	if (m_pBumpData) {
+	if (pBumpData) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_pBumpData);
+		mm->FreeMemory(pBumpData);
 	}
 
-	if (m_pPrimitiveBuffer) {
-		m_pPrimitiveBuffer->Delete();
+	if (pPrimitiveBuffer) {
+		pPrimitiveBuffer->Delete();
 	}
 
 	if (m_pVertexBuffer) {
@@ -403,12 +403,12 @@ cRenderGroup::~cRenderGroup()
 // FUNCTION: LEGORACERS2 0x4a7d00
 void cModel::ResetCollData(cCollisionShell* p_data, unsigned int p_size)
 {
-	if (m_pCollData) {
-		cCollisionSystem::FreeMemory(m_pCollData);
+	if (pCollData) {
+		cCollisionSystem::FreeMemory(pCollData);
 	}
 
-	m_pCollData = p_data;
-	m_collDataLen = p_size;
+	pCollData = p_data;
+	CollDataLen = p_size;
 }
 
 inline int ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
@@ -445,10 +445,10 @@ cModel* cModel::Read(const char* p_name, int p_collision, int p_unique, int p_un
 			model->ReadShadowInfo(file, 0x30414853, size);
 			break;
 		case 0x304e4b53:
-			model->m_pRenderSkin = new cRenderSkin(model, file);
+			model->pRenderSkin = new cRenderSkin(model, file);
 
-			if (model->m_bounds) {
-				Vector* corners = model->m_bounds->m_corners;
+			if (model->pBoundingBox) {
+				Vector* corners = model->pBoundingBox->Corners;
 				Vector min;
 				Vector max;
 				min.m_x = 2147483648.0f;
@@ -538,16 +538,16 @@ int cModel::ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size)
 		return 0;
 	}
 
-	m_collDataLen = p_size;
+	CollDataLen = p_size;
 	if (p_size == 0) {
-		m_pCollData = 0;
+		pCollData = 0;
 		return 2;
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_pCollData = (cCollisionShell*) mm->GetMemory(m_collDataLen, "New Collision Data");
-	p_file.Read(m_pCollData, m_collDataLen, 1);
-	return cCollisionSystem::FixUpPointers(m_pCollData) != 0;
+	pCollData = (cCollisionShell*) mm->GetMemory(CollDataLen, "New Collision Data");
+	p_file.Read(pCollData, CollDataLen, 1);
+	return cCollisionSystem::FixUpPointers(pCollData) != 0;
 }
 
 // Info read before the indices of a mesh (MDL1 and later).
@@ -577,26 +577,26 @@ struct sModelBoundsRecord {
 // Builds the eight corners, the centre and the radius from a box rotated by the matrix and translated.
 inline void cBoundingBox::SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
 {
-	m_corners[0] = Vector(p_min.m_x, p_max.m_y, p_min.m_z);
-	m_corners[1] = Vector(p_min.m_x, p_min.m_y, p_min.m_z);
-	m_corners[2] = Vector(p_max.m_x, p_max.m_y, p_min.m_z);
-	m_corners[3] = Vector(p_max.m_x, p_min.m_y, p_min.m_z);
-	m_corners[4] = Vector(p_min.m_x, p_max.m_y, p_max.m_z);
-	m_corners[5] = Vector(p_min.m_x, p_min.m_y, p_max.m_z);
-	m_corners[6] = Vector(p_max.m_x, p_max.m_y, p_max.m_z);
-	m_corners[7] = Vector(p_max.m_x, p_min.m_y, p_max.m_z);
+	Corners[0] = Vector(p_min.m_x, p_max.m_y, p_min.m_z);
+	Corners[1] = Vector(p_min.m_x, p_min.m_y, p_min.m_z);
+	Corners[2] = Vector(p_max.m_x, p_max.m_y, p_min.m_z);
+	Corners[3] = Vector(p_max.m_x, p_min.m_y, p_min.m_z);
+	Corners[4] = Vector(p_min.m_x, p_max.m_y, p_max.m_z);
+	Corners[5] = Vector(p_min.m_x, p_min.m_y, p_max.m_z);
+	Corners[6] = Vector(p_max.m_x, p_max.m_y, p_max.m_z);
+	Corners[7] = Vector(p_max.m_x, p_min.m_y, p_max.m_z);
 
 	for (int i = 0; i < 8; i++) {
-		m_corners[i] *= p_matrix;
-		m_corners[i] += p_translation;
+		Corners[i] *= p_matrix;
+		Corners[i] += p_translation;
 	}
 
-	m_centre = m_corners[6];
-	m_centre -= m_corners[1];
-	m_centre *= 0.5f;
+	Centre = Corners[6];
+	Centre -= Corners[1];
+	Centre *= 0.5f;
 	// original: the CRT's sqrt on the squared length, not GetLength(), whose extra inline levels move the group loop's loads.
-	m_radius = m_centre.GetLengthSquared() > 0.0f ? (float) sqrt(m_centre.GetLengthSquared()) : 0.0f;
-	m_centre += m_corners[1];
+	Radius = Centre.GetLengthSquared() > 0.0f ? (float) sqrt(Centre.GetLengthSquared()) : 0.0f;
+	Centre += Corners[1];
 	CalculateCircular();
 }
 
@@ -605,7 +605,7 @@ inline void cModel::SetBounds(const sModelBoundsRecord& p_box, float p_angle)
 {
 	Matrix matrix;
 	matrix.RotAnglesToMatrix(Vector(0.0f, p_angle, 0.0f));
-	m_bounds->SetFromBox(p_box.m_min, p_box.m_max, matrix, p_box.m_translation);
+	pBoundingBox->SetFromBox(p_box.m_min, p_box.m_max, matrix, p_box.m_translation);
 }
 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
@@ -623,28 +623,28 @@ static inline void FillVertices(cVertexBuffer* const& p_buffer, cSourceVertexBuf
 // ReadModel's frame (zeroed at entry, as the original; by-value copies add a stack slot, 93.12).
 inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_unique, int& totalVertices, int& totalMeshes)
 {
-	file->Read(&m_numGroups, 4, 1);
-	FUN_inline_AllocGroups(m_numGroups);
+	file->Read(&NumDetailLevels, 4, 1);
+	FUN_inline_AllocGroups(NumDetailLevels);
 
 	int group;
-	for (group = 0; group < m_numGroups; group++) {
+	for (group = 0; group < NumDetailLevels; group++) {
 		int numMeshes;
 		if (geoTag == 0x314f4547) {
-			file->Read(&m_groups[group], 0x14, 1);
-			numMeshes = m_groups[group].m_numMeshes;
-			if (m_groups[group].m_pPositions != 0) {
-				m_groups[group].m_pPositions = new Vector[numMeshes];
-				file->Read(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
+			file->Read(&pDetailLevels[group], 0x14, 1);
+			numMeshes = pDetailLevels[group].NumRenderGroups;
+			if (pDetailLevels[group].pPositions != 0) {
+				pDetailLevels[group].pPositions = new Vector[numMeshes];
+				file->Read(pDetailLevels[group].pPositions, numMeshes * 0xc, 1);
 			}
 		}
 		else {
 			file->Read(&numMeshes, 4, 1);
-			m_groups[group].m_numMeshes = numMeshes;
+			pDetailLevels[group].NumRenderGroups = numMeshes;
 		}
 
 		cRenderGroup* meshes = new cRenderGroup[numMeshes];
-		m_groups[group].m_meshes = meshes;
-		cRenderGroup* mesh = m_groups[group].m_meshes;
+		pDetailLevels[group].pRenderGroups = meshes;
+		cRenderGroup* mesh = pDetailLevels[group].pRenderGroups;
 		totalMeshes += numMeshes;
 
 		int meshIndex;
@@ -654,106 +654,106 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 			int j;
 
 			file->Read(mesh, 0x3c, 1);
-			mesh->m_pBumpData = 0;
+			mesh->pBumpData = 0;
 			mesh->m_pVertexBuffer = 0;
-			mesh->m_pPrimitiveBuffer = 0;
+			mesh->pPrimitiveBuffer = 0;
 
-			for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
-				cTextureBlend* layer = &mesh->m_layers.m_blends[j];
-				int id = layer->m_effect;
+			for (j = 0; j < mesh->TextureBlends.NumEffects; j++) {
+				cTextureBlend* layer = &mesh->TextureBlends.Blends[j];
+				int id = layer->Effect;
 				if (gpRenderer->DoesMapTypeModifyVertices(id) == 1) {
 					usesLayers = 1;
 				}
-				if (layer->m_textureIndex != -1) {
-					layer->m_textureIndex = (short) m_resources.GetTexture(layer->m_textureIndex);
+				if (layer->TextureIndex != -1) {
+					layer->TextureIndex = (short) Resources.GetTexture(layer->TextureIndex);
 				}
 			}
 			if (usesLayers == 1) {
 				unique = 1;
 			}
 
-			mesh->m_material = (short) m_resources.GetMaterial(mesh->m_material);
+			mesh->Material = (short) Resources.GetMaterial(mesh->Material);
 
-			for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
-				int id = mesh->m_layers.m_blends[j].m_effect;
+			for (j = 0; j < mesh->TextureBlends.NumEffects; j++) {
+				int id = mesh->TextureBlends.Blends[j].Effect;
 				if (gpRenderer->DoesMapTypeHaveCoordSet(id) == 0) {
-					mesh->m_layers.m_blends[j].m_coordIndex = 0xf;
+					mesh->TextureBlends.Blends[j].CoordIndex = 0xf;
 				}
 			}
 
-			short count = mesh->m_layers.m_numEffects;
+			short count = mesh->TextureBlends.NumEffects;
 			int maxValue = 0;
 			for (short k = 0; k < count; k++) {
-				int value = mesh->m_layers.m_blends[k].m_coordIndex & 0xf;
+				int value = mesh->TextureBlends.Blends[k].CoordIndex & 0xf;
 				if (value != 0xf && value > maxValue) {
 					maxValue = value;
 				}
 			}
-			mesh->m_layers.m_numCoords = (unsigned char) (maxValue + 1);
+			mesh->TextureBlends.NumCoords = (unsigned char) (maxValue + 1);
 
-			for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
-				cTextureBlend* layer = &mesh->m_layers.m_blends[j];
+			for (j = 0; j < mesh->TextureBlends.NumEffects; j++) {
+				cTextureBlend* layer = &mesh->TextureBlends.Blends[j];
 				int value = 0;
-				if (gpRenderer->DoesMapTypeHaveCoordSet(layer->m_effect) == 1) {
-					value = layer->m_coordIndex & 0xf;
+				if (gpRenderer->DoesMapTypeHaveCoordSet(layer->Effect) == 1) {
+					value = layer->CoordIndex & 0xf;
 					if (value == 0xf) {
-						value = mesh->m_layers.GetFreeCoordIndex();
+						value = mesh->TextureBlends.GetFreeCoordIndex();
 					}
 				}
-				layer->m_coordIndex = (unsigned char) value;
+				layer->CoordIndex = (unsigned char) value;
 			}
 
 			// The vertices
 			cSourceVertexBuffer header; // PS2: a cSourceVertexBuffer local (Models.cpp instantiates its destructor)
 			header.m_numVertices = 0;
-			header.m_data = 0;
+			header.m_pData = 0;
 			file->Read(&header, 0x28, 1);
 			if (streamed == 1) {
-				file->SeekCurrent(header.m_numVertices * header.m_stride);
+				file->SeekCurrent(header.m_numVertices * header.m_Stride);
 				mesh->m_pVertexBuffer = 0;
-				header.m_data = 0;
-				header.m_owned = 0;
+				header.m_pData = 0;
+				header.m_Owned = 0;
 			}
 			else {
-				int stride = header.m_stride;
+				int stride = header.m_Stride;
 				cMemorySystem* mm = cMemorySystem::GetMemorySys();
-				header.m_data = (char*) mm->GetMemoryHigh(header.m_numVertices * stride, "Temporary vertex buffer");
-				header.m_owned = 0;
-				file->Read(header.m_data, header.m_numVertices * header.m_stride, 1);
-				unsigned int mask = mesh->m_layers.m_effects;
+				header.m_pData = (char*) mm->GetMemoryHigh(header.m_numVertices * stride, "Temporary vertex buffer");
+				header.m_Owned = 0;
+				file->Read(header.m_pData, header.m_numVertices * header.m_Stride, 1);
+				unsigned int mask = mesh->TextureBlends.Effects;
 				unsigned int format = gpRenderer->GetAdditionalVertexFlags(mask);
 				cSourceVertexBuffer* vh = &header;
 				totalVertices += vh->m_numVertices;
-				mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_format | format, header.m_numVertices, (signed char) mesh->m_layers.m_numCoords, unique);
+				mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_Format | format, header.m_numVertices, (signed char) mesh->TextureBlends.NumCoords, unique);
 				FillVertices(mesh->m_pVertexBuffer, &header);
 				mm = cMemorySystem::GetMemorySys();
-				mm->FreeMemory(header.m_data);
+				mm->FreeMemory(header.m_pData);
 			}
 
 			// The indices
 			ePrimitiveType type;
 			int numIndices;
-			if (m_magic >= 0x314c444d) {
+			if (ModelID >= 0x314c444d) {
 				sModelIndexInfo info;
 				file->Read(&info, 0xc, 1);
 				type = info.m_type;
 				numIndices = info.m_count;
 				switch (type) {
 				case tTriangleListPrimitive:
-					mesh->m_numFaces = (unsigned short) (numIndices / 3);
+					mesh->NumFaces = (unsigned short) (numIndices / 3);
 					break;
 				case tTriangleStripPrimitive:
 				case tTriangleFanPrimitive:
-					mesh->m_numFaces = (unsigned short) (numIndices - 2);
+					mesh->NumFaces = (unsigned short) (numIndices - 2);
 					break;
 				case tLineListPrimitive:
-					mesh->m_numFaces = (unsigned short) (numIndices / 2);
+					mesh->NumFaces = (unsigned short) (numIndices / 2);
 					break;
 				case tLineStripPrimitive:
-					mesh->m_numFaces = (unsigned short) (numIndices - 1);
+					mesh->NumFaces = (unsigned short) (numIndices - 1);
 					break;
 				case tPointListPrimitive:
-					mesh->m_numFaces = (unsigned short) numIndices;
+					mesh->NumFaces = (unsigned short) numIndices;
 					break;
 				}
 			}
@@ -762,35 +762,35 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 				file->Read(&type, 4, 1);
 				switch (type) {
 				case tTriangleListPrimitive:
-					count = (unsigned short) mesh->m_numFaces * 3;
+					count = (unsigned short) mesh->NumFaces * 3;
 					break;
 				case tTriangleStripPrimitive:
 				case tTriangleFanPrimitive:
-					count = (unsigned short) mesh->m_numFaces + 2;
+					count = (unsigned short) mesh->NumFaces + 2;
 					break;
 				case tLineListPrimitive:
-					count = (unsigned short) mesh->m_numFaces << 1;
+					count = (unsigned short) mesh->NumFaces << 1;
 					break;
 				case tLineStripPrimitive:
-					count = (unsigned short) mesh->m_numFaces + 1;
+					count = (unsigned short) mesh->NumFaces + 1;
 					break;
 				case tPointListPrimitive:
-					count = (unsigned short) mesh->m_numFaces;
+					count = (unsigned short) mesh->NumFaces;
 					break;
 				}
 				numIndices = count;
 			}
 
 			if (streamed == 1) {
-				int handle = gpRenderer->GetPlatformSpecificGeometry((int) m_pPlatformSpecificGeometry, group, meshIndex);
+				int handle = gpRenderer->GetPlatformSpecificGeometry((int) pPlatformSpecificGeometry, group, meshIndex);
 				file->SeekCurrent(numIndices * 2);
 				cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(tPlatformSpecificPrimitive, 0);
-				mesh->m_pPrimitiveBuffer = indexBuffer;
-				indexBuffer->m_vertexIndices = (unsigned short*) handle;
+				mesh->pPrimitiveBuffer = indexBuffer;
+				indexBuffer->m_pVertexIndices = (unsigned short*) handle;
 			}
 			else {
 				cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(type, numIndices);
-				mesh->m_pPrimitiveBuffer = indexBuffer;
+				mesh->pPrimitiveBuffer = indexBuffer;
 				if (indexBuffer->Open(0, numIndices, 1) == 1) {
 					indexBuffer->AddIndicesFromFile(*file, numIndices);
 					indexBuffer->Close(1, 1);
@@ -798,8 +798,8 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 			}
 
 			gpRenderer->FinaliseRenderGroup(*mesh);
-			if (mesh->m_layers.m_effects & (1 << tMapTypeBump)) {
-				m_globalLight = 1;
+			if (mesh->TextureBlends.Effects & (1 << tMapTypeBump)) {
+				GlobalLight = 1;
 			}
 			// ~cSourceVertexBuffer frees the data if it still owns it
 		}
@@ -822,21 +822,21 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	int i;
 	int bitmapIndex;
 
-	file->Read(&m_magic, 4, 1);
+	file->Read(&ModelID, 4, 1);
 	// Constant first (fx44, measured: `m_magic >= k` 98.02, `m_magic > k - 1` 99.81, this spelling 100).
-	if (0x314c444d <= m_magic) {
+	if (0x314c444d <= ModelID) {
 		file->Read(&chunkSize, 4, 1);
 	}
 
-	file->Read(&m_unitInertiaTensor, 0xc, 1);
-	file->Read(&m_radius, 4, 1);
+	file->Read(&UnitInertiaTensor, 0xc, 1);
+	file->Read(&Radius, 4, 1);
 
-	if (m_magic >= 0x314c444d) {
+	if (ModelID >= 0x314c444d) {
 		int boundsFlag;
-		file->Read(&m_allowFading, 4, 1);
+		file->Read(&AllowFading, 4, 1);
 		file->Read(&boundsFlag, 4, 1);
 		if (boundsFlag != 0) {
-			m_bounds = new cBoundingBox;
+			pBoundingBox = new cBoundingBox;
 
 			sModelBoundsRecord box;
 			float angle;
@@ -850,7 +850,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		file->Read(skip, 0x40, 1);
 	}
 	else {
-		m_allowFading = 0;
+		AllowFading = 0;
 	}
 
 	// Bitmaps: names and flags, loaded through the renderer.
@@ -877,9 +877,9 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	}
 
 	file->Read(&numMaterials, 4, 1);
-	m_resources.Initialise(numBitmaps, numMaterials);
+	Resources.Initialise(numBitmaps, numMaterials);
 	for (i = 0; i < numBitmaps; i++) {
-		m_resources.SetTexture(i, indices[i]);
+		Resources.SetTexture(i, indices[i]);
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(indices);
@@ -889,7 +889,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	for (i = 0; i < numMaterials; i++) {
 		cShadeProps params;
 		cMaterialProps material;
-		if (m_magic >= 0x324c444d) {
+		if (ModelID >= 0x324c444d) {
 			file->Read(&material, 0x58, 1);
 		}
 		else {
@@ -897,12 +897,12 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 			material.Convert(params);
 		}
 		int id = gpRenderer->LoadMaterial(material, 1);
-		m_resources.SetMaterial(i, id);
+		Resources.SetMaterial(i, id);
 	}
 
 	// Old-format files default the geometry tag. The tag test ends before the streamed-geometry test (two ifs, fx44): c2
 	// then parks the default block in the hole after the streamed arm, as the original.
-	if (m_magic >= 0x314c444d) {
+	if (ModelID >= 0x314c444d) {
 		file->Read(&geoTag, 4, 1);
 		file->Read(&chunkSize, 4, 1);
 	}
@@ -926,7 +926,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		ReadGeometry(file, geoTag, streamed, p_unique, totalVertices, totalMeshes);
 	}
 
-	m_pSortedDetail = FUN_inline_FindGroup(tGeometrySortedDetail);
+	pSortedDetail = FUN_inline_FindGroup(tGeometrySortedDetail);
 
 	// match-only DEAD-DEBUG-PAD (op91; policy cfs1, user 2026-12-08): the compiled-out load report of the model.
 	// THE BLOCK IS SIZE-FITTED: its statements (and their count) are chosen to reach the F.size window below, not recovered
@@ -939,48 +939,48 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	// expanded, only its first Vector(x,y,z) inlined) and for the ReadGeometry share that refuses the sModelGroup /
 	// cRenderGroup ctors. No inline callees inside (RULE DEAD-CALL-SITES): MyPrintf (out of line) and member reads only.
 	if (0) {
-		MyPrintf("Model %s: format %c, radius %f, fading %d", p_name, (char) (m_magic >> 24), m_radius, m_allowFading);
-		if (m_bounds) {
-			MyPrintf("  bounds centre (%f, %f, %f) radius %f", m_bounds->m_centre.m_x, m_bounds->m_centre.m_y,
-				m_bounds->m_centre.m_z, m_bounds->m_radius);
+		MyPrintf("Model %s: format %c, radius %f, fading %d", p_name, (char) (ModelID >> 24), Radius, AllowFading);
+		if (pBoundingBox) {
+			MyPrintf("  bounds centre (%f, %f, %f) radius %f", pBoundingBox->Centre.m_x, pBoundingBox->Centre.m_y,
+				pBoundingBox->Centre.m_z, pBoundingBox->Radius);
 			for (int corner = 0; corner < 8; corner++) {
-				MyPrintf("  corner %d (%f, %f, %f)", corner, m_bounds->m_corners[corner].m_x, m_bounds->m_corners[corner].m_y,
-					m_bounds->m_corners[corner].m_z);
+				MyPrintf("  corner %d (%f, %f, %f)", corner, pBoundingBox->Corners[corner].m_x, pBoundingBox->Corners[corner].m_y,
+					pBoundingBox->Corners[corner].m_z);
 			}
 		}
-		MyPrintf("  %d textures, %d materials", m_resources.NumTextureIndices, m_resources.m_numMaterialIndices);
-		for (int texture = 0; texture < m_resources.NumTextureIndices; texture++) {
-			MyPrintf("    texture %d: id %d", texture, m_resources.m_indices[texture]);
+		MyPrintf("  %d textures, %d materials", Resources.NumTextureIndices, Resources.NumMaterialIndices);
+		for (int texture = 0; texture < Resources.NumTextureIndices; texture++) {
+			MyPrintf("    texture %d: id %d", texture, Resources.pIndices[texture]);
 		}
-		for (int material = 0; material < m_resources.m_numMaterialIndices; material++) {
-			MyPrintf("    material %d: id %d", material, m_resources.m_indices[m_resources.NumTextureIndices + material]);
+		for (int material = 0; material < Resources.NumMaterialIndices; material++) {
+			MyPrintf("    material %d: id %d", material, Resources.pIndices[Resources.NumTextureIndices + material]);
 		}
-		MyPrintf("  global light %d, sorted detail %p, platform geometry %x", m_globalLight, m_pSortedDetail,
-			m_pPlatformSpecificGeometry);
-		MyPrintf("  %d detail levels, %d meshes, %d vertices, streamed %d", m_numGroups, totalMeshes, totalVertices, streamed);
-		for (int level = 0; level < m_numGroups; level++) {
-			sModelGroup* detail = &m_groups[level];
-			MyPrintf("  detail level %d: type %d, max edge %f, %d meshes", level, detail->m_type, detail->m_maxEdgeLength,
-				detail->m_numMeshes);
-			for (int index = 0; index < detail->m_numMeshes; index++) {
-				cRenderGroup* rg = &detail->m_meshes[index];
-				MyPrintf("    mesh %d: material %d, %d faces, %d layers, %d coord sets, effects %x", index, rg->m_material,
-					rg->m_numFaces, rg->m_layers.m_numEffects, rg->m_layers.m_numCoords, rg->m_layers.m_effects);
-				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->m_numVertices,
-					rg->m_pVertexBuffer, rg->m_pPrimitiveBuffer, rg->m_pBumpData);
-				if (detail->m_pPositions) {
-					MyPrintf("      at (%f, %f, %f)", detail->m_pPositions[index].m_x, detail->m_pPositions[index].m_y,
-						detail->m_pPositions[index].m_z);
+		MyPrintf("  global light %d, sorted detail %p, platform geometry %x", GlobalLight, pSortedDetail,
+			pPlatformSpecificGeometry);
+		MyPrintf("  %d detail levels, %d meshes, %d vertices, streamed %d", NumDetailLevels, totalMeshes, totalVertices, streamed);
+		for (int level = 0; level < NumDetailLevels; level++) {
+			sModelGroup* detail = &pDetailLevels[level];
+			MyPrintf("  detail level %d: type %d, max edge %f, %d meshes", level, detail->Type, detail->MaxEdgeLength,
+				detail->NumRenderGroups);
+			for (int index = 0; index < detail->NumRenderGroups; index++) {
+				cRenderGroup* rg = &detail->pRenderGroups[index];
+				MyPrintf("    mesh %d: material %d, %d faces, %d layers, %d coord sets, effects %x", index, rg->Material,
+					rg->NumFaces, rg->TextureBlends.NumEffects, rg->TextureBlends.NumCoords, rg->TextureBlends.Effects);
+				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->NumVertices,
+					rg->m_pVertexBuffer, rg->pPrimitiveBuffer, rg->pBumpData);
+				if (detail->pPositions) {
+					MyPrintf("      at (%f, %f, %f)", detail->pPositions[index].m_x, detail->pPositions[index].m_y,
+						detail->pPositions[index].m_z);
 				}
-				for (int layer = 0; layer < rg->m_layers.m_numEffects; layer++) {
-					cTextureBlend* blend = &rg->m_layers.m_blends[layer];
-					MyPrintf("      layer %d: effect %d, texture %d, coords %d, tiling %d", layer, blend->m_effect,
-						blend->m_textureIndex, blend->m_coordIndex, blend->m_tilingInfo);
+				for (int layer = 0; layer < rg->TextureBlends.NumEffects; layer++) {
+					cTextureBlend* blend = &rg->TextureBlends.Blends[layer];
+					MyPrintf("      layer %d: effect %d, texture %d, coords %d, tiling %d", layer, blend->Effect,
+						blend->TextureIndex, blend->CoordIndex, blend->TilingInfo);
 				}
 			}
 		}
-		if (m_pSortedDetail) {
-			MyPrintf("  sorted detail level: type %d, %d meshes", m_pSortedDetail->m_type, m_pSortedDetail->m_numMeshes);
+		if (pSortedDetail) {
+			MyPrintf("  sorted detail level: type %d, %d meshes", pSortedDetail->Type, pSortedDetail->NumRenderGroups);
 		}
 		MyPrintf("End of model %s", p_name);
 	}
@@ -989,9 +989,9 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 // FUNCTION: LEGORACERS2 0x4a9020
 void cModel::FinaliseRenderGroups()
 {
-	for (int i = 0; i < m_numGroups; i++) {
+	for (int i = 0; i < NumDetailLevels; i++) {
 		cRenderGroup* mesh = GetGroups()[i].GetRenderGroups();
-		int count = GetGroups()[i].m_numMeshes;
+		int count = GetGroups()[i].NumRenderGroups;
 		for (int j = 0; j < count; j++) {
 			gpRenderer->FinaliseRenderGroup(*mesh);
 			mesh++;
@@ -1004,44 +1004,44 @@ cModel& cModel::operator=(const cModel& p_other)
 {
 	fmemcpy(this, &p_other, 0x48);
 
-	if (m_bounds) {
-		m_bounds = new cBoundingBox;
-		fmemcpy(m_bounds, p_other.m_bounds, 0x74);
+	if (pBoundingBox) {
+		pBoundingBox = new cBoundingBox;
+		fmemcpy(pBoundingBox, p_other.pBoundingBox, 0x74);
 	}
 
-	m_resources.Reset();
+	Resources.Reset();
 
 	int i;
-	FUN_inline_AllocGroups(m_numGroups);
+	FUN_inline_AllocGroups(NumDetailLevels);
 
 	// The group / mesh pointers are read through the header accessors (op117: these are the inline sites op66's
 	// INLINE-PAD x10 stood for; they leave the sModelGroup and cRenderGroup ctors refused as in the original).
-	for (i = 0; i < m_numGroups; i++) {
-		GetGroups()[i].m_numMeshes = p_other.GetGroups()[i].m_numMeshes;
-		GetGroups()[i].m_meshes = new cRenderGroup[GetGroups()[i].m_numMeshes];
+	for (i = 0; i < NumDetailLevels; i++) {
+		GetGroups()[i].NumRenderGroups = p_other.GetGroups()[i].NumRenderGroups;
+		GetGroups()[i].pRenderGroups = new cRenderGroup[GetGroups()[i].NumRenderGroups];
 
 		cRenderGroup* from = p_other.GetGroups()[i].GetRenderGroups();
 		cRenderGroup* to = GetGroups()[i].GetRenderGroups();
-		for (int j = 0; j < GetGroups()[i].m_numMeshes; j++) {
+		for (int j = 0; j < GetGroups()[i].NumRenderGroups; j++) {
 			*to++ = *from++;
 		}
 	}
 
-	if (m_shadow) {
-		m_shadow = new sShadowInfo;
-		*m_shadow = *p_other.m_shadow;
+	if (pShadowFaceInfo) {
+		pShadowFaceInfo = new sShadowInfo;
+		*pShadowFaceInfo = *p_other.pShadowFaceInfo;
 	}
 
-	if (m_pCollData && m_collDataLen > 0) {
+	if (pCollData && CollDataLen > 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_pCollData = (cCollisionShell*) mm->GetMemory(m_collDataLen, "New Collision Data");
-		fmemcpy((void*) m_pCollData, (void*) p_other.m_pCollData, m_collDataLen);
-		cCollisionSystem::FixUpPointers(m_pCollData);
+		pCollData = (cCollisionShell*) mm->GetMemory(CollDataLen, "New Collision Data");
+		fmemcpy((void*) pCollData, (void*) p_other.pCollData, CollDataLen);
+		cCollisionSystem::FixUpPointers(pCollData);
 		return *this;
 	}
 
-	m_pCollData = 0;
-	m_collDataLen = 0;
+	pCollData = 0;
+	CollDataLen = 0;
 	return *this;
 }
 
@@ -1058,14 +1058,14 @@ static inline cVertexBuffer* CloneVertexBuffer(cRenderGroup* p_group)
 {
 	return gpRenderer->CreateVertexBuffer(
 		p_group->m_pVertexBuffer->GetFlags(), p_group->m_pVertexBuffer->GetNumVertices(), p_group->m_pVertexBuffer->GetNumTextureCoords(),
-		p_group->m_pVertexBuffer->m_modifiable
+		p_group->m_pVertexBuffer->Modifiable
 	);
 }
 
 // The number of indices written so far.
 static inline int GetNumStoredIndices(const cPrimitiveBuffer* p_buffer)
 {
-	return p_buffer->m_currentIndices - p_buffer->m_vertexIndices;
+	return p_buffer->m_pCurrentIndices - p_buffer->m_pVertexIndices;
 }
 
 // FUNCTION: LEGORACERS2 0x4a9300
@@ -1096,23 +1096,23 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 				m_pVertexBuffer->Close(1);
 			}
 
-			m_pVertexBuffer->SetModifiable(m_pVertexBuffer->m_modifiable);
+			m_pVertexBuffer->SetModifiable(m_pVertexBuffer->Modifiable);
 		}
 	}
 
-	if (m_pPrimitiveBuffer) {
-		int count = p_other.m_pPrimitiveBuffer->m_maxIndices;
-		ePrimitiveType fmt = p_other.m_pPrimitiveBuffer->m_primitiveType; // named before the call (ilsolve name, b367)
-		m_pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(fmt, count);
-		if (m_pPrimitiveBuffer->Open(0, GetNumStoredIndices(p_other.m_pPrimitiveBuffer), 1) == 1) {
-			const unsigned short* indices = p_other.m_pPrimitiveBuffer->m_vertexIndices;
-			m_pPrimitiveBuffer->FUN_inline_AddIndices(indices, GetNumStoredIndices(p_other.m_pPrimitiveBuffer));
-			m_pPrimitiveBuffer->Close(1, 1);
+	if (pPrimitiveBuffer) {
+		int count = p_other.pPrimitiveBuffer->m_maxIndices;
+		ePrimitiveType fmt = p_other.pPrimitiveBuffer->m_PrimitiveType; // named before the call (ilsolve name, b367)
+		pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(fmt, count);
+		if (pPrimitiveBuffer->Open(0, GetNumStoredIndices(p_other.pPrimitiveBuffer), 1) == 1) {
+			const unsigned short* indices = p_other.pPrimitiveBuffer->m_pVertexIndices;
+			pPrimitiveBuffer->FUN_inline_AddIndices(indices, GetNumStoredIndices(p_other.pPrimitiveBuffer));
+			pPrimitiveBuffer->Close(1, 1);
 		}
 	}
 
-	if (m_pBumpData) {
-		m_pBumpData = 0;
+	if (pBumpData) {
+		pBumpData = 0;
 	}
 
 	gpRenderer->FinaliseRenderGroup(*this);
@@ -1132,13 +1132,13 @@ cRenderGroup& cRenderGroup::operator=(const cRenderGroup& p_other)
 // FUNCTION: LEGORACERS2 0x4a95b0
 void cModel::ReplaceTexture(int p_old, int p_new)
 {
-	for (int i = 0; i < m_numGroups; i++) {
-		int count = GetGroups()[i].m_numMeshes;
+	for (int i = 0; i < NumDetailLevels; i++) {
+		int count = GetGroups()[i].NumRenderGroups;
 		cRenderGroup* mesh = GetGroups()[i].GetRenderGroups();
 		for (int j = 0; j < count; j++) {
-			for (int k = mesh->FUN_inline_GetLayers()->m_numEffects - 1; k >= 0; k--) {
-				if (p_old == -1 || mesh->FUN_inline_GetLayers()->m_blends[k].m_textureIndex == p_old) {
-					mesh->FUN_inline_GetLayers()->m_blends[k].m_textureIndex = p_new;
+			for (int k = mesh->FUN_inline_GetLayers()->NumEffects - 1; k >= 0; k--) {
+				if (p_old == -1 || mesh->FUN_inline_GetLayers()->Blends[k].TextureIndex == p_old) {
+					mesh->FUN_inline_GetLayers()->Blends[k].TextureIndex = p_new;
 				}
 			}
 			mesh++;
@@ -1155,7 +1155,7 @@ void cModel::SetShadowable(int p_a, const char* p_b, int p_c)
 		}
 		ProduceShadowInfo(p_c, p_b);
 		if (p_c == 1) {
-			m_globalLight = 1;
+			GlobalLight = 1;
 		}
 	}
 	else {
@@ -1166,10 +1166,10 @@ void cModel::SetShadowable(int p_a, const char* p_b, int p_c)
 // FUNCTION: LEGORACERS2 0x4a9680
 void cModel::RenderShadowVolume(cRenderObject& p_instance) const
 {
-	if (m_shadow) {
-		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance.m_pos, m_radius + 50.0f)) {
+	if (pShadowFaceInfo) {
+		if (gpCurrentCamera->TransCullingPlanes.IsSphereInside(&p_instance.Pos, Radius + 50.0f)) {
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[2]->Add(tRenderObject, &p_instance, 0, 0);
+			renderer->Caches[2]->Add(tRenderObject, &p_instance, 0, 0);
 		}
 	}
 }
@@ -1178,17 +1178,17 @@ void cModel::RenderShadowVolume(cRenderObject& p_instance) const
 void cModelResources::Initialise(int p_count0, int p_count1)
 {
 	NumTextureIndices = p_count0;
-	m_numMaterialIndices = p_count1;
+	NumMaterialIndices = p_count1;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_indices = (short*) mm->GetMemory((m_numMaterialIndices + NumTextureIndices) * sizeof(short), "Model resources");
+	pIndices = (short*) mm->GetMemory((NumMaterialIndices + NumTextureIndices) * sizeof(short), "Model resources");
 }
 
 // FUNCTION: LEGORACERS2 0x4a9750
 void cModelResources::Shutdown()
 {
-	if (m_indices) {
+	if (pIndices) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_indices);
+		mm->FreeMemory(pIndices);
 	}
 
 	Reset();
@@ -1197,9 +1197,9 @@ void cModelResources::Shutdown()
 // FUNCTION: LEGORACERS2 0x4a9770
 void cModelResources::UnloadResources()
 {
-	if (m_indices) {
+	if (pIndices) {
 		int i;
-		for (i = m_numMaterialIndices - 1; i >= 0; i--) {
+		for (i = NumMaterialIndices - 1; i >= 0; i--) {
 			gpRenderer->UnloadMaterial(GetMaterial(i));
 		}
 
@@ -1207,7 +1207,7 @@ void cModelResources::UnloadResources()
 			gpRenderer->UnloadTexture(GetTexture(i), 1);
 		}
 
-		m_numMaterialIndices = 0;
+		NumMaterialIndices = 0;
 		NumTextureIndices = 0;
 	}
 }
@@ -1215,31 +1215,31 @@ void cModelResources::UnloadResources()
 // FUNCTION: LEGORACERS2 0x4a97d0
 void cModelResources::Reset()
 {
-	m_indices = 0;
-	m_numMaterialIndices = 0;
+	pIndices = 0;
+	NumMaterialIndices = 0;
 	NumTextureIndices = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a97e0
 int cModelResources::GetTexture(int p_index) const
 {
-	return m_indices[p_index];
+	return pIndices[p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4a97f0
 int cModelResources::GetMaterial(int p_index) const
 {
-	return m_indices[NumTextureIndices + p_index];
+	return pIndices[NumTextureIndices + p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4a9810
 void cModelResources::SetTexture(int p_index, int p_id)
 {
-	m_indices[p_index] = (short) p_id;
+	pIndices[p_index] = (short) p_id;
 }
 
 // FUNCTION: LEGORACERS2 0x4a9830
 void cModelResources::SetMaterial(int p_index, int p_id)
 {
-	m_indices[NumTextureIndices + p_index] = (short) p_id;
+	pIndices[NumTextureIndices + p_index] = (short) p_id;
 }

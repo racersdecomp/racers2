@@ -27,7 +27,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		return;
 	}
 
-	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetLoopTimeController()->m_ticks, 10);
+	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetLoopTimeController()->m_Ticks, 10);
 	cAtomPhysics::UniqueFrameID++;
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
@@ -43,22 +43,22 @@ void cObjectList::MoveAllObjects(float p_time)
 
 	int i;
 	for (i = 0; i < NumPhysicalObjects; i++) {
-		cObject* object = MainpPhysicalList[i];
+		cObject* object = ppMainpPhysicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->GetControl())) {
-			cMobilePhysics* body = (cMobilePhysics*) object->m_pPhysicsObject;
+			cMobilePhysics* body = (cMobilePhysics*) object->pPhysicsObject;
 			if (body && body->IsMobile(0)) {
-				if (body->m_delayedSleep) {
-					cObjectControl* flags = &body->m_owner->GetControl();
+				if (body->DelayedSleep) {
+					cObjectControl* flags = &body->pOwner->GetControl();
 					flags->SetPhysicsSleep(1);
-					body->m_delayedSleep = 0;
+					body->DelayedSleep = 0;
 				}
 				if (FUN_inline_ObjectFrozen(&object->GetControl())) {
 					continue;
 				}
-				if (body->m_delayedWakeup) {
-					cObjectControl* flags = &body->m_owner->GetControl();
+				if (body->DelayedWakeup) {
+					cObjectControl* flags = &body->pOwner->GetControl();
 					flags->SetPhysicsSleep(0);
-					body->m_delayedWakeup = 0;
+					body->DelayedWakeup = 0;
 				}
 			}
 			object->PreparePhysics();
@@ -66,7 +66,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	}
 
 	for (i = NumPhysicalObjects - 1; i >= 0; i--) {
-		cObject* object = MainpPhysicalList[i];
+		cObject* object = ppMainpPhysicalList[i];
 		if (object->GetSpecialType() == 1) {
 			break;
 		}
@@ -79,7 +79,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	int pass = 4;
 	do {
 		for (i = saved; i >= 0; i--) {
-			cObject* object = MainpPhysicalList[i];
+			cObject* object = ppMainpPhysicalList[i];
 			if (object->GetSpecialType() != 1) {
 				break;
 			}
@@ -91,13 +91,13 @@ void cObjectList::MoveAllObjects(float p_time)
 	} while (pass);
 
 	for (; i >= 0; i--) {
-		cObject* object = MainpPhysicalList[i];
+		cObject* object = ppMainpPhysicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->GetControl())) {
 			object->UpdatePhysics();
 		}
 	}
 
-	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetLoopTimeController()->m_ticks, 0x14);
+	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetLoopTimeController()->m_Ticks, 0x14);
 }
 
 // Fills a body record for the impulse solver.
@@ -105,11 +105,11 @@ void cObjectList::MoveAllObjects(float p_time)
 void cObjectList::StoreOldPQ()
 {
 	unsigned int count = NumPhysicalObjects;
-	cObject** list = MainpPhysicalList;
+	cObject** list = ppMainpPhysicalList;
 
 	for (unsigned int i = 0; i < count; i++, list++) {
-		if ((*list)->m_pPhysicsObject) {
-			(*list)->m_pPhysicsObject->StoreOldPQ();
+		if ((*list)->pPhysicsObject) {
+			(*list)->pPhysicsObject->StoreOldPQ();
 		}
 	}
 }
@@ -117,28 +117,28 @@ void cObjectList::StoreOldPQ()
 // FUNCTION: LEGORACERS2 0x4e6a30
 void cObject::UpdateCollObjectPosition()
 {
-	cAtomPhysics* body = m_pPhysicsObject;
+	cAtomPhysics* body = pPhysicsObject;
 	int handle;
 
-	if (body->m_pathedMobile) {
+	if (body->PathedMobile) {
 		handle = tPhysicsGroupPathed;
 	}
-	else if (body->IsMobile(0) && FUN_inline_ObjectFrozen(&body->m_owner->GetControl())) {
+	else if (body->IsMobile(0) && FUN_inline_ObjectFrozen(&body->pOwner->GetControl())) {
 		handle = tPhysicsGroupFrozen;
 	}
 	else {
 		handle = body->GetPhysicsGroup();
 	}
 
-	body->m_pCollObject->Update(*body->GetPos(), *body->GetMatrix(), handle);
+	body->pCollObject->Update(*body->GetPos(), *body->GetMatrix(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
 void cObjectList::PassPositionInfoToCollisionSystem()
 {
-	cObject** end = MainpCollidableList + NumCollidableObjects;
+	cObject** end = ppMainpCollidableList + NumCollidableObjects;
 
-	for (cObject** it = MainpCollidableList; it != end; it++) {
+	for (cObject** it = ppMainpCollidableList; it != end; it++) {
 		(*it)->UpdateCollObjectPosition();
 	}
 }
@@ -149,7 +149,7 @@ inline void SetBodyRecord(cPhysicsCollInfo* p_r, Vector* p_lin, Vector* p_ang, f
 	p_r->m_pAngularMomentum = p_ang;
 	p_r->m_invMass = p_invMass;
 	p_r->m_pInvInertia = p_inertia;
-	p_r->m_coR = p_coR;
+	p_r->m_CoR = p_coR;
 }
 
 
@@ -166,20 +166,20 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_objects[0];
-			cMobilePhysics* b = (cMobilePhysics*) c->m_objects[1];
+			cMobilePhysics* a = (cMobilePhysics*) c->m_Objects[0];
+			cMobilePhysics* b = (cMobilePhysics*) c->m_Objects[1];
 			if (!a->IsMobile(1)) {
 				c->SwapObjects(0, a, b);
 				b = a;
-				a = (cMobilePhysics*) c->m_objects[0];
+				a = (cMobilePhysics*) c->m_Objects[0];
 			}
-			c->m_pointB = *a->GetPos();
+			c->m_PointB = *a->GetPos();
 			Vector* pos = b->GetPos();
 			// rt6: three separate stages as in the original (the plain statements were forwarded into one
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
-			c->m_pointB -= *pos;
-			c->m_pointB += c->m_pointA;
-			c->m_pointB.AddScaled(c->m_normal, c->m_depth);
+			c->m_PointB -= *pos;
+			c->m_PointB += c->m_PointA;
+			c->m_PointB.AddScaled(c->m_Normal, c->m_Depth);
 		}
 	}
 
@@ -193,30 +193,30 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 
 		for (i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_objects[0];
-			cMobilePhysics* b = (cMobilePhysics*) c->m_objects[1];
+			cMobilePhysics* a = (cMobilePhysics*) c->m_Objects[0];
+			cMobilePhysics* b = (cMobilePhysics*) c->m_Objects[1];
 
 			// velocity of the contact point on a, minus that on b
-			c->m_relVel.Cross(a->m_w, c->m_pointA);
-			c->m_relVel += a->GetVel();
+			c->m_RelVel.Cross(a->w, c->m_PointA);
+			c->m_RelVel += a->GetVel();
 			if (b->IsMobile(0)) {
 				Vector vb;
-				vb.Cross(b->m_w, c->m_pointB);
+				vb.Cross(b->w, c->m_PointB);
 				vb += b->GetVel();
-				c->m_relVel -= vb;
+				c->m_RelVel -= vb;
 			}
 
-			float approach = c->m_relVel.Dot(c->m_normal);
+			float approach = c->m_RelVel.Dot(c->m_Normal);
 			if (approach <= cPassiveForceObject::m_MaxContactNormalSpeed * -0.5f) {
-				c->m_flags = 1;
-				a->m_foundContact = 0;
-				b->m_foundContact = 0;
+				c->m_Flags = 1;
+				a->FoundContact = 0;
+				b->FoundContact = 0;
 			}
 			else if (approach >= cPassiveForceObject::m_MaxContactNormalSpeed) {
-				c->m_flags = 0x10;
+				c->m_Flags = 0x10;
 			}
 			else {
-				c->m_flags = 2;
+				c->m_Flags = 2;
 			}
 
 			int veto = 0;
@@ -227,33 +227,33 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 				veto = 1;
 			}
 			if (veto) {
-				c->m_flags &= 0x40;
+				c->m_Flags &= 0x40;
 			}
 			else {
 				a->CollisionEffectCallBack(c);
 				b->CollisionEffectCallBack(c);
-				if (c->m_flags == 1) {
+				if (c->m_Flags == 1) {
 					cPhysicsCollInfo bodyA;
 					cPhysicsCollInfo bodyB;
 					cPhysicsCollInfo bodyC;
 					changed = 1;
-					SetBodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
+					SetBodyRecord(&bodyA, &a->P, &a->L, a->InvMass, &a->InvI, a->CoR);
 					if (b->IsMobile(0)) {
 						if (b->IsMobile(1)) {
 							cCollisionPhysics::MoveEmbeddedMobiles(a, b, *c);
-							SetBodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
+							SetBodyRecord(&bodyB, &b->P, &b->L, b->InvMass, &b->InvI, b->CoR);
 							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyB, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyB);
-							b->m_p += bodyB.m_linearImpulse;
-							b->m_l.m_x = bodyB.m_angularImpulse.m_x + b->m_l.m_x;
-							b->m_l.m_y = bodyB.m_angularImpulse.m_y + b->m_l.m_y;
-							b->m_l.m_z = bodyB.m_angularImpulse.m_z + b->m_l.m_z;
+							b->P += bodyB.m_LinearImpulse;
+							b->L.m_x = bodyB.m_AngularImpulse.m_x + b->L.m_x;
+							b->L.m_y = bodyB.m_AngularImpulse.m_y + b->L.m_y;
+							b->L.m_z = bodyB.m_AngularImpulse.m_z + b->L.m_z;
 							b->UpdateVelAndw();
 						}
 						else {
 							cCollisionPhysics::MoveEmbeddedObject(a, *c);
-							SetBodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
+							SetBodyRecord(&bodyC, &b->P, &b->L, b->InvMass, &b->InvI, b->CoR);
 							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyC, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyC);
@@ -261,22 +261,22 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 					}
 					else {
 						cCollisionPhysics::MoveEmbeddedObject(a, *c);
-						float coR = b->m_coR;
-						bodyA.m_coR *= coR;
+						float coR = b->CoR;
+						bodyA.m_CoR *= coR;
 						cCollisionPhysics::TrackCollisionImpulse(bodyA, *c);
 						a->CollisionCallBack(c, bodyA);
 					}
 
-					a->m_p.m_x = bodyA.m_linearImpulse.m_x + a->m_p.m_x;
-					a->m_p.m_y = bodyA.m_linearImpulse.m_y + a->m_p.m_y;
-					a->m_p.m_z = bodyA.m_linearImpulse.m_z + a->m_p.m_z;
-					a->m_l.m_x = bodyA.m_angularImpulse.m_x + a->m_l.m_x;
-					a->m_l.m_y = bodyA.m_angularImpulse.m_y + a->m_l.m_y;
-					a->m_l.m_z = bodyA.m_angularImpulse.m_z + a->m_l.m_z;
+					a->P.m_x = bodyA.m_LinearImpulse.m_x + a->P.m_x;
+					a->P.m_y = bodyA.m_LinearImpulse.m_y + a->P.m_y;
+					a->P.m_z = bodyA.m_LinearImpulse.m_z + a->P.m_z;
+					a->L.m_x = bodyA.m_AngularImpulse.m_x + a->L.m_x;
+					a->L.m_y = bodyA.m_AngularImpulse.m_y + a->L.m_y;
+					a->L.m_z = bodyA.m_AngularImpulse.m_z + a->L.m_z;
 					a->UpdateVelAndw();
 
-					a->m_owner->GetControl().SetPhysicsSleep(0);
-					b->m_owner->GetControl().SetPhysicsSleep(0);
+					a->pOwner->GetControl().SetPhysicsSleep(0);
+					b->pOwner->GetControl().SetPhysicsSleep(0);
 				}
 			}
 		}

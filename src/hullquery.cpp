@@ -27,7 +27,7 @@ sNodeQueue RayStackSpace;
 int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c)
 {
 	Intersect(p_a, p_b, p_c);
-	return m_mesh.RayIntersect(p_a, p_b, p_c, TriList);
+	return m_Mesh.RayIntersect(p_a, p_b, p_c, TriList);
 }
 
 // One axis of the slab test below: narrows p_tmin .. p_tmax to the part of the ray inside
@@ -101,50 +101,50 @@ int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax,
 // FUNCTION: LEGORACERS2 0x50b090
 void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c)
 {
-	TriList.m_count = 0;
-	TriList.m_first = 0xffff;
-	float tmax = p_c.m_depth;
-	if (*m_nodes == 0) {
-		TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
+	TriList.m_Count = 0;
+	TriList.m_First = 0xffff;
+	float tmax = p_c.m_Depth;
+	if (*m_pNodes == 0) {
+		TriList.InsertSortedArray(m_pNodes + 2, m_pNodes[1]);
 		return;
 	}
 
-	RayStackSpace.Reset(m_center.m_x, m_center.m_y, m_center.m_z);
+	RayStackSpace.Reset(m_Center.m_x, m_Center.m_y, m_Center.m_z);
 
 	// e follows the queue's current entry (carried round the loop from the pop); the body also
 	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
-	sNodeEntry* e = RayStackSpace.m_cur;
-	while (RayStackSpace.m_head != RayStackSpace.m_tail) {
-		sNodeEntry* cur = RayStackSpace.m_cur;
-		unsigned short node = cur->m_node;
-		if (m_nodes[RayStackSpace.m_cur->m_node] == 0) {
-			InsertSortedLeaf(&m_nodes[node + 1], &TriList);
+	sNodeEntry* e = RayStackSpace.m_pCur;
+	while (RayStackSpace.m_Head != RayStackSpace.m_Tail) {
+		sNodeEntry* cur = RayStackSpace.m_pCur;
+		unsigned short node = cur->m_Node;
+		if (m_pNodes[RayStackSpace.m_pCur->m_Node] == 0) {
+			InsertSortedLeaf(&m_pNodes[node + 1], &TriList);
 		}
 		else {
-			if ((RayStackSpace.m_tail - RayStackSpace.m_head) + 8 > 0x100) {
+			if ((RayStackSpace.m_Tail - RayStackSpace.m_Head) + 8 > 0x100) {
 				return;
 			}
 
-			Vector* corner = m_corners;
-			sVec3* pos = &RayStackSpace.m_cur->m_pos;
-			int scale = RayStackSpace.m_cur->m_scale << 1;
-			unsigned int mask = m_nodes[node];
+			Vector* corner = m_Corners;
+			sVec3* pos = &RayStackSpace.m_pCur->m_Pos;
+			int scale = RayStackSpace.m_pCur->m_Scale << 1;
+			unsigned int mask = m_pNodes[node];
 			float step = 1.0f / (float) scale;
-			unsigned short* child = &m_nodes[node + 1];
+			unsigned short* child = &m_pNodes[node + 1];
 			Vector half;
 			FindBranchScale(step, half);
-			sNodeEntry* out = RayStackSpace.m_next;
+			sNodeEntry* out = RayStackSpace.m_pNext;
 			unsigned int bit = 1;
 			for (int c = m_numCorners; c > 0; c--) {
 				if (bit & mask) {
-					sVec3* o = &out->m_pos;
+					sVec3* o = &out->m_Pos;
 					*o = *pos;
-					o->m_x = step * corner->m_x + o->m_x;
-					o->m_y = step * corner->m_y + o->m_y;
-					o->m_z = step * corner->m_z + o->m_z;
+					o->m_X = step * corner->m_x + o->m_X;
+					o->m_Y = step * corner->m_y + o->m_Y;
+					o->m_Z = step * corner->m_z + o->m_Z;
 					if (RayCubeIntersect(p_a, p_b, tmax, *(Vector*) o, half)) {
-						out->m_scale = (unsigned short) scale;
-						out->m_node = *child + e->m_node;
+						out->m_Scale = (unsigned short) scale;
+						out->m_Node = *child + e->m_Node;
 						out = RayStackSpace.Advance();
 					}
 
@@ -163,8 +163,8 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 // FUNCTION: LEGORACERS2 0x50b380
 void scAABBtree::FindBranchScale(float p_scale, Vector& p_out) const
 {
-	const Vector* v = &m_halfExtents;
-	switch (m_longAxisMask) {
+	const Vector* v = &m_HalfExtents;
+	switch (m_LongAxisMask) {
 	case 0:
 		p_out = *v;
 		return;

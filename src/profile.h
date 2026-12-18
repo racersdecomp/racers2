@@ -38,16 +38,16 @@ void TimeBar_UserFunc_SetParams(float& p_scale, int& p_enabled, sFileName& p_fon
 
 // SIZE 0x34
 struct sTimeBarHandle {
-	sTimeBarHandle() { m_used = 0; }
+	sTimeBarHandle() { m_Used = 0; }
 
-	String24 m_name;        // 0x00
-	unsigned int m_sec;    // 0x18 start time
-	unsigned int m_usec;   // 0x1c
-	float m_time;          // 0x20 last time, as a fraction of the bar width
-	int m_running;         // 0x24
-	int m_used;            // 0x28
-	cOverlay* m_bar; // 0x2c
-	cTextString* m_label; // 0x30
+	String24 m_Name;        // 0x00
+	unsigned int m_Sec;    // 0x18 start time
+	unsigned int m_Usec;   // 0x1c
+	float m_Time;          // 0x20 last time, as a fraction of the bar width
+	int m_Running;         // 0x24
+	int m_Used;            // 0x28
+	cOverlay* m_pBar; // 0x2c
+	cTextString* m_pLabel; // 0x30
 };
 
 // SIZE 0x260
@@ -59,10 +59,10 @@ public:
 	void SetScale(float p_scale);
 	static cTimeBar* GetTimeBar(); // the timer bars (a local static), 0 when disabled
 
-	sTimeBarHandle m_timers[10];    // 0x000
-	float m_scale;                 // 0x208 bar width in ms
-	cFont* m_font;          // 0x20c
-	cOverlay* m_markers[0x14]; // 0x210
+	sTimeBarHandle m_Timers[10];    // 0x000
+	float m_Scale;                 // 0x208 bar width in ms
+	cFont* m_pFont;          // 0x20c
+	cOverlay* m_Markers[0x14]; // 0x210
 };
 
 struct sTimeBarHandle;

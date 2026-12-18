@@ -56,8 +56,8 @@ void cHUDManager::CalcMapParameters()
 		n++;
 		sprintf(name, "cMapMarker%d", n);
 		cMapMarker* marker = (cMapMarker*) cObject::GetcObject(String24(name), 0, 0);
-		if (marker && marker->m_trackID == gpRaceData->m_trackID) {
-			markers[marker->m_index - 1] = marker;
+		if (marker && marker->m_TrackID == gpRaceData->TrackID) {
+			markers[marker->m_Index - 1] = marker;
 		}
 
 	} while (n < 20 && !AllFound(markers));
@@ -80,84 +80,84 @@ void cHUDManager::CalcMapParameters()
 	}
 
 	if (markers[0]) {
-		a = markers[0]->m_pos;
+		a = markers[0]->m_Pos;
 	}
 
 	if (markers[1]) {
-		b = markers[1]->m_pos;
+		b = markers[1]->m_Pos;
 	}
 
 	if (markers[2]) {
-		c = markers[2]->m_pos;
+		c = markers[2]->m_Pos;
 	}
 
 	a.m_y = 0.0f;
 	b.m_y = 0.0f;
 	c.m_y = 0.0f;
-	m_origin.m_x = a.m_x;
-	m_origin.m_y = a.m_z;
+	MapOrigin.m_X = a.m_x;
+	MapOrigin.m_Y = a.m_z;
 	float lenBC = GroundDistance(c, b);
 	float lenAB = GroundDistance(a, b);
 	float dx = c.m_x - a.m_x;
 	float dz = c.m_z - a.m_z;
 	float inv = 1.0f / (dz * dz + dx * dx);
-	m_cosTheta = (dx * lenBC - dz * lenAB) * inv;
-	m_sinTheta = (dx * lenAB + dz * lenBC) * inv;
+	CosTheta = (dx * lenBC - dz * lenAB) * inv;
+	SinTheta = (dx * lenAB + dz * lenBC) * inv;
 	float ratio = lenAB / lenBC;
 
 	sPoint* size;
-	if (gTheGameManager.m_gameState != tGSBattle) {
-		size = m_positions.GetHUDPosition(0xf);
+	if (gTheGameManager.GameState != tGSBattle) {
+		size = HUDPositions.GetHUDPosition(0xf);
 	}
 	else {
-		size = m_positions.GetHUDPosition(0x42);
+		size = HUDPositions.GetHUDPosition(0x42);
 	}
 
-	m_size = *size;
+	MapSize = *size;
 
-	float shape = m_size.m_y / m_size.m_x;
+	float shape = MapSize.m_Y / MapSize.m_X;
 	float aspect = 0.75f;
-	if (gpRaceData->m_viewportSetup == tViewportHorizontal) {
+	if (gpRaceData->ViewportSetup == tViewportHorizontal) {
 		aspect = 0.375f;
 	}
-	else if (gpRaceData->m_viewportSetup == tViewportVertical) {
+	else if (gpRaceData->ViewportSetup == tViewportVertical) {
 		aspect = 1.5f;
 	}
 
 	if (aspect * shape < ratio) {
-		m_size.m_x = (aspect * m_size.m_y) / ratio;
+		MapSize.m_X = (aspect * MapSize.m_Y) / ratio;
 	}
 	else {
-		m_size.m_y = (ratio * m_size.m_x) / aspect;
+		MapSize.m_Y = (ratio * MapSize.m_X) / aspect;
 	}
 
-	m_scaleX = m_size.m_x / lenBC;
-	m_scaleY = m_size.m_y / lenAB;
+	MapScaleX = MapSize.m_X / lenBC;
+	MapScaleY = MapSize.m_Y / lenAB;
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
 void cHUDManager::CalcMapPosition(Vector& p_pos, sPoint& p_out)
 {
 	FUN_inline_Rotate(p_pos.m_x, p_pos.m_y, p_pos.m_z, &p_out);
-	p_out.m_x = m_scaleX * p_out.m_x;
-	p_out.m_y = m_scaleY * p_out.m_y;
+	p_out.m_X = MapScaleX * p_out.m_X;
+	p_out.m_Y = MapScaleY * p_out.m_Y;
 
-	if (p_out.m_x < 0.0f) {
-		p_out.m_x = 0.0f;
+	if (p_out.m_X < 0.0f) {
+		p_out.m_X = 0.0f;
 	}
-	else if (p_out.m_x > m_size.m_x) {
-		p_out.m_x = m_size.m_x;
-	}
-
-	if (p_out.m_y < 0.0f) {
-		p_out.m_y = 0.0f;
-	}
-	else if (p_out.m_y > m_size.m_y) {
-		p_out.m_y = m_size.m_y;
+	else if (p_out.m_X > MapSize.m_X) {
+		p_out.m_X = MapSize.m_X;
 	}
 
-	p_out.m_x = p_out.m_x - m_size.m_x * 0.5f;
-	p_out.m_y = p_out.m_y - m_size.m_y * 0.5f;
+	if (p_out.m_Y < 0.0f) {
+		p_out.m_Y = 0.0f;
+	}
+	else if (p_out.m_Y > MapSize.m_Y) {
+		p_out.m_Y = MapSize.m_Y;
+	}
+
+	p_out.m_X = p_out.m_X - MapSize.m_X * 0.5f;
+	p_out.m_Y = p_out.m_Y - MapSize.m_Y * 0.5f;
 }
 
 // Four colour bytes built in the argument list of the sprite colour call.
@@ -176,24 +176,24 @@ struct sDotColour {
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHUD::UpdateMap()
 {
-	if (gTheGameManager.m_gameState != tGSBattle) {
-		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
-		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			cOverlay* dot = m_sprites[0x12 + i];
-			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_ghostCar;
-			if (replay && replay->m_ghostMode == tGhostModePlayback && replay->m_playing == 0) {
+	if (gTheGameManager.GameState != tGSBattle) {
+		cCheckPointSupervisor* supervisor = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
+		for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
+			cOverlay* dot = pOverlays[0x12 + i];
+			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_pGhostCar;
+			if (replay && replay->m_GhostMode == tGhostModePlayback && replay->m_Playing == 0) {
 				dot->SetVisibility(0);
 			}
 			else {
 				dot->SetVisibility(1);
-				if (i >= 0 && i < supervisor->m_racerCount && &supervisor->m_racers[i] != 0) {
-					cCheckPointObjectInfo* racer = &supervisor->m_racers[i];
-					Vector pos = *racer->m_racer->GetPos();
+				if (i >= 0 && i < supervisor->m_RacerCount && &supervisor->m_Racers[i] != 0) {
+					cCheckPointObjectInfo* racer = &supervisor->m_Racers[i];
+					Vector pos = *racer->pObject->GetPos();
 					sPoint screen;
 					m_manager->CalcMapPosition(pos, screen);
 					screen += *m_manager->GetHUDPosition(0xe);
 					dot->SetPosition(screen);
-					if (racer == m_pCPObjectInfo) {
+					if (racer == pCPObjectInfo) {
 						dot->SetColour(cBGRA(0, 0, 0xff, 0xff));
 					}
 					else {
@@ -204,17 +204,17 @@ void cHUD::UpdateMap()
 		}
 	}
 	else {
-		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			Vector pos = *((cLegoRacer*) gpRaceData->m_pRacer[i])->GetPosition();
 			sPoint screen;
 			m_manager->CalcMapPosition(pos, screen);
 			screen += *m_manager->GetHUDPosition(0x3a);
-			m_sprites[0x12 + i]->SetPosition(screen);
-			if (m_pRacer == gpRaceData->m_pRacer[i]) {
-				m_sprites[0x12 + i]->SetColour(cBGRA(0xff, 0, 0, 0xff));
+			pOverlays[0x12 + i]->SetPosition(screen);
+			if (pRacer == gpRaceData->m_pRacer[i]) {
+				pOverlays[0x12 + i]->SetColour(cBGRA(0xff, 0, 0, 0xff));
 			}
 			else {
-				m_sprites[0x12 + i]->SetColour(cBGRA(0xff, 0xff, 0xff, 0xff));
+				pOverlays[0x12 + i]->SetColour(cBGRA(0xff, 0xff, 0xff, 0xff));
 			}
 		}
 	}

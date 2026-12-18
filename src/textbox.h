@@ -22,19 +22,19 @@ class cSoundVoice;
 // One entry of the speaker table at 0x543728 (63 entries, 0x14 bytes).
 // SIZE 0x14
 struct sTextBoxSpeaker {
-	int m_textId;       // 0x00 localised text for the speaker's name
-	int m_icon;         // 0x04 index into cOverlayTextureManager::TextureInfo, -1 none
-	int m_voiceSet;     // 0x08 index into g_textBoxVoices
-	const char* m_name; // 0x0c
+	int m_TextId;       // 0x00 localised text for the speaker's name
+	int m_Icon;         // 0x04 index into cOverlayTextureManager::TextureInfo, -1 none
+	int m_VoiceSet;     // 0x08 index into g_textBoxVoices
+	const char* m_pName; // 0x0c
 	int m_unk0x10;      // 0x10
 };
 
 // One entry of the voice set table at 0x5436e0 (0x0c bytes).
 // SIZE 0x0c
 struct sTextBoxVoiceSet {
-	int m_count;        // 0x00 number of clips
-	const char* m_key;  // 0x04 sound name prefix; the clip is "<key><n>"
-	const char* m_stem; // 0x08 file stem
+	int m_Count;        // 0x00 number of clips
+	const char* m_pKey;  // 0x04 sound name prefix; the clip is "<key><n>"
+	const char* m_pStem; // 0x08 file stem
 };
 
 
@@ -101,27 +101,27 @@ public:
 	void UpdateJibber(float p_dt);                                            // keep the voice going
 	cSoundVoice* GetRandomJibber(int p_speaker, int& p_last);                    // start a random clip
 
-	int m_active;                        // 0x58
-	int m_speaker;                       // 0x5c index into g_textBoxSpeakers
-	int m_done;                          // 0x60
-	eTextBoxJibberFlags m_mode;          // 0x64 1: silent, 2: warrior voice
-	int m_player;                        // 0x68 player index for "XXX" (name) and the control texts
-	float m_speed;                       // 0x6c
-	cSoundVoice* m_voice;                // 0x70
-	int m_currJibberIndex;               // 0x74 current jibber clip index, -1 none (PS2 CurrJibberIndex)
-	float m_voiceTime;                   // 0x78
-	cOverlay* m_sprites[11];       // 0x7c 9 frame pieces, icon, cursor
-	cTextString* m_text;                // 0xa8 the speaker's name
-	cTextString* m_lineTexts[4];        // 0xac
-	int m_last;                          // 0xbc line text used last
-	wchar_t m_lines[24][0x80];           // 0xc0 the laid out lines
-	int m_maxLines;                      // 0x18c0 lines shown at a time
-	int m_numLines;                      // 0x18c4
-	int m_curLine;                       // 0x18c8 next line to show
-	sPoint m_pos;                         // 0x18cc (PS2 sPoint)
-	float m_timer;                       // 0x18d4
-	float m_wait;                        // 0x18d8 time until the next line
-	float m_baseSpeed;                   // 0x18dc seconds per character
+	int Active;                        // 0x58
+	int CurrNPCID;                       // 0x5c index into g_textBoxSpeakers
+	int TextFinished;                          // 0x60
+	eTextBoxJibberFlags m_JibberFlags;          // 0x64 1: silent, 2: warrior voice
+	int m_PlayerIndex;                        // 0x68 player index for "XXX" (name) and the control texts
+	float TextSpeed;                       // 0x6c
+	cSoundVoice* pJibberSound;                // 0x70
+	int CurrJibberIndex;               // 0x74 current jibber clip index, -1 none (PS2 CurrJibberIndex)
+	float SoundTimer;                   // 0x78
+	cOverlay* pOverlay[11];       // 0x7c 9 frame pieces, icon, cursor
+	cTextString* pNameString;                // 0xa8 the speaker's name
+	cTextString* pString[4];        // 0xac
+	int PrevStringIndex;                          // 0xbc line text used last
+	wchar_t Lines[24][0x80];           // 0xc0 the laid out lines
+	int MaxLines;                      // 0x18c0 lines shown at a time
+	int NumLines;                      // 0x18c4
+	int NumLinesDisplayed;                       // 0x18c8 next line to show
+	sPoint TextBoxPos;                         // 0x18cc (PS2 sPoint)
+	float TextBoxTimer;                       // 0x18d4
+	float LineWaitTime;                        // 0x18d8 time until the next line
+	float TextBoxCharTime;                   // 0x18dc seconds per character
 };
 
 // PS2 sInitTextBoxManager (cTextBoxManager::cTextBoxManager(sInitTextBoxManager*)): the description is an sInitCObject head built as a temporary and copied in
@@ -148,7 +148,7 @@ public:
 	void OverrideTextBoxCharTime(float p_speed);
 	float ResetTextBoxCharTime();
 
-	cTextBox* m_boxes[1]; // 0x58
+	cTextBox* Boxes[1]; // 0x58
 };
 
 #endif // TEXTBOX_H

@@ -53,24 +53,24 @@ Matrix& Matrix::operator=(const Quaternion& p_rot)
 	float xz = (p_rot.V.m_x * p_rot.V.m_z) * 2.0f;
 	float yz = (p_rot.V.m_y * p_rot.V.m_z) * 2.0f;
 
-	m_m[0][0] = 1.0f - yy - zz;
-	m_m[0][1] = xy - wz;
-	m_m[0][2] = xz + wy;
-	m_m[1][0] = xy + wz;
-	m_m[1][1] = 1.0f - xx - zz;
-	m_m[1][2] = yz - wx;
-	m_m[2][0] = xz - wy;
-	m_m[2][1] = yz + wx;
-	m_m[2][2] = 1.0f - xx - yy;
+	m[0][0] = 1.0f - yy - zz;
+	m[0][1] = xy - wz;
+	m[0][2] = xz + wy;
+	m[1][0] = xy + wz;
+	m[1][1] = 1.0f - xx - zz;
+	m[1][2] = yz - wx;
+	m[2][0] = xz - wy;
+	m[2][1] = yz + wx;
+	m[2][2] = 1.0f - xx - yy;
 	return *this;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4e00
 Vector& Vector::operator*=(const Matrix& p_m)
 {
-	float x = (p_m.m_m[0][0] * m_x) + (p_m.m_m[0][1] * m_y) + (p_m.m_m[0][2] * m_z);
-	float y = (p_m.m_m[1][0] * m_x) + (p_m.m_m[1][1] * m_y) + (p_m.m_m[1][2] * m_z);
-	float z = (p_m.m_m[2][0] * m_x) + (p_m.m_m[2][1] * m_y) + (p_m.m_m[2][2] * m_z);
+	float x = (p_m.m[0][0] * m_x) + (p_m.m[0][1] * m_y) + (p_m.m[0][2] * m_z);
+	float y = (p_m.m[1][0] * m_x) + (p_m.m[1][1] * m_y) + (p_m.m[1][2] * m_z);
+	float z = (p_m.m[2][0] * m_x) + (p_m.m[2][1] * m_y) + (p_m.m[2][2] * m_z);
 	m_z = z;
 	m_y = y;
 	m_x = x;
@@ -80,9 +80,9 @@ Vector& Vector::operator*=(const Matrix& p_m)
 // FUNCTION: LEGORACERS2 0x4a4e50
 Vector& Vector::TransposedMatMul(const Matrix& p_m)
 {
-	float x = (p_m.m_m[0][0] * m_x) + (p_m.m_m[1][0] * m_y) + (p_m.m_m[2][0] * m_z);
-	float y = (p_m.m_m[0][1] * m_x) + (p_m.m_m[1][1] * m_y) + (p_m.m_m[2][1] * m_z);
-	float z = (p_m.m_m[0][2] * m_x) + (p_m.m_m[1][2] * m_y) + (p_m.m_m[2][2] * m_z);
+	float x = (p_m.m[0][0] * m_x) + (p_m.m[1][0] * m_y) + (p_m.m[2][0] * m_z);
+	float y = (p_m.m[0][1] * m_x) + (p_m.m[1][1] * m_y) + (p_m.m[2][1] * m_z);
+	float z = (p_m.m[0][2] * m_x) + (p_m.m[1][2] * m_y) + (p_m.m[2][2] * m_z);
 	m_z = z;
 	m_y = y;
 	m_x = x;
@@ -93,14 +93,14 @@ Vector& Vector::TransposedMatMul(const Matrix& p_m)
 Matrix& Matrix::GetMatMul(const Matrix& p_a, const Matrix& p_b)
 {
 	for (int i = 0; i < 3; i++) {
-		float a0 = p_a.m_m[i][0];
-		float a1 = p_a.m_m[i][1];
-		float a2 = p_a.m_m[i][2];
+		float a0 = p_a.m[i][0];
+		float a1 = p_a.m[i][1];
+		float a2 = p_a.m[i][2];
 		for (int j = 0; j < 3; j++) {
-			float sum = a0 * p_b.m_m[0][j];
-			sum += a1 * p_b.m_m[1][j];
-			sum += a2 * p_b.m_m[2][j];
-			m_m[i][j] = sum;
+			float sum = a0 * p_b.m[0][j];
+			sum += a1 * p_b.m[1][j];
+			sum += a2 * p_b.m[2][j];
+			m[i][j] = sum;
 		}
 	}
 	return *this;
@@ -110,14 +110,14 @@ Matrix& Matrix::GetMatMul(const Matrix& p_a, const Matrix& p_b)
 Matrix& Matrix::GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b)
 {
 	for (int i = 0; i < 3; i++) {
-		float a0 = p_a.m_m[0][i];
-		float a1 = p_a.m_m[1][i];
-		float a2 = p_a.m_m[2][i];
+		float a0 = p_a.m[0][i];
+		float a1 = p_a.m[1][i];
+		float a2 = p_a.m[2][i];
 		for (int j = 0; j < 3; j++) {
-			float sum = a0 * p_b.m_m[0][j];
-			sum += a1 * p_b.m_m[1][j];
-			sum += a2 * p_b.m_m[2][j];
-			m_m[i][j] = sum;
+			float sum = a0 * p_b.m[0][j];
+			sum += a1 * p_b.m[1][j];
+			sum += a2 * p_b.m[2][j];
+			m[i][j] = sum;
 		}
 	}
 	return *this;
@@ -135,15 +135,15 @@ Matrix& Matrix::RotAnglesToMatrix(const Vector& p_angles)
 	float sysx = sy * sx;
 	float sycx = sy * cx;
 
-	m_m[0][0] = cz * cy;
-	m_m[0][1] = -(sz * cy);
-	m_m[0][2] = sy;
-	m_m[1][0] = (sysx * cz) + (sz * cx);
-	m_m[1][1] = (-sysx * sz) + (cz * cx);
-	m_m[1][2] = -(cy * sx);
-	m_m[2][0] = (-sycx * cz) + (sz * sx);
-	m_m[2][1] = (sycx * sz) + (cz * sx);
-	m_m[2][2] = cy * cx;
+	m[0][0] = cz * cy;
+	m[0][1] = -(sz * cy);
+	m[0][2] = sy;
+	m[1][0] = (sysx * cz) + (sz * cx);
+	m[1][1] = (-sysx * sz) + (cz * cx);
+	m[1][2] = -(cy * sx);
+	m[2][0] = (-sycx * cz) + (sz * sx);
+	m[2][1] = (sycx * sz) + (cz * sx);
+	m[2][2] = cy * cx;
 	return *this;
 }
 
@@ -152,7 +152,7 @@ Matrix& Matrix::Transpose(const Matrix& p_m)
 {
 	for (int i = 0; i < 3; i++) {
 		for (int j = 0; j < 3; j++) {
-			m_m[i][j] = p_m.m_m[j][i];
+			m[i][j] = p_m.m[j][i];
 		}
 	}
 	return *this;
@@ -168,12 +168,12 @@ Matrix& Matrix::CreateSkewSymTransSquared(const Vector& p_v)
 	float xz = -(p_v.m_z * p_v.m_x);
 	float yz = -(p_v.m_z * p_v.m_y);
 
-	m_m[0][0] = yy + zz;
-	m_m[1][1] = xx + zz;
-	m_m[2][2] = xx + yy;
-	m_m[0][1] = m_m[1][0] = xy;
-	m_m[0][2] = m_m[2][0] = xz;
-	m_m[2][1] = m_m[1][2] = yz;
+	m[0][0] = yy + zz;
+	m[1][1] = xx + zz;
+	m[2][2] = xx + yy;
+	m[0][1] = m[1][0] = xy;
+	m[0][2] = m[2][0] = xz;
+	m[2][1] = m[1][2] = yz;
 	return *this;
 }
 
@@ -181,9 +181,9 @@ Matrix& Matrix::CreateSkewSymTransSquared(const Vector& p_v)
 Matrix& Matrix::operator+=(const Matrix& p_m)
 {
 	for (int i = 0; i < 3; i++) {
-		m_m[i][0] += p_m.m_m[i][0];
-		m_m[i][1] += p_m.m_m[i][1];
-		m_m[i][2] += p_m.m_m[i][2];
+		m[i][0] += p_m.m[i][0];
+		m[i][1] += p_m.m[i][1];
+		m[i][2] += p_m.m[i][2];
 	}
 	return *this;
 }
@@ -204,7 +204,7 @@ Matrix& Matrix::Invert(Matrix& p_m)
 		for (int j = 0; j < 3; j++) {
 			int c = idx[j + 1];
 			int d = idx[j + 2];
-			m_m[j][i] = ((p_m.m_m[a][c] * p_m.m_m[b][d]) - (p_m.m_m[a][d] * p_m.m_m[b][c])) * inv;
+			m[j][i] = ((p_m.m[a][c] * p_m.m[b][d]) - (p_m.m[a][d] * p_m.m[b][c])) * inv;
 		}
 	}
 	return *this;
@@ -213,9 +213,9 @@ Matrix& Matrix::Invert(Matrix& p_m)
 // FUNCTION: LEGORACERS2 0x4a5250
 float Matrix::Determinant()
 {
-	float det = ((m_m[1][1] * m_m[2][2]) - (m_m[1][2] * m_m[2][1])) * m_m[0][0];
-	det += ((m_m[1][2] * m_m[2][0]) - (m_m[1][0] * m_m[2][2])) * m_m[0][1];
-	det += ((m_m[1][0] * m_m[2][1]) - (m_m[1][1] * m_m[2][0])) * m_m[0][2];
+	float det = ((m[1][1] * m[2][2]) - (m[1][2] * m[2][1])) * m[0][0];
+	det += ((m[1][2] * m[2][0]) - (m[1][0] * m[2][2])) * m[0][1];
+	det += ((m[1][0] * m[2][1]) - (m[1][1] * m[2][0])) * m[0][2];
 	return det;
 }
 
@@ -230,12 +230,12 @@ void Matrix::CreateReorientationMatrix(const Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x4a52c0
 Matrix& Matrix::TransposedDiagMatMul(const MatDiag& p_d, const Matrix& p_m)
 {
-	const float* v = p_d.m_diag;
+	const float* v = p_d.Diag;
 	for (int i = 0; i < 3; i++) {
 		float s = v[i];
-		m_m[i][0] = s * p_m.m_m[0][i];
-		m_m[i][1] = s * p_m.m_m[1][i];
-		m_m[i][2] = s * p_m.m_m[2][i];
+		m[i][0] = s * p_m.m[0][i];
+		m[i][1] = s * p_m.m[1][i];
+		m[i][2] = s * p_m.m[2][i];
 	}
 	return *this;
 }
@@ -261,19 +261,19 @@ float Quaternion::Normalise()
 // FUNCTION: LEGORACERS2 0x4a5380
 cCompressedQuat& cCompressedQuat::operator=(const Quaternion& p_quat)
 {
-	m_x = FloatToInt(p_quat.V.m_x * 511.0f);
-	m_y = FloatToInt(p_quat.V.m_y * 511.0f);
-	m_z = FloatToInt(p_quat.V.m_z * 511.0f);
-	m_negW = p_quat.R < 0.0f;
+	m_X = FloatToInt(p_quat.V.m_x * 511.0f);
+	m_Y = FloatToInt(p_quat.V.m_y * 511.0f);
+	m_Z = FloatToInt(p_quat.V.m_z * 511.0f);
+	m_NegW = p_quat.R < 0.0f;
 	return *this;
 }
 
 // FUNCTION: LEGORACERS2 0x4a5440
 Quaternion& Quaternion::operator=(const cCompressedQuat& p_packed)
 {
-	V.m_x = p_packed.m_x * (1.0f / 511.0f);
-	V.m_y = p_packed.m_y * (1.0f / 511.0f);
-	V.m_z = p_packed.m_z * (1.0f / 511.0f);
+	V.m_x = p_packed.m_X * (1.0f / 511.0f);
+	V.m_y = p_packed.m_Y * (1.0f / 511.0f);
+	V.m_z = p_packed.m_Z * (1.0f / 511.0f);
 
 	float w = 1.0f - (V.m_x * V.m_x + V.m_y * V.m_y + V.m_z * V.m_z);
 	if (w <= 0.0f) {
@@ -281,7 +281,7 @@ Quaternion& Quaternion::operator=(const cCompressedQuat& p_packed)
 	}
 	else {
 		w = sqrt(w);
-		if (p_packed.m_negW) {
+		if (p_packed.m_NegW) {
 			w = -w;
 		}
 	}
@@ -307,7 +307,7 @@ Quaternion& Quaternion::operator*=(const Quaternion& p_other)
 // FUNCTION: LEGORACERS2 0x4a55f0
 Quaternion& Quaternion::operator=(const Matrix& p_m)
 {
-	const float(*m)[3] = p_m.m_m;
+	const float(*m)[3] = p_m.m;
 	float trace = m[0][0];
 	trace += m[1][1] + m[2][2];
 	if (trace >= 0.0f) {
@@ -349,12 +349,12 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 			break;
 		}
 		case 2: {
-			float s = sqrtf((p_m.m_m[2][2]) - (p_m.m_m[0][0] + p_m.m_m[1][1]) + 1.0f);
+			float s = sqrtf((p_m.m[2][2]) - (p_m.m[0][0] + p_m.m[1][1]) + 1.0f);
 			V.m_z = s * 0.5f;
 			s = 0.5f / s;
-			V.m_x = (p_m.m_m[2][0] + p_m.m_m[0][2]) * s;
-			V.m_y = (p_m.m_m[2][1] + p_m.m_m[1][2]) * s;
-			R = (p_m.m_m[1][0] - p_m.m_m[0][1]) * s;
+			V.m_x = (p_m.m[2][0] + p_m.m[0][2]) * s;
+			V.m_y = (p_m.m[2][1] + p_m.m[1][2]) * s;
+			R = (p_m.m[1][0] - p_m.m[0][1]) * s;
 			break;
 		}
 		}

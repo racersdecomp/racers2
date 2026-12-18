@@ -20,10 +20,10 @@ struct cMagnaTrack {
 	void Update(); // update
 	void Reset();  // 0x44cb90 (PS2 cMagnaTrack::Reset)
 
-	float m_timer;       // 0x00
-	float m_fade;        // 0x04
-	cLegoRacer* m_owner; // 0x08
-	Vector m_up;         // 0x0c UNSURE-NAME: reset to (0, 1, 0), read as the racer's up vector
+	float m_Timer;       // 0x00
+	float m_Fade;        // 0x04
+	cLegoRacer* m_pOwner; // 0x08
+	Vector m_Up;         // 0x0c UNSURE-NAME: reset to (0, 1, 0), read as the racer's up vector
 };
 
 #endif // UNK44CA50_H

@@ -61,19 +61,19 @@ const float g_k0x52f7a8 = 99999.9f;
 
 inline cCheckPointObjectInfo* GetRaceState(int p_index)
 {
-	return gpRaceData->FUN_inline_Racer(p_index)->m_raceProgress;
+	return gpRaceData->FUN_inline_Racer(p_index)->m_pRaceProgress;
 }
 
 // The best race time of car p_index.
 inline float GetRaceTime(int p_index)
 {
-	float t = GetRaceState(p_index)->m_timer->m_lastLap;
+	float t = GetRaceState(p_index)->pTimer->PreviousLapTime;
 	return t;
 }
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 cRaceManager::cRaceManager(sInitRaceManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_time(0), m_isReplay(0), m_checkPointSupervisor(0), m_startOfRace(0), m_state(tRaceManagerStateEnded)
+	: cObject(tGeneral, p_desc, 0), m_Time(0), m_IsReplay(0), m_pCheckPointSupervisor(0), m_pStartOfRace(0), m_State(tRaceManagerStateEnded)
 {
 }
 
@@ -90,22 +90,22 @@ void cRaceManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	sInitStartOfRace desc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start of Race Manager"), &String24(g_emptyName)));
-	m_startOfRace = new cStartOfRace(&desc);
-	m_startOfRace->InitialiseObject();
-	cObjectControl& flags = m_startOfRace->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	m_pStartOfRace = new cStartOfRace(&desc);
+	m_pStartOfRace->InitialiseObject();
+	cObjectControl& flags = m_pStartOfRace->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetNoAutoDelete(1);
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0
 void cRaceManager::ShutDownObject()
 {
-	if (m_startOfRace) {
-		m_startOfRace->ShutDownObject();
-		if (m_startOfRace) {
-			delete m_startOfRace;
+	if (m_pStartOfRace) {
+		m_pStartOfRace->ShutDownObject();
+		if (m_pStartOfRace) {
+			delete m_pStartOfRace;
 		}
 
-		m_startOfRace = 0;
+		m_pStartOfRace = 0;
 	}
 
 	cObject::ShutDownObject();
@@ -118,22 +118,22 @@ int cRaceManager::UpdateObject(float p_time)
 	int i;
 	int count;
 
-	m_time = FSUM(p_time, m_time);
+	m_Time = FSUM(p_time, m_Time);
 
-	switch (m_state) {
+	switch (m_State) {
 	case tRaceManagerStateStart: {
 		float fade = g_k0x52f73c;
-		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, fade);
-		cCheckPointSupervisor* cps = m_checkPointSupervisor;
+		gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, fade);
+		cCheckPointSupervisor* cps = m_pCheckPointSupervisor;
 		sRaceData* gs = gpRaceData;
-		int loop = gs->m_raceType == tRaceTypeTimeAttack;
-		cps->m_laps = gs->m_numberOfLaps;
-		cps->m_loop = loop;
-		m_winner = 0;
+		int loop = gs->RaceType == tRaceTypeTimeAttack;
+		cps->m_Laps = gs->NumberOfLaps;
+		cps->m_Loop = loop;
+		m_pWinner = 0;
 		// The mode as an if/else local (a global-pass web, LP5 / fx15): `(m_isReplay != 0) + 1` in the
 		// argument is a local round-robin temp and turns the scratch registers of this block.
 		int mode;
-		if (m_isReplay != 0) {
+		if (m_IsReplay != 0) {
 			mode = 2;
 		}
 		else {
@@ -141,81 +141,81 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 		gTheReplayChecker.SetMobileReplayCheckerMode(mode);
 		if (HasCommandLineSwitch("/loadcontroldata")) {
-			gpControlInterface->LoadController(0, sFileName("ControlData.dat").m_name);
-			m_isReplay = 1;
+			gpControlInterface->LoadController(0, sFileName("ControlData.dat").Name);
+			m_IsReplay = 1;
 		}
 
-		if (m_isReplay == 0 && gpRaceData->m_raceType == tRaceTypeAdventureRace) {
-			gTheGameManager.m_pStoryManager->SetStoryRaceDifficulty();
+		if (m_IsReplay == 0 && gpRaceData->RaceType == tRaceTypeAdventureRace) {
+			gTheGameManager.pStoryManager->SetStoryRaceDifficulty();
 		}
 
-		int v = m_isReplay;
+		int v = m_IsReplay;
 		FUN_inline_GetLoopTimeController()->ResetTimer(v);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
-		SetCinematicsEnabled(m_isReplay != 0 || gpRaceData->m_raceType == tRaceTypeDemo);
+		SetCinematicsEnabled(m_IsReplay != 0 || gpRaceData->RaceType == tRaceTypeDemo);
 
-		if (gpRaceData->m_gameType == tGameTypeNetwork) {
+		if (gpRaceData->GameType == tGameTypeNetwork) {
 			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], m_isReplay == 0);
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], m_IsReplay == 0);
 			gpRaceData->FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
 		}
 
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_racerControl == tRacerControlHuman) {
-				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_RacerControl == tRacerControlHuman) {
+				gTheGameManager.pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
-		cStartOfRace* lights = m_startOfRace;
-		lights->m_state = tStartOfRaceStateBegin;
-		lights->m_time = 0;
-		m_state = tRaceManagerStateCountdown;
-		m_time = 0;
-		m_checkPointSupervisor->ResetTimers();
-		v = m_isReplay;
+		gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->TrackID != 5 ? -2 : 0) + 3);
+		cStartOfRace* lights = m_pStartOfRace;
+		lights->m_State = tStartOfRaceStateBegin;
+		lights->m_Time = 0;
+		m_State = tRaceManagerStateCountdown;
+		m_Time = 0;
+		m_pCheckPointSupervisor->ResetTimers();
+		v = m_IsReplay;
 		FUN_inline_GetLoopTimeController()->ResetTimer(v);
 		return 1;
 	}
 	case tRaceManagerStateCountdown:
-		if (m_startOfRace->m_state == tStartOfRaceStateGo) {
-			if (m_isReplay == 0 && gpRaceData->m_raceType != tRaceTypeDemo) {
+		if (m_pStartOfRace->m_State == tStartOfRaceStateGo) {
+			if (m_IsReplay == 0 && gpRaceData->RaceType != tRaceTypeDemo) {
 				gpInputSystem->SwitchAllForceFeedback(1);
 			}
 
-			m_checkPointSupervisor->ResetTimers();
-			m_checkPointSupervisor->StartTimers();
-			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2; // Racing, or Demo when 1: arithmetic, enumerator form changes the codegen
-			m_time = 0;
-			gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
+			m_pCheckPointSupervisor->ResetTimers();
+			m_pCheckPointSupervisor->StartTimers();
+			m_State = (gpRaceData->RaceType == tRaceTypeDemo) + 2; // Racing, or Demo when 1: arithmetic, enumerator form changes the codegen
+			m_Time = 0;
+			gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->TrackID != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;
 	case tRaceManagerStateRacing: {
 		AdjustDynamicCatchup();
 		sRaceData* gs = gpRaceData;
-		if (gs->m_raceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
+		if (gs->RaceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
 			float time = GetRaceTime(0);
-			sBestTime* entry = gpGameData->m_bestTimes.GetBestLapTime(gs->m_worldID, gs->m_trackID);
-			float best = entry->m_time;
+			sBestTime* entry = gpGameData->m_BestTimes.GetBestLapTime(gs->WorldID, gs->TrackID);
+			float best = entry->Time;
 			if (best < 0.0f || time < best) {
-				sBestTime copy(gpGameData->m_playerName[0], time);
-				gpGameData->m_bestTimes.SetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID, copy);
+				sBestTime copy(gpGameData->m_PlayerName[0], time);
+				gpGameData->m_BestTimes.SetBestLapTime(gpRaceData->WorldID, gpRaceData->TrackID, copy);
 			}
 		}
 
 		count = 0;
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
-			if (racer->m_racerControl == tRacerControlHuman || racer->m_racerControl == tRacerControlNetwork) {
-				cCheckPointObjectInfo* state = racer->m_raceProgress;
+			if (racer->m_RacerControl == tRacerControlHuman || racer->m_RacerControl == tRacerControlNetwork) {
+				cCheckPointObjectInfo* state = racer->m_pRaceProgress;
 				if (state->GetLap() > state->GetNumLaps()) {
-					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
-						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
+					if ((FUN_inline_Session()->m_ServerState >= 7 && FUN_inline_Session()->m_ServerState < 10) ||
+						(FUN_inline_Session()->m_ClientState >= 9 && FUN_inline_Session()->m_ClientState < 12)) {
 						FUN_inline_Session()->NetworkRacerFinished(racer->GetPlayerId());
 					}
 					else {
@@ -227,53 +227,53 @@ int cRaceManager::UpdateObject(float p_time)
 					count++;
 				}
 			}
-			else if (racer->m_mode == tRacerModeCutScene) {
+			else if (racer->m_Mode == tRacerModeCutScene) {
 				count++;
 			}
 		}
 
 		if (count != 0) {
-			if (m_isReplay == 0) {
+			if (m_IsReplay == 0) {
 				return 1;
 			}
 
-			if (gTheGameManager.m_pSecondaryManager->GetButtonPressed(0xffffffff) == 0) {
+			if (gTheGameManager.pSecondaryManager->GetButtonPressed(0xffffffff) == 0) {
 				return 1;
 			}
 
-			if (gTheGameManager.m_pEndCredits != 0 && gTheGameManager.m_pEndCredits->m_active != 0) {
+			if (gTheGameManager.pEndCredits != 0 && gTheGameManager.pEndCredits->m_Active != 0) {
 				return 1;
 			}
 		}
 
-		m_state = tRaceManagerStateFinishing;
+		m_State = tRaceManagerStateFinishing;
 		SetCinematicsEnabled(1);
 		cInputManager* input = gpInputSystem;
 		input->SwitchAllForceFeedback(0);
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
 		}
 
 		if (HasCommandLineSwitch("/savecontroldata")) {
-			gpControlInterface->SaveController(0, sFileName("ControlData.dat").m_name);
+			gpControlInterface->SaveController(0, sFileName("ControlData.dat").Name);
 		}
 
-		if (m_isReplay != 0) {
-			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
-			m_state = tRaceManagerStatePostRaceMenu;
-			m_time = g_k0x52f72c;
+		if (m_IsReplay != 0) {
+			gTheGameManager.pSecondaryManager->StartMenu(tMenuPostRace);
+			m_State = tRaceManagerStatePostRaceMenu;
+			m_Time = g_k0x52f72c;
 		}
 		else {
-			m_time = 0;
-			m_endOfRaceScript = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
-			m_winner = gTheGameManager.m_pSecondaryManager->InformRaceHasFinished();
+			m_Time = 0;
+			m_EndOfRaceScript = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
+			m_pWinner = gTheGameManager.pSecondaryManager->InformRaceHasFinished();
 		}
 
-		if (gpRaceData->m_gameType == tGameTypeNetwork) {
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (gpRaceData->GameType == tGameTypeNetwork) {
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(tRacerControlComputer);
-				if (FUN_inline_Session()->m_mode == eNetControlModeServer) {
-					m_state = tRaceManagerStateNetWaitEnd;
+				if (FUN_inline_Session()->m_Mode == eNetControlModeServer) {
+					m_State = tRaceManagerStateNetWaitEnd;
 				}
 			}
 
@@ -283,36 +283,36 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	}
 	case tRaceManagerStateCredits: {
-		cCredits* list = gTheGameManager.m_pEndCredits;
-		if (list != 0 && list->m_active == 0) {
+		cCredits* list = gTheGameManager.pEndCredits;
+		if (list != 0 && list->m_Active == 0) {
 			list->InitText();
-			float bottom = list->m_top + 1.0f;
-			list->m_active = 1;
-			float dy = bottom - list->m_items[0].m_text->m_desc.m_pos.m_y;
-			sCreditsString* item = list->m_items;
-			for (i = 0; i < list->m_count; item++, i++) {
+			float bottom = list->m_Top + 1.0f;
+			list->m_Active = 1;
+			float dy = bottom - list->m_Items[0].m_pText->Desc.Position.m_Y;
+			sCreditsString* item = list->m_Items;
+			for (i = 0; i < list->m_Count; item++, i++) {
 				sPoint delta(0.0f, dy);
-				item->m_text->MovePosition(delta);
-				item->m_text->SetVisibility(0);
+				item->m_pText->MovePosition(delta);
+				item->m_pText->SetVisibility(0);
 			}
 		}
 
-		m_state = tRaceManagerStateStart;
+		m_State = tRaceManagerStateStart;
 		return 1;
 	}
 	case tRaceManagerStateDemo: {
 		AdjustDynamicCatchup();
-		int done = gTheGameManager.m_pSecondaryManager->GetButtonPressed(0xffffffff);
+		int done = gTheGameManager.pSecondaryManager->GetButtonPressed(0xffffffff);
 		int over = GetRaceState(0)->GetLap() > GetRaceState(0)->GetNumLaps();
-		if (m_time > 60.0f) {
+		if (m_Time > 60.0f) {
 			over = 1;
 		}
 		if (done != 0 || over != 0) {
-			m_time = 0;
-			m_state = tRaceManagerStateDemoEnd;
+			m_Time = 0;
+			m_State = tRaceManagerStateDemoEnd;
 			float fade = g_k0x52f738;
-			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeOut, fade);
-			gTheGameManager.m_pDemoManager->Sleep();
+			gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeOut, fade);
+			gTheGameManager.pDemoManager->Sleep();
 			return 1;
 		}
 
@@ -321,25 +321,25 @@ int cRaceManager::UpdateObject(float p_time)
 	case tRaceManagerStateNetWaitEnd:
 		AdjustDynamicCatchup();
 		if (FUN_inline_Session()->CanEndRace() != 0) {
-			m_time = 0;
-			m_state = tRaceManagerStateFinishing;
+			m_Time = 0;
+			m_State = tRaceManagerStateFinishing;
 			return 1;
 		}
 
 		break;
 	case tRaceManagerStateFinishing:
 		AdjustDynamicCatchup();
-		if (m_time >= g_k0x52f72c) {
-			if (gpRaceData->m_gameType == tGameTypeNetwork && FUN_inline_Session()->m_mode == eNetControlModeClient) {
-				m_state = tRaceManagerStatePostRaceMenu;
-				m_isReplay = 0;
-				m_time = 0;
+		if (m_Time >= g_k0x52f72c) {
+			if (gpRaceData->GameType == tGameTypeNetwork && FUN_inline_Session()->m_Mode == eNetControlModeClient) {
+				m_State = tRaceManagerStatePostRaceMenu;
+				m_IsReplay = 0;
+				m_Time = 0;
 				return 1;
 			}
 
-			m_state = tRaceManagerStatePostRaceWait;
-			m_isReplay = 0;
-			m_time = 0;
+			m_State = tRaceManagerStatePostRaceWait;
+			m_IsReplay = 0;
+			m_Time = 0;
 			return 1;
 		}
 
@@ -347,48 +347,48 @@ int cRaceManager::UpdateObject(float p_time)
 	case tRaceManagerStatePostRaceWait:
 		AdjustDynamicCatchup();
 		if (CheckHumanRacersForButtonPress(-1) != 0) {
-			if (m_isReplay == 0) {
+			if (m_IsReplay == 0) {
 				AdjustDynamicDifficulty();
 			}
 
-			m_endOfRaceEvents = 0;
-			if (m_winner != 0) {
-				int ilm = m_winner->m_controlType;
-				m_endOfRaceEvents = GetEndOfRaceScript(ilm == tRacerControlHuman);
+			m_pEndOfRaceEvents = 0;
+			if (m_pWinner != 0) {
+				int ilm = m_pWinner->m_ControlType;
+				m_pEndOfRaceEvents = GetEndOfRaceScript(ilm == tRacerControlHuman);
 			}
 
-			gTheGameManager.m_pHUDManager->ClearAllHUDs();
-			if (m_endOfRaceEvents != 0) {
+			gTheGameManager.pHUDManager->ClearAllHUDs();
+			if (m_pEndOfRaceEvents != 0) {
 				StopRacersAndWeapons();
-				m_endOfRaceEvents->Activate(gpRaceData->m_pRacer[0], 1);
-				m_state = tRaceManagerStateEndScript;
+				m_pEndOfRaceEvents->Activate(gpRaceData->m_pRacer[0], 1);
+				m_State = tRaceManagerStateEndScript;
 				return 1;
 			}
 
-			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
+			gTheGameManager.pSecondaryManager->StartMenu(tMenuPostRace);
 			SetCinematicsEnabled(0);
-			m_state = tRaceManagerStatePostRaceMenu;
+			m_State = tRaceManagerStatePostRaceMenu;
 			return 1;
 		}
 
 		break;
 	case tRaceManagerStateEndScript:
-		if (m_endOfRaceEvents->IsRunning() == 0) {
-			gTheGameManager.m_pHUDManager->ClearAllHUDs();
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (m_pEndOfRaceEvents->IsRunning() == 0) {
+			gTheGameManager.pHUDManager->ClearAllHUDs();
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 				racer->FreezePlayer(1);
 				racer->SetIgnoreControllerInputs(1);
 			}
 
-			if (gTheGameManager.m_pStoryManager->DoINeedToPlayTheCredits() != 0) {
+			if (gTheGameManager.pStoryManager->DoINeedToPlayTheCredits() != 0) {
 				RestartRace(1);
 				return 1;
 			}
 
-			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
+			gTheGameManager.pSecondaryManager->StartMenu(tMenuPostRace);
 			SetCinematicsEnabled(0);
-			m_state = tRaceManagerStatePostRaceMenu;
+			m_State = tRaceManagerStatePostRaceMenu;
 			return 1;
 		}
 
@@ -397,7 +397,7 @@ int cRaceManager::UpdateObject(float p_time)
 		AdjustDynamicCatchup();
 		return 1;
 	case tRaceManagerStateDemoEnd:
-		if (m_time > g_k0x52f738) {
+		if (m_Time > g_k0x52f738) {
 			QuitRace(1);
 		}
 
@@ -413,48 +413,48 @@ int cRaceManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x40c460
 void cCredits::InitText()
 {
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
+	cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
 
-	m_windowMin = sPoint(0.0f, 0.0f);
-	m_windowMax = sPoint(1.0f, 1.0f);
-	m_top = 0.55f;
+	m_WindowMin = sPoint(0.0f, 0.0f);
+	m_WindowMax = sPoint(1.0f, 1.0f);
+	m_Top = 0.55f;
 
 	sTextStringProps red;
 	// the constructor already sets the clip window (PS2 stores it once per description)
 	red.m_font = font;
-	red.m_pos = sPoint(0.5f, 0.0f);
-	red.m_color = cBGRA(0xff, 0x5a, 0x5a, 0xff);
-	red.m_flags = 9;
-	red.m_scale = 1.3f;
-	red.m_speed = 1.0f;
-	red.m_layer = 0;
-	red.m_viewport = tOverlayCameraFull;
+	red.Position = sPoint(0.5f, 0.0f);
+	red.Colour = cBGRA(0xff, 0x5a, 0x5a, 0xff);
+	red.TextFlags = 9;
+	red.Scale = 1.3f;
+	red.WorkTime = 1.0f;
+	red.Layer = 0;
+	red.OverlayCamera = tOverlayCameraFull;
 
 	sTextStringProps blue;
-	blue.m_clip[0] = sPoint(0.0f, 0.0f);
-	blue.m_clip[1] = sPoint(1.0f, 1.0f);
+	blue.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	blue.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	blue.m_font = font;
-	blue.m_pos = sPoint(0.5f, 0.0f);
-	blue.m_color = cBGRA(0xc3, 0xc3, 0xff, 0xff);
-	blue.m_flags = 9;
-	blue.m_scale = 1.0f;
-	blue.m_speed = 1.0f;
-	blue.m_layer = 0;
-	blue.m_viewport = tOverlayCameraFull;
+	blue.Position = sPoint(0.5f, 0.0f);
+	blue.Colour = cBGRA(0xc3, 0xc3, 0xff, 0xff);
+	blue.TextFlags = 9;
+	blue.Scale = 1.0f;
+	blue.WorkTime = 1.0f;
+	blue.Layer = 0;
+	blue.OverlayCamera = tOverlayCameraFull;
 
 	sTextStringProps orange;
-	orange.m_clip[0] = sPoint(0.0f, 0.0f);
-	orange.m_clip[1] = sPoint(1.0f, 1.0f);
+	orange.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	orange.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	orange.m_font = font;
-	orange.m_pos = sPoint(0.5f, 0.0f);
-	orange.m_color = cBGRA(0xff, 0xa0, 0, 0xff);
-	orange.m_flags = 9;
-	orange.m_scale = 1.2f;
-	orange.m_layer = 0;
-	orange.m_viewport = tOverlayCameraFull;
+	orange.Position = sPoint(0.5f, 0.0f);
+	orange.Colour = cBGRA(0xff, 0xa0, 0, 0xff);
+	orange.TextFlags = 9;
+	orange.Scale = 1.2f;
+	orange.Layer = 0;
+	orange.OverlayCamera = tOverlayCameraFull;
 
-	sCreditsString* slot = &m_items[0];
-	slot->Create(0x248, &red, m_top, 1);
+	sCreditsString* slot = &m_Items[0];
+	slot->Create(0x248, &red, m_Top, 1);
 	slot++;
 	slot->Create(0x249, &orange, 0.1f, 0);
 	slot++;
@@ -772,14 +772,14 @@ void cCredits::InitText()
 	slot++;
 	slot->Create(0x3bf, &blue, 0.0f, 0);
 
-	m_count = &slot[1] - m_items; // slot is the last text
-	if (m_count > 180) {
+	m_Count = &slot[1] - m_Items; // slot is the last text
+	if (m_Count > 180) {
 		Fatal("Too Many Strings in credits.");
 	}
 
 	float fps = (float) (int) cAtomPhysics::PhysicsFPS;
-	sCreditsString* last = &m_items[m_count - 1];
-	m_scrollStep = FNEG(FDIV(FSUM(last->GetBottom(), 0.5f), (fps * g_k0x52f798)));
+	sCreditsString* last = &m_Items[m_Count - 1];
+	m_ScrollStep = FNEG(FDIV(FSUM(last->GetBottom(), 0.5f), (fps * g_k0x52f798)));
 }
 
 // Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
@@ -787,40 +787,40 @@ void cCredits::InitText()
 // FUNCTION: LEGORACERS2 0x40e360
 inline void sCreditsString::Create(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag)
 {
-	sPoint pos = p_desc->m_pos;
+	sPoint pos = p_desc->Position;
 	if (p_flag == 0) {
-		pos.m_y = this[-1].GetBottom() + p_delta;
+		pos.m_Y = this[-1].GetBottom() + p_delta;
 	}
 	else {
-		pos.m_y += p_delta;
+		pos.m_Y += p_delta;
 	}
 
-	m_text = g_overlayManager.GetTextString(*p_desc, p_id);
+	m_pText = g_overlayManager.GetTextString(*p_desc, p_id);
 	FitToScreenWidth();
-	m_text->SetText(p_id, 9, 0);
-	if (m_text != 0) {
-		m_text->SetVisibility(0);
-		m_text->SetPosition(pos, -1);
+	m_pText->SetText(p_id, 9, 0);
+	if (m_pText != 0) {
+		m_pText->SetVisibility(0);
+		m_pText->SetPosition(pos, -1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40e430
 inline float sCreditsString::GetBottom()
 {
-	if (m_text == 0) {
+	if (m_pText == 0) {
 		return 0.0f;
 	}
 
-	return m_text->GetStringHeight() + m_text->m_desc.m_pos.m_y;
+	return m_pText->GetStringHeight() + m_pText->Desc.Position.m_Y;
 }
 
 // FUNCTION: LEGORACERS2 0x40e450
 inline void sCreditsString::FitToScreenWidth()
 {
-	if (m_text != 0) {
-		float width = m_text->StringWidth;
+	if (m_pText != 0) {
+		float width = m_pText->StringWidth;
 		if (width > 0.9f) {
-			m_text->SetScale((m_text->GetScale() / width) * 0.9f);
+			m_pText->SetScale((m_pText->GetScale() / width) * 0.9f);
 		}
 	}
 }
@@ -833,31 +833,31 @@ void cRaceManager::AdjustDynamicDifficulty()
 	float highSum = 0.0f;
 	int sets = 0;
 	int bestPlayer = -1;
-	int count = gpRaceData->m_numberOfRacers;
-	sInitRacerData* slot = gpRaceData->m_racerData;
+	int count = gpRaceData->NumberOfRacers;
+	sInitRacerData* slot = gpRaceData->RacerData;
 	int i;
 	for (i = 0; i < count; i++, slot++) {
-		cLapTimer* record = GetRaceState(i)->m_timer;
-		if (slot->m_controlType == tRacerControlHuman) {
-			if (record->m_total.m_frac + record->m_total.m_sec < best) {
+		cLapTimer* record = GetRaceState(i)->pTimer;
+		if (slot->ControlType == tRacerControlHuman) {
+			if (record->RaceTime.Frac + record->RaceTime.Sec < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
-				best = GetRaceState(bestPlayer)->m_timer->m_total.m_frac + GetRaceState(bestPlayer)->m_timer->m_total.m_sec;
+				best = GetRaceState(bestPlayer)->pTimer->RaceTime.Frac + GetRaceState(bestPlayer)->pTimer->RaceTime.Sec;
 			}
 		}
 		else {
-			int laps = record->m_numLaps;
+			int laps = record->NumLapTimes;
 			float high = 0.0f;
 			float low = g_k0x52f79c;
 			if (laps > 0) {
 				sets++;
 				for (int k = 0; k < laps; k++) {
-					if (record->m_laps[k] > high) {
-						high = record->m_laps[k];
+					if (record->pLapTimes[k] > high) {
+						high = record->pLapTimes[k];
 					}
 
-					if (record->m_laps[k] < low) {
-						low = record->m_laps[k];
+					if (record->pLapTimes[k] < low) {
+						low = record->pLapTimes[k];
 					}
 				}
 
@@ -868,15 +868,15 @@ void cRaceManager::AdjustDynamicDifficulty()
 	}
 
 	if (sets != 0) {
-		cLapTimer* record = GetRaceState(bestPlayer)->m_timer;
-		int laps = record->m_numLaps;
+		cLapTimer* record = GetRaceState(bestPlayer)->pTimer;
+		int laps = record->NumLapTimes;
 		if (laps != 0) {
 			float n = (float) sets;
 			lowSum = lowSum / n;
 			highSum = highSum / n;
 			float sum = 0.0f;
-			for (i = 0; i < record->m_numLaps; i++) {
-				sum = sum + record->m_laps[i];
+			for (i = 0; i < record->NumLapTimes; i++) {
+				sum = sum + record->pLapTimes[i];
 			}
 
 			float average = sum / (float) laps;
@@ -888,7 +888,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 				change = -g_k0x52f734;
 			}
 
-			gTheGameManager.m_pStoryManager->m_difficultyOffset = change + gTheGameManager.m_pStoryManager->m_difficultyOffset;
+			gTheGameManager.pStoryManager->m_DifficultyOffset = change + gTheGameManager.pStoryManager->m_DifficultyOffset;
 		}
 	}
 }
@@ -896,14 +896,14 @@ void cRaceManager::AdjustDynamicDifficulty()
 // FUNCTION: LEGORACERS2 0x40e640
 void cRaceManager::AdjustDynamicCatchup()
 {
-	if (gpRaceData->m_catchUp != 0) {
-		int count = gpRaceData->m_numberOfRacers;
+	if (gpRaceData->CatchUp != 0) {
+		int count = gpRaceData->NumberOfRacers;
 		float high = -1.0f;
 		float low = g_k0x52f7a8;
 		int i;
 		for (i = 0; i < count; i++) {
 			cCheckPointObjectInfo* state = GetRaceState(i);
-			float progress = (float) state->GetLap() + state->m_progress;
+			float progress = (float) state->GetLap() + state->LapLinePos;
 			if (progress > high) {
 				high = progress;
 			}
@@ -914,10 +914,10 @@ void cRaceManager::AdjustDynamicCatchup()
 		}
 
 		float mid = (low + high) * 0.5f;
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
-			cCheckPointObjectInfo* state = racer->m_raceProgress;
-			float diff = mid - ((float) state->GetLap() + state->m_progress);
+			cCheckPointObjectInfo* state = racer->m_pRaceProgress;
+			float diff = mid - ((float) state->GetLap() + state->LapLinePos);
 			if (diff < -0.25f) {
 				diff = -0.25f;
 			}
@@ -925,7 +925,7 @@ void cRaceManager::AdjustDynamicCatchup()
 				diff = 0.25f;
 			}
 
-			racer->m_torqueScale = diff * 0.8f + 1.1f;
+			racer->m_TorqueScale = diff * 0.8f + 1.1f;
 		}
 	}
 }
@@ -935,35 +935,35 @@ void cRaceManager::EndRace(int p_flag)
 {
 	int i;
 
-	cCredits* list = gTheGameManager.m_pEndCredits;
-	if (list != 0 && list->m_active != 0) {
-		sCreditsString* text = list->m_items;
+	cCredits* list = gTheGameManager.pEndCredits;
+	if (list != 0 && list->m_Active != 0) {
+		sCreditsString* text = list->m_Items;
 		int index;
-		for (index = 0; index < list->m_count; text++, index++) {
-			text->m_text->Free();
+		for (index = 0; index < list->m_Count; text++, index++) {
+			text->m_pText->Free();
 		}
 
-		list->m_active = 0;
-		list->m_count = 0;
+		list->m_Active = 0;
+		list->m_Count = 0;
 	}
 
-	cRandom::GetRandomWrapper()->m_criticalEnabled = 0;
-	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	m_checkPointSupervisor->ResetCheckPointSystem();
-	m_startOfRace->End();
-	if (gpRaceData->m_gameType == tGameTypeNetwork) {
+	cRandom::GetRandomWrapper()->m_CriticalEnabled = 0;
+	gTheGameManager.pHUDManager->ClearAllHUDs();
+	m_pCheckPointSupervisor->ResetCheckPointSystem();
+	m_pStartOfRace->End();
+	if (gpRaceData->GameType == tGameTypeNetwork) {
 		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->SetDefaultMode();
 		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
-	m_state = tRaceManagerStateEnded;
-	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
-	gTheGameManager.m_pEffectsManager->InitialiseObject();
+	m_State = tRaceManagerStateEnded;
+	gTheGameManager.pWeaponsManager->DeActivateAllWeapons();
+	gTheGameManager.pEffectsManager->InitialiseObject();
 	if (p_flag != 0) {
 		gTheGameManager.DestroyTrack();
 	}
@@ -974,72 +974,72 @@ void cRaceManager::EndRace(int p_flag)
 // FUNCTION: LEGORACERS2 0x40e830
 void cRaceManager::RestartRace(int p_a)
 {
-	m_isReplay = p_a;
+	m_IsReplay = p_a;
 	EndRace(0);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
-	m_state = gTheGameManager.m_pStoryManager->DoINeedToPlayTheCredits() != 0 ? tRaceManagerStateCredits : tRaceManagerStateStart;
+	m_State = gTheGameManager.pStoryManager->DoINeedToPlayTheCredits() != 0 ? tRaceManagerStateCredits : tRaceManagerStateStart;
 }
 
 // FUNCTION: LEGORACERS2 0x40e870
 void cRaceManager::NextRace(int p_world, int p_race, int p_c)
 {
 	if (p_c != -1) {
-		gpRaceData->m_numberOfLaps = p_c;
+		gpRaceData->NumberOfLaps = p_c;
 	}
 
-	if (p_world == gpRaceData->m_worldID && p_race == gpRaceData->m_trackID) {
+	if (p_world == gpRaceData->WorldID && p_race == gpRaceData->TrackID) {
 		RestartRace(0);
 		return;
 	}
 
 	EndRace(1);
-	gpRaceData->m_worldID = p_world;
-	gpRaceData->m_trackID = p_race;
-	gTheGameManager.m_nextWorld = p_world;
-	gTheGameManager.m_gameState = tGSDestroyWorld;
-	gTheGameManager.m_waiting = 0;
+	gpRaceData->WorldID = p_world;
+	gpRaceData->TrackID = p_race;
+	gTheGameManager.m_NextWorld = p_world;
+	gTheGameManager.GameState = tGSDestroyWorld;
+	gTheGameManager.Waiting = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40e8e0
 void cRaceManager::QuitRace(int p_a)
 {
-	int eight = m_state == tRaceManagerStatePostRaceMenu;
+	int eight = m_State == tRaceManagerStatePostRaceMenu;
 	EndRace(1);
-	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
+	if (gpRaceData->RaceType == tRaceTypeAdventureRace) {
 		if (eight && p_a != 0) {
-			gTheGameManager.m_gameState = tGSDestroyWorld;
-			gTheGameManager.m_waiting = 0;
+			gTheGameManager.GameState = tGSDestroyWorld;
+			gTheGameManager.Waiting = 0;
 			return;
 		}
-		gpRaceData->m_raceType = tRaceTypeFoyer;
-		int world = gpRaceData->m_worldID;
-		gTheGameManager.m_gameState = tGSDestroyWorld;
-		gTheGameManager.m_waiting = 0;
-		gTheGameManager.m_nextWorld = world;
+		gpRaceData->RaceType = tRaceTypeFoyer;
+		int world = gpRaceData->WorldID;
+		gTheGameManager.GameState = tGSDestroyWorld;
+		gTheGameManager.Waiting = 0;
+		gTheGameManager.m_NextWorld = world;
 		return;
 	}
-	gTheGameManager.m_gameState = tGSDestroyWorld;
-	gTheGameManager.m_waiting = 0;
+	gTheGameManager.GameState = tGSDestroyWorld;
+	gTheGameManager.Waiting = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40e970
 void cRaceManager::QuitRaceToBonus(int p_bonus)
 {
 	EndRace(1);
-	gpRaceData->m_trackID = p_bonus + 1;
-	gpRaceData->m_raceType = tRaceTypeBonusGame;
-	int world = gpRaceData->m_worldID;
-	gTheGameManager.m_gameState = tGSDestroyWorld;
-	gTheGameManager.m_waiting = 0;
-	gTheGameManager.m_nextWorld = world;
+	gpRaceData->TrackID = p_bonus + 1;
+	gpRaceData->RaceType = tRaceTypeBonusGame;
+	int world = gpRaceData->WorldID;
+	gTheGameManager.GameState = tGSDestroyWorld;
+	gTheGameManager.Waiting = 0;
+	gTheGameManager.m_NextWorld = world;
 }
 
 // FUNCTION: LEGORACERS2 0x40e9c0
 cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
-	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
-		if (gpRaceData->m_worldID == tWorldSandyBay || gpRaceData->m_trackID == 5) {
-			if (m_endOfRaceScript != 0) {
+	if (gpRaceData->RaceType == tRaceTypeAdventureRace) {
+		if (gpRaceData->WorldID == tWorldSandyBay || gpRaceData->TrackID == 5) {
+			if (m_EndOfRaceScript != 0) {
 				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
 		}
@@ -1055,14 +1055,14 @@ cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts()
 {
 	sRaceData* gs = gpRaceData;
-	cStoryManager* save = gTheGameManager.m_pStoryManager;
-	if (gs->m_adventureMode != 0) {
-		if (gs->m_worldID == tWorldSandyBay) {
-			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_trackID) == 0;
+	cStoryManager* save = gTheGameManager.pStoryManager;
+	if (gs->AdventureMode != 0) {
+		if (gs->WorldID == tWorldSandyBay) {
+			return save->m_Unlocks.HasGoldenBrickRace(0, gs->TrackID) == 0;
 		}
 
-		if (gs->m_trackID == 5) {
-			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != tWorldXalax) {
+		if (gs->TrackID == 5) {
+			if (save->HasBossBeenDefeated(gs->WorldID) != 0 && gpRaceData->WorldID != tWorldXalax) {
 				return 0;
 			}
 		}
@@ -1075,8 +1075,8 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 // FUNCTION: LEGORACERS2 0x40ea80
 void cRaceManager::StopRacersAndWeapons()
 {
-	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	gTheGameManager.pWeaponsManager->DeActivateAllWeapons();
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->RepairRacer();
 		racer->FreezePlayer(1);
@@ -1090,7 +1090,7 @@ void cRaceManager::SetCinematicsEnabled(int p_enabled)
 	int on = p_enabled != 0;
 	cCinematicDirector* cine = cCinematicDirector::Instance();
 	cine->SetViewportState(0, on);
-	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
+	if (gpRaceData->GameType == tGameTypeSplitScreen) {
 		cine->SetViewportState(1, on);
 	}
 }
@@ -1098,27 +1098,27 @@ void cRaceManager::SetCinematicsEnabled(int p_enabled)
 // FUNCTION: LEGORACERS2 0x40eb40
 void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
-	m_startOfRace->m_lights->LoadStartSounds();
+	m_pStartOfRace->m_pLights->LoadStartSounds();
 }
 
 // FUNCTION: LEGORACERS2 0x40eb50
 void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
-	m_startOfRace->m_lights->RemoveStartSounds();
+	m_pStartOfRace->m_pLights->RemoveStartSounds();
 }
 
 // PS2 cRaceManager::CheckHumanRacersForButtonPress: the same body as cBattleManager's, so the link shares it.
 // FUNCTION: LEGORACERS2 0x406810 FOLDED
 int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
 {
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman) {
 			cControlData* input = gpRaceData->m_pRacer[i]->GetControlData(1);
-			if (p_mask & ((input->m_buttons[0] << 8) | input->m_buttons[1])) {
+			if (p_mask & ((input->m_Buttons[0] << 8) | input->m_Buttons[1])) {
 				return 1;
 			}
 		}
 	}
 
-	return gTheGameManager.m_pSecondaryManager->GetButtonPressed(1);
+	return gTheGameManager.pSecondaryManager->GetButtonPressed(1);
 }

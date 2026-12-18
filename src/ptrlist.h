@@ -15,31 +15,31 @@ struct scNodePtr {
 	// Swap places with the neighbour; the second fix-up writes the wrong node (original bug).
 	void FUN_inline_SwapWithNext(scNodePtr* p_next)
 	{
-		p_next->m_prev = m_prev;
-		m_next = p_next->m_next;
-		p_next->m_next = this;
-		m_prev = p_next;
+		p_next->m_pPrev = m_pPrev;
+		m_pNext = p_next->m_pNext;
+		p_next->m_pNext = this;
+		m_pPrev = p_next;
 
-		if (m_prev) {
-			m_prev->m_next = p_next;
+		if (m_pPrev) {
+			m_pPrev->m_pNext = p_next;
 		}
 	}
 
 	void FUN_inline_SwapWithPrev(scNodePtr* p_prev)
 	{
-		m_prev = p_prev->m_prev;
-		p_prev->m_next = m_next;
-		p_prev->m_prev = this;
-		m_next = p_prev;
+		m_pPrev = p_prev->m_pPrev;
+		p_prev->m_pNext = m_pNext;
+		p_prev->m_pPrev = this;
+		m_pNext = p_prev;
 
-		if (m_next) {
-			m_next->m_prev = p_prev;
+		if (m_pNext) {
+			m_pNext->m_pPrev = p_prev;
 		}
 	}
 
-	int m_data;         // 0x00 the payload, usually a pointer
-	scNodePtr* m_prev;  // 0x04
-	scNodePtr* m_next;  // 0x08
+	int m_Data;         // 0x00 the payload, usually a pointer
+	scNodePtr* m_pPrev;  // 0x04
+	scNodePtr* m_pNext;  // 0x08
 	void Delete(); // PS2 (no PC body; return type assumed)
 };
 
@@ -61,10 +61,10 @@ public:
 	int CheckDeletedNode(scNodePtr* p_node) const;
 	int CheckValidNode(scNodePtr* p_node) const;
 
-	scNodePtr* m_nodes;  // 0x00
-	scNodePtr* m_free;   // 0x04
-	int m_used;          // 0x08
-	int m_capacity;      // 0x0c
+	scNodePtr* m_pNodes;  // 0x00
+	scNodePtr* m_pFree;   // 0x04
+	int m_Used;          // 0x08
+	int m_Capacity;      // 0x0c
 	int GetItem(int) const; // PS2 (no PC body; return type assumed)
 	int GetTag(scNodePtr*) const; // PS2 (no PC body; return type assumed)
 	void NewAfter(void*, scNodePtr*); // PS2 (no PC body; return type assumed)
@@ -90,9 +90,9 @@ public:
 	int* BuildPointerList(int& p_count) const;
 	scNodePtr* GetNode(int p_index) const;
 
-	scNodePtr* m_head;       // 0x04
-	scNodeBuffer* m_pool;       // 0x08
-	tListCompare m_compare;  // 0x0c
+	scNodePtr* m_pHead;       // 0x04
+	scNodeBuffer* m_pPool;       // 0x08
+	tListCompare m_Compare;  // 0x0c
 	int GetItem(int) const; // PS2 (no PC body; return type assumed)
 };
 

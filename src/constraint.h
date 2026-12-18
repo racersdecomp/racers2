@@ -10,7 +10,7 @@
 // constraint code's form of the owner-flags sleep test).
 inline bool FUN_inline_IsFrozen(cAtomPhysics* p_body)
 {
-	cObjectControl& flags = p_body->m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags = p_body->pOwner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	return flags.EditorSleepAll | flags.GetPhysicsSleep();
 }
 
@@ -20,10 +20,10 @@ inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)
 	for (unsigned int i = 0; i < 3; i++) {
 		for (unsigned int j = 0; j < 3; j++) {
 			if (i == j) {
-				p_m->m_m[i][j] = p_d;
+				p_m->m[i][j] = p_d;
 			}
 			else {
-				p_m->m_m[i][j] = 0.0f;
+				p_m->m[i][j] = 0.0f;
 			}
 		}
 	}
@@ -32,14 +32,14 @@ inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)
 // A body and a point on it, as passed to cMaterialPoint::InitialiseWR (PS2 sInitMaterialPoint: InitialiseWR(sInitMaterialPoint*,
 // int)). Member names are ours (no PS2 debug info).
 struct sInitMaterialPoint {
-	cAtomPhysics* m_body; // 0x00
-	Vector m_point;       // 0x04
+	cAtomPhysics* m_pBody; // 0x00
+	Vector m_Point;       // 0x04
 };
 
 // One end of a two-body constraint, 0x2c bytes (functions 0x4cdd70 - 0x4ce3a0). The name is
 // unknown; it is named after its first function.
 struct cMaterialPoint {
-	cMaterialPoint() : m_body(0), m_local(0, 0, 0), m_static(1) {}
+	cMaterialPoint() : m_pBody(0), m_Local(0, 0, 0), m_Static(1) {}
 
 	void InitialiseWR(sInitMaterialPoint* p_attach, int p_static); // set
 	void Initialise(sInitMaterialPoint* p_attach);               // set, world point if static
@@ -50,11 +50,11 @@ struct cMaterialPoint {
 	void GetWorldAcceleration(Vector& p_out);                                     // acceleration of the point
 	void GetEffectiveInvMassMatrix(Matrix& p_out);                                 // inverse effective mass
 
-	cMobilePhysics* m_body; // 0x00 (UNSURE-TYPE: the members read here are cMobilePhysics's)
-	Vector m_local;         // 0x04 point in body space (world space when m_static)
-	Vector m_accelVec;      // 0x10 velocity-dependent acceleration of the point. UNSURE-NAME
-	Vector m_worldRelPos;   // 0x1c point relative to the body, in world orientation. UNSURE-NAME
-	int m_static;              // 0x28 the body does not move
+	cMobilePhysics* m_pBody; // 0x00 (UNSURE-TYPE: the members read here are cMobilePhysics's)
+	Vector m_Local;         // 0x04 point in body space (world space when m_static)
+	Vector m_AccelVec;      // 0x10 velocity-dependent acceleration of the point. UNSURE-NAME
+	Vector m_WorldRelPos;   // 0x1c point relative to the body, in world orientation. UNSURE-NAME
+	int m_Static;              // 0x28 the body does not move
 };
 
 // A constraint between two bodies (functions 0x4cd7c0 - 0x4cdbff), 0x68
@@ -76,8 +76,8 @@ public:
 	static const float m_MaxContactDepth;       // 0x5368d8
 	static const float m_MaxContactNormalSpeed; // 0x5368dc
 
-	cMaterialPoint m_ends[2]; // 0x04
-	Vector m_force;      // 0x5c force applied as an impulse by ApplyForce
+	cMaterialPoint m_Ends[2]; // 0x04
+	Vector m_Force;      // 0x5c force applied as an impulse by ApplyForce
 };
 
 // The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; name: PS2
@@ -88,16 +88,16 @@ public:
 // VTABLE: LEGORACERS2 0x5368e0
 class cReactiveForceObject : public cPassiveForceObject {
 public:
-	cReactiveForceObject() : m_justPrepared(0) {}
+	cReactiveForceObject() : m_JustPrepared(0) {}
 
 	void GetWorldAccelDiff(Vector& p_out);      // relative acceleration
 	void GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir);
 	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
 	Matrix m_invMassMatrix;  // 0x68: the points' summed inverse effective mass. UNSURE-NAME
-	Matrix m_massMatrix;    // 0x8c inverse of m_invMassMatrix. UNSURE-NAME
+	Matrix m_MassMatrix;    // 0x8c inverse of m_invMassMatrix. UNSURE-NAME
 	char m_unk0xb0[0x0c]; // 0xb0
-	int m_justPrepared;     // 0xbc set by PreparePhysics, cleared by the first update after it. UNSURE-NAME
+	int m_JustPrepared;     // 0xbc set by PreparePhysics, cleared by the first update after it. UNSURE-NAME
 	int GetWorldForceToProduceAcceleration(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 

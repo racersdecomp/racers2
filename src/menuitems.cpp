@@ -27,10 +27,10 @@
 
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
-	: m_active(0), m_id(p_id), m_wrap(0), m_needsMenuBox(0), m_needsTab(0), m_separateFromMenu(0)
+	: Active(0), Id(p_id), Wrap(0), NeedsMenuBox(0), NeedsTab(0), SeparateFromMenu(0)
 {
-	m_brackets[0] = 0;
-	m_brackets[1] = 0;
+	Brackets[0] = 0;
+	Brackets[1] = 0;
 }
 
 // 0x419720 cMenuItem::VTable0x04 is in-class (menuitems.h).
@@ -43,20 +43,20 @@ cMenuItem::~cMenuItem()
 // FUNCTION: LEGORACERS2 0x419740
 void cMenuItem::Begin()
 {
-	m_active = 1;
-	m_needsMenuBox = 0;
-	m_needsTab = 0;
-	m_separateFromMenu = 0;
+	Active = 1;
+	NeedsMenuBox = 0;
+	NeedsTab = 0;
+	SeparateFromMenu = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x419760
 void cMenuItem::End()
 {
-	m_id = -1;
-	m_active = 0;
-	m_needsMenuBox = 0;
-	m_needsTab = 0;
-	m_separateFromMenu = 0;
+	Id = -1;
+	Active = 0;
+	NeedsMenuBox = 0;
+	NeedsTab = 0;
+	SeparateFromMenu = 0;
 }
 
 // GLOBAL: LEGORACERS2 0x530218
@@ -72,30 +72,30 @@ void cMenuItem::SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_lay
 		p_layer = 9;
 	}
 	p_width = p_width + 0.03f;
-	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 
 	sOverlayProps desc;
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sPoint size;
-	size.m_x = scaleX * c_bracketScaleX;
-	size.m_y = scaleY * c_bracketScaleY;
-	desc.m_clip[0] = sPoint(0.0f, 0.0f);
-	desc.m_clip[1] = sPoint(1.0f, 1.0f);
-	desc.m_mode = tOverlayFlagCentred;
-	desc.m_rect[0] = sPoint(0.0f, 0.0f);
-	desc.m_rect[1] = sPoint(0.0f, 0.0f);
+	size.m_X = scaleX * c_bracketScaleX;
+	size.m_Y = scaleY * c_bracketScaleY;
+	desc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	desc.OverlayFlags = tOverlayFlagCentred;
+	desc.Positions[0] = sPoint(0.0f, 0.0f);
+	desc.Positions[1] = sPoint(0.0f, 0.0f);
 
 	int i = 0;
 	do {
 		cOverlay* sprite = g_overlayManager.GetOverlay(desc);
-		m_brackets[i] = sprite;
+		Brackets[i] = sprite;
 		sPoint pos = p_pos;
 		if (!i) {
-			pos.m_x = pos.m_x - p_width;
+			pos.m_X = pos.m_X - p_width;
 		}
 		else {
-			pos.m_x = pos.m_x + p_width;
+			pos.m_X = pos.m_X + p_width;
 		}
 		sprite->SetPosition(pos);
 		sprite->SetSize(size);
@@ -110,9 +110,9 @@ void cMenuItem::SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_lay
 void cMenuItem::RemoveArrowOverlays()
 {
 	for (int i = 1; i >= 0; i--) {
-		if (m_brackets[i]) {
-			m_brackets[i]->Free();
-			m_brackets[i] = 0;
+		if (Brackets[i]) {
+			Brackets[i]->Free();
+			Brackets[i] = 0;
 		}
 	}
 }
@@ -123,7 +123,7 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 	int i;
 
 	for (i = 0; i < 2; i++) {
-		if (!m_brackets[i]) {
+		if (!Brackets[i]) {
 			return 0;
 		}
 	}
@@ -141,11 +141,11 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 		result = ((stick & 1) ? -2 : 0) + 1;
 	}
 	else {
-		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
-		if (cursor && cursor->m_enabled) {
+		cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
+		if (cursor && cursor->m_Active) {
 			int hit = 0;
 			int dir = -1;
-			cOverlay** bracket = m_brackets;
+			cOverlay** bracket = Brackets;
 			do {
 				if (cursor->IsCursorWithinOverlayBounds(*bracket)) {
 					hit = dir;
@@ -158,10 +158,10 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 				cursor->SetCursorActive(1);
 				unsigned int buttons;
 				if (p_axis) {
-					buttons = cursor->m_pressed;
+					buttons = cursor->EdgeButtons;
 				}
 				else {
-					buttons = cursor->m_buttons;
+					buttons = cursor->Buttons;
 				}
 
 				if (buttons & 1) {
@@ -179,8 +179,8 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 void cMenuItem::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	for (int i = 0; i < 2; i++) {
-		if (m_brackets[i]) {
-			m_brackets[i]->SetClipWindow(p_min, p_max);
+		if (Brackets[i]) {
+			Brackets[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -189,12 +189,12 @@ void cMenuItem::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 void cMenuItem::FindMenuItemBounds()
 {
 	sPoint max;
-	m_boundsMin = sPoint(1.0f, 1.0f);
-	m_boundsMax = sPoint(0.0f, 0.0f);
-	m_menuItemTabBoundMin = sPoint(1.0f, 1.0f);
-	m_menuItemTabBoundMax = sPoint(0.0f, 0.0f);
+	BoundsMin = sPoint(1.0f, 1.0f);
+	BoundsMax = sPoint(0.0f, 0.0f);
+	MenuItemTabBoundMin = sPoint(1.0f, 1.0f);
+	MenuItemTabBoundMax = sPoint(0.0f, 0.0f);
 
-	cOverlay** bracket = m_brackets;
+	cOverlay** bracket = Brackets;
 	for (int i = 0; i < 2; i++, bracket++) {
 		cOverlay* sprite = *bracket;
 		if (sprite) {
@@ -204,17 +204,17 @@ void cMenuItem::FindMenuItemBounds()
 			sprite->GetSize(size);
 			max = pos;
 			max += size;
-			if (pos.m_x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = pos.m_x;
+			if (pos.m_X < BoundsMin.m_X) {
+				BoundsMin.m_X = pos.m_X;
 			}
-			if (pos.m_y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = pos.m_y;
+			if (pos.m_Y < BoundsMin.m_Y) {
+				BoundsMin.m_Y = pos.m_Y;
 			}
-			if (max.m_x > m_boundsMax.m_x) {
-				m_boundsMax.m_x = max.m_x;
+			if (max.m_X > BoundsMax.m_X) {
+				BoundsMax.m_X = max.m_X;
 			}
-			if (max.m_y > m_boundsMax.m_y) {
-				m_boundsMax.m_y = max.m_y;
+			if (max.m_Y > BoundsMax.m_Y) {
+				BoundsMax.m_Y = max.m_Y;
 			}
 		}
 	}
@@ -242,13 +242,13 @@ const sPoint g_volumeTextOffset(0.0f, 0.127f);
 // FUNCTION: LEGORACERS2 0x419c80
 cDial::cDial() : cMenuItem(-1)
 {
-	m_value = 0;
-	m_step = 0;
-	m_text = 0;
-	m_sprites[0] = 0;
-	m_sprites[1] = 0;
-	m_sprites[2] = 0;
-	m_sprites[3] = 0;
+	m_Value = 0;
+	m_Step = 0;
+	m_pText = 0;
+	m_Sprites[0] = 0;
+	m_Sprites[1] = 0;
+	m_Sprites[2] = 0;
+	m_Sprites[3] = 0;
 }
 
 // GLOBAL: LEGORACERS2 0x53023c
@@ -265,7 +265,7 @@ static inline float VolWidth(cTextString* p_text)
 // The sprite table (a cGameManager member, read through an inline accessor).
 static inline cOverlayTextureManager* SpriteTable()
 {
-	return gTheGameManager.m_pOverlayTextureManager;
+	return gTheGameManager.pOverlayTextureManager;
 }
 
 // Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
@@ -277,52 +277,52 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 	if (p_step <= 0.0f) {
 		p_step = c_volumeDefaultStep;
 	}
-	m_id = p_id;
-	m_value = p_value;
-	m_step = p_step;
-	m_flags = p_flags;
-	m_pos = p_pos;
-	float half = g_volumeSizes[0].m_y * 0.5f;
-	m_pos.m_y = half + m_pos.m_y;
+	Id = p_id;
+	m_Value = p_value;
+	m_Step = p_step;
+	m_Flags = p_flags;
+	m_Pos = p_pos;
+	float half = g_volumeSizes[0].m_Y * 0.5f;
+	m_Pos.m_Y = half + m_Pos.m_Y;
 
 	sTextStringProps textDesc;
-	textDesc.m_color = 0xffffffff;
-	textDesc.m_flags = 0;
-	textDesc.m_scale = 1.0f;
-	textDesc.m_speed = 0;
-	textDesc.m_viewport = tOverlayCameraFull;
-	textDesc.m_clip[0] = sPoint(0.0f, 0.0f);
-	textDesc.m_clip[1] = sPoint(1.0f, 1.0f);
-	textDesc.m_font = m_font;
-	textDesc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(textDesc, -1);
-	m_text->SetText(0x1a, 1, 0);
-	sPoint textPos = m_pos;
+	textDesc.Colour = 0xffffffff;
+	textDesc.TextFlags = 0;
+	textDesc.Scale = 1.0f;
+	textDesc.WorkTime = 0;
+	textDesc.OverlayCamera = tOverlayCameraFull;
+	textDesc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	textDesc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	textDesc.m_font = pFont;
+	textDesc.Layer = 9;
+	m_pText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pText->SetText(0x1a, 1, 0);
+	sPoint textPos = m_Pos;
 	textPos += g_volumeTextOffset;
-	m_text->SetPosition(textPos, -1);
+	m_pText->SetPosition(textPos, -1);
 
 	sOverlayProps desc;
-	desc.m_layer = 9;
-	desc.m_mode = tOverlayFlagCentred;
+	desc.Layer = 9;
+	desc.OverlayFlags = tOverlayFlagCentred;
 	cOverlayTextureManager* table = SpriteTable();
 	int i = 0;
 	do {
-		m_sprites[i] = g_overlayManager.GetOverlay(desc);
+		m_Sprites[i] = g_overlayManager.GetOverlay(desc);
 		sPoint pos;
-		pos = m_pos;
+		pos = m_Pos;
 		pos += g_volumeOffsets[i];
-		m_sprites[i]->SetPosition(pos);
-		m_sprites[i]->SetSize(g_volumeSizes[i]);
-		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
-		m_sprites[i]->SetVisibility(1);
+		m_Sprites[i]->SetPosition(pos);
+		m_Sprites[i]->SetSize(g_volumeSizes[i]);
+		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
+		m_Sprites[i]->SetVisibility(1);
 		i++;
 	} while (i < 4);
-	m_sprites[1]->SetLayer(10);
+	m_Sprites[1]->SetLayer(10);
 	SetDotPosition();
 	sPoint bracketPos;
-	bracketPos = m_pos;
-	bracketPos.m_y += c_volumeBracketY;
-	SetUpArrowOverlays(bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
+	bracketPos = m_Pos;
+	bracketPos.m_Y += c_volumeBracketY;
+	SetUpArrowOverlays(bracketPos, VolWidth(m_pText) * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }
 
@@ -330,11 +330,11 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 void cDial::End()
 {
 	RemoveArrowOverlays();
-	if (m_text) {
-		m_text->Free();
-		m_text = 0;
+	if (m_pText) {
+		m_pText->Free();
+		m_pText = 0;
 	}
-	cOverlay** sprite = m_sprites;
+	cOverlay** sprite = m_Sprites;
 	int i = 4;
 	do {
 		if (*sprite) {
@@ -351,26 +351,26 @@ void cDial::End()
 int cDial::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	p_changed = -1;
-	float old = m_value;
+	float old = m_Value;
 	int dir = UpdateArrows(p_input, 0);
 	if (dir) {
-		m_value = (float) dir * m_step + m_value;
+		m_Value = (float) dir * m_Step + m_Value;
 	}
-	if (m_value < 0.0f) {
-		m_value = 0.0f;
+	if (m_Value < 0.0f) {
+		m_Value = 0.0f;
 	}
-	else if (m_value > 1.0f) {
-		m_value = 1.0f;
+	else if (m_Value > 1.0f) {
+		m_Value = 1.0f;
 	}
-	if (m_value != old) {
+	if (m_Value != old) {
 		SetDotPosition();
-		if (m_flags & 1) {
+		if (m_Flags & 1) {
 			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
-			sound->CdSetVol(m_value, m_value);
+			sound->CdSetVol(m_Value, m_Value);
 		}
-		if (m_flags & 2) {
+		if (m_Flags & 2) {
 			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
-			sound->MasterSetVolume(m_value, m_value);
+			sound->MasterSetVolume(m_Value, m_Value);
 		}
 		p_changed = 3;
 	}
@@ -387,20 +387,20 @@ const float c_volumeAngleEnd = -0.7854f;
 void cDial::SetDotPosition()
 {
 	sPoint pos;
-	pos.m_x = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
-	pos.m_y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
-	pos += m_pos;
-	m_sprites[1]->SetPosition(pos);
+	pos.m_X = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_Value + c_volumeAngleStart) * g_volumeOffsets[1].m_Y * 0.75f;
+	pos.m_Y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_Value + c_volumeAngleStart) * g_volumeOffsets[1].m_Y;
+	pos += m_Pos;
+	m_Sprites[1]->SetPosition(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a120
 void cDial::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+	if (m_pText) {
+		m_pText->SetClipWindow(p_min, p_max);
 	}
-	cOverlay** sprite = m_sprites;
+	cOverlay** sprite = m_Sprites;
 	int i = 4;
 	do {
 		if (*sprite) {
@@ -415,30 +415,30 @@ void cDial::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 void cDial::FindMenuItemBounds()
 {
 	cMenuItem::FindMenuItemBounds();
-	cTextString* text = m_text;
+	cTextString* text = m_pText;
 	sPoint pos;
-	pos = text->m_desc.m_pos;
+	pos = text->Desc.Position;
 	sPoint max;
 	max = pos;
 	sPoint size;
-	size.m_x = text->StringWidth;
-	max.m_x += size.m_x;
-	size.m_y = text->GetStringHeight();
-	max.m_y += size.m_y;
-	if (pos.m_x < m_boundsMin.m_x) {
-		m_boundsMin.m_x = pos.m_x;
+	size.m_X = text->StringWidth;
+	max.m_X += size.m_X;
+	size.m_Y = text->GetStringHeight();
+	max.m_Y += size.m_Y;
+	if (pos.m_X < BoundsMin.m_X) {
+		BoundsMin.m_X = pos.m_X;
 	}
-	if (pos.m_y < m_boundsMin.m_y) {
-		m_boundsMin.m_y = pos.m_y;
+	if (pos.m_Y < BoundsMin.m_Y) {
+		BoundsMin.m_Y = pos.m_Y;
 	}
-	if (max.m_x > m_boundsMax.m_x) {
-		m_boundsMax.m_x = max.m_x;
+	if (max.m_X > BoundsMax.m_X) {
+		BoundsMax.m_X = max.m_X;
 	}
-	if (max.m_y > m_boundsMax.m_y) {
-		m_boundsMax.m_y = max.m_y;
+	if (max.m_Y > BoundsMax.m_Y) {
+		BoundsMax.m_Y = max.m_Y;
 	}
 
-	cOverlay** sprite = m_sprites;
+	cOverlay** sprite = m_Sprites;
 	for (int i = 4; i != 0; i--, sprite++) {
 		sPoint pos;
 		pos = (*sprite)->GetPosition();
@@ -447,17 +447,17 @@ void cDial::FindMenuItemBounds()
 		sPoint max;
 		max = pos;
 		max += size;
-		if (pos.m_x < m_boundsMin.m_x) {
-			m_boundsMin.m_x = pos.m_x;
+		if (pos.m_X < BoundsMin.m_X) {
+			BoundsMin.m_X = pos.m_X;
 		}
-		if (pos.m_y < m_boundsMin.m_y) {
-			m_boundsMin.m_y = pos.m_y;
+		if (pos.m_Y < BoundsMin.m_Y) {
+			BoundsMin.m_Y = pos.m_Y;
 		}
-		if (max.m_x > m_boundsMax.m_x) {
-			m_boundsMax.m_x = max.m_x;
+		if (max.m_X > BoundsMax.m_X) {
+			BoundsMax.m_X = max.m_X;
 		}
-		if (max.m_y > m_boundsMax.m_y) {
-			m_boundsMax.m_y = max.m_y;
+		if (max.m_Y > BoundsMax.m_Y) {
+			BoundsMax.m_Y = max.m_Y;
 		}
 	}
 }
@@ -466,13 +466,13 @@ void cDial::FindMenuItemBounds()
 const sPoint SliderSize(1.0f / 32.0f, 1.0f / 24.0f);
 
 // FUNCTION: LEGORACERS2 0x41a2f0
-cSlider::cSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m_step(0), m_shown(0), m_dragging(0), m_labels(0)
+cSlider::cSlider() : cMenuItem(-1), m_Pos(0.0f, 0.0f), m_Width(0), m_Value(0), m_Step(0), m_Shown(0), m_Dragging(0), m_pLabels(0)
 {
 	for (int i = 0; i < 3; i++) {
-		m_texts[i] = 0;
+		m_Texts[i] = 0;
 	}
 	for (int j = 0; j < 4; j++) {
-		m_sprites[j] = 0;
+		m_Sprites[j] = 0;
 	}
 }
 
@@ -495,71 +495,71 @@ void cSlider::Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, 
 	int p_leftText, int p_rightText, float p_width)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_value = p_value;
-	m_step = p_step;
-	m_width = p_width;
-	m_pos = *p_pos;
-	m_pos.m_x += p_width * 0.5f;
-	m_pos.m_y += SliderSize.m_y * 0.5f;
-	m_shown = p_value;
-	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
-	m_dragging = 0;
-	m_labels = (char*) p_labels;
+	Id = p_id;
+	m_Value = p_value;
+	m_Step = p_step;
+	m_Width = p_width;
+	m_Pos = *p_pos;
+	m_Pos.m_X += p_width * 0.5f;
+	m_Pos.m_Y += SliderSize.m_Y * 0.5f;
+	m_Shown = p_value;
+	m_Speed = (1.0f / c_sliderSpeedDiv) * p_step;
+	m_Dragging = 0;
+	m_pLabels = (char*) p_labels;
 
-	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 	sOverlayProps desc;
-	desc.m_mode = tOverlayFlagCentred;
+	desc.OverlayFlags = tOverlayFlagCentred;
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_sprites[i] = g_overlayManager.GetOverlay(desc);
+		m_Sprites[i] = g_overlayManager.GetOverlay(desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
-		m_sprites[i]->SetLayer((i == 3) + 9);
-		m_sprites[i]->SetVisibility(1);
+		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
+		m_Sprites[i]->SetLayer((i == 3) + 9);
+		m_Sprites[i]->SetVisibility(1);
 	}
 
-	m_sprites[1]->SetPosition(m_pos);
-	sPoint pos = m_pos;
-	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
-	m_sprites[0]->SetPosition(pos);
-	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
-	m_sprites[2]->SetPosition(pos);
-	m_sprites[3]->SetPosition(pos);
-	sPoint size(m_width - (c_sliderEndWidth + c_sliderEndWidth), SliderSize.m_y);
-	m_sprites[1]->SetSize(size);
-	size.m_x = c_sliderEndWidth;
-	m_sprites[0]->SetSize(size);
-	m_sprites[2]->SetSize(size);
-	m_sprites[3]->SetSize(SliderSize);
+	m_Sprites[1]->SetPosition(m_Pos);
+	sPoint pos = m_Pos;
+	pos.m_X = pos.m_X - (m_Width - c_sliderEndWidth) * 0.5f;
+	m_Sprites[0]->SetPosition(pos);
+	pos.m_X = (m_Width - c_sliderEndWidth) + pos.m_X;
+	m_Sprites[2]->SetPosition(pos);
+	m_Sprites[3]->SetPosition(pos);
+	sPoint size(m_Width - (c_sliderEndWidth + c_sliderEndWidth), SliderSize.m_Y);
+	m_Sprites[1]->SetSize(size);
+	size.m_X = c_sliderEndWidth;
+	m_Sprites[0]->SetSize(size);
+	m_Sprites[2]->SetSize(size);
+	m_Sprites[3]->SetSize(SliderSize);
 	SetSliderPosition();
 
 	sTextStringProps textDesc;
-	textDesc.m_flags = 0;
-	textDesc.m_speed = 0;
-	textDesc.m_viewport = tOverlayCameraFull;
-	textDesc.m_clip[0] = sPoint(0.0f, 0.0f);
-	textDesc.m_color = 0xffffffff;
-	textDesc.m_scale = 1.0f;
-	textDesc.m_clip[1] = sPoint(1.0f, 1.0f);
-	textDesc.m_font = m_font;
-	textDesc.m_layer = 9;
+	textDesc.TextFlags = 0;
+	textDesc.WorkTime = 0;
+	textDesc.OverlayCamera = tOverlayCameraFull;
+	textDesc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	textDesc.Colour = 0xffffffff;
+	textDesc.Scale = 1.0f;
+	textDesc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	textDesc.m_font = pFont;
+	textDesc.Layer = 9;
 	for (i = 0; i < 3; i++) {
-		m_texts[i] = g_overlayManager.GetTextString(textDesc, -1);
+		m_Texts[i] = g_overlayManager.GetTextString(textDesc, -1);
 	}
-	m_texts[0]->SetText(p_leftText, 0, 0);
-	m_texts[0]->SetScale(c_sliderLabelScale);
-	sPoint textPos = m_pos;
-	textPos.m_y = textPos.m_y + (SliderSize.m_y * 0.5f + c_sliderLabelOffset);
-	textPos.m_x = textPos.m_x - m_width * 0.5f;
-	m_texts[0]->SetPosition(textPos, -1);
-	m_texts[1]->SetText(p_rightText, 2, 0);
-	m_texts[1]->SetScale(c_sliderLabelScale);
-	textPos.m_x = textPos.m_x + m_width;
-	m_texts[1]->SetPosition(textPos, -1);
+	m_Texts[0]->SetText(p_leftText, 0, 0);
+	m_Texts[0]->SetScale(c_sliderLabelScale);
+	sPoint textPos = m_Pos;
+	textPos.m_Y = textPos.m_Y + (SliderSize.m_Y * 0.5f + c_sliderLabelOffset);
+	textPos.m_X = textPos.m_X - m_Width * 0.5f;
+	m_Texts[0]->SetPosition(textPos, -1);
+	m_Texts[1]->SetText(p_rightText, 2, 0);
+	m_Texts[1]->SetScale(c_sliderLabelScale);
+	textPos.m_X = textPos.m_X + m_Width;
+	m_Texts[1]->SetPosition(textPos, -1);
 	SetMessageText();
-	sPoint center = m_pos;
-	SetUpArrowOverlays(center, ((m_width * 0.5f)), -1, 1.0f); // match-only: double paren layer keeps the fmul after the two center loads
+	sPoint center = m_Pos;
+	SetUpArrowOverlays(center, ((m_Width * 0.5f)), -1, 1.0f); // match-only: double paren layer keeps the fmul after the two center loads
 	FindMenuItemBounds();
 }
 
@@ -567,7 +567,7 @@ void cSlider::Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, 
 void cSlider::End()
 {
 	RemoveArrowOverlays();
-	cTextString** text = &m_texts[2];
+	cTextString** text = &m_Texts[2];
 	int i = 3;
 	do {
 		if (*text) {
@@ -577,7 +577,7 @@ void cSlider::End()
 		text--;
 		i--;
 	} while (i);
-	cOverlay** sprite = &m_sprites[3];
+	cOverlay** sprite = &m_Sprites[3];
 	i = 4;
 	do {
 		if (*sprite) {
@@ -594,22 +594,22 @@ void cSlider::End()
 void cSlider::SetSliderPosition()
 {
 	sPoint pos;
-	pos = m_pos;
-	pos.m_x += (m_shown - 0.5f) * (m_width - SliderSize.m_x);
-	m_sprites[3]->SetPosition(pos);
+	pos = m_Pos;
+	pos.m_X += (m_Shown - 0.5f) * (m_Width - SliderSize.m_X);
+	m_Sprites[3]->SetPosition(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
 int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	p_changed = -1;
-	float value = m_value;
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
-	if (cursor && cursor->m_enabled) {
+	float value = m_Value;
+	cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
+	if (cursor && cursor->m_Active) {
 		int any = 0;
 		int hits[4];
 		for (int i = 0; i < 4; i++) {
-			if (cursor->IsCursorWithinOverlayBounds(m_sprites[i])) {
+			if (cursor->IsCursorWithinOverlayBounds(m_Sprites[i])) {
 				hits[i] = 1;
 				any = 1;
 			}
@@ -620,21 +620,21 @@ int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 		if (any) {
 			cursor->SetCursorActive(1);
 		}
-		if (m_dragging) {
+		if (m_Dragging) {
 			cursor->SetCursorActive(1);
 			float pos = FindMouseSliderVal();
-			if (cursor->m_buttons & 1) {
+			if (cursor->Buttons & 1) {
 				value = pos;
 			}
 			else {
 				FindNearestNotchValue(pos, value);
-				m_dragging = 0;
+				m_Dragging = 0;
 			}
 		}
-		else if (any && (cursor->m_pressed & 1)) {
+		else if (any && (cursor->EdgeButtons & 1)) {
 			float pos = FindMouseSliderVal();
 			if (hits[3]) {
-				m_dragging = 1;
+				m_Dragging = 1;
 				value = pos;
 			}
 			else {
@@ -642,10 +642,10 @@ int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 			}
 		}
 	}
-	if (!m_dragging) {
+	if (!m_Dragging) {
 		int dir = UpdateArrows(p_input, 1);
 		if (dir) {
-			value = (float) dir * m_step + value;
+			value = (float) dir * m_Step + value;
 		}
 	}
 	if (value < 0.0f) {
@@ -654,30 +654,30 @@ int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 	else if (value > 1.0f) {
 		value = 1.0f;
 	}
-	if (value != m_value) {
-		m_value = value;
-		if (!m_dragging) {
+	if (value != m_Value) {
+		m_Value = value;
+		if (!m_Dragging) {
 			p_changed = 3;
 		}
 		SetMessageText();
 	}
-	if (m_shown != m_value) {
-		if (m_dragging) {
-			m_shown = m_value;
+	if (m_Shown != m_Value) {
+		if (m_Dragging) {
+			m_Shown = m_Value;
 			SetSliderPosition();
 			return 0;
 		}
-		float diff = DIFF(m_value, m_shown);
-		if (fabs(diff) <= m_speed) {
-			m_shown = m_value;
+		float diff = DIFF(m_Value, m_Shown);
+		if (fabs(diff) <= m_Speed) {
+			m_Shown = m_Value;
 			SetSliderPosition();
 			return 0;
 		}
 		if (diff >= 0.0f) {
-			m_shown += m_speed;
+			m_Shown += m_Speed;
 		}
 		else {
-			m_shown -= m_speed;
+			m_Shown -= m_Speed;
 		}
 		SetSliderPosition();
 	}
@@ -688,7 +688,7 @@ int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 void cSlider::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	cTextString** text = m_texts;
+	cTextString** text = m_Texts;
 	int i = 3;
 	do {
 		if (*text) {
@@ -697,7 +697,7 @@ void cSlider::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 		text++;
 		i--;
 	} while (i);
-	cOverlay** sprite = m_sprites;
+	cOverlay** sprite = m_Sprites;
 	i = 4;
 	do {
 		if (*sprite) {
@@ -713,12 +713,12 @@ void cSlider::FindMenuItemBounds()
 {
 	cMenuItem::FindMenuItemBounds();
 	int i = 0;
-	cTextString** item = m_texts;
+	cTextString** item = m_Texts;
 	do {
 		sPoint min;
 		sPoint max;
 		if (i < 3) {
-			if ((*item)->m_text[0] != 0) {
+			if ((*item)->Text[0] != 0) {
 				(*item)->GetStringBounds(min, max);
 				goto bounds;
 			}
@@ -726,17 +726,17 @@ void cSlider::FindMenuItemBounds()
 		else {
 			((cOverlay*) *item)->GetOverlayBounds(min, max);
 bounds:
-			if (min.m_x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = min.m_x;
+			if (min.m_X < BoundsMin.m_X) {
+				BoundsMin.m_X = min.m_X;
 			}
-			if (min.m_y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = min.m_y;
+			if (min.m_Y < BoundsMin.m_Y) {
+				BoundsMin.m_Y = min.m_Y;
 			}
-			if (max.m_x > m_boundsMax.m_x) {
-				m_boundsMax.m_x = max.m_x;
+			if (max.m_X > BoundsMax.m_X) {
+				BoundsMax.m_X = max.m_X;
 			}
-			if (max.m_y > m_boundsMax.m_y) {
-				m_boundsMax.m_y = max.m_y;
+			if (max.m_Y > BoundsMax.m_Y) {
+				BoundsMax.m_Y = max.m_Y;
 			}
 		}
 		i++;
@@ -748,17 +748,17 @@ bounds:
 float cSlider::FindMouseSliderVal()
 {
 	sPoint mouse;
-	gTheGameManager.m_pSecondaryManager->m_pMouseControl->GetCursorPosition(mouse);
-	float width = m_width - SliderSize.m_x;
-	float left = m_pos.m_x - 0.5f * width;
+	gTheGameManager.pSecondaryManager->pMouseControl->GetCursorPosition(mouse);
+	float width = m_Width - SliderSize.m_X;
+	float left = m_Pos.m_X - 0.5f * width;
 	float right = left + width;
-	if (mouse.m_x <= left) {
+	if (mouse.m_X <= left) {
 		return 0.0f;
 	}
-	if (mouse.m_x >= right) {
+	if (mouse.m_X >= right) {
 		return 1.0f;
 	}
-	return (mouse.m_x - left) / (right - left);
+	return (mouse.m_X - left) / (right - left);
 }
 
 // 1.001f at 0x530258 is a linker-folded literal shared with objectlist.cpp (G92): written as a literal.
@@ -778,7 +778,7 @@ int cSlider::FindNearestNotchValue(float p_value, float& p_out)
 			best = i;
 			bestDist = dist;
 		}
-		notch += m_step;
+		notch += m_Step;
 		i++;
 	} while (notch <= 1.001f);
 	return best;
@@ -788,15 +788,15 @@ int cSlider::FindNearestNotchValue(float p_value, float& p_out)
 // FUNCTION: LEGORACERS2 0x41ac50
 void cSlider::SetMessageText()
 {
-	if (m_labels) {
+	if (m_pLabels) {
 		float unused;
-		int index = FindNearestNotchValue(m_value, unused);
-		m_texts[2]->SetText((unsigned char*) m_labels + index * 0x18, 1, 0);
-		m_texts[2]->SetScale(c_sliderLabelScale);
+		int index = FindNearestNotchValue(m_Value, unused);
+		m_Texts[2]->SetText((unsigned char*) m_pLabels + index * 0x18, 1, 0);
+		m_Texts[2]->SetScale(c_sliderLabelScale);
 		sPoint pos;
-		pos = m_pos;
-		pos.m_y += SliderSize.m_y * 0.5f + c_sliderLabelOffset;
-		m_texts[2]->SetPosition(pos, -1);
+		pos = m_Pos;
+		pos.m_Y += SliderSize.m_Y * 0.5f + c_sliderLabelOffset;
+		m_Texts[2]->SetPosition(pos, -1);
 	}
 }
 
@@ -804,37 +804,37 @@ void cSlider::SetMessageText()
 void cOnOff::Begin(int p_id, const sPoint& p_pos, int p_state, int p_noCentre, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
+	Id = p_id;
+	Wrap = p_wrap;
 
-	m_state = p_state;
+	m_State = p_state;
 	int label = p_state == 0;
 
 	sTextStringProps desc;
-	desc.m_color = 0xffffffff;
-	desc.m_flags = 0;
-	desc.m_scale = 1.0f;
-	desc.m_speed = 0;
-	desc.m_viewport = tOverlayCameraFull;
-	desc.m_clip[0] = sPoint(0.0f, 0.0f);
-	desc.m_clip[1] = sPoint(1.0f, 1.0f);
-	desc.m_font = m_font;
-	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(desc, -1);
-	m_text->SetPosition(p_pos, -1);
-	m_text->SetText(label, 1, 0);
+	desc.Colour = 0xffffffff;
+	desc.TextFlags = 0;
+	desc.Scale = 1.0f;
+	desc.WorkTime = 0;
+	desc.OverlayCamera = tOverlayCameraFull;
+	desc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	desc.m_font = pFont;
+	desc.Layer = 9;
+	m_pText = g_overlayManager.GetTextString(desc, -1);
+	m_pText->SetPosition(p_pos, -1);
+	m_pText->SetText(label, 1, 0);
 	FindMenuItemBounds();
 
-	float width = m_boundsMax.m_x - m_boundsMin.m_x;
+	float width = BoundsMax.m_X - BoundsMin.m_X;
 	sPoint pos;
 	pos = p_pos;
 	if (!p_noCentre) {
-		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->SetPosition(pos, -1);
+		pos.m_X = width * 0.5f + pos.m_X;
+		m_pText->SetPosition(pos, -1);
 	}
 	sPoint bracketPos;
 	bracketPos = pos;
-	bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
+	bracketPos.m_Y = m_pText->GetStringHeight() * 0.5f + bracketPos.m_Y;
 	SetUpArrowOverlays(bracketPos, width * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }
@@ -843,9 +843,9 @@ void cOnOff::Begin(int p_id, const sPoint& p_pos, int p_state, int p_noCentre, i
 void cOnOff::End()
 {
 	RemoveArrowOverlays();
-	if (m_text) {
-		m_text->Free();
-		m_text = 0;
+	if (m_pText) {
+		m_pText->Free();
+		m_pText = 0;
 	}
 	cMenuItem::End();
 }
@@ -856,15 +856,15 @@ int cOnOff::Update(int& p_changed, const sEdgeControlData& p_input)
 	p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
-		unsigned int old = m_state;
-		if (m_wrap != 0) {
-			m_state = old != 1;
+		unsigned int old = m_State;
+		if (Wrap != 0) {
+			m_State = old != 1;
 		}
 		else {
-			m_state = dir == -1;
+			m_State = dir == -1;
 		}
-		if (m_state != old) {
-			m_text->SetText(m_state == 0, 1, 0);
+		if (m_State != old) {
+			m_pText->SetText(m_State == 0, 1, 0);
 			p_changed = 3;
 		}
 	}
@@ -880,31 +880,31 @@ void cOnOff::FindMaxOnOffStringBounds(sPoint& p_min, sPoint& p_max)
 	p_max = sPoint(0.0f, 0.0f);
 	int i = 0;
 	do {
-		m_text->SetText(i == 0, 1, 0);
-		m_text->GetStringBounds(min, max);
-		if (min.m_x < p_min.m_x) {
-			p_min.m_x = min.m_x;
+		m_pText->SetText(i == 0, 1, 0);
+		m_pText->GetStringBounds(min, max);
+		if (min.m_X < p_min.m_X) {
+			p_min.m_X = min.m_X;
 		}
-		if (min.m_y < p_min.m_y) {
-			p_min.m_y = min.m_y;
+		if (min.m_Y < p_min.m_Y) {
+			p_min.m_Y = min.m_Y;
 		}
-		if (max.m_x > p_max.m_x) {
-			p_max.m_x = max.m_x;
+		if (max.m_X > p_max.m_X) {
+			p_max.m_X = max.m_X;
 		}
-		if (max.m_y > p_max.m_y) {
-			p_max.m_y = max.m_y;
+		if (max.m_Y > p_max.m_Y) {
+			p_max.m_Y = max.m_Y;
 		}
 		i++;
 	} while (i < 2);
-	m_text->SetText(m_state == 0, 1, 0);
+	m_pText->SetText(m_State == 0, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x41afd0
 void cOnOff::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+	if (m_pText) {
+		m_pText->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -915,25 +915,25 @@ void cOnOff::FindMenuItemBounds()
 	sPoint min;
 	sPoint max;
 	FindMaxOnOffStringBounds(min, max);
-	if (min.m_x < m_boundsMin.m_x) {
-		m_boundsMin.m_x = min.m_x;
+	if (min.m_X < BoundsMin.m_X) {
+		BoundsMin.m_X = min.m_X;
 	}
-	if (min.m_y < m_boundsMin.m_y) {
-		m_boundsMin.m_y = min.m_y;
+	if (min.m_Y < BoundsMin.m_Y) {
+		BoundsMin.m_Y = min.m_Y;
 	}
-	if (max.m_x > m_boundsMax.m_x) {
-		m_boundsMax.m_x = max.m_x;
+	if (max.m_X > BoundsMax.m_X) {
+		BoundsMax.m_X = max.m_X;
 	}
-	if (max.m_y > m_boundsMax.m_y) {
-		m_boundsMax.m_y = max.m_y;
+	if (max.m_Y > BoundsMax.m_Y) {
+		BoundsMax.m_Y = max.m_Y;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41b080
-cYesNo::cYesNo() : cMenuItem(-1), m_mouse(-1.0f, -1.0f), m_hover(-1)
+cYesNo::cYesNo() : cMenuItem(-1), MousePosition(-1.0f, -1.0f), MouseActiveOption(-1)
 {
 	for (int i = 0; i < 5; i++) {
-		m_texts[i] = 0;
+		pYesNoStrings[i] = 0;
 	}
 }
 
@@ -949,114 +949,114 @@ void cYesNo::Begin(int p_id, const sPoint& p_pos, int p_selected, int p_text2, i
 	int p_textB, float p_width, int p_front, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
-	m_selected = p_selected;
+	Id = p_id;
+	Wrap = p_wrap;
+	YesNoValue = p_selected;
 
 	sTextStringProps desc;
-	desc.m_flags = 0;
-	desc.m_speed = 0;
-	desc.m_viewport = tOverlayCameraFull;
-	desc.m_clip[0] = sPoint(0.0f, 0.0f);
-	desc.m_color = 0xffffffff;
-	desc.m_scale = 1.0f;
+	desc.TextFlags = 0;
+	desc.WorkTime = 0;
+	desc.OverlayCamera = tOverlayCameraFull;
+	desc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	desc.Colour = 0xffffffff;
+	desc.Scale = 1.0f;
 	int layer = (p_front ? 2 : 0) + 9;
-	desc.m_clip[1] = sPoint(1.0f, 1.0f);
-	desc.m_font = m_font;
-	desc.m_layer = layer;
+	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	desc.m_font = pFont;
+	desc.Layer = layer;
 	int i;
 	for (i = 0; i < 5; i++) {
-		m_texts[i] = g_overlayManager.GetTextString(desc, -1);
+		pYesNoStrings[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
-	m_texts[3]->SetScale(1.0f);
-	m_texts[3]->SetText(p_textA, 8, 0);
-	float widthA = m_texts[3]->StringWidth;
+	pYesNoStrings[3]->SetScale(1.0f);
+	pYesNoStrings[3]->SetText(p_textA, 8, 0);
+	float widthA = pYesNoStrings[3]->StringWidth;
 	if (widthA > p_width) {
-		m_texts[3]->SetScale(p_width / widthA);
-		m_texts[3]->SetText(p_textA, 8, 0);
+		pYesNoStrings[3]->SetScale(p_width / widthA);
+		pYesNoStrings[3]->SetText(p_textA, 8, 0);
 	}
-	m_texts[4]->SetScale(1.0f);
-	m_texts[4]->SetText(p_textB, 8, 0);
-	float widthB = m_texts[4]->StringWidth;
+	pYesNoStrings[4]->SetScale(1.0f);
+	pYesNoStrings[4]->SetText(p_textB, 8, 0);
+	float widthB = pYesNoStrings[4]->StringWidth;
 	if (widthB > p_width) {
-		m_texts[4]->SetScale(p_width / widthB);
-		m_texts[4]->SetText(p_textB, 8, 0);
+		pYesNoStrings[4]->SetScale(p_width / widthB);
+		pYesNoStrings[4]->SetText(p_textB, 8, 0);
 	}
 	// orig: both arms push their own id into one shared call (tail-merged)
 	if (p_text0 == -1) {
-		m_texts[0]->SetText(2, 0, 0);
+		pYesNoStrings[0]->SetText(2, 0, 0);
 	}
 	else {
-		m_texts[0]->SetText(p_text0, 0, 0);
+		pYesNoStrings[0]->SetText(p_text0, 0, 0);
 	}
-	m_texts[1]->SetText((unsigned char*) "/", 0, 0);
+	pYesNoStrings[1]->SetText((unsigned char*) "/", 0, 0);
 	if (p_text2 == -1) {
-		m_texts[2]->SetText(3, 0, 0);
+		pYesNoStrings[2]->SetText(3, 0, 0);
 	}
 	else {
-		m_texts[2]->SetText(p_text2, 0, 0);
+		pYesNoStrings[2]->SetText(p_text2, 0, 0);
 	}
 
 	cBGRA color;
-	if (!(~gTheGameManager.m_pMenuManager->m_activePlayers & 1)) {
+	if (!(~gTheGameManager.pMenuManager->ActivePlayers & 1)) {
 		color = NiceRedColour;
 	}
 	else {
 		color = NiceBlueColour;
 	}
 	if (p_selected != 0) {
-		m_texts[0]->SetColour(color);
+		pYesNoStrings[0]->SetColour(color);
 		cBGRA white(0xffffffffu);
-		m_texts[2]->SetColour(white);
-		m_texts[0]->m_desc.m_flags = 0x40;
-		m_texts[2]->m_desc.m_flags = 0;
+		pYesNoStrings[2]->SetColour(white);
+		pYesNoStrings[0]->Desc.TextFlags = 0x40;
+		pYesNoStrings[2]->Desc.TextFlags = 0;
 	}
 	else {
 		cBGRA white(0xffffffffu);
-		m_texts[0]->SetColour(white);
-		m_texts[2]->SetColour(color);
-		m_texts[2]->m_desc.m_flags = 0x40;
-		m_texts[0]->m_desc.m_flags = 0;
+		pYesNoStrings[0]->SetColour(white);
+		pYesNoStrings[2]->SetColour(color);
+		pYesNoStrings[2]->Desc.TextFlags = 0x40;
+		pYesNoStrings[0]->Desc.TextFlags = 0;
 	}
 
 	float widths[3];
 	float total = 0.0f;
 	for (i = 0; i < 3; i++) {
-		widths[i] = m_texts[i]->StringWidth;
+		widths[i] = pYesNoStrings[i]->StringWidth;
 		total += widths[i];
 	}
 
 	sPoint pos = p_pos;
 	if (p_textA != -1) {
-		m_texts[3]->SetPosition(pos, 9);
-		pos.m_y = pos.m_y + 0.05f;
+		pYesNoStrings[3]->SetPosition(pos, 9);
+		pos.m_Y = pos.m_Y + 0.05f;
 	}
 	if (p_textB != -1) {
-		m_texts[4]->SetPosition(pos, 9);
-		pos.m_y = pos.m_y + 0.05f;
+		pYesNoStrings[4]->SetPosition(pos, 9);
+		pos.m_Y = pos.m_Y + 0.05f;
 	}
-	pos.m_x = pos.m_x - total * 0.5f;
+	pos.m_X = pos.m_X - total * 0.5f;
 	for (i = 0; i < 3; i++) {
-		m_texts[i]->SetPosition(pos, -1);
-		pos.m_x = pos.m_x + widths[i];
+		pYesNoStrings[i]->SetPosition(pos, -1);
+		pos.m_X = pos.m_X + widths[i];
 	}
 
 	sPoint min;
 	sPoint max;
-	m_texts[0]->GetStringBounds(min, max);
-	float left = min.m_x;
-	m_texts[2]->GetStringBounds(min, max);
-	float right = max.m_x;
+	pYesNoStrings[0]->GetStringBounds(min, max);
+	float left = min.m_X;
+	pYesNoStrings[2]->GetStringBounds(min, max);
+	float right = max.m_X;
 	// orig: the height call is evaluated first (constructor arguments right to left), x stored first
-	sPoint center((right + left) * 0.5f, m_texts[0]->GetStringHeight() * 0.5f + min.m_y);
-	SetUpArrowOverlays(center, center.m_x - left, layer, 1.0f);
+	sPoint center((right + left) * 0.5f, pYesNoStrings[0]->GetStringHeight() * 0.5f + min.m_Y);
+	SetUpArrowOverlays(center, center.m_X - left, layer, 1.0f);
 
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
-	if (cursor && cursor->m_enabled) {
-		cursor->GetCursorPosition(m_mouse);
-		GetMouseActiveOption(m_hover, cursor);
+	cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
+	if (cursor && cursor->m_Active) {
+		cursor->GetCursorPosition(MousePosition);
+		GetMouseActiveOption(MouseActiveOption, cursor);
 	}
 	FindMenuItemBounds();
 }
@@ -1065,7 +1065,7 @@ void cYesNo::Begin(int p_id, const sPoint& p_pos, int p_selected, int p_text2, i
 void cYesNo::End()
 {
 	RemoveArrowOverlays();
-	cTextString** text = &m_texts[4];
+	cTextString** text = &pYesNoStrings[4];
 	int i = 5;
 	do {
 		if (*text) {
@@ -1083,53 +1083,53 @@ void cYesNo::End()
 int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	p_changed = -1;
-	int old = m_selected;
+	int old = YesNoValue;
 	int result = 0;
 	int dir = UpdateArrows(p_input, 1);
 	if (dir == -1) {
-		m_selected = 1;
+		YesNoValue = 1;
 	}
 	else if (dir == 1) {
-		m_selected = 0;
+		YesNoValue = 0;
 	}
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
-	if (cursor && cursor->m_enabled) {
-		int* hover = &m_hover;
+	cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
+	if (cursor && cursor->m_Active) {
+		int* hover = &MouseActiveOption;
 		GetMouseActiveOption(*hover, cursor);
 		if (*hover != -1) {
 			cursor->SetCursorActive(1);
 		}
 		sPoint mouse;
 		cursor->GetCursorPosition(mouse);
-		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
+		if (AbsBits(MousePosition.m_X - mouse.m_X) > 0.0001f || AbsBits(MousePosition.m_Y - mouse.m_Y) > 0.0001f) {
 			if (*hover != -1) {
-				m_selected = *hover;
+				YesNoValue = *hover;
 			}
-			m_mouse.m_x = mouse.m_x;
-			m_mouse.m_y = mouse.m_y;
+			MousePosition.m_X = mouse.m_X;
+			MousePosition.m_Y = mouse.m_Y;
 		}
-		if (cursor->m_pressed & 1) {
+		if (cursor->EdgeButtons & 1) {
 			int hovered = *hover;
 			if (hovered != -1) {
-				m_selected = hovered;
+				YesNoValue = hovered;
 				result = 2;
 			}
 		}
 	}
-	if (m_selected != old) {
-		int index = m_selected ? 0 : 2;
+	if (YesNoValue != old) {
+		int index = YesNoValue ? 0 : 2;
 		cBGRA color;
-		if (!(~gTheGameManager.m_pMenuManager->m_activePlayers & 1)) {
+		if (!(~gTheGameManager.pMenuManager->ActivePlayers & 1)) {
 			color = NiceRedColour;
 		}
 		else {
 			color = NiceBlueColour;
 		}
-		m_texts[index]->SetColour(color);
-		cTextString** other = &m_texts[2 - index];
+		pYesNoStrings[index]->SetColour(color);
+		cTextString** other = &pYesNoStrings[2 - index];
 		(*other)->SetColour(cBGRA(0xffffffff));
-		m_texts[index]->m_desc.m_flags = 0x40;
-		(*other)->m_desc.m_flags = 0;
+		pYesNoStrings[index]->Desc.TextFlags = 0x40;
+		(*other)->Desc.TextFlags = 0;
 		p_changed = 3;
 	}
 	return result;
@@ -1139,11 +1139,11 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 void cYesNo::GetMouseActiveOption(int& p_out, const cMouseControl* p_cursor)
 {
 	p_out = -1;
-	if (p_cursor->IsCursorWithinStringBounds(m_texts[0])) {
+	if (p_cursor->IsCursorWithinStringBounds(pYesNoStrings[0])) {
 		p_out = 1;
 		return;
 	}
-	if (p_cursor->IsCursorWithinStringBounds(m_texts[2])) {
+	if (p_cursor->IsCursorWithinStringBounds(pYesNoStrings[2])) {
 		p_out = 0;
 	}
 }
@@ -1152,7 +1152,7 @@ void cYesNo::GetMouseActiveOption(int& p_out, const cMouseControl* p_cursor)
 void cYesNo::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	cTextString** text = m_texts;
+	cTextString** text = pYesNoStrings;
 	int i = 5;
 	do {
 		if (*text) {
@@ -1167,29 +1167,29 @@ void cYesNo::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 void cYesNo::FindMenuItemBounds()
 {
 	cMenuItem::FindMenuItemBounds();
-	cTextString** text = m_texts;
+	cTextString** text = pYesNoStrings;
 	int i = 5;
 	do {
 		cTextString* item = *text;
-		if (item->m_text[0] != 0) {
-			sPoint min = item->m_desc.m_pos;
+		if (item->Text[0] != 0) {
+			sPoint min = item->Desc.Position;
 			sPoint max = min;
 			sPoint size;
-			size.m_x = item->StringWidth;
-			max.m_x += size.m_x;
-			size.m_y = item->GetStringHeight();
-			max.m_y += size.m_y;
-			if (min.m_x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = min.m_x;
+			size.m_X = item->StringWidth;
+			max.m_X += size.m_X;
+			size.m_Y = item->GetStringHeight();
+			max.m_Y += size.m_Y;
+			if (min.m_X < BoundsMin.m_X) {
+				BoundsMin.m_X = min.m_X;
 			}
-			if (min.m_y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = min.m_y;
+			if (min.m_Y < BoundsMin.m_Y) {
+				BoundsMin.m_Y = min.m_Y;
 			}
-			if (max.m_x > m_boundsMax.m_x) {
-				m_boundsMax.m_x = max.m_x;
+			if (max.m_X > BoundsMax.m_X) {
+				BoundsMax.m_X = max.m_X;
 			}
-			if (max.m_y > m_boundsMax.m_y) {
-				m_boundsMax.m_y = max.m_y;
+			if (max.m_Y > BoundsMax.m_Y) {
+				BoundsMax.m_Y = max.m_Y;
 			}
 		}
 		text++;
@@ -1200,49 +1200,49 @@ void cYesNo::FindMenuItemBounds()
 // FUNCTION: LEGORACERS2 0x41b840
 void cNumberSelect::ConvertValueToText()
 {
-	int value = m_value;
+	int value = m_Value;
 	int digit = value % 10;
 	if (value < 10) {
-		m_digits[0] = digit + '0';
-		m_digits[1] = 0;
+		m_Digits[0] = digit + '0';
+		m_Digits[1] = 0;
 		return;
 	}
-	m_digits[0] = (value / 10) % 10 + '0';
-	m_digits[1] = digit + '0';
-	m_digits[2] = 0;
+	m_Digits[0] = (value / 10) % 10 + '0';
+	m_Digits[1] = digit + '0';
+	m_Digits[2] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0
 void cNumberSelect::Begin(int p_id, const sPoint& p_pos, int p_value, int p_min, int p_max, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
-	m_value = p_value;
-	m_min = p_min;
-	m_max = p_max;
+	Id = p_id;
+	Wrap = p_wrap;
+	m_Value = p_value;
+	m_Min = p_min;
+	m_Max = p_max;
 
 	sTextStringProps desc;
-	desc.m_color = 0xffffffff;
-	desc.m_flags = 0;
-	desc.m_scale = 1.0f;
-	desc.m_speed = 0;
-	desc.m_viewport = tOverlayCameraFull;
-	desc.m_clip[0] = sPoint(0.0f, 0.0f);
-	desc.m_clip[1] = sPoint(1.0f, 1.0f);
-	desc.m_font = m_font;
-	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(desc, -1);
+	desc.Colour = 0xffffffff;
+	desc.TextFlags = 0;
+	desc.Scale = 1.0f;
+	desc.WorkTime = 0;
+	desc.OverlayCamera = tOverlayCameraFull;
+	desc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	desc.m_font = pFont;
+	desc.Layer = 9;
+	m_pText = g_overlayManager.GetTextString(desc, -1);
 	ConvertValueToText();
-	m_text->SetPosition(p_pos, -1);
-	m_text->SetText((unsigned char*) m_digits, 1, 0);
-	if (m_min < m_max) {
+	m_pText->SetPosition(p_pos, -1);
+	m_pText->SetText((unsigned char*) m_Digits, 1, 0);
+	if (m_Min < m_Max) {
 		FindMenuItemBounds();
 		sPoint pos;
-		pos = m_boundsMin;
-		pos += m_boundsMax;
+		pos = BoundsMin;
+		pos += BoundsMax;
 		pos *= 0.5f;
-		SetUpArrowOverlays(pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
+		SetUpArrowOverlays(pos, pos.m_X - BoundsMin.m_X, -1, 1.0f);
 	}
 	FindMenuItemBounds();
 }
@@ -1251,9 +1251,9 @@ void cNumberSelect::Begin(int p_id, const sPoint& p_pos, int p_value, int p_min,
 void cNumberSelect::End()
 {
 	RemoveArrowOverlays();
-	if (m_text) {
-		m_text->Free();
-		m_text = 0;
+	if (m_pText) {
+		m_pText->Free();
+		m_pText = 0;
 	}
 	cMenuItem::End();
 }
@@ -1264,30 +1264,30 @@ int cNumberSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 	p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
-		int min = m_min;
-		int old = m_value;
+		int min = m_Min;
+		int old = m_Value;
 		int value = dir + old;
-		m_value = value;
+		m_Value = value;
 		if (value < min) {
-			if (m_wrap) {
-				m_value = m_max;
+			if (Wrap) {
+				m_Value = m_Max;
 			}
 			else {
-				m_value = min;
+				m_Value = min;
 			}
 		}
-		else if (value > m_max) {
-			if (m_wrap) {
-				m_value = min;
+		else if (value > m_Max) {
+			if (Wrap) {
+				m_Value = min;
 			}
 			else {
-				m_value = m_max;
+				m_Value = m_Max;
 			}
 		}
-		if (m_value != old) {
+		if (m_Value != old) {
 			ConvertValueToText();
-			cTextString* text = m_text;
-			text->SetText((unsigned char*) m_digits, 1, 0);
+			cTextString* text = m_pText;
+			text->SetText((unsigned char*) m_Digits, 1, 0);
 			p_changed = 3;
 		}
 	}
@@ -1298,8 +1298,8 @@ int cNumberSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 void cNumberSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+	if (m_pText) {
+		m_pText->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -1307,44 +1307,44 @@ void cNumberSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 void cNumberSelect::FindMenuItemBounds()
 {
 	cMenuItem::FindMenuItemBounds();
-	int saved = m_value;
-	m_value = m_max;
+	int saved = m_Value;
+	m_Value = m_Max;
 	ConvertValueToText();
-	m_text->SetText((unsigned char*) m_digits, 1, 0);
-	cTextString* item = m_text;
-	sPoint min = item->m_desc.m_pos;
+	m_pText->SetText((unsigned char*) m_Digits, 1, 0);
+	cTextString* item = m_pText;
+	sPoint min = item->Desc.Position;
 	sPoint max = min;
 	sPoint size;
-	size.m_x = item->StringWidth;
-	max.m_x += size.m_x;
-	size.m_y = item->GetStringHeight();
-	max.m_y += size.m_y;
-	if (min.m_x < m_boundsMin.m_x) {
-		m_boundsMin.m_x = min.m_x;
+	size.m_X = item->StringWidth;
+	max.m_X += size.m_X;
+	size.m_Y = item->GetStringHeight();
+	max.m_Y += size.m_Y;
+	if (min.m_X < BoundsMin.m_X) {
+		BoundsMin.m_X = min.m_X;
 	}
-	if (min.m_y < m_boundsMin.m_y) {
-		m_boundsMin.m_y = min.m_y;
+	if (min.m_Y < BoundsMin.m_Y) {
+		BoundsMin.m_Y = min.m_Y;
 	}
-	if (max.m_x > m_boundsMax.m_x) {
-		m_boundsMax.m_x = max.m_x;
+	if (max.m_X > BoundsMax.m_X) {
+		BoundsMax.m_X = max.m_X;
 	}
-	if (max.m_y > m_boundsMax.m_y) {
-		m_boundsMax.m_y = max.m_y;
+	if (max.m_Y > BoundsMax.m_Y) {
+		BoundsMax.m_Y = max.m_Y;
 	}
-	m_value = saved;
+	m_Value = saved;
 	ConvertValueToText();
-	m_text->SetText((unsigned char*) m_digits, 1, 0);
+	m_pText->SetText((unsigned char*) m_Digits, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x41bbc0
 void cStringSelect::SetText(int p_index)
 {
-	m_text->SetText(m_labels[p_index], 0xd, 0);
-	int number = m_numbers[p_index];
+	m_pText->SetText(m_Labels[p_index], 0xd, 0);
+	int number = m_Numbers[p_index];
 	if (number >= 0) {
 		String24 buf;
-		sprintf(buf.m_name, "%d", number);
-		m_text->CatText((unsigned char*) buf.m_name, 1);
+		sprintf(buf.Name, "%d", number);
+		m_pText->CatText((unsigned char*) buf.Name, 1);
 	}
 }
 
@@ -1353,50 +1353,50 @@ void cStringSelect::Begin(int p_id, const sPoint& p_pos, int* p_labels, int p_co
 	int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
-	m_selected = p_selected;
-	m_count = p_count;
-	for (int i = 0; i < m_count; i++) {
-		m_labels[i] = p_labels[i];
+	Id = p_id;
+	Wrap = p_wrap;
+	m_Selected = p_selected;
+	m_Count = p_count;
+	for (int i = 0; i < m_Count; i++) {
+		m_Labels[i] = p_labels[i];
 		if (p_numbers) {
-			m_numbers[i] = p_numbers[i];
+			m_Numbers[i] = p_numbers[i];
 		}
 		else {
-			m_numbers[i] = -1;
+			m_Numbers[i] = -1;
 		}
 	}
-	m_scale = p_scale;
-	m_width = p_width;
+	m_Scale = p_scale;
+	m_Width = p_width;
 
 	sTextStringProps desc;
-	desc.m_color = 0xffffffff;
-	desc.m_flags = 0;
-	desc.m_scale = 1.0f;
-	desc.m_speed = 0;
-	desc.m_viewport = tOverlayCameraFull;
-	desc.m_clip[0] = sPoint(0.0f, 0.0f);
-	desc.m_clip[1] = sPoint(1.0f, 1.0f);
-	desc.m_font = m_font;
-	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(desc, -1);
-	m_text->SetScale(m_scale);
-	SetText(m_selected);
-	m_text->SetPosition(p_pos, -1);
+	desc.Colour = 0xffffffff;
+	desc.TextFlags = 0;
+	desc.Scale = 1.0f;
+	desc.WorkTime = 0;
+	desc.OverlayCamera = tOverlayCameraFull;
+	desc.ClipWindow[0] = sPoint(0.0f, 0.0f);
+	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
+	desc.m_font = pFont;
+	desc.Layer = 9;
+	m_pText = g_overlayManager.GetTextString(desc, -1);
+	m_pText->SetScale(m_Scale);
+	SetText(m_Selected);
+	m_pText->SetPosition(p_pos, -1);
 	FindMenuItemBounds();
 
-	float width = m_boundsMax.m_x - m_boundsMin.m_x;
+	float width = BoundsMax.m_X - BoundsMin.m_X;
 	sPoint pos;
 	pos = p_pos;
 	if (!p_noCentre) {
-		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->SetPosition(pos, -1);
+		pos.m_X = width * 0.5f + pos.m_X;
+		m_pText->SetPosition(pos, -1);
 	}
-	if (m_count > 1) {
+	if (m_Count > 1) {
 		sPoint bracketPos;
 		bracketPos = pos;
-		bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
-		SetUpArrowOverlays(bracketPos, width * 0.5f, -1, m_scale);
+		bracketPos.m_Y = m_pText->GetStringHeight() * 0.5f + bracketPos.m_Y;
+		SetUpArrowOverlays(bracketPos, width * 0.5f, -1, m_Scale);
 	}
 	FindMenuItemBounds();
 }
@@ -1405,9 +1405,9 @@ void cStringSelect::Begin(int p_id, const sPoint& p_pos, int* p_labels, int p_co
 void cStringSelect::End()
 {
 	RemoveArrowOverlays();
-	if (m_text) {
-		m_text->Free();
-		m_text = 0;
+	if (m_pText) {
+		m_pText->Free();
+		m_pText = 0;
 	}
 	cMenuItem::End();
 }
@@ -1418,25 +1418,25 @@ int cStringSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 	p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
-		int old = m_selected;
-		int selected = dir + m_selected;
-		m_selected = selected;
+		int old = m_Selected;
+		int selected = dir + m_Selected;
+		m_Selected = selected;
 		if (selected < 0) {
-			if (m_wrap != 0) {
-				m_selected = m_count - 1;
+			if (Wrap != 0) {
+				m_Selected = m_Count - 1;
 			}
 			else {
-				m_selected = 0;
+				m_Selected = 0;
 			}
 		}
 		else {
-			int last = m_count - 1;
+			int last = m_Count - 1;
 			if (selected > last) {
-				m_selected = m_wrap ? 0 : last;
+				m_Selected = Wrap ? 0 : last;
 			}
 		}
-		if (m_selected != old) {
-			SetText(m_selected);
+		if (m_Selected != old) {
+			SetText(m_Selected);
 			p_changed = 3;
 		}
 	}
@@ -1447,8 +1447,8 @@ int cStringSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 void cStringSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+	if (m_pText) {
+		m_pText->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -1456,35 +1456,35 @@ void cStringSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 void cStringSelect::FindMenuItemBounds()
 {
 	cMenuItem::FindMenuItemBounds();
-	for (int i = 0; i < m_count; i++) {
+	for (int i = 0; i < m_Count; i++) {
 		SetText(i);
 		sPoint pos;
-		pos = m_text->m_desc.m_pos;
-		float height = m_text->GetStringHeight();
-		float width = m_text->StringWidth;
-		if (width < m_width) {
-			float extra = m_width - width;
-			pos.m_x = pos.m_x - extra * 0.5f;
+		pos = m_pText->Desc.Position;
+		float height = m_pText->GetStringHeight();
+		float width = m_pText->StringWidth;
+		if (width < m_Width) {
+			float extra = m_Width - width;
+			pos.m_X = pos.m_X - extra * 0.5f;
 			width = extra + width;
 		}
 		sPoint max;
 		max = pos;
-		max.m_x += width;
-		max.m_y += height;
-		if (pos.m_x < m_boundsMin.m_x) {
-			m_boundsMin.m_x = pos.m_x;
+		max.m_X += width;
+		max.m_Y += height;
+		if (pos.m_X < BoundsMin.m_X) {
+			BoundsMin.m_X = pos.m_X;
 		}
-		if (pos.m_y < m_boundsMin.m_y) {
-			m_boundsMin.m_y = pos.m_y;
+		if (pos.m_Y < BoundsMin.m_Y) {
+			BoundsMin.m_Y = pos.m_Y;
 		}
-		if (max.m_x > m_boundsMax.m_x) {
-			m_boundsMax.m_x = max.m_x;
+		if (max.m_X > BoundsMax.m_X) {
+			BoundsMax.m_X = max.m_X;
 		}
-		if (max.m_y > m_boundsMax.m_y) {
-			m_boundsMax.m_y = max.m_y;
+		if (max.m_Y > BoundsMax.m_Y) {
+			BoundsMax.m_Y = max.m_Y;
 		}
 	}
-	SetText(m_selected);
+	SetText(m_Selected);
 }
 
 // The items' Initialise (VTable0x04): out of line in the PS2 Menu Items.cpp (global there). Identical
@@ -1493,37 +1493,37 @@ void cStringSelect::FindMenuItemBounds()
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cDial::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cSlider::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cOnOff::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cYesNo::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cNumberSelect::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cStringSelect::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED

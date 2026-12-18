@@ -13,8 +13,8 @@ struct sObjectDesc;
 
 // Data of the "PLAYER DEMANDS WEAPON" message.
 struct sCarAIEventRecord {
-	cLegoRacer* m_racer;  // 0x00 UNSURE-NAME
-	int m_weaponType;     // 0x04 UNSURE-NAME
+	cLegoRacer* m_pRacer;  // 0x00 UNSURE-NAME
+	int m_WeaponType;     // 0x04 UNSURE-NAME
 };
 
 // SIZE 0x32c
@@ -36,11 +36,11 @@ public:
 	// FUNCTION: LEGORACERS2 0x455cf0
 	virtual void EndCutScene()
 	{
-		m_state = tCarAIStateDriving;
-		m_locked = 0;
+		m_State = tCarAIStateDriving;
+		m_Locked = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int HasAIReachedTarget() { return m_aiReachedTarget; } // VTable0x6c
+	virtual int HasAIReachedTarget() { return m_AiReachedTarget; } // VTable0x6c
 
 	void UpdateLockedState();
 	void DoWeaponUsage(cLegoWeapon* p_weapon);
@@ -69,35 +69,35 @@ public:
 	void Following(float p_time);
 	void MrHatesHatesYouAll();
 
-	int m_carNumber;             // 0x2a8 from RefCount; picks the AIProfiles row. UNSURE-NAME
-	int m_takeShortcuts;         // 0x2ac set on foot or on low health; lets the path search take shortcuts. UNSURE-NAME
-	int m_forward;               // 0x2b0 nonzero: driving along the track direction. UNSURE-NAME
+	int m_CarNumber;             // 0x2a8 from RefCount; picks the AIProfiles row. UNSURE-NAME
+	int m_TakeShortcuts;         // 0x2ac set on foot or on low health; lets the path search take shortcuts. UNSURE-NAME
+	int m_Forward;               // 0x2b0 nonzero: driving along the track direction. UNSURE-NAME
 	int m_unk0x2b4;              // 0x2b4
 	int m_unk0x2b8;              // 0x2b8
-	int m_usingRage;             // 0x2bc holds the rage button down. UNSURE-NAME
-	float m_stateTimer;          // 0x2c0 countdown of the timed states; time off line while driving. UNSURE-NAME
-	float m_followDist;          // 0x2c4 Following: distance to the target last update. UNSURE-NAME
-	int m_state;                 // 0x2c8 eCarAIState. UNSURE-NAME
-	float m_speed;               // 0x2cc length of the car's velocity. UNSURE-NAME
-	float m_wrongWayTime;        // 0x2d0 time the next checkpoint has been behind the car. UNSURE-NAME
-	float m_checkpointTestTime;  // 0x2d4 time since the last CheckpointTest. UNSURE-NAME
-	float m_stuckTime;           // 0x2d8 grows while stopped or in one quad; above a limit: back out. UNSURE-NAME
+	int m_UsingRage;             // 0x2bc holds the rage button down. UNSURE-NAME
+	float m_StateTimer;          // 0x2c0 countdown of the timed states; time off line while driving. UNSURE-NAME
+	float m_FollowDist;          // 0x2c4 Following: distance to the target last update. UNSURE-NAME
+	int m_State;                 // 0x2c8 eCarAIState. UNSURE-NAME
+	float m_Speed;               // 0x2cc length of the car's velocity. UNSURE-NAME
+	float m_WrongWayTime;        // 0x2d0 time the next checkpoint has been behind the car. UNSURE-NAME
+	float m_CheckpointTestTime;  // 0x2d4 time since the last CheckpointTest. UNSURE-NAME
+	float m_StuckTime;           // 0x2d8 grows while stopped or in one quad; above a limit: back out. UNSURE-NAME
 	int m_unk0x2dc;              // 0x2dc
-	float m_straightTime;        // 0x2e0 time spent steering nearly straight. UNSURE-NAME
-	float m_fireTimer;           // 0x2e4 how much longer to hold (or wait to press) fire. UNSURE-NAME
-	float m_weaponHeldTime;      // 0x2e8 time a weapon has been held unused; then fire. UNSURE-NAME
-	Vector m_velocity;           // 0x2ec the car's velocity, normalised when moving. UNSURE-NAME
-	Vector m_fallbackPos;        // 0x2f8 respawn position used when the saved one is in a kill sphere. UNSURE-NAME
+	float m_StraightTime;        // 0x2e0 time spent steering nearly straight. UNSURE-NAME
+	float m_FireTimer;           // 0x2e4 how much longer to hold (or wait to press) fire. UNSURE-NAME
+	float m_WeaponHeldTime;      // 0x2e8 time a weapon has been held unused; then fire. UNSURE-NAME
+	Vector m_Velocity;           // 0x2ec the car's velocity, normalised when moving. UNSURE-NAME
+	Vector m_FallbackPos;        // 0x2f8 respawn position used when the saved one is in a kill sphere. UNSURE-NAME
 	int m_unk0x304;              // 0x304
-	int m_targetAhead;           // 0x308 an interaction found something ahead; Nemesis fires. UNSURE-NAME
-	float m_lateralOffset;       // 0x30c offset from the path, as a fraction of the quad width. UNSURE-NAME
-	float m_pathOffset;          // 0x310 wanted offset, eased towards m_targetPathOffset. UNSURE-NAME
-	float m_targetPathOffset;    // 0x314 UNSURE-NAME
-	int m_stuckRespawn;          // 0x318 the next PinkMe uses m_savedPos, set by IAmStuckHelpMe. UNSURE-NAME
-	float m_demandTimer;         // 0x31c Dino boss: time since the last weapon demand. UNSURE-NAME
-	float m_demandInterval;      // 0x320 Dino boss: time between weapon demands. UNSURE-NAME
-	int m_isDinoBoss;            // 0x324 UNSURE-NAME
-	cGeneralMobile* m_targetCar; // 0x328 car the path search heads for. UNSURE-NAME
+	int m_TargetAhead;           // 0x308 an interaction found something ahead; Nemesis fires. UNSURE-NAME
+	float m_LateralOffset;       // 0x30c offset from the path, as a fraction of the quad width. UNSURE-NAME
+	float m_PathOffset;          // 0x310 wanted offset, eased towards m_targetPathOffset. UNSURE-NAME
+	float m_TargetPathOffset;    // 0x314 UNSURE-NAME
+	int m_StuckRespawn;          // 0x318 the next PinkMe uses m_savedPos, set by IAmStuckHelpMe. UNSURE-NAME
+	float m_DemandTimer;         // 0x31c Dino boss: time since the last weapon demand. UNSURE-NAME
+	float m_DemandInterval;      // 0x320 Dino boss: time between weapon demands. UNSURE-NAME
+	int m_IsDinoBoss;            // 0x324 UNSURE-NAME
+	cGeneralMobile* m_pTargetCar; // 0x328 car the path search heads for. UNSURE-NAME
 
 	static int RefCount; // 0x56f818
 	void DumpAIStateToDebug(); // PS2 (no PC body; return type assumed)

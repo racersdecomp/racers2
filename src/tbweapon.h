@@ -85,31 +85,31 @@ public:
 
 	int m_unk0x194;               // 0x194
 	int m_unk0x198;               // 0x198
-	float m_time;                 // 0x19c seconds since the shot
-	float m_radius;               // 0x1a0 radius of the sphere
+	float m_Time;                 // 0x19c seconds since the shot
+	float m_Radius;               // 0x1a0 radius of the sphere
 	int m_unk0x1a4;               // 0x1a4
-	float m_radiusSpeed;          // 0x1a8
-	float m_fade;                 // 0x1ac 0 - 1
-	eThunderBallState m_state;                  // 0x1b0 2 charging / flying, 3 blast, 4 fading
-	int m_phase;                  // 0x1b4 0 waiting, 1 released, 2 charging
-	int m_wavePhase;              // 0x1b8 0 - 16, rotates the wobble
-	int m_hit[8];                 // 0x1bc per racer: already hit
-	cRenderGroup* m_mesh;           // 0x1dc
-	float* m_params;              // 0x1e0 the material's colours
-	int m_material;               // 0x1e4
-	int m_tex1;                   // 0x1e8 bubble texture
-	int m_tex2;                   // 0x1ec sky box texture
-	sMaterialColourValue m_color0; // 0x1f0
-	sMaterialColourValue m_color1; // 0x200
-	cBGRA m_blastColor0;         // 0x210
-	cBGRA m_blastColor1;         // 0x214
-	Vector m_pos;                  // 0x218
-	Vector m_angle;                // 0x224
-	Vector m_angleSpeed;           // 0x230
-	Quaternion m_quat;                 // 0x23c
-	cSoundVoice* m_fire;          // 0x24c "Fire"
-	cSoundVoice* m_drop;          // 0x250 "Drop"
-	cSoundVoice* m_charge;        // 0x254 "Charge"
+	float m_RadiusSpeed;          // 0x1a8
+	float m_Fade;                 // 0x1ac 0 - 1
+	eThunderBallState m_State;                  // 0x1b0 2 charging / flying, 3 blast, 4 fading
+	int m_Phase;                  // 0x1b4 0 waiting, 1 released, 2 charging
+	int m_WavePhase;              // 0x1b8 0 - 16, rotates the wobble
+	int m_Hit[8];                 // 0x1bc per racer: already hit
+	cRenderGroup* m_pMesh;           // 0x1dc
+	float* m_pParams;              // 0x1e0 the material's colours
+	int m_Material;               // 0x1e4
+	int m_Tex1;                   // 0x1e8 bubble texture
+	int m_Tex2;                   // 0x1ec sky box texture
+	sMaterialColourValue m_Color0; // 0x1f0
+	sMaterialColourValue m_Color1; // 0x200
+	cBGRA m_BlastColor0;         // 0x210
+	cBGRA m_BlastColor1;         // 0x214
+	Vector m_Pos;                  // 0x218
+	Vector m_Angle;                // 0x224
+	Vector m_AngleSpeed;           // 0x230
+	Quaternion m_Quat;                 // 0x23c
+	cSoundVoice* m_pFire;          // 0x24c "Fire"
+	cSoundVoice* m_pDrop;          // 0x250 "Drop"
+	cSoundVoice* m_pCharge;        // 0x254 "Charge"
 };
 
 #endif // TBWEAPON_H

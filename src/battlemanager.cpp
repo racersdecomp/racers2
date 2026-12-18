@@ -26,7 +26,7 @@
 // 0x52f4xx block are written as literals.
 
 // FUNCTION: LEGORACERS2 0x406040
-cBattleManager::cBattleManager(sInitBattleManager* p_desc) : cObject(tGeneral, p_desc, 0), m_state(8)
+cBattleManager::cBattleManager(sInitBattleManager* p_desc) : cObject(tGeneral, p_desc, 0), m_State(8)
 {
 }
 
@@ -45,48 +45,48 @@ int cBattleManager::UpdateObject(float p_dt)
 	int count;
 	int human;
 
-	p_dt = p_dt + m_time;
-	m_time = p_dt;
+	p_dt = p_dt + m_Time;
+	m_Time = p_dt;
 
-	switch (m_state) {
+	switch (m_State) {
 	case tBattleStateStart:
 		FUN_inline_GetLoopTimeController()->ResetTimer(0);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
-		if (gpRaceData->m_gameType == tGameTypeNetwork) {
+		if (gpRaceData->GameType == tGameTypeNetwork) {
 			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 1);
 			gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
-			m_slots[i].m_score = 100.0f;
-			m_slots[i].m_out = 0;
-			m_slots[i].m_rank = 1;
+			m_Slots[i].m_Score = 100.0f;
+			m_Slots[i].m_Out = 0;
+			m_Slots[i].m_Rank = 1;
 		}
 
-		m_nextScore = -1000.0f;
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_racerControl == tRacerControlHuman) {
-				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
+		m_NextScore = -1000.0f;
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_RacerControl == tRacerControlHuman) {
+				gTheGameManager.pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		gTheGameManager.SetCamerasActive();
-		m_state = tBattleStateIntro;
-		m_time = 0.0f;
-		gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x153, sPoint(0.5f, 0.5f), 0.8f);
+		m_State = tBattleStateIntro;
+		m_Time = 0.0f;
+		gTheGameManager.pSecondaryManager->pMessageBox->Begin(0x153, sPoint(0.5f, 0.5f), 0.8f);
 		gTheGameManager.PlayMusic(tMusicWorld, 1);
 		FUN_inline_GetLoopTimeController()->ResetTimer(0);
 		break;
 	case tBattleStateIntro:
 		UpdateBattleInfo();
-		if (m_time >= 5.0f) {
-			m_time = 0.0f;
-			m_state = tBattleStateWaitToPlay;
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (m_Time >= 5.0f) {
+			m_Time = 0.0f;
+			m_State = tBattleStateWaitToPlay;
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(0);
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x154, sPoint(0.5f, 0.5f), 0.8f);
+				gTheGameManager.pSecondaryManager->pMessageBox->Begin(0x154, sPoint(0.5f, 0.5f), 0.8f);
 			}
 
 			gTheGameManager.PlayMusic(tMusicWorld, 2);
@@ -96,24 +96,24 @@ int cBattleManager::UpdateObject(float p_dt)
 		break;
 	case tBattleStateWaitToPlay:
 		if (p_dt >= 1.0f) {
-			m_time = 0.0f;
-			m_state = tBattleStatePlaying;
-			gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
+			m_Time = 0.0f;
+			m_State = tBattleStatePlaying;
+			gTheGameManager.pSecondaryManager->pMessageBox->End();
 		}
 
 		// fall through
 	case tBattleStatePlaying:
 		count = 0;
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_mode != 1) {
-				if (m_slots[i].m_out == 0) {
-					m_slots[i].m_out = 1;
-					m_slots[i].m_score = m_nextScore;
-					m_nextScore = m_nextScore + 100.0f;
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_Mode != 1) {
+				if (m_Slots[i].m_Out == 0) {
+					m_Slots[i].m_Out = 1;
+					m_Slots[i].m_Score = m_NextScore;
+					m_NextScore = m_NextScore + 100.0f;
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(tRacerControlComputer);
 					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
-					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
-						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
+					if ((FUN_inline_Session()->m_ServerState >= 7 && FUN_inline_Session()->m_ServerState < 10) ||
+						(FUN_inline_Session()->m_ClientState >= 9 && FUN_inline_Session()->m_ClientState < 12)) {
 						FUN_inline_Session()->NetworkRacerFinished(gpRaceData->FUN_inline_Racer(i)->GetPlayerId());
 					}
 				}
@@ -123,80 +123,80 @@ int cBattleManager::UpdateObject(float p_dt)
 		}
 
 		UpdateBattleInfo();
-		if (count >= gpRaceData->m_numberOfRacers - 1) {
-			m_state = tBattleStateResult;
-			m_time = 0.0f;
+		if (count >= gpRaceData->NumberOfRacers - 1) {
+			m_State = tBattleStateResult;
+			m_Time = 0.0f;
 			gpInputSystem->SwitchAllForceFeedback(0);
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-				if (m_slots[i].m_out == 0) {
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+				if (m_Slots[i].m_Out == 0) {
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(tRacerControlComputer);
 					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
 				}
 			}
 
-			if (gpRaceData->m_gameType != tGameTypeNetwork) {
+			if (gpRaceData->GameType != tGameTypeNetwork) {
 				float y = 0.25f;
-				if (m_slots[0].m_out != 0) {
+				if (m_Slots[0].m_Out != 0) {
 					y = 0.75f;
 				}
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sPoint(0.5f, y), 0.8f);
+				gTheGameManager.pSecondaryManager->pMessageBox->Begin(0x210, sPoint(0.5f, y), 0.8f);
 				return 1;
 			}
 
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				if (gpRaceData->FUN_inline_Racer(i)->GetPlayerKind() == 1) {
 					human = i;
 				}
 			}
 
 			FUN_inline_Session()->NetworkRacerFinished(gpRaceData->FUN_inline_Racer(human)->GetPlayerId());
-			if (m_slots[human].m_out != 0) {
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x211, sPoint(0.5f, 0.5f), 0.8f);
+			if (m_Slots[human].m_Out != 0) {
+				gTheGameManager.pSecondaryManager->pMessageBox->Begin(0x211, sPoint(0.5f, 0.5f), 0.8f);
 			}
 			else {
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sPoint(0.5f, 0.5f), 0.8f);
+				gTheGameManager.pSecondaryManager->pMessageBox->Begin(0x210, sPoint(0.5f, 0.5f), 0.8f);
 			}
 
-			if (FUN_inline_Session()->m_mode == eNetControlModeServer) {
-				m_state = tBattleStateNetWaitEnd;
+			if (FUN_inline_Session()->m_Mode == eNetControlModeServer) {
+				m_State = tBattleStateNetWaitEnd;
 			}
 		}
 
 		break;
 	case tBattleStateNetWaitEnd:
 		if (FUN_inline_Session()->CanEndRace() != 0) {
-			m_time = 0.0f;
-			m_state = tBattleStateResult;
+			m_Time = 0.0f;
+			m_State = tBattleStateResult;
 			gpInputSystem->SwitchAllForceFeedback(0);
 		}
 
 		break;
 	case tBattleStateResult:
 		if (p_dt >= 5.0f) {
-			if (gpRaceData->m_gameType == tGameTypeNetwork) {
-				if (FUN_inline_Session()->m_mode == eNetControlModeClient) {
-					m_state = tBattleStateFinished;
-					m_time = 0.0f;
+			if (gpRaceData->GameType == tGameTypeNetwork) {
+				if (FUN_inline_Session()->m_Mode == eNetControlModeClient) {
+					m_State = tBattleStateFinished;
+					m_Time = 0.0f;
 					break;
 				}
 
-				m_state = tBattleStateWaitButton;
-				m_time = 0.0f;
+				m_State = tBattleStateWaitButton;
+				m_Time = 0.0f;
 				break;
 			}
 
-			m_state = tBattleStateWaitButton;
-			m_time = 0.0f;
+			m_State = tBattleStateWaitButton;
+			m_Time = 0.0f;
 		}
 
 		break;
 	case tBattleStateWaitButton:
 		if (CheckHumanRacersForButtonPress(-1) != 0) {
-			gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
-			gTheGameManager.m_pHUDManager->ClearAllHUDs();
-			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
-			m_state = tBattleStateFinished;
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			gTheGameManager.pSecondaryManager->pMessageBox->End();
+			gTheGameManager.pHUDManager->ClearAllHUDs();
+			gTheGameManager.pSecondaryManager->StartMenu(tMenuPostRace);
+			m_State = tBattleStateFinished;
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 			}
 		}
@@ -218,11 +218,11 @@ void cBattleManager::UpdateBattleInfo()
 	int found;
 	float top;
 
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		m_slots[i].m_rank = -1;
-		if (m_slots[i].m_out == 0) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		m_Slots[i].m_Rank = -1;
+		if (m_Slots[i].m_Out == 0) {
 			cLegoCar* car = (cLegoCar*) gpRaceData->FUN_inline_Racer(i)->GetCurrentMobile();
-			m_slots[i].m_score = car->m_health / car->m_maxHealth;
+			m_Slots[i].m_Score = car->m_Health / car->m_maxHealth;
 		}
 	}
 
@@ -231,9 +231,9 @@ void cBattleManager::UpdateBattleInfo()
 		best = 0;
 		found = 0;
 		top = -1100.0f;
-		for (j = 0; j < gpRaceData->m_numberOfRacers; j++) {
-			if (m_slots[j].m_rank < 0 && top < m_slots[j].m_score) {
-				top = m_slots[j].m_score;
+		for (j = 0; j < gpRaceData->NumberOfRacers; j++) {
+			if (m_Slots[j].m_Rank < 0 && top < m_Slots[j].m_Score) {
+				top = m_Slots[j].m_Score;
 				best = j;
 				found = 1;
 			}
@@ -243,7 +243,7 @@ void cBattleManager::UpdateBattleInfo()
 			break;
 		}
 
-		m_slots[best].m_rank = rank;
+		m_Slots[best].m_Rank = rank;
 		rank++;
 	}
 }
@@ -253,7 +253,7 @@ cLegoRacer* cBattleManager::GetOpponent(cLegoRacer* p_car)
 {
 	cLegoRacer* other = 0;
 
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		if (gpRaceData->m_pRacer[i] != p_car) {
 			other = gpRaceData->m_pRacer[i];
 		}
@@ -265,16 +265,16 @@ cLegoRacer* cBattleManager::GetOpponent(cLegoRacer* p_car)
 // FUNCTION: LEGORACERS2 0x406810 FOLDED
 int cBattleManager::CheckHumanRacersForButtonPress(int p_mask)
 {
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman) {
 			cControlData* input = ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetControlData(1);
-			if (p_mask & ((input->m_buttons[0] << 8) | input->m_buttons[1])) {
+			if (p_mask & ((input->m_Buttons[0] << 8) | input->m_Buttons[1])) {
 				return 1;
 			}
 		}
 	}
 
-	return gTheGameManager.m_pSecondaryManager->GetButtonPressed(1);
+	return gTheGameManager.pSecondaryManager->GetButtonPressed(1);
 }
 
 // FUNCTION: LEGORACERS2 0x406880
@@ -282,19 +282,19 @@ void cBattleManager::EndBattle(int p_flag)
 {
 	int i;
 
-	gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
-	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	if (gpRaceData->m_gameType == tGameTypeNetwork) {
+	gTheGameManager.pSecondaryManager->pMessageBox->End();
+	gTheGameManager.pHUDManager->ClearAllHUDs();
+	if (gpRaceData->GameType == tGameTypeNetwork) {
 		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		gpRaceData->FUN_inline_Racer(i)->SetDefaultMode();
 		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
-	m_state = tBattleStateEnded;
-	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
+	m_State = tBattleStateEnded;
+	gTheGameManager.pWeaponsManager->DeActivateAllWeapons();
 	if (p_flag != 0) {
 		gTheGameManager.DestroyTrack();
 	}
@@ -306,7 +306,7 @@ void cBattleManager::EndBattle(int p_flag)
 void cBattleManager::RestartBattle()
 {
 	EndBattle(0);
-	m_state = tBattleStateStart;
+	m_State = tBattleStateStart;
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 }
 
@@ -314,16 +314,16 @@ void cBattleManager::RestartBattle()
 void cBattleManager::QuitBattle()
 {
 	EndBattle(1);
-	gTheGameManager.m_gameState = tGSDestroyWorld;
-	gTheGameManager.m_waiting = 0;
+	gTheGameManager.GameState = tGSDestroyWorld;
+	gTheGameManager.Waiting = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x406980
 int cBattleManager::GetFightPosition(cLegoRacer* p_car)
 {
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		if (gpRaceData->m_pRacer[i] == p_car) {
-			return m_slots[i].m_rank;
+			return m_Slots[i].m_Rank;
 		}
 	}
 

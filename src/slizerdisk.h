@@ -19,28 +19,28 @@ struct sSlizerVecPair {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sSlizerVecPair() {}
 
-	Vector m_pos;
-	unsigned int m_colour; // colour
-	float m_u;        // u
-	float m_v;        // v
+	Vector m_Pos;
+	unsigned int m_Colour; // colour
+	float m_U;        // u
+	float m_V;        // v
 };
 
 // The first two fields sit in a base with its own constructor, so the type store and the store at +0x08
 // belong to two constructors. Which fields formed the base is a guess.
 struct sSlizerVertexHead {
-	sSlizerVertexHead(int p_type) : m_type(p_type) {}
+	sSlizerVertexHead(int p_type) : m_Type(p_type) {}
 
-	int m_type;                   // 0x00 2 (the record is a cPolygon). UNSURE-NAME
-	int m_blend;                  // 0x04 2, transparency mode. UNSURE-NAME
+	int m_Type;                   // 0x00 2 (the record is a cPolygon). UNSURE-NAME
+	int m_Blend;                  // 0x04 2, transparency mode. UNSURE-NAME
 };
 // One of the 0x40 vertex records of the disk's trail ribbon (0x70 bytes).
 struct sSlizerVertex : public sSlizerVertexHead {
-	sSlizerVertex() : sSlizerVertexHead(2), m_flags(0) {}
+	sSlizerVertex() : sSlizerVertexHead(2), m_Flags(0) {}
 
-	short m_flags;                // 0x08 0. UNSURE-NAME
+	short m_Flags;                // 0x08 0. UNSURE-NAME
 	short m_unk0x0a;              // 0x0a
-	int m_texture;                // 0x0c effect handle
-	sSlizerVecPair m_corners[4];  // 0x10
+	int m_Texture;                // 0x0c effect handle
+	sSlizerVecPair m_Corners[4];  // 0x10
 };
 
 // The disk's sensor object: a small mobile ("disk sensor.md2") that follows the disk and records
@@ -64,20 +64,20 @@ public:
 	int GetSensorInfo(cCollisionInfo* p_out); // copy the result out, 0 if there is none
 	void SetSensorPosition(const Vector& p_pos, const Vector& p_dir, const Vector& p_vel);
 
-	int m_hitCount;    // 0x180 hit count
-	Vector m_hitNormal;  // 0x184 hit normal
-	float m_hitDistance;  // 0x190 smallest distance
-	Vector m_sweepDir;  // 0x194 sweep direction PS2? SensorPosition
+	int m_HitCount;    // 0x180 hit count
+	Vector m_HitNormal;  // 0x184 hit normal
+	float m_HitDistance;  // 0x190 smallest distance
+	Vector m_SweepDir;  // 0x194 sweep direction PS2? SensorPosition
 };
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
 struct sSlizerTrail {
-	Vector m_pos;  // 0x00 position
-	Vector m_left;  // 0x0c left edge of the ribbon
-	Vector m_right;  // 0x18 right edge of the ribbon
-	Vector m_side;  // 0x24 sideways direction
-	float m_width;  // 0x30 half width (grows)
-	float m_life;  // 0x34 age, 0 when unused
+	Vector m_Pos;  // 0x00 position
+	Vector m_Left;  // 0x0c left edge of the ribbon
+	Vector m_Right;  // 0x18 right edge of the ribbon
+	Vector m_Side;  // 0x24 sideways direction
+	float m_Width;  // 0x30 half width (grows)
+	float m_Life;  // 0x34 age, 0 when unused
 };
 
 // The slizer disk weapon ("Weapon slizer"), 0x2cb8 bytes. Created by hand, not through an object
@@ -126,22 +126,22 @@ public:
 	void LoadSounds();
 	void FreeSounds();
 
-	float m_time;                     // 0x194 time since launch / since the weapon was taken
-	float m_spinAngle;                // 0x198 spin angle
-	float m_spinPhase;                // 0x19c spin phase
-	int m_launched;                 // 0x1a0
-	Vector m_launchDir;               // 0x1a4 launch direction
-	Vector m_up;              // 0x1b0
-	float m_speed;              // 0x1bc
-	Vector m_targetVel;              // 0x1c0 target velocity
-	Vector m_targetUp;              // 0x1cc
-	int m_bounceCount;                // 0x1d8 bounce count
+	float m_Time;                     // 0x194 time since launch / since the weapon was taken
+	float m_SpinAngle;                // 0x198 spin angle
+	float m_SpinPhase;                // 0x19c spin phase
+	int m_Launched;                 // 0x1a0
+	Vector m_LaunchDir;               // 0x1a4 launch direction
+	Vector m_Up;              // 0x1b0
+	float m_Speed;              // 0x1bc
+	Vector m_TargetVel;              // 0x1c0 target velocity
+	Vector m_TargetUp;              // 0x1cc
+	int m_BounceCount;                // 0x1d8 bounce count
 	cWeaponSensor* m_pSensor;       // 0x1dc
-	cParticle* m_particles[0x30]; // 0x1e0 particles from the pool at 0x67a318
-	int m_particleIndex;                // 0x2a0
-	sSlizerTrail m_trail[0x40]; // 0x2a4
-	sSlizerVertex m_polys[0x40]; // 0x10a4
-	int m_trailHead;               // 0x2ca4
+	cParticle* m_Particles[0x30]; // 0x1e0 particles from the pool at 0x67a318
+	int m_ParticleIndex;                // 0x2a0
+	sSlizerTrail m_Trail[0x40]; // 0x2a4
+	sSlizerVertex m_Polys[0x40]; // 0x10a4
+	int m_TrailHead;               // 0x2ca4
 	cSoundVoice* m_pFireSound;      // 0x2ca8 "SL_FIRE"
 	cSoundVoice* m_pFlySound;      // 0x2cac "SL_FLY"
 	cSoundVoice* m_pBounceSound;      // 0x2cb0 "SL_BOUNCE"

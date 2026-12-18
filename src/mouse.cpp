@@ -20,7 +20,7 @@ int cMouseDevice::SetAxisRange(const DIDEVICEOBJECTINSTANCE* p_object)
 		range.diph.dwHow = DIPH_BYOFFSET;
 		range.lMin = -255;
 		range.lMax = 255;
-		g_mouseRangeResult = m_device->SetProperty(DIPROP_RANGE, &range.diph);
+		g_mouseRangeResult = Device->SetProperty(DIPROP_RANGE, &range.diph);
 	}
 
 	return 1;
@@ -35,14 +35,14 @@ BOOL CALLBACK EnumMouseObjectsCallback(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOI
 // FUNCTION: LEGORACERS2 0x4ec470
 int cMouseDevice::UpdateFromHardware(int p_flag)
 {
-	if (m_device) {
-		g_mouseRangeResult = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
+	if (Device) {
+		g_mouseRangeResult = Device->GetDeviceState(sizeof(DIMOUSESTATE), &m_State);
 
 		if (g_mouseRangeResult) {
-			g_mouseRangeResult = m_device->Acquire();
+			g_mouseRangeResult = Device->Acquire();
 
 			if (!g_mouseRangeResult) {
-				g_mouseRangeResult = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
+				g_mouseRangeResult = Device->GetDeviceState(sizeof(DIMOUSESTATE), &m_State);
 			}
 		}
 	}
@@ -53,11 +53,11 @@ int cMouseDevice::UpdateFromHardware(int p_flag)
 // FUNCTION: LEGORACERS2 0x4ec4d0
 int cMouseDevice::IsButtonDown(unsigned int p_button)
 {
-	if (p_button >= m_caps.dwButtons) {
+	if (p_button >= Caps.dwButtons) {
 		return 0;
 	}
 
-	return m_state.rgbButtons[p_button] != 0;
+	return m_State.rgbButtons[p_button] != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ec500
@@ -67,13 +67,13 @@ float cMouseDevice::GetAxisPosition(int p_axis)
 
 	switch (p_axis) {
 	case 0:
-		value = m_state.lX * g_mouseScale;
+		value = m_State.lX * g_mouseScale;
 		break;
 	case 1:
-		value = m_state.lY * g_mouseScale;
+		value = m_State.lY * g_mouseScale;
 		break;
 	case 2:
-		value = m_state.lZ * g_mouseScale;
+		value = m_State.lZ * g_mouseScale;
 		break;
 	}
 

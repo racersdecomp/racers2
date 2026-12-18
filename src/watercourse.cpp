@@ -28,52 +28,52 @@ static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 
 // FUNCTION: LEGORACERS2 0x500290
 sInitWaterCourse::sInitWaterCourse()
-	: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_origin(0.0f, 0.0f, 0.0f)
+	: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_Origin(0.0f, 0.0f, 0.0f)
 {
 	m_numPoints = 8;
 
 	Vector p(-15.0f, 0.0f, 0.0f);
 	for (int i = 0; i < m_numPoints; i++) {
-		m_points[i].m_pos = p;
-		m_points[i].m_length = 1.0f;
-		m_points[i].m_width = 5.0f;
+		m_Points[i].m_Pos = p;
+		m_Points[i].m_Length = 1.0f;
+		m_Points[i].m_Width = 5.0f;
 		p += Vector(10.0f, 0.0f, 0.0f);
 	}
 
-	m_material.m_diffuse = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.0f);
-	m_material.m_ambient = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
-	m_material.m_specular = sMaterialColourValue(0.2f, 0.2f, 0.2f, 0.0f);
-	sMaterialColourValue& em = m_material.m_emissive; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	m_Material.m_Diffuse = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.0f);
+	m_Material.m_Ambient = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
+	m_Material.m_Specular = sMaterialColourValue(0.2f, 0.2f, 0.2f, 0.0f);
+	sMaterialColourValue& em = m_Material.m_Emissive; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	em = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	m_material.m_power = 10.0f;
-	m_material.m_transparency = 0.0f;
-	m_material.m_transparencyType = tNotTransparent;
-	sFileName& tex = m_texture0; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	tex.m_name[0] = 0;
-	m_scrollSpeed0 = 1.0f;
-	m_scrollSpeed1 = 1.0f;
-	m_rippleScale = 1.0f;
-	m_rippleBuild = 1.0f;
+	m_Material.m_Power = 10.0f;
+	m_Material.m_Transparency = 0.0f;
+	m_Material.m_TransparencyType = tNotTransparent;
+	sFileName& tex = m_Texture0; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	tex.Name[0] = 0;
+	m_ScrollSpeed0 = 1.0f;
+	m_ScrollSpeed1 = 1.0f;
+	m_RippleScale = 1.0f;
+	m_RippleBuild = 1.0f;
 	m_unk0x1a8 = 0;
-	m_texture1.m_name[0] = 0;
-	m_detail = 1;
-	m_reverse = 0;
+	m_Texture1.Name[0] = 0;
+	m_Detail = 1;
+	m_Reverse = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x5004e0
 cWaterCourse::cWaterCourse(sInitWaterCourse* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *p_desc;
-	m_pathMesh = 0;
-	m_gridMesh = 0;
-	m_segments = 0;
-	if (gpRenderer->m_detailLevel <= 4) {
-		if (--m_desc.m_detail < 1) {
-			m_desc.m_detail = 1;
+	m_Desc = *p_desc;
+	m_pPathMesh = 0;
+	m_pGridMesh = 0;
+	m_pSegments = 0;
+	if (gpRenderer->DetailLevel <= 4) {
+		if (--m_Desc.m_Detail < 1) {
+			m_Desc.m_Detail = 1;
 		}
 	}
 
-	m_grid = (1 << (m_desc.m_detail + 2)) + 1;
+	m_Grid = (1 << (m_Desc.m_Detail + 2)) + 1;
 }
 
 // FUNCTION: LEGORACERS2 0x500580
@@ -81,45 +81,45 @@ void cWaterCourse::InitialiseObject()
 {
 	cObject::InitialiseObject();
 
-	int count = m_desc.m_numPoints;
+	int count = m_Desc.m_numPoints;
 	int i;
-	m_texture1 = -1;
-	m_texture0 = -1;
-	m_frame = 0;
+	m_Texture1 = -1;
+	m_Texture0 = -1;
+	m_Frame = 0;
 
-	m_segments = new cWaterCourseGrid[count];
-	m_material = gpRenderer->LoadMaterial(m_desc.m_material, 1);
-	if (m_desc.m_texture0.m_name[0]) {
-		m_texture0 = gpRenderer->LoadTexture(m_desc.m_texture0.m_name, tMapTypeBase, -1, 1, 1);
+	m_pSegments = new cWaterCourseGrid[count];
+	m_Material = gpRenderer->LoadMaterial(m_Desc.m_Material, 1);
+	if (m_Desc.m_Texture0.Name[0]) {
+		m_Texture0 = gpRenderer->LoadTexture(m_Desc.m_Texture0.Name, tMapTypeBase, -1, 1, 1);
 	}
 
-	if (m_desc.m_texture1.m_name[0]) {
-		m_texture1 = gpRenderer->LoadTexture(m_desc.m_texture1.m_name, tMapTypeAdd, -1, 1, 1);
+	if (m_Desc.m_Texture1.Name[0]) {
+		m_Texture1 = gpRenderer->LoadTexture(m_Desc.m_Texture1.Name, tMapTypeAdd, -1, 1, 1);
 	}
 
 	// The curve itself: one vertex per control point, drawn in the development build.
-	m_pathMesh = new cRenderGroup;
-	int segCount = m_desc.m_numPoints - 1;
+	m_pPathMesh = new cRenderGroup;
+	int segCount = m_Desc.m_numPoints - 1;
 	int numIndices = segCount * 3;
-	cVertexBuffer* pathVertices = gpRenderer->CreateVertexBuffer(0xb, m_desc.m_numPoints, 1, 1);
+	cVertexBuffer* pathVertices = gpRenderer->CreateVertexBuffer(0xb, m_Desc.m_numPoints, 1, 1);
 	cPrimitiveBuffer* pathIndices = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices);
-	m_pathMesh->FUN_inline_SetVertices(pathVertices);
-	m_pathMesh->FUN_inline_SetIndices(pathIndices);
-	m_pathMesh->FUN_inline_SetNumPrims(segCount);
-	m_pathMesh->FUN_inline_SetNumVertices(m_desc.m_numPoints);
-	m_pathMesh->FUN_inline_SetMaterial(m_material);
-	m_pathMesh->m_layers.FUN_inline_Reset(1);
-	m_pathMesh->m_layers.FUN_inline_AddLayer(0, m_texture0, 0, 3);
+	m_pPathMesh->FUN_inline_SetVertices(pathVertices);
+	m_pPathMesh->FUN_inline_SetIndices(pathIndices);
+	m_pPathMesh->FUN_inline_SetNumPrims(segCount);
+	m_pPathMesh->FUN_inline_SetNumVertices(m_Desc.m_numPoints);
+	m_pPathMesh->FUN_inline_SetMaterial(m_Material);
+	m_pPathMesh->TextureBlends.FUN_inline_Reset(1);
+	m_pPathMesh->TextureBlends.FUN_inline_AddLayer(0, m_Texture0, 0, 3);
 
 	if (pathVertices->Open(0, 0, 1, 0) == 1) {
-		for (i = 0; i < m_desc.m_numPoints; i++) {
-			pathVertices->SetVector(i, m_desc.m_points[i].m_pos);
+		for (i = 0; i < m_Desc.m_numPoints; i++) {
+			pathVertices->SetVector(i, m_Desc.m_Points[i].m_Pos);
 			Vector normal;
 			normal.Set(0.0f, 0.0f, -1.0f);
 			pathVertices->SetNormal(i, normal);
 			cTextureUV uv;
-			uv.m_u = 0.0f;
-			uv.m_v = 0.0f;
+			uv.U = 0.0f;
+			uv.V = 0.0f;
 			pathVertices->SetTextureCoord(i, 0, uv);
 		}
 
@@ -140,58 +140,58 @@ void cWaterCourse::InitialiseObject()
 		pathIndices->Close(1, 1);
 	}
 
-	m_pathMesh->FUN_inline_SetFlag(4);
-	m_pathMesh->FUN_inline_SetFlag(2);
-	m_pathMesh->FUN_inline_SetFlag(0x20);
-	gpRenderer->FinaliseRenderGroup(*m_pathMesh);
+	m_pPathMesh->FUN_inline_SetFlag(4);
+	m_pPathMesh->FUN_inline_SetFlag(2);
+	m_pPathMesh->FUN_inline_SetFlag(0x20);
+	gpRenderer->FinaliseRenderGroup(*m_pPathMesh);
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
 	// vertex buffer is replaced by the segment's at draw time.
-	m_gridMesh = new cRenderGroup;
-	int grid = m_grid;
+	m_pGridMesh = new cRenderGroup;
+	int grid = m_Grid;
 	int indexCount = (grid * 2 + 1) * (grid - 1);
 	int vertexCount = grid * grid;
 	int primCount = indexCount - 2;
 	cPrimitiveBuffer* gridIndices = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	if (gridIndices->Open(0, 0, 1) == 1) {
-		gridIndices->SetRectangleStripIndices(m_grid, m_grid);
+		gridIndices->SetRectangleStripIndices(m_Grid, m_Grid);
 		gridIndices->Close(1, 1);
 	}
 
-	m_gridMesh->FUN_inline_SetIndices(gridIndices);
-	m_gridMesh->FUN_inline_SetNumPrims(primCount);
-	m_gridMesh->FUN_inline_SetNumVertices(vertexCount);
-	m_gridMesh->FUN_inline_SetMaterial(m_material);
-	m_gridMesh->m_layers.FUN_inline_Reset(2);
-	m_gridMesh->m_layers.FUN_inline_AddLayer(0, m_texture0, 0, 3);
-	if (m_texture1 != -1) {
-		m_gridMesh->m_layers.FUN_inline_AddLayer(4, m_texture1, 1, 3);
+	m_pGridMesh->FUN_inline_SetIndices(gridIndices);
+	m_pGridMesh->FUN_inline_SetNumPrims(primCount);
+	m_pGridMesh->FUN_inline_SetNumVertices(vertexCount);
+	m_pGridMesh->FUN_inline_SetMaterial(m_Material);
+	m_pGridMesh->TextureBlends.FUN_inline_Reset(2);
+	m_pGridMesh->TextureBlends.FUN_inline_AddLayer(0, m_Texture0, 0, 3);
+	if (m_Texture1 != -1) {
+		m_pGridMesh->TextureBlends.FUN_inline_AddLayer(4, m_Texture1, 1, 3);
 	}
 
 	// One grid per curve segment.
 	cTextureUV uv(0.0f, 0.0f);
 	float prevT = 0.0f;
-	for (i = 0; i < m_desc.m_numPoints; i++) {
-		cWaterCourseGrid* seg = &m_segments[i];
+	for (i = 0; i < m_Desc.m_numPoints; i++) {
+		cWaterCourseGrid* seg = &m_pSegments[i];
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		seg->SetHeights((float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
+		seg->SetHeights((float*) mm->GetMemory(m_Grid * 4, "Water course grid heights"));
 		cVertexBuffer* vb = gpRenderer->CreateVertexBuffer(0xb, vertexCount, 2, 1);
 		seg->SetVertices(vb);
 		seg->SetOrigin(uv);
-		seg->SetExtent(sPoint(0.0f, m_desc.m_points[i].m_length));
+		seg->SetExtent(sPoint(0.0f, m_Desc.m_Points[i].m_Length));
 
 		float t = prevT;
-		float nextT = (1.0f / (float) m_desc.m_numPoints) * (float) (i + 1);
-		float step = (nextT - prevT) / (float) (m_grid - 1);
+		float nextT = (1.0f / (float) m_Desc.m_numPoints) * (float) (i + 1);
+		float step = (nextT - prevT) / (float) (m_Grid - 1);
 		if (vb->Open(0, 0, 1, 0) == 1) {
 			vb->SetVertex(0);
-			for (int row = 0; row < m_grid; row++) {
+			for (int row = 0; row < m_Grid; row++) {
 				Vector edges[2];
 				GetCurveNormal(t, edges);
 				Vector delta = edges[1];
 				delta -= edges[0];
-				delta *= 1.0f / (float) (m_grid - 1);
-				for (int col = 0; col < m_grid; col++) {
+				delta *= 1.0f / (float) (m_Grid - 1);
+				for (int col = 0; col < m_Grid; col++) {
 					vb->SetVector(edges[0]);
 					Vector normal;
 					normal.Set(0.0f, 1.0f, 0.0f);
@@ -207,61 +207,61 @@ void cWaterCourse::InitialiseObject()
 			vb->Close(1);
 		}
 
-		uv.m_u += seg->GetExtent().m_x;
-		uv.m_v += seg->GetExtent().m_y;
-		seg->SetGrid(m_grid);
-		seg->CentreGeometry(m_desc.m_origin);
-		seg->UpdateUVCoords(1, i, 0, m_desc.m_rippleBuild * 0.05f);
+		uv.U += seg->GetExtent().m_X;
+		uv.V += seg->GetExtent().m_Y;
+		seg->SetGrid(m_Grid);
+		seg->CentreGeometry(m_Desc.m_Origin);
+		seg->UpdateUVCoords(1, i, 0, m_Desc.m_RippleBuild * 0.05f);
 	}
 
-	m_gridMesh->FUN_inline_SetVertices(m_segments[0].m_vertices);
-	gpRenderer->FinaliseRenderGroup(*m_gridMesh);
+	m_pGridMesh->FUN_inline_SetVertices(m_pSegments[0].m_pVertices);
+	gpRenderer->FinaliseRenderGroup(*m_pGridMesh);
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
-cWaterCourseGrid::cWaterCourseGrid() : m_vertices(0), m_heights(0)
+cWaterCourseGrid::cWaterCourseGrid() : m_pVertices(0), m_pHeights(0)
 {
-	m_radius = 0.0f;
-	m_built = 0;
+	m_Radius = 0.0f;
+	m_Built = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x500d40
 void cWaterCourse::ShutDownObject()
 {
-	if (m_segments) {
-		for (int i = m_desc.m_numPoints - 1; i >= 0; i--) {
-			if (m_segments[i].m_vertices) {
-				m_segments[i].m_vertices->Delete();
+	if (m_pSegments) {
+		for (int i = m_Desc.m_numPoints - 1; i >= 0; i--) {
+			if (m_pSegments[i].m_pVertices) {
+				m_pSegments[i].m_pVertices->Delete();
 			}
 
-			if (m_segments[i].m_heights) {
+			if (m_pSegments[i].m_pHeights) {
 				cMemorySystem* mm = cMemorySystem::GetMemorySys();
-				mm->FreeMemory(m_segments[i].m_heights);
-				m_segments[i].m_heights = 0;
+				mm->FreeMemory(m_pSegments[i].m_pHeights);
+				m_pSegments[i].m_pHeights = 0;
 			}
 		}
 	}
 
-	if (m_gridMesh) {
-		m_gridMesh->m_pVertexBuffer = 0;
-		if (m_gridMesh) {
-			delete m_gridMesh;
+	if (m_pGridMesh) {
+		m_pGridMesh->m_pVertexBuffer = 0;
+		if (m_pGridMesh) {
+			delete m_pGridMesh;
 		}
 
-		m_gridMesh = 0;
+		m_pGridMesh = 0;
 	}
 
-	if (m_pathMesh) {
-		delete m_pathMesh;
-		m_pathMesh = 0;
+	if (m_pPathMesh) {
+		delete m_pPathMesh;
+		m_pPathMesh = 0;
 	}
 
-	gpRenderer->UnloadTexture(m_texture1, 1);
-	gpRenderer->UnloadTexture(m_texture0, 1);
-	gpRenderer->UnloadMaterial(m_material);
-	if (m_segments) {
-		delete m_segments;
-		m_segments = 0;
+	gpRenderer->UnloadTexture(m_Texture1, 1);
+	gpRenderer->UnloadTexture(m_Texture0, 1);
+	gpRenderer->UnloadMaterial(m_Material);
+	if (m_pSegments) {
+		delete m_pSegments;
+		m_pSegments = 0;
 	}
 
 	cObject::ShutDownObject();
@@ -270,28 +270,28 @@ void cWaterCourse::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x500e60
 int cWaterCourse::UpdateObject(float p_time)
 {
-	m_frame++;
-	for (int i = 0; i < m_desc.m_numPoints; i++) {
-		cWaterCourseGrid* seg = (cWaterCourseGrid*) ((char*) m_segments + i * 0x3c);
-		float scroll = m_desc.m_scrollSpeed0 * 0.001f;
-		if (m_desc.m_reverse == 0) {
-			seg->m_uv0.m_v = scroll + seg->m_uv0.m_v;
-			seg->m_uv1.m_v = m_desc.m_scrollSpeed1 * 0.001f + seg->m_uv1.m_v;
+	m_Frame++;
+	for (int i = 0; i < m_Desc.m_numPoints; i++) {
+		cWaterCourseGrid* seg = (cWaterCourseGrid*) ((char*) m_pSegments + i * 0x3c);
+		float scroll = m_Desc.m_ScrollSpeed0 * 0.001f;
+		if (m_Desc.m_Reverse == 0) {
+			seg->m_Uv0.V = scroll + seg->m_Uv0.V;
+			seg->m_Uv1.V = m_Desc.m_ScrollSpeed1 * 0.001f + seg->m_Uv1.V;
 		}
 		else {
-			seg->m_uv0.m_v -= m_desc.m_scrollSpeed0 * 0.001f;
-			seg->m_uv1.m_v -= m_desc.m_scrollSpeed1 * 0.001f;
+			seg->m_Uv0.V -= m_Desc.m_ScrollSpeed0 * 0.001f;
+			seg->m_Uv1.V -= m_Desc.m_ScrollSpeed1 * 0.001f;
 		}
 
-		if (seg->m_uv0.m_v >= 8.0f) {
-			seg->m_uv0.m_v = seg->m_uv0.m_v - 8.0f;
+		if (seg->m_Uv0.V >= 8.0f) {
+			seg->m_Uv0.V = seg->m_Uv0.V - 8.0f;
 		}
 
-		if (seg->m_uv1.m_v >= 8.0f) {
-			seg->m_uv1.m_v = seg->m_uv1.m_v - 8.0f;
+		if (seg->m_Uv1.V >= 8.0f) {
+			seg->m_Uv1.V = seg->m_Uv1.V - 8.0f;
 		}
 
-		seg->m_built = 0;
+		seg->m_Built = 0;
 	}
 
 	return 0;
@@ -302,50 +302,50 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 {
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
-		if (m_vertices->Open(0, 0, 0, 0) == 1) {
-			cTextureUV uv0 = m_uv0;
-			cTextureUV uv1 = m_uv1;
-			sPoint step(1.0f / (float) (m_grid - 1), m_extent.m_y / (float) (m_grid - 1));
-			m_vertices->SetVertex(0);
-			for (int row = 0; row < m_grid; row++) {
-				uv0.m_u = m_uv0.m_u;
-				uv1.m_u = m_uv1.m_u;
-				for (int col = 0; col < m_grid; col++) {
+		if (m_pVertices->Open(0, 0, 0, 0) == 1) {
+			cTextureUV uv0 = m_Uv0;
+			cTextureUV uv1 = m_Uv1;
+			sPoint step(1.0f / (float) (m_Grid - 1), m_Extent.m_Y / (float) (m_Grid - 1));
+			m_pVertices->SetVertex(0);
+			for (int row = 0; row < m_Grid; row++) {
+				uv0.U = m_Uv0.U;
+				uv1.U = m_Uv1.U;
+				for (int col = 0; col < m_Grid; col++) {
 					cTextureUV uv = uv0;
-					uv.m_u = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
-										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv0.m_u;
-					m_vertices->SetTextureCoord(0, uv);
+					uv.U = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
+										(float) ((m_Grid - 1) * p_index + row)) * p_amplitude + uv0.U;
+					m_pVertices->SetTextureCoord(0, uv);
 					uv = uv1;
-					uv.m_u = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
-										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv1.m_u;
-					m_vertices->SetTextureCoord(1, uv);
-					m_vertices->SetNextVertex();
-					uv0.m_u = step.m_x + uv0.m_u;
-					uv1.m_u = step.m_x + uv1.m_u;
+					uv.U = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
+										(float) ((m_Grid - 1) * p_index + row)) * p_amplitude + uv1.U;
+					m_pVertices->SetTextureCoord(1, uv);
+					m_pVertices->SetNextVertex();
+					uv0.U = step.m_X + uv0.U;
+					uv1.U = step.m_X + uv1.U;
 				}
 
-				uv0.m_v = step.m_y + uv0.m_v;
-				uv1.m_v = step.m_y + uv1.m_v;
+				uv0.V = step.m_Y + uv0.V;
+				uv1.V = step.m_Y + uv1.V;
 			}
 
-			m_vertices->Close(1);
+			m_pVertices->Close(1);
 			return;
 		}
 	}
-	else if (m_built == 0) {
+	else if (m_Built == 0) {
 		// Heights, and the scrolled texture coordinates of the second vertex stream.
-		if (m_vertices->Open(0, 0, 0, 0) == 1) {
-			float x = m_uv0.m_v;
-			float z = m_uv1.m_v;
-			float dv = m_extent.m_y / (float) (m_grid - 1);
-			char* leftVertex = m_vertices->GetVertexOffset(0);
-			char* rightVertex = m_vertices->GetVertexOffset(0) + m_vertices->GetTextureCoordsOffset() + 4;
-			int stride = m_vertices->GetVertexSize();
-			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
-			for (int row = 0; row < m_grid; row++) {
-				float height = m_heights[row];
+		if (m_pVertices->Open(0, 0, 0, 0) == 1) {
+			float x = m_Uv0.V;
+			float z = m_Uv1.V;
+			float dv = m_Extent.m_Y / (float) (m_Grid - 1);
+			char* leftVertex = m_pVertices->GetVertexOffset(0);
+			char* rightVertex = m_pVertices->GetVertexOffset(0) + m_pVertices->GetTextureCoordsOffset() + 4;
+			int stride = m_pVertices->GetVertexSize();
+			float base = (float) ((m_Grid - 1) * p_index) + (float) p_frame * 0.05f;
+			for (int row = 0; row < m_Grid; row++) {
+				float height = m_pHeights[row];
 				int phase = FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
-				for (int col = 0; col < m_grid; col++) {
+				for (int col = 0; col < m_Grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
 					float wave = SineLookup(index) * p_amplitude;
 					*(float*) (leftVertex + 4) = wave + height;
@@ -359,24 +359,24 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				z = dv + z;
 			}
 
-			m_vertices->Close(1);
+			m_pVertices->Close(1);
 		}
 
-		m_built = 1;
+		m_Built = 1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x501230
 void cWaterCourse::Render()
 {
-	if (m_desc.m_material.m_transparencyType == tNotTransparent) {
+	if (m_Desc.m_Material.m_TransparencyType == tNotTransparent) {
 		RenderDirectly(0);
 		return;
 	}
 
-	cRenderCache* sub = gpRenderer->m_caches[0];
+	cRenderCache* sub = gpRenderer->Caches[0];
 	cRenderer* renderer = gpRenderer;
-	renderer->m_caches[0]->Add(tGenericObject, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
+	renderer->Caches[0]->Add(tGenericObject, 0, this, (sub->m_TableSize - 2) << sub->m_Shift);
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
@@ -385,47 +385,47 @@ void cWaterCourse::Render()
 void cWaterCourse::RenderDirectly(void* p_unused)
 {
 	cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
-	float amplitude = m_desc.m_rippleScale * 0.1f;
+	float amplitude = m_Desc.m_RippleScale * 0.1f;
 	int i;
 	cWaterCourseGrid* seg;
-	if (map && m_segments[0].m_link.m_layer == -1) {
-		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			map->GetOcclusionLink(seg->m_centre, seg->m_radius, seg->m_link);
+	if (map && m_pSegments[0].m_Link.Layer == -1) {
+		for (i = 0, seg = m_pSegments; i < m_Desc.m_numPoints; i++, seg++) {
+			map->GetOcclusionLink(seg->m_Centre, seg->m_Radius, seg->m_Link);
 		}
 	}
 
-	seg = m_segments;
-	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (!gpCurrentCamera->FUN_inline_SphereVisible(&seg->m_centre, seg->m_radius)) {
+	seg = m_pSegments;
+	for (i = 0; i < m_Desc.m_numPoints; i++, seg++) {
+		if (!gpCurrentCamera->FUN_inline_SphereVisible(&seg->m_Centre, seg->m_Radius)) {
 			continue;
 		}
 
-		if (map && map->IsLinkOccluded(seg->m_link)) {
+		if (map && map->IsLinkOccluded(seg->m_Link)) {
 			continue;
 		}
 
 		{
-			seg->UpdateUVCoords(0, i, m_frame, amplitude);
-			m_gridMesh->FUN_inline_SetVertices(seg->m_vertices);
+			seg->UpdateUVCoords(0, i, m_Frame, amplitude);
+			m_pGridMesh->FUN_inline_SetVertices(seg->m_pVertices);
 			Vector zero;
 			zero.m_z = 0.0f;
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
 			Quaternion rot(zero, 1.0f);
-			gpRenderer->SetWorldMatrix(&rot, &seg->m_centre);
-			gpRenderer->ProcessAndRenderGeometry(*m_gridMesh);
+			gpRenderer->SetWorldMatrix(&rot, &seg->m_Centre);
+			gpRenderer->ProcessAndRenderGeometry(*m_pGridMesh);
 		}
 	}
 
-	m_gridMesh->FUN_inline_SetVertices(0);
+	m_pGridMesh->FUN_inline_SetVertices(0);
 	if (cApplication::GetApp()->IsEditor()) {
 		Vector zero;
 		zero.m_z = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_x = 0.0f;
 		Quaternion rot(zero, 1.0f);
-		gpRenderer->SetWorldMatrix(&rot, &m_desc.m_origin);
-		gpRenderer->ProcessAndRenderGeometry(*m_pathMesh);
+		gpRenderer->SetWorldMatrix(&rot, &m_Desc.m_Origin);
+		gpRenderer->ProcessAndRenderGeometry(*m_pPathMesh);
 	}
 }
 
@@ -449,10 +449,10 @@ void cWaterCourse::GetBezierPoint(sInitWaterCourse& p_desc, Vector& p_pos, float
 		float weight = binomial * powf(p_t, i);
 		weight *= powf(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
-		p_pos.m_x = weight * p_desc.m_points[i].m_pos.m_x + p_pos.m_x;
-		p_pos.m_y = weight * p_desc.m_points[i].m_pos.m_y + p_pos.m_y;
-		p_pos.m_z = weight * p_desc.m_points[i].m_pos.m_z + p_pos.m_z;
-		p_width = weight * p_desc.m_points[i].m_width + p_width;
+		p_pos.m_x = weight * p_desc.m_Points[i].m_Pos.m_x + p_pos.m_x;
+		p_pos.m_y = weight * p_desc.m_Points[i].m_Pos.m_y + p_pos.m_y;
+		p_pos.m_z = weight * p_desc.m_Points[i].m_Pos.m_z + p_pos.m_z;
+		p_width = weight * p_desc.m_Points[i].m_Width + p_width;
 	}
 }
 
@@ -476,21 +476,21 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 	if (p_t < 0.01f) {
 		// start of the curve: forward difference
-		GetBezierPoint(m_desc, pts[0], width, p_t);
-		GetBezierPoint(m_desc, pts[1], unused, p_t + 0.01f);
+		GetBezierPoint(m_Desc, pts[0], width, p_t);
+		GetBezierPoint(m_Desc, pts[1], unused, p_t + 0.01f);
 		dir = pts[1] - pts[0];
 	}
 	else if (p_t > 0.99f) {
 		// end of the curve: backward difference
-		GetBezierPoint(m_desc, pts[0], width, p_t);
-		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
+		GetBezierPoint(m_Desc, pts[0], width, p_t);
+		GetBezierPoint(m_Desc, pts[1], unused, p_t - 0.01f);
 		dir = pts[0] - pts[1];
 	}
 	else {
 		// middle: central difference
-		GetBezierPoint(m_desc, pts[0], width, p_t);
-		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
-		GetBezierPoint(m_desc, pts[2], unused, p_t + 0.01f);
+		GetBezierPoint(m_Desc, pts[0], width, p_t);
+		GetBezierPoint(m_Desc, pts[1], unused, p_t - 0.01f);
+		GetBezierPoint(m_Desc, pts[2], unused, p_t + 0.01f);
 		dir = pts[0] - pts[1];
 		dir += pts[2] - pts[0];
 	}
@@ -519,11 +519,11 @@ void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
 
-	int count = m_vertices->GetNumVertices();
-	if (m_vertices->Open(0, 0, 0, 0) == 1) {
-		m_vertices->SetVertex(0);
+	int count = m_pVertices->GetNumVertices();
+	if (m_pVertices->Open(0, 0, 0, 0) == 1) {
+		m_pVertices->SetVertex(0);
 		for (int n = count; n > 0; n--) {
-			Vector* vertex = m_vertices->GetVector();
+			Vector* vertex = m_pVertices->GetVector();
 			if (min.m_x > vertex->m_x) {
 				min.m_x = vertex->m_x;
 			}
@@ -548,33 +548,33 @@ void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 				max.m_z = vertex->m_z;
 			}
 
-			m_vertices->SetNextVertex();
+			m_pVertices->SetNextVertex();
 		}
 
 		max -= min;
 		max *= 0.5f;
 		min += max;
 
-		m_vertices->SetVertex(0);
+		m_pVertices->SetVertex(0);
 		for (int n = count; n > 0; n--) {
-			Vector* vertex = m_vertices->GetVector();
+			Vector* vertex = m_pVertices->GetVector();
 			vertex->m_x = vertex->m_x - min.m_x;
 			vertex->m_y = vertex->m_y - min.m_y;
 			vertex->m_z = vertex->m_z - min.m_z;
-			m_vertices->SetNextVertex();
+			m_pVertices->SetNextVertex();
 		}
 
-		for (int i = 0; i < m_grid; i++) {
-			m_heights[i] = m_vertices->GetVector(m_grid * i)->m_y;
+		for (int i = 0; i < m_Grid; i++) {
+			m_pHeights[i] = m_pVertices->GetVector(m_Grid * i)->m_y;
 		}
 
-		Vector* centre = &m_centre;
+		Vector* centre = &m_Centre;
 		*centre = min;
 		centre->m_x = centre->m_x + p_offset.m_x;
 		centre->m_y = p_offset.m_y + centre->m_y;
 		centre->m_z = p_offset.m_z + centre->m_z;
-		m_radius = max.GetLength() * 1.2f;
-		m_vertices->Close(1);
+		m_Radius = max.GetLength() * 1.2f;
+		m_pVertices->Close(1);
 	}
 }
 

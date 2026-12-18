@@ -45,7 +45,7 @@ enum eWeaponState {
 struct sInitLegoWeapon : public sInitGeneralMobile {
 	sInitLegoWeapon(const sInitGeneralMobile& p_desc, const char* p_name) : sInitGeneralMobile(p_desc)
 	{
-		m_name = String24(p_name);
+		ObjName = String24(p_name);
 	}
 };
 
@@ -78,11 +78,11 @@ public:
 	int StealWeapon();
 	void StealWeaponFinish(cLegoRacer* p_a);
 
-	eWeaponKind m_kind;   // 0x180 UNSURE-NAME
-	eWeaponState m_state; // 0x184
-	int m_subState;       // 0x188 each weapon class's own phase enum. UNSURE-NAME
-	float m_timer;        // 0x18c
-	cLegoRacer* m_ownerRacer; // 0x190 the kart that owns / took it. UNSURE-NAME
+	eWeaponKind m_Kind;   // 0x180 UNSURE-NAME
+	eWeaponState m_State; // 0x184
+	int m_SubState;       // 0x188 each weapon class's own phase enum. UNSURE-NAME
+	float m_Timer;        // 0x18c
+	cLegoRacer* m_pOwnerRacer; // 0x190 the kart that owns / took it. UNSURE-NAME
 };
 
 extern sInitLegoWeapon DefaultWeaponInit;

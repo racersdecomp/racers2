@@ -62,29 +62,29 @@ public:
 	void SetSkeleton(cSkeleton* p_owner); // out of line (called by the cutscene)
 	void SetFaceTexturesRequired(); // out of line (called by the event list, eventlist.cpp)
 
-	cSkeleton* m_owner;      // 0x00
-	int m_mode;              // 0x04 eActorType (sharedchars.h); 2nd / 3rd place take a racer's figure
-	cLegoMiniFig* m_nextExpression; // 0x08
-	String24 m_nameA;         // 0x0c
-	int m_faceTexturesRequired;           // 0x24
-	String24 m_nameB;         // 0x28
-	float m_nextSpeed;       // 0x40 UNSURE-NAME: pending SetNextAnim speed
-	float m_nextDuration;    // 0x44 UNSURE-NAME: pending SetNextAnim duration
-	int m_animPending;       // 0x48 UNSURE-NAME: a switch is pending
-	float m_elapsed;         // 0x4c
-	float m_duration;        // 0x50
-	int m_slot;              // 0x54
-	float m_scale[2];        // 0x58
-	float m_rate[2];         // 0x60
-	int m_state;             // 0x68 eActorExpression
-	float m_stateTime;       // 0x6c
-	float m_stateLength;     // 0x70
-	int m_toggle;            // 0x74
-	float m_nextTime;        // 0x78
-	cSplineSkeleton* m_camera; // 0x7c
-	int m_following;         // 0x80
-	const cMobilePhysics* m_target; // 0x84
-	Vector m_offset;          // 0x88
+	cSkeleton* m_pOwner;      // 0x00
+	int m_Mode;              // 0x04 eActorType (sharedchars.h); 2nd / 3rd place take a racer's figure
+	cLegoMiniFig* m_pNextExpression; // 0x08
+	String24 m_NameA;         // 0x0c
+	int m_FaceTexturesRequired;           // 0x24
+	String24 m_NameB;         // 0x28
+	float m_NextSpeed;       // 0x40 UNSURE-NAME: pending SetNextAnim speed
+	float m_NextDuration;    // 0x44 UNSURE-NAME: pending SetNextAnim duration
+	int m_AnimPending;       // 0x48 UNSURE-NAME: a switch is pending
+	float m_Elapsed;         // 0x4c
+	float m_Duration;        // 0x50
+	int m_Slot;              // 0x54
+	float m_Scale[2];        // 0x58
+	float m_Rate[2];         // 0x60
+	int m_State;             // 0x68 eActorExpression
+	float m_StateTime;       // 0x6c
+	float m_StateLength;     // 0x70
+	int m_Toggle;            // 0x74
+	float m_NextTime;        // 0x78
+	cSplineSkeleton* m_pCamera; // 0x7c
+	int m_Following;         // 0x80
+	const cMobilePhysics* m_pTarget; // 0x84
+	Vector m_Offset;          // 0x88
 };
 
 

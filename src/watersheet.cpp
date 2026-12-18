@@ -21,58 +21,58 @@ static inline void FUN_inline_PadSites() {}
 // FUNCTION: LEGORACERS2 0x4f6f70
 cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *p_desc;
-	int detail = cRenderer::Instance()->m_detailLevel;
+	m_Desc = *p_desc;
+	int detail = cRenderer::Instance()->DetailLevel;
 	if (detail <= 3) {
-		if (m_desc.m_gridW > 1 && m_desc.m_gridH > 1) {
-			float speed = m_desc.m_waveSpeed * 0.5f;
-			m_desc.m_gridW--;
-			m_desc.m_gridH--;
-			m_desc.m_waveSpeed = speed;
+		if (m_Desc.m_GridW > 1 && m_Desc.m_GridH > 1) {
+			float speed = m_Desc.m_WaveSpeed * 0.5f;
+			m_Desc.m_GridW--;
+			m_Desc.m_GridH--;
+			m_Desc.m_WaveSpeed = speed;
 		}
 	}
 	else if (detail > 9) {
-		if (m_desc.m_gridW < 4 && m_desc.m_gridH < 4) {
-			float speed = m_desc.m_waveSpeed;
-			m_desc.m_gridW++;
-			m_desc.m_gridH++;
+		if (m_Desc.m_GridW < 4 && m_Desc.m_GridH < 4) {
+			float speed = m_Desc.m_WaveSpeed;
+			m_Desc.m_GridW++;
+			m_Desc.m_GridH++;
 			speed += speed;
-			m_desc.m_waveSpeed = speed;
+			m_Desc.m_WaveSpeed = speed;
 		}
 	}
 
-	int w = 1 << (m_desc.m_gridW + 3);
-	m_rowShift = 0;
-	int h = 1 << (m_desc.m_gridH + 3);
-	m_desc.m_gridW = w;
-	m_desc.m_gridH = h + 1;
-	m_dropCounter = m_desc.m_dropInterval;
-	m_numSamples = m_desc.m_gridH * w;
-	m_columnMask = w - 1;
-	m_gridAspect = (float) w / (float) m_desc.m_gridH;
+	int w = 1 << (m_Desc.m_GridW + 3);
+	m_RowShift = 0;
+	int h = 1 << (m_Desc.m_GridH + 3);
+	m_Desc.m_GridW = w;
+	m_Desc.m_GridH = h + 1;
+	m_DropCounter = m_Desc.m_DropInterval;
+	m_numSamples = m_Desc.m_GridH * w;
+	m_ColumnMask = w - 1;
+	m_GridAspect = (float) w / (float) m_Desc.m_GridH;
 	while (!(w & 1)) {
 		w >>= 1;
-		m_rowShift++;
+		m_RowShift++;
 	}
 
-	m_sheetSizeX = p_desc->m_sizeX;
-	m_unk0x60 = p_desc->m_uScale / p_desc->m_sizeX;
-	m_sheetSizeZ = p_desc->m_sizeZ;
-	m_unk0x64 = p_desc->m_vScale / p_desc->m_sizeZ;
-	float big = __max(m_sheetSizeX, m_sheetSizeZ);
+	m_SheetSizeX = p_desc->m_SizeX;
+	m_unk0x60 = p_desc->m_UScale / p_desc->m_SizeX;
+	m_SheetSizeZ = p_desc->m_SizeZ;
+	m_unk0x64 = p_desc->m_vScale / p_desc->m_SizeZ;
+	float big = __max(m_SheetSizeX, m_SheetSizeZ);
 	float half = big * 0.5f;
 	float sq = half * half;
-	m_radius = sqrt(sq + sq);
+	m_Radius = sqrt(sq + sq);
 	for (int i = 0; i < 4; i++) {
 		m_numIndices[i] = 0;
 		m_numVertices[i] = 0;
-		m_indexBuffers[i] = 0;
+		m_IndexBuffers[i] = 0;
 	}
 
-	m_samples = 0;
-	m_vertexBuffer = 0;
-	m_renderGroup = 0;
-	m_lod = -1;
+	m_pSamples = 0;
+	m_pVertexBuffer = 0;
+	m_pRenderGroup = 0;
+	m_Lod = -1;
 	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4 (k 4..6)
 }
 
@@ -90,53 +90,53 @@ void cWaterSheet::InitialiseObject()
 	cObject::InitialiseObject();
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_numIndices[i] = (((m_desc.m_gridW >> i) * 2 + 1) * ((m_desc.m_gridH - 1) >> i));
-		m_numVertices[i] = ((((m_desc.m_gridH - 1) >> i) + 1) * (m_desc.m_gridW >> i));
-		m_indexBuffers[i] = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, m_numIndices[i]);
-		if (m_indexBuffers[i] && m_indexBuffers[i]->Open(0, 0, 1) == 1) {
-			m_indexBuffers[i]->SetRectangleStripIndices(m_desc.m_gridW >> i, ((m_desc.m_gridH - 1) >> i) + 1);
-			m_indexBuffers[i]->Close(1, 1);
+		m_numIndices[i] = (((m_Desc.m_GridW >> i) * 2 + 1) * ((m_Desc.m_GridH - 1) >> i));
+		m_numVertices[i] = ((((m_Desc.m_GridH - 1) >> i) + 1) * (m_Desc.m_GridW >> i));
+		m_IndexBuffers[i] = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, m_numIndices[i]);
+		if (m_IndexBuffers[i] && m_IndexBuffers[i]->Open(0, 0, 1) == 1) {
+			m_IndexBuffers[i]->SetRectangleStripIndices(m_Desc.m_GridW >> i, ((m_Desc.m_GridH - 1) >> i) + 1);
+			m_IndexBuffers[i]->Close(1, 1);
 		}
 	}
 
-	m_samples = (sWaterSheetSample*) operator new(m_numSamples << 3);
-	MemSet(m_samples, 0, m_numSamples << 3);
-	m_desc.m_material.m_transparencyType = m_desc.m_material.m_transparency < 0.01f ? tNotTransparent : tAdditiveAlpha;
-	m_materialId = gpRenderer->LoadMaterial(m_desc.m_material, 1);
-	m_renderGroup = new cRenderGroup;
-	m_secondTextureId = -1;
-	m_textureId = -1;
-	m_vertexBuffer = gpRenderer->CreateVertexBuffer(0xf, m_numVertices[0], 1, 1);
-	m_vertexBuffer->SetDirectAccess(1);
-	m_renderGroup->FUN_inline_SetVertices(m_vertexBuffer);
-	m_renderGroup->FUN_inline_SetIndices(m_indexBuffers[0]);
-	m_renderGroup->FUN_inline_SetNumPrims(m_numIndices[0] - 2);
-	m_renderGroup->FUN_inline_SetNumVertices(m_numVertices[0]);
-	m_textureId = gpRenderer->LoadTexture(m_desc.m_textureName.m_name, tMapTypeBase, -1, 1, 1);
-	m_renderGroup->FUN_inline_SetMaterial(m_materialId);
-	m_renderGroup->m_layers.FUN_inline_Reset(1);
-	m_renderGroup->m_layers.FUN_inline_AddLayer(0, m_textureId, 0, 3);
+	m_pSamples = (sWaterSheetSample*) operator new(m_numSamples << 3);
+	MemSet(m_pSamples, 0, m_numSamples << 3);
+	m_Desc.m_Material.m_TransparencyType = m_Desc.m_Material.m_Transparency < 0.01f ? tNotTransparent : tAdditiveAlpha;
+	m_MaterialId = gpRenderer->LoadMaterial(m_Desc.m_Material, 1);
+	m_pRenderGroup = new cRenderGroup;
+	m_SecondTextureId = -1;
+	m_TextureId = -1;
+	m_pVertexBuffer = gpRenderer->CreateVertexBuffer(0xf, m_numVertices[0], 1, 1);
+	m_pVertexBuffer->SetDirectAccess(1);
+	m_pRenderGroup->FUN_inline_SetVertices(m_pVertexBuffer);
+	m_pRenderGroup->FUN_inline_SetIndices(m_IndexBuffers[0]);
+	m_pRenderGroup->FUN_inline_SetNumPrims(m_numIndices[0] - 2);
+	m_pRenderGroup->FUN_inline_SetNumVertices(m_numVertices[0]);
+	m_TextureId = gpRenderer->LoadTexture(m_Desc.m_TextureName.Name, tMapTypeBase, -1, 1, 1);
+	m_pRenderGroup->FUN_inline_SetMaterial(m_MaterialId);
+	m_pRenderGroup->TextureBlends.FUN_inline_Reset(1);
+	m_pRenderGroup->TextureBlends.FUN_inline_AddLayer(0, m_TextureId, 0, 3);
 
-	if (m_desc.m_reflectStrength < 0.05f) {
-		m_desc.m_secondTextureName.m_name[0] = 0;
+	if (m_Desc.m_ReflectStrength < 0.05f) {
+		m_Desc.m_SecondTextureName.Name[0] = 0;
 	}
 
-	if (m_desc.m_secondTextureName.m_name[0] != 0) {
-		m_secondTextureId = gpRenderer->LoadTexture(m_desc.m_secondTextureName.m_name, tMapTypeReflect, m_textureId, 1, 1);
-		m_renderGroup->m_layers.FUN_inline_AddLayer(9, m_secondTextureId, 1, 0);
-		m_renderGroup->m_layers.FUN_inline_AddLayer(6, -1, 0, 0);
+	if (m_Desc.m_SecondTextureName.Name[0] != 0) {
+		m_SecondTextureId = gpRenderer->LoadTexture(m_Desc.m_SecondTextureName.Name, tMapTypeReflect, m_TextureId, 1, 1);
+		m_pRenderGroup->TextureBlends.FUN_inline_AddLayer(9, m_SecondTextureId, 1, 0);
+		m_pRenderGroup->TextureBlends.FUN_inline_AddLayer(6, -1, 0, 0);
 	}
 	else {
-		m_desc.m_reflectStrength = 1.0f;
+		m_Desc.m_ReflectStrength = 1.0f;
 	}
 
-	gpRenderer->FinaliseRenderGroup(*m_renderGroup);
+	gpRenderer->FinaliseRenderGroup(*m_pRenderGroup);
 	for (i = 0; i < 0x100; i++) {
-		m_alphaTable[i] = (unsigned char) FloatToInt((float) ((i * i) >> 8) * m_desc.m_reflectStrength);
+		m_AlphaTable[i] = (unsigned char) FloatToInt((float) ((i * i) >> 8) * m_Desc.m_ReflectStrength);
 	}
 
 	for (i = 0; i < (int) cAtomPhysics::PhysicsFPS; i++) {
-		m_needsUpdate = 1;
+		m_NeedsUpdate = 1;
 		UpdateObject(0.0f);
 	}
 }
@@ -145,18 +145,18 @@ void cWaterSheet::InitialiseObject()
 void cWaterSheet::ShutDownObject()
 {
 	if (!GetControl().GetNeedsIniting()) {
-		gpRenderer->UnloadTexture(m_secondTextureId, 1);
-		gpRenderer->UnloadTexture(m_textureId, 1);
-		m_renderGroup->m_pPrimitiveBuffer = 0;
-		delete m_renderGroup;
-		m_renderGroup = 0;
-		gpRenderer->UnloadMaterial(m_materialId);
-		if (m_samples) {
-			delete m_samples;
+		gpRenderer->UnloadTexture(m_SecondTextureId, 1);
+		gpRenderer->UnloadTexture(m_TextureId, 1);
+		m_pRenderGroup->pPrimitiveBuffer = 0;
+		delete m_pRenderGroup;
+		m_pRenderGroup = 0;
+		gpRenderer->UnloadMaterial(m_MaterialId);
+		if (m_pSamples) {
+			delete m_pSamples;
 		}
 
-		m_samples = 0;
-		cPrimitiveBuffer** p = &m_indexBuffers[3];
+		m_pSamples = 0;
+		cPrimitiveBuffer** p = &m_IndexBuffers[3];
 		for (int i = 4; i != 0; i--, p--) {
 			if (*p) {
 				(*p)->Delete();
@@ -172,63 +172,63 @@ void cWaterSheet::ShutDownObject()
 void cWaterSheet::Drop()
 {
 	unsigned int bits;
-	if (m_gridAspect > 2.0f) {
+	if (m_GridAspect > 2.0f) {
 		bits = 1;
 	}
-	else if (m_gridAspect < 0.5f) {
+	else if (m_GridAspect < 0.5f) {
 		bits = 0;
 	}
 	else {
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		bits = rnd->m_int1.FUN_inline_Next();
+		bits = rnd->m_Int1.FUN_inline_Next();
 	}
 
 	int x;
 	int y;
 	if ((bits & 1) != 0) {
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		int cols = m_desc.m_gridW;
+		int cols = m_Desc.m_GridW;
 		float range = (float) cols - 3.1f;
-		x = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		x = FloatToInt((rnd->m_Float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 		y = 2;
 	}
 	else {
 		x = 2;
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		int rows = m_desc.m_gridH;
+		int rows = m_Desc.m_GridH;
 		float range = (float) rows - 3.1f;
-		y = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		y = FloatToInt((rnd->m_Float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 	}
 
 	int row = y - 1;
-	m_samples[(row << m_rowShift) + x - 1].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(row << m_rowShift) + x].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(row << m_rowShift) + x + 1].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(y << m_rowShift) + x - 1].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(y << m_rowShift) + x].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(y << m_rowShift) + x + 1].m_velocity -= m_desc.m_dropStrength;
+	m_pSamples[(row << m_RowShift) + x - 1].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(row << m_RowShift) + x].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(row << m_RowShift) + x + 1].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(y << m_RowShift) + x - 1].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(y << m_RowShift) + x].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(y << m_RowShift) + x + 1].m_Velocity -= m_Desc.m_DropStrength;
 	row = y + 1;
-	m_samples[(row << m_rowShift) + x - 1].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(row << m_rowShift) + x].m_velocity -= m_desc.m_dropStrength;
-	m_samples[(row << m_rowShift) + x + 1].m_velocity -= m_desc.m_dropStrength;
+	m_pSamples[(row << m_RowShift) + x - 1].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(row << m_RowShift) + x].m_Velocity -= m_Desc.m_DropStrength;
+	m_pSamples[(row << m_RowShift) + x + 1].m_Velocity -= m_Desc.m_DropStrength;
 }
 
 // FUNCTION: LEGORACERS2 0x4f78b0
 int cWaterSheet::UpdateObject(float p_time)
 {
-	if (m_needsUpdate != 0) {
-		m_needsUpdate = 0;
-		if (gpRenderer->m_detailLevel > 2) {
-			int w = m_desc.m_gridW;
-			if (m_desc.m_dropInterval != 0) {
-				m_dropCounter++;
-				if (m_dropCounter >= m_desc.m_dropInterval) {
-					m_dropCounter = 0;
+	if (m_NeedsUpdate != 0) {
+		m_NeedsUpdate = 0;
+		if (gpRenderer->DetailLevel > 2) {
+			int w = m_Desc.m_GridW;
+			if (m_Desc.m_DropInterval != 0) {
+				m_DropCounter++;
+				if (m_DropCounter >= m_Desc.m_DropInterval) {
+					m_DropCounter = 0;
 					Drop();
 				}
 			}
 
-			m_averageHeight = 0.0f;
+			m_AverageHeight = 0.0f;
 
 			// One wave step over the grid: first row, middle rows (interior cells through a walking
 			// pointer), last row. The rows and columns wrap around.
@@ -236,18 +236,18 @@ int cWaterSheet::UpdateObject(float p_time)
 			int y;
 			// The first cell's column must stay a named local, and the loop bound below the member.
 			int left = 0;
-			StepCell(left, 0, w - 1, 1, m_desc.m_gridH - 1, 1);
-			for (x = 1; x < m_desc.m_gridW - 1; x++) {
-				StepCell(x, 0, x - 1, x + 1, m_desc.m_gridH - 1, 1);
+			StepCell(left, 0, w - 1, 1, m_Desc.m_GridH - 1, 1);
+			for (x = 1; x < m_Desc.m_GridW - 1; x++) {
+				StepCell(x, 0, x - 1, x + 1, m_Desc.m_GridH - 1, 1);
 			}
 
-			StepCell(x, 0, x - 1, 0, m_desc.m_gridH - 1, 1);
+			StepCell(x, 0, x - 1, 0, m_Desc.m_GridH - 1, 1);
 
-			sWaterSheetSample* p = &m_samples[m_desc.m_gridW];
-			for (y = 1; y < m_desc.m_gridH - 1; y++) {
+			sWaterSheetSample* p = &m_pSamples[m_Desc.m_GridW];
+			for (y = 1; y < m_Desc.m_GridH - 1; y++) {
 				StepCell(0, y, w - 1, 1, y - 1, y + 1);
 				p++;
-				for (x = 1; x < m_desc.m_gridW - 1; x++) {
+				for (x = 1; x < m_Desc.m_GridW - 1; x++) {
 					FUN_inline_Step(p);
 				}
 
@@ -255,24 +255,24 @@ int cWaterSheet::UpdateObject(float p_time)
 				p++;
 			}
 
-			StepCell(0, y, w - 1, 1, m_desc.m_gridH - 2, 0);
-			for (x = 1; x < m_desc.m_gridW - 1; x++) {
-				StepCell(x, y, x - 1, x + 1, m_desc.m_gridH - 2, 0);
+			StepCell(0, y, w - 1, 1, m_Desc.m_GridH - 2, 0);
+			for (x = 1; x < m_Desc.m_GridW - 1; x++) {
+				StepCell(x, y, x - 1, x + 1, m_Desc.m_GridH - 2, 0);
 			}
 
-			StepCell(x, y, x - 1, 0, m_desc.m_gridH - 2, 0);
+			StepCell(x, y, x - 1, 0, m_Desc.m_GridH - 2, 0);
 
 			int count = m_numVertices[0];
-			m_averageHeight = m_averageHeight / (float) count;
-			sWaterSheetSample* sample = m_samples;
+			m_AverageHeight = m_AverageHeight / (float) count;
+			sWaterSheetSample* sample = m_pSamples;
 			if (count > 0) {
 				do {
-					sample->m_height = (sample->m_velocity - m_averageHeight) + sample->m_height;
+					sample->m_Height = (sample->m_Velocity - m_AverageHeight) + sample->m_Height;
 					sample++;
 				} while (--count != 0);
 			}
 
-			m_lod = -1;
+			m_Lod = -1;
 		}
 	}
 
@@ -282,36 +282,36 @@ int cWaterSheet::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4f7d10
 void cWaterSheet::UpdateVertexBuffer()
 {
-	int step = 1 << m_lod;
-	float x0 = m_sheetSizeX * -0.5f;
-	int rowStep = m_desc.m_gridW << m_lod;
-	int perRow = m_desc.m_gridW >> m_lod;
-	int rows = ((m_desc.m_gridH - 1) >> m_lod) + 1;
+	int step = 1 << m_Lod;
+	float x0 = m_SheetSizeX * -0.5f;
+	int rowStep = m_Desc.m_GridW << m_Lod;
+	int perRow = m_Desc.m_GridW >> m_Lod;
+	int rows = ((m_Desc.m_GridH - 1) >> m_Lod) + 1;
 	float dx = 1.0f / (float) (perRow - 1);
 	float dy = 1.0f / (float) (rows - 1);
-	float xStep = dx * m_sheetSizeX;
-	float zStep = dy * m_sheetSizeZ;
-	float uStep = dx * m_desc.m_uScale;
-	float vStep = dy * m_desc.m_vScale;
-	if (m_vertexBuffer->Open(0, rows * perRow, 1, 0) == 1) {
-		int stride = m_vertexBuffer->GetVertexSize();
-		char* vertex = (char*) m_vertexBuffer->GetVector(0);
-		int normalOff = m_vertexBuffer->GetNormalOffset();
-		int colourOff = m_vertexBuffer->GetColourOffset();
-		int uvOff = m_vertexBuffer->GetTextureCoordsOffset(); int vOff = uvOff + 4;
+	float xStep = dx * m_SheetSizeX;
+	float zStep = dy * m_SheetSizeZ;
+	float uStep = dx * m_Desc.m_UScale;
+	float vStep = dy * m_Desc.m_vScale;
+	if (m_pVertexBuffer->Open(0, rows * perRow, 1, 0) == 1) {
+		int stride = m_pVertexBuffer->GetVertexSize();
+		char* vertex = (char*) m_pVertexBuffer->GetVector(0);
+		int normalOff = m_pVertexBuffer->GetNormalOffset();
+		int colourOff = m_pVertexBuffer->GetColourOffset();
+		int uvOff = m_pVertexBuffer->GetTextureCoordsOffset(); int vOff = uvOff + 4;
 		cBGRA colour;
-		colour.m_red = FloatToInt(
-			(m_desc.m_material.m_ambient.m_r > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_r) * 255.0f
+		colour.Red = FloatToInt(
+			(m_Desc.m_Material.m_Ambient.m_R > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.m_R) * 255.0f
 		);
-		colour.m_green = FloatToInt(
-			(m_desc.m_material.m_ambient.m_g > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_g) * 255.0f
+		colour.Green = FloatToInt(
+			(m_Desc.m_Material.m_Ambient.m_G > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.m_G) * 255.0f
 		);
-		colour.m_blue = FloatToInt(
-			(m_desc.m_material.m_ambient.m_b > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_b) * 255.0f
+		colour.Blue = FloatToInt(
+			(m_Desc.m_Material.m_Ambient.m_B > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.m_B) * 255.0f
 		);
 		Vector pos;
 		Vector normal;
-		pos.m_z = m_sheetSizeZ * -0.5f;
+		pos.m_z = m_SheetSizeZ * -0.5f;
 		float v = 0.0f;
 		int cur = 0;
 		int next = rowStep;
@@ -319,17 +319,17 @@ void cWaterSheet::UpdateVertexBuffer()
 			pos.m_x = x0;
 			float u = 0.0f;
 			int xi = step;
-			float h = m_samples[cur].m_height;
+			float h = m_pSamples[cur].m_Height;
 			do {
 				pos.m_y = h;
-				h = m_samples[cur + xi].m_height;
+				h = m_pSamples[cur + xi].m_Height;
 				float gx = pos.m_y - h;
-				normal.m_z = (pos.m_y - m_samples[next + xi].m_height);
+				normal.m_z = (pos.m_y - m_pSamples[next + xi].m_Height);
 				float inv = 1.0f / (float) sqrt((normal.m_z * normal.m_z) + (gx * gx) + 1.0f);
 				normal.m_x = inv * gx;
 				normal.m_y = inv;
 				normal.m_z = inv * normal.m_z;
-				colour.m_alpha = m_alphaTable[FloatToInt(inv * 255.0f)];
+				colour.Alpha = m_AlphaTable[FloatToInt(inv * 255.0f)];
 				*(Vector*) vertex = pos;
 				*(Vector*) (vertex + normalOff) = normal;
 				*(cBGRA*) (vertex + colourOff) = colour;
@@ -340,7 +340,7 @@ void cWaterSheet::UpdateVertexBuffer()
 				vertex += stride;
 				pos.m_x += xStep;
 				u += uStep;
-				xi = (xi + step) & m_columnMask;
+				xi = (xi + step) & m_ColumnMask;
 			} while (xi != step);
 
 			pos.m_z += zStep;
@@ -352,21 +352,21 @@ void cWaterSheet::UpdateVertexBuffer()
 			}
 		} while (cur != 0);
 
-		m_vertexBuffer->Close(1);
+		m_pVertexBuffer->Close(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f8050
 void cWaterSheet::Render()
 {
-	if (gpCurrentCamera->FUN_inline_SphereVisible(&m_desc.m_pos, m_radius) == 1) {
-		m_needsUpdate = 1;
-		Vector pos = m_desc.m_pos;
+	if (gpCurrentCamera->FUN_inline_SphereVisible(&m_Desc.m_Pos, m_Radius) == 1) {
+		m_NeedsUpdate = 1;
+		Vector pos = m_Desc.m_Pos;
 		float thr = 2.0f;
 		Vector* cam = gpCurrentCamera->GetPos();
 		pos -= *cam;
 		float len = sqrtf(pos.GetLengthSquared());
-		float dist = len / m_radius;
+		float dist = len / m_Radius;
 		int lod = 3;
 		for (int i = 0; i < 4; i++) {
 			if (dist < thr) {
@@ -377,22 +377,22 @@ void cWaterSheet::Render()
 			thr += thr;
 		}
 
-		if (m_lod != lod) {
-			m_lod = lod;
+		if (m_Lod != lod) {
+			m_Lod = lod;
 			UpdateVertexBuffer();
-			int count = m_numIndices[m_lod] - 2;
-			m_renderGroup->FUN_inline_SetNumPrims(count);
-			int first = m_numVertices[m_lod];
-			m_renderGroup->FUN_inline_SetNumVertices(first);
-			m_renderGroup->FUN_inline_SetIndices(m_indexBuffers[m_lod]);
+			int count = m_numIndices[m_Lod] - 2;
+			m_pRenderGroup->FUN_inline_SetNumPrims(count);
+			int first = m_numVertices[m_Lod];
+			m_pRenderGroup->FUN_inline_SetNumVertices(first);
+			m_pRenderGroup->FUN_inline_SetIndices(m_IndexBuffers[m_Lod]);
 		}
 
-		if (m_desc.m_material.m_transparencyType == tNotTransparent) {
+		if (m_Desc.m_Material.m_TransparencyType == tNotTransparent) {
 			RenderDirectly(0);
 		}
 		else {
 			int key = GetZOrder();
-			gpRenderer->m_caches[0]->Add(tGenericObject, 0, this, key);
+			gpRenderer->Caches[0]->Add(tGenericObject, 0, this, key);
 		}
 	}
 }
@@ -400,18 +400,18 @@ void cWaterSheet::Render()
 // FUNCTION: LEGORACERS2 0x4f81b0
 int cWaterSheet::GetZOrder()
 {
-	cRenderCache* sub = gpRenderer->m_caches[0];
-	return (sub->m_tableSize - 1) << sub->m_shift;
+	cRenderCache* sub = gpRenderer->Caches[0];
+	return (sub->m_TableSize - 1) << sub->m_Shift;
 }
 
 // FUNCTION: LEGORACERS2 0x4f81d0
 void cWaterSheet::RenderDirectly(void* p_a)
 {
 	cActiveLights lights;
-	gpRenderer->SetWorldMatrix(&m_desc.m_rot, &m_desc.m_pos);
-	gpRenderer->SetupLights(&m_desc.m_pos, m_radius, 0, lights);
-	gpRenderer->SetCustomAlpha(1.0f - m_desc.m_reflectStrength);
-	gpRenderer->ProcessAndRenderGeometry(*m_renderGroup);
+	gpRenderer->SetWorldMatrix(&m_Desc.m_Rot, &m_Desc.m_Pos);
+	gpRenderer->SetupLights(&m_Desc.m_Pos, m_Radius, 0, lights);
+	gpRenderer->SetCustomAlpha(1.0f - m_Desc.m_ReflectStrength);
+	gpRenderer->ProcessAndRenderGeometry(*m_pRenderGroup);
 }
 
 // GLOBAL: LEGORACERS2 0x6e4eb0

@@ -22,7 +22,7 @@ inline Vector* FUN_inline_GetPos(cAtomPhysics& p_body)
 // what makes the original copy the value with fld / fstp.
 inline void FUN_inline_SetFade(cRenderObject* p_model, float p_fade)
 {
-	p_model->m_fade = p_fade;
+	p_model->Fade = p_fade;
 }
 
 // The mobile flags word (description + 0xec), like cObjectControl: a bit-field constructor and a
@@ -35,14 +35,14 @@ struct sDescMobileFlags {
 		// bit0 named in an int local before the bit-field store (I68): the original merge form. Only bit0:
 		// a local for bit1 too makes the ctor 73 IL, over its 68 share inside cExplosionManager::Initialise.
 		int v0 = p_bit0;
-		m_bit0 = v0;
-		m_bit1 = p_bit1;
-		m_rest = p_rest;
+		m_Bit0 = v0;
+		m_Bit1 = p_bit1;
+		m_Rest = p_rest;
 	}
 
-	unsigned int m_bit0 : 1; // the model flag cGeneralMobile passes to CreateRenderObject (PS2 lbu + andi 1)
-	unsigned int m_bit1 : 1;
-	unsigned int m_rest : 30;
+	unsigned int m_Bit0 : 1; // the model flag cGeneralMobile passes to CreateRenderObject (PS2 lbu + andi 1)
+	unsigned int m_Bit1 : 1;
+	unsigned int m_Rest : 30;
 };
 
 // PS2 sInitGeneralMobile (cGeneralMobile::cGeneralMobile(eObjType, sInitGeneralMobile*),
@@ -54,19 +54,19 @@ struct sDescMobileFlags {
 struct sInitGeneralMobile : public sInitCObject {
 	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
 		const sDescMobileFlags& p_mobileFlags = 0)
-		: sInitCObject(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_mobileFlags)
+		: sInitCObject(p_head), m_Body(p_body), m_Model(p_model), m_MobileFlags(p_mobileFlags)
 	{
 	}
 	// The flag bits set in place, for descriptions built straight into a global or a local.
 	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
 		unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
-		: sInitCObject(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_bit0, p_bit1, p_rest)
+		: sInitCObject(p_head), m_Body(p_body), m_Model(p_model), m_MobileFlags(p_bit0, p_bit1, p_rest)
 	{
 	}
 
-	sInitMobilePhysics m_body;      // 0x34
-	sFileName m_model;              // 0x6c
-	sDescMobileFlags m_mobileFlags; // 0xec
+	sInitMobilePhysics m_Body;      // 0x34
+	sFileName m_Model;              // 0x6c
+	sDescMobileFlags m_MobileFlags; // 0xec
 };
 
 // The object cGeneralMobile::RelinkToOcclusion calls is the occlusion map (occlusion.h).
@@ -89,7 +89,7 @@ public:
 	int PreparePhysics();
 	void RelinkToOcclusion(cOcclusionDeterminer* p_a); // VTable0x4c
 
-	float FUN_inline_GetRadius() { return cObject::m_radius; }
+	float FUN_inline_GetRadius() { return cObject::Radius; }
 
 };
 
@@ -103,7 +103,7 @@ public:
 	// Inline; the out-of-line copy is 0x43f8d0 (PS2: no out-of-line constructor).
 	// FUNCTION: LEGORACERS2 0x43f8d0
 	cGeneralMobileFadable(eObjType p_type, sInitGeneralMobile* p_desc)
-		: cGeneralMobile(p_type, p_desc), m_fadeValue(0), m_renderInAllCameras(1), m_pRenderCam(0)
+		: cGeneralMobile(p_type, p_desc), m_FadeValue(0), m_RenderInAllCameras(1), m_pRenderCam(0)
 	{
 	}
 
@@ -111,8 +111,8 @@ public:
 	~cGeneralMobileFadable() {}
 	void Render();
 
-	float m_fadeValue; // 0x180 fade
-	int m_renderInAllCameras;   // 0x184
+	float m_FadeValue; // 0x180 fade
+	int m_RenderInAllCameras;   // 0x184
 	cCamera* m_pRenderCam;      // 0x188 compared with gpCurrentCamera (camera.h)
 };
 
@@ -124,7 +124,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4bd040
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sObjectDesc*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cGeneralMobile(9, (sInitGeneralMobile*) p_desc);
 	}

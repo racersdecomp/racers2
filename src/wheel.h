@@ -27,33 +27,33 @@ inline void operator delete(void*, void*) {}
 struct sInitWheel : public sInitGeneralMobile {
 	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_suspensionAxis, const Vector& p_axleAxis) : sInitGeneralMobile(p_head)
 	{
-		m_controlFactors.m_x = 0.0f;
-		m_controlFactors.m_y = 0.0f;
-		m_controlFactors.m_z = 0.0f;
-		m_radius = 0.375f;
-		m_springStiffness = 50000.0f;
-		m_damping = 7000.0f;
-		m_restCompression = 0.3f;
-		m_contactHeightScale = 0.75f;
-		m_friction = 2.5f;
-		m_inverseSpinInertia = 0.02f;
-		m_wheelBit = 1;
-		m_suspensionAxis = p_suspensionAxis;
-		m_axleAxis = p_axleAxis;
+		m_ControlFactors.m_x = 0.0f;
+		m_ControlFactors.m_y = 0.0f;
+		m_ControlFactors.m_z = 0.0f;
+		m_Radius = 0.375f;
+		m_SpringStiffness = 50000.0f;
+		m_Damping = 7000.0f;
+		m_RestCompression = 0.3f;
+		m_ContactHeightScale = 0.75f;
+		m_Friction = 2.5f;
+		m_InverseSpinInertia = 0.02f;
+		m_WheelBit = 1;
+		m_SuspensionAxis = p_suspensionAxis;
+		m_AxleAxis = p_axleAxis;
 	}
 	~sInitWheel() {}
 
-	Vector m_controlFactors;    // 0xf0 the car's controls this wheel takes: x steering, y brake, z drive. UNSURE-NAME
-	Vector m_suspensionAxis;    // 0xfc car frame. UNSURE-NAME
-	Vector m_axleAxis;          // 0x108 car frame. UNSURE-NAME
-	float m_radius;             // 0x114 UNSURE-NAME
-	float m_springStiffness;    // 0x118 the wheel stores it negated. UNSURE-NAME
-	float m_damping;            // 0x11c the wheel stores it negated. UNSURE-NAME
-	float m_restCompression;    // 0x120 UNSURE-NAME
-	float m_contactHeightScale; // 0x124 UNSURE-NAME
-	float m_friction;           // 0x128 UNSURE-NAME
-	float m_inverseSpinInertia; // 0x12c UNSURE-NAME
-	unsigned int m_wheelBit;    // 0x130 eWheelBit. UNSURE-NAME
+	Vector m_ControlFactors;    // 0xf0 the car's controls this wheel takes: x steering, y brake, z drive. UNSURE-NAME
+	Vector m_SuspensionAxis;    // 0xfc car frame. UNSURE-NAME
+	Vector m_AxleAxis;          // 0x108 car frame. UNSURE-NAME
+	float m_Radius;             // 0x114 UNSURE-NAME
+	float m_SpringStiffness;    // 0x118 the wheel stores it negated. UNSURE-NAME
+	float m_Damping;            // 0x11c the wheel stores it negated. UNSURE-NAME
+	float m_RestCompression;    // 0x120 UNSURE-NAME
+	float m_ContactHeightScale; // 0x124 UNSURE-NAME
+	float m_Friction;           // 0x128 UNSURE-NAME
+	float m_InverseSpinInertia; // 0x12c UNSURE-NAME
+	unsigned int m_WheelBit;    // 0x130 eWheelBit. UNSURE-NAME
 	int m_unk0x134;             // 0x134 not read or written; it sizes the record 0x138
 };
 
@@ -93,34 +93,34 @@ public:
 	void MoveTheWheel(float p_compression, float p_torque);
 
 
-	cObject* m_linkedParent;     // 0x1f4 relinked to it in PreparePhysics if m_parent differs. UNSURE-NAME
-	float m_steerFactor;         // 0x1f8 UNSURE-NAME
-	float m_brakeFactor;         // 0x1fc UNSURE-NAME
-	float m_driveFactor;         // 0x200 UNSURE-NAME
-	Vector m_suspensionAxis;     // 0x204 car frame. UNSURE-NAME
-	Vector m_axleAxis;           // 0x210 car frame. UNSURE-NAME
-	float m_radius;              // 0x21c UNSURE-NAME
-	float m_springStiffness;     // 0x220 negative. UNSURE-NAME
-	float m_damping;             // 0x224 negative. UNSURE-NAME
-	float m_restCompression;     // 0x228 travel is limited to twice this. UNSURE-NAME
-	float m_friction;            // 0x22c UNSURE-NAME
-	float m_inverseSpinInertia;  // 0x230 UNSURE-NAME
-	float m_contactHeightScale;  // 0x234 scales the height of the wheel's own contact point. UNSURE-NAME
-	unsigned int m_wheelBit;     // 0x238 eWheelBit. UNSURE-NAME
-	unsigned int m_contactFrame; // 0x23c frame of the last ground contact. UNSURE-NAME
-	Vector m_contactNormal;      // 0x240 UNSURE-NAME
+	cObject* m_pLinkedParent;     // 0x1f4 relinked to it in PreparePhysics if m_parent differs. UNSURE-NAME
+	float m_SteerFactor;         // 0x1f8 UNSURE-NAME
+	float m_BrakeFactor;         // 0x1fc UNSURE-NAME
+	float m_DriveFactor;         // 0x200 UNSURE-NAME
+	Vector m_SuspensionAxis;     // 0x204 car frame. UNSURE-NAME
+	Vector m_AxleAxis;           // 0x210 car frame. UNSURE-NAME
+	float m_Radius;              // 0x21c UNSURE-NAME
+	float m_SpringStiffness;     // 0x220 negative. UNSURE-NAME
+	float m_Damping;             // 0x224 negative. UNSURE-NAME
+	float m_RestCompression;     // 0x228 travel is limited to twice this. UNSURE-NAME
+	float m_Friction;            // 0x22c UNSURE-NAME
+	float m_InverseSpinInertia;  // 0x230 UNSURE-NAME
+	float m_ContactHeightScale;  // 0x234 scales the height of the wheel's own contact point. UNSURE-NAME
+	unsigned int m_WheelBit;     // 0x238 eWheelBit. UNSURE-NAME
+	unsigned int m_ContactFrame; // 0x23c frame of the last ground contact. UNSURE-NAME
+	Vector m_ContactNormal;      // 0x240 UNSURE-NAME
 	char m_unk0x24c[0x258 - 0x24c]; // 0x24c
 	float m_unk0x258;            // 0x258 the last contact's depth
-	float m_rollAngle;           // 0x25c radians, kept in [0, 2 pi]. UNSURE-NAME
-	float m_spinSpeed;           // 0x260 UNSURE-NAME
-	float m_smoothedCompression; // 0x264 what the wheel model is placed by. UNSURE-NAME
-	Vector m_mountPos;           // 0x268 position on the car, taken from m_offsetPos when linked. UNSURE-NAME
-	int m_inContact;             // 0x274 UNSURE-NAME
-	int m_stateFrames;           // 0x278 frames since m_inContact last changed. UNSURE-NAME
-	cWheel* m_partner;           // 0x27c the other wheel of the axle. UNSURE-NAME
-	cObject* m_touchedObject;    // 0x280 UNSURE-NAME
-	float m_slipSpeed;           // 0x284 UNSURE-NAME
-	Vector m_rollingVelocity;    // 0x288 velocity of the tyre surface from the wheel's spin. UNSURE-NAME
+	float m_RollAngle;           // 0x25c radians, kept in [0, 2 pi]. UNSURE-NAME
+	float m_SpinSpeed;           // 0x260 UNSURE-NAME
+	float m_SmoothedCompression; // 0x264 what the wheel model is placed by. UNSURE-NAME
+	Vector m_MountPos;           // 0x268 position on the car, taken from m_offsetPos when linked. UNSURE-NAME
+	int m_InContact;             // 0x274 UNSURE-NAME
+	int m_StateFrames;           // 0x278 frames since m_inContact last changed. UNSURE-NAME
+	cWheel* m_pPartner;           // 0x27c the other wheel of the axle. UNSURE-NAME
+	cObject* m_pTouchedObject;    // 0x280 UNSURE-NAME
+	float m_SlipSpeed;           // 0x284 UNSURE-NAME
+	Vector m_RollingVelocity;    // 0x288 velocity of the tyre surface from the wheel's spin. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x5368bc

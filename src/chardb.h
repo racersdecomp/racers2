@@ -14,16 +14,16 @@ class cModel;
 // model loaded) and the loaded model.
 // SIZE 0x88
 struct sCharModelPart {
-	sFileName m_name;      // 0x00
-	unsigned int m_flags;  // 0x80
-	cModel* m_model;       // 0x84
+	sFileName m_Name;      // 0x00
+	unsigned int m_Flags;  // 0x80
+	cModel* m_pModel;       // 0x84
 };
 
 // Texture record: the file name and the renderer's texture handle.
 // SIZE 0x84
 struct sCharTexturePart {
-	sFileName m_name; // 0x00
-	int m_texture;    // 0x80
+	sFileName m_Name; // 0x00
+	int m_Texture;    // 0x80
 };
 
 #include "characterinfo.h"
@@ -57,9 +57,9 @@ void GetSmallerName(char* p_out, const char* p_path);
 class cBodypartManager : public cObject {
 public:
 	cBodypartManager(sInitCObject* p_desc, const sFileName* p_files)
-		: cObject(tGeneral, p_desc, 0), m_headsFile(p_files[0]), m_torsosFile(p_files[1]), m_legsFile(p_files[2]),
-		  m_facesFile(p_files[3]), m_alienHeadsFile(p_files[4]), m_alienTorsosFile(p_files[5]),
-		  m_ramaHeadsFile(p_files[6]), m_ramaTorsosFile(p_files[7])
+		: cObject(tGeneral, p_desc, 0), m_HeadsFile(p_files[0]), m_TorsosFile(p_files[1]), m_LegsFile(p_files[2]),
+		  m_FacesFile(p_files[3]), m_AlienHeadsFile(p_files[4]), m_AlienTorsosFile(p_files[5]),
+		  m_RamaHeadsFile(p_files[6]), m_RamaTorsosFile(p_files[7])
 	{
 	}
 
@@ -90,31 +90,31 @@ public:
 	void CacheAllTheThingsThatNeedCaching();                                   // load the textures of the last nine entries
 	void TrashAllTheThingsThatNeedTrashing();                                   // release them
 
-	sFileName m_headsFile;            // 0x058 list file names (UNSURE-NAME: field names from the list contents)
-	sFileName m_torsosFile;           // 0x0d8
-	sFileName m_legsFile;             // 0x158
-	sFileName m_facesFile;            // 0x1d8
-	sFileName m_alienHeadsFile;       // 0x258
-	sFileName m_alienTorsosFile;      // 0x2d8
-	sFileName m_ramaHeadsFile;        // 0x358
-	sFileName m_ramaTorsosFile;       // 0x3d8
-	int m_headCount;                   // 0x458 number of human heads
-	sCharModelPart* m_heads;       // 0x45c
-	int m_torsoCount;                   // 0x460 number of human torsos
-	sCharTexturePart* m_torsos;     // 0x464
-	int m_legCount;                   // 0x468 number of legs
-	sCharTexturePart* m_legs;     // 0x46c
-	int m_faceGroupCount;                   // 0x470 number of face groups
-	int m_facesPerGroup;                   // 0x474 faces per group (8)
-	sCharTexturePart* m_faces;     // 0x478
-	int m_alienHeadCount;                   // 0x47c number of alien heads
-	sCharModelPart* m_alienHeads;       // 0x480
-	int m_alienTorsoCount;                   // 0x484 number of alien torsos
-	sCharTexturePart* m_alienTorsos;     // 0x488
-	int m_ramaHeadCount;                   // 0x48c number of Rama heads
-	sCharModelPart* m_ramaHeads;       // 0x490
-	int m_ramaTorsoCount;                   // 0x494 number of Rama torsos
-	sCharTexturePart* m_ramaTorsos;     // 0x498
+	sFileName m_HeadsFile;            // 0x058 list file names (UNSURE-NAME: field names from the list contents)
+	sFileName m_TorsosFile;           // 0x0d8
+	sFileName m_LegsFile;             // 0x158
+	sFileName m_FacesFile;            // 0x1d8
+	sFileName m_AlienHeadsFile;       // 0x258
+	sFileName m_AlienTorsosFile;      // 0x2d8
+	sFileName m_RamaHeadsFile;        // 0x358
+	sFileName m_RamaTorsosFile;       // 0x3d8
+	int m_HeadCount;                   // 0x458 number of human heads
+	sCharModelPart* m_pHeads;       // 0x45c
+	int m_TorsoCount;                   // 0x460 number of human torsos
+	sCharTexturePart* m_pTorsos;     // 0x464
+	int m_LegCount;                   // 0x468 number of legs
+	sCharTexturePart* m_pLegs;     // 0x46c
+	int m_FaceGroupCount;                   // 0x470 number of face groups
+	int m_FacesPerGroup;                   // 0x474 faces per group (8)
+	sCharTexturePart* m_pFaces;     // 0x478
+	int m_AlienHeadCount;                   // 0x47c number of alien heads
+	sCharModelPart* m_pAlienHeads;       // 0x480
+	int m_AlienTorsoCount;                   // 0x484 number of alien torsos
+	sCharTexturePart* m_pAlienTorsos;     // 0x488
+	int m_RamaHeadCount;                   // 0x48c number of Rama heads
+	sCharModelPart* m_pRamaHeads;       // 0x490
+	int m_RamaTorsoCount;                   // 0x494 number of Rama torsos
+	sCharTexturePart* m_pRamaTorsos;     // 0x498
 // PS2 cBodypartManager::~cBodypartManager() (Minifig Bodyparts.cpp, 96 bytes) is absent from the PC function list (no PC body).
 };
 

@@ -74,13 +74,13 @@ void cLegoSpecialCharManager::Initialise()
 	const sGlyphDef* gdef = InitSpecialCharIcons;
 	for (i = 0; i < NumInitSpecialCharIcons; i++, gdef++, glyph++) {
 		src = (const unsigned char*) gdef->m_name;
-		dst = glyph->m_code;
+		dst = glyph->Code;
 		do {
 			*dst++ = *src;
 		} while (*src++ != 0);
-		glyph->m_texture.m_page = -1;
-		glyph->m_aspectRatio = gdef->m_aspect * 0.75f;
-		glyph->m_scale = gdef->m_size;
+		glyph->Texture.Page = -1;
+		glyph->AspectRatio = gdef->m_aspect * 0.75f;
+		glyph->Scale = gdef->m_size;
 		AddSpecialCharIcon(glyph);
 	}
 
@@ -88,13 +88,13 @@ void cLegoSpecialCharManager::Initialise()
 	const sStringDef* sdef = InitSpecialCharStrings;
 	for (i = 0; i < NumInitSpecialCharStrings; i++, sdef++, str++) {
 		src = (const unsigned char*) sdef->m_name;
-		dst = str->m_code;
+		dst = str->Code;
 		do {
 			*dst++ = *src;
 		} while (*src++ != 0);
 		wchar_t* text;
-		dst = str->m_string;
-		cLocalisationStringsManager* loc = gTheGameManager.m_pLocalisationStringsManager;
+		dst = str->String;
+		cLocalisationStringsManager* loc = gTheGameManager.pLocalisationStringsManager;
 		if (loc->GetString(sdef->m_string, text)) {
 			do {
 				*dst++ = *text;
@@ -104,7 +104,7 @@ void cLegoSpecialCharManager::Initialise()
 	}
 
 	for (i = 0; i < 2; i++) {
-		SetPlayerName(gpGameData->m_playerName[i], i);
+		SetPlayerName(gpGameData->m_PlayerName[i], i);
 	}
 	g_overlayManager.RegisterSpecialCharManager(this);
 }
@@ -114,8 +114,8 @@ void cLegoSpecialCharManager::ShutDown()
 {
 	cMemorySystem* mm;
 
-	m_numSpecialCharStrings = 0;
-	m_numSpecialCharIcons = 0;
+	NumSpecialCharStrings = 0;
+	NumSpecialCharIcons = 0;
 	mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_pSpecialCharStrings);
 	mm = cMemorySystem::GetMemorySys();
@@ -128,13 +128,13 @@ void cLegoSpecialCharManager::LoadTextures()
 	int i;
 	cTextureRect tex;
 
-	tex.m_page = 0;
-	tex.m_uv[0].m_u = 0.0f;
-	tex.m_uv[0].m_v = 1.0f;
-	tex.m_uv[1].m_u = 1.0f;
-	tex.m_uv[1].m_v = 0.0f;
+	tex.Page = 0;
+	tex.Uv[0].U = 0.0f;
+	tex.Uv[0].V = 1.0f;
+	tex.Uv[1].U = 1.0f;
+	tex.Uv[1].V = 0.0f;
 	for (i = 0; i < NumInitSpecialCharIcons; i++) {
-		tex.m_page = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, tMapTypeBase, -1, 1, 1);
+		tex.Page = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, tMapTypeBase, -1, 1, 1);
 		SetNewSpecialCharIconTexture(i, tex);
 	}
 }
@@ -145,7 +145,7 @@ void cLegoSpecialCharManager::UnloadTextures()
 	int i;
 	cTextureRect tex;
 
-	tex.m_page = -1;
+	tex.Page = -1;
 	for (i = NumInitSpecialCharIcons - 1; i >= 0; i--) {
 		gpRenderer->UnloadTexture(GetSpecialCharIconTextureIndex(i), 1);
 		SetNewSpecialCharIconTexture(i, tex);
@@ -156,8 +156,8 @@ void cLegoSpecialCharManager::UnloadTextures()
 void cLegoSpecialCharManager::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	sSpecialCharString* str = m_pSpecialCharStrings + p_index;
-	wchar_t* dst = str->m_string;
-	const wchar_t* src = p_name.m_chars;
+	wchar_t* dst = str->String;
+	const wchar_t* src = p_name.Chars;
 	do {
 		*dst++ = *src;
 	} while (*src++ != 0);

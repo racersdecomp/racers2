@@ -11,21 +11,21 @@
 // FUNCTION: LEGORACERS2 0x4c1650
 cTimerText::cTimerText(float p_time, unsigned char p_separator)
 {
-	m_text[5] = p_separator;
-	m_text[2] = p_separator;
-	m_text[8] = 0;
+	m_Text[5] = p_separator;
+	m_Text[2] = p_separator;
+	m_Text[8] = 0;
 	ConvertTimeToText(p_time);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1680
 void cTimerText::SetBlankTime(char p_c)
 {
-	m_text[1] = p_c;
-	m_text[0] = p_c;
-	m_text[4] = p_c;
-	m_text[3] = p_c;
-	m_text[7] = p_c;
-	m_text[6] = p_c;
+	m_Text[1] = p_c;
+	m_Text[0] = p_c;
+	m_Text[4] = p_c;
+	m_Text[3] = p_c;
+	m_Text[7] = p_c;
+	m_Text[6] = p_c;
 }
 
 // FUNCTION: LEGORACERS2 0x4c16a0
@@ -41,19 +41,19 @@ void cTimerText::ConvertTimeToText(float p_time)
 	seconds -= minutes * 60;
 	int hundredths = FloatToInt(p_time * 100.0f) % 100;
 
-	m_text[0] = (minutes / 10) % 10 + '0';
-	m_text[1] = minutes % 10 + '0';
-	m_text[3] = (seconds / 10) % 10 + '0';
-	m_text[4] = seconds % 10 + '0';
-	m_text[6] = (hundredths / 10) % 10 + '0';
-	m_text[7] = hundredths % 10 + '0';
+	m_Text[0] = (minutes / 10) % 10 + '0';
+	m_Text[1] = minutes % 10 + '0';
+	m_Text[3] = (seconds / 10) % 10 + '0';
+	m_Text[4] = seconds % 10 + '0';
+	m_Text[6] = (hundredths / 10) % 10 + '0';
+	m_Text[7] = hundredths % 10 + '0';
 }
 
 // FUNCTION: LEGORACERS2 0x4c17b0
 cLapTimer::cLapTimer(sInitLapTimer* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_paused(1), m_total(0, 0), m_lap(0, 0), m_lastLap(0),
-	  m_splitTime(0), m_maxLaps(p_desc->m_maxLaps), m_numLaps(0), m_laps(0),
-	  m_maxBest(p_desc->m_maxBest), m_numBest(0), m_best(0)
+	: cObject(tGeneral, p_desc, 0), Paused(1), RaceTime(0, 0), CurrentLapTime(0, 0), PreviousLapTime(0),
+	  SplitTime(0), MaxLapTimesToStore(p_desc->m_maxLaps), NumLapTimes(0), pLapTimes(0),
+	  MaxBestLapTimesToStore(p_desc->m_maxBest), NumBestLapTimes(0), pBestLapTimes(0)
 {
 }
 
@@ -63,15 +63,15 @@ cLapTimer::cLapTimer(sInitLapTimer* p_desc)
 void cLapTimer::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_paused = 1;
-	m_lastLap = 0;
-	m_splitTime = 0;
-	m_numLaps = 0;
-	m_numBest = 0;
-	m_laps = 0;
-	m_best = 0;
-	m_maxBest = ((sInitLapTimer*) m_desc)->m_maxBest;
-	m_maxLaps = ((sInitLapTimer*) m_desc)->m_maxLaps;
+	Paused = 1;
+	PreviousLapTime = 0;
+	SplitTime = 0;
+	NumLapTimes = 0;
+	NumBestLapTimes = 0;
+	pLapTimes = 0;
+	pBestLapTimes = 0;
+	MaxBestLapTimesToStore = ((sInitLapTimer*) pDesc)->m_maxBest;
+	MaxLapTimesToStore = ((sInitLapTimer*) pDesc)->m_maxLaps;
 }
 
 // SYNTHETIC: LEGORACERS2 0x4c18c0
@@ -85,47 +85,47 @@ cLapTimer::~cLapTimer()
 // FUNCTION: LEGORACERS2 0x4c1930
 int cLapTimer::NewLap()
 {
-	float time = m_lap.m_sec + m_lap.m_frac;
+	float time = CurrentLapTime.Sec + CurrentLapTime.Frac;
 	int best = 0;
 
-	if (m_numBest == 0 || time < m_best[0]) {
+	if (NumBestLapTimes == 0 || time < pBestLapTimes[0]) {
 		best = 1;
 	}
 
-	if (m_numLaps < m_maxLaps) {
-		m_laps[m_numLaps] = time;
-		m_numLaps++;
+	if (NumLapTimes < MaxLapTimesToStore) {
+		pLapTimes[NumLapTimes] = time;
+		NumLapTimes++;
 	}
 
-	if (m_numBest < m_maxBest || (m_numBest > 0 && time < m_best[m_numBest - 1])) {
-		float* dst = &m_best[m_numBest];
-		if (m_numBest == m_maxBest) {
+	if (NumBestLapTimes < MaxBestLapTimesToStore || (NumBestLapTimes > 0 && time < pBestLapTimes[NumBestLapTimes - 1])) {
+		float* dst = &pBestLapTimes[NumBestLapTimes];
+		if (NumBestLapTimes == MaxBestLapTimesToStore) {
 			dst--;
 		}
 
 		float* src = dst - 1;
-		while (src >= m_best && time < *src) {
+		while (src >= pBestLapTimes && time < *src) {
 			*dst-- = *src--;
 		}
 
 		*dst = time;
-		if (m_numBest < m_maxBest) {
-			m_numBest++;
+		if (NumBestLapTimes < MaxBestLapTimesToStore) {
+			NumBestLapTimes++;
 		}
 	}
 
-	m_lastLap = time;
-	m_lap = sLapTime(0, 0);
+	PreviousLapTime = time;
+	CurrentLapTime = sLapTime(0, 0);
 	return best;
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a10
 cLapTimerManager::cLapTimerManager(sInitCObject* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_pool = 0;
-	m_poolUsed = 0;
+	m_pPool = 0;
+	m_PoolUsed = 0;
 	for (int i = 0; i < 8; i++) {
-		m_timers[i] = 0;
+		m_Timers[i] = 0;
 	}
 }
 
@@ -134,25 +134,25 @@ void cLapTimerManager::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
 		char name[16];
-		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
+		m_pPool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
-		sInitCObject header(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(g_emptyName), &m_name);
+		sInitCObject header(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(g_emptyName), &Name);
 		sInitLapTimer desc(header);
 		desc.m_maxLaps = 0;
 		desc.m_maxBest = 0;
 
 		for (int i = 0; i < 8; i++) {
 			sprintf(name, "Lap Timer %d", i);
-			desc.m_name = String24(name);
-			m_timers[i] = new cLapTimer(&desc);
-			m_timers[i]->GetControl().SetNoAutoDelete(1);
+			desc.ObjName = String24(name);
+			m_Timers[i] = new cLapTimer(&desc);
+			m_Timers[i]->GetControl().SetNoAutoDelete(1);
 		}
 	}
 
 	cObject::InitialiseObject();
 
 	for (int i = 0; i < 8; i++) {
-		m_timers[i]->InitialiseObject();
+		m_Timers[i]->InitialiseObject();
 	}
 }
 
@@ -161,34 +161,34 @@ void cLapTimerManager::ShutDownObject()
 {
 	int i;
 	for (i = 7; i >= 0; i--) {
-		m_timers[i]->ShutDownObject();
+		m_Timers[i]->ShutDownObject();
 	}
 
 	cObject::ShutDownObject();
 
 	for (i = 7; i >= 0; i--) {
-		delete m_timers[i];
+		delete m_Timers[i];
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_pool);
+	mm->FreeMemory(m_pPool);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1be0
 cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 {
-	cLapTimer** p = m_timers;
+	cLapTimer** p = m_Timers;
 	int i = 0;
 	for (; i < 8; i++, p++) {
 		cLapTimer* timer = *p;
 		if (timer->GetControl().EditorSleepAll | timer->GetControl().GetUpdateSleep()) {
 			RequestLapTimesMemStore(timer, p_maxLaps, p_maxBest);
-			timer->m_total.m_frac = 0;
-			timer->m_total.m_sec = 0;
-			timer->m_lap.m_frac = 0;
-			timer->m_lap.m_sec = 0;
-			timer->m_numBest = 0;
-			timer->m_numLaps = 0;
+			timer->RaceTime.Frac = 0;
+			timer->RaceTime.Sec = 0;
+			timer->CurrentLapTime.Frac = 0;
+			timer->CurrentLapTime.Sec = 0;
+			timer->NumBestLapTimes = 0;
+			timer->NumLapTimes = 0;
 			timer->GetControl().SetUpdateSleep(0);
 			return timer;
 		}
@@ -201,15 +201,15 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 void cLapTimerManager::RequestLapTimesMemStore(cLapTimer* p_timer, int p_maxLaps, int p_maxBest)
 {
 	if (p_maxLaps > 0) {
-		p_timer->m_laps = m_pool + m_poolUsed;
-		m_poolUsed += p_maxLaps;
+		p_timer->pLapTimes = m_pPool + m_PoolUsed;
+		m_PoolUsed += p_maxLaps;
 	}
 
 	if (p_maxBest > 0) {
-		p_timer->m_best = m_pool + m_poolUsed;
-		m_poolUsed += p_maxBest;
+		p_timer->pBestLapTimes = m_pPool + m_PoolUsed;
+		m_PoolUsed += p_maxBest;
 	}
 
-	p_timer->m_maxLaps = p_maxLaps;
-	p_timer->m_maxBest = p_maxBest;
+	p_timer->MaxLapTimesToStore = p_maxLaps;
+	p_timer->MaxBestLapTimesToStore = p_maxBest;
 }

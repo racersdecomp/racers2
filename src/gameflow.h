@@ -71,7 +71,7 @@ typedef cRaceManager cGfG554474; // the Race Manager (racemanager.h)
 // gTheGameManager.m_pBattleManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554478 is a view.
 inline cFoyerManager* GfFoyer()
 {
-	return gTheGameManager.m_pFoyerManager;
+	return gTheGameManager.pFoyerManager;
 }
 // gTheGameManager.m_pNetControl: the Game Manager's cNetworkControl (gamenet.h; m_mode 3 = no network game).
 // gTheGameManager.m_pBonusGameManager: the cBonusGameManager (gamemanager.h); slot 0x58 Restart, 0x5c QuitBonus.
@@ -264,47 +264,47 @@ public:
 	int DoCDCheck(int p_a);
 	void LoadStuffNeededForCDCheck();
 
-	eSecStateType m_secState;          // 0x58 PS2 SecState
-	eSecLoadSaveState m_loadSaveState;      // 0x5c
-	eSecBootState m_bootState;          // 0x60
-	int m_frontEndStarted;                    // 0x64
-	int m_minimalFrontEndWorldID;                    // 0x68
-	cCarBuilderManager* m_pCarBuilder;          // 0x6c
+	eSecStateType SecState;          // 0x58 PS2 SecState
+	eSecLoadSaveState LoadSaveState;      // 0x5c
+	eSecBootState BootState;          // 0x60
+	int m_FrontEndStarted;                    // 0x64
+	int m_MinimalFrontEndWorldID;                    // 0x68
+	cCarBuilderManager* pCarBuilder;          // 0x6c
 	class cCharacterBuilderManager* m_pCharacterBuilder; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
-	cLegoUniqueBlocks* m_pUniqueBlocksManager;     // 0x74 the brick table
-	cSecondaryControls* m_pControls;   // 0x78
-	cMouseControl* m_pMouseControl;     // 0x7c
-	cSecondaryBackGroundManager* m_pBackGroundManager;              // 0x80
-	cMenuBoxManager* m_pMenuBoxManager;              // 0x84
-	cCircularThing* m_pCircularThing;              // 0x88
-	cMessageBox* m_pMessageBox;              // 0x8c
-	sFileName m_videoName;              // 0x90
-	cCamera* m_pCamera;              // 0x110
-	cCamera* m_pCamera3D[3];         // 0x114
-	int m_camera3DKey[3];                // 0x120
-	cLegoMiniFig* m_pMiniFig;         // 0x12c PS2 pMiniFig
-	int m_miniFigKey;                   // 0x130
-	cAmbientLight* m_pAmbLight;        // 0x134
-	int m_ambLightKey;                   // 0x138
-	cDirectionalLight* m_pDirLight[3]; // 0x13c
-	int m_dirLightKey[3];                // 0x148
-	cSoundVoice* m_pSounds[10];      // 0x154
+	cLegoUniqueBlocks* pUniqueBlocksManager;     // 0x74 the brick table
+	cSecondaryControls* pControls;   // 0x78
+	cMouseControl* pMouseControl;     // 0x7c
+	cSecondaryBackGroundManager* pBackGroundManager;              // 0x80
+	cMenuBoxManager* pMenuBoxManager;              // 0x84
+	cCircularThing* pCircularThing;              // 0x88
+	cMessageBox* pMessageBox;              // 0x8c
+	sFileName m_VideoName;              // 0x90
+	cCamera* pCamera;              // 0x110
+	cCamera* pCamera3D[3];         // 0x114
+	int Camera3DKey[3];                // 0x120
+	cLegoMiniFig* pMiniFig;         // 0x12c PS2 pMiniFig
+	int MiniFigKey;                   // 0x130
+	cAmbientLight* pAmbLight;        // 0x134
+	int AmbLightKey;                   // 0x138
+	cDirectionalLight* pDirLight[3]; // 0x13c
+	int DirLightKey[3];                // 0x148
+	cSoundVoice* pSounds[10];      // 0x154
 	cLegoCheatDetector* m_pCheatDetector;             // 0x17c
-	sBrickCreationWrapper* m_pCarCreationData[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
-	int m_loadSaveSuccess;                   // 0x238
-	int m_loadSaveAborted;                   // 0x23c
-	int m_memoryCardSlot;                   // 0x240
-	int m_formatAskCounter;                   // 0x244
-	int m_interrogateCounter;                   // 0x248
-	int m_newFileCreated;                   // 0x24c
-	int m_memCard1NotPresent;                   // 0x250
-	int m_memCardFull;                   // 0x254
+	sBrickCreationWrapper* pCarCreationData[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
+	int m_LoadSaveSuccess;                   // 0x238
+	int m_LoadSaveAborted;                   // 0x23c
+	int m_MemoryCardSlot;                   // 0x240
+	int m_FormatAskCounter;                   // 0x244
+	int m_InterrogateCounter;                   // 0x248
+	int m_NewFileCreated;                   // 0x24c
+	int m_MemCard1NotPresent;                   // 0x250
+	int m_MemCardFull;                   // 0x254
 	cTextString* m_MCWarnString[3];     // 0x258 PS2 has m_MemCardCheckOK / m_MemCardFoundSave before it (0x258 / 0x25c); the PC has neither (GetObjectSize 0x4f8, PS2 size 0x500)
-	sDisplayMode m_availableScreenResTable[0x32];    // 0x264 PS2 m_AvailableScreenResTable (sScreenResStore[50])
-	int m_numAvailableScreenReses;                   // 0x4bc
-	int m_cdCheckActive;                   // 0x4c0
+	sDisplayMode m_AvailableScreenResTable[0x32];    // 0x264 PS2 m_AvailableScreenResTable (sScreenResStore[50])
+	int m_NumAvailableScreenReses;                   // 0x4bc
+	int m_CDCheckActive;                   // 0x4c0
 	cTextString* m_pCDCheckStrings[2];                // 0x4c4
-	eLanguageType m_keyboardLayoutLanguage; // 0x4cc PS2 m_KeyboardLayoutLanguage
+	eLanguageType m_KeyboardLayoutLanguage; // 0x4cc PS2 m_KeyboardLayoutLanguage
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4
 	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
@@ -313,7 +313,7 @@ public: // PS2 method with no PC body (op152)
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
-inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) gTheGameManager.m_pSecondaryManager->m_pUniqueBlocksManager), m_count(0), m_newCar(0) {}
+inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) gTheGameManager.pSecondaryManager->pUniqueBlocksManager), m_Count(0), m_pNewCar(0) {}
 
 extern int UnlockableCars[2];
 extern const char* DefaultCarNames[46];

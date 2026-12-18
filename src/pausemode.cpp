@@ -12,119 +12,119 @@ cPauseMode gPauseMode = cPauseMode(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0,
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
 cPauseMode::cPauseMode(sInitCObject& p_desc)
-	: cObject(tGeneral, &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
-	  m_unpauseArg(0), m_time(0), m_timerEnd(-1.0f), m_listener(0)
+	: cObject(tGeneral, &p_desc, 0), m_Paused(0), m_PauseRequested(0), m_UnpauseRequested(0), m_pPauseArg(0),
+	  m_UnpauseArg(0), m_Time(0), m_TimerEnd(-1.0f), m_pListener(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4bb740
 void cPauseMode::RegisterPMController(cPauseModeController* p_listener)
 {
-	m_listener = p_listener;
+	m_pListener = p_listener;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb750
 void cPauseMode::UnregisterPMController(cPauseModeController* p_listener)
 {
-	m_listener = 0;
+	m_pListener = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb760
 void cPauseMode::PauseGame(cObject* p_a)
 {
-	m_pauseRequested = 1;
-	m_pauseArg = p_a;
+	m_PauseRequested = 1;
+	m_pPauseArg = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb780
 void cPauseMode::UnpauseGame(int p_a)
 {
-	m_unpauseRequested = 1;
-	m_unpauseArg = p_a;
+	m_UnpauseRequested = 1;
+	m_UnpauseArg = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb7a0
 void cPauseMode::ProcessPause()
 {
-	m_time = GetCurrentTimeInSeconds();
+	m_Time = GetCurrentTimeInSeconds();
 
-	if (m_listener) {
-		m_listener->BeginPauseMode(m_pauseArg);
+	if (m_pListener) {
+		m_pListener->BeginPauseMode(m_pPauseArg);
 	}
 
 	gpControlInterface->SetPaused(1);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(1);
 	gpInputSystem->SwitchAllForceFeedback(0);
-	m_paused = 1;
+	m_Paused = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb7f0
 void cPauseMode::ProcessUnpause()
 {
-	m_time = GetCurrentTimeInSeconds();
+	m_Time = GetCurrentTimeInSeconds();
 
-	if (m_listener) {
-		m_listener->EndPauseMode();
+	if (m_pListener) {
+		m_pListener->EndPauseMode();
 	}
 
 	gpControlInterface->SetPaused(0);
 
-	if (m_unpauseArg) {
+	if (m_UnpauseArg) {
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		gpInputSystem->SwitchAllForceFeedback(1);
 	}
 
-	m_paused = 0;
+	m_Paused = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb850
 void cPauseMode::UpdatePauseMode()
 {
-	if (m_pauseRequested == 1) {
-		m_pauseRequested = 0;
+	if (m_PauseRequested == 1) {
+		m_PauseRequested = 0;
 		ProcessPause();
 	}
 
-	if (m_unpauseRequested == 1) {
-		m_unpauseRequested = 0;
+	if (m_UnpauseRequested == 1) {
+		m_UnpauseRequested = 0;
 		ProcessUnpause();
 	}
 
-	if (m_paused) {
+	if (m_Paused) {
 		float now = GetCurrentTimeInSeconds();
-		float dt = now - m_time;
-		m_time = now;
+		float dt = now - m_Time;
+		m_Time = now;
 
-		if (m_listener) {
-			m_listener->UpdatePauseMode(dt);
+		if (m_pListener) {
+			m_pListener->UpdatePauseMode(dt);
 		}
 
-		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(FUN_inline_GetLoopTimeController()->m_ticks);
+		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(FUN_inline_GetLoopTimeController()->m_Ticks);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4bb8f0
 void cPauseMode::SetTimeBlock(float p_delay)
 {
-	m_timerEnd = GetCurrentTimeInSeconds() + p_delay;
+	m_TimerEnd = GetCurrentTimeInSeconds() + p_delay;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb910
 int cPauseMode::IsPauseTimeBlockOn()
 {
-	if (m_timerEnd < 0.0f) {
+	if (m_TimerEnd < 0.0f) {
 		return 0;
 	}
 
 	float now = GetCurrentTimeInSeconds();
 
-	if (now < m_time) {
-		m_timerEnd = -1.0f;
+	if (now < m_Time) {
+		m_TimerEnd = -1.0f;
 		return 0;
 	}
 
-	if (now > m_timerEnd) {
-		m_timerEnd = -1.0f;
+	if (now > m_TimerEnd) {
+		m_TimerEnd = -1.0f;
 		return 0;
 	}
 
@@ -134,7 +134,7 @@ int cPauseMode::IsPauseTimeBlockOn()
 // FUNCTION: LEGORACERS2 0x4bb970
 void cPauseMode::CleanupPossiblePauseLock()
 {
-	m_pauseRequested = 0;
+	m_PauseRequested = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb980

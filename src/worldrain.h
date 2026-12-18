@@ -20,24 +20,24 @@ struct cRenderGroup;
 // Material description passed to the renderer's LoadMaterial (7 ints, the first is 2): a view of cShadeProps (model.h).
 // SIZE 0x1c
 struct sRainMaterialDesc {
-	int m_type;     // 0x00
+	int m_Type;     // 0x00
 	int m_unk[6];   // 0x04
 };
 
 // One splash: two screen sprites that jump to a random place and fade out.
 // SIZE 0x1c
 struct sRainSplash {
-	sRainSplash() : m_a(0), m_b(0) {}
+	sRainSplash() : m_pA(0), m_pB(0) {}
 
 	void Regenerate(float p_aspect); // PS2 name: restart at a random position
 
-	cOverlay* m_a; // 0x00
-	cOverlay* m_b; // 0x04
-	int m_age;           // 0x08
-	int m_cur;           // 0x0c
-	int m_target;        // 0x10
-	int m_life;          // 0x14 remaining updates, also the sprite alpha
-	int m_active;        // 0x18
+	cOverlay* m_pA; // 0x00
+	cOverlay* m_pB; // 0x04
+	int m_Age;           // 0x08
+	int m_Cur;           // 0x0c
+	int m_Target;        // 0x10
+	int m_Life;          // 0x14 remaining updates, also the sprite alpha
+	int m_Active;        // 0x18
 };
 
 // Description of a cWorldRainManager record: the common head followed by the number of drops (PS2 sInitRain, the
@@ -64,31 +64,31 @@ public:
 
 	void SetupRainDrops(); // scatter the drops around the camera
 
-	cCamera* m_owner;          // 0x004 the camera this rain is drawn for
-	int m_material;            // 0x008
-	int m_texScale;            // 0x00c "rain scale.tga"
-	int m_texDrop1;            // 0x010 "raindrop1.tga"
-	int m_texDrop2;            // 0x014 "raindrop2.tga"
-	Vector m_pos;               // 0x018 point in front of the camera
-	Vector m_prevPos;           // 0x024 camera position at the last update
-	Vector m_vel;               // 0x030 drop velocity per update
-	Vector m_gust;              // 0x03c change of m_vel per update while a gust lasts
-	int m_gustTimer;           // 0x048 -300 = idle, counts down from 400
-	float m_speed;             // 0x04c camera speed
-	sRainSplash m_splash[32];  // 0x050
-	Vector* m_drops;            // 0x3d0
+	cCamera* m_pOwner;          // 0x004 the camera this rain is drawn for
+	int m_Material;            // 0x008
+	int m_TexScale;            // 0x00c "rain scale.tga"
+	int m_TexDrop1;            // 0x010 "raindrop1.tga"
+	int m_TexDrop2;            // 0x014 "raindrop2.tga"
+	Vector m_Pos;               // 0x018 point in front of the camera
+	Vector m_PrevPos;           // 0x024 camera position at the last update
+	Vector m_Vel;               // 0x030 drop velocity per update
+	Vector m_Gust;              // 0x03c change of m_vel per update while a gust lasts
+	int m_GustTimer;           // 0x048 -300 = idle, counts down from 400
+	float m_Speed;             // 0x04c camera speed
+	sRainSplash m_Splash[32];  // 0x050
+	Vector* m_pDrops;            // 0x3d0
 	int m_numDrops;            // 0x3d4
-	cOverlay* m_flash;   // 0x3d8 full-screen lightning flash
-	cRenderGroup* m_lines;       // 0x3dc
-	cRenderGroup* m_quads;       // 0x3e0
-	int m_thunderTimer;        // 0x3e4 counts down; thunder sounds play at 0 and -120
-	int m_flashing;            // 0x3e8 index of the thunder sound, 1 = flash visible
-	cSoundVoice* m_sounds[3];  // 0x3ec
-	int m_outside;             // 0x3f8 not in a covered area
-	int m_detail;              // 0x3fc high detail: draws the quads too
-	int m_lineMode;            // 0x400
-	float m_intensity;         // 0x404 0 - 1
-	float m_aspect;            // 0x408 camera aspect ratio times 1.3
+	cOverlay* m_pFlash;   // 0x3d8 full-screen lightning flash
+	cRenderGroup* m_pLines;       // 0x3dc
+	cRenderGroup* m_pQuads;       // 0x3e0
+	int m_ThunderTimer;        // 0x3e4 counts down; thunder sounds play at 0 and -120
+	int m_Flashing;            // 0x3e8 index of the thunder sound, 1 = flash visible
+	cSoundVoice* m_Sounds[3];  // 0x3ec
+	int m_Outside;             // 0x3f8 not in a covered area
+	int m_Detail;              // 0x3fc high detail: draws the quads too
+	int m_LineMode;            // 0x400
+	float m_Intensity;         // 0x404 0 - 1
+	float m_Aspect;            // 0x408 camera aspect ratio times 1.3
 };
 
 // VTABLE: LEGORACERS2 0x532a6c
@@ -104,9 +104,9 @@ public:
 	void ShutDownObject();             // slot 7 (0x46d730): destroy them
 	void Render();             // slot 12 (0x46ead0, shared with the snow): queue them for drawing
 
-	cWorldRain* m_rain[4];            // 0x58
-	int m_count;                 // 0x68
-	sInitRain m_desc;       // 0x6c
+	cWorldRain* m_Rain[4];            // 0x58
+	int m_Count;                 // 0x68
+	sInitRain m_Desc;       // 0x6c
 };
 
 // VTABLE: LEGORACERS2 0x532abc

@@ -71,15 +71,15 @@ const float gWeaponPercentagesFourRacers[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0
 struct sPickupColour : public sMaterialColourValue {
 	sPickupColour(float p_r, float p_g, float p_b, float p_a)
 	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
+		m_R = p_r;
+		m_G = p_g;
+		m_B = p_b;
+		m_A = p_a;
 	}
 };
 
 // FUNCTION: LEGORACERS2 0x48fdd0
-cWeaponsManager::cWeaponsManager(sInitWeaponsManager* p_desc) : cObject(tGeneralM2, p_desc, 0), m_count(0), m_pairCount(0), m_pickupCount(0)
+cWeaponsManager::cWeaponsManager(sInitWeaponsManager* p_desc) : cObject(tGeneralM2, p_desc, 0), m_Count(0), m_PairCount(0), m_PickupCount(0)
 {
 }
 
@@ -96,43 +96,43 @@ void cWeaponsManager::InitialiseObject()
 {
 	int i;
 	if (!(GetControl().GetMemAlloced())) {
-		m_pickupBandFx.Initialise();
-		m_bonusPickupFx.Initialise();
-		m_count = 0;
+		m_PickupBandFx.Initialise();
+		m_BonusPickupFx.Initialise();
+		m_Count = 0;
 		CreateAllWeaponsForThisGame();
 	}
 
 	cObject::InitialiseObject();
-	m_pickupCount = 0;
-	m_pairCount = 0;
-	for (i = 0; i < m_count; i++) {
-		m_items[i]->InitialiseObject();
+	m_PickupCount = 0;
+	m_PairCount = 0;
+	for (i = 0; i < m_Count; i++) {
+		m_Items[i]->InitialiseObject();
 	}
 
 	for (i = 0; i < 16; i++) {
-		m_pairs[i].m_owner = 0;
-		m_pairs[i].m_item = 0;
+		m_Pairs[i].m_pOwner = 0;
+		m_Pairs[i].m_pItem = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x48ff30
 void cWeaponsManager::ShutDownObject()
 {
-	for (int i = m_count - 1; i >= 0; i--) {
-		m_items[i]->ShutDownObject();
+	for (int i = m_Count - 1; i >= 0; i--) {
+		m_Items[i]->ShutDownObject();
 	}
 
 	cObject::ShutDownObject();
 	DestroyAllWeaponsForThisGame();
-	m_bonusPickupFx.Shutdown();
-	m_pickupBandFx.Shutdown();
+	m_BonusPickupFx.Shutdown();
+	m_PickupBandFx.Shutdown();
 }
 
 // FUNCTION: LEGORACERS2 0x48ff80
 int cWeaponsManager::UpdateObject(float p_time)
 {
-	m_pickupBandFx.Update();
-	m_bonusPickupFx.Update();
+	m_PickupBandFx.Update();
+	m_BonusPickupFx.Update();
 	return 1;
 }
 
@@ -142,20 +142,20 @@ void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 	const String24* name = &p_name;
 	if (*name == LRMSG_PlayerWantsWeapon) {
 		sAIMessage* message = (sAIMessage*) p_data;
-		if (GiveRacerAWeapon((cLegoRacer*) message->m_racer) == 1 && message->m_pickup) {
-			((cWeaponPickup*) message->m_pickup)->PlayPickupSound();
-			((cWeaponPickup*) message->m_pickup)->SetStatus(tWeaponPickupCollected);
+		if (GiveRacerAWeapon((cLegoRacer*) message->m_pRacer) == 1 && message->m_pPickup) {
+			((cWeaponPickup*) message->m_pPickup)->PlayPickupSound();
+			((cWeaponPickup*) message->m_pPickup)->SetStatus(tWeaponPickupCollected);
 
 		}
 	} else if (*name == LRMSG_PlayerDemandsWeapon) {
 		sAIEventData* data = (sAIEventData*) p_data;
-		RacerDemandsAWeapon((cLegoRacer*) data->m_racer, data->m_weaponType);
+		RacerDemandsAWeapon((cLegoRacer*) data->m_pRacer, data->m_WeaponType);
 	} else if (*name == LRMSG_PlayerFiresWeapon) {
 		cLegoWeapon* item = DoesRacerHaveAWeapon((cLegoRacer*) p_data);
 		if (item) {
-			if (item->m_state == tWeaponStateSelecting) {
+			if (item->m_State == tWeaponStateSelecting) {
 				item->SelectWeapon();
-			} else if (item->m_state == tWeaponStateReady) {
+			} else if (item->m_State == tWeaponStateReady) {
 				item->UseWeapon();
 			}
 		}
@@ -165,9 +165,9 @@ void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 // FUNCTION: LEGORACERS2 0x4900a0
 void cWeaponsManager::RegisterPickup(cWeaponPickup* p_pickup)
 {
-	if (m_pickupCount < 0x40) {
-		m_pickups[m_pickupCount] = p_pickup;
-		m_pickupCount++;
+	if (m_PickupCount < 0x40) {
+		m_Pickups[m_PickupCount] = p_pickup;
+		m_PickupCount++;
 	}
 }
 
@@ -195,9 +195,9 @@ int cWeaponsManager::RacerDemandsAWeapon(cLegoRacer* p_racer, int p_type)
 // FUNCTION: LEGORACERS2 0x490130
 cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cLegoRacer* p_racer)
 {
-	for (int i = 0; i < m_pairCount; i++) {
-		cLegoWeapon* item = m_pairs[i].m_item;
-		if (item->m_state != tWeaponStateReleased && m_pairs[i].m_owner == p_racer) {
+	for (int i = 0; i < m_PairCount; i++) {
+		cLegoWeapon* item = m_Pairs[i].m_pItem;
+		if (item->m_State != tWeaponStateReleased && m_Pairs[i].m_pOwner == p_racer) {
 			return item;
 		}
 	}
@@ -208,18 +208,18 @@ cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cLegoRacer* p_racer)
 // FUNCTION: LEGORACERS2 0x490170
 void cWeaponsManager::WeaponIsActive(cLegoWeapon* p_item, cLegoRacer* p_racer)
 {
-	m_pairs[m_pairCount].m_owner = p_racer;
-	m_pairs[m_pairCount].m_item = p_item;
-	m_pairCount++;
+	m_Pairs[m_PairCount].m_pOwner = p_racer;
+	m_Pairs[m_PairCount].m_pItem = p_item;
+	m_PairCount++;
 }
 
 // FUNCTION: LEGORACERS2 0x4901b0
 void cWeaponsManager::WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused)
 {
-	int count = m_pairCount;
+	int count = m_PairCount;
 	int i = 0;
 	for (; i < count; i++) {
-		if (m_pairs[i].m_item == p_item) {
+		if (m_Pairs[i].m_pItem == p_item) {
 			goto found;
 		}
 	}
@@ -228,19 +228,19 @@ void cWeaponsManager::WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused
 
 found:
 	if (i != count) {
-		m_pairs[i].m_item = m_pairs[count - 1].m_item;
-		m_pairs[i].m_owner = m_pairs[count - 1].m_owner;
+		m_Pairs[i].m_pItem = m_Pairs[count - 1].m_pItem;
+		m_Pairs[i].m_pOwner = m_Pairs[count - 1].m_pOwner;
 	}
 
-	m_pairCount--;
+	m_PairCount--;
 }
 
 // FUNCTION: LEGORACERS2 0x490210
 void cWeaponsManager::WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused)
 {
-	for (int i = 0; i < m_pairCount; i++) {
-		if (m_pairs[i].m_item == p_item) {
-			m_pairs[i].m_owner = 0;
+	for (int i = 0; i < m_PairCount; i++) {
+		if (m_Pairs[i].m_pItem == p_item) {
+			m_Pairs[i].m_pOwner = 0;
 			return;
 		}
 	}
@@ -249,9 +249,9 @@ void cWeaponsManager::WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused)
 // FUNCTION: LEGORACERS2 0x490250
 void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cLegoRacer* p_racer)
 {
-	for (int i = 0; i < m_pairCount; i++) {
-		if (m_pairs[i].m_item == p_item) {
-			m_pairs[i].m_owner = p_racer;
+	for (int i = 0; i < m_PairCount; i++) {
+		if (m_Pairs[i].m_pItem == p_item) {
+			m_Pairs[i].m_pOwner = p_racer;
 			return;
 		}
 	}
@@ -268,80 +268,80 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponNemesis(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponShockwave(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponThunderBall(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	const char* suffixes[2] = {"1", "2"};
 	const char** suffix = suffixes;
 	int n = 2;
 	do {
-		strcpy(DefaultLWCorkScrewInit.m_name.m_name, "CorkScrew");
-		strcat(DefaultLWCorkScrewInit.m_name.m_name, *suffix);
+		strcpy(DefaultLWCorkScrewInit.ObjName.Name, "CorkScrew");
+		strcat(DefaultLWCorkScrewInit.ObjName.Name, *suffix);
 		object = new cWeaponCorkScrew(&DefaultLWCorkScrewInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
+		m_Items[m_Count] = object;
 		n--;
-		m_count++;
+		m_Count++;
 		suffix++;
 	} while (n != 0);
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponSlizer(&DefaultLWSlizerInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponBloodhound(&DefaultLWBloodhoundInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponStealth(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponOilslick(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponIcespikes(&DefaultLWIcespikesInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = object;
-		m_count++;
+		m_Items[m_Count] = object;
+		m_Count++;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x490570
 void cWeaponsManager::DestroyAllWeaponsForThisGame()
 {
-	for (int i = m_count - 1; i >= 0; i--) {
-		if (m_items[i]) {
-			delete m_items[i];
+	for (int i = m_Count - 1; i >= 0; i--) {
+		if (m_Items[i]) {
+			delete m_Items[i];
 		}
 	}
 }
@@ -357,18 +357,18 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cLegoRacer* p_racer)
 	int type = 0;
 	found = 0;
 	for (int tries = 0; tries <= 20; tries++) {
-		if (roll < weights.m_prob[type] && weights.m_prob[type] != 0.0f) {
+		if (roll < weights.m_Prob[type] && weights.m_Prob[type] != 0.0f) {
 			int wanted = type + 1;
-			for (int i = 0; i < m_count; i++) {
-				cLegoWeapon* item = m_items[i];
-				if (item->m_kind == wanted && item->m_state == tWeaponStateInactive) {
+			for (int i = 0; i < m_Count; i++) {
+				cLegoWeapon* item = m_Items[i];
+				if (item->m_Kind == wanted && item->m_State == tWeaponStateInactive) {
 					found = item;
 					break;
 				}
 			}
 		}
 
-		roll -= weights.m_prob[type];
+		roll -= weights.m_Prob[type];
 		if (found) {
 			found->ActivateWeapon(p_racer);
 			return 1;
@@ -386,9 +386,9 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cLegoRacer* p_racer)
 // FUNCTION: LEGORACERS2 0x4906a0
 void cWeaponsManager::WeaponInstantAllocator(cLegoRacer* p_racer, int p_type)
 {
-	for (int i = 0; i < m_count; i++) {
-		cLegoWeapon* item = m_items[i];
-		if (item->m_kind == p_type && item->m_state == tWeaponStateInactive) {
+	for (int i = 0; i < m_Count; i++) {
+		cLegoWeapon* item = m_Items[i];
+		if (item->m_Kind == p_type && item->m_State == tWeaponStateInactive) {
 			item->ActivateWeapon(p_racer);
 			return;
 		}
@@ -401,45 +401,45 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 	int i;
 	// The pointer loop has two value-numbering temps more than `p_out.m_prob[i]`, which puts `p_out + 12` at
 	// an id that makes c2 load p_out.m_prob[3] first in the += below (vc6_numbering 10).
-	float* out = p_out.m_prob;
+	float* out = p_out.m_Prob;
 	for (i = 0; i < 7; i++) {
 		*out++ = 0.0f;
 	}
 
-	switch (gpRaceData->m_raceType) {
+	switch (gpRaceData->RaceType) {
 	case tRaceTypeBattle:
-		p_out.m_prob[0] = 20.0f;
-		p_out.m_prob[1] = 0.0f;
-		p_out.m_prob[4] = 30.0f;
-		p_out.m_prob[5] = 15.0f;
-		p_out.m_prob[3] = 25.0f;
-		p_out.m_prob[2] = 0.0f;
-		p_out.m_prob[6] = 10.0f;
+		p_out.m_Prob[0] = 20.0f;
+		p_out.m_Prob[1] = 0.0f;
+		p_out.m_Prob[4] = 30.0f;
+		p_out.m_Prob[5] = 15.0f;
+		p_out.m_Prob[3] = 25.0f;
+		p_out.m_Prob[2] = 0.0f;
+		p_out.m_Prob[6] = 10.0f;
 		break;
 	case tRaceTypeTimeAttack:
-		p_out.m_prob[3] = 100.0f;
-		p_out.m_prob[0] = 0.0f;
-		p_out.m_prob[1] = 0.0f;
-		p_out.m_prob[4] = 0.0f;
-		p_out.m_prob[5] = 0.0f;
-		p_out.m_prob[2] = 0.0f;
-		p_out.m_prob[6] = 0.0f;
+		p_out.m_Prob[3] = 100.0f;
+		p_out.m_Prob[0] = 0.0f;
+		p_out.m_Prob[1] = 0.0f;
+		p_out.m_Prob[4] = 0.0f;
+		p_out.m_Prob[5] = 0.0f;
+		p_out.m_Prob[2] = 0.0f;
+		p_out.m_Prob[6] = 0.0f;
 		break;
 	default: {
-		int place = p_racer->m_raceProgress->GetRacePosition() - 1;
+		int place = p_racer->m_pRaceProgress->GetRacePosition() - 1;
 		for (i = 0; i < 7; i++) {
-			if (gpRaceData->m_numberOfRacers <= 4) {
-				p_out.m_prob[i] = gWeaponPercentagesFourRacers[place][i];
-			} else if (gpRaceData->m_numberOfRacers <= 6) {
-				p_out.m_prob[i] = gWeaponPercentagesSixRacers[place][i];
+			if (gpRaceData->NumberOfRacers <= 4) {
+				p_out.m_Prob[i] = gWeaponPercentagesFourRacers[place][i];
+			} else if (gpRaceData->NumberOfRacers <= 6) {
+				p_out.m_Prob[i] = gWeaponPercentagesSixRacers[place][i];
 			} else {
-				p_out.m_prob[i] = gWeaponPercentages[place][i];
+				p_out.m_Prob[i] = gWeaponPercentages[place][i];
 			}
 		}
 
-		if (p_racer->m_racerControl == tRacerControlComputer) {
-			p_out.m_prob[3] += p_out.m_prob[1];
-			p_out.m_prob[1] = 0.0f;
+		if (p_racer->m_RacerControl == tRacerControlComputer) {
+			p_out.m_Prob[3] += p_out.m_Prob[1];
+			p_out.m_Prob[1] = 0.0f;
 		}
 	}
 	}
@@ -448,9 +448,9 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 // FUNCTION: LEGORACERS2 0x4907f0
 void cWeaponsManager::DeActivateAllWeapons()
 {
-	for (int i = 0; i < m_count; i++) {
-		if (m_items[i]->m_state != tWeaponStateInactive) {
-			m_items[i]->DeactivateWeapon();
+	for (int i = 0; i < m_Count; i++) {
+		if (m_Items[i]->m_State != tWeaponStateInactive) {
+			m_Items[i]->DeactivateWeapon();
 		}
 	}
 }
@@ -465,49 +465,49 @@ void cWeaponsManager::DeActivateAllWeapons()
 // FUNCTION: LEGORACERS2 0x490830
 void cWeaponPickupBandRenderer::Initialise()
 {
-	m_bandHue = 0;
-	m_bandAngles = Vector(0.0f, 0.0f, 0.0f);
+	m_BandHue = 0;
+	m_BandAngles = Vector(0.0f, 0.0f, 0.0f);
 	cMaterialProps material;
-	m_bandHueSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
-	m_bandAngleSpeed = Vector(g_pi, -2.0f * g_pi, 0.0f);
-	m_bandAngleSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
-	m_bandSegments = 0x20;
-	m_shellAngles = Vector(0.0f, 0.0f, 0.0f);
-	m_shellHue = 0xb40000;
-	m_shellBrightness = 0.0f;
-	m_shellHueSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
-	m_shellAngleSpeed = Vector(-g_pi, g_pi + g_pi, 0.0f);
-	m_shellAngleSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
-	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
-	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_power = 0.0f;
-	material.m_transparency = 0.0f;
-	material.m_transparencyType = tAdditiveAlpha;
-	m_bandMaterialId = gpRenderer->LoadMaterial(material, 0);
-	m_bandMaterial = gpRenderer->GetMaterial(m_bandMaterialId);
-	m_bandTextureId = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", tMapTypeBase, -1, 1, 1);
-	m_bandGroup = new cRenderGroup;
-	int n = m_bandSegments;
-	m_bandGroup->FUN_inline_SetMaterial(m_bandMaterialId);
+	m_BandHueSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
+	m_BandAngleSpeed = Vector(g_pi, -2.0f * g_pi, 0.0f);
+	m_BandAngleSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
+	m_BandSegments = 0x20;
+	m_ShellAngles = Vector(0.0f, 0.0f, 0.0f);
+	m_ShellHue = 0xb40000;
+	m_ShellBrightness = 0.0f;
+	m_ShellHueSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
+	m_ShellAngleSpeed = Vector(-g_pi, g_pi + g_pi, 0.0f);
+	m_ShellAngleSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
+	material.m_Diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
+	material.m_Specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Power = 0.0f;
+	material.m_Transparency = 0.0f;
+	material.m_TransparencyType = tAdditiveAlpha;
+	m_BandMaterialId = gpRenderer->LoadMaterial(material, 0);
+	m_pBandMaterial = gpRenderer->GetMaterial(m_BandMaterialId);
+	m_BandTextureId = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", tMapTypeBase, -1, 1, 1);
+	m_pBandGroup = new cRenderGroup;
+	int n = m_BandSegments;
+	m_pBandGroup->FUN_inline_SetMaterial(m_BandMaterialId);
 	n <<= 1;
-	m_bandGroup->FUN_inline_SetNumPrims(n - 2);
-	m_bandGroup->FUN_inline_SetNumVertices(n);
-	m_bandGroup->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xb, n, 1, 0));
-	m_bandGroup->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleStripPrimitive, n));
-	m_bandGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_bandGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_bandTextureId, 0, 3);
+	m_pBandGroup->FUN_inline_SetNumPrims(n - 2);
+	m_pBandGroup->FUN_inline_SetNumVertices(n);
+	m_pBandGroup->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xb, n, 1, 0));
+	m_pBandGroup->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleStripPrimitive, n));
+	m_pBandGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_pBandGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_BandTextureId, 0, 3);
 
-	cVertexBuffer* vertices = m_bandGroup->FUN_inline_GetVertices();
+	cVertexBuffer* vertices = m_pBandGroup->FUN_inline_GetVertices();
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		float angle = 0.0f;
 		float v = 1.0f;
-		float angleStep = (g_pi + g_pi) / (float) m_bandSegments;
-		float vStep = -2.0f / (float) m_bandSegments;
+		float angleStep = (g_pi + g_pi) / (float) m_BandSegments;
+		float vStep = -2.0f / (float) m_BandSegments;
 		vertices->SetVertex(0);
 		int i = 0;
-		if (m_bandSegments > 0) {
+		if (m_BandSegments > 0) {
 			do {
 				float c = (float) cos(angle);
 				Vector normal;
@@ -523,13 +523,13 @@ void cWeaponPickupBandRenderer::Initialise()
 				v = vStep + v;
 				angle = angleStep + angle;
 				i++;
-			} while (i < m_bandSegments);
+			} while (i < m_BandSegments);
 		}
 
 		vertices->Close(1);
 	}
 
-	cPrimitiveBuffer* indices = m_bandGroup->FUN_inline_GetIndices();
+	cPrimitiveBuffer* indices = m_pBandGroup->FUN_inline_GetIndices();
 	if (indices->Open(0, 0, 1) == 1) {
 		
 		unsigned short* temp = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(n * 2, "Temp indices");
@@ -544,65 +544,65 @@ void cWeaponPickupBandRenderer::Initialise()
 		indices->Close(1, 1);
 	}
 
-	cRenderer::Instance()->FinaliseRenderGroup(*m_bandGroup);
-	material.m_transparencyType = tAdditiveColour;
-	m_shellMaterialId = cRenderer::Instance()->LoadMaterial(material, 0);
-	m_shellMaterial = cRenderer::Instance()->GetMaterial(m_shellMaterialId);
-	m_shellTextureId = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", tMapTypeBase, -1, 1, 1);
-	cRenderer::Instance()->MakeSphere(m_shellGroup, m_shellMaterialId, m_shellTextureId, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	cRenderer::Instance()->FinaliseRenderGroup(*m_pBandGroup);
+	material.m_TransparencyType = tAdditiveColour;
+	m_ShellMaterialId = cRenderer::Instance()->LoadMaterial(material, 0);
+	m_pShellMaterial = cRenderer::Instance()->GetMaterial(m_ShellMaterialId);
+	m_ShellTextureId = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", tMapTypeBase, -1, 1, 1);
+	cRenderer::Instance()->MakeSphere(m_pShellGroup, m_ShellMaterialId, m_ShellTextureId, (((cRenderer::Instance()->DetailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
 
 // FUNCTION: LEGORACERS2 0x490dc0
 void cWeaponPickupBandRenderer::Shutdown()
 {
-	if (m_shellGroup) {
-		delete m_shellGroup;
-		m_shellGroup = 0;
+	if (m_pShellGroup) {
+		delete m_pShellGroup;
+		m_pShellGroup = 0;
 	}
 
-	gpRenderer->UnloadTexture(m_shellTextureId, 1);
-	gpRenderer->UnloadMaterial(m_shellMaterialId);
-	gpRenderer->UnloadTexture(m_bandTextureId, 1);
-	gpRenderer->UnloadMaterial(m_bandMaterialId);
-	if (m_bandGroup) {
-		delete m_bandGroup;
-		m_bandGroup = 0;
+	gpRenderer->UnloadTexture(m_ShellTextureId, 1);
+	gpRenderer->UnloadMaterial(m_ShellMaterialId);
+	gpRenderer->UnloadTexture(m_BandTextureId, 1);
+	gpRenderer->UnloadMaterial(m_BandMaterialId);
+	if (m_pBandGroup) {
+		delete m_pBandGroup;
+		m_pBandGroup = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x490e50
 int cWeaponPickupBandRenderer::Update()
 {
-	m_bandHue += m_bandHueSpeed;
-	if (m_bandHue >= 0x1680000) {
-		m_bandHue -= 0x1680000;
+	m_BandHue += m_BandHueSpeed;
+	if (m_BandHue >= 0x1680000) {
+		m_BandHue -= 0x1680000;
 	}
 
-	Vector* euler = &m_bandAngles;
-	euler->m_x = m_bandAngleSpeed.m_x + euler->m_x;
-	euler->m_y = m_bandAngleSpeed.m_y + euler->m_y;
-	euler->m_z = m_bandAngleSpeed.m_z + euler->m_z;
-	m_bandMatrix.RotAnglesToMatrix(*euler);
-	SetBGRA(m_bandColour, gpRenderer->ConvertHSVToBGR(m_bandHue >> 16, 0x3ff, 0x3ff));
-	sMaterialColourValue* emissive = &m_bandMaterial->m_emissive;
-	emissive->m_r = m_bandColour.m_r;
-	emissive->m_g = m_bandColour.m_g;
-	emissive->m_b = m_bandColour.m_b;
-	emissive->m_a = m_bandColour.m_a;
-	m_shellHue += m_shellHueSpeed;
-	if (m_shellHue >= 0x1680000) {
-		m_shellHue -= 0x1680000;
+	Vector* euler = &m_BandAngles;
+	euler->m_x = m_BandAngleSpeed.m_x + euler->m_x;
+	euler->m_y = m_BandAngleSpeed.m_y + euler->m_y;
+	euler->m_z = m_BandAngleSpeed.m_z + euler->m_z;
+	m_BandMatrix.RotAnglesToMatrix(*euler);
+	SetBGRA(m_BandColour, gpRenderer->ConvertHSVToBGR(m_BandHue >> 16, 0x3ff, 0x3ff));
+	sMaterialColourValue* emissive = &m_pBandMaterial->m_Emissive;
+	emissive->m_R = m_BandColour.m_R;
+	emissive->m_G = m_BandColour.m_G;
+	emissive->m_B = m_BandColour.m_B;
+	emissive->m_A = m_BandColour.m_A;
+	m_ShellHue += m_ShellHueSpeed;
+	if (m_ShellHue >= 0x1680000) {
+		m_ShellHue -= 0x1680000;
 	}
 
-	euler = &m_shellAngles;
-	euler->m_x = m_shellAngleSpeed.m_x + euler->m_x;
-	euler->m_y = m_shellAngleSpeed.m_y + euler->m_y;
-	euler->m_z = m_shellAngleSpeed.m_z + euler->m_z;
-	m_shellMatrix.RotAnglesToMatrix(*euler);
-	SetBGRA(m_shellColour, gpRenderer->ConvertHSVToBGR(m_shellHue >> 16, 0x3ff, 0x3ff));
-	m_shellBrightness = sinf(m_shellAngles.m_y) * 0.25f + 0.75f;
-	m_bandBrightness = cosf(m_shellAngles.m_y) * 0.25f + 0.75f;
+	euler = &m_ShellAngles;
+	euler->m_x = m_ShellAngleSpeed.m_x + euler->m_x;
+	euler->m_y = m_ShellAngleSpeed.m_y + euler->m_y;
+	euler->m_z = m_ShellAngleSpeed.m_z + euler->m_z;
+	m_ShellMatrix.RotAnglesToMatrix(*euler);
+	SetBGRA(m_ShellColour, gpRenderer->ConvertHSVToBGR(m_ShellHue >> 16, 0x3ff, 0x3ff));
+	m_ShellBrightness = sinf(m_ShellAngles.m_y) * 0.25f + 0.75f;
+	m_BandBrightness = cosf(m_ShellAngles.m_y) * 0.25f + 0.75f;
 	return 1;
 }
 
@@ -611,27 +611,27 @@ int cWeaponPickupBandRenderer::Update()
 void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	float fade = mobile.m_pRenderObject->m_fade;
+	float fade = mobile.pRenderObject->Fade;
 	float intensity = 1.0f - fade;
-	sMaterialColourValue colour = m_shellColour;
-	colour *= intensity * m_shellBrightness;
-	m_shellMaterial->m_emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_shellMatrix, mobile.GetPos());
-	gpRenderer->ProcessAndRenderGeometry(*m_shellGroup);
-	colour = m_bandColour;
-	colour *= intensity * m_bandBrightness;
-	m_shellMaterial->m_emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_bandMatrix, mobile.GetPos());
-	gpRenderer->ProcessAndRenderGeometry(*m_shellGroup);
-	m_bandMaterial->m_transparency = fade;
-	gpRenderer->ProcessAndRenderGeometry(*m_bandGroup);
+	sMaterialColourValue colour = m_ShellColour;
+	colour *= intensity * m_ShellBrightness;
+	m_pShellMaterial->m_Emissive = colour;
+	gpRenderer->SetWorldMatrix(&m_ShellMatrix, mobile.GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_pShellGroup);
+	colour = m_BandColour;
+	colour *= intensity * m_BandBrightness;
+	m_pShellMaterial->m_Emissive = colour;
+	gpRenderer->SetWorldMatrix(&m_BandMatrix, mobile.GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_pShellGroup);
+	m_pBandMaterial->m_Transparency = fade;
+	gpRenderer->ProcessAndRenderGeometry(*m_pBandGroup);
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
 void cWeaponsManager::RenderPickupBand(cWeaponPickup* p_object)
 {
 	int light = gpRenderer->GetZOrder(p_object->GetPos());
-	gpRenderer->m_caches[0]->Add(tEffectRenderer, p_object, &m_pickupBandFx, light);
+	gpRenderer->Caches[0]->Add(tEffectRenderer, p_object, &m_PickupBandFx, light);
 }
 
 
@@ -639,23 +639,23 @@ void cWeaponsManager::RenderPickupBand(cWeaponPickup* p_object)
 void cBonusPickupRenderer::Initialise()
 {
 	cMaterialProps material;
-	m_angle = 0xb40000;
-	m_rot = Vector(0.0f, 0.0f, 0.0f);
-	m_angleSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
-	m_rotSpeed = Vector(0.0f, g_pi + g_pi, g_pi);
-	m_rotSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
-	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_power = 0.0f;
-	material.m_transparency = 0.5f;
-	material.m_transparencyType = tAdditiveColour;
-	m_materialId = gpRenderer->LoadMaterial(material, 0);
-	m_material = gpRenderer->GetMaterial(m_materialId);
-	m_textureId = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", tMapTypeBase, -1, 1, 1);
-	gpRenderer->MakeSphere(m_group, m_materialId, m_textureId, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
-	cVertexBuffer* vertices = m_group->m_pVertexBuffer;
+	m_Angle = 0xb40000;
+	m_Rot = Vector(0.0f, 0.0f, 0.0f);
+	m_AngleSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
+	m_RotSpeed = Vector(0.0f, g_pi + g_pi, g_pi);
+	m_RotSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
+	material.m_Diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Power = 0.0f;
+	material.m_Transparency = 0.5f;
+	material.m_TransparencyType = tAdditiveColour;
+	m_MaterialId = gpRenderer->LoadMaterial(material, 0);
+	m_pMaterial = gpRenderer->GetMaterial(m_MaterialId);
+	m_TextureId = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", tMapTypeBase, -1, 1, 1);
+	gpRenderer->MakeSphere(m_pGroup, m_MaterialId, m_TextureId, gpRenderer->DetailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
+	cVertexBuffer* vertices = m_pGroup->m_pVertexBuffer;
 	if (vertices->Open(0, 0, 0, 0) == 1) {
 		vertices->SetVertex(0);
 		int count = vertices->GetNumVertices();
@@ -669,50 +669,50 @@ void cBonusPickupRenderer::Initialise()
 		vertices->Close(1);
 	}
 
-	gpRenderer->FinaliseRenderGroup(*m_group);
+	gpRenderer->FinaliseRenderGroup(*m_pGroup);
 	Update();
 }
 
 // FUNCTION: LEGORACERS2 0x491460
 void cBonusPickupRenderer::Shutdown()
 {
-	if (m_group) {
-		delete m_group;
-		m_group = 0;
+	if (m_pGroup) {
+		delete m_pGroup;
+		m_pGroup = 0;
 	}
 
-	gpRenderer->UnloadTexture(m_textureId, 1);
-	gpRenderer->UnloadMaterial(m_materialId);
+	gpRenderer->UnloadTexture(m_TextureId, 1);
+	gpRenderer->UnloadMaterial(m_MaterialId);
 }
 
 // FUNCTION: LEGORACERS2 0x4914b0
 int cBonusPickupRenderer::Update()
 {
-	m_angle += m_angleSpeed;
-	if (m_angle >= 0x1680000) {
-		m_angle -= 0x1680000;
+	m_Angle += m_AngleSpeed;
+	if (m_Angle >= 0x1680000) {
+		m_Angle -= 0x1680000;
 	}
 
-	int other = m_angle + 0xb40000;
+	int other = m_Angle + 0xb40000;
 	if (other >= 0x1680000) {
 		other -= 0x1680000;
 	}
 
-	Vector* rot = &m_rot;
-	rot->m_x = m_rotSpeed.m_x + rot->m_x;
-	float sy = m_rotSpeed.m_y;
+	Vector* rot = &m_Rot;
+	rot->m_x = m_RotSpeed.m_x + rot->m_x;
+	float sy = m_RotSpeed.m_y;
 	rot->m_y = sy + rot->m_y;
-	rot->m_z = m_rotSpeed.m_z + rot->m_z;
-	m_matrixA.RotAnglesToMatrix(*rot);
+	rot->m_z = m_RotSpeed.m_z + rot->m_z;
+	m_MatrixA.RotAnglesToMatrix(*rot);
 	Vector flipped;
 	float x = rot->m_x;
 	flipped.m_x = x;
-	flipped.m_y = -m_rot.m_y;
-	float z = m_rot.m_z;
+	flipped.m_y = -m_Rot.m_y;
+	float z = m_Rot.m_z;
 	flipped.m_z = z;
-	m_matrixB.RotAnglesToMatrix(flipped);
-	SetBGRA(m_colourA, gpRenderer->ConvertHSVToBGR(m_angle >> 16, 0x3ff, 0x3ff));
-	SetBGRA(m_colourB, gpRenderer->ConvertHSVToBGR(other >> 16, 0x3ff, 0x3ff));
+	m_MatrixB.RotAnglesToMatrix(flipped);
+	SetBGRA(m_ColourA, gpRenderer->ConvertHSVToBGR(m_Angle >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_ColourB, gpRenderer->ConvertHSVToBGR(other >> 16, 0x3ff, 0x3ff));
 	return 1;
 }
 
@@ -721,24 +721,24 @@ int cBonusPickupRenderer::Update()
 // FUNCTION: LEGORACERS2 0x491650
 void cBonusPickupRenderer::RenderDirectly(void* p_object)
 {
-	float fade = ((cGeneralMobile*) p_object)->m_pRenderObject->m_fade;
+	float fade = ((cGeneralMobile*) p_object)->pRenderObject->Fade;
 	float intensity = 1.0f - fade;
-	sMaterialColourValue colour = m_colourA;
+	sMaterialColourValue colour = m_ColourA;
 	colour *= intensity;
-	m_material->m_emissive = colour;
+	m_pMaterial->m_Emissive = colour;
 	cGeneralMobile* mobile = (cGeneralMobile*) p_object;
-	gpRenderer->SetWorldMatrix(&m_matrixA, mobile->GetPos());
-	gpRenderer->ProcessAndRenderGeometry(*m_group);
-	colour = m_colourB;
+	gpRenderer->SetWorldMatrix(&m_MatrixA, mobile->GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_pGroup);
+	colour = m_ColourB;
 	colour *= intensity;
-	m_material->m_emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_matrixB, mobile->GetPos());
-	gpRenderer->ProcessAndRenderGeometry(*m_group);
+	m_pMaterial->m_Emissive = colour;
+	gpRenderer->SetWorldMatrix(&m_MatrixB, mobile->GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_pGroup);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
 void cWeaponsManager::RenderBonusPickup(cBonusPickup* p_object)
 {
 	int light = gpRenderer->GetZOrder(p_object->GetPos());
-	gpRenderer->m_caches[0]->Add(tEffectRenderer, p_object, &m_bonusPickupFx, light);
+	gpRenderer->Caches[0]->Add(tEffectRenderer, p_object, &m_BonusPickupFx, light);
 }

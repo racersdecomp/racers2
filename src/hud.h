@@ -27,9 +27,9 @@ class cGreenHudArrowThing;
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field. PS2 name; the head
 // is the base, as in PS2 sInitAmbientLight (op128: moved here from gamemgr.h so cHUDManager's ctor sees the base).
 struct sInitHUDManager : public sInitCObject {
-	sInitHUDManager(const sInitCObject& p_head, int p_mode) : sInitCObject(p_head), m_mode(p_mode) {}
+	sInitHUDManager(const sInitCObject& p_head, int p_mode) : sInitCObject(p_head), m_Mode(p_mode) {}
 
-	int m_mode;               // 0x34
+	int m_Mode;               // 0x34
 };
 class cHUDManager;
 
@@ -44,8 +44,8 @@ public:
 	float ConvertStringToFloat(const char* p_str); // parse a decimal number (does not use this)
 	sPoint* GetHUDPosition(int p_index);
 
-	sPoint m_pos[0x49]; // 0x000
-	int m_flag[0x49];    // 0x248 set when the line has a "POS" token
+	sPoint Pos[0x49]; // 0x000
+	int Flag[0x49];    // 0x248 set when the line has a "POS" token
 };
 
 // The progress record of a racer is checkpoint.h's cCheckPointObjectInfo (the table is the
@@ -79,7 +79,7 @@ class cGreenHudArrowThing : public cGeneralMobileFadable {
 public:
 	// FUNCTION: LEGORACERS2 0x42f140
 	cGreenHudArrowThing(eObjType p_type, sInitGeneralMobile* p_desc)
-		: cGeneralMobileFadable(p_type, p_desc), m_onTop(0), m_materialIndex(-1)
+		: cGeneralMobileFadable(p_type, p_desc), OnTop(0), MaterialIndex(-1)
 	{
 	}
 
@@ -88,14 +88,14 @@ public:
 	void Render();   // 0x4332d0
 	void SetZTesting(int p_a);
 
-	int m_materialIndex; // 0x18c
-	int m_onTop; // 0x190
+	int MaterialIndex; // 0x18c
+	int OnTop; // 0x190
 };
 
 inline void FUN_inline_SetArrowCamera(cGreenHudArrowThing* p_arrow, int p_visible, cCamera* p_camera)
 {
 	p_arrow->m_pRenderCam = p_camera;
-	p_arrow->m_renderInAllCameras = p_visible;
+	p_arrow->m_RenderInAllCameras = p_visible;
 }
 
 
@@ -116,9 +116,9 @@ enum eHUDState {
 // in PS2 sInitAmbientLight (DWARF) and every other sInitX here (op141).
 // SIZE 0x38
 struct sInitHUD : public sInitCObject {
-	sInitHUD(const sInitCObject& p_head, cHUDManager* p_owner) : sInitCObject(p_head), m_owner(p_owner) {}
+	sInitHUD(const sInitCObject& p_head, cHUDManager* p_owner) : sInitCObject(p_head), m_pOwner(p_owner) {}
 
-	cHUDManager* m_owner; // 0x34
+	cHUDManager* m_pOwner; // 0x34
 };
 
 // VTABLE: LEGORACERS2 0x530788
@@ -159,38 +159,38 @@ public:
 	float CalcPulseTimeForWeapon(cLegoWeapon* p_weapon);  // 0x4322a0
 	int GetSTNDTHTextID(int p_a);         // 0x432e00
 
-	eHUDState m_hudState;        // 0x58 PS2 HudState
-	float m_timer;            // 0x5c time in the current state
+	eHUDState HudState;        // 0x58 PS2 HudState
+	float Timer;            // 0x5c time in the current state
 	class cHUDManager* m_manager; // 0x60
-	cLegoRacer* m_pRacer;         // 0x64 the car this HUD follows
-	sHudRacer* m_pCPObjectInfo;       // 0x68
-	cCamera* m_pCamera;         // 0x6c the camera of the car
-	cTextString* m_texts[0x11];    // 0x70
-	cOverlay* m_sprites[0x3b]; // 0xb4
+	cLegoRacer* pRacer;         // 0x64 the car this HUD follows
+	sHudRacer* pCPObjectInfo;       // 0x68
+	cCamera* pCamera;         // 0x6c the camera of the car
+	cTextString* pStrings[0x11];    // 0x70
+	cOverlay* pOverlays[0x3b]; // 0xb4
 	cGreenHudArrowThing* pCPArrow;         // 0x1a0
-	float m_arrowTimer;           // 0x1a4 timer / bob phase of the arrow
-	int m_arrowMode;             // 0x1a8
-	Vector m_arrowVel;           // 0x1ac velocity of the arrow
-	int m_arrowCPIndex;             // 0x1b8
-	float m_rageValue;           // 0x1bc
-	float m_recordTime;           // 0x1c0
-	float m_newRecordTimer;           // 0x1c4
-	float m_weaponTimer;           // 0x1c8 time in the place display state
-	float m_weaponCountDownTimer;           // 0x1cc
-	int m_weaponMode;             // 0x1d0 state of the place display (-1: idle)
-	int m_lastWeaponID;             // 0x1d4
-	int m_numWeaponsCycled;             // 0x1d8
-	float m_weaponsCycleChangeTime;           // 0x1dc
-	float m_countDownTime;           // 0x1e0
-	int m_weaponTimerCount;             // 0x1e4
-	float m_pulseTime;           // 0x1e8
-	float m_invPulseTime;           // 0x1ec
-	int m_pulseCount;             // 0x1f0
-	float m_currentSpeed;           // 0x1f4
-	float m_schmittTimer;           // 0x1f8
+	float ArrowTimer;           // 0x1a4 timer / bob phase of the arrow
+	int ArrowMode;             // 0x1a8
+	Vector ArrowVel;           // 0x1ac velocity of the arrow
+	int ArrowCPIndex;             // 0x1b8
+	float RageValue;           // 0x1bc
+	float RecordTime;           // 0x1c0
+	float NewRecordTimer;           // 0x1c4
+	float WeaponTimer;           // 0x1c8 time in the place display state
+	float WeaponCountDownTimer;           // 0x1cc
+	int WeaponMode;             // 0x1d0 state of the place display (-1: idle)
+	int LastWeaponID;             // 0x1d4
+	int NumWeaponsCycled;             // 0x1d8
+	float WeaponsCycleChangeTime;           // 0x1dc
+	float CountDownTime;           // 0x1e0
+	int WeaponTimerCount;             // 0x1e4
+	float PulseTime;           // 0x1e8
+	float InvPulseTime;           // 0x1ec
+	int PulseCount;             // 0x1f0
+	float CurrentSpeed;           // 0x1f4
+	float SchmittTimer;           // 0x1f8
 	cSoundVoice* m_pSFXPowerSpin;    // 0x1fc sound playing for this HUD
-	float m_screenProjectionScaleX;           // 0x200
-	float m_screenProjectionScaleY;           // 0x204
+	float m_ScreenProjectionScaleX;           // 0x200
+	float m_ScreenProjectionScaleY;           // 0x204
 };
 
 
@@ -218,25 +218,25 @@ public:
 	void FUN_inline_Rotate(float p_x, float p_y, float p_z, sPoint* p_out)
 	{
 		sPoint p;
-		p.m_x = p_x;
-		p.m_y = p_z;
-		p -= m_origin;
+		p.m_X = p_x;
+		p.m_Y = p_z;
+		p -= MapOrigin;
 		// Every product bracketed once (natural style, op53/op59: not a device; was mis-tagged DOUBLE-PAREN).
-		p_out->m_x = (p.m_x * m_cosTheta) + (p.m_y * m_sinTheta);
-		p_out->m_y = (p.m_x * m_sinTheta) - (p.m_y * m_cosTheta);
+		p_out->m_X = (p.m_X * CosTheta) + (p.m_Y * SinTheta);
+		p_out->m_Y = (p.m_X * SinTheta) - (p.m_Y * CosTheta);
 	}
 
 	cHUD* pHUDs[2];            // 0x58
-	int m_count;                // 0x60
-	cHUDPositions m_positions;  // 0x64
-	sPoint* GetHUDPosition(int p_index) { return m_positions.GetHUDPosition(p_index); } // op63: hud.cpp + mapmarker.cpp copies. UNSURE-NAME
+	int NumHUDs;                // 0x60
+	cHUDPositions HUDPositions;  // 0x64
+	sPoint* GetHUDPosition(int p_index) { return HUDPositions.GetHUDPosition(p_index); } // op63: hud.cpp + mapmarker.cpp copies. UNSURE-NAME
 	eHUDMode HUDMode;        // 0x3d0 (nonzero: front-end use, no race HUD)
-	float m_cosTheta;           // 0x3d4
-	float m_sinTheta;           // 0x3d8
-	sPoint m_origin;             // 0x3dc PS2 DWARF: sPoint MapOrigin
-	sPoint m_size;               // 0x3e4 PS2 DWARF: sPoint MapSize
-	float m_scaleX;             // 0x3ec
-	float m_scaleY;             // 0x3f0
+	float CosTheta;           // 0x3d4
+	float SinTheta;           // 0x3d8
+	sPoint MapOrigin;             // 0x3dc PS2 DWARF: sPoint MapOrigin
+	sPoint MapSize;               // 0x3e4 PS2 DWARF: sPoint MapSize
+	float MapScaleX;             // 0x3ec
+	float MapScaleY;             // 0x3f0
 };
 
 #endif // HUD_H

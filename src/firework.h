@@ -42,24 +42,24 @@ public:
 	void SetNextTrailParticle(Vector p_pos);   // spawn a spark particle at the rocket's trail
 	void GetParticles(const Vector& p_pos);  // launch from a position
 
-	Vector m_pos;                       // 0x04 launch position
-	Vector m_rocketPos;                 // 0x10
-	Vector m_rocketVel;                 // 0x1c
-	cBGRA m_colour;                    // 0x28
-	int m_stage;                       // 0x2c PS2 FireWorkType: next explosion (eFireWorkType)
-	int m_crackle;                     // 0x30 the explosion crackles
-	float m_fireWorkSize;                   // 0x34
-	int m_next;                        // 0x38 next spark particle
+	Vector Pos;                       // 0x04 launch position
+	Vector RocketPos;                 // 0x10
+	Vector RocketVel;                 // 0x1c
+	cBGRA Colour;                    // 0x28
+	int Stage;                       // 0x2c PS2 FireWorkType: next explosion (eFireWorkType)
+	int Crackle;                     // 0x30 the explosion crackles
+	float FireWorkSize;                   // 0x34
+	int Next;                        // 0x38 next spark particle
 	cSoundVoice* m_pSFXLaunch;         // 0x3c (PS2 cSoundEffect*)
 	cSoundVoice* m_pSFXSqueal;         // 0x40
 	cSoundVoice* m_pSFXExplode1;       // 0x44
 	cSoundVoice* m_pSFXExplode2;       // 0x48
 	cSoundVoice* m_pSFXCrackle;        // 0x4c
-	cParticle* m_particles[256];       // 0x50
-	cTextureRect m_tex;                // 0x450
-	int m_texture;                     // 0x464
-	int m_state;                       // 0x468 0 idle, 1 waiting, 2 and 3 rising, 4 exploding, 5 settling
-	float m_delay;                     // 0x46c
+	cParticle* Particles[256];       // 0x50
+	cTextureRect Tex;                // 0x450
+	int m_Texture;                     // 0x464
+	int State;                       // 0x468 0 idle, 1 waiting, 2 and 3 rising, 4 exploding, 5 settling
+	float Delay;                     // 0x46c
 };
 
 // SIZE 0x14
@@ -75,7 +75,7 @@ public:
 	void SwitchFireWorks(int p_enable);                 // start (or stop) all four
 
 	cFireWork* m_FireWorkSubManagers[4]; // 0x00
-	int m_enabled;             // 0x10
+	int m_Enabled;             // 0x10
 };
 
 // The factory (a global at 0x572180, vtable 0x532ed4): its create slot launches a firework at the
@@ -90,7 +90,7 @@ public:
 	{
 		// PS2 reads the same two fields: the placement position and the float after it (the rotation's x) as the delay.
 		sObjectDesc* desc = (sObjectDesc*) p_desc;
-		gTheGameManager.m_pEffectsManager->m_pFireWorks->MakeFireWork(&desc->m_placement.m_pos, desc->m_placement.m_rot.V.m_x);
+		gTheGameManager.pEffectsManager->m_pFireWorks->MakeFireWork(&desc->m_Placement.Pos, desc->m_Placement.Q.V.m_x);
 		return (cObject*) 1;
 	}
 };

@@ -21,121 +21,121 @@ int CheckDeviceResult(int p_value)
 void cMaterialList::InitializeTables()
 {
 	int i;
-	int* index = (int*) m_index;
+	int* index = (int*) m_Index;
 	for (i = 0; i < 0x200; i++) {
 		index[i] = -1;
 	}
 
 	for (i = 0; i < 10; i++) {
-		m_tiers[i].m_enabled = 0;
-		m_tiers[i].m_priority = 1;
+		m_Tiers[i].m_Enabled = 0;
+		m_Tiers[i].m_Priority = 1;
 	}
-	m_tiers[0].m_priority = 1;
-	m_tiers[5].m_priority = 2;
-	m_tiers[7].m_priority = 3;
-	m_tiers[6].m_priority = 7;
-	m_tiers[4].m_priority = 5;
-	m_tiers[1].m_priority = 6;
-	m_tiers[9].m_priority = 4;
-	m_tiers[2].m_priority = 8;
-	m_tiers[3].m_priority = 9;
-	m_tiers[0].m_enabled = 1;
+	m_Tiers[0].m_Priority = 1;
+	m_Tiers[5].m_Priority = 2;
+	m_Tiers[7].m_Priority = 3;
+	m_Tiers[6].m_Priority = 7;
+	m_Tiers[4].m_Priority = 5;
+	m_Tiers[1].m_Priority = 6;
+	m_Tiers[9].m_Priority = 4;
+	m_Tiers[2].m_Priority = 8;
+	m_Tiers[3].m_Priority = 9;
+	m_Tiers[0].m_Enabled = 1;
 
-	sMaterialSlot* slot0 = &m_slots[0];
-	slot0->m_op1 = 4;
-	slot0->m_a = 2;
-	slot0->m_b = 0;
-	slot0->m_op2 = 4;
-	slot0->m_c = 2;
-	slot0->m_d = 0;
-	slot0->m_e = 0;
+	sMaterialSlot* slot0 = &m_Slots[0];
+	slot0->m_Op1 = 4;
+	slot0->m_A = 2;
+	slot0->m_B = 0;
+	slot0->m_Op2 = 4;
+	slot0->m_C = 2;
+	slot0->m_D = 0;
+	slot0->m_E = 0;
 
-	if ((g_display.m_curAdapter->m_caps.DevCaps & 0x4000) == 0) {
-		sMaterialSlot* slot4 = &m_slots[4];
-		slot4->m_op2 = 3;
-		slot4->m_op1 = 7;
-		slot4->m_a = 2;
-		slot4->m_b = 1;
-		slot4->m_c = 2;
-		slot4->m_d = 1;
-		slot4->m_e = 0;
+	if ((g_display.m_pCurAdapter->m_Caps.DevCaps & 0x4000) == 0) {
+		sMaterialSlot* slot4 = &m_Slots[4];
+		slot4->m_Op2 = 3;
+		slot4->m_Op1 = 7;
+		slot4->m_A = 2;
+		slot4->m_B = 1;
+		slot4->m_C = 2;
+		slot4->m_D = 1;
+		slot4->m_E = 0;
 		if (IsStageSetupSupported(4)) {
-			m_tiers[4].m_enabled = 1;
+			m_Tiers[4].m_Enabled = 1;
 		}
 
-		sMaterialSlot* slot8 = &m_slots[8];
-		slot8->m_op1 = 10;
-		slot8->m_a = 0x12;
-		slot8->m_b = 0x11;
-		slot8->m_op2 = 3;
-		slot8->m_c = 2;
-		slot8->m_d = 1;
-		slot8->m_e = 0;
+		sMaterialSlot* slot8 = &m_Slots[8];
+		slot8->m_Op1 = 10;
+		slot8->m_A = 0x12;
+		slot8->m_B = 0x11;
+		slot8->m_Op2 = 3;
+		slot8->m_C = 2;
+		slot8->m_D = 1;
+		slot8->m_E = 0;
 		if (IsStageSetupSupported(8)) {
-			m_tiers[8].m_enabled = 1;
+			m_Tiers[8].m_Enabled = 1;
 		}
 
-		sMaterialSlot* slot1 = &m_slots[1];
-		slot1->m_op1 = 0xb;
-		slot1->m_a = 2;
-		slot1->m_b = 1;
-		slot1->m_op2 = 3;
-		slot1->m_c = 2;
-		slot1->m_d = 1;
-		slot1->m_e = 2;
+		sMaterialSlot* slot1 = &m_Slots[1];
+		slot1->m_Op1 = 0xb;
+		slot1->m_A = 2;
+		slot1->m_B = 1;
+		slot1->m_Op2 = 3;
+		slot1->m_C = 2;
+		slot1->m_D = 1;
+		slot1->m_E = 2;
 		if (!IsStageSetupSupported(1)) {
-			m_slots[1].m_op1 = 7;
+			m_Slots[1].m_Op1 = 7;
 		}
 		if (IsStageSetupSupported(1)) {
-			m_tiers[1].m_enabled = 1;
+			m_Tiers[1].m_Enabled = 1;
 		}
 
-		sMaterialSlot* slot2 = &m_slots[2];
-		slot2->m_op1 = 0x12;
-		slot2->m_a = 2;
-		slot2->m_b = 1;
-		slot2->m_op2 = 3;
-		slot2->m_c = 2;
-		slot2->m_d = 1;
-		slot2->m_e = 0;
+		sMaterialSlot* slot2 = &m_Slots[2];
+		slot2->m_Op1 = 0x12;
+		slot2->m_A = 2;
+		slot2->m_B = 1;
+		slot2->m_Op2 = 3;
+		slot2->m_C = 2;
+		slot2->m_D = 1;
+		slot2->m_E = 0;
 		if (IsStageSetupSupported(2)) {
-			m_tiers[2].m_enabled = 1;
+			m_Tiers[2].m_Enabled = 1;
 		}
 
-		sMaterialSlot* slot5 = &m_slots[5];
-		slot5->m_op1 = 4;
-		slot5->m_a = 2;
-		slot5->m_b = 1;
-		slot5->m_op2 = 3;
-		slot5->m_c = 2;
-		slot5->m_d = 1;
-		slot5->m_e = 0;
+		sMaterialSlot* slot5 = &m_Slots[5];
+		slot5->m_Op1 = 4;
+		slot5->m_A = 2;
+		slot5->m_B = 1;
+		slot5->m_Op2 = 3;
+		slot5->m_C = 2;
+		slot5->m_D = 1;
+		slot5->m_E = 0;
 		if (IsStageSetupSupported(5)) {
-			m_tiers[5].m_enabled = 1;
+			m_Tiers[5].m_Enabled = 1;
 		}
 
-		sMaterialSlot* slot6 = &m_slots[6];
-		slot6->m_op1 = 0xd;
-		slot6->m_a = 2;
-		slot6->m_b = 1;
-		slot6->m_op2 = 2;
-		slot6->m_c = 2;
-		slot6->m_d = 1;
-		slot6->m_e = 0;
+		sMaterialSlot* slot6 = &m_Slots[6];
+		slot6->m_Op1 = 0xd;
+		slot6->m_A = 2;
+		slot6->m_B = 1;
+		slot6->m_Op2 = 2;
+		slot6->m_C = 2;
+		slot6->m_D = 1;
+		slot6->m_E = 0;
 		if (IsStageSetupSupported(6)) {
-			m_tiers[6].m_enabled = 1;
+			m_Tiers[6].m_Enabled = 1;
 		}
 
-		sMaterialSlot* slot7 = &m_slots[7];
-		slot7->m_op1 = 0xe;
-		slot7->m_a = 2;
-		slot7->m_b = 1;
-		slot7->m_op2 = 3;
-		slot7->m_c = 2;
-		slot7->m_d = 1;
-		slot7->m_e = 0;
+		sMaterialSlot* slot7 = &m_Slots[7];
+		slot7->m_Op1 = 0xe;
+		slot7->m_A = 2;
+		slot7->m_B = 1;
+		slot7->m_Op2 = 3;
+		slot7->m_C = 2;
+		slot7->m_D = 1;
+		slot7->m_E = 0;
 		if (IsStageSetupSupported(7)) {
-			m_tiers[7].m_enabled = 1;
+			m_Tiers[7].m_Enabled = 1;
 		}
 	}
 }
@@ -147,8 +147,8 @@ unsigned int cMaterialList::DropTopTierMapType(unsigned int p_mask)
 	unsigned int bestPriority = 0;
 	unsigned int i;
 	for (i = 0; i < 10; i++) {
-		if (bestPriority <= (unsigned int) m_tiers[i].m_priority && (p_mask & (1 << i)) != 0) {
-			bestPriority = m_tiers[i].m_priority;
+		if (bestPriority <= (unsigned int) m_Tiers[i].m_Priority && (p_mask & (1 << i)) != 0) {
+			bestPriority = m_Tiers[i].m_Priority;
 			best = i;
 		}
 	}
@@ -233,14 +233,14 @@ int cMaterialList::IsTextureOpSupported(int p_type)
 		bit = D3DTEXOPCAPS_DOTPRODUCT3;
 		break;
 	}
-	return (g_display.m_curAdapter->m_caps.TextureOpCaps & bit) != 0;
+	return (g_display.m_pCurAdapter->m_Caps.TextureOpCaps & bit) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4e1dd0
 int cMaterialList::IsStageSetupSupported(int p_slot)
 {
-	if (IsTextureOpSupported(m_slots[p_slot].m_op1)) {
-		if (IsTextureOpSupported(m_slots[p_slot].m_op2)) {
+	if (IsTextureOpSupported(m_Slots[p_slot].m_Op1)) {
+		if (IsTextureOpSupported(m_Slots[p_slot].m_Op2)) {
 			return 1;
 		}
 	}
@@ -250,14 +250,14 @@ int cMaterialList::IsStageSetupSupported(int p_slot)
 // FUNCTION: LEGORACERS2 0x4e1e20
 int cMaterialList::ApplyMaterialPass(cTextureBlends* p_tex, int p_pass)
 {
-	sMaterial* material = FindMaterial(p_tex->m_effects);
+	sMaterial* material = FindMaterial(p_tex->Effects);
 	if (material == 0) {
 		return 0;
 	}
 	if (p_pass >= material->m_numPasses) {
 		return 0;
 	}
-	return material->m_passes[p_pass].Apply(p_tex);
+	return material->m_Passes[p_pass].Apply(p_tex);
 }
 
 // FUNCTION: LEGORACERS2 0x4e1e60
@@ -265,11 +265,11 @@ void cDisplay::SetClampedTexture(int p_value)
 {
 	SetUntexturedStages();
 
-	int texture = m_textureRedirection[p_value];
-	int* cache = m_stageTextures;
+	int texture = m_TextureRedirection[p_value];
+	int* cache = m_StageTextures;
 	if (cache[0] != texture) {
 		cache[0] = texture;
-		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
+		m_pDevice->SetTexture(0, m_Textures[texture].D3dTextures[1]);
 	}
 	SetTextureStageState(0, D3DTSS_MIPFILTER, 2);
 	SetTextureStageState(0, D3DTSS_ADDRESSU, 3);
@@ -319,11 +319,11 @@ int cDisplay::DoesMapTypeModifyVertices(int p_value)
 // FUNCTION: LEGORACERS2 0x4e1fa0
 void cDisplay::SetUntexturedStages()
 {
-	int texture = m_whiteTexture;
-	int* cache = m_stageTextures;
+	int texture = m_WhiteTexture;
+	int* cache = m_StageTextures;
 	if (cache[0] != texture) {
 		cache[0] = texture;
-		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
+		m_pDevice->SetTexture(0, m_Textures[texture].D3dTextures[1]);
 	}
 	SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
 	SetTextureStageState(0, D3DTSS_COLOROP, 4);
@@ -344,55 +344,55 @@ inline int AlphaColour(int p_alpha) { return p_alpha << 24 | 0xffffff; }
 // FUNCTION: LEGORACERS2 0x4e2160
 int sRenderPass::Apply(cTextureBlends* p_tex)
 {
-	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
-		sRenderState* rs = &node->m_state;
-		if (rs->m_type == 1) {
+	for (sRenderStateNode* node = m_pHead; node != 0; node = node->m_pNext) {
+		sRenderState* rs = &node->m_State;
+		if (rs->m_Type == 1) {
 			g_display.SetTextureStageState(
-				rs->m_stage,
-				(D3DTEXTURESTAGESTATETYPE) rs->m_state,
-				rs->m_value
+				rs->m_Stage,
+				(D3DTEXTURESTAGESTATETYPE) rs->m_State,
+				rs->m_Value
 			);
 		}
-		else if (rs->m_type == 0) {
-			g_display.SetRenderState((D3DRENDERSTATETYPE) rs->m_state, rs->m_value);
+		else if (rs->m_Type == 0) {
+			g_display.SetRenderState((D3DRENDERSTATETYPE) rs->m_State, rs->m_Value);
 		}
 		else {
 			int state;
 			int alpha;
-			switch (rs->m_type) {
+			switch (rs->m_Type) {
 			case c_renderStateSource2:
 				// An empty display member (FOLDED 0x479030), called before the value is fetched.
 				g_display.FUN_00479030();
 				{
-				state = rs->m_state;
+				state = rs->m_State;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
 				}
 				break;
 			case c_renderStateSource3:
 				g_display.FUN_00479030();
 				{
-				state = rs->m_state;
+				state = rs->m_State;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());
 				}
 				break;
 			case c_renderStateAlpha:
 				{
-				alpha = FloatToInt(g_display.m_drawMaterial.Ambient.a * 255.0f);
-				state = rs->m_state;
+				alpha = FloatToInt(g_display.m_DrawMaterial.Ambient.a * 255.0f);
+				state = rs->m_State;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
 				break;
 			case c_renderStateAlphaScaled:
 				{
-				alpha = FloatToInt(g_display.GetAmbientAlpha() * g_display.m_customAlpha * 255.0f);
-				state = rs->m_state;
+				alpha = FloatToInt(g_display.GetAmbientAlpha() * g_display.m_CustomAlpha * 255.0f);
+				state = rs->m_State;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
 				break;
 			case c_renderStateAlphaInvScaled:
 				g_display.SetRenderState(
-					(D3DRENDERSTATETYPE) rs->m_state,
-					AlphaColour(FloatToInt((1.0f - g_display.GetFade()) * g_display.m_drawMaterial.Ambient.a * 255.0f))
+					(D3DRENDERSTATETYPE) rs->m_State,
+					AlphaColour(FloatToInt((1.0f - g_display.GetFade()) * g_display.m_DrawMaterial.Ambient.a * 255.0f))
 				);
 				break;
 			}
@@ -402,20 +402,20 @@ int sRenderPass::Apply(cTextureBlends* p_tex)
 	// Two walking pointers beside the counter, set up after the stage test; an indexed loop compiles differently.
 	int stage = m_maxIndex;
 	if (stage >= 0) {
-		int* slot = &m_stageMapTypes[stage];
-		int* cache = &g_display.m_stageTextures[stage];
+		int* slot = &m_StageMapTypes[stage];
+		int* cache = &g_display.m_StageTextures[stage];
 		do {
 			if (*slot != -1) {
 				cTextureBlend* entry = p_tex->FUN_inline_FindBlend(*slot);
-				unsigned int texcoord = (((int) entry->m_coordIndex & 0xfffffff0U) << 12) | ((int) entry->m_coordIndex & 0xf);
-				int texture = g_display.m_textureRedirection[entry->m_textureIndex];
+				unsigned int texcoord = (((int) entry->CoordIndex & 0xfffffff0U) << 12) | ((int) entry->CoordIndex & 0xf);
+				int texture = g_display.m_TextureRedirection[entry->TextureIndex];
 				if (*cache != texture) {
 					*cache = texture;
-					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
+					g_display.m_pDevice->SetTexture(stage, g_display.m_Textures[texture].D3dTextures[1]);
 				}
 
-				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSU, g_display.m_addressModes[entry->m_tilingInfo & 5]);
-				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSV, g_display.m_addressModes[entry->m_tilingInfo & 10]);
+				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSU, g_display.m_AddressModes[entry->TilingInfo & 5]);
+				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSV, g_display.m_AddressModes[entry->TilingInfo & 10]);
 				g_display.SetTextureStageState(stage, D3DTSS_TEXCOORDINDEX, texcoord);
 				g_display.SetStageTextureTransform(entry, stage);
 			}
@@ -423,15 +423,15 @@ int sRenderPass::Apply(cTextureBlends* p_tex)
 		} while (stage >= 0);
 	}
 
-	return m_drawsGeometry;
+	return m_DrawsGeometry;
 }
 
 // FUNCTION: LEGORACERS2 0x4e2490
 void sRenderPass::UsePointMipFilter()
 {
-	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
-		if (node->m_state.m_type == 1 && node->m_state.m_state == D3DTSS_MIPFILTER) {
-			node->m_state.m_value = 1;
+	for (sRenderStateNode* node = m_pHead; node != 0; node = node->m_pNext) {
+		if (node->m_State.m_Type == 1 && node->m_State.m_State == D3DTSS_MIPFILTER) {
+			node->m_State.m_Value = 1;
 		}
 	}
 }
@@ -439,48 +439,48 @@ void sRenderPass::UsePointMipFilter()
 // FUNCTION: LEGORACERS2 0x4e24c0
 sMaterial* cMaterialList::FindMaterial(int p_id)
 {
-	signed char index = (signed char) m_index[p_id];
+	signed char index = (signed char) m_Index[p_id];
 	if (index != -1) {
-		return &m_materials[index];
+		return &m_Materials[index];
 	}
 	return 0;
 }
 
 // The material id (the map type mask). The read must go through an inline, probably a cTextureBlends member.
 // UNSURE-NAME
-inline int GetMaterialId(cTextureBlends* p_tex) { return p_tex->m_effects; }
+inline int GetMaterialId(cTextureBlends* p_tex) { return p_tex->Effects; }
 
 // FUNCTION: LEGORACERS2 0x4e2750
 inline void cTextureBlends::RemoveEffect(unsigned int p_id)
 {
-	short count = m_numEffects;
+	short count = NumEffects;
 	short i;
 	for (i = 0; i < count; i++) {
-		if ((unsigned int) m_blends[i].m_effect == p_id) {
+		if ((unsigned int) Blends[i].Effect == p_id) {
 			int n = i;
 			if (n < count - 1) {
 				do {
-					m_blends[n] = m_blends[n + 1];
+					Blends[n] = Blends[n + 1];
 					i++;
 					n = i;
-				} while (n < m_numEffects - 1);
+				} while (n < NumEffects - 1);
 			}
-			m_numEffects--;
+			NumEffects--;
 			break;
 		}
 	}
-	m_effects = m_effects & ~(1 << p_id);
+	Effects = Effects & ~(1 << p_id);
 }
 
 // Drops every layer whose map type is not in the mask. Must stay one helper shared by its uses.
 inline void cTextureBlends::KeepKinds(unsigned int p_mask)
 {
-	for (short i = 0; i < m_numEffects; i++) {
-		if ((p_mask & (1 << m_blends[i].m_effect)) == 0) {
-			RemoveEffect(m_blends[i].m_effect);
+	for (short i = 0; i < NumEffects; i++) {
+		if ((p_mask & (1 << Blends[i].Effect)) == 0) {
+			RemoveEffect(Blends[i].Effect);
 		}
 	}
-	m_effects = m_effects & p_mask;
+	Effects = Effects & p_mask;
 }
 
 // Finds or builds the material for the group's layers; when the hardware cannot do it, layers are dropped
@@ -488,32 +488,32 @@ inline void cTextureBlends::KeepKinds(unsigned int p_mask)
 // FUNCTION: LEGORACERS2 0x4e24f0
 void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 {
-	cTextureBlends* tex = &p_group.m_layers;
-	unsigned int origMask = p_group.m_layers.m_effects;
+	cTextureBlends* tex = &p_group.TextureBlends;
+	unsigned int origMask = p_group.TextureBlends.Effects;
 	int i;
 
-	for (i = 0; i < p_group.m_layers.m_numEffects; i++) {
-		SetTextureCoordModifier(&p_group.m_layers.m_blends[i], 0);
+	for (i = 0; i < p_group.TextureBlends.NumEffects; i++) {
+		SetTextureCoordModifier(&p_group.TextureBlends.Blends[i], 0);
 	}
 
-	unsigned int id0 = tex->m_effects;
-	cMaterialList* list = &m_materialList;
+	unsigned int id0 = tex->Effects;
+	cMaterialList* list = &m_MaterialList;
 	if (list->FindMaterial(id0) != 0) {
 		return;
 	}
 
-	if (m_detailLevel < 2) {
-		unsigned int keep = tex->m_effects & 0xfffffdff;
+	if (DetailLevel < 2) {
+		unsigned int keep = tex->Effects & 0xfffffdff;
 		tex->KeepKinds(keep);
 		tex->KeepKinds(keep & 0xfffffffd);
 	}
 
 	for (;;) {
-		if (list->BuildSingleMapMaterial(&p_group, m_nvidia) == 1) {
+		if (list->BuildSingleMapMaterial(&p_group, m_Nvidia) == 1) {
 			list->AliasMaterial(origMask, GetMaterialId(tex));
 			return;
 		}
-		if (list->BuildMultiMapMaterial(&p_group, m_nvidia) == 1) {
+		if (list->BuildMultiMapMaterial(&p_group, m_Nvidia) == 1) {
 			list->AliasMaterial(origMask, GetMaterialId(tex));
 			return;
 		}
@@ -525,7 +525,7 @@ void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 			list->AliasMaterial(origMask, GetMaterialId(tex));
 			return;
 		}
-		if (tex->m_effects == before) {
+		if (tex->Effects == before) {
 			return;
 		}
 	}
@@ -536,21 +536,21 @@ void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 // FUNCTION: LEGORACERS2 0x4e27c0
 sMaterial* cMaterialList::AddMaterial(int p_id)
 {
-	m_index[p_id] = (unsigned char) m_numMaterials;
-	sMaterial* material = &m_materials[m_numMaterials];
+	m_Index[p_id] = (unsigned char) m_numMaterials;
+	sMaterial* material = &m_Materials[m_numMaterials];
 	material->m_numPasses = 0;
 	for (int i = 0; i < 4; i++) {
-		sRenderPass* pass = &material->m_passes[i];
-		pass->m_head = 0;
-		pass->m_drawsGeometry = 1;
+		sRenderPass* pass = &material->m_Passes[i];
+		pass->m_pHead = 0;
+		pass->m_DrawsGeometry = 1;
 		pass->m_maxIndex = 0;
 		for (int j = 0; j < 8; j++) {
-			pass->m_stageMapTypes[j] = -1;
+			pass->m_StageMapTypes[j] = -1;
 		}
 	}
-	m_savedNumMaterials = m_numMaterials;
-	m_savedNumNodes = m_numNodes;
-	return &m_materials[m_numMaterials++];
+	m_SavedNumMaterials = m_numMaterials;
+	m_SavedNumNodes = m_numNodes;
+	return &m_Materials[m_numMaterials++];
 }
 
 // Builds the material for the map type mask p_group->m_layers.m_effects: passes, render state lists and stage
@@ -562,12 +562,12 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	sMaterial* material;
 	sRenderStateNode* node;
 
-	switch ((int) p_group->m_layers.m_effects) {
+	switch ((int) p_group->TextureBlends.Effects) {
 	case 0:
 		material = AddMaterial(0);
 		material->m_numPasses = 1;
-		node = &m_nodes[m_numNodes++];
-		material->m_passes[0].PushTextureStageState(node, 0, 1, 1);
+		node = &m_Nodes[m_numNodes++];
+		material->m_Passes[0].PushTextureStageState(node, 0, 1, 1);
 		return 1;
 	case (1 << tMapTypeBase): {
 		// UNSURE-NAME
@@ -582,11 +582,11 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		int id = GetMaterialId(&p_group->m_layers);
+		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 1;
 		AddRenderStates(material, 0, s_opaqueStage0States, 9);
-		material->m_passes[0].SetStageMapType(0, 0);
+		material->m_Passes[0].SetStageMapType(0, 0);
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	case (1 << tMapTypeSpecular): {
@@ -607,13 +607,13 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_blendStage1States[1] = {
 			sRenderState(24, 0, 0),
 		};
-		int id = GetMaterialId(&p_group->m_layers);
+		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 2;
 		AddRenderStates(material, 0, s_blendStage0States, 10);
 		AddRenderStates(material, 1, s_blendStage1States, 1);
-		material->m_passes[0].SetStageMapType(1, 0);
-		material->m_passes[1].m_drawsGeometry = 0;
+		material->m_Passes[0].SetStageMapType(1, 0);
+		material->m_Passes[1].m_DrawsGeometry = 0;
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	case (1 << tMapTypeReflect): {
@@ -634,19 +634,19 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_overlayStage1States[1] = {
 			sRenderState(24, 0, 0),
 		};
-		int id = GetMaterialId(&p_group->m_layers);
+		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 2;
 		AddRenderStates(material, 0, s_baseStageStates, 9);
 		AddRenderStates(material, 1, s_overlayStage1States, 1);
-		material->m_passes[0].SetStageMapType(9, 0);
-		material->m_passes[1].m_drawsGeometry = 0;
+		material->m_Passes[0].SetStageMapType(9, 0);
+		material->m_Passes[1].m_DrawsGeometry = 0;
 		int caps = g_display.AreCubeTexturesAvailable();
 		if (caps == 0) {
-			material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 0, 0x18, 2);
+			material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
-			material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 0, 0x18, 3);
+			material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 0, 0x18, 3);
 		}
 
 		return ValidateNewMaterial(material, p_group, 1);
@@ -718,12 +718,12 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(18, 2, 7),
 				sRenderState(60, -1),
 			};
-			int id = GetMaterialId(&p_group->m_layers);
+			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 1;
 			AddRenderStates(material, 0, s_0067c120, 0x3f);
-			material->m_passes[0].SetStageMapType(0, 0);
-			material->m_passes[0].SetStageMapType(4, 1);
+			material->m_Passes[0].SetStageMapType(0, 0);
+			material->m_Passes[0].SetStageMapType(4, 1);
 			return 1;
 		}
 		break;
@@ -798,14 +798,14 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067ca68[1] = {
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId(&p_group->m_layers);
+			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
 			AddRenderStates(material, 0, s_0067c610, 0x40);
 			AddRenderStates(material, 1, s_0067ca68, 1);
-			material->m_passes[0].SetStageMapType(0, 0);
-			material->m_passes[0].SetStageMapType(1, 1);
-			material->m_passes[1].m_drawsGeometry = 0;
+			material->m_Passes[0].SetStageMapType(0, 0);
+			material->m_Passes[0].SetStageMapType(1, 1);
+			material->m_Passes[1].m_DrawsGeometry = 0;
 			return 1;
 		}
 		break;
@@ -879,20 +879,20 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067c600[1] = {
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId(&p_group->m_layers);
+			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
 			AddRenderStates(material, 0, s_0067d668, 0x3f);
 			AddRenderStates(material, 1, s_0067c600, 1);
-			material->m_passes[0].SetStageMapType(0, 0);
-			material->m_passes[0].SetStageMapType(9, 1);
-			material->m_passes[1].m_drawsGeometry = 0;
+			material->m_Passes[0].SetStageMapType(0, 0);
+			material->m_Passes[0].SetStageMapType(9, 1);
+			material->m_Passes[1].m_DrawsGeometry = 0;
 			int caps = g_display.AreCubeTexturesAvailable();
 			if (caps == 0) {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 2);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 3);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 3);
 			}
 
 			return 1;
@@ -925,20 +925,20 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(145, 0),
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId(&p_group->m_layers);
+			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
 			AddRenderStates(material, 0, s_0067bd78, 0x12);
 			AddRenderStates(material, 1, s_0067c560, 3);
-			material->m_passes[0].SetStageMapType(0, 0);
-			material->m_passes[0].SetStageMapType(9, 1);
-			material->m_passes[1].m_drawsGeometry = 0;
+			material->m_Passes[0].SetStageMapType(0, 0);
+			material->m_Passes[0].SetStageMapType(9, 1);
+			material->m_Passes[1].m_DrawsGeometry = 0;
 			int caps = g_display.AreCubeTexturesAvailable();
 			if (caps == 0) {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 2);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 3);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 3);
 			}
 
 			if (ValidateNewMaterial(material, p_group, 0) == 1) {
@@ -972,21 +972,21 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(145, 0),
 			sRenderState(24, 0, 0),
 		};
-		int id = GetMaterialId(&p_group->m_layers);
+		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 3;
 		AddRenderStates(material, 0, s_0067da98, 0xc);
 		AddRenderStates(material, 1, s_0067c0d0, 5);
 		AddRenderStates(material, 2, s_0067d228, 3);
-		material->m_passes[0].SetStageMapType(0, 0);
-		material->m_passes[1].SetStageMapType(9, 0);
-		material->m_passes[2].m_drawsGeometry = 0;
+		material->m_Passes[0].SetStageMapType(0, 0);
+		material->m_Passes[1].SetStageMapType(9, 0);
+		material->m_Passes[2].m_DrawsGeometry = 0;
 		int caps = g_display.AreCubeTexturesAvailable();
 		if (caps == 0) {
-			material->m_passes[1].PushTextureStageState(&m_nodes[m_numNodes++], 0, 0x18, 2);
+			material->m_Passes[1].PushTextureStageState(&m_Nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
-			material->m_passes[1].PushTextureStageState(&m_nodes[m_numNodes++], 0, 0x18, 3);
+			material->m_Passes[1].PushTextureStageState(&m_Nodes[m_numNodes++], 0, 0x18, 3);
 		}
 
 		return ValidateNewMaterial(material, p_group, 1);
@@ -1045,20 +1045,20 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067db58[1] = {
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId(&p_group->m_layers);
+			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
 			AddRenderStates(material, 0, s_0067cf38, 0x2f);
 			AddRenderStates(material, 1, s_0067db58, 1);
-			material->m_passes[0].SetStageMapType(0, 0);
-			material->m_passes[0].SetStageMapType(9, 1);
-			material->m_passes[1].m_drawsGeometry = 0;
+			material->m_Passes[0].SetStageMapType(0, 0);
+			material->m_Passes[0].SetStageMapType(9, 1);
+			material->m_Passes[1].m_DrawsGeometry = 0;
 			int caps = g_display.AreCubeTexturesAvailable();
 			if (caps == 0) {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 2);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 3);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 3);
 			}
 
 			return 1;
@@ -1077,7 +1077,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	sMaterial* material;
 	sRenderStateNode* node;
 
-	switch ((int) p_group->m_layers.m_effects) {
+	switch ((int) p_group->TextureBlends.Effects) {
 	case (1 << tMapTypeBase) | (1 << tMapTypeAdd): {
 		// UNSURE-NAME
 		static sRenderState s_detailStage0States[9] = {
@@ -1098,12 +1098,12 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(19, 2),
 			sRenderState(20, 2),
 		};
-		material = AddMaterial(GetMaterialId(&p_group->m_layers));
+		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 2;
 		AddRenderStates(material, 0, s_detailStage0States, 9);
 		AddRenderStates(material, 1, s_detailStage1States, 4);
-		material->m_passes[0].SetStageMapType(0, 0);
-		material->m_passes[1].SetStageMapType(4, 0);
+		material->m_Passes[0].SetStageMapType(0, 0);
+		material->m_Passes[1].SetStageMapType(4, 0);
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeSubtract): {
@@ -1126,12 +1126,12 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 4),
 		};
-		material = AddMaterial(GetMaterialId(&p_group->m_layers));
+		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 2;
 		AddRenderStates(material, 0, s_alphaStage0States, 8);
 		AddRenderStates(material, 1, s_alphaStage1States, 5);
-		material->m_passes[0].SetStageMapType(0, 0);
-		material->m_passes[1].SetStageMapType(8, 0);
+		material->m_Passes[0].SetStageMapType(0, 0);
+		material->m_Passes[1].SetStageMapType(8, 0);
 		return ValidateNewMaterial(material, p_group, 0);
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeModulate): {
@@ -1155,12 +1155,12 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 3),
 		};
-		material = AddMaterial(GetMaterialId(&p_group->m_layers));
+		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 2;
 		AddRenderStates(material, 0, s_bumpStage0States, 7);
 		AddRenderStates(material, 1, s_bumpStage1States, 7);
-		material->m_passes[0].SetStageMapType(0, 0);
-		material->m_passes[1].SetStageMapType(5, 0);
+		material->m_Passes[0].SetStageMapType(0, 0);
+		material->m_Passes[1].SetStageMapType(5, 0);
 		return ValidateNewMaterial(material, p_group, 0);
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeBump):
@@ -1264,19 +1264,19 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_envStage2States[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = AddMaterial(GetMaterialId(&p_group->m_layers));
+		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 3;
 		AddRenderStates(material, 0, s_envStage0States, 9);
 		AddRenderStates(material, 1, s_envStage1States, 4);
 		AddRenderStates(material, 2, s_envStage2States, 1);
-		material->m_passes[0].SetStageMapType(0, 0);
-		material->m_passes[1].SetStageMapType(9, 0);
-		material->m_passes[2].m_drawsGeometry = 0;
+		material->m_Passes[0].SetStageMapType(0, 0);
+		material->m_Passes[1].SetStageMapType(9, 0);
+		material->m_Passes[2].m_DrawsGeometry = 0;
 		if (g_display.AreCubeTexturesAvailable() == 0) {
-			material->m_passes[1].PushTextureStageState(&m_nodes[m_numNodes++], 0, 0x18, 2);
+			material->m_Passes[1].PushTextureStageState(&m_Nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
-			material->m_passes[1].PushTextureStageState(&m_nodes[m_numNodes++], 0, 0x18, 3);
+			material->m_Passes[1].PushTextureStageState(&m_Nodes[m_numNodes++], 0, 0x18, 3);
 		}
 
 		return ValidateNewMaterial(material, p_group, 1);
@@ -1303,18 +1303,18 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067d2e8[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = AddMaterial(GetMaterialId(&p_group->m_layers));
+			material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 			material->m_numPasses = 2;
 			AddRenderStates(material, 0, s_0067d4b0, 0xf);
 			AddRenderStates(material, 1, s_0067d2e8, 1);
-			material->m_passes[0].SetStageMapType(0, 0);
-			material->m_passes[0].SetStageMapType(9, 1);
-			material->m_passes[1].m_drawsGeometry = 0;
+			material->m_Passes[0].SetStageMapType(0, 0);
+			material->m_Passes[0].SetStageMapType(9, 1);
+			material->m_Passes[1].m_DrawsGeometry = 0;
 			if (g_display.AreCubeTexturesAvailable() == 0) {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 2);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
-				material->m_passes[0].PushTextureStageState(&m_nodes[m_numNodes++], 1, 0x18, 3);
+				material->m_Passes[0].PushTextureStageState(&m_Nodes[m_numNodes++], 1, 0x18, 3);
 			}
 
 			return ValidateNewMaterial(material, p_group, 0);
@@ -1341,14 +1341,14 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_0067dd00[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = AddMaterial(GetMaterialId(&p_group->m_layers));
+		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 3;
 		AddRenderStates(material, 0, s_0067d258, 9);
 		AddRenderStates(material, 1, s_0067d2f8, 5);
 		AddRenderStates(material, 2, s_0067dd00, 1);
-		material->m_passes[0].SetStageMapType(0, 0);
-		material->m_passes[1].SetStageMapType(1, 0);
-		material->m_passes[2].m_drawsGeometry = 0;
+		material->m_Passes[0].SetStageMapType(0, 0);
+		material->m_Passes[1].SetStageMapType(1, 0);
+		material->m_Passes[2].m_DrawsGeometry = 0;
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	}
@@ -1359,31 +1359,31 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 // FUNCTION: LEGORACERS2 0x4e5e70
 void sRenderPass::PushTextureStageState(sRenderStateNode* p_node, int p_stage, int p_state, int p_value)
 {
-	p_node->m_state.m_state = p_state;
-	p_node->m_state.m_stage = p_stage;
-	p_node->m_state.m_type = 1;
-	p_node->m_state.m_value = p_value;
+	p_node->m_State.m_State = p_state;
+	p_node->m_State.m_Stage = p_stage;
+	p_node->m_State.m_Type = 1;
+	p_node->m_State.m_Value = p_value;
 	PushState(p_node);
 }
 
 // FUNCTION: LEGORACERS2 0x4e5ea0
 void sRenderPass::PushState(sRenderStateNode* p_node)
 {
-	p_node->m_next = m_head;
-	m_head = p_node;
+	p_node->m_pNext = m_pHead;
+	m_pHead = p_node;
 }
 
 // FUNCTION: LEGORACERS2 0x4e5eb0
 void cMaterialList::AddRenderStates(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count)
 {
-	sRenderPass* pass = &p_material->m_passes[p_pass];
+	sRenderPass* pass = &p_material->m_Passes[p_pass];
 	for (int i = 0; i < p_count; i++, p_states++) {
-		sRenderState* state = &m_nodes[m_numNodes].m_state;
-		state->m_type = p_states->m_type;
-		state->m_state = p_states->m_state;
-		state->m_value = p_states->m_value;
-		state->m_stage = p_states->m_stage;
-		pass->PushState(&m_nodes[m_numNodes++]);
+		sRenderState* state = &m_Nodes[m_numNodes].m_State;
+		state->m_Type = p_states->m_Type;
+		state->m_State = p_states->m_State;
+		state->m_Value = p_states->m_Value;
+		state->m_Stage = p_states->m_Stage;
+		pass->PushState(&m_Nodes[m_numNodes++]);
 	}
 }
 
@@ -1391,9 +1391,9 @@ void cMaterialList::AddRenderStates(sMaterial* p_material, int p_pass, const sRe
 int cMaterialList::ValidateNewMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag)
 {
 	if (!g_display.ValidateMaterial(p_material, p_group, p_flag)) {
-		m_numMaterials = m_savedNumMaterials;
-		m_numNodes = m_savedNumNodes;
-		m_index[p_group->m_layers.m_effects] = 0xff;
+		m_numMaterials = m_SavedNumMaterials;
+		m_numNodes = m_SavedNumNodes;
+		m_Index[p_group->TextureBlends.Effects] = 0xff;
 		return 0;
 	}
 
@@ -1411,7 +1411,7 @@ int cDisplay::ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int
 		return 1;
 	}
 	{
-		cTextureBlends* tex = &p_group->m_layers;
+		cTextureBlends* tex = &p_group->TextureBlends;
 		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->m_pVertexBuffer;
 		result = 1;
 		IDirect3DVertexBuffer8* vertexBuffer;
@@ -1441,35 +1441,35 @@ int cDisplay::ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int
 		d3dMaterial.Specular.r = 0.2f;
 		d3dMaterial.Specular.a = 0.5f;
 		d3dMaterial.Power = 0.3f;
-		m_device->SetMaterial(&d3dMaterial);
+		m_pDevice->SetMaterial(&d3dMaterial);
 
-		IDirect3DDevice8* device = m_device; // loaded before the arguments are evaluated
-		int fvf = source->m_entry->m_fvf;
+		IDirect3DDevice8* device = m_pDevice; // loaded before the arguments are evaluated
+		int fvf = source->m_pEntry->m_Fvf;
 		device->CreateVertexBuffer(source->GetVertexSize() * 3, 8, fvf, D3DPOOL_DEFAULT, &vertexBuffer);
-		m_device->CreateIndexBuffer(6, 8, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
+		m_pDevice->CreateIndexBuffer(6, 8, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
 
-		int shader = source->m_entry->m_fvf;
+		int shader = source->m_pEntry->m_Fvf;
 		int stride = source->GetVertexSize();
 		if (vertexBuffer == 0) {
-			m_streamSource = 0;
-			if (m_vertexShader != shader) {
-				m_vertexShader = shader;
-				m_device->SetVertexShader(shader);
+			m_StreamSource = 0;
+			if (m_VertexShader != shader) {
+				m_VertexShader = shader;
+				m_pDevice->SetVertexShader(shader);
 			}
-		} else if ((IDirect3DVertexBuffer8*) m_streamSource != vertexBuffer) {
-			m_streamSource = (int) vertexBuffer;
-			m_device->SetStreamSource(0, vertexBuffer, stride);
-			if (m_vertexShader != shader) {
-				m_vertexShader = shader;
-				m_device->SetVertexShader(shader);
+		} else if ((IDirect3DVertexBuffer8*) m_StreamSource != vertexBuffer) {
+			m_StreamSource = (int) vertexBuffer;
+			m_pDevice->SetStreamSource(0, vertexBuffer, stride);
+			if (m_VertexShader != shader) {
+				m_VertexShader = shader;
+				m_pDevice->SetVertexShader(shader);
 			}
 		}
-		m_device->SetIndices(indexBuffer, 0);
+		m_pDevice->SetIndices(indexBuffer, 0);
 
-		for (i = 0; i < tex->m_numEffects; i++) {
-			if (tex->m_blends[i].m_textureIndex != -1) {
-				cTexture* texture = &m_textures[m_textureRedirection[tex->m_blends[i].m_textureIndex]];
-				saved[i] = texture->m_d3dTextures[1];
+		for (i = 0; i < tex->NumEffects; i++) {
+			if (tex->Blends[i].TextureIndex != -1) {
+				cTexture* texture = &m_Textures[m_TextureRedirection[tex->Blends[i].TextureIndex]];
+				saved[i] = texture->D3dTextures[1];
 				if (saved[i] == 0) {
 					CreateVideoTexture(texture);
 					texture->UpdateVideoTexture();
@@ -1478,35 +1478,35 @@ int cDisplay::ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int
 		}
 
 		int pass = 1;
-		int valid = m_materialList.ApplyMaterialPass(tex, 0);
+		int valid = m_MaterialList.ApplyMaterialPass(tex, 0);
 		while (valid == 1) {
-			if (CheckDeviceResult(m_device->ValidateDevice(&validatePasses)) != 0) {
+			if (CheckDeviceResult(m_pDevice->ValidateDevice(&validatePasses)) != 0) {
 				for (i = 0; i < p_material->m_numPasses; i++) {
-					p_material->m_passes[i].UsePointMipFilter();
+					p_material->m_Passes[i].UsePointMipFilter();
 				}
-				if (CheckDeviceResult(m_device->ValidateDevice(&validatePasses)) != 0) {
+				if (CheckDeviceResult(m_pDevice->ValidateDevice(&validatePasses)) != 0) {
 					ResetStates();
 					result = 0;
 					break;
 				}
 			}
-			valid = m_materialList.ApplyMaterialPass(tex, pass++);
+			valid = m_MaterialList.ApplyMaterialPass(tex, pass++);
 		}
 
-		for (i = tex->m_numEffects - 1; i >= 0; i--) {
-			if (tex->m_blends[i].m_textureIndex != -1 && saved[i] == 0) {
-				m_textures[m_textureRedirection[tex->m_blends[i].m_textureIndex]].ReleaseSystemCopy();
+		for (i = tex->NumEffects - 1; i >= 0; i--) {
+			if (tex->Blends[i].TextureIndex != -1 && saved[i] == 0) {
+				m_Textures[m_TextureRedirection[tex->Blends[i].TextureIndex]].ReleaseSystemCopy();
 			}
 		}
 
 		indexBuffer->Release();
 		vertexBuffer->Release();
-		m_streamSource = 0;
-		if (m_vertexShader != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
-			m_vertexShader = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1;
-			m_device->SetVertexShader(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
+		m_StreamSource = 0;
+		if (m_VertexShader != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
+			m_VertexShader = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1;
+			m_pDevice->SetVertexShader(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
 		}
-		m_device->SetIndices(0, 0);
+		m_pDevice->SetIndices(0, 0);
 	}
 	return result;
 }
@@ -1514,12 +1514,12 @@ int cDisplay::ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int
 // FUNCTION: LEGORACERS2 0x4e6360
 void cMaterialList::AliasMaterial(int p_id, int p_other)
 {
-	m_index[p_id] = m_index[p_other];
+	m_Index[p_id] = m_Index[p_other];
 }
 
 // FUNCTION: LEGORACERS2 0x4e6380
 int cDisplay::SupportsDotProduct3()
 {
-	return m_materialList.IsTextureOpSupported(0x18);
+	return m_MaterialList.IsTextureOpSupported(0x18);
 }
 

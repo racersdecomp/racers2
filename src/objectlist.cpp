@@ -26,7 +26,7 @@ cObject* StaticObjList[0x20];
 int cObjectList::StaticBuff = 1;
 
 // GLOBAL: LEGORACERS2 0x5499b0
-cObject** cObjectList::MainpObjectList = StaticObjList;
+cObject** cObjectList::ppMainpObjectList = StaticObjList;
 
 // GLOBAL: LEGORACERS2 0x5499b4
 unsigned int cObjectList::MaxObjects = 0x20;
@@ -50,10 +50,10 @@ int cObjectList::NumCollidableObjects = 0;
 int cObjectList::NumPhysicalObjects = 0;
 
 // GLOBAL: LEGORACERS2 0x578c04
-cObject** cObjectList::MainpPhysicalList = 0;
+cObject** cObjectList::ppMainpPhysicalList = 0;
 
 // GLOBAL: LEGORACERS2 0x578c08
-cObject** cObjectList::MainpCollidableList = 0;
+cObject** cObjectList::ppMainpCollidableList = 0;
 
 // GLOBAL: LEGORACERS2 0x578c0c
 int cObjectList::PhysicalAndCollidablesValid = 0;
@@ -70,15 +70,15 @@ cObjectList* cObjectList::GetpObjList()
 
 // FUNCTION: LEGORACERS2 0x4a2e20
 cObject::cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54)
-	: m_type(p_type), m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_savedFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_parent(0), m_desc(0), m_pRenderObject(0), 
-	  m_radius(2147483648.0f), m_pPhysicsObject(p_unk0x54)
+	: Type(p_type), Flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), SavedFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), pParent(0), pDesc(0), pRenderObject(0), 
+	  Radius(2147483648.0f), pPhysicsObject(p_unk0x54)
 {
 	if (p_desc) {
-		m_desc = p_desc;
-		p_desc->m_flags.FlipEditorSleepAll();
-		GetControl() = p_desc->m_flags;
-		m_name = p_desc->m_name;
-		m_parentName = p_desc->m_parentName;
+		pDesc = p_desc;
+		p_desc->State.FlipEditorSleepAll();
+		GetControl() = p_desc->State;
+		Name = p_desc->ObjName;
+		ParentName = p_desc->ParentName;
 	}
 
 	GetControl().SetNeedsIniting(1);
@@ -89,7 +89,7 @@ cObject::cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54)
 // FUNCTION: LEGORACERS2 0x4a2ed0
 cObject::~cObject()
 {
-	if (cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
+	if (cMemorySystem::GetMemorySys()->m_EngineShutDown == 0) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(0);
 		if (sound) {
 			sound->SfxRemoveAllFromObj(this);
@@ -106,34 +106,34 @@ void cObject::InitialiseObject()
 
 	int first = 1;
 	if (GetControl().GetMemAlloced() == 1) {
-		GetControl() = m_savedFlags;
+		GetControl() = SavedFlags;
 		first = 0;
 	}
 	else {
-		m_savedFlags = GetControl();
+		SavedFlags = GetControl();
 	}
 
-	if (m_pPhysicsObject) {
-		m_pPhysicsObject->StoreOldPQ();
+	if (pPhysicsObject) {
+		pPhysicsObject->StoreOldPQ();
 	}
 
 	cModel* inner;
-	if (m_pRenderObject && m_pPhysicsObject && (inner = m_pRenderObject->m_pModel) != 0) {
+	if (pRenderObject && pPhysicsObject && (inner = pRenderObject->pModel) != 0) {
 		if (first) {
-			cCollisionObject* handle = cCollisionSystem::Add((cCollisionShell*) inner->m_pCollData, m_pPhysicsObject);
-			m_pPhysicsObject->m_pCollObject = handle;
+			cCollisionObject* handle = cCollisionSystem::Add((cCollisionShell*) inner->pCollData, pPhysicsObject);
+			pPhysicsObject->pCollObject = handle;
 		}
 
-		if (inner->m_pCollData) {
-			cCollisionSystem::EnableCollisions(m_pPhysicsObject->GetCollisionObject());
+		if (inner->pCollData) {
+			cCollisionSystem::EnableCollisions(pPhysicsObject->GetCollisionObject());
 			UpdateCollObjectPosition();
 		}
 	}
 
-	m_parent = 0;
+	pParent = 0;
 
-	if (m_parentName.m_name[0]) {
-		cObject* parent = cObject::GetcObject(m_parentName, 1, 0);
+	if (ParentName.Name[0]) {
+		cObject* parent = cObject::GetcObject(ParentName, 1, 0);
 		LinkToParent(parent, 0);
 	}
 
@@ -144,8 +144,8 @@ void cObject::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4a2fe0
 void cObject::ShutDownObject()
 {
-	if (m_pRenderObject && m_pPhysicsObject && m_pRenderObject->m_pModel) {
-		cCollisionObject* handle = m_pPhysicsObject->GetCollisionObject();
+	if (pRenderObject && pPhysicsObject && pRenderObject->pModel) {
+		cCollisionObject* handle = pPhysicsObject->GetCollisionObject();
 		if (handle) {
 			cCollisionSystem::Delete(handle);
 		}
@@ -155,18 +155,18 @@ void cObject::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4a3010
 void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
-	m_pRenderObject->SetPosition(p_pos);
-	m_pRenderObject->SetOrientation(p_rot);
+	pRenderObject->SetPosition(p_pos);
+	pRenderObject->SetOrientation(p_rot);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3040
 void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
-	if (m_pPhysicsObject && m_pPhysicsObject->IsMobile(0) && p_parent->m_pPhysicsObject) {
-		m_pPhysicsObject->LinkToParentPhysics(p_parent->m_pPhysicsObject, p_flag);
+	if (pPhysicsObject && pPhysicsObject->IsMobile(0) && p_parent->pPhysicsObject) {
+		pPhysicsObject->LinkToParentPhysics(p_parent->pPhysicsObject, p_flag);
 	}
 
-	m_parent = p_parent;
+	pParent = p_parent;
 
 	if (!p_flag) {
 		YouveBeenLinked();
@@ -176,11 +176,11 @@ void cObject::LinkToParent(cObject* p_parent, int p_flag)
 // FUNCTION: LEGORACERS2 0x4a3090
 void cObject::UnlinkFromParent(int p_flag)
 {
-	if (m_pPhysicsObject && m_pPhysicsObject->IsMobile(0) && m_parent->m_pPhysicsObject) {
-		m_pPhysicsObject->UnlinkFromParentPhysics(p_flag);
+	if (pPhysicsObject && pPhysicsObject->IsMobile(0) && pParent->pPhysicsObject) {
+		pPhysicsObject->UnlinkFromParentPhysics(p_flag);
 	}
 
-	m_parent = 0;
+	pParent = 0;
 
 	if (!p_flag) {
 		YouveBeenUnlinked();
@@ -190,19 +190,19 @@ void cObject::UnlinkFromParent(int p_flag)
 // FUNCTION: LEGORACERS2 0x4a30e0
 void cObject::LinkToOcclusion(cOcclusionDeterminer* p_a)
 {
-	if (m_pRenderObject && m_pRenderObject->m_pModel) {
-		float tmp = m_pRenderObject->m_pModel->m_radius;
+	if (pRenderObject && pRenderObject->pModel) {
+		float tmp = pRenderObject->pModel->Radius;
 		float radius = tmp;
-		m_radius = radius;
-		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(m_pRenderObject->m_pos, radius, m_occlusion);
+		Radius = radius;
+		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(pRenderObject->Pos, radius, Occlusion);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3120
 void cObject::SetFading(int p_a)
 {
-	if (m_pRenderObject) {
-		m_pRenderObject->SetFading(p_a);
+	if (pRenderObject) {
+		pRenderObject->SetFading(p_a);
 	}
 }
 
@@ -234,32 +234,32 @@ void cObjectList::ReallocList(int p_capacity)
 
 	cObject** list = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main Object List");
 
-	cObject** old = MainpObjectList;
+	cObject** old = ppMainpObjectList;
 	for (int i = 0; i < NumOfWorldObjects; i++) {
 		list[i] = old[i];
 	}
 
 	if (!StaticBuff) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(MainpObjectList);
+		mm->FreeMemory(ppMainpObjectList);
 	}
 
 	StaticBuff = 0;
-	MainpObjectList = list;
+	ppMainpObjectList = list;
 	MaxObjects = p_capacity;
 
-	if (MainpPhysicalList) {
+	if (ppMainpPhysicalList) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(MainpPhysicalList);
+		mm->FreeMemory(ppMainpPhysicalList);
 	}
 
-	if (MainpCollidableList) {
+	if (ppMainpCollidableList) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(MainpCollidableList);
+		mm->FreeMemory(ppMainpCollidableList);
 	}
 
-	MainpPhysicalList = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main physical List");
-	MainpCollidableList =
+	ppMainpPhysicalList = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main physical List");
+	ppMainpCollidableList =
 		(cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main collidable List");
 	PhysicalAndCollidablesValid = 0;
 }
@@ -279,16 +279,16 @@ void cObjectList::AddObjectToList(const cObject* p_object)
 
 	int i;
 	for (i = 0; i < NumOfWorldObjects; i++) {
-		if (MainpObjectList[i]->m_type > p_object->m_type) {
+		if (ppMainpObjectList[i]->Type > p_object->Type) {
 			break;
 		}
 	}
 
 	for (int j = NumOfWorldObjects; j > i; j--) {
-		MainpObjectList[j] = MainpObjectList[j - 1];
+		ppMainpObjectList[j] = ppMainpObjectList[j - 1];
 	}
 
-	MainpObjectList[i] = (cObject*) p_object;
+	ppMainpObjectList[i] = (cObject*) p_object;
 	NumOfWorldObjects++;
 	PhysicalAndCollidablesValid = 0;
 }
@@ -298,13 +298,13 @@ void cObjectList::RemoveObjectFromList(const cObject* p_object)
 {
 	unsigned int i;
 	for (i = 0; i < NumOfWorldObjects; i++) {
-		if (MainpObjectList[i] == p_object) {
+		if (ppMainpObjectList[i] == p_object) {
 			break;
 		}
 	}
 
 	for (unsigned int j = i + 1; j < NumOfWorldObjects; j++) {
-		MainpObjectList[j - 1] = MainpObjectList[j];
+		ppMainpObjectList[j - 1] = ppMainpObjectList[j];
 	}
 
 	NumOfWorldObjects--;
@@ -315,19 +315,19 @@ void cObjectList::RemoveObjectFromList(const cObject* p_object)
 void cObjectList::EnsureHeirarchyOrder()
 {
 	for (int i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
-		cObject* parent = object->m_parent;
+		cObject* object = ppMainpObjectList[i];
+		cObject* parent = object->pParent;
 
-		if (parent && parent->m_type <= object->m_type) {
+		if (parent && parent->Type <= object->Type) {
 			int j;
 			for (j = 0; j < i; j++) {
-				if (MainpObjectList[j] == parent) {
+				if (ppMainpObjectList[j] == parent) {
 					goto next;
 				}
 			}
 
 			for (j = i + 1; j < NumOfWorldObjects; j++) {
-				if (MainpObjectList[j] == parent) {
+				if (ppMainpObjectList[j] == parent) {
 					goto found;
 				}
 			}
@@ -335,8 +335,8 @@ void cObjectList::EnsureHeirarchyOrder()
 			Fatal("failed to find the parent object in the list!");
 
 		found:
-			MainpObjectList[i] = parent;
-			MainpObjectList[j] = object;
+			ppMainpObjectList[i] = parent;
+			ppMainpObjectList[j] = object;
 			i--;
 		}
 
@@ -353,9 +353,9 @@ void cObjectList::ValidatePhysicalAndCollidables()
 	NumCollidableObjects = 0;
 
 	for (int i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
+		cObject* object = ppMainpObjectList[i];
 		int physical = 0;
-		cAtomPhysics* unk = object->m_pPhysicsObject;
+		cAtomPhysics* unk = object->pPhysicsObject;
 
 		if (unk) {
 			if (unk->IsMobile(0)) {
@@ -363,14 +363,14 @@ void cObjectList::ValidatePhysicalAndCollidables()
 			}
 
 			if (unk->GetCollisionObject() && physical) {
-				MainpCollidableList[NumCollidableObjects] = object;
+				ppMainpCollidableList[NumCollidableObjects] = object;
 				NumCollidableObjects++;
 			}
 		}
 
-		int category = object->m_type.m_mainType;
+		int category = object->Type.m_mainType;
 		if (physical || category == tCamera || category == tForcePoint || category == tForceUniJoint || category == tForceSpring || category == tForceContactControl) {
-			MainpPhysicalList[NumPhysicalObjects] = object;
+			ppMainpPhysicalList[NumPhysicalObjects] = object;
 			NumPhysicalObjects++;
 		}
 	}
@@ -386,9 +386,9 @@ void cObjectList::InitialiseAllObjects()
 	cMobilePhysics::ResetPhysicsValues();
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
+		cObject* object = ppMainpObjectList[i];
 		if (object->GetControl().GetNeedsIniting()) {
-			cApplication::GetApp()->DisplayStatus(object->m_name.m_name);
+			cApplication::GetApp()->DisplayStatus(object->Name.Name);
 			object->InitialiseObject();
 		}
 	}
@@ -409,7 +409,7 @@ void cObjectList::ReInitialiseAllObjects()
 	cMobilePhysics::ResetPhysicsValues();
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
+		cObject* object = ppMainpObjectList[i];
 		if (object->ReInitialisable()) {
 			cObjectControl& flags = object->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int ok = 1;
@@ -426,9 +426,9 @@ void cObjectList::ReInitialiseAllObjects()
 	}
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
+		cObject* object = ppMainpObjectList[i];
 		if ((object->GetControl().GetNeedsIniting()) && object->ReInitialisable()) {
-			cApplication::GetApp()->DisplayStatus(object->m_name.m_name);
+			cApplication::GetApp()->DisplayStatus(object->Name.Name);
 			object->InitialiseObject();
 		}
 	}
@@ -437,7 +437,7 @@ void cObjectList::ReInitialiseAllObjects()
 // FUNCTION: LEGORACERS2 0x4a36c0
 void cObjectList::UpdateAllObjects(float p_time)
 {
-	cObject** list = MainpObjectList;
+	cObject** list = ppMainpObjectList;
 	unsigned int count = NumOfWorldObjects;
 
 	for (unsigned int i = 0; i < count; i++) {
@@ -453,7 +453,7 @@ void cObjectList::UpdateAllObjects(float p_time)
 void cObjectList::ShutDownAllObjects()
 {
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
+		cObject* object = ppMainpObjectList[i];
 		unsigned int count = NumOfWorldObjects;
 
 		if (!(object->GetControl().GetNoAutoDelete())) {
@@ -463,7 +463,7 @@ void cObjectList::ShutDownAllObjects()
 		if (count != NumOfWorldObjects) {
 			int diff = count - NumOfWorldObjects;
 			for (int j = 0; j <= diff; j++) {
-				if (i - j < NumOfWorldObjects && MainpObjectList[i - j] == object) {
+				if (i - j < NumOfWorldObjects && ppMainpObjectList[i - j] == object) {
 					i -= j;
 					break;
 				}
@@ -477,9 +477,9 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 {
 	cObject* result = 0;
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		cObject* object = MainpObjectList[i];
+		cObject* object = ppMainpObjectList[i];
 
-		if (object->m_name == *p_name) {
+		if (object->Name == *p_name) {
 			if (!p_mask || p_mask->IsLayerOn(object->GetControl().LayerNumber)) {
 				result = object;
 				break;
@@ -499,11 +499,11 @@ cObject* cObject::GetcObject(const String24& p_name, int p_unused, cLayerMask* p
 // FUNCTION: LEGORACERS2 0x4a3810
 void cGameLoopTimeController::ResetTimer(int p_a)
 {
-	m_ticks = 0;
-	m_usec = 0;
-	m_sec = 0;
-	m_lastUsec = 0;
-	m_lastSec = 0;
+	m_Ticks = 0;
+	m_Usec = 0;
+	m_Sec = 0;
+	m_LastUsec = 0;
+	m_LastSec = 0;
 	gpTimer()->ResetTimers();
 	gpControlInterface->Restart(p_a);
 }
@@ -517,7 +517,7 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 	int late = 0;
 	int behind = 0;
 
-	if (gPauseMode.m_paused) {
+	if (gPauseMode.m_Paused) {
 		p_dt = 0.0f;
 		return 0;
 	}
@@ -536,24 +536,24 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 		return 1;
 	}
 
-	m_sec = m_ticks / cAtomPhysics::PhysicsFPS;
-	m_usec = ((m_ticks % cAtomPhysics::PhysicsFPS) * 1000000) / cAtomPhysics::PhysicsFPS;
+	m_Sec = m_Ticks / cAtomPhysics::PhysicsFPS;
+	m_Usec = ((m_Ticks % cAtomPhysics::PhysicsFPS) * 1000000) / cAtomPhysics::PhysicsFPS;
 
-	if (m_sec < sec) {
+	if (m_Sec < sec) {
 		behind = 1;
 	}
-	if (m_sec == sec && m_usec < usec) {
+	if (m_Sec == sec && m_Usec < usec) {
 		behind = 1;
 	}
 
-	if (1000000 < sec * 1000000 - m_lastSec * 1000000 - m_lastUsec + usec) {
+	if (1000000 < sec * 1000000 - m_LastSec * 1000000 - m_LastUsec + usec) {
 		late = 1;
 	}
 	else if (behind) {
 		return 1;
 	}
 
-	p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * cAtomPhysics::PhysicsFPS) * 1e-06f;
+	p_dt = (float) ((m_Sec * 1000000 - sec * 1000000 - usec + m_Usec) * cAtomPhysics::PhysicsFPS) * 1e-06f;
 
 	if (p_dt < 0.0f || p_dt > 1.001f) {
 		if (late) {
@@ -564,22 +564,22 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 		}
 	}
 
-	m_lastSec = sec;
-	m_lastUsec = usec;
+	m_LastSec = sec;
+	m_LastUsec = usec;
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a20
 int cLayerMask::IsLayerOn(unsigned char p_bit)
 {
-	return (m_bits[p_bit >> 5] & (1 << (p_bit % 32))) != 0;
+	return (Bits[p_bit >> 5] & (1 << (p_bit % 32))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a60
 void cLayerMask::FlipLayer(unsigned char p_bit)
 {
 	int i = p_bit >> 5;
-	m_bits[i] ^= 1 << (p_bit % 32);
+	Bits[i] ^= 1 << (p_bit % 32);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3aa0
@@ -607,7 +607,7 @@ void AppMainLoop()
 
 	while (frameTimer->UpdateNewFrame(dt)) {
 		sTimeBarHandle* handle = TimeBar_Start(String24("Move All Time"));
-		list->DoNetworkStoreRecall(&frameTimer->m_ticks);
+		list->DoNetworkStoreRecall(&frameTimer->m_Ticks);
 
 		if (cObjectList::PhysicalAndCollidablesValid != 1) {
 			list->ValidatePhysicalAndCollidables();
@@ -624,12 +624,12 @@ void AppMainLoop()
 			list->InitialiseAllObjects();
 		}
 
-		frameTimer->m_ticks++;
+		frameTimer->m_Ticks++;
 		TimeBar_Stop(handle);
 	}
 
 	sTimeBarHandle* handle = TimeBar_Start(String24("Update Sound Time"));
-	cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(frameTimer->m_ticks);
+	cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(frameTimer->m_Ticks);
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();
 

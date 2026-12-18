@@ -49,24 +49,24 @@ public:
 		return GetPos();
 	}
 
-	float FUN_inline_GoalY() { return m_phase == 1 ? m_target.m_y : m_destY; }
+	float FUN_inline_GoalY() { return m_Phase == 1 ? m_Target.m_y : m_DestY; }
 
-	unsigned int m_state;          // 0xb4 0x10 hidden, 0x20 hide locked, 0x80 shown, 0x100 animating
-	Vector m_offset;                // 0xb8
+	unsigned int m_State;          // 0xb4 0x10 hidden, 0x20 hide locked, 0x80 shown, 0x100 animating
+	Vector m_Offset;                // 0xb8
 	int m_unk0xc4;                 // 0xc4
 	int m_unk0xc8;                 // 0xc8 cleared by InitialiseObject
-	int m_brickId;                 // 0xcc unique-brick id, indexes the brick manager's brick list (UNSURE-NAME)
-	int m_rotation;                // 0xd0 quarter-turn rotation 0..3 (UNSURE-NAME)
-	cModel* m_model;        // 0xd4 model to show
-	cModel* m_origModel;    // 0xd8 model restored by ShutDownObject
-	int m_coverCount;              // 0xdc number of placed bricks covering this one; a covered brick is skipped (UNSURE-NAME)
-	Vector m_target;                // 0xe0
-	float m_destY;                 // 0xec
-	float m_curY;                  // 0xf0
-	int m_newWireframeEffectPos;                 // 0xf4
-	float m_speed;                 // 0xf8
-	int m_phase;                   // 0xfc
-	float m_timer;                 // 0x100
+	int m_BrickId;                 // 0xcc unique-brick id, indexes the brick manager's brick list (UNSURE-NAME)
+	int m_Rotation;                // 0xd0 quarter-turn rotation 0..3 (UNSURE-NAME)
+	cModel* m_pModel;        // 0xd4 model to show
+	cModel* m_pOrigModel;    // 0xd8 model restored by ShutDownObject
+	int m_CoverCount;              // 0xdc number of placed bricks covering this one; a covered brick is skipped (UNSURE-NAME)
+	Vector m_Target;                // 0xe0
+	float m_DestY;                 // 0xec
+	float m_CurY;                  // 0xf0
+	int m_NewWireframeEffectPos;                 // 0xf4
+	float m_Speed;                 // 0xf8
+	int m_Phase;                   // 0xfc
+	float m_Timer;                 // 0x100
 	void ChangeBrickProperties(char*); // PS2 (no PC body; return type assumed)
 	void HideBrick(int); // PS2 (no PC body; return type assumed)
 	void TurnMD2IntoALegoBrickObject(char*); // PS2 (no PC body; return type assumed)

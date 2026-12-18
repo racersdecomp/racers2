@@ -8,33 +8,33 @@
 // FUNCTION: LEGORACERS2 0x4c4eb0
 void cSpecialCharManager::AddSpecialCharIcon(sSpecialCharIcon* p_glyph)
 {
-	m_pSpecialCharIcons[m_numSpecialCharIcons] = p_glyph;
-	m_numSpecialCharIcons++;
+	pSpecialCharIcons[NumSpecialCharIcons] = p_glyph;
+	NumSpecialCharIcons++;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4ed0
 void cSpecialCharManager::SetNewSpecialCharIconTexture(int p_glyph, cTextureRect& p_texture)
 {
-	m_pSpecialCharIcons[p_glyph]->m_texture = p_texture;
+	pSpecialCharIcons[p_glyph]->Texture = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4ef0
 int cSpecialCharManager::GetSpecialCharIconTextureIndex(int p_glyph)
 {
-	return m_pSpecialCharIcons[p_glyph]->m_texture.m_page;
+	return pSpecialCharIcons[p_glyph]->Texture.Page;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f00
 void cSpecialCharManager::AddSpecialCharString(sSpecialCharString* p_string)
 {
-	m_pSpecialCharStrings[m_numSpecialCharStrings] = p_string;
-	m_numSpecialCharStrings++;
+	pSpecialCharStrings[NumSpecialCharStrings] = p_string;
+	NumSpecialCharStrings++;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f20
 void cSpecialCharManager::SetNewSpecialCharString(int p_index, sSpecialCharString* p_string)
 {
-	m_pSpecialCharStrings[p_index] = p_string;
+	pSpecialCharStrings[p_index] = p_string;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f30
@@ -58,8 +58,8 @@ int cSpecialCharManager::CompareCodeWithString(const wchar_t* p_name, const wcha
 // FUNCTION: LEGORACERS2 0x4c4f70
 int cSpecialCharManager::IsCharASpecialCharIcon(wchar_t* p_text, int& p_length)
 {
-	for (int i = 0; i < m_numSpecialCharIcons; i++) {
-		if (CompareCodeWithString(m_pSpecialCharIcons[i]->m_code, p_text, &p_length)) {
+	for (int i = 0; i < NumSpecialCharIcons; i++) {
+		if (CompareCodeWithString(pSpecialCharIcons[i]->Code, p_text, &p_length)) {
 			return 1;
 		}
 	}
@@ -70,24 +70,24 @@ int cSpecialCharManager::IsCharASpecialCharIcon(wchar_t* p_text, int& p_length)
 // FUNCTION: LEGORACERS2 0x4c4fc0
 void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps& p_quad, float& p_width)
 {
-	sSpecialCharIcon* glyph = m_pSpecialCharIcons[p_glyph];
+	sSpecialCharIcon* glyph = pSpecialCharIcons[p_glyph];
 	float scale = p_text->GetScale();
-	cFont* font = p_text->m_desc.m_font;
+	cFont* font = p_text->Desc.m_font;
 	float fontHeight = font->GetHeight();
-	float height = fontHeight * glyph->m_scale;
-	p_width = height * glyph->m_aspectRatio;
-	p_quad.m_rect[0].m_y += (fontHeight - height) * scale * 0.5f;
-	p_quad.m_rect[1].m_x = p_quad.m_rect[0].m_x + p_width;
-	p_quad.m_rect[1].m_y = p_quad.m_rect[0].m_y + height;
-	p_quad.m_texture = glyph->m_texture;
+	float height = fontHeight * glyph->Scale;
+	p_width = height * glyph->AspectRatio;
+	p_quad.Positions[0].m_Y += (fontHeight - height) * scale * 0.5f;
+	p_quad.Positions[1].m_X = p_quad.Positions[0].m_X + p_width;
+	p_quad.Positions[1].m_Y = p_quad.Positions[0].m_Y + height;
+	p_quad.Texture = glyph->Texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4c5030
 float cSpecialCharManager::GetSpecialCharIconWidth(wchar_t* p_text, int& p_length, cFont* p_font)
 {
-	for (int i = 0; i < m_numSpecialCharIcons; i++) {
-		sSpecialCharIcon* glyph = m_pSpecialCharIcons[i];
-		if (CompareCodeWithString(glyph->m_code, p_text, &p_length)) {
+	for (int i = 0; i < NumSpecialCharIcons; i++) {
+		sSpecialCharIcon* glyph = pSpecialCharIcons[i];
+		if (CompareCodeWithString(glyph->Code, p_text, &p_length)) {
 			return FUN_inline_GlyphWidth(glyph, p_font);
 		}
 	}
@@ -98,15 +98,15 @@ float cSpecialCharManager::GetSpecialCharIconWidth(wchar_t* p_text, int& p_lengt
 // FUNCTION: LEGORACERS2 0x4c5090
 float cSpecialCharManager::GetSpecialCharIconWidth(int p_glyph, cFont* p_font)
 {
-	return FUN_inline_GlyphWidth(m_pSpecialCharIcons[p_glyph], p_font);
+	return FUN_inline_GlyphWidth(pSpecialCharIcons[p_glyph], p_font);
 }
 
 // FUNCTION: LEGORACERS2 0x4c50b0
 int cSpecialCharManager::GetSpecialCharIconIndex(wchar_t* p_text, int& p_length)
 {
-	for (int i = 0; i < m_numSpecialCharIcons; i++) {
-		sSpecialCharIcon* glyph = m_pSpecialCharIcons[i];
-		if (CompareCodeWithString(glyph->m_code, p_text, &p_length)) {
+	for (int i = 0; i < NumSpecialCharIcons; i++) {
+		sSpecialCharIcon* glyph = pSpecialCharIcons[i];
+		if (CompareCodeWithString(glyph->Code, p_text, &p_length)) {
 			return i;
 		}
 	}
@@ -117,15 +117,15 @@ int cSpecialCharManager::GetSpecialCharIconIndex(wchar_t* p_text, int& p_length)
 // FUNCTION: LEGORACERS2 0x4c5100
 sSpecialCharIcon* cSpecialCharManager::GetSpecialCharIconCode(int p_glyph)
 {
-	return m_pSpecialCharIcons[p_glyph];
+	return pSpecialCharIcons[p_glyph];
 }
 
 // FUNCTION: LEGORACERS2 0x4c5110
 int cSpecialCharManager::IsCharASpecialCharString(wchar_t* p_text, int& p_length, wchar_t*& p_out)
 {
-	for (int i = 0; i < m_numSpecialCharStrings; i++) {
-		if (CompareCodeWithString(m_pSpecialCharStrings[i]->m_code, p_text, &p_length)) {
-			for (const wchar_t* s = m_pSpecialCharStrings[i]->m_string; *s; s++) {
+	for (int i = 0; i < NumSpecialCharStrings; i++) {
+		if (CompareCodeWithString(pSpecialCharStrings[i]->Code, p_text, &p_length)) {
+			for (const wchar_t* s = pSpecialCharStrings[i]->String; *s; s++) {
 				*p_out = *s;
 				(p_out)++;
 			}

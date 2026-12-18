@@ -77,43 +77,43 @@ void cLegoMechRacer::InitialiseObject()
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
-		m_body = new cMechBody(MechInit);
-		m_body->GetControl().SetNoAutoDelete(1);
-		m_body->m_unk0x39c = this;
+		m_pBody = new cMechBody(MechInit);
+		m_pBody->GetControl().SetNoAutoDelete(1);
+		m_pBody->m_unk0x39c = this;
 		SetupFootsteps();
 	}
 
-	m_body->InitialiseObject();
-	m_currentMobile = m_body;
+	m_pBody->InitialiseObject();
+	m_pCurrentMobile = m_pBody;
 	if (created == 1) {
-		cModel* model = m_body->m_pRenderObject->m_pModel;
-		m_body->m_pRenderObject->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->SetDimensions(*model->m_bounds, 1.5f, 1.25f);
-		model->m_shadow->SetNoOffset();
+		cModel* model = m_pBody->pRenderObject->pModel;
+		m_pBody->pRenderObject->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		model->pShadowFaceInfo->SetDimensions(*model->pBoundingBox, 1.5f, 1.25f);
+		model->pShadowFaceInfo->SetNoOffset();
 	}
 
-	cObjectControl& flags = m_body->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags = m_pBody->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetAIData(tAIDataWalker);
-	cCollisionSystem::EnableCollisions(m_body->cMobilePhysics::GetCollisionObject());
-	m_aiObjectClass = AIName;
-	m_anim = m_body->m_pAnimMaster;
-	m_anim->m_mode = 1;
-	m_idleAnimID = m_anim->FindAnimationID("IDLE_LOOP", 1);
-	m_runAnimID = m_anim->FindAnimationID("SUPERRUN_LOOP", 1);
-	m_anim->InitAnimIDIntoSlot(m_idleAnimID, 0);
-	m_anim->InitAnimIDIntoSlot(m_runAnimID, 1);
-	m_anim->SetManualParameters(0, 1.0f, 1.0f, 0);
-	m_anim->SetManualParameters(1, 1.0f, 0.0f, 0);
-	m_runScale = m_MinRunScale;
-	m_runBlend = 0.0f;
+	cCollisionSystem::EnableCollisions(m_pBody->cMobilePhysics::GetCollisionObject());
+	m_AiObjectClass = AIName;
+	m_pAnim = m_pBody->m_pAnimMaster;
+	m_pAnim->m_Mode = 1;
+	m_IdleAnimID = m_pAnim->FindAnimationID("IDLE_LOOP", 1);
+	m_RunAnimID = m_pAnim->FindAnimationID("SUPERRUN_LOOP", 1);
+	m_pAnim->InitAnimIDIntoSlot(m_IdleAnimID, 0);
+	m_pAnim->InitAnimIDIntoSlot(m_RunAnimID, 1);
+	m_pAnim->SetManualParameters(0, 1.0f, 1.0f, 0);
+	m_pAnim->SetManualParameters(1, 1.0f, 0.0f, 0);
+	m_RunScale = m_MinRunScale;
+	m_RunBlend = 0.0f;
 	m_unk0x214 = Vector(0.0f, 0.0f, 0.0f);
-	m_body->InitialiseWalkingValues(this, 1);
+	m_pBody->InitialiseWalkingValues(this, 1);
 	cLegoRacer::InitialiseObject();
 	if (CanHaveShield() == 1) {
-		gTheGameManager.AddToShieldAnimator(m_body->m_pRenderObject, 0);
+		gTheGameManager.AddToShieldAnimator(m_pBody->pRenderObject, 0);
 	}
 
-	m_body->m_pRenderObject->SetFading(0);
+	m_pBody->pRenderObject->SetFading(0);
 	SetDefaultMode();
 }
 
@@ -121,15 +121,15 @@ void cLegoMechRacer::InitialiseObject()
 void cLegoMechRacer::ShutDownObject()
 {
 	if (CanHaveShield() == 1) {
-		gTheGameManager.RemoveFromShieldAnimator(m_body->m_pRenderObject);
+		gTheGameManager.RemoveFromShieldAnimator(m_pBody->pRenderObject);
 	}
 
 	cLegoRacer::ShutDownObject();
-	m_currentMobile->m_pRenderObject->SetShadowable(0, 0, 1);
-	m_body->ShutDownObject();
+	m_pCurrentMobile->pRenderObject->SetShadowable(0, 0, 1);
+	m_pBody->ShutDownObject();
 	ShutdownFootsteps();
-	if (m_body) {
-		delete m_body;
+	if (m_pBody) {
+		delete m_pBody;
 	}
 }
 
@@ -138,25 +138,25 @@ int cLegoMechRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
 	if (CanHaveShield() == 1) {
-		cRenderObject* model = m_body->m_pRenderObject;
-		int id = (short) m_forcedMaterial;
-		model->m_materialIndex = id;
-		if (id == -1 && model->m_textureBlend.m_effect == -1) {
-			model->m_flags &= ~0x10;
+		cRenderObject* model = m_pBody->pRenderObject;
+		int id = (short) m_ForcedMaterial;
+		model->MaterialIndex = id;
+		if (id == -1 && model->TextureBlend.Effect == -1) {
+			model->Flags &= ~0x10;
 		}
 		else {
-			model->m_flags |= 0x10;
+			model->Flags |= 0x10;
 		}
 
-		m_body->m_pRenderObject->SetForcedTexture(m_forcedTexture);
-		m_body->m_pRenderObject->m_flags |= 0x20;
-		if (m_shieldDuration > 0.0f) {
-			float fade = m_shieldFade; // float local: the orig passes it with fld / fstp [esp] (X6)
-			gTheGameManager.SetShieldAnimator(m_body->m_pRenderObject, fade);
+		m_pBody->pRenderObject->SetForcedTexture(m_ForcedTexture);
+		m_pBody->pRenderObject->Flags |= 0x20;
+		if (m_ShieldDuration > 0.0f) {
+			float fade = m_ShieldFade; // float local: the orig passes it with fld / fstp [esp] (X6)
+			gTheGameManager.SetShieldAnimator(m_pBody->pRenderObject, fade);
 		}
 	}
 
-	switch (m_mode) {
+	switch (m_Mode) {
 	case c_mechModeStanding:
 		ModeStanding(p_time);
 		break;
@@ -169,7 +169,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 	}
 
 	cControlData input = *GetControlData(0);
-	int analog = input.m_d[0];
+	int analog = input.m_D[0];
 	float value = analog * 0.007874016f;
 	float steer = 0.0f;
 	if (value > 0.1f) {
@@ -179,8 +179,8 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		steer = -100.0f;
 	}
 
-	m_body->SteerWalkerSkeletonByAngle(steer);
-	m_body->MoveWalkerSkeleton(1.0f, 0);
+	m_pBody->SteerWalkerSkeletonByAngle(steer);
+	m_pBody->MoveWalkerSkeleton(1.0f, 0);
 	return result;
 }
 
@@ -211,85 +211,85 @@ void cLegoMechRacer::ChangeMechMode(int p_mode)
 void cLegoMechRacer::SetDefaultMode()
 {
 	Quaternion rot = *GetOrientation();
-	m_body->SetForwardDirFromQuat(rot);
-	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_body);
+	m_pBody->SetForwardDirFromQuat(rot);
+	ChangeCurrentMobile((cGeneralMobile*) m_pCurrentMobile, (cGeneralMobile*) m_pBody);
 	InitModeStanding();
 }
 
 // FUNCTION: LEGORACERS2 0x446410
 void cLegoMechRacer::InitModeStanding()
 {
-	m_mode = 6;
+	m_Mode = 6;
 }
 
 // FUNCTION: LEGORACERS2 0x446420
 void cLegoMechRacer::ModeStanding(float p_time)
 {
 	cControlData in = *GetControlData(0);
-	if (in.m_bit0) {
+	if (in.m_Bit0) {
 		ChangeMechMode(7);
 	}
 
-	if (m_runBlend > 0.0f) {
-		m_runBlend = m_runBlend - m_IdleToRunFade * p_time;
-		if (m_runBlend < 0.0f) {
-			m_runBlend = 0.0f;
+	if (m_RunBlend > 0.0f) {
+		m_RunBlend = m_RunBlend - m_IdleToRunFade * p_time;
+		if (m_RunBlend < 0.0f) {
+			m_RunBlend = 0.0f;
 		}
 	}
 
-	m_anim->SetManualParameters(0, 1.0f, 1.0f - m_runBlend, 0);
-	m_anim->SetManualParameters(1, m_runScale, m_runBlend, 0);
+	m_pAnim->SetManualParameters(0, 1.0f, 1.0f - m_RunBlend, 0);
+	m_pAnim->SetManualParameters(1, m_RunScale, m_RunBlend, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4464c0
 void cLegoMechRacer::InitModeRunning()
 {
-	m_mode = 7;
+	m_Mode = 7;
 }
 
 // FUNCTION: LEGORACERS2 0x4464d0
 void cLegoMechRacer::ModeRunning(float p_time)
 {
-	if (m_runBlend < 1.0f) {
-		m_runBlend = m_IdleToRunFade * p_time + m_runBlend;
-		if (m_runBlend > 1.0f) {
-			m_runBlend = 1.0f;
+	if (m_RunBlend < 1.0f) {
+		m_RunBlend = m_IdleToRunFade * p_time + m_RunBlend;
+		if (m_RunBlend > 1.0f) {
+			m_RunBlend = 1.0f;
 		}
 
-		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_runBlend, 0);
+		m_pAnim->SetManualParameters(0, 1.0f, 1.0f - m_RunBlend, 0);
 	}
 
 	cControlData input = *GetControlData(0);
-	if (input.m_bit1) {
-		m_runScale = m_runScale - m_RunScaleAddition * 3.0f;
+	if (input.m_Bit1) {
+		m_RunScale = m_RunScale - m_RunScaleAddition * 3.0f;
 	}
-	else if (input.m_bit0) {
-		if (m_runScale < m_MaxRunScale) {
-			m_runScale = m_RunScaleAddition + m_runScale;
-			if (m_runScale > m_MaxRunScale) {
-				m_runScale = m_MaxRunScale;
+	else if (input.m_Bit0) {
+		if (m_RunScale < m_MaxRunScale) {
+			m_RunScale = m_RunScaleAddition + m_RunScale;
+			if (m_RunScale > m_MaxRunScale) {
+				m_RunScale = m_MaxRunScale;
 			}
 		}
 	}
 	else {
-		m_runScale = m_runScale - m_RunScaleAddition * 0.2f;
+		m_RunScale = m_RunScale - m_RunScaleAddition * 0.2f;
 	}
 
-	if (m_runScale < m_MinRunScale) {
-		m_runScale = m_MinRunScale;
+	if (m_RunScale < m_MinRunScale) {
+		m_RunScale = m_MinRunScale;
 		ChangeMechMode(6);
 	}
 
-	m_anim->SetManualParameters(1, m_runScale, m_runBlend, 0);
-	if (m_runScale > 0.0f) {
-		m_body->ProcessFootsteps(1);
+	m_pAnim->SetManualParameters(1, m_RunScale, m_RunBlend, 0);
+	if (m_RunScale > 0.0f) {
+		m_pBody->ProcessFootsteps(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x446620
 void cLegoMechRacer::InitModeJumping()
 {
-	m_mode = 8;
+	m_Mode = 8;
 }
 
 // FUNCTION: LEGORACERS2 0x446630
@@ -301,14 +301,14 @@ void cLegoMechRacer::SetIgnorePlayerInputs(int p_flag)
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoMechRacer::SetPosition(const Vector& p_pos, int p_flag)
 {
-	m_body->SetPos(p_pos);
+	m_pBody->SetPos(p_pos);
 	if (p_flag) {
-		Vector* dst = &m_position;
-		Vector* pos = m_body->GetPos();
+		Vector* dst = &m_Position;
+		Vector* pos = m_pBody->GetPos();
 		*dst = *pos;
-		dst->m_x = m_positionOffset.m_x + dst->m_x;
-		dst->m_y = m_positionOffset.m_y + dst->m_y;
-		dst->m_z = m_positionOffset.m_z + dst->m_z;
+		dst->m_x = m_PositionOffset.m_x + dst->m_x;
+		dst->m_y = m_PositionOffset.m_y + dst->m_y;
+		dst->m_z = m_PositionOffset.m_z + dst->m_z;
 	}
 }
 
@@ -316,12 +316,12 @@ void cLegoMechRacer::SetPosition(const Vector& p_pos, int p_flag)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoMechRacer::SetOrientation(const Quaternion& p_rot, int p_flag)
 {
-	m_body->SetRot(p_rot);
+	m_pBody->SetRot(p_rot);
 	if (p_flag) {
-		Quaternion* dst = &m_orientation;
-		Quaternion* rot = m_body->GetRot();
+		Quaternion* dst = &m_Orientation;
+		Quaternion* rot = m_pBody->GetRot();
 		*dst = *rot;
-		*dst *= m_tilt;
+		*dst *= m_Tilt;
 	}
 }
 
@@ -334,19 +334,19 @@ void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 // FUNCTION: LEGORACERS2 0x4466c0
 void cMechBody::ProcessMessage(String24& p_name, void* p_data)
 {
-	cLegoRacer* driver = m_racer;
-	if (driver && driver->m_racerType == tRacerTypeMarsBoss) {
+	cLegoRacer* driver = m_pRacer;
+	if (driver && driver->m_RacerType == tRacerTypeMarsBoss) {
 		if (p_name == g_hitByCorkScrew) {
 			driver->HitRacerWithWeapon(4, 255.0f, 0);
 		}
 
 		if (p_name == g_hitBySlizer) {
-			m_racer->HitRacerWithWeapon(5, 0.0f, 0);
+			m_pRacer->HitRacerWithWeapon(5, 0.0f, 0);
 			((cLegoWeapon*) p_data)->DeactivateWeapon();
 		}
 
 		if (p_name == LRMSG_HitByBloodhound) {
-			m_racer->HitRacerWithWeapon(3, 170.0f, 0);
+			m_pRacer->HitRacerWithWeapon(3, 170.0f, 0);
 		}
 	}
 }
@@ -354,72 +354,72 @@ void cMechBody::ProcessMessage(String24& p_name, void* p_data)
 // FUNCTION: LEGORACERS2 0x446790
 void cLegoMechRacer::SetupFootsteps()
 {
-	cMechBody* body = m_body; // same local as ShutdownFootsteps
+	cMechBody* body = m_pBody; // same local as ShutdownFootsteps
 	float volume = 0.5f;          // as in cLegoMiniFig::SetupLegodudeFootsteps
 	int numVoices = 6;
-	sSkelFootsteps* steps = &body->m_footsteps;
-	steps->m_on = 1;
+	sSkelFootsteps* steps = &body->m_Footsteps;
+	steps->m_On = 1;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	String24* owner = &m_body->m_name;
+	String24* owner = &m_pBody->Name;
 	static sInitSoundEffect BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
 	static sInitSoundEffect BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
 	static sInitSoundEffect BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
 	static sInitSoundEffect BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
 	static sInitSoundEffect BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
 	static sInitSoundEffect BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	sound->SfxAddSound(&BlueSound1, m_body, 0);
-	sound->SfxAddSound(&BlueSound2, m_body, 0);
-	sound->SfxAddSound(&BlueSound3, m_body, 0);
-	sound->SfxAddSound(&BlueSound4, m_body, 0);
-	sound->SfxAddSound(&BlueSound5, m_body, 0);
-	sound->SfxAddSound(&BlueSound6, m_body, 0);
-	steps->m_voices[0] = sound->SfxGetSound(m_body, &String24("Thud"));
-	steps->m_voices[1] = sound->SfxGetSound(m_body, &String24("Piston"));
-	steps->m_voices[2] = sound->SfxGetSound(m_body, &String24("Swivel"));
-	steps->m_voices[3] = sound->SfxGetSound(m_body, &String24("Thud2"));
-	steps->m_voices[4] = sound->SfxGetSound(m_body, &String24("Piston2"));
-	steps->m_voices[5] = sound->SfxGetSound(m_body, &String24("Swivel2"));
+	sound->SfxAddSound(&BlueSound1, m_pBody, 0);
+	sound->SfxAddSound(&BlueSound2, m_pBody, 0);
+	sound->SfxAddSound(&BlueSound3, m_pBody, 0);
+	sound->SfxAddSound(&BlueSound4, m_pBody, 0);
+	sound->SfxAddSound(&BlueSound5, m_pBody, 0);
+	sound->SfxAddSound(&BlueSound6, m_pBody, 0);
+	steps->m_Voices[0] = sound->SfxGetSound(m_pBody, &String24("Thud"));
+	steps->m_Voices[1] = sound->SfxGetSound(m_pBody, &String24("Piston"));
+	steps->m_Voices[2] = sound->SfxGetSound(m_pBody, &String24("Swivel"));
+	steps->m_Voices[3] = sound->SfxGetSound(m_pBody, &String24("Thud2"));
+	steps->m_Voices[4] = sound->SfxGetSound(m_pBody, &String24("Piston2"));
+	steps->m_Voices[5] = sound->SfxGetSound(m_pBody, &String24("Swivel2"));
 	steps->m_numVoices = numVoices;
 	for (int i = 0; i < 6; i++) {
-		steps->m_voices[i]->SetVol(volume, volume);
-		steps->m_voices[i]->SetPitch(1.0f);
-		steps->m_voices[i]->SetFlags(0x80);
-		steps->m_voices[i]->StopSound();
+		steps->m_Voices[i]->SetVol(volume, volume);
+		steps->m_Voices[i]->SetPitch(1.0f);
+		steps->m_Voices[i]->SetFlags(0x80);
+		steps->m_Voices[i]->StopSound();
 	}
 
 	steps->m_numSteps = 6;
-	steps->m_steps[0].m_frame = 0.0f;
-	steps->m_steps[0].m_voiceIndex = 0;
-	steps->m_steps[0].m_unk0x04 = 8.0f;
-	steps->m_steps[1].m_frame = 2.0f;
-	steps->m_steps[1].m_voiceIndex = 1;
-	steps->m_steps[1].m_unk0x04 = 0.0f;
-	steps->m_steps[2].m_frame = 5.0f;
-	steps->m_steps[2].m_voiceIndex = 2;
-	steps->m_steps[2].m_unk0x04 = 0.0f;
-	steps->m_steps[3].m_frame = 15.0f;
-	steps->m_steps[3].m_voiceIndex = 3;
-	steps->m_steps[3].m_unk0x04 = 8.0f;
-	steps->m_steps[4].m_frame = 17.0f;
-	steps->m_steps[4].m_voiceIndex = 4;
-	steps->m_steps[4].m_unk0x04 = 0.0f;
-	steps->m_steps[5].m_frame = 20.0f;
-	steps->m_steps[5].m_voiceIndex = 5;
-	steps->m_steps[5].m_unk0x04 = 0.0f;
+	steps->m_Steps[0].m_Frame = 0.0f;
+	steps->m_Steps[0].m_VoiceIndex = 0;
+	steps->m_Steps[0].m_unk0x04 = 8.0f;
+	steps->m_Steps[1].m_Frame = 2.0f;
+	steps->m_Steps[1].m_VoiceIndex = 1;
+	steps->m_Steps[1].m_unk0x04 = 0.0f;
+	steps->m_Steps[2].m_Frame = 5.0f;
+	steps->m_Steps[2].m_VoiceIndex = 2;
+	steps->m_Steps[2].m_unk0x04 = 0.0f;
+	steps->m_Steps[3].m_Frame = 15.0f;
+	steps->m_Steps[3].m_VoiceIndex = 3;
+	steps->m_Steps[3].m_unk0x04 = 8.0f;
+	steps->m_Steps[4].m_Frame = 17.0f;
+	steps->m_Steps[4].m_VoiceIndex = 4;
+	steps->m_Steps[4].m_unk0x04 = 0.0f;
+	steps->m_Steps[5].m_Frame = 20.0f;
+	steps->m_Steps[5].m_VoiceIndex = 5;
+	steps->m_Steps[5].m_unk0x04 = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x447120
 void cLegoMechRacer::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	cMechBody* body = m_body;
-	sSkelFootsteps* steps = &body->m_footsteps;
-	sound->SfxRemoveSound(steps->m_voices[5]);
-	sound->SfxRemoveSound(steps->m_voices[4]);
-	sound->SfxRemoveSound(steps->m_voices[3]);
-	sound->SfxRemoveSound(steps->m_voices[2]);
-	sound->SfxRemoveSound(steps->m_voices[1]);
-	sound->SfxRemoveSound(steps->m_voices[0]);
+	cMechBody* body = m_pBody;
+	sSkelFootsteps* steps = &body->m_Footsteps;
+	sound->SfxRemoveSound(steps->m_Voices[5]);
+	sound->SfxRemoveSound(steps->m_Voices[4]);
+	sound->SfxRemoveSound(steps->m_Voices[3]);
+	sound->SfxRemoveSound(steps->m_Voices[2]);
+	sound->SfxRemoveSound(steps->m_Voices[1]);
+	sound->SfxRemoveSound(steps->m_Voices[0]);
 }
 
 // Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.

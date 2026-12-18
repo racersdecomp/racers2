@@ -81,27 +81,27 @@ sInitLegoMiniFig fig_init(0, 6, 0, 0, 0, NoName);
 cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 {
 	int result;
-	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
+	cBodypartManager* db = gTheGameManager.pBodypartManager;
 	char* name = MiniFigCharacters[((sMiniFigParams*) p_desc)->m_character];
 
-	unsigned char layer = ((sMiniFigParams*) p_desc)->m_flags.LayerNumber;
-	fig_init.m_flags.LayerNumber = layer;
-	fig_init.m_skeletonName = ((sMiniFigParams*) p_desc)->m_name;
-	fig_init.m_headID = db->GetHeadID(name, result);
-	fig_init.m_torsoID = db->GetTorsoID(name, result);
+	unsigned char layer = ((sMiniFigParams*) p_desc)->State.LayerNumber;
+	fig_init.State.LayerNumber = layer;
+	fig_init.m_SkeletonName = ((sMiniFigParams*) p_desc)->ObjName;
+	fig_init.m_HeadID = db->GetHeadID(name, result);
+	fig_init.m_TorsoID = db->GetTorsoID(name, result);
 
 	if (result == 0) {
-		fig_init.m_faceID = fig_init.m_headID;
-		fig_init.m_legsID = db->GetLegsID(name);
+		fig_init.m_FaceID = fig_init.m_HeadID;
+		fig_init.m_LegsID = db->GetLegsID(name);
 	}
 	else {
-		fig_init.m_faceID = result == 1 ? -1 : -2;
+		fig_init.m_FaceID = result == 1 ? -1 : -2;
 	}
 
 	cLegoMiniFig* fig = new cLegoMiniFig(fig_init);
 	sMiniFigParams* params = (sMiniFigParams*) p_desc;
-	(Vector&) fig->m_startPos = params->m_unk0x38;
-	(Quaternion&) fig->m_startRot = params->m_unk0x44;
+	(Vector&) fig->m_StartPos = params->m_unk0x38;
+	(Quaternion&) fig->m_StartRot = params->m_unk0x44;
 	return fig;
 }
 

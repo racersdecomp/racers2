@@ -13,7 +13,7 @@
 class cEffectSparkles : public cEffectRenderer {
 public:
 	void FreeAllParticles(); // PS2 name (no PC body; return type not attested)
-	cEffectSparkles() : m_count(0) {} // inline in the effects manager's init
+	cEffectSparkles() : m_Active(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x47a9e0 initialise
 	int Update();         // VTable0x04: 0x47aa60 update
@@ -23,9 +23,9 @@ public:
 
 	void StartSparkle(Vector& p_pos); // spawn a star
 
-	cParticle* m_nodes[500]; // 0x04
-	int m_count;                    // 0x7d4
-	int m_tex;                      // 0x7d8
+	cParticle* m_pParticles[500]; // 0x04
+	int m_Active;                    // 0x7d4
+	int m_Texture;                      // 0x7d8
 };
 
 #endif // STARFX_H

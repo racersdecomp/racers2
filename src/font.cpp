@@ -180,7 +180,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	int tex = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 1);
 	cursorY = 0;
 	cursorX = 0;
-	m_ids[NumTextures] = tex;
+	TexturePages[NumTextures] = tex;
 	NumTextures++;
 
 	image.LoadFile(p_file, 1);
@@ -206,13 +206,13 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	surf.SetPalette(image.GetPalette());
 	surf.SetKind(image.GetKind());
 	surf.SetBitsPerPixel(image.GetBitsPerPixel());
-	surf.SetPaletteSize(image.m_flags.m_unk0);
+	surf.SetPaletteSize(image.m_Flags.m_unk0);
 	surf.SetData(bitmap);
 	int size = TextureSize;
 	surf.SetWidth(size);
 	surf.SetHeight(size);
 	surf.SetLevels(1);
-	m_numGlyphs = image.GetWidth() / p_cellWidth;
+	Characters = image.GetWidth() / p_cellWidth;
 
 	unsigned char* src = image.GetMipMapData(0);
 	int top = FindFirstRow(src, surf.GetBitsPerPixel(), 1, image.GetHeight() - 1, image.GetWidth());
@@ -222,7 +222,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	int cellH = rowSpan + 3;
 	sFontGlyph* glyph;
 
-	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
+	for (n = 0, glyph = CharacterInfo; n < Characters; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.GetMipMapData(0) + n * p_cellWidth * bytes;
 		int first = FindLeftColumn(src, surf.GetBitsPerPixel(), p_cellWidth, image.GetWidth(), image.GetHeight() - 1);
@@ -249,7 +249,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 			tex = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
-			m_ids[NumTextures] = tex;
+			TexturePages[NumTextures] = tex;
 			NumTextures++;
 		}
 
@@ -260,11 +260,11 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
 
-		glyph->m_texture = tex;
-		glyph->m_u = (float) (cursorX + 1);
-		glyph->m_v = (float) (cursorY + 1);
-		glyph->m_w = (float) (size + 1);
-		glyph->m_h = (float) h2;
+		glyph->m_Texture = tex;
+		glyph->m_U = (float) (cursorX + 1);
+		glyph->m_V = (float) (cursorY + 1);
+		glyph->m_W = (float) (size + 1);
+		glyph->m_H = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
 	}
@@ -287,41 +287,41 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	cMemorySystem::GetMemorySys()->FreeMemory(bitmap);
 	image.ReleaseBitmap();
 
-	glyph = m_glyphs;
+	glyph = CharacterInfo;
 	for (n = numGlyphs; n > 0; n--) {
-		glyph->m_u = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_u;
-		glyph->m_du = (glyph->m_w - 1.0f) * (1.0f / (float) TextureSize);
-		if (glyph->m_texture == tex) {
+		glyph->m_U = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_U;
+		glyph->m_Du = (glyph->m_W - 1.0f) * (1.0f / (float) TextureSize);
+		if (glyph->m_Texture == tex) {
 			float height = (float) surf.GetHeight();
-			glyph->m_v = 0.49f / height + glyph->m_v / height;
-			glyph->m_dv = (1.0f / height) * (glyph->m_h - 1.0f);
+			glyph->m_V = 0.49f / height + glyph->m_V / height;
+			glyph->m_Dv = (1.0f / height) * (glyph->m_H - 1.0f);
 			glyph++;
 		}
 		else {
-			glyph->m_v = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_v;
-			glyph->m_dv = (glyph->m_h - 1.0f) * (1.0f / (float) TextureSize);
+			glyph->m_V = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_V;
+			glyph->m_Dv = (glyph->m_H - 1.0f) * (1.0f / (float) TextureSize);
 			glyph++;
 		}
 	}
 
-	m_id = p_id;
-	m_bits = bytes * 8;
-	m_numGlyphs = numGlyphs;
-	m_xScale = 0.0015625f;
-	m_yScale = 0.0020833334f;
-	m_pixelsBetweenCharacters = 1.0f;
-	m_maxWidth = (float) (maxCell - 2);
-	m_maxHeight = (float) rowSpan;
-	m_material = 0;
-	m_maxNumberWidth = 0.0f;
-	m_spaceWidth = (float) (maxCell - 2) * 0.25f;
+	Handle = p_id;
+	BitsPerPixel = bytes * 8;
+	Characters = numGlyphs;
+	XScale = 0.0015625f;
+	YScale = 0.0020833334f;
+	PixelsBetweenCharacters = 1.0f;
+	MaxWidth = (float) (maxCell - 2);
+	MaxHeight = (float) rowSpan;
+	Material = 0;
+	MaxNumberWidth = 0.0f;
+	SpaceWidth = (float) (maxCell - 2) * 0.25f;
 
 	unsigned char* digit = &charmap[0x30];
 	for (i = 10; i != 0; i--) {
 		if (*digit != 0xff) {
-			float w = m_glyphs[*digit].m_w;
-			if (w > m_maxNumberWidth) {
-				m_maxNumberWidth = w;
+			float w = CharacterInfo[*digit].m_W;
+			if (w > MaxNumberWidth) {
+				MaxNumberWidth = w;
 			}
 		}
 		digit++;
@@ -337,16 +337,16 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 // FUNCTION: LEGORACERS2 0x4c3db0
 int cFont::GetCharacter(wchar_t p_char, sOverlayProps& p_quad, float& p_width)
 {
-	sFontGlyph* glyph = &m_glyphs[CharacterLookup[p_char]];
+	sFontGlyph* glyph = &CharacterInfo[CharacterLookup[p_char]];
 
-	p_quad.m_texture.m_page = glyph->m_texture;
-	p_quad.m_texture.m_uv[0].m_u = glyph->m_u;
-	p_quad.m_texture.m_uv[0].m_v = glyph->m_v;
-	p_quad.m_texture.m_uv[1].m_u = glyph->m_du + glyph->m_u;
-	p_quad.m_texture.m_uv[1].m_v = glyph->m_dv + glyph->m_v;
-	p_width = (m_pixelsBetweenCharacters + glyph->m_w) * m_xScale;
-	p_quad.m_rect[1].m_x = glyph->m_w * m_xScale + p_quad.m_rect[0].m_x;
-	p_quad.m_rect[1].m_y = glyph->m_h * m_yScale + p_quad.m_rect[0].m_y;
+	p_quad.Texture.Page = glyph->m_Texture;
+	p_quad.Texture.Uv[0].U = glyph->m_U;
+	p_quad.Texture.Uv[0].V = glyph->m_V;
+	p_quad.Texture.Uv[1].U = glyph->m_Du + glyph->m_U;
+	p_quad.Texture.Uv[1].V = glyph->m_Dv + glyph->m_V;
+	p_width = (PixelsBetweenCharacters + glyph->m_W) * XScale;
+	p_quad.Positions[1].m_X = glyph->m_W * XScale + p_quad.Positions[0].m_X;
+	p_quad.Positions[1].m_Y = glyph->m_H * YScale + p_quad.Positions[0].m_Y;
 	return 1;
 }
 
@@ -360,7 +360,7 @@ int cFont::GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width)
 		return 1;
 	}
 
-	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
+	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
 	if (glyphs) {
 		if (glyphs->IsCharASpecialCharIcon(p_text, p_length)) {
 			p_width = glyphs->GetSpecialCharIconWidth(p_text, p_length, this);
@@ -368,7 +368,7 @@ int cFont::GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width)
 		}
 	}
 
-	p_width = (m_glyphs[CharacterLookup[*p_text]].m_w + m_pixelsBetweenCharacters) * m_xScale;
+	p_width = (CharacterInfo[CharacterLookup[*p_text]].m_W + PixelsBetweenCharacters) * XScale;
 	return 1;
 }
 
@@ -377,9 +377,9 @@ int cFont::GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width)
 void cFont::DuplicateFont(int p_id, cFont* p_parent)
 {
 	*this = *p_parent;
-	m_id = p_id;
+	Handle = p_id;
 
 	for (int i = 0; i < NumTextures; i++) {
-		gpRenderer->LoadTexture(m_ids[i]);
+		gpRenderer->LoadTexture(TexturePages[i]);
 	}
 }

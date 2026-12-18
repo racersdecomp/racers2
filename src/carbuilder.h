@@ -22,37 +22,37 @@ class cGeneralStatic;
 // SIZE 0x280
 struct sBrickFileList {
 	sBrickFileList()
-		: m_sandy("game data\\objects\\bricks\\UniqueBricksSandy.txt"),
-		  m_arctic("game data\\objects\\bricks\\UniqueBricksArctic.txt"),
-		  m_adventure("game data\\objects\\bricks\\UniqueBricksAdventure.txt"),
-		  m_mars("game data\\objects\\bricks\\UniqueBricksMars.txt"),
-		  m_carCraze("game data\\objects\\bricks\\UniqueBricksCarCraze.txt")
+		: m_Sandy("game data\\objects\\bricks\\UniqueBricksSandy.txt"),
+		  m_Arctic("game data\\objects\\bricks\\UniqueBricksArctic.txt"),
+		  m_Adventure("game data\\objects\\bricks\\UniqueBricksAdventure.txt"),
+		  m_Mars("game data\\objects\\bricks\\UniqueBricksMars.txt"),
+		  m_CarCraze("game data\\objects\\bricks\\UniqueBricksCarCraze.txt")
 	{
 	}
 
-	sFileName m_sandy;     // 0x000
-	sFileName m_arctic;    // 0x080
-	sFileName m_adventure; // 0x100
-	sFileName m_mars;      // 0x180
-	sFileName m_carCraze;  // 0x200
+	sFileName m_Sandy;     // 0x000
+	sFileName m_Arctic;    // 0x080
+	sFileName m_Adventure; // 0x100
+	sFileName m_Mars;      // 0x180
+	sFileName m_CarCraze;  // 0x200
 };
 
 // SIZE 0x280
 struct sSpecialBrickFileList {
 	sSpecialBrickFileList()
-		: m_sandy("game data\\objects\\bricks\\UniqueBricksSpecialSandy.txt"),
-		  m_arctic("game data\\objects\\bricks\\UniqueBricksSpecialArctic.txt"),
-		  m_adventure("game data\\objects\\bricks\\UniqueBricksSpecialAdventure.txt"),
-		  m_mars("game data\\objects\\bricks\\UniqueBricksSpecialMars.txt"),
-		  m_carCraze("game data\\objects\\bricks\\UniqueBricksSpecialCarCraze.txt")
+		: m_Sandy("game data\\objects\\bricks\\UniqueBricksSpecialSandy.txt"),
+		  m_Arctic("game data\\objects\\bricks\\UniqueBricksSpecialArctic.txt"),
+		  m_Adventure("game data\\objects\\bricks\\UniqueBricksSpecialAdventure.txt"),
+		  m_Mars("game data\\objects\\bricks\\UniqueBricksSpecialMars.txt"),
+		  m_CarCraze("game data\\objects\\bricks\\UniqueBricksSpecialCarCraze.txt")
 	{
 	}
 
-	sFileName m_sandy;     // 0x000
-	sFileName m_arctic;    // 0x080
-	sFileName m_adventure; // 0x100
-	sFileName m_mars;      // 0x180
-	sFileName m_carCraze;  // 0x200
+	sFileName m_Sandy;     // 0x000
+	sFileName m_Arctic;    // 0x080
+	sFileName m_Adventure; // 0x100
+	sFileName m_Mars;      // 0x180
+	sFileName m_CarCraze;  // 0x200
 };
 
 // sBrickCreationInfo / sBrickCreationWrapper: brickcreation.h.
@@ -61,10 +61,10 @@ struct sSpecialBrickFileList {
 // model and the model's bounding box and offset (seen through the car builder only).
 // SIZE 0x28
 struct sUniqueBrickRot {
-	cModel* m_model; // 0x00
-	Vector m_min;            // 0x04
-	Vector m_max;            // 0x10
-	Vector m_offset;         // 0x1c
+	cModel* m_pModel; // 0x00
+	Vector m_Min;            // 0x04
+	Vector m_Max;            // 0x10
+	Vector m_Offset;         // 0x1c
 };
 
 // How a brick fits at a grid cell (CheckBrickCollision, FindBestGridPos). UNSURE-NAME: names from behaviour.
@@ -86,14 +86,14 @@ enum eBrickFit {
 // SIZE 0x4c
 struct sCarBuilderDesc : public sInitCObject {
 	sCarBuilderDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBCDGridVector& p_dims, const sBCDGridVector& p_cell)
-		: sInitCObject(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
+		: sInitCObject(p_head), m_Worlds(p_worlds), m_Origin(p_origin), m_Dims(p_dims), m_Cell(p_cell)
 	{
 	}
 
-	unsigned int m_worlds;    // 0x34
-	Vector m_origin;           // 0x38
-	sBCDGridVector m_dims;        // 0x44 size of the voxel grid
-	sBCDGridVector m_cell;        // 0x48 size of the origin cell
+	unsigned int m_Worlds;    // 0x34
+	Vector m_Origin;           // 0x38
+	sBCDGridVector m_Dims;        // 0x44 size of the voxel grid
+	sBCDGridVector m_Cell;        // 0x48 size of the origin cell
 };
 
 // match-only INLINE-PAD x2: stands in for two inline call sites the original's cBrickManager constructor counts (with them the
@@ -111,9 +111,9 @@ class cBrickManager : public cObject {
 public:
 	// INLINE (the only construction is in cCarBuilderManager::Initialise)
 	cBrickManager(sCarBuilderDesc* p_desc)
-		: cObject(tGeneral, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(p_desc->m_worlds),
-		  m_hasCar(0), m_origin(p_desc->m_origin), m_originCell(p_desc->m_cell),
-		  m_dims(p_desc->m_dims)
+		: cObject(tGeneral, p_desc, 0), m_CellSize(0.4f), m_CellHeight(0.16f), m_Worlds(p_desc->m_Worlds),
+		  m_HasCar(0), m_Origin(p_desc->m_Origin), m_OriginCell(p_desc->m_Cell),
+		  m_Dims(p_desc->m_Dims)
 	{
 		FUN_inline_PadCell(); FUN_inline_PadCell(); // match-only INLINE-PAD x2
 	}
@@ -165,29 +165,29 @@ public:
 	static void LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data);
 
 	// cLegoBrickObject methods used by the builder are in carbuilderbrick.h.
-	float m_cellSize;                          // 0x58 horizontal size of a cell
-	float m_cellHeight;                        // 0x5c vertical size of a cell
-	unsigned int m_worlds;                     // 0x60 bit mask of the worlds whose brick lists are loaded
+	float m_CellSize;                          // 0x58 horizontal size of a cell
+	float m_CellHeight;                        // 0x5c vertical size of a cell
+	unsigned int m_Worlds;                     // 0x60 bit mask of the worlds whose brick lists are loaded
 	int m_numBricks;                           // 0x64 bricks in m_bricks (0x24)
 	int m_numActive;                           // 0x68 bricks placed
-	cLegoBrickObject** m_bricks;               // 0x6c array of 0x24 bricks
-	sBCDGridVector m_cells[0x24];                  // 0x70 grid position of each brick
-	int m_current;                             // 0x100 index of the brick being moved, or -1
-	cLegoBrickObject* m_currentBrick;          // 0x104
-	cGeneralStatic* m_pegs[9][4];              // 0x108 the 36 "peg" bricks of the base plate
-	int m_held;                                // 0x198 index of the brick the player holds, or -1
-	cLegoBrickObject* m_heldBrick;             // 0x19c
-	cLegoUniqueBlocks* m_uniqueBricks;             // 0x1a0
+	cLegoBrickObject** m_ppBricks;               // 0x6c array of 0x24 bricks
+	sBCDGridVector m_Cells[0x24];                  // 0x70 grid position of each brick
+	int m_Current;                             // 0x100 index of the brick being moved, or -1
+	cLegoBrickObject* m_pCurrentBrick;          // 0x104
+	cGeneralStatic* m_Pegs[9][4];              // 0x108 the 36 "peg" bricks of the base plate
+	int m_Held;                                // 0x198 index of the brick the player holds, or -1
+	cLegoBrickObject* m_pHeldBrick;             // 0x19c
+	cLegoUniqueBlocks* m_pUniqueBricks;             // 0x1a0
 	int m_unk0x1a4;                            // 0x1a4
-	sBrickCreationWrapper m_saved;                         // 0x1a8
-	int m_hasCar;                              // 0x49c
-	int m_carCount;                            // 0x4a0
-	cLegoBrickObject* m_car[0x24];             // 0x4a4
-	Vector m_origin;                            // 0x534
-	sBCDGridVector m_originCell;              // 0x540
-	sBCDGridVector m_dims;                    // 0x544 size of the voxel grid
-	int m_voxelCount;                          // 0x548
-	unsigned char* m_voxels;                   // 0x54c
+	sBrickCreationWrapper m_Saved;                         // 0x1a8
+	int m_HasCar;                              // 0x49c
+	int m_CarCount;                            // 0x4a0
+	cLegoBrickObject* m_Car[0x24];             // 0x4a4
+	Vector m_Origin;                            // 0x534
+	sBCDGridVector m_OriginCell;              // 0x540
+	sBCDGridVector m_Dims;                    // 0x544 size of the voxel grid
+	int m_VoxelCount;                          // 0x548
+	unsigned char* m_pVoxels;                   // 0x54c
 	int GetCurrentChassisUniqueID(); // absent from PS2 function list (no PC body; return type assumed)
 };
 

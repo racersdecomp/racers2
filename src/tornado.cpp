@@ -55,7 +55,7 @@ struct sTorForce {
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_kind = tWeaponTornado;
+	m_Kind = tWeaponTornado;
 }
 
 // FUNCTION: LEGORACERS2 0x486c60
@@ -67,13 +67,13 @@ void cWeaponNemesis::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
 			funnel[54] = (char) ((i + 1) % 10) + '0';
-			m_whorlTextures[i] = gpRenderer->LoadTexture(funnel, tMapTypeBase, -1, 1, 1);
+			m_WhorlTextures[i] = gpRenderer->LoadTexture(funnel, tMapTypeBase, -1, 1, 1);
 		}
 		char whisp[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			whisp[54] = (char) ((i + 1) / 10) + '0';
 			whisp[55] = (char) ((i + 1) % 10) + '0';
-			m_whispTextures[i] = gpRenderer->LoadTexture(whisp, tMapTypeBase, -1, 1, 1);
+			m_WhispTextures[i] = gpRenderer->LoadTexture(whisp, tMapTypeBase, -1, 1, 1);
 		}
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("Grow");
@@ -84,34 +84,34 @@ void cWeaponNemesis::InitialiseObject()
 		static sFileName SFXFile2("Game Data\\sounds\\common\\looped\\cavewind.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\ndissap.vag");
 		static sFileName SFXFile4("Game Data\\sounds\\weapons\\ndrop.vag");
-		static sInitSoundEffect SFXGrow(SFXName1, SFXFile1, m_name);
-		static sInitSoundEffect SFXLoop(SFXName2, SFXFile2, m_name);
-		static sInitSoundEffect SFXFade(SFXName3, SFXFile3, m_name);
-		static sInitSoundEffect SFXDrop(SFXName4, SFXFile4, m_name);
+		static sInitSoundEffect SFXGrow(SFXName1, SFXFile1, Name);
+		static sInitSoundEffect SFXLoop(SFXName2, SFXFile2, Name);
+		static sInitSoundEffect SFXFade(SFXName3, SFXFile3, Name);
+		static sInitSoundEffect SFXDrop(SFXName4, SFXFile4, Name);
 		sm->SfxAddSound(&SFXGrow, this, 0);
 		sm->SfxAddSound(&SFXLoop, this, 0);
 		sm->SfxAddSound(&SFXFade, this, 0);
 		sm->SfxAddSound(&SFXDrop, this, 0);
-		m_growSound = sm->SfxGetSound(this, &SFXName1);
-		m_loopSound = sm->SfxGetSound(this, &SFXName2);
-		m_fadeSound = sm->SfxGetSound(this, &SFXName3);
-		m_dropSound = sm->SfxGetSound(this, &SFXName4);
-		m_growSound->SetVol(1.0f, 1.0f);
-		m_growSound->SetPitch(1.0f);
-		m_growSound->SetFlags(0x1c0);
-		m_growSound->StopSound();
-		m_loopSound->SetVol(1.0f, 1.0f);
-		m_loopSound->SetPitch(1.0f);
-		m_loopSound->SetFlags(0x5c0);
-		m_loopSound->StopSound();
-		m_fadeSound->SetVol(1.0f, 1.0f);
-		m_fadeSound->SetPitch(1.0f);
-		m_fadeSound->SetFlags(0x1c0);
-		m_fadeSound->StopSound();
-		m_dropSound->SetVol(1.0f, 1.0f);
-		m_dropSound->SetPitch(1.0f);
-		m_dropSound->SetFlags(0x1c0);
-		m_dropSound->StopSound();
+		m_pGrowSound = sm->SfxGetSound(this, &SFXName1);
+		m_pLoopSound = sm->SfxGetSound(this, &SFXName2);
+		m_pFadeSound = sm->SfxGetSound(this, &SFXName3);
+		m_pDropSound = sm->SfxGetSound(this, &SFXName4);
+		m_pGrowSound->SetVol(1.0f, 1.0f);
+		m_pGrowSound->SetPitch(1.0f);
+		m_pGrowSound->SetFlags(0x1c0);
+		m_pGrowSound->StopSound();
+		m_pLoopSound->SetVol(1.0f, 1.0f);
+		m_pLoopSound->SetPitch(1.0f);
+		m_pLoopSound->SetFlags(0x5c0);
+		m_pLoopSound->StopSound();
+		m_pFadeSound->SetVol(1.0f, 1.0f);
+		m_pFadeSound->SetPitch(1.0f);
+		m_pFadeSound->SetFlags(0x1c0);
+		m_pFadeSound->StopSound();
+		m_pDropSound->SetVol(1.0f, 1.0f);
+		m_pDropSound->SetPitch(1.0f);
+		m_pDropSound->SetFlags(0x1c0);
+		m_pDropSound->StopSound();
 	}
 	cWeapon::InitialiseObject();
 	GetControl().SetRenderSleep(1);
@@ -120,41 +120,41 @@ void cWeaponNemesis::InitialiseObject()
 	cBGRA funnelCol(0xff, 0x90, 0x30, 0xff);
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
 	cBGRA clear;
-	clear.m_alpha = zero;
-	clear.m_blue = zero;
-	clear.m_green = zero;
-	clear.m_red = zero;
+	clear.Alpha = zero;
+	clear.Blue = zero;
+	clear.Green = zero;
+	clear.Red = zero;
 	int j;
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 16; j++) {
-			sTornadoQuad* q = &m_whorlQuads[i * 16 + j];
-			q->m_texture = m_whorlTextures[0];
+			sTornadoQuad* q = &m_WhorlQuads[i * 16 + j];
+			q->m_Texture = m_WhorlTextures[0];
 			q->SetUnitUVs();
-			q->m_blend = 2;
+			q->m_Blend = 2;
 			q->SetColour(funnelCol);
 		}
 	}
 	for (i = 0; i < 16; i++) {
-		sTornadoQuad* last = &m_whorlQuads[96 + i];
-		last->m_v[2].m_col = clear;
-		last->m_v[3].m_col = clear;
+		sTornadoQuad* last = &m_WhorlQuads[96 + i];
+		last->m_V[2].m_Col = clear;
+		last->m_V[3].m_Col = clear;
 	}
 	cBGRA whispCol(0x70, 0x70, 0xff, 0xff);
-	sTornadoQuad* row = m_whispQuads;
+	sTornadoQuad* row = m_WhispQuads;
 	for (i = 0; i < 7; i++) {
 		sTornadoQuad* w = row;
 		for (j = 0; j < 6; j++, w++) {
-			w->m_texture = m_whispTextures[j];
+			w->m_Texture = m_WhispTextures[j];
 			w->SetUnitUVs();
-			w->m_blend = 2;
+			w->m_Blend = 2;
 			w->SetColour(whispCol);
 			if (j == 0) {
-				w->m_v[0].m_col = clear;
-				w->m_v[2].m_col = clear;
+				w->m_V[0].m_Col = clear;
+				w->m_V[2].m_Col = clear;
 			}
 			else if (j == 5) {
-				w->m_v[1].m_col = clear;
-				w->m_v[3].m_col = clear;
+				w->m_V[1].m_Col = clear;
+				w->m_V[3].m_Col = clear;
 			}
 		}
 		row += 6;
@@ -167,54 +167,54 @@ void cWeaponNemesis::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->SfxRemoveSound(m_growSound);
-	sm->SfxRemoveSound(m_loopSound);
-	sm->SfxRemoveSound(m_fadeSound);
-	sm->SfxRemoveSound(m_dropSound);
+	sm->SfxRemoveSound(m_pGrowSound);
+	sm->SfxRemoveSound(m_pLoopSound);
+	sm->SfxRemoveSound(m_pFadeSound);
+	sm->SfxRemoveSound(m_pDropSound);
 	for (int i = 5; i >= 0; i--) {
-		gpRenderer->UnloadTexture(m_whispTextures[i], 1);
+		gpRenderer->UnloadTexture(m_WhispTextures[i], 1);
 	}
 	for (int j = 15; j >= 0; j--) {
-		gpRenderer->UnloadTexture(m_whorlTextures[j], 1);
+		gpRenderer->UnloadTexture(m_WhorlTextures[j], 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x487730
 void cWeaponNemesis::UseWeapon()
 {
-	m_state = tWeaponStateInUse;
+	m_State = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
-	m_subState = tTornadoLaunch;
-	m_phaseTime = 0.0f;
-	m_centre = *m_ownerRacer->GetPosition();
-	m_whorlSize = 0.0f;
-	m_swayAngle = 0.0f;
-	m_ringAngle = 0.0f;
-	m_centre.m_y = m_centre.m_y + 2.0f;
-	m_bobAngle = 0.0f;
-	m_frameTime = 0.0f;
-	m_frame = 0;
-	m_whorlSizeRate = cWeaponNemesis::m_WhorlMaxSize / m_GrowTime;
-	float* w = &m_whispAngles[6];
+	m_SubState = tTornadoLaunch;
+	m_PhaseTime = 0.0f;
+	m_Centre = *m_pOwnerRacer->GetPosition();
+	m_WhorlSize = 0.0f;
+	m_SwayAngle = 0.0f;
+	m_RingAngle = 0.0f;
+	m_Centre.m_y = m_Centre.m_y + 2.0f;
+	m_BobAngle = 0.0f;
+	m_FrameTime = 0.0f;
+	m_Frame = 0;
+	m_WhorlSizeRate = cWeaponNemesis::m_WhorlMaxSize / m_GrowTime;
+	float* w = &m_WhispAngles[6];
 	int n = 7;
 	do {
 		cRandom* rnd = cRandom::GetRandomWrapper();
 		float scale = g_pi + g_pi;
-		if (rnd->m_criticalEnabled == 0) {
+		if (rnd->m_CriticalEnabled == 0) {
 			scale = 0.0f;
 		}
 		else {
-			cRandqfloat* gen = &rnd->m_float0;
+			cRandqfloat* gen = &rnd->m_Float0;
 			scale = (gen->FUN_inline_Next() - 1.0f) * scale;
 		}
 		*w = scale;
 		w--;
 		n--;
 	} while (n != 0);
-	m_attachFlags = 1;
-	m_growSound->StartSound();
-	m_loopSound->StartSound();
+	m_AttachFlags = 1;
+	m_pGrowSound->StartSound();
+	m_pLoopSound->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x487860
@@ -223,110 +223,110 @@ void cWeaponNemesis::DeactivateWeapon()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
 	cWeapon::DeactivateWeapon();
-	m_loopSound->StopSound();
+	m_pLoopSound->StopSound();
 }
 
 // FUNCTION: LEGORACERS2 0x4878b0
 int cWeaponNemesis::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
-	if (m_state >= tWeaponStateInUse) {
-		m_ringAngle = p_time + p_time + m_ringAngle;
-		m_swayAngle = p_time + m_swayAngle;
-		m_bobAngle = p_time * 2.6f + m_bobAngle;
-		m_frameTime = p_time * 15.0f + m_frameTime;
-		if (m_frameTime > 1.0f) {
-			m_frameTime = m_frameTime - 1.0f;
-			m_frame++;
-			if (m_frame > 15) {
-				m_frame = 0;
+	if (m_State >= tWeaponStateInUse) {
+		m_RingAngle = p_time + p_time + m_RingAngle;
+		m_SwayAngle = p_time + m_SwayAngle;
+		m_BobAngle = p_time * 2.6f + m_BobAngle;
+		m_FrameTime = p_time * 15.0f + m_FrameTime;
+		if (m_FrameTime > 1.0f) {
+			m_FrameTime = m_FrameTime - 1.0f;
+			m_Frame++;
+			if (m_Frame > 15) {
+				m_Frame = 0;
 			}
 		}
-		if (m_attachFlags & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
+		if (m_AttachFlags & 1) {
+			cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
 			Vector base = *kart->GetPos();
 			Vector off;
 			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
-			const Quaternion& rot = *m_ownerRacer->GetOrientation();
+			const Quaternion& rot = *m_pOwnerRacer->GetOrientation();
 			mat = rot;
 			off *= mat;
 			base += off;
-			m_centre = base;
+			m_Centre = base;
 		}
 		int n = 6;
-		float* w = &m_whispAngles[6];
+		float* w = &m_WhispAngles[6];
 		do {
 			int v = n + 6;
 			n--;
 			*w = (float) v * p_time * 1.1f + *w;
 			w--;
 		} while (n >= 0);
-		switch (m_subState) {
+		switch (m_SubState) {
 		case tTornadoLoop:
-			m_phaseTime = p_time + m_phaseTime;
-			if (m_phaseTime > m_ReleaseTime) {
+			m_PhaseTime = p_time + m_PhaseTime;
+			if (m_PhaseTime > m_ReleaseTime) {
 				sTorForce force;
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
 				force.m_dir = Vector(0.0f, 0.0f, 0.0f);
-				m_ownerRacer->HitRacerWithWeapon(m_kind, 0, &force);
-				m_subState = tTornadoFade;
-				m_phaseTime = 0.0f;
-				m_whorlSizeRate = m_whorlSize / m_FadeTime;
+				m_pOwnerRacer->HitRacerWithWeapon(m_Kind, 0, &force);
+				m_SubState = tTornadoFade;
+				m_PhaseTime = 0.0f;
+				m_WhorlSizeRate = m_WhorlSize / m_FadeTime;
 			}
-			if (!(m_ownerRacer->GetControlData(0)->m_buttons[1] & 8)) {
-				m_subState = tTornadoDrop;
-				m_attachFlags &= ~1;
-				m_dropSound->StartSound();
+			if (!(m_pOwnerRacer->GetControlData(0)->m_Buttons[1] & 8)) {
+				m_SubState = tTornadoDrop;
+				m_AttachFlags &= ~1;
+				m_pDropSound->StartSound();
 			}
 			break;
 		case tTornadoDrop:
-			m_phaseTime = p_time + m_phaseTime;
-			if (m_whorlSize < cWeaponNemesis::m_WhorlMaxSizeAttached) {
-				m_whorlSize = p_time * m_whorlSizeRate + m_whorlSize;
-				if (m_whorlSize > cWeaponNemesis::m_WhorlMaxSizeAttached) {
-					m_whorlSize = cWeaponNemesis::m_WhorlMaxSizeAttached;
+			m_PhaseTime = p_time + m_PhaseTime;
+			if (m_WhorlSize < cWeaponNemesis::m_WhorlMaxSizeAttached) {
+				m_WhorlSize = p_time * m_WhorlSizeRate + m_WhorlSize;
+				if (m_WhorlSize > cWeaponNemesis::m_WhorlMaxSizeAttached) {
+					m_WhorlSize = cWeaponNemesis::m_WhorlMaxSizeAttached;
 				}
 			}
-			if (m_phaseTime > m_ReleaseTime) {
-				m_subState = tTornadoFade;
-				m_phaseTime = 0.0f;
-				m_whorlSizeRate = m_whorlSize / m_FadeTime;
+			if (m_PhaseTime > m_ReleaseTime) {
+				m_SubState = tTornadoFade;
+				m_PhaseTime = 0.0f;
+				m_WhorlSizeRate = m_WhorlSize / m_FadeTime;
 			}
 			break;
 		case tTornadoFade:
-			if (m_phaseTime == 0.0f) {
-				m_fadeSound->StartSound();
+			if (m_PhaseTime == 0.0f) {
+				m_pFadeSound->StartSound();
 			}
-			m_phaseTime = p_time + m_phaseTime;
-			m_whorlSize = m_whorlSize - p_time * m_whorlSizeRate;
-			if (m_phaseTime > m_FadeTime) {
+			m_PhaseTime = p_time + m_PhaseTime;
+			m_WhorlSize = m_WhorlSize - p_time * m_WhorlSizeRate;
+			if (m_PhaseTime > m_FadeTime) {
 				DeactivateWeapon();
 			}
 			break;
 		default:
-			m_subState = tTornadoGrow;
+			m_SubState = tTornadoGrow;
 		case tTornadoGrow:
-			m_phaseTime = p_time + m_phaseTime;
-			m_whorlSize = p_time * m_whorlSizeRate + m_whorlSize;
-			if (m_phaseTime > m_GrowTime) {
-				m_subState = tTornadoLoop;
-				m_phaseTime = 0.0f;
+			m_PhaseTime = p_time + m_PhaseTime;
+			m_WhorlSize = p_time * m_WhorlSizeRate + m_WhorlSize;
+			if (m_PhaseTime > m_GrowTime) {
+				m_SubState = tTornadoLoop;
+				m_PhaseTime = 0.0f;
 			}
 		}
-		float ratio = m_whorlSize / cWeaponNemesis::m_WhorlMaxSizeAttached;
+		float ratio = m_WhorlSize / cWeaponNemesis::m_WhorlMaxSizeAttached;
 		p_time = (ratio + 1.0f) * 0.5f;
-		m_loopSound->SetPitch(ratio * 1.5f + 0.5f);
-		m_loopSound->SetVol(p_time, p_time);
-		Vector pos = m_centre;
-		float s = m_whorlSize * 0.5f;
+		m_pLoopSound->SetPitch(ratio * 1.5f + 0.5f);
+		m_pLoopSound->SetVol(p_time, p_time);
+		Vector pos = m_Centre;
+		float s = m_WhorlSize * 0.5f;
 		pos.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_x;
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_whorlSize * 1.5f) + pos.m_y;
+		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_WhorlSize * 1.5f) + pos.m_y;
 		pos.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_z;
-		gTheGameManager.m_pEffectsManager->m_pFXCarSmoke->MakeSmokeMask(pos, m_whorlSize * 1.5f, 0xffff9030);
-		SetPos(m_centre);
+		gTheGameManager.pEffectsManager->m_pFXCarSmoke->MakeSmokeMask(pos, m_WhorlSize * 1.5f, 0xffff9030);
+		SetPos(m_Centre);
 		return 1;
 	}
 	return result;
@@ -335,7 +335,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x487e20
 int cWeaponNemesis::PreparePhysics()
 {
-	if (m_state < tWeaponStateInUse) {
+	if (m_State < tWeaponStateInUse) {
 		return StandardPreparePhysics();
 	}
 	// The collision query's result buffer (PS2 pPhysObs, a local static): the first entry is the capacity, the
@@ -345,16 +345,16 @@ int cWeaponNemesis::PreparePhysics()
 	pPhysObs[0] = 0x80;
 	float range2 = range * range;
 	int i;
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		sTorForce force;
 		cLegoRacer* racer = (cLegoRacer*) gpRaceData->m_pRacer[i];
-		if (racer != (cLegoRacer*) m_ownerRacer) {
+		if (racer != (cLegoRacer*) m_pOwnerRacer) {
 			cGeneralMobile* kart = (cGeneralMobile*) racer->GetCurrentMobile();
 			Vector d = *kart->GetPos();
-			d -= m_centre;
+			d -= m_Centre;
 			float dist2 = d.GetLengthSquared();
 			if (dist2 <= range2) {
-				float& stun = racer->m_gripLoss; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				float& stun = racer->m_GripLoss; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				stun = stun + 0.05f;
 				if (stun > 1.0f) {
 					stun = 1.0f;
@@ -370,11 +370,11 @@ int cWeaponNemesis::PreparePhysics()
 				force.m_dir.m_x = d.m_x;
 				force.m_dir.m_y = d.m_y;
 				force.m_dir.m_z = d.m_z;
-				racer->HitRacerWithWeapon(m_kind, 0, &force);
+				racer->HitRacerWithWeapon(m_Kind, 0, &force);
 			}
 		}
 	}
-	Vector* centre = &m_centre;
+	Vector* centre = &m_Centre;
 	int count = pCollisionSystem->GetClosestMobiles(*centre, cWeaponNemesis::m_EffectRadius, pPhysObs);
 	int* entry = pPhysObs;
 	if (count > 0) {
@@ -385,10 +385,10 @@ int cWeaponNemesis::PreparePhysics()
 			p -= *centre;
 			float distSq = p.GetLengthSquared();
 			if (distSq <= range2) {
-				cGeneralMobile* other = (cGeneralMobile*) item->m_owner;
+				cGeneralMobile* other = (cGeneralMobile*) item->pOwner;
 				int type = other->GetPhysicsGroup();
 				if ((type < 0x400 || (type & 0x7f) == 2) && type != tPhysicsGroupWheel) {
-					other = (cGeneralMobile*) item->m_owner;
+					other = (cGeneralMobile*) item->pOwner;
 					Vector v = *other->GetPos();
 					v -= *centre;
 					float len = v.GetLength();
@@ -421,12 +421,12 @@ int cWeaponNemesis::PreparePhysics()
 					w *= f;
 					w *= 2.0f;
 					v += w;
-					cObject* body = other->m_owner;
+					cObject* body = other->pOwner;
 					if (body->GetControl().EditorSleepAll | body->GetControl().GetPhysicsSleep()) {
-						other->m_owner->GetControl().SetPhysicsSleep(0);
+						other->pOwner->GetControl().SetPhysicsSleep(0);
 					}
 					v *= 0.2f;
-					float y = m_mass;
+					float y = Mass;
 					v.m_y = -(y * cMobilePhysics::AccelDueToGravity);
 					other->FUN_inline_GetForce() += v;
 				}
@@ -441,15 +441,15 @@ int cWeaponNemesis::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4882e0
 void cWeaponNemesis::Render()
 {
-	if (m_state == tWeaponStateInUse && m_subState != tTornadoLaunch) {
+	if (m_State == tWeaponStateInUse && m_SubState != tTornadoLaunch) {
 		Vector pos;
-		if (m_attachFlags & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
-			Vector base = kart->m_pRenderObject->m_pos;
+		if (m_AttachFlags & 1) {
+			cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
+			Vector base = kart->pRenderObject->Pos;
 			Vector off;
 			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
-			const Quaternion& rot = *m_ownerRacer->GetOrientation();
+			const Quaternion& rot = *m_pOwnerRacer->GetOrientation();
 			mat = rot;
 			off *= mat;
 			// UNSURE-FORM (X87-FIRST-REF): written out rather than `base += off`; off is filled through Set
@@ -465,7 +465,7 @@ void cWeaponNemesis::Render()
 		static Vector WhorlCentreLevels[8];
 		static Vector WhorlPoints[8][16];
 		static Vector CirclePoints[7][14];
-		float ratio = m_whorlSize / cWeaponNemesis::m_WhorlMaxSize;
+		float ratio = m_WhorlSize / cWeaponNemesis::m_WhorlMaxSize;
 		if (ratio > 1.0f) {
 			ratio = 1.0f;
 		}
@@ -473,20 +473,20 @@ void cWeaponNemesis::Render()
 		for (k = 0; k < 8; k++) {
 			float kf = (float) k;
 			float scale = (float) (k + 1) * ratio * 0.2f;
-			float ang = kf * 0.6f + m_swayAngle;
+			float ang = kf * 0.6f + m_SwayAngle;
 			WhorlCentreLevels[k].m_x = cosf(ang) * scale;
 			WhorlCentreLevels[k].m_z = sinf(ang) * scale;
-			WhorlCentreLevels[k].m_y = kf * m_whorlSize * 0.8f;
+			WhorlCentreLevels[k].m_y = kf * m_WhorlSize * 0.8f;
 			WhorlCentreLevels[k] += pos;
 		}
-		float size = m_whorlSize;
+		float size = m_WhorlSize;
 		int j;
 		for (k = 0; k < 8; k++) {
 			Vector* c = &WhorlCentreLevels[k];
 			float radius = size * 0.3f;
 			size = size * 1.5f;
-			float a1 = m_ringAngle;
-			float a2 = m_bobAngle;
+			float a1 = m_RingAngle;
+			float a2 = m_BobAngle;
 			Vector* w = WhorlPoints[k];
 			for (j = 0; j < 16; j++, w++) {
 				w->m_x = cosf(a1) * radius + c->m_x;
@@ -497,8 +497,8 @@ void cWeaponNemesis::Render()
 			}
 			if (k != 7) {
 				float rad = radius * 1.1f + 0.2f;
-				float b1 = m_whispAngles[k];
-				float b2 = m_bobAngle;
+				float b1 = m_WhispAngles[k];
+				float b2 = m_BobAngle;
 				float lift = rad * 0.2f;
 				float step = g_pi * 0.0055555557f;
 				step = step * 15.0f;
@@ -519,33 +519,33 @@ void cWeaponNemesis::Render()
 			}
 		}
 		for (k = 0; k < 7; k++) {
-			sTornadoQuad* quad = &m_whorlQuads[k * 16];
+			sTornadoQuad* quad = &m_WhorlQuads[k * 16];
 			for (j = 0; j < 16; j++, quad++) {
 				sTornadoQuad* q = quad;
 				int next = j + 1;
 				if (next >= 16) {
 					next = 0;
 				}
-				q->m_v[0].m_pos = WhorlPoints[k][j];
-				q->m_v[2].m_pos = WhorlPoints[k + 1][j];
-				q->m_v[1].m_pos = WhorlPoints[k][next];
-				q->m_v[3].m_pos = WhorlPoints[k + 1][next];
-				q->m_texture = m_whorlTextures[(m_frame + j) % 16];
+				q->m_V[0].m_Pos = WhorlPoints[k][j];
+				q->m_V[2].m_Pos = WhorlPoints[k + 1][j];
+				q->m_V[1].m_Pos = WhorlPoints[k][next];
+				q->m_V[3].m_Pos = WhorlPoints[k + 1][next];
+				q->m_Texture = m_WhorlTextures[(m_Frame + j) % 16];
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
+				view->Caches[0]->Add(tPolygon, 0, quad, 100);
 			}
 		}
 		for (k = 0; k < 7; k++) {
-			sTornadoQuad* quad = &m_whispQuads[k * 6];
+			sTornadoQuad* quad = &m_WhispQuads[k * 6];
 			Vector* b = CirclePoints[k];
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = quad;
-				q->m_v[0].m_pos = b[0];
-				q->m_v[1].m_pos = b[2];
-				q->m_v[2].m_pos = b[1];
-				q->m_v[3].m_pos = b[3];
+				q->m_V[0].m_Pos = b[0];
+				q->m_V[1].m_Pos = b[2];
+				q->m_V[2].m_Pos = b[1];
+				q->m_V[3].m_Pos = b[3];
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
+				view->Caches[0]->Add(tPolygon, 0, quad, 100);
 				quad++;
 				b += 2;
 			}

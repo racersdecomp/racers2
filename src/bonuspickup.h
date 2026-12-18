@@ -45,15 +45,15 @@ public:
 	void SetState(int p_mode, Vector* p_a, Vector* p_b);
 	int IgnoreRacerCollision();
 
-	int m_pickupState;             // 0x180 eBonusPickupState
-	cGeneralMobile* m_pickupModel; // 0x184
-	float m_flightTime;            // 0x188 time in the InAir state
-	float m_bobTime;               // 0x18c phase of the up-and-down bobbing
-	float m_ignoreRacerTime;       // 0x190 racers cannot pick it up while positive
-	Vector m_flightStart;          // 0x194 InAir: start point
-	Vector m_flightDelta;          // 0x1a0 InAir: goal minus start
-	Vector m_boundsMin;            // 0x1ac terrain bounds the pickup is clamped to
-	Vector m_boundsMax;            // 0x1b8
+	int m_PickupState;             // 0x180 eBonusPickupState
+	cGeneralMobile* m_pPickupModel; // 0x184
+	float m_FlightTime;            // 0x188 time in the InAir state
+	float m_BobTime;               // 0x18c phase of the up-and-down bobbing
+	float m_IgnoreRacerTime;       // 0x190 racers cannot pick it up while positive
+	Vector m_FlightStart;          // 0x194 InAir: start point
+	Vector m_FlightDelta;          // 0x1a0 InAir: goal minus start
+	Vector m_BoundsMin;            // 0x1ac terrain bounds the pickup is clamped to
+	Vector m_BoundsMax;            // 0x1b8
 };
 
 class cObjectFactory;

@@ -14,7 +14,7 @@ typedef cSoundVoice cSoundInstance;
 // VTABLE: LEGORACERS2 0x536f8c
 class cSoundDevice {
 public:
-	cSoundDevice() : m_ds(0), m_primary(0), m_ok(0) {}
+	cSoundDevice() : m_pDs(0), m_pPrimary(0), m_Ok(0) {}
 	virtual ~cSoundDevice() {}                                // vtable+0x00 (0x4ef9b0)
 	virtual void Init(HWND p_hwnd) = 0;                       // vtable+0x04
 	virtual void Shutdown() = 0;                              // vtable+0x08
@@ -31,9 +31,9 @@ public:
 	virtual int Rewind(IDirectSoundBuffer* p_buf) = 0;        // vtable+0x34
 	virtual void Update(cSoundInstance* p_sound) = 0;         // vtable+0x38
 
-	IDirectSound8* m_ds;               // 0x04
-	IDirectSoundBuffer* m_primary;     // 0x08
-	int m_ok;                          // 0x0c
+	IDirectSound8* m_pDs;               // 0x04
+	IDirectSoundBuffer* m_pPrimary;     // 0x08
+	int m_Ok;                          // 0x0c
 };
 
 // Sound file helpers (oggutil.cpp); all cdecl. ZeroBytes / CopyBytes (zero /

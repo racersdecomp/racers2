@@ -32,13 +32,13 @@ public:
 	int IsLayerOn(unsigned char p_bit);
 	void FlipLayer(unsigned char p_bit);
 
-	unsigned int m_bits[8]; // 0x00
+	unsigned int Bits[8]; // 0x00
 };
 
 // Object description read from the level files: the sInitCObject head (flags and names, objflags.h), then the
 // placement.
 struct sObjectDesc : public sInitCObject {
-	sPlacementDesc m_placement; // 0x34
+	sPlacementDesc m_Placement; // 0x34
 	char m_unk0x5c[4];          // 0x5c
 };
 
@@ -46,19 +46,19 @@ struct sObjectDesc : public sInitCObject {
 // inline constructor: cObject's member-store order depends on it.
 // SIZE 0x04
 struct cOcclusionLink {
-	cOcclusionLink() : m_layer(-1), m_bitShift(0), m_index(0) {}
+	cOcclusionLink() : Layer(-1), BitShift(0), Index(0) {}
 
-	signed char m_layer;    // 0x00 PS2 Layer, -1 = not in the map (-2 after a failed look-up)
-	unsigned char m_bitShift; // 0x01 PS2 BitShift (signed char on PS2)
-	short m_index;          // 0x02 PS2 Index
+	signed char Layer;    // 0x00 PS2 Layer, -1 = not in the map (-2 after a failed look-up)
+	unsigned char BitShift; // 0x01 PS2 BitShift (signed char on PS2)
+	short Index;          // 0x02 PS2 Index
 };
 
 // Base game object, 0x58 bytes.
 // VTABLE: LEGORACERS2 0x535240
 class cObject {
 public:
-	float GetRadius() const { return m_radius; } // bounding radius. UNSURE-NAME
-	cObjectControl& GetControl() { return m_flags; } // the object's flag word. UNSURE-NAME
+	float GetRadius() const { return Radius; } // bounding radius. UNSURE-NAME
+	cObjectControl& GetControl() { return Flags; } // the object's flag word. UNSURE-NAME
 	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
 	cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54); // PS2 (eObjType, sInitCObject*, cAtomPhysics*)
 	virtual ~cObject();
@@ -111,17 +111,17 @@ public:
 
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 
-	eObjType m_type;            // 0x04
-	cObjectControl m_flags;      // 0x08
-	cObjectControl m_savedFlags; // 0x0c
-	String24 m_name;            // 0x10
-	String24 m_parentName;      // 0x28
-	cObject* m_parent;         // 0x40
-	sInitCObject* m_desc;      // 0x44 PS2 pInitData
-	cRenderObject* m_pRenderObject;       // 0x48
-	cOcclusionLink m_occlusion; // 0x4c PS2 OcclusionData
-	float m_radius;           // 0x50
-	cAtomPhysics* m_pPhysicsObject;       // 0x54
+	eObjType Type;            // 0x04
+	cObjectControl Flags;      // 0x08
+	cObjectControl SavedFlags; // 0x0c
+	String24 Name;            // 0x10
+	String24 ParentName;      // 0x28
+	cObject* pParent;         // 0x40
+	sInitCObject* pDesc;      // 0x44 PS2 pInitData
+	cRenderObject* pRenderObject;       // 0x48
+	cOcclusionLink Occlusion; // 0x4c PS2 OcclusionData
+	float Radius;           // 0x50
+	cAtomPhysics* pPhysicsObject;       // 0x54
 };
 
 // "Main Object List" manager. The list itself lives in statics; the instance only has two flags.
@@ -157,13 +157,13 @@ public:
 
 	// The object lists (.data / .bss order follows this declaration order).
 	static int StaticBuff;                    // the list is still the static StaticObjList buffer
-	static cObject** MainpObjectList;         // every object
+	static cObject** ppMainpObjectList;         // every object
 	static unsigned int MaxObjects;           // capacity of MainpObjectList
 	static int NumOfWorldObjects;
 	static int NumCollidableObjects;
 	static int NumPhysicalObjects;
-	static cObject** MainpPhysicalList;
-	static cObject** MainpCollidableList;
+	static cObject** ppMainpPhysicalList;
+	static cObject** ppMainpCollidableList;
 	static int PhysicalAndCollidablesValid;   // the two sub-lists match the main list
 
 	int m_unk0x00; // 0x00
@@ -184,11 +184,11 @@ public:
 	void ResetTimer(int p_a);
 	int UpdateNewFrame(float& p_dt);
 
-	unsigned int m_sec;      // 0x00
-	unsigned int m_usec;     // 0x04
-	unsigned int m_lastSec;  // 0x08
-	unsigned int m_lastUsec; // 0x0c
-	unsigned int m_ticks;    // 0x10
+	unsigned int m_Sec;      // 0x00
+	unsigned int m_Usec;     // 0x04
+	unsigned int m_LastSec;  // 0x08
+	unsigned int m_LastUsec; // 0x0c
+	unsigned int m_Ticks;    // 0x10
 };
 
 // The frame timer, shared by cObjectList's frame function, the pause mode and the movement update. A free function

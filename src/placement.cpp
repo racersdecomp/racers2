@@ -7,9 +7,9 @@
 // FUNCTION: LEGORACERS2 0x4f50e0
 scPhysics::scPhysics()
 {
-	m_pos.m_x = 0.0f;
-	m_pos.m_y = 0.0f;
-	m_pos.m_z = 0.0f;
+	m_Pos.m_x = 0.0f;
+	m_Pos.m_y = 0.0f;
+	m_Pos.m_z = 0.0f;
 
 	unsigned int j = 0;
 	unsigned int i = 0;
@@ -17,9 +17,9 @@ scPhysics::scPhysics()
 	for (unsigned int base = 0; base < 9; base += 3) {
 		for (j = 0; j < 3; j++) {
 			if (i == j) {
-				(&m_rot.m_m[0][0])[j + base] = 1.0f;
+				(&m_Rot.m[0][0])[j + base] = 1.0f;
 			} else {
-				(&m_rot.m_m[0][0])[j + base] = 0.0f;
+				(&m_Rot.m[0][0])[j + base] = 0.0f;
 			}
 		}
 

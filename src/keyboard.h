@@ -10,7 +10,7 @@
 // VTABLE: LEGORACERS2 0x53598c
 class cKeyboardDevice : public cInputDevice {
 public:
-	cKeyboardDevice() { m_type = tKeyboard; }
+	cKeyboardDevice() { Type = tKeyboard; }
 
 	int UpdateFromHardware(int p_flag);                // poll
 	int IsButtonDown(unsigned int p_key);        // key down
@@ -19,7 +19,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4aeff0
 	float GetAxisPosition(int p_axis) { return 0.0f; }
 
-	unsigned char m_keys[0x100]; // 0xbc DirectInput key state
+	unsigned char m_Keys[0x100]; // 0xbc DirectInput key state
 };
 
 #endif // KEYBOARD_H

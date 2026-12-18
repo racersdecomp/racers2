@@ -57,9 +57,9 @@ public:
 	int Stop();
 	int Release(); // unload and release the effect
 
-	LPDIRECTINPUTDEVICE8 m_device; // 0x00
-	LPDIRECTINPUTEFFECT m_effect;  // 0x04
-	int m_playing;                 // 0x08 started, not yet stopped
+	LPDIRECTINPUTDEVICE8 m_Device; // 0x00
+	LPDIRECTINPUTEFFECT m_Effect;  // 0x04
+	int m_Playing;                 // 0x08 started, not yet stopped
 	int m_numAxes;                 // 0x0c DIEFFECT::cAxes, at most 2
 	char m_unk0x10[0xd0];          // 0x10
 	int m_unk0xe0;                 // 0xe0
@@ -74,15 +74,15 @@ public:
 	void ExtendRange(); // widen the range on the side the stick rests far towards. UNSURE-NAME
 	int SetRange(float p_min, float p_max);
 	float GetPosition(); // -1 to 1
-	void UpdateRange() { m_range = m_max - m_min; }
+	void UpdateRange() { m_Range = m_Max - m_Min; }
 
-	LPDIRECTINPUTDEVICE8 m_device; // 0x00
-	int m_offset;                  // 0x04
-	int m_rangeSet;                // 0x08 SetProperty(DIPROP_RANGE) succeeded
-	int* m_value;                  // 0x0c
-	float m_range;                 // 0x10
-	float m_min;                   // 0x14
-	float m_max;                   // 0x18
+	LPDIRECTINPUTDEVICE8 m_Device; // 0x00
+	int m_Offset;                  // 0x04
+	int m_RangeSet;                // 0x08 SetProperty(DIPROP_RANGE) succeeded
+	int* m_pValue;                  // 0x0c
+	float m_Range;                 // 0x10
+	float m_Min;                   // 0x14
+	float m_Max;                   // 0x18
 };
 
 // VTABLE: LEGORACERS2 0x536e70
@@ -99,7 +99,7 @@ public:
 	void CreateForceEffects(cJoystick* p_joystick);
 	void ReleaseForceEffects();
 	void SetAutoCentre(int p_flag);
-	LPDIRECTINPUTDEVICE8 GetDevice() { return m_device; }
+	LPDIRECTINPUTDEVICE8 GetDevice() { return Device; }
 
 	virtual int UpdateFromHardware(int p_flag);
 	virtual int IsButtonDown(unsigned int p_button);
@@ -130,15 +130,15 @@ public:
 	virtual void RemoveJolt();
 	virtual void RemoveRumble();
 
-	cForceEffect m_effects[0x20];  // 0xbc
-	cJoystickAxis m_axes[0x20];    // 0x1d3c
+	cForceEffect m_Effects[0x20];  // 0xbc
+	cJoystickAxis m_Axes[0x20];    // 0x1d3c
 	int m_numAxes;                 // 0x20bc
 	int m_numForceAxes;            // 0x20c0
-	DIJOYSTATE m_state;            // 0x20c4
-	int m_acquired;                // 0x2114
-	int m_initialised;             // 0x2118
-	int m_seenInput;               // 0x211c an axis has read non-zero
-	int m_forceEnabled;            // 0x2120
+	DIJOYSTATE m_State;            // 0x20c4
+	int m_Acquired;                // 0x2114
+	int m_Initialised;             // 0x2118
+	int m_SeenInput;               // 0x211c an axis has read non-zero
+	int m_ForceEnabled;            // 0x2120
 };
 
 #endif // JOYSTICK_H

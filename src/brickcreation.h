@@ -14,24 +14,24 @@ struct sBrickCreationInfo {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBrickCreationInfo() {}
 
-	Vector m_pos;    // 0x00 position relative to the first brick
-	int m_brick;    // 0x0c brick id
-	int m_rot;      // 0x10 rotation, 0-3
+	Vector Position;    // 0x00 position relative to the first brick
+	int UniqueID;    // 0x0c brick id
+	int UniqueRotation;      // 0x10 rotation, 0-3
 };
 
 // SIZE 0x2f4
 struct sBrickCreationWrapper {
-	sBrickCreationInfo* GetLastBrick() { return &m_bricks[m_count - 1]; } // op63: was a file-local copy in carbuilder.cpp. UNSURE-NAME
+	sBrickCreationInfo* GetLastBrick() { return &BrickData[ActiveBricks - 1]; } // op63: was a file-local copy in carbuilder.cpp. UNSURE-NAME
 	// PS2 sBrickCreationWrapper::sBrickCreationWrapper() (Game Control.cpp): a user-declared default ctor.
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBrickCreationWrapper() {}
 
-	int m_count;               // 0x00 number of bricks
-	int m_version;              // 0x04 0x13
-	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
-	Vector m_min;                // 0x0c bounding box
-	Vector m_max;                // 0x18
-	sBrickCreationInfo m_bricks[0x24]; // 0x24
+	int ActiveBricks;               // 0x00 number of bricks
+	int VersionNumber;              // 0x04 0x13
+	int ChassisIndex;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
+	Vector CarMinBound;                // 0x0c bounding box
+	Vector CarMaxBound;                // 0x18
+	sBrickCreationInfo BrickData[0x24]; // 0x24
 };
 
 #endif // BRICKCREATION_H

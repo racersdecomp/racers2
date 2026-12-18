@@ -22,9 +22,9 @@ public:
 	Vector* m_pAngularMomentum; // 0x04 &cMobilePhysics::m_l (PS2 L)
 	float m_invMass;            // 0x08 cMobilePhysics::m_invMass
 	Matrix* m_pInvInertia;      // 0x0c &cMobilePhysics::m_invI (world inverse inertia)
-	float m_coR;                // 0x10 coefficient of restitution (cAtomPhysics::m_coR)
-	Vector m_linearImpulse;     // 0x14 result: added to the linear momentum
-	Vector m_angularImpulse;    // 0x20 result: added to the angular momentum
+	float m_CoR;                // 0x10 coefficient of restitution (cAtomPhysics::m_coR)
+	Vector m_LinearImpulse;     // 0x14 result: added to the linear momentum
+	Vector m_AngularImpulse;    // 0x20 result: added to the angular momentum
 };
 
 class cCollisionPhysics {

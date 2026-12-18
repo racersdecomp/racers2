@@ -12,21 +12,21 @@
 // FUNCTION: LEGORACERS2 0x479bc0
 int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 {
-	Vector edge = Vector(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
+	Vector edge = Vector(m_Pos[3].m_x - m_Pos[0].m_x, m_Pos[3].m_y - m_Pos[0].m_y, m_Pos[3].m_z - m_Pos[0].m_z);
 	if (edge.GetLengthSquared() < 0.0001f) {
 		return 0;
 	}
 
 	cVertexBuffer* vb = p_mesh->FUN_inline_GetVertices();
-	int bytes = m_id << 2;
+	int bytes = m_Id << 2;
 	if (!vb->Open(bytes, 4, 1, 0)) {
 		return 0;
 	}
 	vb->SetVertex(bytes);
 
-	const Vector* pos = m_pos;
-	const cTextureUV* uv = m_uv;
-	const cBGRA* color = m_color;
+	const Vector* pos = m_Pos;
+	const cTextureUV* uv = m_Uv;
+	const cBGRA* color = m_Color;
 	for (int i = 4; i != 0; i--) {
 		vb->SetVector(*pos);
 		vb->SetColour(*color);
@@ -44,7 +44,7 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, Vector& p_side, Vector& p_delta)
 {
 	p_delta = p_pos;
-	p_delta -= m_last;
+	p_delta -= Pos;
 	float x = (p_dir.m_z * p_delta.m_y) - (p_delta.m_z * p_dir.m_y);
 	float y = (p_delta.m_z * p_dir.m_x) - (p_dir.m_z * p_delta.m_x);
 	p_side.m_z = (p_delta.m_x * p_dir.m_y) - (p_dir.m_x * p_delta.m_y);
@@ -60,19 +60,19 @@ int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, V
 	y = len * y;
 	p_side.m_y = y;
 	p_side.m_z = len * p_side.m_z;
-	float half = m_width * 0.5f;
+	float half = TrackWidth * 0.5f;
 	float hx = x;
 	float hy = y;
 	p_side.m_x = hx * half;
 	p_side.m_y = hy * half;
 	p_side.m_z = p_side.m_z * half;
 	if (Side.m_x * Side.m_x + Side.m_y * Side.m_y + Side.m_z * Side.m_z < 0.00001f) {
-		Position[0] = m_last;
-		Position[1] = m_last;
+		Position[0] = Pos;
+		Position[1] = Pos;
 		Position[0] -= p_side;
 		Position[1] += p_side;
 	}
-	m_last = p_pos;
+	Pos = p_pos;
 	Side = p_side;
 	Dir = p_delta;
 	return 1;
@@ -81,38 +81,38 @@ int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, V
 // FUNCTION: LEGORACERS2 0x479e80
 cWheelTrack::cWheelTrack()
 {
-	m_width = 0.0f;
+	TrackWidth = 0.0f;
 	Position[0] = Vector(0.0f, 0.0f, 0.0f);
 	Position[1] = Vector(0.0f, 0.0f, 0.0f);
-	m_color = cBGRA(0, 0, 0, 0);
-	m_last = Vector(0.0f, 0.0f, 0.0f);
+	Colour = cBGRA(0, 0, 0, 0);
+	Pos = Vector(0.0f, 0.0f, 0.0f);
 	Side = Vector(0.0f, 0.0f, 0.0f);
 	Dir = Vector(0.0f, 0.0f, 0.0f);
-	m_active = 0;
-	m_index = 0;
-	m_age = 0.0f;
+	InUse = 0;
+	QuadIndex = 0;
+	TextureCoord = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
 void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const cBGRA* p_color, cEffectSkidmarks* p_skid)
 {
-	m_width = p_width;
+	TrackWidth = p_width;
 	Position[0] = *p_pos;
 	Position[1] = *p_pos;
-	m_color = *p_color;
-	m_last = *p_pos;
+	Colour = *p_color;
+	Pos = *p_pos;
 	Side = Vector(0.0f, 0.0f, 0.0f);
-	m_active = 1;
+	InUse = 1;
 	Dir = Vector(0.0f, 0.0f, 0.0f);
-	m_index = p_skid->GetNewQuadIndex();
+	QuadIndex = p_skid->GetNewQuadIndex();
 }
 
 // A texture coordinate pair built in place (the original builds each one in a stack temporary).
 struct sSkidUVC : public cTextureUV {
 	sSkidUVC(float p_u, float p_v)
 	{
-		m_u = p_u;
-		m_v = p_v;
+		U = p_u;
+		V = p_v;
 	}
 };
 
@@ -121,50 +121,50 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 {
 	Vector delta;
 	Vector side;
-	p_quad.m_id = m_index;
+	p_quad.m_Id = QuadIndex;
 	if (!CalculateDirections(p_pos, p_dir, side, delta)) {
 		return 0;
 	}
 	float len = delta.GetLengthSquared();
-	float t = MADD(FDIV(sqrtf(len), m_width), p_skid->GetTextureAspectRatio(), m_age);
-	p_quad.m_pos[0] = Position[0];
-	p_quad.m_pos[1] = Position[1];
-	p_quad.m_pos[2] = p_pos;
-	p_quad.m_pos[3] = p_pos;
-	p_quad.m_pos[2] -= side;
-	p_quad.m_pos[3] += side;
-	p_quad.m_color[0] = m_color;
-	p_quad.m_color[1] = m_color;
-	p_quad.m_color[2] = p_color;
-	p_quad.m_color[3] = p_color;
-	p_quad.m_uv[0] = sSkidUVC(0.0f, m_age);
-	p_quad.m_uv[1] = sSkidUVC(1.0f, m_age);
-	p_quad.m_uv[2] = sSkidUVC(0.0f, t);
-	p_quad.m_uv[3] = sSkidUVC(1.0f, t);
-	if ((p_skid->m_flags & 3) == 0) {
-		Position[1] = p_quad.m_pos[3];
-		Position[0] = p_quad.m_pos[2];
-		m_color = p_quad.m_color[2];
-		m_age = t;
-		m_index = p_skid->GetNewQuadIndex();
+	float t = MADD(FDIV(sqrtf(len), TrackWidth), p_skid->GetTextureAspectRatio(), TextureCoord);
+	p_quad.m_Pos[0] = Position[0];
+	p_quad.m_Pos[1] = Position[1];
+	p_quad.m_Pos[2] = p_pos;
+	p_quad.m_Pos[3] = p_pos;
+	p_quad.m_Pos[2] -= side;
+	p_quad.m_Pos[3] += side;
+	p_quad.m_Color[0] = Colour;
+	p_quad.m_Color[1] = Colour;
+	p_quad.m_Color[2] = p_color;
+	p_quad.m_Color[3] = p_color;
+	p_quad.m_Uv[0] = sSkidUVC(0.0f, TextureCoord);
+	p_quad.m_Uv[1] = sSkidUVC(1.0f, TextureCoord);
+	p_quad.m_Uv[2] = sSkidUVC(0.0f, t);
+	p_quad.m_Uv[3] = sSkidUVC(1.0f, t);
+	if ((p_skid->RenderFrameCounter & 3) == 0) {
+		Position[1] = p_quad.m_Pos[3];
+		Position[0] = p_quad.m_Pos[2];
+		Colour = p_quad.m_Color[2];
+		TextureCoord = t;
+		QuadIndex = p_skid->GetNewQuadIndex();
 		return 1;
 	}
-	p_quad.m_id = m_index;
+	p_quad.m_Id = QuadIndex;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47a200
 void cWheelTrack::Close()
 {
-	m_width = 0.0f;
+	TrackWidth = 0.0f;
 	Position[0] = Vector(0.0f, 0.0f, 0.0f);
 	Position[1] = Vector(0.0f, 0.0f, 0.0f);
-	m_last = Vector(0.0f, 0.0f, 0.0f);
+	Pos = Vector(0.0f, 0.0f, 0.0f);
 	Side = Vector(0.0f, 0.0f, 0.0f);
 	Dir = Vector(0.0f, 0.0f, 0.0f);
-	m_color = cBGRA(0, 0, 0, 0);
-	m_active = 0;
-	m_index = 0;
+	Colour = cBGRA(0, 0, 0, 0);
+	InUse = 0;
+	QuadIndex = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47a2b0
@@ -181,16 +181,16 @@ int IsPower2(int p_value)
 
 // FUNCTION: LEGORACERS2 0x47a2d0
 cEffectSkidmarks::cEffectSkidmarks(eTrailType p_type, int p_maxQuads, int p_capacity)
-	: m_type(p_type)
+	: Type(p_type)
 {
-	m_flags = 0;
-	m_capacity = p_capacity;
-	m_used = 0;
-	m_counter = 0;
-	m_maxQuads = p_maxQuads;
-	m_mask = p_maxQuads - 1;
+	RenderFrameCounter = 0;
+	MaxWheelTracks = p_capacity;
+	WheelTracksNum = 0;
+	QuadsNum = 0;
+	MaxQuads = p_maxQuads;
+	QuadsWarper = p_maxQuads - 1;
 	WheelTracks = 0;
-	m_mesh = 0;
+	pRenderGroup = 0;
 	if (!IsPower2(p_maxQuads)) {
 		Fatal("MaxQuads in Skidmark should be power of 2.");
 	}
@@ -200,10 +200,10 @@ cEffectSkidmarks::cEffectSkidmarks(eTrailType p_type, int p_maxQuads, int p_capa
 // FUNCTION: LEGORACERS2 0x47a330
 void cEffectSkidmarks::Reset()
 {
-	m_used = 0;
-	m_counter = 0;
-	cVertexBuffer* vb = m_mesh->FUN_inline_GetVertices();
-	int count = m_maxQuads * 4;
+	WheelTracksNum = 0;
+	QuadsNum = 0;
+	cVertexBuffer* vb = pRenderGroup->FUN_inline_GetVertices();
+	int count = MaxQuads * 4;
 	if (vb->Open(0, count, 1, 0) == 1) {
 		vb->SetVertex(0);
 		for (int i = count; i > 0; i--) {
@@ -213,14 +213,14 @@ void cEffectSkidmarks::Reset()
 			pos.m_z = 0;
 			vb->SetVector(pos);
 			cBGRA color;
-			color.m_blue = 0;
-			color.m_green = 0;
-			color.m_red = 0;
-			color.m_alpha = 0;
+			color.Blue = 0;
+			color.Green = 0;
+			color.Red = 0;
+			color.Alpha = 0;
 			vb->SetColour(color);
 			cTextureUV uv;
-			uv.m_u = 0;
-			uv.m_v = 0;
+			uv.U = 0;
+			uv.V = 0;
 			vb->SetTextureCoord(0, uv);
 			vb->SetNextVertex();
 		}
@@ -240,49 +240,49 @@ void cEffectSkidmarks::Initialise()
 		Fatal("Skidmark Effects already initialised.");
 	}
 
-	WheelTracks = new cWheelTrack[m_capacity];
-	m_counter = 0;
-	m_used = 0;
+	WheelTracks = new cWheelTrack[MaxWheelTracks];
+	QuadsNum = 0;
+	WheelTracksNum = 0;
 
 	cShadeProps desc;
-	desc.m_diffuse = cRGBA(0, 0, 0, 0);
-	desc.m_ambient = cRGBA(0, 0, 0, 0);
-	desc.m_specular = cRGBA(0, 0, 0, 0);
-	desc.m_emissive = 0.0f;
-	desc.m_opacity = 1.0f;
-	desc.m_blend = tSubtractiveColour;
-	desc.m_power = 0.0f;
-	m_tex = gpRenderer->LoadMaterial(desc, 0);
+	desc.m_Diffuse = cRGBA(0, 0, 0, 0);
+	desc.m_Ambient = cRGBA(0, 0, 0, 0);
+	desc.m_Specular = cRGBA(0, 0, 0, 0);
+	desc.m_Emissive = 0.0f;
+	desc.m_Opacity = 1.0f;
+	desc.m_Blend = tSubtractiveColour;
+	desc.m_Power = 0.0f;
+	MaterialIndex = gpRenderer->LoadMaterial(desc, 0);
 
-	switch (m_type) {
+	switch (Type) {
 	case tIceCracks:
-		m_textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", tMapTypeBase, -1, 1, 1);
+		Textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	case tCorkScrewTrail:
-		m_textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", tMapTypeBase, -1, 1, 1);
-		m_textures[1] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", tMapTypeBase, -1, 1, 1);
+		Textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", tMapTypeBase, -1, 1, 1);
+		Textures[1] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	case tTyreSkidmarks:
-		m_textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", tMapTypeBase, -1, 1, 1);
+		Textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	}
 
-	m_mesh = new cRenderGroup;
-	int numVerts = m_maxQuads * 4;
-	int numIndices = m_maxQuads * 6;
-	m_mesh->m_pVertexBuffer = cRenderer::Instance()->CreateVertexBuffer(0xd, numVerts, 1, 1);
-	m_mesh->m_pPrimitiveBuffer = cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices);
-	m_mesh->FUN_inline_SetMaterial(m_tex);
-	m_mesh->FUN_inline_SetFlag(0x40);
-	m_mesh->FUN_inline_SetFlag(1);
-	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textures[0], 0, 3);
+	pRenderGroup = new cRenderGroup;
+	int numVerts = MaxQuads * 4;
+	int numIndices = MaxQuads * 6;
+	pRenderGroup->m_pVertexBuffer = cRenderer::Instance()->CreateVertexBuffer(0xd, numVerts, 1, 1);
+	pRenderGroup->pPrimitiveBuffer = cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices);
+	pRenderGroup->FUN_inline_SetMaterial(MaterialIndex);
+	pRenderGroup->FUN_inline_SetFlag(0x40);
+	pRenderGroup->FUN_inline_SetFlag(1);
+	pRenderGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	pRenderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, Textures[0], 0, 3);
 
 	short pattern[6] = {0, 1, 2, 2, 1, 3};
-	cPrimitiveBuffer* indices = m_mesh->FUN_inline_GetIndices();
+	cPrimitiveBuffer* indices = pRenderGroup->FUN_inline_GetIndices();
 	if (indices->Open(0, 0, 1) == 1) {
-		unsigned short* index = indices->m_vertexIndices;
-		for (int i = 0; i < m_maxQuads; i++) {
+		unsigned short* index = indices->m_pVertexIndices;
+		for (int i = 0; i < MaxQuads; i++) {
 			int base = i * 4;
 			for (int corner = 0; corner < 6; corner++) {
 				*index++ = base + pattern[corner];
@@ -292,7 +292,7 @@ void cEffectSkidmarks::Initialise()
 	}
 
 	Reset();
-	cRenderer::Instance()->FinaliseRenderGroup(*m_mesh);
+	cRenderer::Instance()->FinaliseRenderGroup(*pRenderGroup);
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
@@ -301,21 +301,21 @@ void cEffectSkidmarks::Shutdown()
 	if (!IsInitialised()) {
 		Fatal("Skidmark Effect already shut down.");
 	}
-	delete m_mesh;
-	m_mesh = 0;
-	switch (m_type) {
+	delete pRenderGroup;
+	pRenderGroup = 0;
+	switch (Type) {
 	case tTyreSkidmarks:
-		gpRenderer->UnloadTexture(m_textures[0], 1);
+		gpRenderer->UnloadTexture(Textures[0], 1);
 		break;
 	case tCorkScrewTrail:
-		gpRenderer->UnloadTexture(m_textures[1], 1);
-		gpRenderer->UnloadTexture(m_textures[0], 1);
+		gpRenderer->UnloadTexture(Textures[1], 1);
+		gpRenderer->UnloadTexture(Textures[0], 1);
 		break;
 	case tIceCracks:
-		gpRenderer->UnloadTexture(m_textures[0], 1);
+		gpRenderer->UnloadTexture(Textures[0], 1);
 		break;
 	}
-	gpRenderer->UnloadMaterial(m_tex);
+	gpRenderer->UnloadMaterial(MaterialIndex);
 	delete WheelTracks;
 	WheelTracks = 0;
 }
@@ -323,34 +323,34 @@ void cEffectSkidmarks::Shutdown()
 // FUNCTION: LEGORACERS2 0x47a770
 int cEffectSkidmarks::GetNewQuadIndex()
 {
-	return m_mask & m_counter++;
+	return QuadsWarper & QuadsNum++;
 }
 
 // FUNCTION: LEGORACERS2 0x47a780
 int cEffectSkidmarks::StartSkidmark(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour)
 {
-	int used = m_used;
+	int used = WheelTracksNum;
 	int i;
 	for (i = 0; i < used; i++) {
-		if (WheelTracks[i].m_active == 0) {
+		if (WheelTracks[i].InUse == 0) {
 			WheelTracks[i].Open(p_life, &p_pos, (int) &p_dir, &p_colour, this);
 			return i;
 		}
 	}
-	if (used >= m_capacity) {
+	if (used >= MaxWheelTracks) {
 		return -1;
 	}
 	WheelTracks[used].Open(p_life, &p_pos, (int) &p_dir, &p_colour, this);
-	m_used++;
+	WheelTracksNum++;
 	return used;
 }
 
 // FUNCTION: LEGORACERS2 0x47a810
 int cEffectSkidmarks::GetRealNumQuads()
 {
-	int n = m_counter;
-	if (n > m_maxQuads) {
-		n = m_maxQuads;
+	int n = QuadsNum;
+	if (n > MaxQuads) {
+		n = MaxQuads;
 	}
 	return n;
 }
@@ -359,12 +359,12 @@ int cEffectSkidmarks::GetRealNumQuads()
 void cEffectSkidmarks::AddSkidmark(int p_index, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color)
 {
 	sSkidQuad quad;
-	if (gpRenderer->m_detailLevel > 5 && p_index >= 0) {
+	if (gpRenderer->DetailLevel > 5 && p_index >= 0) {
 		if (WheelTracks[p_index].GenerateStrip(quad, p_pos, p_dir, p_color, this)) {
-			if (quad.SetQuad(m_mesh)) {
+			if (quad.SetQuad(pRenderGroup)) {
 				int n = GetRealNumQuads();
-				m_mesh->FUN_inline_SetNumPrims(n * 2);
-				m_mesh->FUN_inline_SetNumVertices(n << 2);
+				pRenderGroup->FUN_inline_SetNumPrims(n * 2);
+				pRenderGroup->FUN_inline_SetNumVertices(n << 2);
 			}
 		}
 	}
@@ -382,20 +382,20 @@ void cEffectSkidmarks::CloseSkidmark(int& p_index)
 // FUNCTION: LEGORACERS2 0x47a8d0
 int cEffectSkidmarks::Update()
 {
-	m_flags++;
+	RenderFrameCounter++;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47a8e0
 void cEffectSkidmarks::Render()
 {
-	if (m_mesh->m_numFaces > 0) { // PS2 NumFaces: unsigned short
-		cRenderCache* drawer = gpRenderer->m_caches[0];
+	if (pRenderGroup->NumFaces > 0) { // PS2 NumFaces: unsigned short
+		cRenderCache* drawer = gpRenderer->Caches[0];
 		cRenderCache* drawer2 = drawer;
-		int n = drawer2->m_tableSize - 1;
-		int sh = drawer->m_shift;
+		int n = drawer2->m_TableSize - 1;
+		int sh = drawer->m_Shift;
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->Add(tEffectRenderer, 0, this, n << sh);
+		renderer->Caches[0]->Add(tEffectRenderer, 0, this, n << sh);
 	}
 }
 
@@ -403,21 +403,21 @@ void cEffectSkidmarks::Render()
 void cEffectSkidmarks::RenderDirectly(void*)
 {
 	gpRenderer->SetNoWorldMatrix();
-	gpRenderer->ProcessAndRenderGeometry(*m_mesh);
-	if (m_type == tCorkScrewTrail) {
-		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
+	gpRenderer->ProcessAndRenderGeometry(*pRenderGroup);
+	if (Type == tCorkScrewTrail) {
+		int* material = (int*) gpRenderer->GetMaterial(pRenderGroup->FUN_inline_GetMaterial());
 		material[0x12] = 2;
-		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_textures[1]);
-		gpRenderer->ProcessAndRenderGeometry(*m_mesh);
+		FUN_inline_SetStageTex(&pRenderGroup->FUN_inline_GetLayers()->Blends[0], Textures[1]);
+		gpRenderer->ProcessAndRenderGeometry(*pRenderGroup);
 		material[0x12] = 6;
-		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_textures[0]);
+		FUN_inline_SetStageTex(&pRenderGroup->FUN_inline_GetLayers()->Blends[0], Textures[0]);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47a990
 float cEffectSkidmarks::GetTextureAspectRatio()
 {
-	switch (m_type) {
+	switch (Type) {
 	case tTyreSkidmarks:
 		return 4.0f;
 	case tCorkScrewTrail:

@@ -22,35 +22,35 @@ struct sIceVecPair {
 struct sIceShardHead {
 	sIceShardHead(int p_type); // 0x485d00
 
-	int m_type;      // 0x00 ePrimType UNSURE-NAME
-	int m_blend;     // 0x04 eTransparencyType UNSURE-NAME
-	short m_flags;   // 0x08 UNSURE-NAME
+	int m_Type;      // 0x00 ePrimType UNSURE-NAME
+	int m_Blend;     // 0x04 eTransparencyType UNSURE-NAME
+	short m_Flags;   // 0x08 UNSURE-NAME
 	short m_unk0x0a; // 0x0a
-	int m_texture;   // 0x0c UNSURE-NAME
+	int m_Texture;   // 0x0c UNSURE-NAME
 };
 
 // A vertex of a shard's triangle: position, colour, texture coordinates. Overlays
 // sIceShard::m_vertices, which is declared as sIceVecPair for its constructor iterator.
 struct sIceVertex {
-	Vector m_pos;
-	unsigned int m_color;
-	cTextureUV m_uv;
+	Vector m_Pos;
+	unsigned int m_Color;
+	cTextureUV m_Uv;
 };
 
 // One of the 16 shards (0x84 bytes).
 // SIZE 0x84
 struct sIceShard {
-	sIceShard() : m_head(0) {}
+	sIceShard() : m_Head(0) {}
 
-	sIceShardHead m_head;       // 0x00 UNSURE-NAME
-	sIceVecPair m_vertices[3];  // 0x10 three sIceVertex UNSURE-NAME
-	Vector m_centre;            // 0x58 pivot of the spin UNSURE-NAME
+	sIceShardHead m_Head;       // 0x00 UNSURE-NAME
+	sIceVecPair m_Vertices[3];  // 0x10 three sIceVertex UNSURE-NAME
+	Vector m_Centre;            // 0x58 pivot of the spin UNSURE-NAME
 	char m_unk0x64[0x0c];       // 0x64
-	Vector m_velocity;          // 0x70 UNSURE-NAME
-	float m_spinSin;            // 0x7c sine of the spin step UNSURE-NAME
-	float m_spinCos;            // 0x80 cosine of the spin step UNSURE-NAME
+	Vector m_Velocity;          // 0x70 UNSURE-NAME
+	float m_SpinSin;            // 0x7c sine of the spin step UNSURE-NAME
+	float m_SpinCos;            // 0x80 cosine of the spin step UNSURE-NAME
 
-	sIceVertex* FUN_inline_Vertices() { return (sIceVertex*) m_vertices; }
+	sIceVertex* FUN_inline_Vertices() { return (sIceVertex*) m_Vertices; }
 };
 
 // Start shape of one shard: the centre offset (0, m_MaxHeight, 0), two outer vertices on a ring of
@@ -58,10 +58,10 @@ struct sIceShard {
 struct sIceShardDirs {
 	sIceShardDirs() {}
 
-	Vector m_centre; // 0x00 (named members: an array of Vector would need the vector constructor iterator)
-	Vector m_outer1; // 0x0c
-	Vector m_outer2; // 0x18
-	Vector m_inner;  // 0x24
+	Vector m_Centre; // 0x00 (named members: an array of Vector would need the vector constructor iterator)
+	Vector m_Outer1; // 0x0c
+	Vector m_Outer2; // 0x18
+	Vector m_Inner;  // 0x24
 };
 
 
@@ -113,12 +113,12 @@ public:
 	int DropASpike();
 	void ShatterSpike();
 
-	int m_textureHandle;       // 0x194 UNSURE-NAME
-	sIceShard m_shards[16];    // 0x198 UNSURE-NAME
-	float m_heightOffset;      // 0x9d8 height above m_basePosition UNSURE-NAME
-	Vector m_basePosition;     // 0x9dc buried start position UNSURE-NAME
-	Vector m_spikePosition;    // 0x9e8 UNSURE-NAME
-	int m_shardColour;         // 0x9f4 fading vertex colour UNSURE-NAME
+	int m_TextureHandle;       // 0x194 UNSURE-NAME
+	sIceShard m_Shards[16];    // 0x198 UNSURE-NAME
+	float m_HeightOffset;      // 0x9d8 height above m_basePosition UNSURE-NAME
+	Vector m_BasePosition;     // 0x9dc buried start position UNSURE-NAME
+	Vector m_SpikePosition;    // 0x9e8 UNSURE-NAME
+	int m_ShardColour;         // 0x9f4 fading vertex colour UNSURE-NAME
 };
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).

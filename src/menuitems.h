@@ -71,7 +71,7 @@ public:
 	// Initialise on the PS2, multidef there (an in-class definition); kept apart from the derived items'
 	// out-of-line copies (0x416b80) because an inline COMDAT folds only with inline ones.
 	// FUNCTION: LEGORACERS2 0x419720
-	virtual void Initialise(cFont* p_font) { m_font = p_font; }
+	virtual void Initialise(cFont* p_font) { pFont = p_font; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                            // 0x4038d0
 	virtual void End();                                              // 0x419760: shut down
@@ -79,18 +79,18 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);       // 0x419a00: clip
 
-	cOverlay* m_brackets[2]; // 0x04
-	int m_active;                  // 0x0c
-	int m_id;                      // 0x10
-	int m_wrap;                    // 0x14
-	cFont* m_font;                 // 0x18
-	int m_needsMenuBox;                 // 0x1c
-	int m_needsTab;                 // 0x20
-	int m_separateFromMenu;                 // 0x24
-	sPoint m_boundsMin;           // 0x28
-	sPoint m_boundsMax;           // 0x30
-	sPoint m_menuItemTabBoundMin;             // 0x38
-	sPoint m_menuItemTabBoundMax;             // 0x40
+	cOverlay* Brackets[2]; // 0x04
+	int Active;                  // 0x0c
+	int Id;                      // 0x10
+	int Wrap;                    // 0x14
+	cFont* pFont;                 // 0x18
+	int NeedsMenuBox;                 // 0x1c
+	int NeedsTab;                 // 0x20
+	int SeparateFromMenu;                 // 0x24
+	sPoint BoundsMin;           // 0x28
+	sPoint BoundsMax;           // 0x30
+	sPoint MenuItemTabBoundMin;             // 0x38
+	sPoint MenuItemTabBoundMax;             // 0x40
 };
 
 // Volume slider: a text, a bar and its markers.
@@ -110,12 +110,12 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x419ff0
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41a120
 
-	float m_value;               // 0x48
-	float m_step;                // 0x4c
-	int m_flags;                 // 0x50 bit 0: effects volume, bit 1: music volume
-	cTextString* m_text;        // 0x54
-	sPoint m_pos;                 // 0x58 PS2 sPoint
-	cOverlay* m_sprites[4]; // 0x60
+	float m_Value;               // 0x48
+	float m_Step;                // 0x4c
+	int m_Flags;                 // 0x50 bit 0: effects volume, bit 1: music volume
+	cTextString* m_pText;        // 0x54
+	sPoint m_Pos;                 // 0x58 PS2 sPoint
+	cOverlay* m_Sprites[4]; // 0x60
 };
 
 // Slider with a thumb, a label per step and a text at each end.
@@ -139,16 +139,16 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41a810
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41aa50
 
-	sPoint m_pos;                  // 0x48
-	float m_width;                // 0x50
-	float m_value;                // 0x54
-	float m_step;                 // 0x58
-	float m_shown;                // 0x5c
-	float m_speed;                // 0x60
-	int m_dragging;               // 0x64
-	char* m_labels;               // 0x68 0x18-byte names
-	cTextString* m_texts[3];     // 0x6c
-	cOverlay* m_sprites[4]; // 0x78
+	sPoint m_Pos;                  // 0x48
+	float m_Width;                // 0x50
+	float m_Value;                // 0x54
+	float m_Step;                 // 0x58
+	float m_Shown;                // 0x5c
+	float m_Speed;                // 0x60
+	int m_Dragging;               // 0x64
+	char* m_pLabels;               // 0x68 0x18-byte names
+	cTextString* m_Texts[3];     // 0x6c
+	cOverlay* m_Sprites[4]; // 0x78
 };
 
 // Two state switch with a text.
@@ -156,7 +156,7 @@ public:
 // VTABLE: LEGORACERS2 0x530368
 class cOnOff : public cMenuItem {
 public:
-	cOnOff() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
+	cOnOff() : cMenuItem(-1), m_pText(0) {} // inline in the front-end (0x41c890)
 	void Begin(int p_id, const sPoint& p_pos, int p_state, int p_noCentre, int p_wrap);
 	void FindMaxOnOffStringBounds(sPoint& p_min, sPoint& p_max); // bounds over both states
 
@@ -167,8 +167,8 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ae70
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41afd0
 
-	int m_state;          // 0x48
-	cTextString* m_text; // 0x4c
+	int m_State;          // 0x48
+	cTextString* m_pText; // 0x4c
 };
 
 // Choice between two options with the mouse (five texts).
@@ -190,10 +190,10 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41b550
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41b740
 
-	int m_selected;               // 0x48
-	cTextString* m_texts[5];     // 0x4c
-	sPoint m_mouse;                // 0x60
-	int m_hover;                  // 0x68
+	int YesNoValue;               // 0x48
+	cTextString* pYesNoStrings[5];     // 0x4c
+	sPoint MousePosition;                // 0x60
+	int MouseActiveOption;                  // 0x68
 };
 
 // Number spinner (0 - 99 / 0 - 999) with a text.
@@ -201,7 +201,7 @@ public:
 // VTABLE: LEGORACERS2 0x530350
 class cNumberSelect : public cMenuItem {
 public:
-	cNumberSelect() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
+	cNumberSelect() : cMenuItem(-1), m_pText(0) {} // inline in the front-end (0x41c890)
 	void ConvertValueToText();                                  // PS2 name: format m_value into m_digits
 	void Begin(int p_id, const sPoint& p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
@@ -212,11 +212,11 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ba30
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41bab0
 
-	int m_min;            // 0x48
-	int m_max;            // 0x4c
-	int m_value;          // 0x50
-	char m_digits[4];     // 0x54
-	cTextString* m_text; // 0x58
+	int m_Min;            // 0x48
+	int m_Max;            // 0x4c
+	int m_Value;          // 0x50
+	char m_Digits[4];     // 0x54
+	cTextString* m_pText; // 0x58
 public: // PS2 method names
 };
 
@@ -225,7 +225,7 @@ public: // PS2 method names
 // VTABLE: LEGORACERS2 0x52fafc
 class cStringSelect : public cMenuItem {
 public:
-	cStringSelect() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
+	cStringSelect() : cMenuItem(-1), m_Count(0), m_Selected(0), m_pText(0) {} // inline in the front-end (0x41c890)
 	~cStringSelect() {}
 	void SetText(int p_index);                      // show an entry
 	void Begin(int p_id, const sPoint& p_pos, int* p_labels, int p_count, int p_selected,
@@ -238,13 +238,13 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41be30
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41bec0
 
-	int m_labels[10];     // 0x48
-	int m_numbers[10];    // 0x70
-	int m_count;          // 0x98
-	int m_selected;       // 0x9c
-	cTextString* m_text; // 0xa0
-	float m_scale;        // 0xa4
-	float m_width;        // 0xa8
+	int m_Labels[10];     // 0x48
+	int m_Numbers[10];    // 0x70
+	int m_Count;          // 0x98
+	int m_Selected;       // 0x9c
+	cTextString* m_pText; // 0xa0
+	float m_Scale;        // 0xa4
+	float m_Width;        // 0xa8
 };
 
 #endif // MENUITEMS_H

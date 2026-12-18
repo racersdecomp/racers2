@@ -11,17 +11,17 @@
 struct sInitSpinner : public sInitCObject {
 	sInitSpinner(const sInitCObject& p_head, const Vector& p_axis, float p_speed, const Vector& p_direction,
 		float p_range, float p_moveSpeed, float p_start)
-		: sInitCObject(p_head), m_axis(p_axis), m_speed(p_speed), m_direction(p_direction), m_range(p_range),
-		  m_moveSpeed(p_moveSpeed), m_start(p_start)
+		: sInitCObject(p_head), m_Axis(p_axis), m_Speed(p_speed), m_Direction(p_direction), m_Range(p_range),
+		  m_MoveSpeed(p_moveSpeed), m_Start(p_start)
 	{
 	}
 
-	Vector m_axis;           // 0x34 spin axis
-	float m_speed;          // 0x40 spin speed (revolutions per second at 60 frames per second?)
-	Vector m_direction;      // 0x44 direction of the back-and-forth movement
-	float m_range;          // 0x50 movement range (offsets are kept in 0 .. m_range)
-	float m_moveSpeed;      // 0x54 movement speed
-	float m_start;          // 0x58 starting offset
+	Vector m_Axis;           // 0x34 spin axis
+	float m_Speed;          // 0x40 spin speed (revolutions per second at 60 frames per second?)
+	Vector m_Direction;      // 0x44 direction of the back-and-forth movement
+	float m_Range;          // 0x50 movement range (offsets are kept in 0 .. m_range)
+	float m_MoveSpeed;      // 0x54 movement speed
+	float m_Start;          // 0x58 starting offset
 	int m_unk0x5c;           // 0x5c (not set by the initialiser)
 };
 
@@ -38,16 +38,16 @@ public:
 
 	void CalculateRotationQuat();
 
-	sInitSpinner* FUN_inline_Desc() { return (sInitSpinner*) m_desc; }
-	cAtomPhysics* FUN_inline_Body() { return m_parent->m_pPhysicsObject; }
+	sInitSpinner* FUN_inline_Desc() { return (sInitSpinner*) pDesc; }
+	cAtomPhysics* FUN_inline_Body() { return pParent->pPhysicsObject; }
 
-	Vector m_axis;      // 0x58
-	float m_speed;     // 0x64
-	float m_angle;     // 0x68 rotation per frame
-	Quaternion m_rot;       // 0x6c rotation per frame
-	int m_direction;   // 0x7c 1 / -1, 0 when not moving
-	float m_offset;    // 0x80
-	Vector m_basePos; // 0x84
+	Vector m_Axis;      // 0x58
+	float m_Speed;     // 0x64
+	float m_Angle;     // 0x68 rotation per frame
+	Quaternion m_Rot;       // 0x6c rotation per frame
+	int m_Direction;   // 0x7c 1 / -1, 0 when not moving
+	float m_Offset;    // 0x80
+	Vector m_BasePos; // 0x84
 };
 
 // Factory registered as "cSpinner" (gRegisterSpinner).

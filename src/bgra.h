@@ -16,7 +16,7 @@ public:
 	// explosion debris 0x472900, the waterfall zero colour; PS2 ThunderBall::ActivateWeapon stores its two colour
 	// members in this order too). int parameters so that literal arguments pick this overload, not the one below.
 	cBGRA(int p_r, int p_g, int p_b, int p_a)
-		: m_blue(p_b), m_green(p_g), m_red(p_r), m_alpha(p_a)
+		: Blue(p_b), Green(p_g), Red(p_r), Alpha(p_a)
 	{
 	}
 	// Channels computed as unsigned values, stored in argument order red, green, blue, alpha (the skid mark colour,
@@ -24,10 +24,10 @@ public:
 	// parameter type is inferred from the arguments.
 	cBGRA(unsigned int p_r, unsigned int p_g, unsigned int p_b, unsigned int p_a)
 	{
-		m_red = p_r;
-		m_green = p_g;
-		m_blue = p_b;
-		m_alpha = p_a;
+		Red = p_r;
+		Green = p_g;
+		Blue = p_b;
+		Alpha = p_a;
 	}
 	// From a packed 0xAARRGGBB value: one dword store (the shockwave sparks' 0xffff8000, 0x48ae20; the PS2 caller
 	// also stores the packed word into the temporary).
@@ -40,18 +40,18 @@ public:
 	// of line, ours inline it (their nested budgets, ~330 / ~125 IL, exceed its ~70): open (notes/workers/exc1.md).
 	// FUNCTION: LEGORACERS2 0x474280
 	cBGRA(int p_packed)
-		: m_blue(p_packed & 0xff), m_green((p_packed >> 8) & 0xff), m_red((p_packed >> 16) & 0xff),
-		  m_alpha((unsigned int) p_packed >> 24)
+		: Blue(p_packed & 0xff), Green((p_packed >> 8) & 0xff), Red((p_packed >> 16) & 0xff),
+		  Alpha((unsigned int) p_packed >> 24)
 	{
 	}
 
 	// From four bytes red, green, blue, alpha (the laser description colour, 0x478110; was laser.h sLaserColor).
 	cBGRA(const unsigned char* p_rgba)
 	{
-		m_red = p_rgba[0];
-		m_green = p_rgba[1];
-		m_blue = p_rgba[2];
-		m_alpha = p_rgba[3];
+		Red = p_rgba[0];
+		Green = p_rgba[1];
+		Blue = p_rgba[2];
+		Alpha = p_rgba[3];
 	}
 
 	// From a cRGBA, out of line (0x4403d0, legobrick.cpp; the collision spark colour of 0x4403f0). The three collision
@@ -64,10 +64,10 @@ public:
 	// From a cRGBA (sea / waterfall / steam point description colour).
 	void FUN_inline_SetRGBA(const cRGBA& p_rgba)
 	{
-		m_red = p_rgba.m_r;
-		m_green = p_rgba.m_g;
-		m_blue = p_rgba.m_b;
-		m_alpha = p_rgba.m_a;
+		Red = p_rgba.Red;
+		Green = p_rgba.Green;
+		Blue = p_rgba.Blue;
+		Alpha = p_rgba.Alpha;
 	}
 
 	// Scales all four channels by p_scale (0..1), taken as a byte fraction clamped to 0..255 (PS2 operator*=(float)).
@@ -80,26 +80,26 @@ public:
 		else if (scale > 0xff) {
 			scale = 0xff;
 		}
-		m_red = (m_red * scale) >> 8;
-		m_green = (m_green * scale) >> 8;
-		m_blue = (m_blue * scale) >> 8;
-		m_alpha = (m_alpha * scale) >> 8;
+		Red = (Red * scale) >> 8;
+		Green = (Green * scale) >> 8;
+		Blue = (Blue * scale) >> 8;
+		Alpha = (Alpha * scale) >> 8;
 		return *this;
 	}
 
 	// Scales all four channels by p_scale / 256 (a fixed-point or precomputed byte scale).
 	void FUN_inline_Scale(unsigned int p_scale)
 	{
-		m_red = (m_red * p_scale) >> 8;
-		m_green = (m_green * p_scale) >> 8;
-		m_blue = (m_blue * p_scale) >> 8;
-		m_alpha = (m_alpha * p_scale) >> 8;
+		Red = (Red * p_scale) >> 8;
+		Green = (Green * p_scale) >> 8;
+		Blue = (Blue * p_scale) >> 8;
+		Alpha = (Alpha * p_scale) >> 8;
 	}
 
-	unsigned char m_blue;
-	unsigned char m_green;
-	unsigned char m_red;
-	unsigned char m_alpha;
+	unsigned char Blue;
+	unsigned char Green;
+	unsigned char Red;
+	unsigned char Alpha;
 };
 
 #endif // BGRA_H

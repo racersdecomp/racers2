@@ -15,7 +15,7 @@
 struct cVectorRing {
 	void Build(const Vector& p_centre, const Vector& p_axis, float p_radius);
 
-	Vector m_pts[8]; // 0x00
+	Vector m_Pts[8]; // 0x00
 };
 
 // The 8 quads that wrap one segment of the beam, plus one spare dword.
@@ -27,8 +27,8 @@ struct cQuadRing {
 	void Build(const cVectorRing& p_ringA, const cVectorRing& p_ringB, const cBGRA& p_color);
 	void Render();
 
-	cPolygon m_quads[8]; // 0x00
-	unsigned char m_alpha; // 0x380
+	cPolygon m_Quads[8]; // 0x00
+	unsigned char m_Alpha; // 0x380
 };
 
 void PerpendicularVector(Vector& p_out, const Vector& p_axis);
@@ -40,19 +40,19 @@ typedef cWave cLaserCurveObj;
 // Description of a cLaserEffect (PS2 sInitLaser): the common head, then the laser's own fields - it is not a
 // placement, so it derives from sInitCObject and not from sObjectDesc. Field names are UNSURE-NAME.
 struct sInitLaser : public sInitCObject {
-	Vector m_start;          // 0x34
-	Vector m_end;            // 0x40
-	int m_curveType;         // 0x4c sWaveDesc::m_type; the same dword is copied to cLaserEffect::m_unk0x8c
-	unsigned char m_rgba[4]; // 0x50
-	float m_offset;          // 0x54
-	float m_amplitude;       // 0x58
-	float m_phase;           // 0x5c
-	float m_frequency;       // 0x60
-	float m_tailFraction;    // 0x64 UNSURE-NAME
-	int m_segmentCount;      // 0x68 UNSURE-NAME
-	float m_tubeRadius;      // 0x6c UNSURE-NAME
-	float m_spiralRadius;    // 0x70 UNSURE-NAME
-	float m_spiralTurns;     // 0x74 UNSURE-NAME
+	Vector m_Start;          // 0x34
+	Vector m_End;            // 0x40
+	int m_CurveType;         // 0x4c sWaveDesc::m_type; the same dword is copied to cLaserEffect::m_unk0x8c
+	unsigned char m_Rgba[4]; // 0x50
+	float m_Offset;          // 0x54
+	float m_Amplitude;       // 0x58
+	float m_Phase;           // 0x5c
+	float m_Frequency;       // 0x60
+	float m_TailFraction;    // 0x64 UNSURE-NAME
+	int m_SegmentCount;      // 0x68 UNSURE-NAME
+	float m_TubeRadius;      // 0x6c UNSURE-NAME
+	float m_SpiralRadius;    // 0x70 UNSURE-NAME
+	float m_SpiralTurns;     // 0x74 UNSURE-NAME
 };
 
 // SIZE 0xc8
@@ -70,20 +70,20 @@ public:
 	void Render();
 
 	char m_unk0x58[0x10];     // 0x58
-	Vector m_start;            // 0x68
-	Vector m_end;              // 0x74
-	Vector m_dir;              // 0x80
+	Vector m_Start;            // 0x68
+	Vector m_End;              // 0x74
+	Vector m_Dir;              // 0x80
 	int m_unk0x8c;            // 0x8c
-	cBGRA m_color;            // 0x90
-	sLaserCurve m_curve;      // 0x94
-	cLaserCurveObj* m_curveObj; // 0xa8
-	int m_tailAlphaStep;      // 0xac alpha drop per bolt behind the head; 0 = whole beam fades together. UNSURE-NAME
-	int m_count;              // 0xb0
-	float m_tubeRadius;       // 0xb4 UNSURE-NAME
-	float m_spiralRadius;     // 0xb8 distance of the bolt from the beam axis. UNSURE-NAME
-	float m_spiralTurns;      // 0xbc turns about the axis over the whole beam. UNSURE-NAME
-	cQuadRing* m_bolts;      // 0xc0
-	float m_time;             // 0xc4
+	cBGRA m_Color;            // 0x90
+	sLaserCurve m_Curve;      // 0x94
+	cLaserCurveObj* m_pCurveObj; // 0xa8
+	int m_TailAlphaStep;      // 0xac alpha drop per bolt behind the head; 0 = whole beam fades together. UNSURE-NAME
+	int m_Count;              // 0xb0
+	float m_TubeRadius;       // 0xb4 UNSURE-NAME
+	float m_SpiralRadius;     // 0xb8 distance of the bolt from the beam axis. UNSURE-NAME
+	float m_SpiralTurns;      // 0xbc turns about the axis over the whole beam. UNSURE-NAME
+	cQuadRing* m_pBolts;      // 0xc0
+	float m_Time;             // 0xc4
 };
 
 // VTABLE: LEGORACERS2 0x532ff8

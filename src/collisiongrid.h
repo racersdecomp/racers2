@@ -17,7 +17,7 @@ struct sGridCell {
 	void Add(scPartitionerInfo* p_entry, scNodeBuffer* p_pool);    // 0x5084c0
 	void Remove(scPartitionerInfo* p_entry, scNodeBuffer* p_pool); // 0x5084e0
 
-	scNodePtr* m_head; // 0x00
+	scNodePtr* m_pHead; // 0x00
 };
 
 // Square grid of m_cells x m_cells cells over the x/z plane.
@@ -37,13 +37,13 @@ public:
 	sGridCell* GetVoxel(int p_x, int p_z) const;
 	void AddUnique(int p_value, int* p_list, int& p_count);
 
-	Vector m_origin;        // 0x00 minimum corner (y unused)
-	float m_size;          // 0x0c
+	Vector m_Origin;        // 0x00 minimum corner (y unused)
+	float m_Size;          // 0x0c
 	float m_invCellSize;   // 0x10 cells per unit
-	int m_cells;           // 0x14 cells per side
-	int m_shift;           // 0x18 log2 of m_cells (FindPowerOfTwo)
-	scNodeBuffer* m_pool;     // 0x1c
-	sGridCell* m_cellArr;  // 0x20
+	int m_Cells;           // 0x14 cells per side
+	int m_Shift;           // 0x18 log2 of m_cells (FindPowerOfTwo)
+	scNodeBuffer* m_pPool;     // 0x1c
+	sGridCell* m_pCellArr;  // 0x20
 };
 
 int ProcessRayVoxel(int p_x, int p_z);
@@ -60,20 +60,20 @@ struct cCollisionInfo {
 	void Draw(cCollisionInfo* p_info, int p_mode);
 	void Inverse();
 	void Transform(Matrix* p_rot, Vector* p_pos);
-	Vector m_pointA;             // 0x00 contact point relative to body m_objects[0] (ray queries: the hit point)
-	Vector m_normal;             // 0x0c contact normal
-	Vector m_depthDir;           // 0x18 direction m_depth is measured along
-	float m_depth;               // 0x24 penetration depth (ray queries: hit fraction along the ray)
-	cAtomPhysics* m_objects[2];  // 0x28 the two bodies (PS2 SwapObjects swaps them as cAtomPhysics*)
-	Vector m_relVel;             // 0x30 relative velocity of the contact points
-	Vector m_pointB;             // 0x3c contact point relative to body m_objects[1]
-	unsigned short m_flags;      // 0x48 response: 1 / 0x10 / 2 solve it, 0x20 both bodies are told, 0x40 ignore
+	Vector m_PointA;             // 0x00 contact point relative to body m_objects[0] (ray queries: the hit point)
+	Vector m_Normal;             // 0x0c contact normal
+	Vector m_DepthDir;           // 0x18 direction m_depth is measured along
+	float m_Depth;               // 0x24 penetration depth (ray queries: hit fraction along the ray)
+	cAtomPhysics* m_Objects[2];  // 0x28 the two bodies (PS2 SwapObjects swaps them as cAtomPhysics*)
+	Vector m_RelVel;             // 0x30 relative velocity of the contact points
+	Vector m_PointB;             // 0x3c contact point relative to body m_objects[1]
+	unsigned short m_Flags;      // 0x48 response: 1 / 0x10 / 2 solve it, 0x20 both bodies are told, 0x40 ignore
 	union {
-		unsigned short m_featureFlags; // 0x4a bit 0 side, bit 1 triangle feature, bits 2+ triangle index. UNSURE-NAME
+		unsigned short m_FeatureFlags; // 0x4a bit 0 side, bit 1 triangle feature, bits 2+ triangle index. UNSURE-NAME
 		struct {                    // the same word as bit fields (the hull tests assign them as such)
 			unsigned short Side : 1;    // which side of the pair
-			unsigned short m_tri : 1;   // a triangle feature
-			unsigned short m_index : 14; // the triangle's index in pTrianglesArray
+			unsigned short m_Tri : 1;   // a triangle feature
+			unsigned short m_Index : 14; // the triangle's index in pTrianglesArray
 		};
 	};
 };
@@ -84,25 +84,25 @@ public:
 	// Keeps the contact just written (the count saturates at 0xff). UNSURE-NAME
 	void CountContact()
 	{
-		if (m_count < 0xff) {
-			m_count++;
+		if (m_Count < 0xff) {
+			m_Count++;
 		}
 	}
 	scCollisionManager()
 	{
-		m_count = 0;
-		m_a = 0;
-		m_b = 0;
+		m_Count = 0;
+		m_pA = 0;
+		m_pB = 0;
 	}
 
 	int Intersect(cCollisionObject* p_a, cCollisionObject* p_b);
 	int ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template);
 
-	cCollisionInfo m_contacts[256];  // 0x0000
-	int m_count;               // 0x4c00
-	cCollisionObject* m_a;         // 0x4c04
-	cCollisionObject* m_b;         // 0x4c08
-	scPhysics m_rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
+	cCollisionInfo m_Contacts[256];  // 0x0000
+	int m_Count;               // 0x4c00
+	cCollisionObject* m_pA;         // 0x4c04
+	cCollisionObject* m_pB;         // 0x4c08
+	scPhysics m_Rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
 	scPhysics m_unk0x4c3c;     // 0x4c3c
 	int m_unk0x4c6c;           // 0x4c6c
 };

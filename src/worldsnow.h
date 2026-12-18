@@ -17,18 +17,18 @@ struct cOverlay;
 class cCamera;
 // SIZE 0x1c
 struct sSnowSlot {
-	sSnowSlot() : m_sprite(0) {}
+	sSnowSlot() : m_pSprite(0) {}
 
 	void Regenerate(float p_aspect); // PS2 name: restart at a random position
 	float GetRandomPos(); // PS2 name (cScreenSnow): a random screen coordinate
 
-	cOverlay* m_sprite; // 0x00
-	int m_age;                // 0x04 updates since the last change of m_target
-	int m_cur;                // 0x08 current sideways drift
-	int m_target;             // 0x0c
-	int m_life;               // 0x10 remaining updates, also the sprite alpha
-	int m_active;             // 0x14
-	float m_spin;             // 0x18 rotation speed factor, -1 - 1
+	cOverlay* m_pSprite; // 0x00
+	int m_Age;                // 0x04 updates since the last change of m_target
+	int m_Cur;                // 0x08 current sideways drift
+	int m_Target;             // 0x0c
+	int m_Life;               // 0x10 remaining updates, also the sprite alpha
+	int m_Active;             // 0x14
+	float m_Spin;             // 0x18 rotation speed factor, -1 - 1
 };
 
 // Description of a cWorldSnowManager record: the common head followed by the number of flakes and a mode.
@@ -37,7 +37,7 @@ struct sInitSnow : public sInitCObject {
 	sInitSnow() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
 	int m_numFlakes; // 0x34
-	int m_mode;      // 0x38 copied to cWorldSnow::m_mode
+	int m_Mode;      // 0x38 copied to cWorldSnow::m_mode
 };
 
 // VTABLE: LEGORACERS2 0x532ad8
@@ -57,21 +57,21 @@ public:
 	void SetupParticles();             // scatter all flakes around the camera
 	float GetRandomPos(); // PS2 name: a random flake offset
 
-	cCamera* m_owner;            // 0x004 the camera this snow is drawn for
-	cParticle** m_flakes; // 0x008 array of m_numFlakes pool nodes
+	cCamera* m_pOwner;            // 0x004 the camera this snow is drawn for
+	cParticle** m_ppFlakes; // 0x008 array of m_numFlakes pool nodes
 	int m_numFlakes;             // 0x00c always even
-	int m_tex1;                  // 0x010 "snowflake1.tga", first half of the flakes
-	int m_tex2;                  // 0x014 "snowflake2.tga", second half
-	Vector m_pos;                 // 0x018 centre of the box (25 units ahead of the camera)
-	Vector m_prevPos;             // 0x024 camera position at the last update
-	Vector m_vel;                 // 0x030 wind
-	Vector m_gust;                // 0x03c change of m_vel per update while a gust lasts
-	int m_gustTimer;             // 0x048 -300 = idle, counts down from 200
-	int m_mode;                  // 0x04c 1 = heavier snow (gusts are stronger, flakes fall straight)
-	int m_outside;               // 0x050 not in a covered area
-	float m_intensity;           // 0x054 0 - 1
-	float m_aspect;              // 0x058 camera aspect ratio
-	sSnowSlot m_slots[15];       // 0x05c
+	int m_Tex1;                  // 0x010 "snowflake1.tga", first half of the flakes
+	int m_Tex2;                  // 0x014 "snowflake2.tga", second half
+	Vector m_Pos;                 // 0x018 centre of the box (25 units ahead of the camera)
+	Vector m_PrevPos;             // 0x024 camera position at the last update
+	Vector m_Vel;                 // 0x030 wind
+	Vector m_Gust;                // 0x03c change of m_vel per update while a gust lasts
+	int m_GustTimer;             // 0x048 -300 = idle, counts down from 200
+	int m_Mode;                  // 0x04c 1 = heavier snow (gusts are stronger, flakes fall straight)
+	int m_Outside;               // 0x050 not in a covered area
+	float m_Intensity;           // 0x054 0 - 1
+	float m_Aspect;              // 0x058 camera aspect ratio
+	sSnowSlot m_Slots[15];       // 0x05c
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SetupParticle(cParticle*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cWorldSnow::SetupParticle(cParticle*)
 };
@@ -89,9 +89,9 @@ public:
 	void ShutDownObject();          // slot 7 (0x46eb00): destroy them
 	void Render();          // slot 12 (0x46ead0, shared with the rain): queue them for drawing
 
-	cWorldSnow* m_snow[4];       // 0x58
-	int m_count;            // 0x68
-	sInitSnow m_desc;  // 0x6c
+	cWorldSnow* m_Snow[4];       // 0x58
+	int m_Count;            // 0x68
+	sInitSnow m_Desc;  // 0x6c
 };
 
 // VTABLE: LEGORACERS2 0x532b44

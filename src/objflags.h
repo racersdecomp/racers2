@@ -111,13 +111,13 @@ inline cObjectControl::cObjectControl(int p_PhysicsSleep, int p_RenderSleep, int
 struct sInitCObject {
 	// FUNCTION: LEGORACERS2 0x4041e0
 	sInitCObject(const cObjectControl& p_state, const String24* p_name, const String24* p_parentName)
-		: m_flags(p_state), m_name(*p_name), m_parentName(*p_parentName)
+		: State(p_state), ObjName(*p_name), ParentName(*p_parentName)
 	{
 	}
 
-	cObjectControl m_flags;   // 0x00 State
-	String24 m_name;         // 0x04 ObjName
-	String24 m_parentName;   // 0x1c ParentName
+	cObjectControl State;   // 0x00 State
+	String24 ObjName;         // 0x04 ObjName
+	String24 ParentName;   // 0x1c ParentName
 };
 
 // PS2 eMainObjType (eObjType::MainType).

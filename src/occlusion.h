@@ -37,30 +37,30 @@ struct cOcclusionGridInfo {
 	void SetupCorners(Vector* p_out);                      // the 8 corners, 0x4d5cd0
 	void SetupCornersWithIncrement(Vector* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
-	Vector m_centre;     // 0x00
-	float m_radius;     // 0x0c
-	Vector m_half;       // 0x10
-	int m_state;        // 0x1c 0 = inside the view, 4 = outside, 8 = needs the next level
+	Vector m_Centre;     // 0x00
+	float m_Radius;     // 0x0c
+	Vector m_Half;       // 0x10
+	int m_State;        // 0x1c 0 = inside the view, 4 = outside, 8 = needs the next level
 };
 
 // One entry of the quad tree table: the 2-bit values for one level.
 // SIZE 0x08
 struct sOcclusionRow {
-	unsigned char* m_cells;    // 0x00
-	unsigned char m_level;     // 0x04
-	char m_log2Width;          // 0x05 signed
+	unsigned char* m_pCells;    // 0x00
+	unsigned char m_Level;     // 0x04
+	char m_Log2Width;          // 0x05 signed
 	short m_unk0x06;           // 0x06
 
 	// The 2-bit visibility of cell (p_x, p_y). UNSURE-NAME
 	unsigned int GetVisibility(int p_x, int p_y) const
 	{
-		int index = (p_y << m_log2Width) + p_x;
-		return (m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+		int index = (p_y << m_Log2Width) + p_x;
+		return (m_pCells[index >> 2] >> ((index & 3) << 1)) & 3;
 	}
 	void SetVisibility(int p_x, int p_y, int p_value)
 	{
-		unsigned int index = (p_y << m_log2Width) + p_x;
-		unsigned char* cell = m_cells + (index >> 2);
+		unsigned int index = (p_y << m_Log2Width) + p_x;
+		unsigned char* cell = m_pCells + (index >> 2);
 		int shift = (index & 3) << 1;
 		unsigned char keep = ~(3 << shift) & *cell;
 		*cell = keep | ((p_value & 3) << shift);
@@ -70,10 +70,10 @@ struct sOcclusionRow {
 // A terrain grid that is not drawn (its tile's m_level is not 7), with the index of its group.
 // SIZE 0x10
 struct sOcclusionGrid {
-	int m_x;     // 0x00
-	int m_y;     // 0x04
-	int m_group; // 0x08 first grid of the group (grids touching each other)
-	int m_id;    // 0x0c number of the group
+	int m_X;     // 0x00
+	int m_Y;     // 0x04
+	int m_Group; // 0x08 first grid of the group (grids touching each other)
+	int m_Id;    // 0x0c number of the group
 };
 
 // The camera frustum in terrain space (five planes used): cullingplanes.h cCullingPlanes.
@@ -86,8 +86,8 @@ public:
 	// Whether a link's grid cell is marked occluded (2) in the viewer's rows. UNSURE-NAME
 	int IsLinkOccluded(const cOcclusionLink& p_link)
 	{
-		int cell = p_link.m_layer;
-		return cell >= 0 && ((m_viewerRows[cell].m_cells[p_link.m_index] >> p_link.m_bitShift) & 3) == tVisibilityHidden;
+		int cell = p_link.Layer;
+		return cell >= 0 && ((m_pViewerRows[cell].m_pCells[p_link.Index] >> p_link.BitShift) & 3) == tVisibilityHidden;
 	}
 	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
 	cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
@@ -97,7 +97,7 @@ public:
 	// The box at (x, y) of a level (PS2 GetGridInfo(int,int,int), inline).
 	cOcclusionGridInfo* GetGridInfo(int p_level, int p_x, int p_y)
 	{
-		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
+		return &m_Grid[p_level][(p_y << (m_Log2Width - p_level)) + p_x];
 	}
 	int SetViewpoint(cCamera& p_camera);
 	int GetGridCluster(int p_x, int p_y);
@@ -116,47 +116,47 @@ public:
 	void SaveInformation(char* p_file);
 	int LoadInformation(char* p_file);
 
-	cTerrain2* m_terrain;                 // 0x00
-	int m_ready;                          // 0x04 the visibility data exists
-	int m_rotated;                        // 0x08 the terrain is rotated in the world
-	int m_hidden;                         // 0x0c the viewer is hidden from everything
-	Vector m_origin;                       // 0x10 terrain position
-	Vector m_offset;                       // 0x1c corner of the map, in terrain space
-	Vector m_half;                         // 0x28 half size of the map
-	Quaternion m_rot;                          // 0x34 terrain rotation
-	Matrix m_matrix;                   // 0x44 transpose of the terrain rotation
-	cOcclusionGridInfo* m_grid[8];            // 0x68 boxes, one array per level
-	int m_levelBytes[8];                  // 0x88 bytes of visibility data per viewer cell and level
-	int m_log2Width;                      // 0xa8
-	sOcclusionRow* m_rowsBase;            // 0xac one row per level per viewer cell, plus a default
-	sOcclusionRow* m_viewerRows;          // 0xb0 the rows of the viewer's cell (UNSURE-NAME)
-	sOcclusionRow* m_defaultRows;         // 0xb4 the rows used outside the map (UNSURE-NAME)
-	unsigned char* m_visData;             // 0xb8
+	cTerrain2* m_pTerrain;                 // 0x00
+	int m_Ready;                          // 0x04 the visibility data exists
+	int m_Rotated;                        // 0x08 the terrain is rotated in the world
+	int m_Hidden;                         // 0x0c the viewer is hidden from everything
+	Vector m_Origin;                       // 0x10 terrain position
+	Vector m_Offset;                       // 0x1c corner of the map, in terrain space
+	Vector m_Half;                         // 0x28 half size of the map
+	Quaternion m_Rot;                          // 0x34 terrain rotation
+	Matrix m_Matrix;                   // 0x44 transpose of the terrain rotation
+	cOcclusionGridInfo* m_Grid[8];            // 0x68 boxes, one array per level
+	int m_LevelBytes[8];                  // 0x88 bytes of visibility data per viewer cell and level
+	int m_Log2Width;                      // 0xa8
+	sOcclusionRow* m_pRowsBase;            // 0xac one row per level per viewer cell, plus a default
+	sOcclusionRow* m_pViewerRows;          // 0xb0 the rows of the viewer's cell (UNSURE-NAME)
+	sOcclusionRow* m_pDefaultRows;         // 0xb4 the rows used outside the map (UNSURE-NAME)
+	unsigned char* m_pVisData;             // 0xb8
 	int m_numRows;                        // 0xbc viewer cells + 1
 	int m_numLevels;                      // 0xc0
-	int m_visSize;                        // 0xc4
-	float m_viewerExtraHeight;            // 0xc8 added above the viewer's box (5.0) (UNSURE-NAME)
-	float m_targetExtraHeight;            // 0xcc added above a looked-at box (10.0) (UNSURE-NAME)
-	int m_width;                          // 0xd0 cells
-	int m_height;                         // 0xd4
-	float m_cellSizeX;                    // 0xd8
-	float m_cellSizeZ;                    // 0xdc
+	int m_VisSize;                        // 0xc4
+	float m_ViewerExtraHeight;            // 0xc8 added above the viewer's box (5.0) (UNSURE-NAME)
+	float m_TargetExtraHeight;            // 0xcc added above a looked-at box (10.0) (UNSURE-NAME)
+	int m_Width;                          // 0xd0 cells
+	int m_Height;                         // 0xd4
+	float m_CellSizeX;                    // 0xd8
+	float m_CellSizeZ;                    // 0xdc
 	float m_invSizeX;                     // 0xe0
 	float m_invSizeZ;                     // 0xe4
-	int m_tilesPerCell;                   // 0xe8
+	int m_TilesPerCell;                   // 0xe8
 	int m_unk0xec;                        // 0xec height - 1
-	int m_log2Height;                     // 0xf0
-	int m_log2TilesPerCell;               // 0xf4 (UNSURE-NAME)
-	sOcclusionGrid* m_invisible;          // 0xf8
-	int m_invisibleCount;                 // 0xfc
-	sOcclusionRow** m_visibleList;        // 0x100 rows of the invisible grids that can be seen
-	int m_visibleCount;                   // 0x104
-	cCullingPlanes m_frustum;          // 0x108
-	cRenderGroup* m_mesh;                   // 0x1a0
+	int m_Log2Height;                     // 0xf0
+	int m_Log2TilesPerCell;               // 0xf4 (UNSURE-NAME)
+	sOcclusionGrid* m_pInvisible;          // 0xf8
+	int m_InvisibleCount;                 // 0xfc
+	sOcclusionRow** m_ppVisibleList;        // 0x100 rows of the invisible grids that can be seen
+	int m_VisibleCount;                   // 0x104
+	cCullingPlanes m_Frustum;          // 0x108
+	cRenderGroup* m_pMesh;                   // 0x1a0
 	int m_unk0x1a4;                       // 0x1a4
 	int m_unk0x1a8;                       // 0x1a8
-	cSourceVertexBuffer* m_vbA;           // 0x1ac terrain grid vertices
-	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
+	cSourceVertexBuffer* m_pVbA;           // 0x1ac terrain grid vertices
+	cSourceVertexBuffer* m_pVbB;           // 0x1b0 quads
 	void CalculateStatistics(); // PS2, unreferenced (no PC code)
 	void DrawBoundingBoxes(); // PS2 link map only (dead-stripped: no body, return type unknown, void assumed)
 };

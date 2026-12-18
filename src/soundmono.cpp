@@ -16,9 +16,9 @@ static const float s_unk0x537048 = 200.0f;
 // FUNCTION: LEGORACERS2 0x4f0aa0
 cSoundMono::cSoundMono(HWND p_hwnd)
 {
-	m_ok = 0;
-	m_primary = 0;
-	m_ds = 0;
+	m_Ok = 0;
+	m_pPrimary = 0;
+	m_pDs = 0;
 	Init(p_hwnd);
 }
 
@@ -34,7 +34,7 @@ cSoundMono::~cSoundMono()
 // FUNCTION: LEGORACERS2 0x4f0b10
 void cSoundMono::Init(HWND p_hwnd)
 {
-	IDirectSound8** ds = &m_ds;
+	IDirectSound8** ds = &m_pDs;
 
 	if (!DirectSoundCreate8(0, ds, 0)) {
 		if ((*ds)->SetCooperativeLevel(p_hwnd, DSSCL_PRIORITY)) {
@@ -48,7 +48,7 @@ void cSoundMono::Init(HWND p_hwnd)
 		desc.lpwfxFormat = 0;
 		desc.dwSize = sizeof(desc);
 		desc.dwFlags = DSBCAPS_PRIMARYBUFFER;
-		IDirectSoundBuffer** primary = &m_primary;
+		IDirectSoundBuffer** primary = &m_pPrimary;
 
 		if ((*ds)->CreateSoundBuffer(&desc, primary, 0)) {
 			(*ds)->Release();
@@ -77,7 +77,7 @@ void cSoundMono::Init(HWND p_hwnd)
 		}
 
 		*primary = 0;
-		m_ok = 1;
+		m_Ok = 1;
 	}
 }
 
@@ -107,7 +107,7 @@ IDirectSoundBuffer* cSoundMono::CreateBuffer(void* p_wav, int p_unused)
 	length = 0;
 	bits = 0;
 
-	if (m_ds && ParseSoundFile(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
+	if (m_pDs && ParseSoundFile(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
 		DSBUFFERDESC desc;
 		memset(&desc, 0, sizeof(desc));
 		desc.dwSize = sizeof(desc);
@@ -115,7 +115,7 @@ IDirectSoundBuffer* cSoundMono::CreateBuffer(void* p_wav, int p_unused)
 		desc.dwBufferBytes = length;
 		desc.lpwfxFormat = format;
 
-		if (!m_ds->CreateSoundBuffer(&desc, &buffer, 0)) {
+		if (!m_pDs->CreateSoundBuffer(&desc, &buffer, 0)) {
 			if (buffer->Lock(0, length, &ptr1, &bytes1, &ptr2, &bytes2, DSBLOCK_ENTIREBUFFER)) {
 				buffer->Release();
 				return 0;
@@ -172,21 +172,21 @@ IDirectSoundBuffer* cSoundMono::DuplicateBuffer(IDirectSoundBuffer* p_buf)
 	}
 
 	IDirectSoundBuffer* duplicate;
-	if (m_ds->DuplicateSoundBuffer(p_buf, &duplicate)) {
+	if (m_pDs->DuplicateSoundBuffer(p_buf, &duplicate)) {
 		return 0;
 	}
 
-	m_ds->Compact();
+	m_pDs->Compact();
 	return duplicate;
 }
 
 // FUNCTION: LEGORACERS2 0x4f0ea0
 void cSoundMono::ReleaseSound(cSoundInstance* p_sound)
 {
-	if (p_sound->m_buffer) {
-		StopBuffer(p_sound->m_buffer);
-		p_sound->m_buffer->Release();
-		p_sound->m_buffer = 0;
+	if (p_sound->m_Buffer) {
+		StopBuffer(p_sound->m_Buffer);
+		p_sound->m_Buffer->Release();
+		p_sound->m_Buffer = 0;
 	}
 }
 
@@ -261,29 +261,29 @@ int cSoundMono::Rewind(IDirectSoundBuffer* p_buf)
 // FUNCTION: LEGORACERS2 0x4f0fd0
 void cSoundMono::Update(cSoundInstance* p_sound)
 {
-	IDirectSoundBuffer* buffer = p_sound->m_buffer;
+	IDirectSoundBuffer* buffer = p_sound->m_Buffer;
 
 	if (buffer) {
 		if (!s_sound) {
 			s_sound = cSoundInterface::GetSoundSystem(1);
 		}
 
-		if (p_sound->m_justAdded == 1) {
+		if (p_sound->m_JustAdded == 1) {
 			buffer->SetVolume(-8000);
 			return;
 		}
 
-		if (p_sound->m_flags & 0x80) {
+		if (p_sound->m_Flags & 0x80) {
 			Vector pos;
 
-			if (!p_sound->m_hasOwnerObject) {
-				pos = p_sound->m_position;
+			if (!p_sound->m_HasOwnerObject) {
+				pos = p_sound->m_Position;
 			}
-			else if (ObjectHasPhysics(p_sound->m_owner)) {
-				ObjectGetPositionVector(p_sound->m_owner, &pos);
+			else if (ObjectHasPhysics(p_sound->m_pOwner)) {
+				ObjectGetPositionVector(p_sound->m_pOwner, &pos);
 			}
 			else {
-				pos = p_sound->m_position;
+				pos = p_sound->m_Position;
 			}
 
 			cSoundUnk0x34* listener = 0;
@@ -291,7 +291,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 
 			Vector listenerPos;
 			if (listener) {
-				ObjectGetPositionVector(listener->m_object, &listenerPos);
+				ObjectGetPositionVector(listener->m_pObject, &listenerPos);
 			}
 
 			pos.m_x = pos.m_x - listenerPos.m_x;
@@ -307,12 +307,12 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 				ratio = 0.0f;
 			}
 
-			float volume = s_sound->m_sfxVolume * p_sound->m_gain * p_sound->m_pan * ratio;
+			float volume = s_sound->m_SfxVolume * p_sound->m_Gain * p_sound->m_Pan * ratio;
 			long db = VolumeToDb(volume);
 			buffer->SetVolume(db);
 		}
 		else {
-			long db = VolumeToDb(s_sound->m_sfxVolume * p_sound->m_pan);
+			long db = VolumeToDb(s_sound->m_SfxVolume * p_sound->m_Pan);
 			buffer->SetVolume(db);
 		}
 	}
@@ -321,14 +321,14 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 // FUNCTION: LEGORACERS2 0x4f0690 FOLDED
 void cSoundMono::Shutdown()
 {
-	if (m_primary) {
-		m_primary->Release();
-		m_primary = 0;
+	if (m_pPrimary) {
+		m_pPrimary->Release();
+		m_pPrimary = 0;
 	}
 
-	if (m_ds) {
-		m_ds->Release();
-		m_ds = 0;
+	if (m_pDs) {
+		m_pDs->Release();
+		m_pDs = 0;
 	}
 }
 

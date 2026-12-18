@@ -14,22 +14,22 @@ public:
 	unsigned short ReadChar();           // pop, 0 when empty
 	void ClearBuffer();                   // UNSURE-NAME: PS2 dead-stripped name, paired by behaviour
 
-	unsigned short m_keys[0x40]; // 0x00
-	int m_head;                  // 0x80
-	int m_tail;                  // 0x84
-	int m_busy;                  // 0x88
+	unsigned short m_Keys[0x40]; // 0x00
+	int m_Head;                  // 0x80
+	int m_Tail;                  // 0x84
+	int m_Busy;                  // 0x88
 };
 
 // One line of text: 0x18 UTF-16 characters and a length, 0x34 bytes.
 struct sChatLine {
-	unsigned short m_text[0x18]; // 0x00
-	int m_length;                // 0x30
+	unsigned short m_Text[0x18]; // 0x00
+	int m_Length;                // 0x30
 };
 
 // The chat network message, 0x34 bytes.
 struct sPacket_ChatMessage {
-	int m_type;                  // 0x00 UNSURE-NAME, 1 = chat
-	unsigned short m_text[0x18]; // 0x04
+	int m_Type;                  // 0x00 UNSURE-NAME, 1 = chat
+	unsigned short m_Text[0x18]; // 0x04
 };
 
 // Chat entry box: line 0 is the line being typed, lines 1..10 are a ring of history lines.
@@ -44,12 +44,12 @@ public:
 	void AddMyLine();                 // enter pressed: add to history, send
 	void Update();                 // process queued keys
 
-	sChatLine m_lines[11]; // 0x000
-	int m_current;         // 0x23c
-	int m_playerId;        // 0x240
-	int m_dirty;           // 0x244
+	sChatLine m_Lines[11]; // 0x000
+	int m_Current;         // 0x23c
+	int m_PlayerId;        // 0x240
+	int m_Dirty;           // 0x244
 	int m_unk0x248;        // 0x248
-	cKeyboardBuffer m_keys; // 0x24c
+	cKeyboardBuffer m_Keys; // 0x24c
 	void AddNewLine(sPacket_ChatMessage* p_msg, int p_arg); // PS2 (no PC body; return type assumed)
 };
 
@@ -59,8 +59,8 @@ public:
 	int* GetTracker();
 	void UpdateTrackers();
 
-	int m_slots[0x80];       // 0x000
-	char m_used[0x80];       // 0x200
+	int m_Slots[0x80];       // 0x000
+	char m_Used[0x80];       // 0x200
 	void Initialise(); // PS2 (no PC body; return type assumed)
 	void Shutdown(); // PS2 (no PC body; return type assumed)
 };

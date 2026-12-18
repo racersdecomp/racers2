@@ -51,54 +51,54 @@ void cLegoBergRacer::InitialiseObject()
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
-		m_body = new cBergBody(BergInitSkel);
-		m_body->GetControl().SetNoAutoDelete(1);
-		m_body->m_ai = this;
+		m_pBody = new cBergBody(BergInitSkel);
+		m_pBody->GetControl().SetNoAutoDelete(1);
+		m_pBody->m_pAi = this;
 		SetupFootsteps();
 	}
-	m_body->InitialiseObject();
-	m_currentMobile = m_body;
+	m_pBody->InitialiseObject();
+	m_pCurrentMobile = m_pBody;
 	if (created == 1) {
-		cRenderObject* instance = m_body->m_pRenderObject;
-		cModel* model = instance->m_pModel;
+		cRenderObject* instance = m_pBody->pRenderObject;
+		cModel* model = instance->pModel;
 		instance->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->SetDimensions(*model->m_bounds, 0.8f, 1.25f);
-		model->m_shadow->SetNoOffset();
+		model->pShadowFaceInfo->SetDimensions(*model->pBoundingBox, 0.8f, 1.25f);
+		model->pShadowFaceInfo->SetNoOffset();
 	}
-	m_body->m_physicsGroup = m_physicsGroup;
-	cObjectControl* flags = &m_body->GetControl();
+	m_pBody->PhysicsGroup = m_PhysicsGroup;
+	cObjectControl* flags = &m_pBody->GetControl();
 	flags->SetAIData(tAIDataWalker);
-	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_pBody->GetCollisionObject());
 	{
 		String24 name(AIName);
-		m_aiObjectClass = name;
+		m_AiObjectClass = name;
 	}
-	m_anim = (cAnimMaster*) m_body->m_pAnimMaster;
-	m_anim->m_mode = 1;
-	m_idleAnimID = m_anim->FindAnimationID("IDLE_LOOP", 1);
-	m_runAnimID = m_anim->FindAnimationID("RUN_LOOP", 1);
-	m_anim->InitAnimIDIntoSlot(m_idleAnimID, 0);
-	m_anim->InitAnimIDIntoSlot(m_runAnimID, 1);
-	m_anim->SetManualParameters(0, 1.0f, 1.0f, 0);
-	m_anim->SetManualParameters(1, 1.0f, 0.0f, 0);
-	m_runScale = cLegoBergRacer::m_MinRunScale;
-	m_runBlend = 0.0f;
+	m_pAnim = (cAnimMaster*) m_pBody->m_pAnimMaster;
+	m_pAnim->m_Mode = 1;
+	m_IdleAnimID = m_pAnim->FindAnimationID("IDLE_LOOP", 1);
+	m_RunAnimID = m_pAnim->FindAnimationID("RUN_LOOP", 1);
+	m_pAnim->InitAnimIDIntoSlot(m_IdleAnimID, 0);
+	m_pAnim->InitAnimIDIntoSlot(m_RunAnimID, 1);
+	m_pAnim->SetManualParameters(0, 1.0f, 1.0f, 0);
+	m_pAnim->SetManualParameters(1, 1.0f, 0.0f, 0);
+	m_RunScale = cLegoBergRacer::m_MinRunScale;
+	m_RunBlend = 0.0f;
 	m_unk0x214 = Vector(0.0f, 0.0f, 0.0f);
-	m_body->InitialiseWalkingValues(0, 0);
+	m_pBody->InitialiseWalkingValues(0, 0);
 	cLegoRacer::InitialiseObject();
 	SetDefaultMode();
-	m_body->m_pRenderObject->SetFading(0);
+	m_pBody->pRenderObject->SetFading(0);
 }
 
 // FUNCTION: LEGORACERS2 0x43e330
 void cLegoBergRacer::ShutDownObject()
 {
 	cLegoRacer::ShutDownObject();
-	((cBergBody*) m_currentMobile)->m_pRenderObject->SetShadowable(0, 0, 1);
-	m_body->ShutDownObject();
+	((cBergBody*) m_pCurrentMobile)->pRenderObject->SetShadowable(0, 0, 1);
+	m_pBody->ShutDownObject();
 	ShutdownFootsteps();
-	if (m_body) {
-		delete m_body;
+	if (m_pBody) {
+		delete m_pBody;
 	}
 }
 
@@ -106,7 +106,7 @@ void cLegoBergRacer::ShutDownObject()
 int cLegoBergRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
-	switch (m_mode) {
+	switch (m_Mode) {
 	case tBergModeStanding:
 		ModeStanding(p_time);
 		break;
@@ -114,24 +114,24 @@ int cLegoBergRacer::UpdateObject(float p_time)
 		ModeRunning(p_time);
 		break;
 	}
-	float axis = (float) GetControlData(0)->m_d[0] * (1.0f / 127.0f);
+	float axis = (float) GetControlData(0)->m_D[0] * (1.0f / 127.0f);
 	float turn = 0.0f;
 	if (axis > 0.1f) {
 		turn = 100.0f;
 	} else if (axis < -0.1f) {
 		turn = -100.0f;
 	}
-	m_body->SteerWalkerSkeletonByAngle(turn);
-	m_body->MoveWalkerSkeleton(3.5f, 0);
-	SetPosition(*m_body->GetPos(), 1);
-	SetOrientation(*m_body->GetRot(), 1);
+	m_pBody->SteerWalkerSkeletonByAngle(turn);
+	m_pBody->MoveWalkerSkeleton(3.5f, 0);
+	SetPosition(*m_pBody->GetPos(), 1);
+	SetOrientation(*m_pBody->GetRot(), 1);
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x43e450
 int cBergBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_ai->ProcessNormalRacerCamera(p_camera, p_result, 8.0f, 1.0f);
+	m_pAi->ProcessNormalRacerCamera(p_camera, p_result, 8.0f, 1.0f);
 	return 1;
 }
 
@@ -149,139 +149,139 @@ void cLegoBergRacer::ChangeBergMode(int p_state)
 void cLegoBergRacer::SetDefaultMode()
 {
 	Quaternion rot = *GetOrientation();
-	m_body->SetForwardDirFromQuat(rot);
-	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_body);
+	m_pBody->SetForwardDirFromQuat(rot);
+	ChangeCurrentMobile((cGeneralMobile*) m_pCurrentMobile, (cGeneralMobile*) m_pBody);
 	InitModeStanding();
 }
 
 // FUNCTION: LEGORACERS2 0x43e500
 void cLegoBergRacer::InitModeStanding()
 {
-	m_mode = tBergModeStanding;
+	m_Mode = tBergModeStanding;
 }
 
 // FUNCTION: LEGORACERS2 0x43e510
 void cLegoBergRacer::ModeStanding(float p_time)
 {
 	cControlData input = *GetControlData(0);
-	if (input.m_buttons[1] & 1) {
+	if (input.m_Buttons[1] & 1) {
 		ChangeBergMode(10);
 	}
-	if (m_runBlend > 0.0f) {
-		m_runBlend = m_runBlend - cLegoBergRacer::m_IdleToRunFade * p_time;
-		if (m_runBlend < 0.0f) {
-			m_runBlend = 0.0f;
+	if (m_RunBlend > 0.0f) {
+		m_RunBlend = m_RunBlend - cLegoBergRacer::m_IdleToRunFade * p_time;
+		if (m_RunBlend < 0.0f) {
+			m_RunBlend = 0.0f;
 		}
 	}
-	m_anim->SetManualParameters(0, 1.0f, 1.0f - m_runBlend, 0);
-	m_anim->SetManualParameters(1, m_runScale, m_runBlend, 0);
+	m_pAnim->SetManualParameters(0, 1.0f, 1.0f - m_RunBlend, 0);
+	m_pAnim->SetManualParameters(1, m_RunScale, m_RunBlend, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43e5b0
 void cLegoBergRacer::InitModeRunning()
 {
-	m_mode = tBergModeRunning;
+	m_Mode = tBergModeRunning;
 }
 
 // FUNCTION: LEGORACERS2 0x43e5c0
 void cLegoBergRacer::ModeRunning(float p_time)
 {
-	if (m_runBlend < 1.0f) {
-		m_runBlend = cLegoBergRacer::m_IdleToRunFade * p_time + m_runBlend;
-		if (m_runBlend > 1.0f) {
-			m_runBlend = 1.0f;
+	if (m_RunBlend < 1.0f) {
+		m_RunBlend = cLegoBergRacer::m_IdleToRunFade * p_time + m_RunBlend;
+		if (m_RunBlend > 1.0f) {
+			m_RunBlend = 1.0f;
 		}
-		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_runBlend, 0);
+		m_pAnim->SetManualParameters(0, 1.0f, 1.0f - m_RunBlend, 0);
 	}
 	cControlData state = *GetControlData(0);
-	if (state.m_bit1) {
-		m_runScale = m_runScale - cLegoBergRacer::m_RunScaleAddition * 3.0f;
-	} else if (state.m_bit0) {
-		if (m_runScale < cLegoBergRacer::m_MaxRunScale) {
-			m_runScale = cLegoBergRacer::m_RunScaleAddition + m_runScale;
-			if (m_runScale > cLegoBergRacer::m_MaxRunScale) {
-				m_runScale = cLegoBergRacer::m_MaxRunScale;
+	if (state.m_Bit1) {
+		m_RunScale = m_RunScale - cLegoBergRacer::m_RunScaleAddition * 3.0f;
+	} else if (state.m_Bit0) {
+		if (m_RunScale < cLegoBergRacer::m_MaxRunScale) {
+			m_RunScale = cLegoBergRacer::m_RunScaleAddition + m_RunScale;
+			if (m_RunScale > cLegoBergRacer::m_MaxRunScale) {
+				m_RunScale = cLegoBergRacer::m_MaxRunScale;
 			}
 		}
 	} else {
-		m_runScale = m_runScale - cLegoBergRacer::m_RunScaleAddition * 0.2f;
+		m_RunScale = m_RunScale - cLegoBergRacer::m_RunScaleAddition * 0.2f;
 	}
-	if (m_runScale < cLegoBergRacer::m_MinRunScale) {
-		m_runScale = cLegoBergRacer::m_MinRunScale;
+	if (m_RunScale < cLegoBergRacer::m_MinRunScale) {
+		m_RunScale = cLegoBergRacer::m_MinRunScale;
 		ChangeBergMode(9);
 	}
-	m_anim->SetManualParameters(1, m_runScale, m_runBlend, 0);
-	if (m_runScale > 0.1f) {
-		m_body->ProcessFootsteps(1);
+	m_pAnim->SetManualParameters(1, m_RunScale, m_RunBlend, 0);
+	if (m_RunScale > 0.1f) {
+		m_pBody->ProcessFootsteps(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 {
-	m_body->SetRot(p_rot);
+	m_pBody->SetRot(p_rot);
 	if (p_update) {
-		m_orientation.Quaternion::operator=(*m_body->GetRot());
-		m_orientation *= m_tilt;
+		m_Orientation.Quaternion::operator=(*m_pBody->GetRot());
+		m_Orientation *= m_Tilt;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43e770
 void cLegoBergRacer::SetupFootsteps()
 {
-	cBergBody* body = m_body;
+	cBergBody* body = m_pBody;
 	sSkelFootsteps* voice = body->FUN_inline_Voice();
-	voice->m_on = 1;
+	voice->m_On = 1;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	String24* owner = &m_body->m_name;
+	String24* owner = &m_pBody->Name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sInitSoundEffect BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
-	sound->SfxAddSound(&BergSound1, m_body, 0);
-	voice->m_voices[0] = sound->SfxGetSound(m_body, &String24("Thud"));
+	sound->SfxAddSound(&BergSound1, m_pBody, 0);
+	voice->m_Voices[0] = sound->SfxGetSound(m_pBody, &String24("Thud"));
 	voice->m_numVoices = 1;
-	voice->m_voices[0]->SetVol(0.5f, 0.5f);
-	voice->m_voices[0]->SetPitch(1.0f);
-	voice->m_voices[0]->SetFlags(0x80);
-	voice->m_voices[0]->StopSound();
-	voice->m_steps[0].m_unk0x04 = 1.0f;
-	voice->m_steps[1].m_unk0x04 = 1.0f;
+	voice->m_Voices[0]->SetVol(0.5f, 0.5f);
+	voice->m_Voices[0]->SetPitch(1.0f);
+	voice->m_Voices[0]->SetFlags(0x80);
+	voice->m_Voices[0]->StopSound();
+	voice->m_Steps[0].m_unk0x04 = 1.0f;
+	voice->m_Steps[1].m_unk0x04 = 1.0f;
 	voice->m_numSteps = 2;
-	voice->m_steps[0].m_frame = 0;
-	voice->m_steps[0].m_voiceIndex = 0;
-	voice->m_steps[1].m_frame = 15.0f;
-	voice->m_steps[1].m_voiceIndex = 0;
+	voice->m_Steps[0].m_Frame = 0;
+	voice->m_Steps[0].m_VoiceIndex = 0;
+	voice->m_Steps[1].m_Frame = 15.0f;
+	voice->m_Steps[1].m_VoiceIndex = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43e980
 void cLegoBergRacer::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->SfxRemoveSound(m_body->FUN_inline_Voice()->m_voices[0]);
+	sound->SfxRemoveSound(m_pBody->FUN_inline_Voice()->m_Voices[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x43e9b0
 Vector* cLegoBergRacer::GetLastGroundContact()
 {
-	return &m_body->m_lastGroundContact;
+	return &m_pBody->m_LastGroundContact;
 }
 
 // FUNCTION: LEGORACERS2 0x43e9c0
 Vector* cLegoBergRacer::GetSurfaceNormal()
 {
-	return &m_body->m_surfaceNormal;
+	return &m_pBody->m_SurfaceNormal;
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 {
-	m_body->SetPos(p_pos);
+	m_pBody->SetPos(p_pos);
 	if (p_flag) {
-		Vector* dst = &m_position;
-		Vector* pos = m_body->GetPos();
+		Vector* dst = &m_Position;
+		Vector* pos = m_pBody->GetPos();
 		*dst = *pos;
-		dst->m_x = m_positionOffset.m_x + dst->m_x;
-		dst->m_y = m_positionOffset.m_y + dst->m_y;
-		dst->m_z = m_positionOffset.m_z + dst->m_z;
+		dst->m_x = m_PositionOffset.m_x + dst->m_x;
+		dst->m_y = m_PositionOffset.m_y + dst->m_y;
+		dst->m_z = m_PositionOffset.m_z + dst->m_z;
 	}
 }
 

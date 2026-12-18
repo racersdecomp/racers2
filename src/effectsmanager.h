@@ -24,16 +24,16 @@ public:
 	cEffectWind();
 	void Update(); // update
 	Vector* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
-	const Vector& GetWindVel() const { return m_pos; }           // PS2 WindVel (geyser / car smoke)
+	const Vector& GetWindVel() const { return m_WindVel; }           // PS2 WindVel (geyser / car smoke)
 	const Vector& GetOldWindVel() const { return m_OldWindVel; } // last update's WindVel
 
-	Vector m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)
+	Vector m_WindVel;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)
 	Vector m_OldWindVel;       // 0x0c
-	Vector m_gust;         // 0x18 velocity of the wind, new random value each interval
-	Vector m_offset;       // 0x24 the random vector GetGust returns
-	float m_strength;     // 0x30 5.0
-	float m_interval;     // 0x34 0.5
-	float m_timer;        // 0x38 time to the next gust
+	Vector m_WindDelta;         // 0x18 velocity of the wind, new random value each interval
+	Vector m_Gust;       // 0x24 the random vector GetGust returns
+	float m_Strength;     // 0x30 5.0
+	float m_Swirl;     // 0x34 0.5
+	float m_TimeBeforeChange;        // 0x38 time to the next gust
 	void SetWindSwirl(float p_swirl); // PS2, unreferenced (no PC code) (hdr29)
 };
 
@@ -48,30 +48,30 @@ struct sFxPool {
 	// Fills the pool and starts every item: an inline member defined with the code that uses it (effectspawner.cpp;
 	// op63, was a file-local copy there). UNSURE-NAME
 	inline void Init(cExplosionRenderer* p_data, int p_stride, int p_count);
-	sFxPool() : m_data(0) {}
+	sFxPool() : m_pData(0) {}
 
 	// item p_index, or 0 (0x473b30 where the compiler does not inline it). UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473b30
 	cExplosionRenderer* GetItem(int p_index)
 	{
-		if (p_index >= m_count) {
+		if (p_index >= m_Count) {
 			return 0;
 		}
-		return (cExplosionRenderer*) ((char*) m_data + m_stride * p_index);
+		return (cExplosionRenderer*) ((char*) m_pData + m_Stride * p_index);
 	}
 	void Shutdown(); // shut down every item (slot 4) and free the storage. UNSURE-NAME
 
-	cExplosionRenderer* m_data;   // 0x00 PS2 cExplosionList::pList (cExplosionRenderer*)
-	int m_stride;   // 0x04 item size
-	int m_count;    // 0x08
-	int m_used;     // 0x0c
+	cExplosionRenderer* m_pData;   // 0x00 PS2 cExplosionList::pList (cExplosionRenderer*)
+	int m_Stride;   // 0x04 item size
+	int m_Count;    // 0x08
+	int m_Used;     // 0x0c
 };
 
 // One entry of the spawner's active list: the pool and the item taken from it.
 // SIZE 0x08
 struct sFxActive {
-	sFxPool* m_pool;    // 0x00
-	cExplosionRenderer* m_item;  // 0x04
+	sFxPool* m_pPool;    // 0x00
+	cExplosionRenderer* m_pItem;  // 0x04
 };
 
 class cModel;
@@ -97,22 +97,22 @@ public:
 	void InitiateScreenFlash(cBGRA p_colour, const Vector* p_pos, float p_speed, float p_range); // spawn a sprite
 	void Initiate(const Vector& p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 
-	sFxActive* m_pElements;   // 0x00 active list (0x69 entries)
-	int m_maxElements;          // 0x04 capacity
-	int m_numElements;          // 0x08 count
-	sFxPool m_explosionFireballs;      // 0x0c 32 flipbooks (cExplosionFireball)
-	sFxPool m_explosionHotFragments;      // 0x1c 8 bursts (cExplosionHotFragments)
-	sFxPool m_explosionBlastRings;      // 0x2c 8 trails (cExplosionBlastRing)
-	sFxPool m_explosionCampFires;      // 0x3c 16 idle clients (vtable 0x532d98)
-	sFxPool m_explosionSmokingDebris;      // 0x4c 32 hosted effects (cExplosionSmokingDebris)
-	sFxPool m_explosionScreenFlash;      // 0x5c 1 sprite (cExplosionScreenFlash)
-	sFxPool m_explosionSparks;      // 0x6c 8 idle clients (vtable 0x532d68)
-	int m_blastRingTextures[16];      // 0x7c ring textures
-	int m_fireballTexture;          // 0xbc explosion texture
-	int m_firetrailTexture;          // 0xc0 fireball texture
-	int m_hotFragmentsTexture;          // 0xc4 snowflake texture
-	cModel* m_pRockModel;      // 0xc8 the rock model
-	int m_rockMapped;          // 0xcc set once the terrain's sound id has been applied
+	sFxActive* pElements;   // 0x00 active list (0x69 entries)
+	int MaxElements;          // 0x04 capacity
+	int NumElements;          // 0x08 count
+	sFxPool ExplosionFireballs;      // 0x0c 32 flipbooks (cExplosionFireball)
+	sFxPool ExplosionHotFragments;      // 0x1c 8 bursts (cExplosionHotFragments)
+	sFxPool ExplosionBlastRings;      // 0x2c 8 trails (cExplosionBlastRing)
+	sFxPool ExplosionCampFires;      // 0x3c 16 idle clients (vtable 0x532d98)
+	sFxPool ExplosionSmokingDebris;      // 0x4c 32 hosted effects (cExplosionSmokingDebris)
+	sFxPool ExplosionScreenFlash;      // 0x5c 1 sprite (cExplosionScreenFlash)
+	sFxPool ExplosionSparks;      // 0x6c 8 idle clients (vtable 0x532d68)
+	int BlastRingTextures[16];      // 0x7c ring textures
+	int FireballTexture;          // 0xbc explosion texture
+	int FiretrailTexture;          // 0xc0 fireball texture
+	int HotFragmentsTexture;          // 0xc4 snowflake texture
+	cModel* pRockModel;      // 0xc8 the rock model
+	int RockMapped;          // 0xcc set once the terrain's sound id has been applied
 	void AddToList(sFxPool* p_list); // PS2, unreferenced (no PC code) (hdr29)
 };
 

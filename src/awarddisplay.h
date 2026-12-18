@@ -15,8 +15,8 @@ class cModel;
 // class takes its own sInit<Class>*).
 // SIZE 0x160
 struct sInitAwardDisplay : public sInitGeneralStatic {
-	sFileName m_model2; // 0xdc model shown once the award is won
-	int m_type;         // 0x15c award slot (race bricks 0-3, hidden bricks 4-6, 7 upgrade)
+	sFileName m_Model2; // 0xdc model shown once the award is won
+	int m_Type;         // 0x15c award slot (race bricks 0-3, hidden bricks 4-6, 7 upgrade)
 };
 
 // Displays an award model that is swapped for a second one once the award is won. The name is
@@ -27,8 +27,8 @@ struct sInitAwardDisplay : public sInitGeneralStatic {
 class cAwardDisplay : public cGeneralStatic {
 public:
 	cAwardDisplay(sInitAwardDisplay* p_desc)
-		: cGeneralStatic(9, p_desc), m_name1(AsFileName(p_desc->m_model)), m_name2(p_desc->m_model2),
-		  m_type(p_desc->m_type), m_unk0x1c0(0)
+		: cGeneralStatic(9, p_desc), m_Name1(AsFileName(p_desc->m_Model)), m_Name2(p_desc->m_Model2),
+		  m_Type(p_desc->m_Type), m_unk0x1c0(0)
 	{
 	}
 
@@ -41,11 +41,11 @@ public:
 
 	int IsAwardOn();
 
-	sFileName m_name1;  // 0xb4
-	sFileName m_name2;  // 0x134
-	cModel* m_model1;   // 0x1b4
-	cModel* m_model2;   // 0x1b8
-	int m_type;         // 0x1bc
+	sFileName m_Name1;  // 0xb4
+	sFileName m_Name2;  // 0x134
+	cModel* m_pModel1;   // 0x1b4
+	cModel* m_pModel2;   // 0x1b8
+	int m_Type;         // 0x1bc
 	int m_unk0x1c0;     // 0x1c0
 };
 

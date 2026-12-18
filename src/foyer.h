@@ -47,20 +47,20 @@ struct sFoyerVec3Zero : public Vector {
 class cDirectionalObj : public cPositionalObj {
 public:
 	// UNSURE-SIG: ctor absent from the PS2 function list (inlined).
-	cDirectionalObj(sInitCObject* p_desc, const Vector& p_pos, const Quaternion& p_rot) : cPositionalObj(p_desc, p_pos), m_rot(p_rot) {}
+	cDirectionalObj(sInitCObject* p_desc, const Vector& p_pos, const Quaternion& p_rot) : cPositionalObj(p_desc, p_pos), m_Rot(p_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	Quaternion m_rot; // 0x64
+	Quaternion m_Rot; // 0x64
 };
 
 // A cFoyerStartPos's description: the common head, position, rotation, then the start slot in the dword the placement
 // reader calls CoF. UNSURE-NAME
 struct sInitFoyerStartPos : public sInitCObject {
-	Vector m_pos;     // 0x34
-	Quaternion m_rot; // 0x40
-	int m_slot;       // 0x50 eFoyerHotSpotType index (cFoyerManager::RegisterStartPos)
+	Vector m_Pos;     // 0x34
+	Quaternion m_Rot; // 0x40
+	int m_Slot;       // 0x50 eFoyerHotSpotType index (cFoyerManager::RegisterStartPos)
 };
 
 // A place the player can start in the foyer; registers itself with the controller by slot.
@@ -68,14 +68,14 @@ struct sInitFoyerStartPos : public sInitCObject {
 // VTABLE: LEGORACERS2 0x530dac
 class cFoyerStartPos : public cDirectionalObj {
 public:
-	cFoyerStartPos(sInitFoyerStartPos* p_desc) : cDirectionalObj(p_desc, p_desc->m_pos, p_desc->m_rot), m_slot(p_desc->m_slot) {}
+	cFoyerStartPos(sInitFoyerStartPos* p_desc) : cDirectionalObj(p_desc, p_desc->m_Pos, p_desc->m_Rot), m_Slot(p_desc->m_Slot) {}
 
 	// FUNCTION: LEGORACERS2 0x43a2a0
 	int GetObjectSize() { return sizeof(*this); }
 	void InitialiseObject();
 	void ShutDownObject();
 
-	int m_slot; // 0x74
+	int m_Slot; // 0x74
 };
 
 // VTABLE: LEGORACERS2 0x530d9c
@@ -86,7 +86,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43a200
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sInitFoyerStartPos*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitFoyerStartPos*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cFoyerStartPos((sInitFoyerStartPos*) p_desc);
 	}
@@ -174,20 +174,20 @@ public:
 	void SetBossGate();
 	void SetChallengePositions(int p_a);
 
-	eFoyerStateType m_state;                 // 0x58
-	eFoyerStateType m_nextState;             // 0x5c
-	int m_hotSpot;               // 0x60 eFoyerHotSpotType under the player (UNSURE-NAME)
-	cLegoRacer* m_racer;      // 0x64 the player walking around the foyer. UNSURE-NAME
-	cFoyerHotSpot* m_hotSpots[13]; // 0x68
-	cFoyerStartPos* m_startPos[13]; // 0x9c
-	sFoyerVec3Zero m_pos;        // 0xd0
-	int m_hasPos;                // 0xdc
-	int m_teleportWorld;         // 0xe0 destination of the teleport state. UNSURE-NAME
-	int m_exploreMode;           // 0xe4 this visit is an "Explore" visit: no story targets or boss gate. UNSURE-NAME
-	int m_exploreRequested;      // 0xe8 the next visit should be an "Explore" one. UNSURE-NAME
-	cEventList* m_jumps[5][5];    // 0xec [world][GetStartOfFoyerScript result - tFoyerScriptJumpShort]
-	cEventList* m_scriptList;     // 0x150 the running script (UNSURE-NAME)
-	int m_script;                // 0x154 its id: eStoryScript / eFoyerScript (UNSURE-NAME)
+	eFoyerStateType m_State;                 // 0x58
+	eFoyerStateType m_NextState;             // 0x5c
+	int m_HotSpot;               // 0x60 eFoyerHotSpotType under the player (UNSURE-NAME)
+	cLegoRacer* m_pRacer;      // 0x64 the player walking around the foyer. UNSURE-NAME
+	cFoyerHotSpot* m_HotSpots[13]; // 0x68
+	cFoyerStartPos* m_StartPos[13]; // 0x9c
+	sFoyerVec3Zero m_Pos;        // 0xd0
+	int m_HasPos;                // 0xdc
+	int m_TeleportWorld;         // 0xe0 destination of the teleport state. UNSURE-NAME
+	int m_ExploreMode;           // 0xe4 this visit is an "Explore" visit: no story targets or boss gate. UNSURE-NAME
+	int m_ExploreRequested;      // 0xe8 the next visit should be an "Explore" one. UNSURE-NAME
+	cEventList* m_Jumps[5][5];    // 0xec [world][GetStartOfFoyerScript result - tFoyerScriptJumpShort]
+	cEventList* m_pScriptList;     // 0x150 the running script (UNSURE-NAME)
+	int m_Script;                // 0x154 its id: eStoryScript / eFoyerScript (UNSURE-NAME)
 	float m_unk0x158;            // 0x158
 	void FollowTheArrow(); // PS2 (no PC body; return type assumed)
 };

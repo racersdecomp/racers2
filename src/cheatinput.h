@@ -11,22 +11,22 @@ class cPauseMode;
 // these records ended by one with a negative key. The names are guesses.
 // SIZE 0x0c
 struct sComboStep {
-	int m_key;   // 0x00 button (0 - 3 stick directions, otherwise the 16 buttons)
-	int m_count; // 0x04 how often it must be pressed
+	int m_Key;   // 0x00 button (0 - 3 stick directions, otherwise the 16 buttons)
+	int m_Count; // 0x04 how often it must be pressed
 	int m_unk0x08; // 0x08 matched against the history's second field
 };
 
 // SIZE 0x0c
 struct sInputHistoryEntry {
-	int m_key;     // 0x00
+	int m_Key;     // 0x00
 	int m_unk0x04; // 0x04 1 = stick, 0 = button
-	float m_time;  // 0x08
+	float m_Time;  // 0x08
 };
 
 // SIZE 0x08
 struct sComboPattern {
-	const sComboStep* m_begin; // 0x00
-	const sComboStep* m_last;  // 0x04 the terminating record
+	const sComboStep* m_pBegin; // 0x00
+	const sComboStep* m_pLast;  // 0x04 the terminating record
 };
 
 // PS2 names the type; UNSURE-NAME: the enumerators are ours, after the sequence arrays m_pLegoCheatInits lists in
@@ -71,11 +71,11 @@ public:
 	void CheckForCheatsActivated();                    // look for a sequence
 	void ActivateCheat(eLegoCheats p_cheat);         // apply a cheat
 
-	sInputHistoryEntry m_history[20]; // 0x00
-	int m_head;                       // 0xf0
-	int m_tail;                       // 0xf4
+	sInputHistoryEntry m_ButtonPresses[20]; // 0x00
+	int m_FirstButtonPressIndex;                       // 0xf0
+	int m_LastButtonPressIndex;                       // 0xf4
 	sComboPattern m_LegoCheats[16];     // 0xf8
-	unsigned int m_active;            // 0x178 bit mask of active cheats
+	unsigned int m_CheatsActivated;            // 0x178 bit mask of active cheats
 	void ShutDown(); // PS2 (no PC body; return type assumed)
 };
 

@@ -23,9 +23,9 @@
 struct sSplinePointNew : public sSplinePoint {
 	sSplinePointNew()
 	{
-		m_pos = DefaultPosition;
-		m_up = DefaultNormal;
-		m_flags = 0;
+		m_Pos = DefaultPosition;
+		m_Up = DefaultNormal;
+		m_Flags = 0;
 	}
 };
 
@@ -53,24 +53,24 @@ sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 
 // FUNCTION: LEGORACERS2 0x4d0c80
 cSpline::cSpline(sInitSpline* p_desc)
-	: cObject(tGeneralM2, p_desc, 0), m_points(0), m_closed(p_desc->m_closed),
-	  m_count(p_desc->m_count), m_tension(p_desc->m_tension),
-	  m_model(0)
+	: cObject(tGeneralM2, p_desc, 0), m_pPoints(0), m_Closed(p_desc->m_Closed),
+	  m_Count(p_desc->m_Count), m_Tension(p_desc->m_Tension),
+	  m_pModel(0)
 {
 	// members in the init list: the orig stores the vptr after them
-	m_cacheLast = -1;
-	m_cacheSegment = -1;
-	int count = m_count;
+	m_CacheLast = -1;
+	m_CacheSegment = -1;
+	int count = m_Count;
 
-	m_points = new sSplinePointNew[count];
-	m_basis = new cCubicSpline(tSplineCardinal, m_tension);
-	for (int i = 0; i < m_count; i++) {
-		m_points[i] = p_desc->m_points[i];
+	m_pPoints = new sSplinePointNew[count];
+	m_pBasis = new cCubicSpline(tSplineCardinal, m_Tension);
+	for (int i = 0; i < m_Count; i++) {
+		m_pPoints[i] = p_desc->m_Points[i];
 	}
 
 	CalculateSplineLength();
 	if (cApplication::GetApp()->IsEditor()) {
-		if (m_count < 2) {
+		if (m_Count < 2) {
 			Fatal("Not enough control points");
 		}
 
@@ -80,9 +80,9 @@ cSpline::cSpline(sInitSpline* p_desc)
 		zero.m_z = 0;
 		CreateRenderObject(g_splineModelName, &zero, &g_splineIdentity, 1);
 		cModel* model = new cModel;
-		m_model = model;
+		m_pModel = model;
 		MakeModel(model);
-		m_pRenderObject->m_pModel = m_model;
+		pRenderObject->pModel = m_pModel;
 	}
 }
 
@@ -90,13 +90,13 @@ cSpline::cSpline(sInitSpline* p_desc)
 void cSpline::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	for (int i = 0; i < m_count; i++) {
-		m_points[i] = ((sInitSpline*) m_desc)->m_points[i];
+	for (int i = 0; i < m_Count; i++) {
+		m_pPoints[i] = ((sInitSpline*) pDesc)->m_Points[i];
 	}
 
 	CalculateSplineLength();
-	m_cacheLast = -1;
-	m_cacheSegment = -1;
+	m_CacheLast = -1;
+	m_CacheSegment = -1;
 }
 
 // SYNTHETIC: LEGORACERS2 0x4d0e70
@@ -105,15 +105,15 @@ void cSpline::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {
-	if (cApplication::GetApp()->IsEditor() && m_pRenderObject) {
-		m_pRenderObject->ShutDown();
+	if (cApplication::GetApp()->IsEditor() && pRenderObject) {
+		pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(MaterialIndex);
 		gpRenderer->UnloadTexture(BitMapNum, 1);
 	}
 
-	operator delete(m_basis);
-	operator delete(m_points);
+	operator delete(m_pBasis);
+	operator delete(m_pPoints);
 }
 
 
@@ -122,11 +122,11 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 {
 	int next = GetNextIndex(p_index);
 
-	if (m_points[p_index].m_flags & 1) {
-		p_out = m_points[next].m_pos;
-		p_out -= m_points[p_index].m_pos;
+	if (m_pPoints[p_index].m_Flags & 1) {
+		p_out = m_pPoints[next].m_Pos;
+		p_out -= m_pPoints[p_index].m_Pos;
 		p_out *= p_t;
-		p_out += m_points[p_index].m_pos;
+		p_out += m_pPoints[p_index].m_Pos;
 		return;
 	}
 
@@ -134,8 +134,8 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 	if (p_index > 0) {
 		prev = p_index - 1;
 	}
-	else if (m_closed != 0) {
-		prev = m_count - 1;
+	else if (m_Closed != 0) {
+		prev = m_Count - 1;
 	}
 	else {
 		prev = 0;
@@ -143,7 +143,7 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 
 	int next2 = GetNextIndex(next);
 
-	float* b = m_basis->m_m;
+	float* b = m_pBasis->m_M;
 	float w0 = b[0];
 	float w1 = b[4];
 	float w2 = b[8];
@@ -157,11 +157,11 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 		w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + w3;
 	}
 
-	p_out = m_points[prev].m_pos;
+	p_out = m_pPoints[prev].m_Pos;
 	p_out *= w0;
-	p_out.AddScaled(m_points[p_index].m_pos, w1);
-	p_out.AddScaled(m_points[next].m_pos, w2);
-	p_out.AddScaled(m_points[next2].m_pos, w3);
+	p_out.AddScaled(m_pPoints[p_index].m_Pos, w1);
+	p_out.AddScaled(m_pPoints[next].m_Pos, w2);
+	p_out.AddScaled(m_pPoints[next2].m_Pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
@@ -169,9 +169,9 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 {
 	int next = GetNextIndex(p_index);
 
-	if (m_points[p_index].m_flags & 1) {
-		p_out = m_points[next].m_pos;
-		p_out -= m_points[p_index].m_pos;
+	if (m_pPoints[p_index].m_Flags & 1) {
+		p_out = m_pPoints[next].m_Pos;
+		p_out -= m_pPoints[p_index].m_Pos;
 		return;
 	}
 
@@ -179,8 +179,8 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 	if (p_index > 0) {
 		prev = p_index - 1;
 	}
-	else if (m_closed != 0) {
-		prev = m_count - 1;
+	else if (m_Closed != 0) {
+		prev = m_Count - 1;
 	}
 	else {
 		prev = 0;
@@ -189,15 +189,15 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 	int next2 = GetNextIndex(next);
 
 	float t2 = p_t * p_t;
-	float w0 = t2 * m_basis->m_d[3] + p_t * m_basis->m_d[2] + m_basis->m_d[1];
-	float w1 = t2 * m_basis->m_d[7] + p_t * m_basis->m_d[6] + m_basis->m_d[5];
-	float w2 = t2 * m_basis->m_d[11] + p_t * m_basis->m_d[10] + m_basis->m_d[9];
-	float w3 = t2 * m_basis->m_d[15] + p_t * m_basis->m_d[14] + m_basis->m_d[13];
-	p_out = m_points[prev].m_pos;
+	float w0 = t2 * m_pBasis->m_D[3] + p_t * m_pBasis->m_D[2] + m_pBasis->m_D[1];
+	float w1 = t2 * m_pBasis->m_D[7] + p_t * m_pBasis->m_D[6] + m_pBasis->m_D[5];
+	float w2 = t2 * m_pBasis->m_D[11] + p_t * m_pBasis->m_D[10] + m_pBasis->m_D[9];
+	float w3 = t2 * m_pBasis->m_D[15] + p_t * m_pBasis->m_D[14] + m_pBasis->m_D[13];
+	p_out = m_pPoints[prev].m_Pos;
 	p_out *= w0;
-	p_out.AddScaled(m_points[p_index].m_pos, w1);
-	p_out.AddScaled(m_points[next].m_pos, w2);
-	p_out.AddScaled(m_points[next2].m_pos, w3);
+	p_out.AddScaled(m_pPoints[p_index].m_Pos, w1);
+	p_out.AddScaled(m_pPoints[next].m_Pos, w2);
+	p_out.AddScaled(m_pPoints[next2].m_Pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
@@ -205,11 +205,11 @@ void cSpline::GetNormal(Vector& p_out, int p_index, float p_t) const
 {
 	int next = GetNextIndex(p_index);
 
-	if (m_points[p_index].m_flags & 1) {
-		p_out = m_points[next].m_up;
-		p_out -= m_points[p_index].m_up;
+	if (m_pPoints[p_index].m_Flags & 1) {
+		p_out = m_pPoints[next].m_Up;
+		p_out -= m_pPoints[p_index].m_Up;
 		p_out *= p_t;
-		p_out += m_points[p_index].m_up;
+		p_out += m_pPoints[p_index].m_Up;
 		return;
 	}
 
@@ -217,8 +217,8 @@ void cSpline::GetNormal(Vector& p_out, int p_index, float p_t) const
 	if (p_index > 0) {
 		prev = p_index - 1;
 	}
-	else if (m_closed != 0) {
-		prev = m_count - 1;
+	else if (m_Closed != 0) {
+		prev = m_Count - 1;
 	}
 	else {
 		prev = 0;
@@ -228,23 +228,23 @@ void cSpline::GetNormal(Vector& p_out, int p_index, float p_t) const
 
 	float t2 = p_t;
 	t2 *= p_t;
-	float* b = m_basis->m_m;
+	float* b = m_pBasis->m_M;
 	float t3 = t2;
 	t3 *= p_t;
 	float w0 = t3 * b[3] + t2 * b[2] + p_t * b[1] + b[0];
 	float w1 = t3 * b[7] + t2 * b[6] + p_t * b[5] + b[4];
 	float w2 = t3 * b[11] + t2 * b[10] + p_t * b[9] + b[8];
 	float w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + b[12];
-	p_out = m_points[prev].m_up;
+	p_out = m_pPoints[prev].m_Up;
 	p_out *= w0;
-	p_out.AddScaled(m_points[p_index].m_up, w1);
-	p_out.AddScaled(m_points[next].m_up, w2);
-	p_out.AddScaled(m_points[next2].m_up, w3);
+	p_out.AddScaled(m_pPoints[p_index].m_Up, w1);
+	p_out.AddScaled(m_pPoints[next].m_Up, w2);
+	p_out.AddScaled(m_pPoints[next2].m_Up, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d15e0
 cCubicSpline::cCubicSpline(int p_type, float p_param)
-	: m_param(p_param), m_type(p_type)
+	: m_Param(p_param), m_Type(p_type)
 {
 	CreateBasisMatrix();
 }
@@ -252,79 +252,79 @@ cCubicSpline::cCubicSpline(int p_type, float p_param)
 // FUNCTION: LEGORACERS2 0x4d1610
 void cCubicSpline::CreateBasisMatrix()
 {
-	switch (m_type) {
+	switch (m_Type) {
 	case tSplineBSpline:
-		m_m[0] = 0.166667f;
-		m_m[1] = -0.5f;
-		m_m[2] = 0.5f;
-		m_m[3] = -0.166667f;
-		m_m[4] = 0.666667f;
-		m_m[5] = 0.0f;
-		m_m[6] = -1.0f;
-		m_m[7] = 0.5f;
-		m_m[8] = 0.166667f;
-		m_m[9] = 0.5f;
-		m_m[10] = 0.5f;
-		m_m[11] = -0.5f;
-		m_m[12] = 0.0f;
-		m_m[13] = 0.0f;
-		m_m[14] = 0.5f;
-		m_m[15] = 0.166667f;
+		m_M[0] = 0.166667f;
+		m_M[1] = -0.5f;
+		m_M[2] = 0.5f;
+		m_M[3] = -0.166667f;
+		m_M[4] = 0.666667f;
+		m_M[5] = 0.0f;
+		m_M[6] = -1.0f;
+		m_M[7] = 0.5f;
+		m_M[8] = 0.166667f;
+		m_M[9] = 0.5f;
+		m_M[10] = 0.5f;
+		m_M[11] = -0.5f;
+		m_M[12] = 0.0f;
+		m_M[13] = 0.0f;
+		m_M[14] = 0.5f;
+		m_M[15] = 0.166667f;
 		break;
 	case tSplineCatmullRom:
-		m_m[0] = 0.0f;
-		m_m[1] = -0.5f;
-		m_m[2] = 1.0f;
-		m_m[3] = -0.5f;
-		m_m[4] = 1.0f;
-		m_m[5] = 0.0f;
-		m_m[6] = -2.5f;
-		m_m[7] = 1.5f;
-		m_m[8] = 0.0f;
-		m_m[9] = 0.5f;
-		m_m[10] = 2.0f;
-		m_m[11] = -1.5f;
-		m_m[12] = 0.0f;
-		m_m[13] = 0.0f;
-		m_m[14] = -0.5f;
-		m_m[15] = 0.5f;
+		m_M[0] = 0.0f;
+		m_M[1] = -0.5f;
+		m_M[2] = 1.0f;
+		m_M[3] = -0.5f;
+		m_M[4] = 1.0f;
+		m_M[5] = 0.0f;
+		m_M[6] = -2.5f;
+		m_M[7] = 1.5f;
+		m_M[8] = 0.0f;
+		m_M[9] = 0.5f;
+		m_M[10] = 2.0f;
+		m_M[11] = -1.5f;
+		m_M[12] = 0.0f;
+		m_M[13] = 0.0f;
+		m_M[14] = -0.5f;
+		m_M[15] = 0.5f;
 		break;
 	case tSplineBezier:
-		m_m[0] = 1.0f;
-		m_m[1] = -3.0f;
-		m_m[2] = 3.0f;
-		m_m[3] = -1.0f;
-		m_m[4] = 0.0f;
-		m_m[5] = 3.0f;
-		m_m[6] = -6.0f;
-		m_m[7] = 3.0f;
-		m_m[8] = 0.0f;
-		m_m[9] = 0.0f;
-		m_m[10] = 3.0f;
-		m_m[11] = -3.0f;
-		m_m[12] = 0.0f;
-		m_m[13] = 0.0f;
-		m_m[14] = 0.0f;
-		m_m[15] = 1.0f;
+		m_M[0] = 1.0f;
+		m_M[1] = -3.0f;
+		m_M[2] = 3.0f;
+		m_M[3] = -1.0f;
+		m_M[4] = 0.0f;
+		m_M[5] = 3.0f;
+		m_M[6] = -6.0f;
+		m_M[7] = 3.0f;
+		m_M[8] = 0.0f;
+		m_M[9] = 0.0f;
+		m_M[10] = 3.0f;
+		m_M[11] = -3.0f;
+		m_M[12] = 0.0f;
+		m_M[13] = 0.0f;
+		m_M[14] = 0.0f;
+		m_M[15] = 1.0f;
 		break;
 	default: {
-		float scale = m_param;
-		m_m[0] = 0.0f;
-		m_m[1] = -1.0f / scale;
-		m_m[2] = 2.0f / scale;
-		m_m[3] = -1.0f / scale;
-		m_m[4] = 1.0f;
-		m_m[5] = 0.0f;
-		m_m[6] = 1.0f / scale - 3.0f;
-		m_m[7] = 2.0f - 1.0f / scale;
-		m_m[8] = 0.0f;
-		m_m[9] = 1.0f / scale;
-		m_m[10] = 3.0f - 2.0f / scale;
-		m_m[11] = 1.0f / scale - 2.0f;
-		m_m[12] = 0.0f;
-		m_m[13] = 0.0f;
-		m_m[14] = -1.0f / scale;
-		m_m[15] = 1.0f / scale;
+		float scale = m_Param;
+		m_M[0] = 0.0f;
+		m_M[1] = -1.0f / scale;
+		m_M[2] = 2.0f / scale;
+		m_M[3] = -1.0f / scale;
+		m_M[4] = 1.0f;
+		m_M[5] = 0.0f;
+		m_M[6] = 1.0f / scale - 3.0f;
+		m_M[7] = 2.0f - 1.0f / scale;
+		m_M[8] = 0.0f;
+		m_M[9] = 1.0f / scale;
+		m_M[10] = 3.0f - 2.0f / scale;
+		m_M[11] = 1.0f / scale - 2.0f;
+		m_M[12] = 0.0f;
+		m_M[13] = 0.0f;
+		m_M[14] = -1.0f / scale;
+		m_M[15] = 1.0f / scale;
 		break;
 	}
 	}
@@ -336,10 +336,10 @@ void cCubicSpline::CreateBasisMatrix()
 void cCubicSpline::CreateFirstDerivative()
 {
 	for (int i = 0; i < 16; i += 4) {
-		m_d[i] = 0.0f;
-		m_d[i + 1] = m_m[i + 1];
-		m_d[i + 2] = m_m[i + 2] + m_m[i + 2];
-		m_d[i + 3] = m_m[i + 3] * 3.0f;
+		m_D[i] = 0.0f;
+		m_D[i + 1] = m_M[i + 1];
+		m_D[i + 2] = m_M[i + 2] + m_M[i + 2];
+		m_D[i + 3] = m_M[i + 3] * 3.0f;
 	}
 }
 
@@ -362,13 +362,13 @@ void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up)
 void LoadSplineMaterial(short* p_material, short* p_texture)
 {
 	cShadeProps desc;
-	desc.m_emissive = 1.0f;
-	desc.m_diffuse = cRGBA(0x2e, 0x2e, 0x2e, 0x2e);
-	desc.m_ambient = cRGBA(0xff, 0xff, 0xff, 0xff);
-	desc.m_specular = cRGBA(0xff, 0xff, 0xff, 0xff);
-	desc.m_power = 0.2f;
-	desc.m_opacity = 0.0f;
-	desc.m_blend = tNotTransparent;
+	desc.m_Emissive = 1.0f;
+	desc.m_Diffuse = cRGBA(0x2e, 0x2e, 0x2e, 0x2e);
+	desc.m_Ambient = cRGBA(0xff, 0xff, 0xff, 0xff);
+	desc.m_Specular = cRGBA(0xff, 0xff, 0xff, 0xff);
+	desc.m_Power = 0.2f;
+	desc.m_Opacity = 0.0f;
+	desc.m_Blend = tNotTransparent;
 	*p_material = gpRenderer->LoadMaterial(desc, 1);
 	sFileName unused;
 	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", tMapTypeBase, -1, 1, 1);
@@ -394,8 +394,8 @@ void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 float cSpline::CalculateSplineLength()
 {
 	float total = 0.0f;
-	int count = m_count;
-	if (m_closed == 0) {
+	int count = m_Count;
+	if (m_Closed == 0) {
 		count--;
 	}
 
@@ -403,7 +403,7 @@ float cSpline::CalculateSplineLength()
 		total = CalculateCurveLength(i, 1.0f, 0.0f, 1) + total;
 	}
 
-	m_length = total;
+	m_Length = total;
 	return total;
 }
 
@@ -411,13 +411,13 @@ float cSpline::CalculateSplineLength()
 float cSpline::ReCalculateSplineLength()
 {
 	float total = 0.0f;
-	int count = m_count;
-	if (m_closed == 0) {
+	int count = m_Count;
+	if (m_Closed == 0) {
 		count--;
 	}
 
 	if (count > 0) {
-		float* length = &m_points[0].m_length;
+		float* length = &m_pPoints[0].m_Length;
 		do {
 			total = total + *length;
 			length += 8;
@@ -425,7 +425,7 @@ float cSpline::ReCalculateSplineLength()
 		} while (count != 0);
 	}
 
-	return m_length = total;
+	return m_Length = total;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1aa0
@@ -433,39 +433,39 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 {
 	if (p_t == 0.0f) {
 		if (p_store != 0) {
-			m_points[p_index].m_length = 0.0f;
+			m_pPoints[p_index].m_Length = 0.0f;
 		}
 
 		return 0.0f;
 	}
 
-	if (p_index != m_cacheSegment) {
-		m_cacheLast = -1;
+	if (p_index != m_CacheSegment) {
+		m_CacheLast = -1;
 	}
 
-	m_cacheSegment = p_index;
-	sSplinePoint* point = &m_points[p_index];
-	Vector delta = point->m_pos;
+	m_CacheSegment = p_index;
+	sSplinePoint* point = &m_pPoints[p_index];
+	Vector delta = point->m_Pos;
 	int next = GetNextIndex(p_index);
 
 	if (next == p_index) {
 		if (p_store != 0) {
-			point->m_length = 0.0f;
+			point->m_Length = 0.0f;
 		}
 
 		return 0.0f;
 	}
 
-	Vector end = m_points[next].m_pos;
+	Vector end = m_pPoints[next].m_Pos;
 	Vector pos;
-	if (point->m_flags & 1) {
+	if (point->m_Flags & 1) {
 		// A straight segment.
 		pos = end;
 		pos -= delta;
 		pos *= p_t;
 		float length = sqrtf(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
 		if (p_store != 0) {
-			point->m_length = length;
+			point->m_Length = length;
 		}
 
 		return length;
@@ -487,9 +487,9 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				s = p_t;
 			}
 
-			if (i <= m_cacheLast && inRange) {
-				pos = m_cache[i];
-				total = total + m_cacheLen[i];
+			if (i <= m_CacheLast && inRange) {
+				pos = m_Cache[i];
+				total = total + m_CacheLen[i];
 			}
 			else {
 				Vector cur;
@@ -500,9 +500,9 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				float seg = sqrtf(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
 				total = seg + total;
 				if (inRange) {
-					m_cache[i] = cur;
-					m_cacheLen[i] = seg;
-					m_cacheLast = i;
+					m_Cache[i] = cur;
+					m_CacheLen[i] = seg;
+					m_CacheLast = i;
 				}
 			}
 
@@ -511,7 +511,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	}
 
 	if (p_store != 0) {
-		m_points[p_index].m_length = total;
+		m_pPoints[p_index].m_Length = total;
 	}
 
 	return total;
@@ -520,27 +520,27 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 // FUNCTION: LEGORACERS2 0x4d1d90
 float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 {
-	if (p_distance > m_length) {
-		if (m_closed) {
-			p_distance -= m_length;
+	if (p_distance > m_Length) {
+		if (m_Closed) {
+			p_distance -= m_Length;
 		}
 		else {
-			p_distance = m_length;
+			p_distance = m_Length;
 		}
 	}
 	else if (p_distance < 0.0f) {
-		if (m_closed) {
-			p_distance += m_length;
+		if (m_Closed) {
+			p_distance += m_Length;
 		}
 		else {
 			p_distance = 0.0f;
 		}
 	}
 
-	int count = m_count;
+	int count = m_Count;
 	float acc = 0;
 	int index = 0;
-	if (m_closed == 0) {
+	if (m_Closed == 0) {
 		count--;
 	}
 
@@ -548,7 +548,7 @@ float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 	float start;
 	while (acc <= p_distance) {
 		start = acc;
-		acc += m_points[index].m_length;
+		acc += m_pPoints[index].m_Length;
 		index++;
 		if (index == count) {
 			break;
@@ -557,7 +557,7 @@ float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 
 	float dist = p_distance - start;
 	index--;
-	float invLength = 1.0f / m_points[index].m_length;
+	float invLength = 1.0f / m_pPoints[index].m_Length;
 	float t = invLength * dist;
 	float got = dist;
 	float error = 0.0f;
@@ -611,7 +611,7 @@ void cSpline::MakeInitialVertices(int* p_cursor)
 	Vector tangent;
 	GetPoint(pos, 0, 0.0f);
 	GetDirection(tangent, 0, 0.0f);
-	AddVerticesForCrossSection(*p_cursor, pos, tangent, m_points[0].m_up);
+	AddVerticesForCrossSection(*p_cursor, pos, tangent, m_pPoints[0].m_Up);
 }
 
 // Vertex writers of the eight-vertex quad pair (AddVerticesForCrossSection); every value goes through one Vector there.
@@ -685,7 +685,7 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 	t.m_y = 0.89f;
 	source.SetTextureCoord(7, *(const sPoint*) &t);
 
-	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(source, p_cursor);
+	(m_pModel->pDetailLevels->pRenderGroups[0].m_pVertexBuffer)->AddVertices(source, p_cursor);
 	p_cursor = p_cursor + 8;
 }
 
@@ -694,45 +694,45 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 // FUNCTION: LEGORACERS2 0x4d2670
 void cSpline::MakeModel(cModel* p_model)
 {
-	if (m_count < 2) {
+	if (m_Count < 2) {
 		return;
 	}
 
 	LoadSplineMaterial(&MaterialIndex, &BitMapNum);
-	p_model->m_magic = 0x314c444d;
+	p_model->ModelID = 0x314c444d;
 	p_model->SetNumGroups(1);
-	p_model->GetGroups()->m_numMeshes = 2;
-	p_model->GetGroups()->m_meshes = new cRenderGroup[2];
+	p_model->GetGroups()->NumRenderGroups = 2;
+	p_model->GetGroups()->pRenderGroups = new cRenderGroup[2];
 
 	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_SetMaterial(MaterialIndex);
 	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, BitMapNum, 0, 3);
 
-	int segments = m_closed != 0 ? m_count : m_count - 1;
+	int segments = m_Closed != 0 ? m_Count : m_Count - 1;
 
 	// A shift here and `* 8` below: the original computes the product twice from `segments` (kept in memory).
 	int quads = segments << 3;
 	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_SetNumPrims(quads * 4);
 	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_SetNumVertices(quads * 8);
-	if (m_closed == 0) {
-		p_model->GetGroups()->GetRenderGroups()[0].m_numVertices += 8;
+	if (m_Closed == 0) {
+		p_model->GetGroups()->GetRenderGroups()[0].NumVertices += 8;
 	}
 
 	cRenderGroup* mesh = p_model->GetGroups()->GetRenderGroups();
 	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops
 	int cursor = 0;
-	if (m_closed == 0) {
+	if (m_Closed == 0) {
 		MakeInitialVertices(&cursor);
 	}
 
 	int i;
-	for (i = 0; i < m_count - 1; i++) {
+	for (i = 0; i < m_Count - 1; i++) {
 		MakeSectionVertices(cursor, i);
 	}
 
-	if (m_closed != 0) {
-		MakeSectionVertices(cursor, m_count - 1);
+	if (m_Closed != 0) {
+		MakeSectionVertices(cursor, m_Count - 1);
 	}
 
 	mesh = p_model->GetGroups()->GetRenderGroups();
@@ -740,7 +740,7 @@ void cSpline::MakeModel(cModel* p_model)
 	mesh->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
 	if (p_model->GetGroups()->GetRenderGroups()[0].OpenIndices(p_model->GetGroups()->GetRenderGroups()[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		int total = segments * 8;
-		if (m_closed != 0) {
+		if (m_Closed != 0) {
 			total--;
 		}
 
@@ -762,7 +762,7 @@ void cSpline::MakeModel(cModel* p_model)
 			p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
-		if (m_closed != 0) {
+		if (m_Closed != 0) {
 			short e = (short) k;
 			idx[0] = e * 8 + 2;
 			idx[1] = 0;
@@ -779,7 +779,7 @@ void cSpline::MakeModel(cModel* p_model)
 			p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
-		p_model->GetGroups()->GetRenderGroups()[0].m_pPrimitiveBuffer->Close(1, 1);
+		p_model->GetGroups()->GetRenderGroups()[0].pPrimitiveBuffer->Close(1, 1);
 	}
 
 	// Mesh 1: a line from every control point to the point plus its up vector.
@@ -787,28 +787,28 @@ void cSpline::MakeModel(cModel* p_model)
 	mesh->FUN_inline_SetMaterial(MaterialIndex);
 	mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 3);
-	mesh->FUN_inline_SetNumPrims(m_count);
-	mesh->FUN_inline_SetNumVertices(m_count * 2);
+	mesh->FUN_inline_SetNumPrims(m_Count);
+	mesh->FUN_inline_SetNumVertices(m_Count * 2);
 	cVertexBuffer* vertices = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 	mesh->m_pVertexBuffer = vertices;
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		(mesh->FUN_inline_GetVertices())->SetVertex(0);
-		for (k = 0; k < m_count; k++) {
-			(mesh->FUN_inline_GetVertices())->SetVector(m_points[k].m_pos);
+		for (k = 0; k < m_Count; k++) {
+			(mesh->FUN_inline_GetVertices())->SetVector(m_pPoints[k].m_Pos);
 			Vector normal(0.0f, 0.0f, 1.0f);
 			(mesh->FUN_inline_GetVertices())->SetNormal(normal);
 			cTextureUV uv;
-			uv.m_u = 0.0f;
-			uv.m_v = 0.0f;
+			uv.U = 0.0f;
+			uv.V = 0.0f;
 			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv);
 			(mesh->FUN_inline_GetVertices())->SetNextVertex();
-			Vector end(m_points[k].m_up.m_x + m_points[k].m_pos.m_x, m_points[k].m_up.m_y + m_points[k].m_pos.m_y, m_points[k].m_up.m_z + m_points[k].m_pos.m_z);
+			Vector end(m_pPoints[k].m_Up.m_x + m_pPoints[k].m_Pos.m_x, m_pPoints[k].m_Up.m_y + m_pPoints[k].m_Pos.m_y, m_pPoints[k].m_Up.m_z + m_pPoints[k].m_Pos.m_z);
 			(mesh->FUN_inline_GetVertices())->SetVector(end);
 			Vector normal2(0.0f, 0.0f, 1.0f);
 			(mesh->FUN_inline_GetVertices())->SetNormal(normal2);
 			cTextureUV uv2;
-			uv2.m_u = 0.0f;
-			uv2.m_v = 0.0f;
+			uv2.U = 0.0f;
+			uv2.V = 0.0f;
 			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv2);
 			(mesh->FUN_inline_GetVertices())->SetNextVertex();
 		}
@@ -817,16 +817,16 @@ void cSpline::MakeModel(cModel* p_model)
 	}
 
 	cPrimitiveBuffer* lines = gpRenderer->CreatePrimitiveBuffer(tLineListPrimitive, mesh->GetNumIndices(tLineListPrimitive));
-	mesh->m_pPrimitiveBuffer = lines;
+	mesh->pPrimitiveBuffer = lines;
 	if (lines->Open(0, 0, 1) == 1) {
-		for (k = 0; k < m_count; k++) {
+		for (k = 0; k < m_Count; k++) {
 			unsigned short pair[2];
 			pair[0] = k * 2;
 			pair[1] = k * 2 + 1;
 			mesh->FUN_inline_GetIndices()->FUN_inline_AddIndices(pair, sizeof(pair) / 2);
 		}
 
-		mesh->m_pPrimitiveBuffer->Close(1, 1);
+		mesh->pPrimitiveBuffer->Close(1, 1);
 	}
 
 	static const float c_splineRadius = 10000.0f;

@@ -19,7 +19,7 @@ enum eSmokePhase { tSmokePhaseDelayed = 1, tSmokePhaseDying = 2 };
 // VTABLE: LEGORACERS2 0x532d28
 class cEffectCarSmoke : public cEffectRenderer {
 public:
-	cEffectCarSmoke() : m_count(0) {} // inline in the effects manager's init
+	cEffectCarSmoke() : m_Active(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x470110 slot 0: load the texture, no particles
 	int Update();         // VTable0x04: 0x470190 slot 1: update
@@ -32,9 +32,9 @@ public:
 	void MakeSmokePuff(Vector& p_pos, int p_count); // PS2 (dead-stripped there); no PC code found
 	int MakeSmokeMask(Vector& p_pos, float p_life, unsigned int p_color);
 
-	cParticle* m_particles[0x100]; // 0x004
-	int m_count;                          // 0x404
-	int m_texture;                        // 0x408
+	cParticle* m_pParticles[0x100]; // 0x004
+	int m_Active;                          // 0x404
+	int m_Texture;                        // 0x408
 };
 
 #endif // SMOKEPARTICLES_H

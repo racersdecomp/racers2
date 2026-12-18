@@ -17,10 +17,10 @@ struct sRageFlamePoint {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sRageFlamePoint() {}
 
-	Vector m_pos;  // 0x00
-	float m_dist; // 0x0c distance from the previous point
-	Vector m_dir;  // 0x10
-	float m_life; // 0x1c counts down to 0
+	Vector m_Pos;  // 0x00
+	float m_Dist; // 0x0c distance from the previous point
+	Vector m_Dir;  // 0x10
+	float m_Life; // 0x1c counts down to 0
 };
 
 // Pool sizes: points per trail and trails per manager.
@@ -35,16 +35,16 @@ enum eFlameTrailStatus {
 };
 
 struct sFlameTrail {
-	sRageFlamePoint m_points[c_flameTrailPoints]; // 0x000
-	eFlameTrailStatus m_status;   // 0x200 PS2 Status
-	short m_count;                // 0x204 points in use
-	short m_trailSize;            // 0x206 width multiplier (1 or 2). PS2 TrailSize
-	float m_u;                    // 0x208 texture U at the first point. PS2 U
-	float m_startIntensity;       // 0x20c rises along the trail from here. PS2 StartIntensity
-	float m_endIntensity;         // 0x210 falls along the trail from here. PS2 EndIntensity
-	int m_id;                     // 0x214
-	sFlameTrail* m_prev;      // 0x218
-	sFlameTrail* m_next;      // 0x21c
+	sRageFlamePoint m_Points[c_flameTrailPoints]; // 0x000
+	eFlameTrailStatus m_Status;   // 0x200 PS2 Status
+	short m_Count;                // 0x204 points in use
+	short m_TrailSize;            // 0x206 width multiplier (1 or 2). PS2 TrailSize
+	float m_U;                    // 0x208 texture U at the first point. PS2 U
+	float m_StartIntensity;       // 0x20c rises along the trail from here. PS2 StartIntensity
+	float m_EndIntensity;         // 0x210 falls along the trail from here. PS2 EndIntensity
+	int m_Id;                     // 0x214
+	sFlameTrail* m_pPrev;      // 0x218
+	sFlameTrail* m_pNext;      // 0x21c
 
 	// PS2 sFlameTrail statics (Flame Trail.cpp dead-data list, same order as this unit's constants)
 	static const float TextureScalar;    // 0.25: texture U per unit of trail length
@@ -71,12 +71,12 @@ public:
 	void ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sFlameTrail* p_trail); // extend a trail
 	void UpdateFlamePoint(Vector& p_dir, sFlameTrail* p_trail); // the sideways vector of the last point
 
-	int m_count;                 // 0x0004
+	int m_Active;                 // 0x0004
 	sFlameTrail m_Trails[c_flameTrails]; // 0x0008
-	int m_textures[8];           // 0x4408
-	cRenderGroup* m_mesh;          // 0x4428
-	int m_material;              // 0x442c
-	int m_frame;                 // 0x4430 16.16 fixed point
+	int m_Tex[8];           // 0x4408
+	cRenderGroup* pRenderGroup;          // 0x4428
+	int m_Material;              // 0x442c
+	int TextureFrame;                 // 0x4430 16.16 fixed point
 	int TextureFrameDelta;             // 0x4434
 	int TextureFrameMax;              // 0x4438
 	int UpdateIntensities;             // 0x443c
@@ -84,18 +84,18 @@ public:
 	// Tuning constants. Names and order from the PS2 build's dead-data list for Flame Trail.cpp; the
 	// derived ones are dynamically initialised (.bss), the rest are this unit's .rdata constants
 	// (m_FrameRate, m_Grow and m_Hold are never read on PC).
-	static const float m_MaxSectionTime;
-	static float m_InitialFade;
-	static float m_TerminalFade;
-	static const float m_MaxSectionLength;
-	static float m_InvMaxSectionLength;
-	static float m_MaxSectionLengthSQ;
-	static const float m_MaxLinkedLengthSQ;
-	static const float m_FrameRate;
-	static const float m_MaxSectionHeight;
-	static const float m_Grow;
-	static const float m_Hold;
-	static const float m_SegWidth;
+	static const float MaxSectionTime;
+	static float InitialFade;
+	static float TerminalFade;
+	static const float MaxSectionLength;
+	static float InvMaxSectionLength;
+	static float MaxSectionLengthSQ;
+	static const float MaxLinkedLengthSQ;
+	static const float FrameRate;
+	static const float MaxSectionHeight;
+	static const float Grow;
+	static const float Hold;
+	static const float SegWidth;
 };
 
 #endif // RAGEFLAME_H

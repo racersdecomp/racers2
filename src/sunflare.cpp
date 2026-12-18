@@ -47,7 +47,7 @@ cObjectFactory* pRegisterSunFlare = &gRegisterSunFlare;
 // FUNCTION: LEGORACERS2 0x46ebc0
 cSunFlare::cSunFlare(sInitSunFlare* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
-	m_rot = p_desc->m_rot;
+	m_Rot = p_desc->m_Rot;
 }
 
 // FUNCTION: LEGORACERS2 0x46ec10
@@ -70,44 +70,44 @@ void cSunFlare::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	m_texture[0] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[1] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[2] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", tMapTypeBase, -1, 1, 1);
+	m_Texture[0] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", tMapTypeBase, -1, 1, 1);
+	m_Texture[1] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", tMapTypeBase, -1, 1, 1);
+	m_Texture[2] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", tMapTypeBase, -1, 1, 1);
+	m_Texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", tMapTypeBase, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
-		m_size[i] = sPoint(c_sunFlareSize[i], c_sunFlareSize[i]);
-		m_color[i] = FlareColours[i];
+		m_Size[i] = sPoint(c_sunFlareSize[i], c_sunFlareSize[i]);
+		m_Color[i] = FlareColours[i];
 
-		desc.m_angle = 0.0f;
-		desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] = sPoint(0.0f, 0.0f);
-		desc.m_color = cBGRA(0, 0, 0, 0);
-		desc.m_mode = tOverlayFlagCentred;
-		desc.m_transparency = tSaturativeColour;
-		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
-		desc.m_texture.m_uv[0] = cTextureUV(0.0f, 0.0f);
-		desc.m_texture.m_uv[1] = cTextureUV(1.0f, 1.0f);
-		m_sprite[i] = g_overlayManager.GetOverlay(desc);
-		m_sprite[i]->SetVisibility(0);
+		desc.Angle = 0.0f;
+		desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] = sPoint(0.0f, 0.0f);
+		desc.Colour = cBGRA(0, 0, 0, 0);
+		desc.OverlayFlags = tOverlayFlagCentred;
+		desc.Transparency = tSaturativeColour;
+		desc.Texture.Page = m_Texture[c_sunFlareTexture[i]];
+		desc.Texture.Uv[0] = cTextureUV(0.0f, 0.0f);
+		desc.Texture.Uv[1] = cTextureUV(1.0f, 1.0f);
+		m_Sprite[i] = g_overlayManager.GetOverlay(desc);
+		m_Sprite[i]->SetVisibility(0);
 	}
 
-	desc.m_rect[0] = sPoint(0.0f, 0.0f);
-	desc.m_rect[1] = sPoint(1.0f, 1.0f);
-	desc.m_color = cBGRA(0, 0, 0, 0);
-	desc.m_angle = 0.0f;
-	desc.m_mode = 0;
-	desc.m_transparency = tAdditiveColour;
-	desc.m_texture.m_page = -1;
-	desc.m_texture.m_uv[0] = cTextureUV(0.0f, 0.0f);
-	desc.m_texture.m_uv[1] = cTextureUV(1.0f, 1.0f);
-	m_sprite[i] = g_overlayManager.GetOverlay(desc);
-	m_sprite[i]->SetVisibility(0);
+	desc.Positions[0] = sPoint(0.0f, 0.0f);
+	desc.Positions[1] = sPoint(1.0f, 1.0f);
+	desc.Colour = cBGRA(0, 0, 0, 0);
+	desc.Angle = 0.0f;
+	desc.OverlayFlags = 0;
+	desc.Transparency = tAdditiveColour;
+	desc.Texture.Page = -1;
+	desc.Texture.Uv[0] = cTextureUV(0.0f, 0.0f);
+	desc.Texture.Uv[1] = cTextureUV(1.0f, 1.0f);
+	m_Sprite[i] = g_overlayManager.GetOverlay(desc);
+	m_Sprite[i]->SetVisibility(0);
 
 	m_maxFade = 1.0f;
-	m_fade = 0.0f;
-	m_visible = 0;
-	m_time = list->GetNumWorldCameras();
+	m_Fade = 0.0f;
+	m_Visible = 0;
+	m_Time = list->GetNumWorldCameras();
 }
 
 // 0x46f090 (compiler-generated, so no annotation: a marker here has no function under it): the empty
@@ -118,21 +118,21 @@ int cSunFlare::UpdateObject(float p_time)
 {
 	float step = (1.0f / (150.0f / cAtomPhysics::PhysicsDeltaMS)) * m_maxFade;
 
-	if (m_visible == 0) {
-		if (m_fade > 0.0f) {
-			m_fade = m_fade - step;
+	if (m_Visible == 0) {
+		if (m_Fade > 0.0f) {
+			m_Fade = m_Fade - step;
 		}
-		if (m_fade < 0.0f) {
-			m_fade = 0.0f;
+		if (m_Fade < 0.0f) {
+			m_Fade = 0.0f;
 			return 0;
 		}
 	}
 	else {
-		if (m_fade < m_maxFade) {
-			m_fade = step + m_fade;
+		if (m_Fade < m_maxFade) {
+			m_Fade = step + m_Fade;
 		}
-		if (m_fade > m_maxFade) {
-			m_fade = m_maxFade;
+		if (m_Fade > m_maxFade) {
+			m_Fade = m_maxFade;
 		}
 	}
 	return 0;
@@ -142,21 +142,21 @@ int cSunFlare::UpdateObject(float p_time)
 // alpha first), modulated by another colour, or set to another colour scaled by a byte. The products are unsigned (shr).
 struct sSunFlareColor : public cBGRA {
 	sSunFlareColor() {}
-	sSunFlareColor(unsigned char p_v) { m_alpha = p_v; m_blue = p_v; m_green = p_v; m_red = p_v; }
+	sSunFlareColor(unsigned char p_v) { Alpha = p_v; Blue = p_v; Green = p_v; Red = p_v; }
 
 	void FUN_inline_Modulate(cBGRA p_c)
 	{
-		m_red = (m_red * (unsigned int) p_c.m_red) >> 8;
-		m_green = (m_green * (unsigned int) p_c.m_green) >> 8;
-		m_blue = (m_blue * (unsigned int) p_c.m_blue) >> 8;
-		m_alpha = (m_alpha * (unsigned int) p_c.m_alpha) >> 8;
+		Red = (Red * (unsigned int) p_c.Red) >> 8;
+		Green = (Green * (unsigned int) p_c.Green) >> 8;
+		Blue = (Blue * (unsigned int) p_c.Blue) >> 8;
+		Alpha = (Alpha * (unsigned int) p_c.Alpha) >> 8;
 	}
 	void FUN_inline_SetScaled(cBGRA p_c, unsigned int p_s)
 	{
-		m_red = (p_c.m_red * p_s) >> 8;
-		m_green = (p_c.m_green * p_s) >> 8;
-		m_blue = (p_c.m_blue * p_s) >> 8;
-		m_alpha = (p_c.m_alpha * p_s) >> 8;
+		Red = (p_c.Red * p_s) >> 8;
+		Green = (p_c.Green * p_s) >> 8;
+		Blue = (p_c.Blue * p_s) >> 8;
+		Alpha = (p_c.Alpha * p_s) >> 8;
 	}
 };
 
@@ -169,8 +169,8 @@ inline void MultiplyComponents(Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::Render()
 {
-	if (gpRenderer->m_detailLevel >= 5 && gpRenderer->m_qualityLevel >= 4 && m_time == 1) {
-		float aspect = (float) gpCurrentCamera->m_windowCoords.m_height / (float) gpCurrentCamera->m_windowCoords.m_width;
+	if (gpRenderer->DetailLevel >= 5 && gpRenderer->QualityLevel >= 4 && m_Time == 1) {
+		float aspect = (float) gpCurrentCamera->WindowCoords.Height / (float) gpCurrentCamera->WindowCoords.Width;
 		Vector dir;
 		dir.m_x = 0.0f;
 		dir.m_y = 0.0f;
@@ -184,7 +184,7 @@ void cSunFlare::Render()
 		sPoint pos[21];
 
 		for (i = 0; i < 22; i++) {
-			m_sprite[i]->SetVisibility(0);
+			m_Sprite[i]->SetVisibility(0);
 		}
 
 		gpRenderer->SetNoWorldMatrix();
@@ -192,26 +192,26 @@ void cSunFlare::Render()
 		{
 			// The matrix lives in its own block: the original's frame has it below every other local.
 			Matrix matrix;
-			matrix = m_rot;
+			matrix = m_Rot;
 			dir *= matrix;
 		}
-		m_visible = 0;
+		m_Visible = 0;
 
 		if (gpRenderer->TransformAndProject(&dir, &screen.m_x) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
 			float edge = 1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y)) * 0.5f;
 			if (edge > 0.0f) {
-				if (gpRenderer->SunIsVisibleAt(screen.m_x, screen.m_y, &m_visible) == 0) {
+				if (gpRenderer->SunIsVisibleAt(screen.m_x, screen.m_y, &m_Visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
-					m_visible = pCollisionSystem->RayIntersect(*camPos, dir, hit) != 1;
+					m_Visible = pCollisionSystem->RayIntersect(*camPos, dir, hit) != 1;
 				}
-				if (occlusion && occlusion->m_hidden == 1) {
-					m_visible = 0;
+				if (occlusion && occlusion->m_Hidden == 1) {
+					m_Visible = 0;
 				}
 
-				if (m_fade > 0.0f) {
-					edge = edge * m_fade;
-					float v = max((1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y))) * m_fade, 0.0f);
+				if (m_Fade > 0.0f) {
+					edge = edge * m_Fade;
+					float v = max((1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y))) * m_Fade, 0.0f);
 
 					sSunFlareColor scale;
 					scale = sSunFlareColor((unsigned char) FloatToInt(edge * 255.0f));
@@ -228,22 +228,22 @@ void cSunFlare::Render()
 					}
 
 					for (i = 0; i < 21; i++) {
-						sPoint size((m_size[i].m_x + m_size[i].m_x) * aspect, m_size[i].m_y + m_size[i].m_y);
+						sPoint size((m_Size[i].m_X + m_Size[i].m_X) * aspect, m_Size[i].m_Y + m_Size[i].m_Y);
 						sSunFlareColor c = scale;
-						c.FUN_inline_Modulate(m_color[i]);
-						m_sprite[i]->SetPosition(pos[i]);
-						m_sprite[i]->SetSize(size);
-						m_sprite[i]->SetColour(c);
-						m_sprite[i]->SetVisibility(1);
+						c.FUN_inline_Modulate(m_Color[i]);
+						m_Sprite[i]->SetPosition(pos[i]);
+						m_Sprite[i]->SetSize(size);
+						m_Sprite[i]->SetColour(c);
+						m_Sprite[i]->SetVisibility(1);
 						scale = scale2;
 					}
 
 					if (edge > 0.75f) {
 						unsigned int a = FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sSunFlareColor c;
-						c.FUN_inline_SetScaled(m_color[0], a);
-						m_sprite[21]->SetColour(c);
-						m_sprite[21]->SetVisibility(1);
+						c.FUN_inline_SetScaled(m_Color[0], a);
+						m_Sprite[21]->SetColour(c);
+						m_Sprite[21]->SetVisibility(1);
 					}
 				}
 			}
@@ -257,10 +257,10 @@ void cSunFlare::ShutDownObject()
 	int i;
 
 	for (i = 0; i < 22; i++) {
-		m_sprite[i]->Free();
+		m_Sprite[i]->Free();
 	}
 	for (i = 3; i >= 0; i--) {
-		gpRenderer->UnloadTexture(m_texture[i], 1);
+		gpRenderer->UnloadTexture(m_Texture[i], 1);
 	}
 	cObject::ShutDownObject();
 }

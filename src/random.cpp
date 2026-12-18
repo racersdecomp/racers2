@@ -10,21 +10,21 @@ cRandom* pRandomWrap;
 // FUNCTION: LEGORACERS2 0x4b9940
 cRandqfloat::cRandqfloat()
 {
-	m_mul = 0x19660d;
-	m_add = 0x3c6ef35f;
-	m_one = 0x3f800000;
-	m_mask = 0x7fffff;
-	m_seed = 0;
-	m_seed = gpControlInterface->GetRealTimeInputFrame();
+	a = 0x19660d;
+	c = 0x3c6ef35f;
+	one = 0x3f800000;
+	mask = 0x7fffff;
+	ran = 0;
+	ran = gpControlInterface->GetRealTimeInputFrame();
 }
 
 // FUNCTION: LEGORACERS2 0x4b9980
 cRandomInt::cRandomInt()
 {
-	m_mul = 0x19660d;
-	m_add = 0x3c6ef35f;
-	m_seed = 0;
-	m_seed = gpControlInterface->GetRealTimeInputFrame();
+	m_Mul = 0x19660d;
+	m_Add = 0x3c6ef35f;
+	m_Seed = 0;
+	m_Seed = gpControlInterface->GetRealTimeInputFrame();
 }
 
 // FUNCTION: LEGORACERS2 0x4b99b0

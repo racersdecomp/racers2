@@ -15,29 +15,29 @@ struct sSurfaceInfo; // display.h
 
 // A block of system memory that index data is carved out of, 0x14 bytes; freed with its last user.
 struct sD3DAlloc {
-	sD3DAlloc() : m_base(0) {}
+	sD3DAlloc() : m_pBase(0) {}
 
 	int Allocate(int p_size);
 	void Suballocate(int p_size, void** p_out);
 	void Release();
 
-	int m_total;     // 0x00
-	int m_remaining; // 0x04
-	int m_count;     // 0x08
-	void* m_base;    // 0x0c
-	void* m_cursor;  // 0x10
+	int m_Total;     // 0x00
+	int m_Remaining; // 0x04
+	int m_Count;     // 0x08
+	void* m_pBase;    // 0x0c
+	void* m_pCursor;  // 0x10
 };
 
 // Flag bits of a vertex buffer (at 0x04).
 struct sD3DVertexBufferFlags {
-	unsigned int m_used : 1;
-	unsigned int m_dynamic : 1;
-	unsigned int m_locked : 2; // 1 read, 2 write
+	unsigned int m_Used : 1;
+	unsigned int m_Dynamic : 1;
+	unsigned int m_Locked : 2; // 1 read, 2 write
 };
 
 // One Direct3D vertex buffer, shared by several vertex buffer objects, with its system memory copy; 0x24 bytes.
 struct sD3DVertexBuffer {
-	sD3DVertexBuffer() : m_buffer(0), m_local(0) { m_flagsRaw &= 0xfffffff2; }
+	sD3DVertexBuffer() : m_pBuffer(0), m_pLocal(0) { m_FlagsRaw &= 0xfffffff2; }
 	~sD3DVertexBuffer(); // inline in display.cpp
 
 	int Initialise(int p_flags, int p_count, int p_texCount, int p_dynamic);
@@ -49,27 +49,27 @@ struct sD3DVertexBuffer {
 	void Release();
 	void ReleaseDeviceBuffer();
 
-	IDirect3DVertexBuffer8* m_buffer; // 0x00
+	IDirect3DVertexBuffer8* m_pBuffer; // 0x00
 	union {
-		sD3DVertexBufferFlags m_flags; // 0x04
-		unsigned int m_flagsRaw;
+		sD3DVertexBufferFlags m_Flags; // 0x04
+		unsigned int m_FlagsRaw;
 	};
-	unsigned int m_fvf;               // 0x08
-	int m_used;                       // 0x0c: vertices handed out
-	int m_size;                       // 0x10: bytes
-	int m_remaining;                  // 0x14: bytes still free
-	int m_stride;                     // 0x18
-	void* m_local;                    // 0x1c: local copy
-	int m_refs;                       // 0x20
+	unsigned int m_Fvf;               // 0x08
+	int m_Used;                       // 0x0c: vertices handed out
+	int m_Size;                       // 0x10: bytes
+	int m_Remaining;                  // 0x14: bytes still free
+	int m_Stride;                     // 0x18
+	void* m_pLocal;                    // 0x1c: local copy
+	int m_Refs;                       // 0x20
 };
 
 // Flag bits of an index buffer (at 0x2c).
 struct sD3DIndexBufferFlags {
-	unsigned int m_used : 1;                  // slot taken
-	unsigned int m_directAccessRequested : 1; // SetDirectAccess argument
-	unsigned int m_directAccess : 1;          // Open locks the Direct3D buffer itself
-	unsigned int m_bit3 : 1;
-	unsigned int m_modifiable : 1;            // SetModifiable; restored first after a device loss
+	unsigned int m_Used : 1;                  // slot taken
+	unsigned int m_DirectAccessRequested : 1; // SetDirectAccess argument
+	unsigned int m_DirectAccess : 1;          // Open locks the Direct3D buffer itself
+	unsigned int m_Bit3 : 1;
+	unsigned int m_Modifiable : 1;            // SetModifiable; restored first after a device loss
 };
 
 // One Direct3D index buffer, 0x30 bytes: the PC platform index buffer (PS2 analogue cPS2PrimitiveBuffer).
@@ -86,30 +86,30 @@ public:
 	virtual void SetModifiable(int p_modifiable);            // 0x4ab9c0: sets bit 4
 	virtual void SetDirectAccess(int p_direct);              // 0x4e9fa0
 	virtual void Optimise() = 0; // pure in the original (_purecall in the vtable)
-	virtual void* GetHardwareBuffer() { return m_buffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
+	virtual void* GetHardwareBuffer() { return m_pBuffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
 
 	int CreateDeviceBuffer();
 	void ReleaseDeviceBuffer();
 	void Upload();
 
-	IDirect3DIndexBuffer8* m_buffer;   // 0x18
-	unsigned short* m_saved;           // 0x1c m_vertexIndices while the buffer is locked
-	sD3DAlloc* m_alloc;                // 0x20
-	int m_lockStart;                   // 0x24
-	int m_lockCount;                   // 0x28
+	IDirect3DIndexBuffer8* m_pBuffer;   // 0x18
+	unsigned short* m_pSaved;           // 0x1c m_vertexIndices while the buffer is locked
+	sD3DAlloc* m_pAlloc;                // 0x20
+	int m_LockStart;                   // 0x24
+	int m_LockCount;                   // 0x28
 	union {
-		sD3DIndexBufferFlags m_flags;  // 0x2c
-		unsigned int m_flagsRaw;
+		sD3DIndexBufferFlags m_Flags;  // 0x2c
+		unsigned int m_FlagsRaw;
 	};
 };
 
 
 // Flag bits of a vertex buffer object (at 0x4c).
 struct sVertexBufferObjectFlags {
-	unsigned int m_directAccessRequested : 1; // SetDirectAccess argument
-	unsigned int m_directAccess : 1;          // Open locks the Direct3D buffer itself
+	unsigned int m_DirectAccessRequested : 1; // SetDirectAccess argument
+	unsigned int m_DirectAccess : 1;          // Open locks the Direct3D buffer itself
 	unsigned int m_unk : 2;
-	unsigned int m_locked : 2;
+	unsigned int m_Locked : 2;
 };
 
 // Vertex data in memory (PS2 cSourceVertexBuffer), read by cD3DVertexBuffer::AddVertices and Copy.
@@ -121,83 +121,83 @@ public:
 	{
 		Setup(p_flags, p_count, p_texCount, p_align);
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_data = (char*) mm->GetMemory(m_numVertices * m_stride, "cSourceVertexBuffer");
-		m_owned = 1;
+		m_pData = (char*) mm->GetMemory(m_numVertices * m_Stride, "cSourceVertexBuffer");
+		m_Owned = 1;
 	}
 	// Frees owned data.
 	~cSourceVertexBuffer()
 	{
-		if (m_owned && m_data) {
+		if (m_Owned && m_pData) {
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(m_data);
+			mm->FreeMemory(m_pData);
 		}
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b5f10
 	void Setup(unsigned int p_flags, int p_count, int p_texCount, int p_align) // lay out the vertex
 	{
-		m_stride = 0;
+		m_Stride = 0;
 		m_numVertices = p_count;
-		m_texCount = p_texCount;
-		m_format = p_flags;
+		m_TexCount = p_texCount;
+		m_Format = p_flags;
 		if (p_flags & 1) {
-			m_positionOffset = 0;
-			m_stride = 12;
+			m_PositionOffset = 0;
+			m_Stride = 12;
 		}
 
 		unsigned int mask = ~(p_align - 1);
-		m_stride = (p_align - 1 + m_stride) & mask;
+		m_Stride = (p_align - 1 + m_Stride) & mask;
 		if (p_flags & 2) {
-			m_normalOffset = m_stride;
-			m_stride = m_stride + 12;
+			m_NormalOffset = m_Stride;
+			m_Stride = m_Stride + 12;
 		}
 
-		m_stride = (p_align - 1 + m_stride) & mask;
+		m_Stride = (p_align - 1 + m_Stride) & mask;
 		if (p_align == 16) {
 			if (p_flags & 0x14) {
-				m_diffuseOffset = m_stride - 4;
+				m_DiffuseOffset = m_Stride - 4;
 			}
 		}
 		else {
 			if (p_flags & 0x14) {
-				m_diffuseOffset = m_stride;
-				m_stride = m_stride + 4;
+				m_DiffuseOffset = m_Stride;
+				m_Stride = m_Stride + 4;
 			}
 
-			m_stride = (p_align - 1 + m_stride) & mask;
+			m_Stride = (p_align - 1 + m_Stride) & mask;
 		}
 
 		if ((p_flags & 8) && p_texCount > 0) {
-			m_texCoordOffset = m_stride;
-			m_stride = m_stride + p_texCount * 8;
+			m_TexCoordOffset = m_Stride;
+			m_Stride = m_Stride + p_texCount * 8;
 		}
 
-		m_stride = (p_align - 1 + m_stride) & mask;
+		m_Stride = (p_align - 1 + m_Stride) & mask;
 	}
 
-	char* GetTextureCoords() { return m_cursor + m_texCoordOffset; }
-	char* GetTextureCoords(int p_index) { return m_data + m_stride * p_index + m_texCoordOffset; }
+	char* GetTextureCoords() { return m_pCursor + m_TexCoordOffset; }
+	char* GetTextureCoords(int p_index) { return m_pData + m_Stride * p_index + m_TexCoordOffset; }
 	// Per-vertex accessors, named after the cPS2VertexBuffer interface. UNSURE-NAME
-	Vector* GetVector() { return (Vector*) (m_cursor + m_positionOffset); }
-	Vector* GetVector(int p_index) { return (Vector*) (m_data + m_stride * p_index + m_positionOffset); }
-	void SetNextVertex() { m_cursor += m_stride; }
-	int GetNumTextureCoords() const { return m_texCount; }
-	void SetVector(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_positionOffset) = p_v; }
-	void SetNormal(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_normalOffset) = p_v; }
-	void SetTextureCoord(int p_index, const sPoint& p_uv) { *(sPoint*) (m_data + m_stride * p_index + m_texCoordOffset) = p_uv; }
+	Vector* GetVector() { return (Vector*) (m_pCursor + m_PositionOffset); }
+	Vector* GetVector(int p_index) { return (Vector*) (m_pData + m_Stride * p_index + m_PositionOffset); }
+	void SetNextVertex() { m_pCursor += m_Stride; }
+	int GetNumTextureCoords() const { return m_TexCount; }
+	void SetVector(int p_index, const Vector& p_v) { *(Vector*) (m_pData + m_Stride * p_index + m_PositionOffset) = p_v; }
+	void SetNormal(int p_index, const Vector& p_v) { *(Vector*) (m_pData + m_Stride * p_index + m_NormalOffset) = p_v; }
+	void SetTextureCoord(int p_index, const sPoint& p_uv) { *(sPoint*) (m_pData + m_Stride * p_index + m_TexCoordOffset) = p_uv; }
 
-	int m_positionOffset;       // 0x00
-	int m_normalOffset;         // 0x04
-	int m_diffuseOffset;        // 0x08
-	int m_texCoordOffset;       // 0x0c
-	int m_stride;               // 0x10
-	int m_texCount;             // 0x14
-	unsigned short m_format;    // 0x18 flags passed to the layout
+	int m_PositionOffset;       // 0x00
+	int m_NormalOffset;         // 0x04
+	int m_DiffuseOffset;        // 0x08
+	int m_TexCoordOffset;       // 0x0c
+	int m_Stride;               // 0x10
+	int m_TexCount;             // 0x14
+	unsigned short m_Format;    // 0x18 flags passed to the layout
 	unsigned short m_numVertices; // 0x1a
-	unsigned short m_owned;     // 0x1c m_data was allocated by the buffer
+	unsigned short m_Owned;     // 0x1c m_data was allocated by the buffer
 	unsigned short m_unk0x1e;   // 0x1e
-	char* m_data;               // 0x20
-	char* m_cursor;             // 0x24
+	char* m_pData;               // 0x20
+	char* m_pCursor;             // 0x24
 };
 
 // The vertex data of a vertex buffer object (cD3DVertexBuffer's base at +0x08). It starts with format 0xb:
@@ -205,15 +205,15 @@ public:
 struct sVertexBufferData : public cSourceVertexBuffer {
 	sVertexBufferData()
 	{
-		m_owned = 0;
+		m_Owned = 0;
 		m_numVertices = 0;
-		m_texCount = 1;
-		m_format = 0xb;
-		m_positionOffset = 0;
-		m_normalOffset = 0xc;
-		m_texCoordOffset = 0x18;
-		m_stride = 0x20;
-		m_data = 0;
+		m_TexCount = 1;
+		m_Format = 0xb;
+		m_PositionOffset = 0;
+		m_NormalOffset = 0xc;
+		m_TexCoordOffset = 0x18;
+		m_Stride = 0x20;
+		m_pData = 0;
 	}
 };
 
@@ -243,7 +243,7 @@ public:
 	virtual int GetVectorOffset();                                         // 0x3c 0x4ab5e0
 	virtual int GetNormalOffset();                                         // 0x40 0x4ab5f0
 	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-	virtual int GetColourOffset() { return m_diffuseOffset; }              // 0x44 (body folded with cLegoRacer2Application::DrawOverdrawMap)
+	virtual int GetColourOffset() { return m_DiffuseOffset; }              // 0x44 (body folded with cLegoRacer2Application::DrawOverdrawMap)
 	virtual int GetTextureCoordsOffset();                                  // 0x48 0x4ab600
 	virtual void SetVertex(int p_index);                                   // 0x4c 0x4ab610
 	virtual void SetNextVertex();                                          // 0x50 0x4ab630
@@ -269,16 +269,16 @@ public:
 	void GetStreamInfo(sSurfaceInfo* p_out); // inline in displayrender.cpp: what the display needs to bind the stream
 
 	// 0x04: cVertexBuffer::m_modifiable; 0x08-0x2f: sVertexBufferData (m_cursor = current vertex)
-	sD3DVertexBuffer* m_entry;          // 0x30
-	char* m_savedData;                  // 0x34
-	int m_savedStride;                  // 0x38
-	int m_uploadCount;                  // 0x3c: written closes uploaded to the device. UNSURE-NAME (never read)
-	int m_first;                        // 0x40
-	int m_count;                        // 0x44
-	int m_entryFirst;                   // 0x48
+	sD3DVertexBuffer* m_pEntry;          // 0x30
+	char* m_pSavedData;                  // 0x34
+	int m_SavedStride;                  // 0x38
+	int m_UploadCount;                  // 0x3c: written closes uploaded to the device. UNSURE-NAME (never read)
+	int m_First;                        // 0x40
+	int m_Count;                        // 0x44
+	int m_EntryFirst;                   // 0x48
 	union {
-		sVertexBufferObjectFlags m_flags; // 0x4c
-		unsigned int m_flagsRaw;
+		sVertexBufferObjectFlags m_Flags; // 0x4c
+		unsigned int m_FlagsRaw;
 	};
 };
 

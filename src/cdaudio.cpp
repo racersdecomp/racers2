@@ -24,25 +24,25 @@ void cPS2SoundInterface::ShutdownCdAudio()
 // FUNCTION: LEGORACERS2 0x4eec50
 void cPS2SoundInterface::CdPlayTrack(int p_track)
 {
-	if (m_disabled || m_suspended) {
+	if (m_Disabled || m_Suspended) {
 		return;
 	}
 
-	if (m_useMusicFiles) {
+	if (m_UseMusicFiles) {
 		PlayMusicFile(p_track);
 		return;
 	}
 
-	m_mciOpen.lpstrDeviceType = "cdaudio";
-	if (!m_cdOpen) {
-		if (mciSendCommand(0, MCI_OPEN, MCI_OPEN_TYPE, (DWORD) &m_mciOpen)) {
+	m_MciOpen.lpstrDeviceType = "cdaudio";
+	if (!m_CdOpen) {
+		if (mciSendCommand(0, MCI_OPEN, MCI_OPEN_TYPE, (DWORD) &m_MciOpen)) {
 			return;
 		}
 
 		MCI_SET_PARMS set;
 		set.dwTimeFormat = MCI_FORMAT_TMSF;
-		if (mciSendCommand(m_mciOpen.wDeviceID, MCI_SET, MCI_SET_TIME_FORMAT, (DWORD) &set)) {
-			mciSendCommand(m_mciOpen.wDeviceID, MCI_CLOSE, 0, 0);
+		if (mciSendCommand(m_MciOpen.wDeviceID, MCI_SET, MCI_SET_TIME_FORMAT, (DWORD) &set)) {
+			mciSendCommand(m_MciOpen.wDeviceID, MCI_CLOSE, 0, 0);
 			return;
 		}
 	}
@@ -50,18 +50,18 @@ void cPS2SoundInterface::CdPlayTrack(int p_track)
 	MCI_PLAY_PARMS play;
 	play.dwCallback = (DWORD) g_soundHwnd & 0xffff;
 	if (p_track == -1) {
-		play.dwFrom = MCI_MAKE_TMSF(m_cdTrack, 0, 0, 0);
-		play.dwTo = MCI_MAKE_TMSF(m_cdTrack + 1, 0, 0, 0);
+		play.dwFrom = MCI_MAKE_TMSF(m_CdTrack, 0, 0, 0);
+		play.dwTo = MCI_MAKE_TMSF(m_CdTrack + 1, 0, 0, 0);
 	}
 	else {
 		play.dwFrom = MCI_MAKE_TMSF(p_track, 0, 0, 0);
 		play.dwTo = MCI_MAKE_TMSF(p_track + 1, 0, 0, 0);
 	}
 
-	if (!mciSendCommand(m_mciOpen.wDeviceID, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD) &play)) {
-		m_cdOpen = 1;
+	if (!mciSendCommand(m_MciOpen.wDeviceID, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD) &play)) {
+		m_CdOpen = 1;
 		if (p_track != -1) {
-			m_cdTrack = p_track;
+			m_CdTrack = p_track;
 		}
 	}
 }
@@ -69,24 +69,24 @@ void cPS2SoundInterface::CdPlayTrack(int p_track)
 // FUNCTION: LEGORACERS2 0x4eed90
 void cPS2SoundInterface::CdStopTrack()
 {
-	if (m_disabled || m_suspended) {
+	if (m_Disabled || m_Suspended) {
 		return;
 	}
 
-	if (m_useMusicFiles) {
+	if (m_UseMusicFiles) {
 		StopMusicFile();
 		return;
 	}
 
-	mciSendCommand(m_mciOpen.wDeviceID, MCI_STOP, 0, 0);
-	mciSendCommand(m_mciOpen.wDeviceID, MCI_CLOSE, 0, 0);
-	m_cdOpen = 0;
+	mciSendCommand(m_MciOpen.wDeviceID, MCI_STOP, 0, 0);
+	mciSendCommand(m_MciOpen.wDeviceID, MCI_CLOSE, 0, 0);
+	m_CdOpen = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4eedf0
 void cPS2SoundInterface::CdSetVol(float p_left, float p_right)
 {
-	if (m_disabled || m_suspended) {
+	if (m_Disabled || m_Suspended) {
 		return;
 	}
 
@@ -94,7 +94,7 @@ void cPS2SoundInterface::CdSetVol(float p_left, float p_right)
 		Fatal("FPU precision prob %f", p_left);
 	}
 
-	if (m_useMusicFiles) {
+	if (m_UseMusicFiles) {
 		SetMusicVolume(p_left, p_right);
 		return;
 	}
@@ -164,11 +164,11 @@ void cPS2SoundInterface::CdSetVol(float p_left, float p_right)
 // FUNCTION: LEGORACERS2 0x4ef060
 void cPS2SoundInterface::CdGetVol(float* p_left, float* p_right)
 {
-	if (m_disabled || m_suspended) {
+	if (m_Disabled || m_Suspended) {
 		return;
 	}
 
-	if (m_useMusicFiles) {
+	if (m_UseMusicFiles) {
 		GetMusicVolume(p_left, p_right);
 		return;
 	}
@@ -234,40 +234,40 @@ void cPS2SoundInterface::CdGetVol(float* p_left, float* p_right)
 // FUNCTION: LEGORACERS2 0x4ef2a0
 void cPS2SoundInterface::CdPauseTrack(int p_pause)
 {
-	if (m_disabled || m_suspended) {
+	if (m_Disabled || m_Suspended) {
 		return;
 	}
 
-	if (m_useMusicFiles) {
+	if (m_UseMusicFiles) {
 		PauseMusicFile(p_pause);
 		return;
 	}
 
-	m_mciOpen.lpstrDeviceType = (LPCSTR) MCI_DEVTYPE_CD_AUDIO;
-	if (mciSendCommand(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_TYPE_ID, (DWORD) &m_mciOpen)) {
+	m_MciOpen.lpstrDeviceType = (LPCSTR) MCI_DEVTYPE_CD_AUDIO;
+	if (mciSendCommand(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_TYPE_ID, (DWORD) &m_MciOpen)) {
 		MessageBox(NULL, "Couldn't open CD player", "Error", MB_ICONHAND);
 		return;
 	}
 
 	if (p_pause) {
-		mciSendCommand(m_mciOpen.wDeviceID, MCI_PAUSE, 0, 0);
+		mciSendCommand(m_MciOpen.wDeviceID, MCI_PAUSE, 0, 0);
 	}
 	else {
-		mciSendCommand(m_mciOpen.wDeviceID, MCI_RESUME, 0, 0);
+		mciSendCommand(m_MciOpen.wDeviceID, MCI_RESUME, 0, 0);
 	}
 
-	mciSendCommand(m_mciOpen.wDeviceID, MCI_CLOSE, 0, 0);
+	mciSendCommand(m_MciOpen.wDeviceID, MCI_CLOSE, 0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4ef360
 void cPS2SoundInterface::CdSetStreamingMusic(const char* p_path, int p_unused)
 {
-	if (m_disabled || m_suspended) {
+	if (m_Disabled || m_Suspended) {
 		return;
 	}
 
-	m_useMusicFiles = 1;
-	strcpy(m_musicPath, p_path);
+	m_UseMusicFiles = 1;
+	strcpy(m_MusicPath, p_path);
 }
 
 // FUNCTION: LEGORACERS2 0x4ef3b0
@@ -276,33 +276,33 @@ void cPS2SoundInterface::PlayMusicFile(int p_track)
 	char file[0x80];
 	char number[0x20];
 
-	m_cdTrack = p_track;
-	strcpy(file, m_musicPath);
+	m_CdTrack = p_track;
+	strcpy(file, m_MusicPath);
 	strcat(file, ".");
 	strcat(file, itoa(p_track, number, 10));
-	MultiByteToWideChar(CP_ACP, 0, file, -1, m_musicFile, 0xff);
+	MultiByteToWideChar(CP_ACP, 0, file, -1, m_MusicFile, 0xff);
 
-	if (!m_musicStream) {
-		cMemorySystem::GetMemorySys()->m_useCrt = 1;
-		m_musicStream = new cWavStream(file, 1, g_soundDriver->m_ds);
-		cMemorySystem::GetMemorySys()->m_useCrt = 0;
-		m_musicStreamCreated = 1;
-		SetMusicVolume(m_musicVolume, m_musicVolume);
+	if (!m_pMusicStream) {
+		cMemorySystem::GetMemorySys()->m_UseCrt = 1;
+		m_pMusicStream = new cWavStream(file, 1, g_soundDriver->m_pDs);
+		cMemorySystem::GetMemorySys()->m_UseCrt = 0;
+		m_MusicStreamCreated = 1;
+		SetMusicVolume(m_MusicVolume, m_MusicVolume);
 	}
 	else {
-		m_musicStream->Reopen(file);
+		m_pMusicStream->Reopen(file);
 	}
 
-	m_musicStream->Play(0, -1);
-	m_musicPlaying = 1;
+	m_pMusicStream->Play(0, -1);
+	m_MusicPlaying = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4ef520
 void cPS2SoundInterface::StopMusicFile()
 {
-	if (m_musicStreamCreated && m_musicPlaying) {
-		m_musicStream->StopAndRewind();
-		m_musicPlaying = 0;
+	if (m_MusicStreamCreated && m_MusicPlaying) {
+		m_pMusicStream->StopAndRewind();
+		m_MusicPlaying = 0;
 	}
 }
 
@@ -314,28 +314,28 @@ void cPS2SoundInterface::PauseMusicFile(int)
 // FUNCTION: LEGORACERS2 0x4ef560
 void cPS2SoundInterface::SetMusicVolume(float p_left, float p_right)
 {
-	m_musicVolume = LinearToLogVolume(p_left);
-	if (m_musicStreamCreated && m_musicStream) {
-		m_musicStream->SetVolume(p_left);
+	m_MusicVolume = LinearToLogVolume(p_left);
+	if (m_MusicStreamCreated && m_pMusicStream) {
+		m_pMusicStream->SetVolume(p_left);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ef5a0
 void cPS2SoundInterface::GetMusicVolume(float* p_left, float* p_right)
 {
-	*p_left = *p_right = m_musicVolume;
+	*p_left = *p_right = m_MusicVolume;
 }
 
 // FUNCTION: LEGORACERS2 0x4ef5c0
 void cPS2SoundInterface::DestroyMusicStream()
 {
-	if (m_useMusicFiles && m_musicStreamCreated) {
+	if (m_UseMusicFiles && m_MusicStreamCreated) {
 		StopMusicFile();
-		cMemorySystem::GetMemorySys()->m_useCrt = 1;
-		delete m_musicStream;
-		cMemorySystem::GetMemorySys()->m_useCrt = 0;
-		m_musicStream = 0;
-		m_musicStreamCreated = 0;
+		cMemorySystem::GetMemorySys()->m_UseCrt = 1;
+		delete m_pMusicStream;
+		cMemorySystem::GetMemorySys()->m_UseCrt = 0;
+		m_pMusicStream = 0;
+		m_MusicStreamCreated = 0;
 	}
 }
 

@@ -51,12 +51,12 @@ struct scPartitionerInfo {
 			{0, 1, 1, 1, 1, 1},
 		};
 
-		if (m_type == p_other->m_type) {
+		if (m_Type == p_other->m_Type) {
 			return 0;
 		}
 
-		int a = m_type;
-		int b = p_other->m_type;
+		int a = m_Type;
+		int b = p_other->m_Type;
 		if (a < -4) {
 			a = -4;
 		}
@@ -74,19 +74,19 @@ struct scPartitionerInfo {
 		return CollideTable[a + 4][b + 4];
 	}
 
-	cCollisionObject* m_body;   // 0x00
-	int m_type;             // 0x04 -4..1 index the pair table; -1, -2 and -3 are not put in the grid
-	int m_index;            // 0x08 index in the owning list's pool
-	int m_cellX0;           // 0x0c grid cells covered, set by scPartitionerStatic
-	int m_cellX1;           // 0x10
-	int m_cellZ0;           // 0x14
-	int m_cellZ1;           // 0x18
+	cCollisionObject* m_pBody;   // 0x00
+	int m_Type;             // 0x04 -4..1 index the pair table; -1, -2 and -3 are not put in the grid
+	int m_Index;            // 0x08 index in the owning list's pool
+	int m_CellX0;           // 0x0c grid cells covered, set by scPartitionerStatic
+	int m_CellX1;           // 0x10
+	int m_CellZ0;           // 0x14
+	int m_CellZ1;           // 0x18
 	float m_minX;           // 0x1c
 	float m_minZ;           // 0x20
 	float m_maxX;           // 0x24
 	float m_maxZ;           // 0x28
-	scNodePtr* m_nodeX;     // 0x2c node in scXSpanList
-	scNodePtr* m_nodeZ;     // 0x30 node in scZSpanList
+	scNodePtr* m_pNodeX;     // 0x2c node in scXSpanList
+	scNodePtr* m_pNodeZ;     // 0x30 node in scZSpanList
 	void Map(const Vector&, float, int); // PS2 (no PC body; return type assumed)
 };
 
@@ -106,17 +106,17 @@ struct sIdPair {
 
 	union {
 		struct {
-			unsigned short m_lo; // 0x00
-			unsigned short m_hi; // 0x02
+			unsigned short m_Lo; // 0x00
+			unsigned short m_Hi; // 0x02
 		};
-		int m_key; // 0x00 both halves as one key
+		int m_Key; // 0x00 both halves as one key
 	};
 };
 
 // SIZE 0x08
 struct sScEntry {
-	int m_value; // 0x00
-	int m_next;  // 0x04 index of the next entry; 0xffff ends the list
+	int m_Value; // 0x00
+	int m_Next;  // 0x04 index of the next entry; 0xffff ends the list
 };
 
 // Sorted list of 32-bit values in a fixed array, linked by index. The head link is the m_next of
@@ -138,63 +138,63 @@ public:
 	int FUN_inline_Insert(int p_key)
 	{
 		int value;
-		int count = m_count;
-		sScEntry* prev = &m_head;
+		int count = m_Count;
+		sScEntry* prev = &m_Head;
 
 		if (count == 0) {
-			if (m_capacity <= 0) {
+			if (m_Capacity <= 0) {
 				return 0;
 			}
 
-			int next = m_head.m_next;
-			m_head.m_next = 0;
-			m_entries[0].m_next = next;
-			m_entries[m_count].m_value = p_key;
-			m_count++;
+			int next = m_Head.m_Next;
+			m_Head.m_Next = 0;
+			m_pEntries[0].m_Next = next;
+			m_pEntries[m_Count].m_Value = p_key;
+			m_Count++;
 			return 1;
 		}
 		else {
-			sScEntry* entry = &m_entries[m_head.m_next];
-			while (entry != m_end) {
-				value = entry->m_value;
+			sScEntry* entry = &m_pEntries[m_Head.m_Next];
+			while (entry != m_pEnd) {
+				value = entry->m_Value;
 				if (value >= p_key) {
 					break;
 				}
 
-				entry = &m_entries[entry->m_next];
-				prev = &m_entries[prev->m_next];
+				entry = &m_pEntries[entry->m_Next];
+				prev = &m_pEntries[prev->m_Next];
 			}
 
-			if (value == p_key && m_unique) {
+			if (value == p_key && m_Unique) {
 				return 0;
 			}
 
-			if (count >= m_capacity) {
+			if (count >= m_Capacity) {
 				return 0;
 			}
 
-			int next = prev->m_next;
-			prev->m_next = count;
-			m_entries[m_count].m_next = next;
-			m_entries[m_count].m_value = p_key;
-			m_count++;
+			int next = prev->m_Next;
+			prev->m_Next = count;
+			m_pEntries[m_Count].m_Next = next;
+			m_pEntries[m_Count].m_Value = p_key;
+			m_Count++;
 			return 1;
 		}
 	}
 
 	void Clear()
 	{
-		m_count = 0;
-		m_head.m_next = 0xffff;
+		m_Count = 0;
+		m_Head.m_Next = 0xffff;
 	}
 
-	sScEntry m_head;           // 0x00 only m_next is used
-	sScEntry* m_entries;       // 0x08
-	sScEntry* m_end;           // 0x0c &m_entries[0xffff]
-	int m_count;               // 0x10
-	int m_capacity;            // 0x14
-	int m_unique;              // 0x18 reject duplicates
-	scInfoList* m_owner;   // 0x1c
+	sScEntry m_Head;           // 0x00 only m_next is used
+	sScEntry* m_pEntries;       // 0x08
+	sScEntry* m_pEnd;           // 0x0c &m_entries[0xffff]
+	int m_Count;               // 0x10
+	int m_Capacity;            // 0x14
+	int m_Unique;              // 0x18 reject duplicates
+	scInfoList* m_pOwner;   // 0x1c
 };
 
 // Shared part of the two sweep lists (no vtable of its own).
@@ -256,12 +256,12 @@ public:
 	int RayIntersect(scPartitionerInfo* p_box, const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
-	scXSpanList m_x;              // 0x00
-	scZSpanList m_z;              // 0x14
-	scTestList m_pairsX;       // 0x28
-	scTestList m_pairsZ;       // 0x48
-	scNodeBuffer* m_pool;       // 0x68
-	scInfoList* m_list;  // 0x6c
+	scXSpanList m_X;              // 0x00
+	scZSpanList m_Z;              // 0x14
+	scTestList m_PairsX;       // 0x28
+	scTestList m_PairsZ;       // 0x48
+	scNodeBuffer* m_pPool;       // 0x68
+	scInfoList* m_pList;  // 0x6c
 };
 
 int ContainsValue(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end); // UNSURE-NAME

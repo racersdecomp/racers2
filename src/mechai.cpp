@@ -79,8 +79,8 @@ cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 void cMechAIObject::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_skill = gpRaceData->m_currentDifficulty;
-	m_powerSkill = gpRaceData->m_currentDifficulty;
+	m_Skill = gpRaceData->CurrentDifficulty;
+	m_PowerSkill = gpRaceData->CurrentDifficulty;
 	m_unk0x244 = 0.3f;
 	m_unk0x250 = 1.0f;
 	m_unk0x248 = 1.0f;
@@ -90,159 +90,159 @@ void cMechAIObject::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4599a0
 void cMechAIObject::ResetObject()
 {
-	m_radiusSq = 1400.0f;
-	if (m_supervisor->m_count > 0) {
-		m_section = m_supervisor->m_sections[0];
-		m_quad = 0;
+	m_RadiusSq = 1400.0f;
+	if (m_pSupervisor->m_Count > 0) {
+		m_pSection = m_pSupervisor->m_Sections[0];
+		m_Quad = 0;
 	}
 
 	float f = g_aiTopSpeed * 0.5f;
-	float scaled = f * gpRaceData->m_currentDifficulty;
+	float scaled = f * gpRaceData->CurrentDifficulty;
 	m_maxSpeed = scaled + f;
-	m_state = tAIStateWaiting;
-	m_stateTimer = 10000.0f;
-	m_dir = Vector(0.0f, 0.0f, 1.0f);
-	m_forward = 1;
-	m_locked = 1;
-	m_aiReachedTarget = 1;
-	m_tick = 1;
-	m_speed = 0.0f;
-	m_sameQuadTime = 0.0f;
+	m_State = tAIStateWaiting;
+	m_StateTimer = 10000.0f;
+	m_Dir = Vector(0.0f, 0.0f, 1.0f);
+	m_Forward = 1;
+	m_Locked = 1;
+	m_AiReachedTarget = 1;
+	m_Tick = 1;
+	m_Speed = 0.0f;
+	m_SameQuadTime = 0.0f;
 	m_unk0x2ac = 0;
 	m_unk0x2c4 = 0;
-	m_wrongWayTime = 0.0f;
+	m_WrongWayTime = 0.0f;
 	m_unk0x2d8 = 0.0f;
-	m_checkpointTestTime = 0.0f;
-	m_saveTimer = 0.0f;
-	m_target = 0;
-	sAINear* entry = m_near;
-	for (; entry != &m_near[32]; entry++) {
-		entry->m_dist = 0.0f;
-		entry->m_dot = 0.0f;
-		entry->m_body = 0;
+	m_CheckpointTestTime = 0.0f;
+	m_SaveTimer = 0.0f;
+	m_pTarget = 0;
+	sAINear* entry = m_Near;
+	for (; entry != &m_Near[32]; entry++) {
+		entry->m_Dist = 0.0f;
+		entry->m_Dot = 0.0f;
+		entry->m_pBody = 0;
 	}
 
-	m_nearCount = 0;
-	m_input.SetBit0(0);
-	m_input.SetBit1(0);
-	m_input.SetBit2(0);
-	m_input.m_d[0] = 0;
-	m_input.m_d[1] = 0;
+	m_NearCount = 0;
+	m_Input.SetBit0(0);
+	m_Input.SetBit1(0);
+	m_Input.SetBit2(0);
+	m_Input.m_D[0] = 0;
+	m_Input.m_D[1] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x459ab0
 void cMechAIObject::StartSequenceInitiated()
 {
-	m_stateTimer = RS_PowerWindowTime * 4.0f;
+	m_StateTimer = RS_PowerWindowTime * 4.0f;
 }
 
 // The per-frame update: cAIController::UpdateObject without the weapon timer.
 // FUNCTION: LEGORACERS2 0x459ad0
 int cMechAIObject::UpdateObject(float p_time)
 {
-	if (gTheGameManager.m_gameState == tGSFoyer) {
+	if (gTheGameManager.GameState == tGSFoyer) {
 		return 0;
 	}
 
-	m_checkpointTestTime += p_time;
-	m_saveTimer -= p_time;
-	if (m_saveTimer < 0.0f) {
-		m_savedPos = *m_car->GetPos();
-		m_savedRot = *m_car->GetRot();
-		m_saveTimer = 2.0f;
+	m_CheckpointTestTime += p_time;
+	m_SaveTimer -= p_time;
+	if (m_SaveTimer < 0.0f) {
+		m_SavedPos = *m_pCar->GetPos();
+		m_SavedRot = *m_pCar->GetRot();
+		m_SaveTimer = 2.0f;
 	}
 
-	m_tick++;
-	if (m_tick & 1) {
-		Matrix* matrix = m_car->GetMatrix();
+	m_Tick++;
+	if (m_Tick & 1) {
+		Matrix* matrix = m_pCar->GetMatrix();
 		Vector dir;
 		dir.m_x = matrix->Get(2);
 		dir.m_y = matrix->Get(5);
 		dir.m_z = matrix->Get(8);
-		m_vel = m_car->GetVel();
-		if (m_supervisor->m_count > 0 && m_section != 0) {
-			m_lastSection = m_section;
-			m_lastQuad = m_quad;
-			m_supervisor->FindNextPoint(&m_section, &m_quad, *m_car->GetPos(), dir, m_forward, 0, 0);
+		m_Vel = m_pCar->GetVel();
+		if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+			m_pLastSection = m_pSection;
+			m_LastQuad = m_Quad;
+			m_pSupervisor->FindNextPoint(&m_pSection, &m_Quad, *m_pCar->GetPos(), dir, m_Forward, 0, 0);
 		}
 
-		if (m_vel.GetLengthSquared() < 0.001f) {
-			m_speed = 0.0f;
+		if (m_Vel.GetLengthSquared() < 0.001f) {
+			m_Speed = 0.0f;
 		}
 		else {
-			m_speed = m_vel.Normalise();
+			m_Speed = m_Vel.Normalise();
 		}
 	}
 
-	if (m_tick == 0x19) {
-		m_tick = 0;
+	if (m_Tick == 0x19) {
+		m_Tick = 0;
 	}
 
-	if (m_supervisor->m_count > 0 && m_section != 0) {
-		float limit = m_section->m_speedLimit;
-		if (m_car->GetPos()->m_y < limit) {
-			m_lastSection = m_section;
-			m_lastQuad = m_quad;
-			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
-			float limit2 = m_section->m_speedLimit;
-			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
+	if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+		float limit = m_pSection->m_SpeedLimit;
+		if (m_pCar->GetPos()->m_y < limit) {
+			m_pLastSection = m_pSection;
+			m_LastQuad = m_Quad;
+			m_pSupervisor->FindWhereIAm(&m_pSection, &m_Quad, *m_pCar->GetPos());
+			float limit2 = m_pSection->m_SpeedLimit;
+			if (m_pCar->GetPos()->m_y < limit2 - 100.0f) {
 				PinkMe();
 			}
 		}
 	}
 
-	if (m_tick == 1) {
+	if (m_Tick == 1) {
 		PerceiveEnvironment();
 	}
 
-	if (m_tick == 9) {
-		if (gTheGameManager.m_gameState == tGSRace) {
-			CheckpointTest(m_checkpointTestTime);
+	if (m_Tick == 9) {
+		if (gTheGameManager.GameState == tGSRace) {
+			CheckpointTest(m_CheckpointTestTime);
 		}
 
-		m_checkpointTestTime = 0.0f;
+		m_CheckpointTestTime = 0.0f;
 	}
 
-	if (m_tick == 0x11 && m_locked == 0) {
+	if (m_Tick == 0x11 && m_Locked == 0) {
 		ExaminePerception();
 	}
 
-	switch (m_state) {
+	switch (m_State) {
 	case tAIStateRecovering:
 		Recovering();
 		break;
 	case tAIStateAvoiding:
 	case 5:
 	case 6:
-		m_stateTimer -= p_time;
-		if (m_stateTimer < 0.0f) {
-			m_state = tAIStateDriving;
-			m_locked = 0;
+		m_StateTimer -= p_time;
+		if (m_StateTimer < 0.0f) {
+			m_State = tAIStateDriving;
+			m_Locked = 0;
 		}
 		break;
 	}
 
-	if (m_state != tAIStateWaiting && m_state != tAIStateRecovering && m_supervisor->m_count > 0 && m_section != 0) {
-		if (m_lastSection == m_section && m_lastQuad == m_quad) {
-			m_sameQuadTime += p_time;
+	if (m_State != tAIStateWaiting && m_State != tAIStateRecovering && m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+		if (m_pLastSection == m_pSection && m_LastQuad == m_Quad) {
+			m_SameQuadTime += p_time;
 		}
 		else {
-			m_sameQuadTime = 0.0f;
+			m_SameQuadTime = 0.0f;
 		}
 	}
-	if (m_state == tAIStateWaiting) {
-		m_stateTimer -= p_time;
-		if (m_stateTimer < 0.0f) {
-			m_state = tAIStateDriving;
-			m_locked = 0;
+	if (m_State == tAIStateWaiting) {
+		m_StateTimer -= p_time;
+		if (m_StateTimer < 0.0f) {
+			m_State = tAIStateDriving;
+			m_Locked = 0;
 		}
 	}
-	else if (m_sameQuadTime > g_unk2p5) {
-		m_input.m_d[0] = 0x7f;
-		m_input.SetBit0(0);
-		m_input.SetBit2(1);
+	else if (m_SameQuadTime > g_unk2p5) {
+		m_Input.m_D[0] = 0x7f;
+		m_Input.SetBit0(0);
+		m_Input.SetBit2(1);
 		PinkMe();
-		m_sameQuadTime = 0.0f;
+		m_SameQuadTime = 0.0f;
 	}
 	else {
 		DecideWhereToGo(p_time);
@@ -252,7 +252,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		m_unk0x2d8 -= p_time;
 	}
 	else {
-		m_input.SetBit3(0);
+		m_Input.SetBit3(0);
 	}
 	return 1;
 }
@@ -262,26 +262,26 @@ int cMechAIObject::UpdateObject(float p_time)
 void cMechAIObject::DecideWhereToGo(float p_time)
 {
 	sAIQuadRec* quad = 0;
-	if (m_supervisor->m_count > 0 && m_section != 0) {
-		quad = &m_section->m_quads[m_quad];
+	if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+		quad = &m_pSection->m_Quads[m_Quad];
 	}
 
 	Vector target;
-	if (m_state == tAIStateDriving) {
-		Matrix* matrix = m_car->GetMatrix();
-		Vector forward = Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-		if (m_supervisor->m_count > 0 && m_section != 0) {
-			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, target, 0, forward);
+	if (m_State == tAIStateDriving) {
+		Matrix* matrix = m_pCar->GetMatrix();
+		Vector forward = Vector(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
+		if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+			m_pSupervisor->GetAverageCurve(&m_pSection, &m_Quad, *m_pCar->GetPos(), m_Forward, target, 0, forward);
 		}
 		else {
-			target = m_dir;
+			target = m_Dir;
 		}
 	}
 	else {
-		target = m_dir;
+		target = m_Dir;
 	}
 
-	Matrix* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
 	fwd.m_x = matrix->Get(2);
 	fwd.m_y = matrix->Get(5);
@@ -307,7 +307,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 	}
 
 	float steer = (float) sqrt(1.0f - dot);
-	matrix = m_car->GetMatrix();
+	matrix = m_pCar->GetMatrix();
 	fwd.m_x = matrix->Get(0);
 	fwd.m_y = matrix->Get(3);
 	fwd.m_z = matrix->Get(6);
@@ -322,12 +322,12 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		steer = -steer;
 	}
 
-	if (m_state == tAIStateDriving && quad != 0) {
-		fwd = quad->m_pos;
-		fwd -= *m_car->GetPos();
+	if (m_State == tAIStateDriving && quad != 0) {
+		fwd = quad->m_Pos;
+		fwd -= *m_pCar->GetPos();
 		fwd.m_y = 0.0f;
-		Vector qdir = quad->m_dir;
-		if (m_forward == 0) {
+		Vector qdir = quad->m_Dir;
+		if (m_Forward == 0) {
 			qdir.m_x = -qdir.m_x;
 			qdir.m_z = -qdir.m_z;
 		}
@@ -337,11 +337,11 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		perp.Normalise();
 		float lat = FUN_inline_Dot(perp, fwd);
 		float dist;
-		float w0 = quad->m_width0;
-		float w1 = quad->m_width1;
+		float w0 = quad->m_Width0;
+		float w1 = quad->m_Width1;
 		if (lat >= 0.0f) {
 			dist = lat;
-			if (m_forward != 0) {
+			if (m_Forward != 0) {
 				dot = dist / w0;
 			}
 			else {
@@ -352,7 +352,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		}
 		else {
 			dist = -lat;
-			if (m_forward != 0) {
+			if (m_Forward != 0) {
 				dot = dist / w1;
 			}
 			else {
@@ -362,45 +362,45 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 			steer = steer - (dot - g_aiSteerDamping * dot);
 		}
 
-		if (dist < g_unk0x9000 && dot > g_unk0x0700 && m_speed > g_aiLowSpeed) {
-			m_input.SetBit1(1);
+		if (dist < g_unk0x9000 && dot > g_unk0x0700 && m_Speed > g_aiLowSpeed) {
+			m_Input.SetBit1(1);
 			steer = (m_unk0x244 + 1.0f) * steer;
-			m_stateTimer = p_time + m_stateTimer;
+			m_StateTimer = p_time + m_StateTimer;
 		}
 		else if (dot > 1.0f) {
-			m_input.SetBit0(0);
+			m_Input.SetBit0(0);
 			steer = (m_unk0x244 + 1.0f) * steer;
-			m_stateTimer = p_time + m_stateTimer;
+			m_StateTimer = p_time + m_StateTimer;
 		}
 		else {
-			m_input.SetBit1(0);
-			m_input.SetBit0(1);
-			m_input.SetBit2(0);
-			m_stateTimer = 0.0f;
+			m_Input.SetBit1(0);
+			m_Input.SetBit0(1);
+			m_Input.SetBit2(0);
+			m_StateTimer = 0.0f;
 		}
 
-		unsigned short extra = quad->m_slowDown;
+		unsigned short extra = quad->m_SlowDown;
 		if (extra > 0) {
 			float f = 1.0f - (float) extra * 0.00125f;
 			float lo = (g_aiTopSpeed - g_aiLowSpeed) * f + g_aiLowSpeed;
 			float hi = (g_aiTopSpeed - g_aiHighSpeed) * f + g_aiHighSpeed;
-			if (m_speed > hi) {
-				m_input.SetBit1(1);
+			if (m_Speed > hi) {
+				m_Input.SetBit1(1);
 			}
-			else if (m_speed > lo) {
-				m_input.SetBit0(0);
+			else if (m_Speed > lo) {
+				m_Input.SetBit0(0);
 			}
 		}
 
-		if (m_speed > m_maxSpeed) {
-			m_input.SetBit0(0);
+		if (m_Speed > m_maxSpeed) {
+			m_Input.SetBit0(0);
 		}
 
-		if (m_stateTimer > g_unk1p5) {
-			m_lastSection = m_section;
-			m_lastQuad = m_quad;
-			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
-			m_state = tAIStateRecovering;
+		if (m_StateTimer > g_unk1p5) {
+			m_pLastSection = m_pSection;
+			m_LastQuad = m_Quad;
+			m_pSupervisor->FindWhereIAm(&m_pSection, &m_Quad, *m_pCar->GetPos());
+			m_State = tAIStateRecovering;
 		}
 	}
 
@@ -412,7 +412,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		out = 1.0f;
 	}
 
-	m_input.m_d[0] = (signed char) (out * 127.0f);
+	m_Input.m_D[0] = (signed char) (out * 127.0f);
 }
 
 // State 7 (recovering): steer towards the centre of the current quad until the car is within the
@@ -420,82 +420,82 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 // FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
 void cMechAIObject::Recovering()
 {
-	if (m_supervisor->m_count > 0 && m_section != 0) {
-		sAIQuadRec* quad = &m_section->m_quads[m_quad];
-		m_sameQuadTime += (FMUL(cMobilePhysics::DeltaTime, 0.2f));
-		m_dir = quad->m_pos;
-		Vector carPos = *m_car->GetPos();
+	if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+		sAIQuadRec* quad = &m_pSection->m_Quads[m_Quad];
+		m_SameQuadTime += (FMUL(cMobilePhysics::DeltaTime, 0.2f));
+		m_Dir = quad->m_Pos;
+		Vector carPos = *m_pCar->GetPos();
 		carPos.m_y -= 4.0f;
-		m_dir -= carPos;
-		if (m_dir.GetLengthSquared() < 0.001f) {
-			m_dir = Vector(0.0f, 0.0f, 1.0f);
+		m_Dir -= carPos;
+		if (m_Dir.GetLengthSquared() < 0.001f) {
+			m_Dir = Vector(0.0f, 0.0f, 1.0f);
 		}
 
-		float dist = m_dir.Normalise();
-		float width = __min(quad->m_width0, quad->m_width1);
+		float dist = m_Dir.Normalise();
+		float width = __min(quad->m_Width0, quad->m_Width1);
 		if (dist < width) {
-			m_state = tAIStateDriving;
-			m_sameQuadTime = 0.0f;
+			m_State = tAIStateDriving;
+			m_SameQuadTime = 0.0f;
 		}
 		else if (width * 4.0f > dist) {
 			dist = (dist - width) / (width * 3.0f);
-			Matrix* matrix = m_car->GetMatrix();
+			Matrix* matrix = m_pCar->GetMatrix();
 			Vector fwd;
-			fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 			Vector track;
-			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, track, 0, fwd);
+			m_pSupervisor->GetAverageCurve(&m_pSection, &m_Quad, *m_pCar->GetPos(), m_Forward, track, 0, fwd);
 			track.m_x = (1.0f - dist) * track.m_x;
 			track.m_y = (1.0f - dist) * track.m_y;
 			track.m_z = (1.0f - dist) * track.m_z;
-			m_dir.m_x = dist * m_dir.m_x;
-			m_dir.m_y = dist * m_dir.m_y;
-			m_dir.m_z = dist * m_dir.m_z;
-			m_dir += track;
+			m_Dir.m_x = dist * m_Dir.m_x;
+			m_Dir.m_y = dist * m_Dir.m_y;
+			m_Dir.m_z = dist * m_Dir.m_z;
+			m_Dir += track;
 		}
 	}
 
-	m_input.SetBit0(1);
-	m_input.SetBit1(0);
-	m_input.SetBit2(0);
+	m_Input.SetBit0(1);
+	m_Input.SetBit1(0);
+	m_Input.SetBit2(0);
 }
 
 // Choose which nearby object to avoid, see cAIController::ExaminePerception.
 // FUNCTION: LEGORACERS2 0x45a740
 void cMechAIObject::ExaminePerception()
 {
-	if ((unsigned char) m_car->GetControl().GetAIData() == tAIDataRacerCar && m_nearCount != 0) {
-		if (m_nearCount > 1) {
+	if ((unsigned char) m_pCar->GetControl().GetAIData() == tAIDataRacerCar && m_NearCount != 0) {
+		if (m_NearCount > 1) {
 			int swapped;
 			do {
 				swapped = 0;
-				for (int i = 0; i < m_nearCount - 1; i++) {
-					if (m_near[i].m_dot < m_near[i + 1].m_dot) {
+				for (int i = 0; i < m_NearCount - 1; i++) {
+					if (m_Near[i].m_Dot < m_Near[i + 1].m_Dot) {
 						swapped = 1;
-						sAINear tmp = m_near[i + 1];
-						m_near[i + 1] = m_near[i];
-						m_near[i] = tmp;
+						sAINear tmp = m_Near[i + 1];
+						m_Near[i + 1] = m_Near[i];
+						m_Near[i] = tmp;
 					}
 				}
 			} while (swapped);
 		}
 
-		cAtomPhysics* oldTarget = m_target;
+		cAtomPhysics* oldTarget = m_pTarget;
 		for (int k = 0; k < 2; k++) {
 			int found = 0;
 			int i = 0;
-			while (i < m_nearCount) {
-				cAtomPhysics* body = m_near[i].m_body;
-				char cls = (char) body->m_owner->GetControl().GetAIData();
-				m_target = body;
+			while (i < m_NearCount) {
+				cAtomPhysics* body = m_Near[i].m_pBody;
+				char cls = (char) body->pOwner->GetControl().GetAIData();
+				m_pTarget = body;
 				if (cls == PerceptPriority[k]) {
 					switch (cls) {
 					case tAIDataCheckpoint:
-						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
+						if (m_Near[i].m_Dist < m_RadiusSq * 0.5f) {
 							found = DoCheckpointInteraction();
 						}
 						break;
 					case tAIDataObstacle:
-						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
+						if (m_Near[i].m_Dist < m_RadiusSq * 0.5f) {
 							found = DoObstacleAvoid();
 						}
 						break;
@@ -506,7 +506,7 @@ void cMechAIObject::ExaminePerception()
 				}
 
 				if (found != 0) {
-					i = m_nearCount;
+					i = m_NearCount;
 				}
 				else {
 					i++;
@@ -518,7 +518,7 @@ void cMechAIObject::ExaminePerception()
 			}
 		}
 
-		m_target = oldTarget;
+		m_pTarget = oldTarget;
 	}
 }
 
@@ -526,29 +526,29 @@ void cMechAIObject::ExaminePerception()
 // FUNCTION: LEGORACERS2 0x45a8c0
 int cMechAIObject::DoObstacleAvoid()
 {
-	if (m_speed < g_unk5) {
+	if (m_Speed < g_unk5) {
 		return 0;
 	}
 
-	Vector tp = *m_target->GetPos();
-	float radius = m_target->m_owner->m_radius;
+	Vector tp = *m_pTarget->GetPos();
+	float radius = m_pTarget->pOwner->Radius;
 	float d = ApproxCollisionPredict(tp, radius);
 	if (d > 1.0f) {
 		return 0;
 	}
 
 	float gap = 1.0f - d;
-	tp = *m_target->GetPos();
-	Vector* carPos = m_car->GetPos();
+	tp = *m_pTarget->GetPos();
+	Vector* carPos = m_pCar->GetPos();
 	tp.m_x = tp.m_x - carPos->m_x;
 	tp.m_y = tp.m_y - carPos->m_y;
 	tp.m_z = tp.m_z - carPos->m_z;
-	Matrix* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
-	fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 	Vector dir;
-	if (m_state == tAIStateDriving && m_supervisor->m_count > 0 && m_section != 0) {
-		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, dir, 0, fwd);
+	if (m_State == tAIStateDriving && m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+		m_pSupervisor->GetAverageCurve(&m_pSection, &m_Quad, *m_pCar->GetPos(), m_Forward, dir, 0, fwd);
 	}
 	else {
 		dir = fwd;
@@ -566,19 +566,19 @@ int cMechAIObject::DoObstacleAvoid()
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;
 	RotVectorAroundAnAxis(dir, up, scale * angle, 0);
-	m_dir = dir;
-	m_state = tAIStateAvoiding;
-	m_stateTimer = g_aiAvoidTime;
-	m_input.SetBit0(1);
-	m_input.SetBit1(0);
-	m_input.SetBit2(0);
-	if (m_speed > g_aiHighSpeed) {
+	m_Dir = dir;
+	m_State = tAIStateAvoiding;
+	m_StateTimer = g_aiAvoidTime;
+	m_Input.SetBit0(1);
+	m_Input.SetBit1(0);
+	m_Input.SetBit2(0);
+	if (m_Speed > g_aiHighSpeed) {
 		if (gap > 0.5f) {
-			m_input.SetBit0(0);
+			m_Input.SetBit0(0);
 		}
 
 		if (gap > 0.8f) {
-			m_input.SetBit1(1);
+			m_Input.SetBit1(1);
 		}
 	}
 
@@ -590,20 +590,20 @@ int cMechAIObject::DoObstacleAvoid()
 int cMechAIObject::DoCheckpointInteraction()
 {
 	int result = 0;
-	Matrix* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
 	fwd.m_x = FUN_inline_MGet(matrix, 0, 2);
 	fwd.m_y = FUN_inline_MGet(matrix, 1, 2);
 	fwd.m_z = FUN_inline_MGet(matrix, 2, 2);
-	Vector diff = *m_target->GetPos();
-	diff -= *m_car->GetPos();
+	Vector diff = *m_pTarget->GetPos();
+	diff -= *m_pCar->GetPos();
 	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
-		Matrix* targetMatrix = m_target->GetMatrix();
+		Matrix* targetMatrix = m_pTarget->GetMatrix();
 		Vector tf;
 		tf.m_x = FUN_inline_MGet(targetMatrix, 0, 2);
 		tf.m_y = FUN_inline_MGet(targetMatrix, 1, 2);
 		tf.m_z = FUN_inline_MGet(targetMatrix, 2, 2);
-		if (m_forward != 0) {
+		if (m_Forward != 0) {
 			tf.m_x = -tf.m_x;
 			tf.m_y = -tf.m_y;
 			tf.m_z = -tf.m_z;
@@ -614,8 +614,8 @@ int cMechAIObject::DoCheckpointInteraction()
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
 		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
-			Vector tp = *m_target->GetPos();
-			float radius = m_target->m_owner->m_radius;
+			Vector tp = *m_pTarget->GetPos();
+			float radius = m_pTarget->pOwner->Radius;
 			float d = ApproxCollisionPredict(tp, radius);
 			if (d > 1.0f) {
 				d = 1.0f;
@@ -634,14 +634,14 @@ int cMechAIObject::DoCheckpointInteraction()
 			float angle = (perp.Dot(fwd) >= 0.0f) ? (g_pi * (1.0f / 180.0f)) * -90.0f : (g_pi * (1.0f / 180.0f)) * 90.0f;
 
 			RotVectorAroundAnAxis(fwd, axis, (d * 0.5f) * angle, 0);
-			m_state = tAIStateAvoiding;
-			m_dir = fwd;
-			m_stateTimer = g_aiAvoidTime;
-			m_input.SetBit0(1);
-			m_input.SetBit1(0);
-			m_input.SetBit2(0);
-			if (d > 0.9f && m_speed > g_unk20) {
-				m_input.SetBit0(0);
+			m_State = tAIStateAvoiding;
+			m_Dir = fwd;
+			m_StateTimer = g_aiAvoidTime;
+			m_Input.SetBit0(1);
+			m_Input.SetBit1(0);
+			m_Input.SetBit2(0);
+			if (d > 0.9f && m_Speed > g_unk20) {
+				m_Input.SetBit0(0);
 			}
 
 			result = 1;
@@ -660,17 +660,17 @@ void cMechAIObject::PinkMe()
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector dir;
 
-	if (m_hasSaved2 != 0) {
-		pos = m_savedPos2;
-		rot = m_savedRot2;
+	if (m_HasSaved2 != 0) {
+		pos = m_SavedPos2;
+		rot = m_SavedRot2;
 	}
 	else {
-		if (gTheGameManager.m_gameState == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
-			sAIQuadRec* quad = &m_section->m_quads[m_quad];
-			pos = quad->m_pos;
+		if (gTheGameManager.GameState == tGSRace && m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+			sAIQuadRec* quad = &m_pSection->m_Quads[m_Quad];
+			pos = quad->m_Pos;
 			pos.m_y = pos.m_y + 10.0f;
-			dir = quad->m_dir;
-			if (m_forward == 0) {
+			dir = quad->m_Dir;
+			if (m_Forward == 0) {
 				dir.m_x = -dir.m_x;
 				dir.m_y = -dir.m_y;
 				dir.m_z = -dir.m_z;
@@ -679,47 +679,47 @@ void cMechAIObject::PinkMe()
 			rot.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 		}
 		else {
-			pos = m_savedPos;
+			pos = m_SavedPos;
 			pos.m_y = pos.m_y + 2.0f;
-			rot = m_savedRot;
+			rot = m_SavedRot;
 		}
 	}
 
-	m_car->FUN_inline_MobileBody()->SetPos(pos);
-	m_car->FUN_inline_MobileBody()->SetRot(rot);
-	m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
-	m_state = tAIStateDriving;
-	m_locked = 0;
-	m_input.SetBit0(0);
-	m_input.SetBit1(0);
-	m_input.SetBit2(0);
+	m_pCar->FUN_inline_MobileBody()->SetPos(pos);
+	m_pCar->FUN_inline_MobileBody()->SetRot(rot);
+	m_pCar->FUN_inline_MobileBody()->ZeroKineticEnergy();
+	m_State = tAIStateDriving;
+	m_Locked = 0;
+	m_Input.SetBit0(0);
+	m_Input.SetBit1(0);
+	m_Input.SetBit2(0);
 }
 
 // Choose the direction of travel (m_forward) in a race, see cAIController::CheckpointTest.
 // FUNCTION: LEGORACERS2 0x45b060
 void cMechAIObject::CheckpointTest(float p_time)
 {
-	if (m_supervisor->m_count <= 0) {
+	if (m_pSupervisor->m_Count <= 0) {
 		return;
 	}
 
-	cAISection* section = m_section;
+	cAISection* section = m_pSection;
 	if (section == 0) {
 		return;
 	}
 
-	cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
+	cCheckPointSupervisor* race = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
 	if (race == 0) {
 		return;
 	}
 
-	cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
+	cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_pCar);
 	if (progress == 0) {
 		return;
 	}
 
 	if (progress->GetLap() > progress->GetNumLaps()) {
-		m_forward = 1;
+		m_Forward = 1;
 		return;
 	}
 
@@ -728,21 +728,21 @@ void cMechAIObject::CheckpointTest(float p_time)
 		return;
 	}
 
-	int quad = m_quad;
+	int quad = m_Quad;
 	cAISection* sec = section;
-	cCheckPoint* cp = race->m_checkPoints[next - 1];
+	cCheckPoint* cp = race->m_CheckPoints[next - 1];
 	Vector pos = *cp->GetPos();
-	m_supervisor->FindWhereIAm(&sec, &quad, pos);
-	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
-	if ((m_forward != 0 && r == 0) || (m_forward == 0 && r != 0)) {
-		m_wrongWayTime = p_time + m_wrongWayTime;
+	m_pSupervisor->FindWhereIAm(&sec, &quad, pos);
+	int r = m_pSupervisor->IsPointInFront(m_pSection, m_Quad, sec, quad, m_Forward, 0);
+	if ((m_Forward != 0 && r == 0) || (m_Forward == 0 && r != 0)) {
+		m_WrongWayTime = p_time + m_WrongWayTime;
 	}
 	else {
-		m_wrongWayTime = 0.0f;
+		m_WrongWayTime = 0.0f;
 	}
 
-	if (m_wrongWayTime > g_unk1p5) {
-		m_forward = (m_forward == 0);
-		m_wrongWayTime = 0.0f;
+	if (m_WrongWayTime > g_unk1p5) {
+		m_Forward = (m_Forward == 0);
+		m_WrongWayTime = 0.0f;
 	}
 }

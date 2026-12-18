@@ -28,36 +28,36 @@ struct sInitSea : public sInitCObject {
 	{
 	}
 
-	String24 m_terrainName;  // 0x34 the terrain object whose tiles the sea follows
-	sFileName m_texture;    // 0x4c
-	sFileName m_texture2;   // 0xcc optional second texture
-	float m_level;          // 0x14c height of the water
-	float m_depth;          // 0x150 amplitude of the waves, also the depth below the level
-	float m_border;         // 0x154 size of the skirt around the terrain
-	cRGBA m_colour;          // 0x158 water colour
+	String24 m_TerrainName;  // 0x34 the terrain object whose tiles the sea follows
+	sFileName m_Texture;    // 0x4c
+	sFileName m_Texture2;   // 0xcc optional second texture
+	float m_Level;          // 0x14c height of the water
+	float m_Depth;          // 0x150 amplitude of the waves, also the depth below the level
+	float m_Border;         // 0x154 size of the skirt around the terrain
+	cRGBA m_Colour;          // 0x158 water colour
 };
 
 // A point or a size in the xz plane, 8 bytes; cells are assigned it whole.
 struct sSeaVec2 {
 	sSeaVec2() {}
-	sSeaVec2(float p_x, float p_z) : m_x(p_x), m_z(p_z) {}
+	sSeaVec2(float p_x, float p_z) : m_X(p_x), m_Z(p_z) {}
 
 	sSeaVec2& operator*=(float p_scale)
 	{
-		m_x *= p_scale;
-		m_z *= p_scale;
+		m_X *= p_scale;
+		m_Z *= p_scale;
 		return *this;
 	}
 
 	sSeaVec2& operator-=(const sSeaVec2& p_other)
 	{
-		m_x -= p_other.m_x;
-		m_z -= p_other.m_z;
+		m_X -= p_other.m_X;
+		m_Z -= p_other.m_Z;
 		return *this;
 	}
 
-	float m_x; // 0x00
-	float m_z; // 0x04
+	float m_X; // 0x00
+	float m_Z; // 0x04
 };
 
 // One cell of the sea, 0x20 bytes: a rectangle in the xz plane drawn as a small grid. The empty
@@ -79,11 +79,11 @@ struct cSeaGrid {
 // How finely a cell is subdivided. 0x18 bytes.
 // SIZE 0x18
 struct sSeaGrid {
-	int m_columns;      // 0x00
-	int m_rows;         // 0x04
-	int m_vertices;     // 0x08
-	int m_indices;      // 0x0c
-	sPoint m_step;       // 0x10 x, y step in the cell (InitialiseObject assigns it whole)
+	int m_Columns;      // 0x00
+	int m_Rows;         // 0x04
+	int m_Vertices;     // 0x08
+	int m_Indices;      // 0x0c
+	sPoint m_Step;       // 0x10 x, y step in the cell (InitialiseObject assigns it whole)
 };
 
 // The eight corner points the terrain reports for a tile. The empty destructor is required by the
@@ -91,7 +91,7 @@ struct sSeaGrid {
 struct sSeaCorners {
 	~sSeaCorners() {}
 
-	Vector m_points[8];
+	Vector m_Points[8];
 };
 
 // SIZE 0x260
@@ -112,40 +112,40 @@ public:
 	void RenderGrid(cSeaGrid* p_cell);   // add a cell to the batch (PS2 cSeaGrid; our former sSeaCell, same record UNSURE-NAME)
 	void CreateRequiredGrids();                   // find the cells
 
-	sInitSea m_desc;                       // 0x58
-	cSeaGrid* m_cells;                     // 0x1b4 inner cells, then edge, then skirt (UNSURE-NAME)
+	sInitSea m_Desc;                       // 0x58
+	cSeaGrid* m_pCells;                     // 0x1b4 inner cells, then edge, then skirt (UNSURE-NAME)
 	int m_unk0x1b8;                        // 0x1b8 only zeroed by the constructor
-	cRenderGroup* m_renderGroup;           // 0x1bc draws each batch (UNSURE-NAME)
-	cVertexBuffer* m_vertexBuffer;         // 0x1c0 batch vertices (UNSURE-NAME)
-	cPrimitiveBuffer* m_indexBuffer;       // 0x1c4 batch strip indices (UNSURE-NAME)
+	cRenderGroup* m_pRenderGroup;           // 0x1bc draws each batch (UNSURE-NAME)
+	cVertexBuffer* m_pVertexBuffer;         // 0x1c0 batch vertices (UNSURE-NAME)
+	cPrimitiveBuffer* m_pIndexBuffer;       // 0x1c4 batch strip indices (UNSURE-NAME)
 	int m_numCells;                        // 0x1c8 (UNSURE-NAME)
 	int m_numInnerCells;                   // 0x1cc cells over the terrain (type 0) (UNSURE-NAME)
 	int m_numEdgeCells;                    // 0x1d0 cells around the terrain's rim (type 1) (UNSURE-NAME)
 	int m_numSkirtCells;                   // 0x1d4 fading border cells (type 2) (UNSURE-NAME)
-	int m_materialIndex;                   // 0x1d8 (UNSURE-NAME)
-	int m_textureIndex;                    // 0x1dc (UNSURE-NAME)
-	int m_texture2Index;                   // 0x1e0 -1 if there is no second texture (UNSURE-NAME)
+	int m_MaterialIndex;                   // 0x1d8 (UNSURE-NAME)
+	int m_TextureIndex;                    // 0x1dc (UNSURE-NAME)
+	int m_Texture2Index;                   // 0x1e0 -1 if there is no second texture (UNSURE-NAME)
 	// Two members, not an array: an array adds a construct loop the original does not have.
-	sSeaGrid m_outerGrid;                  // 0x1e4 subdivision of edge and skirt cells (UNSURE-NAME)
-	sSeaGrid m_innerGrid;                  // 0x1fc subdivision of inner cells (UNSURE-NAME)
+	sSeaGrid m_OuterGrid;                  // 0x1e4 subdivision of edge and skirt cells (UNSURE-NAME)
+	sSeaGrid m_InnerGrid;                  // 0x1fc subdivision of inner cells (UNSURE-NAME)
 	int m_numBatchVertices;                // 0x214 (UNSURE-NAME)
 	int m_maxBatchVertices;                // 0x218 (UNSURE-NAME)
 	int m_numBatchIndices;                 // 0x21c (UNSURE-NAME)
 	int m_maxBatchIndices;                 // 0x220 (UNSURE-NAME)
-	float m_textureScale;                  // 0x224 texture coordinates per world unit (UNSURE-NAME)
-	float m_terrainHeightScale;            // 0x228 scales the terrain's point heights (UNSURE-NAME)
-	float m_wavePhase;                     // 0x22c radians (UNSURE-NAME)
-	float m_waveHeight;                    // 0x230 current height offset from the level (UNSURE-NAME)
-	float m_fadeDepth;                     // 0x234 water deeper than this is opaque (UNSURE-NAME)
-	sPoint m_textureScroll;                 // 0x238 added to each cell's texture coordinates (UNSURE-NAME)
-	cBGRA m_vertexColour;                  // 0x240 (UNSURE-NAME)
-	unsigned short* m_indexCursor;         // 0x244 index write pointer (UNSURE-NAME)
-	cTerrain2* m_terrain;                  // 0x248 (UNSURE-NAME)
-	int m_depthFadeEnabled;                // 0x24c 0 at low detail; else shallow cells fade by depth (UNSURE-NAME)
-	int m_colourOffset;                    // 0x250 of the colour within a vertex (UNSURE-NAME)
-	int m_uvOffset;                        // 0x254 of the texture coordinates within a vertex (UNSURE-NAME)
-	int m_vertexSize;                      // 0x258 (UNSURE-NAME)
-	char* m_vertexCursor;                  // 0x25c vertex write pointer (UNSURE-NAME)
+	float m_TextureScale;                  // 0x224 texture coordinates per world unit (UNSURE-NAME)
+	float m_TerrainHeightScale;            // 0x228 scales the terrain's point heights (UNSURE-NAME)
+	float m_WavePhase;                     // 0x22c radians (UNSURE-NAME)
+	float m_WaveHeight;                    // 0x230 current height offset from the level (UNSURE-NAME)
+	float m_FadeDepth;                     // 0x234 water deeper than this is opaque (UNSURE-NAME)
+	sPoint m_TextureScroll;                 // 0x238 added to each cell's texture coordinates (UNSURE-NAME)
+	cBGRA m_VertexColour;                  // 0x240 (UNSURE-NAME)
+	unsigned short* m_pIndexCursor;         // 0x244 index write pointer (UNSURE-NAME)
+	cTerrain2* m_pTerrain;                  // 0x248 (UNSURE-NAME)
+	int m_DepthFadeEnabled;                // 0x24c 0 at low detail; else shallow cells fade by depth (UNSURE-NAME)
+	int m_ColourOffset;                    // 0x250 of the colour within a vertex (UNSURE-NAME)
+	int m_UvOffset;                        // 0x254 of the texture coordinates within a vertex (UNSURE-NAME)
+	int m_VertexSize;                      // 0x258 (UNSURE-NAME)
+	char* m_pVertexCursor;                  // 0x25c vertex write pointer (UNSURE-NAME)
 };
 
 // VTABLE: LEGORACERS2 0x537304
@@ -162,7 +162,7 @@ public:
 	{
 		if (p_c < 2) {
 			sInitSea* desc = (sInitSea*) p_buffer;
-			desc->m_parentName = desc->m_terrainName;
+			desc->ParentName = desc->m_TerrainName;
 			return 1;
 		}
 

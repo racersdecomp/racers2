@@ -28,26 +28,26 @@ public:
 class cTriggerPlayerObj {
 public:
 	char m_unk0x00[0x58];
-	cPosSource m_mobilePhysics; // UNSURE-NAME
+	cPosSource m_MobilePhysics; // UNSURE-NAME
 };
 
 // Stand-in view of the parts of cLegoRacer read here; the singleton's +0x5c points at it.
 class cTriggerPlayer {
 public:
 	char m_unk0x00[0x64];
-	int m_racerType;                 // 0x64 UNSURE-NAME
-	int m_racerControl;              // 0x68 UNSURE-NAME
+	int m_RacerType;                 // 0x64 UNSURE-NAME
+	int m_RacerControl;              // 0x68 UNSURE-NAME
 	char m_unk0x6c[0x1e8 - 0x6c];
-	cTriggerPlayerObj* m_currentMobile; // 0x1e8 UNSURE-NAME
+	cTriggerPlayerObj* m_pCurrentMobile; // 0x1e8 UNSURE-NAME
 };
 // Description of a script trigger (PS2 sInitScriptTrigger): the object description head, then the class-specific fields.
 // SIZE 0x148
 struct sInitScriptTrigger : public sInitCObject {
-	Vector m_pos;         // 0x34
-	float m_radius;      // 0x40
-	sFileName m_name1;   // 0x44
-	sFileName m_name2;   // 0xc4
-	int m_enabled;       // 0x144 UNSURE-NAME
+	Vector m_Pos;         // 0x34
+	float m_Radius;      // 0x40
+	sFileName m_Name1;   // 0x44
+	sFileName m_Name2;   // 0xc4
+	int m_Enabled;       // 0x144 UNSURE-NAME
 };
 
 // UNSURE-NAME: states of cScriptTrigger::m_state, named after what the code does in each.
@@ -70,17 +70,17 @@ public:
 
 	void Activate();
 
-	Vector m_pos;              // 0x58
-	float m_radiusSq;         // 0x64
-	sFileName m_name1;        // 0x68
-	cEventList* m_cutscene1;   // 0xe8
-	sFileName m_name2;        // 0xec
-	cEventList* m_cutscene2;   // 0x16c
-	cEventList* m_active;      // 0x170
-	eScriptTriggerState m_state;              // 0x174 0 = waiting, 1 = running, 2 = cooling down
-	int m_enabled;            // 0x178 0 = not updated; cleared for a tiny radius or no trigger object. UNSURE-NAME
-	int m_showMarker;         // 0x17c player in range and no button yet: Render draws the marker. UNSURE-NAME
-	float m_timer;            // 0x180
+	Vector m_Pos;              // 0x58
+	float m_RadiusSq;         // 0x64
+	sFileName m_Name1;        // 0x68
+	cEventList* m_pCutscene1;   // 0xe8
+	sFileName m_Name2;        // 0xec
+	cEventList* m_pCutscene2;   // 0x16c
+	cEventList* m_pActive;      // 0x170
+	eScriptTriggerState m_State;              // 0x174 0 = waiting, 1 = running, 2 = cooling down
+	int m_Enabled;            // 0x178 0 = not updated; cleared for a tiny radius or no trigger object. UNSURE-NAME
+	int m_ShowMarker;         // 0x17c player in range and no button yet: Render draws the marker. UNSURE-NAME
+	float m_Timer;            // 0x180
 	int m_unk0x184;           // 0x184
 };
 

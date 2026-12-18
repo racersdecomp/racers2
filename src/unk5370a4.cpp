@@ -30,27 +30,27 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	float scale = 0.00390625f;
 	float dummy;
 
-	if (p_skin->m_blendDirty == 0) {
+	if (p_skin->m_BlendDirty == 0) {
 		return 1;
 	}
 	Matrix* rotp = rots;
-	p_skin->m_blendDirty = 0;
+	p_skin->m_BlendDirty = 0;
 	Vector* transp = trans;
 
-	cBone* bone = p_skin->m_pSkeleton->m_bones;
+	cBone* bone = p_skin->m_pSkeleton->m_pBones;
 	int numBones = p_skin->m_pSkeleton->m_numBones;
 	Matrix* rw = rots;
 	Vector* tw = trans;
 	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {
-		*rw = bone->m_worldRot;
-		*tw = bone->m_worldPos;
+		*rw = bone->m_WorldRot;
+		*tw = bone->m_WorldPos;
 	}
 
-	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
+	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_pBlend);
 	for (int i = p_skin->m_numBlendVertices; i > 0; i--, vertex++) {
-		sSkinInfluence* inf = &vertex->m_inf[0];
-		Matrix* r = &rots[inf->m_bone];
-		Vector* t = &trans[inf->m_bone];
+		sSkinInfluence* inf = &vertex->m_Inf[0];
+		Matrix* r = &rots[inf->m_Bone];
+		Vector* t = &trans[inf->m_Bone];
 		// skins one vertex: position = sum over its influences of (rot * local + trans) * weight / 256;
 		// a single influence is stored unweighted (original hand-written asm)
 		__asm {
@@ -182,15 +182,15 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 		}
 	}
 
-	sBlendVertex* list = p_skin->m_vertices;
-	cRenderGroup* mesh = p_skin->m_model->m_groups[0].m_meshes;
+	sBlendVertex* list = p_skin->m_pVertices;
+	cRenderGroup* mesh = p_skin->m_pModel->pDetailLevels[0].pRenderGroups;
 	for (int m = p_skin->m_numVertices; m > 0; m--, mesh++, list++) {
 		cVertexBuffer* buffer = mesh->m_pVertexBuffer;
-		int count = list->m_count;
+		int count = list->m_Count;
 		buffer->SetDirectAccess(1);
 		if (buffer->Open(0, count, 1, 0) == 1) {
-			short* index = list->m_lookup;
-			sSkinVertex* vertices = (sSkinVertex*) p_skin->m_blend;
+			short* index = list->m_pLookup;
+			sSkinVertex* vertices = (sSkinVertex*) p_skin->m_pBlend;
 			char* dst = (char*) buffer->GetVector(0);
 			int stride = buffer->GetVertexSize();
 			// copies the skinned position (3 floats at +0x20 of a 0x30-byte vertex) of every index

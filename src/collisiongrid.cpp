@@ -41,65 +41,65 @@ cCollisionObject** pMaxStatics = Statics + 0x80;
 // FUNCTION: LEGORACERS2 0x5084b0
 sGridCell::sGridCell()
 {
-	m_head = 0;
+	m_pHead = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x5084c0
 void sGridCell::Add(scPartitionerInfo* p_entry, scNodeBuffer* p_pool)
 {
-	m_head = p_pool->New(p_entry, m_head);
+	m_pHead = p_pool->New(p_entry, m_pHead);
 }
 
 // FUNCTION: LEGORACERS2 0x5084e0
 void sGridCell::Remove(scPartitionerInfo* p_entry, scNodeBuffer* p_pool)
 {
-	p_pool->Remove(p_entry, m_head);
+	p_pool->Remove(p_entry, m_pHead);
 }
 
 // FUNCTION: LEGORACERS2 0x508500
 sGridCell* scPartitionerStatic::GetVoxel(int p_x, int p_z)
 {
-	return &m_cellArr[(p_z << m_shift) + p_x];
+	return &m_pCellArr[(p_z << m_Shift) + p_x];
 }
 
 // FUNCTION: LEGORACERS2 0x508520
 void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 {
-	cCollisionObject* body = p_entry->m_body;
+	cCollisionObject* body = p_entry->m_pBody;
 	float inv = m_invCellSize;
-	int cells = m_cells;
+	int cells = m_Cells;
 	int seen = 0;
 
-	p_entry->m_cellX0 = FloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
-	p_entry->m_cellZ0 = FloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
-	p_entry->m_cellX1 = FloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
-	p_entry->m_cellZ1 = FloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
+	p_entry->m_CellX0 = FloatToInt((p_entry->m_minX - m_Origin.m_x) * inv - 0.5f);
+	p_entry->m_CellZ0 = FloatToInt((p_entry->m_minZ - m_Origin.m_z) * inv - 0.5f);
+	p_entry->m_CellX1 = FloatToInt((p_entry->m_maxX - m_Origin.m_x) * inv + 0.5f);
+	p_entry->m_CellZ1 = FloatToInt((p_entry->m_maxZ - m_Origin.m_z) * inv + 0.5f);
 
-	if (p_entry->m_cellX0 < 0) {
-		p_entry->m_cellX0 = 0;
+	if (p_entry->m_CellX0 < 0) {
+		p_entry->m_CellX0 = 0;
 	}
 
-	if (p_entry->m_cellZ0 < 0) {
-		p_entry->m_cellZ0 = 0;
+	if (p_entry->m_CellZ0 < 0) {
+		p_entry->m_CellZ0 = 0;
 	}
 
-	if (p_entry->m_cellX1 >= cells) {
-		p_entry->m_cellX1 = cells - 1;
+	if (p_entry->m_CellX1 >= cells) {
+		p_entry->m_CellX1 = cells - 1;
 	}
 
-	if (p_entry->m_cellZ1 >= cells) {
-		p_entry->m_cellZ1 = cells - 1;
+	if (p_entry->m_CellZ1 >= cells) {
+		p_entry->m_CellZ1 = cells - 1;
 	}
 
-	int xEnd = p_entry->m_cellX1;
-	int zStart = p_entry->m_cellZ0;
-	int zEnd = p_entry->m_cellZ1;
+	int xEnd = p_entry->m_CellX1;
+	int zStart = p_entry->m_CellZ0;
+	int zEnd = p_entry->m_CellZ1;
 
-	for (int x = p_entry->m_cellX0; x < xEnd; x++) {
+	for (int x = p_entry->m_CellX0; x < xEnd; x++) {
 		for (int z = zStart; z < zEnd; z++) {
-			for (scNodePtr* node = GetVoxel(x, z)->m_head; node; node = node->m_next) {
-				scPartitionerInfo* other = (scPartitionerInfo*) node->m_data;
-				int index = other->m_index;
+			for (scNodePtr* node = GetVoxel(x, z)->m_pHead; node; node = node->m_pNext) {
+				scPartitionerInfo* other = (scPartitionerInfo*) node->m_Data;
+				int index = other->m_Index;
 				int* slot = ObjectsTested;
 				int i = seen;
 
@@ -115,7 +115,7 @@ void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 						return;
 					}
 
-					pCollisionManager->Intersect(body, other->m_body);
+					pCollisionManager->Intersect(body, other->m_pBody);
 				}
 			}
 		}
@@ -125,48 +125,48 @@ void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 // FUNCTION: LEGORACERS2 0x508690
 scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector& p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool)
 {
-	m_cells = p_cells;
-	m_size = p_halfSize + p_halfSize;
-	m_invCellSize = p_cells / m_size;
-	m_origin = p_center;
-	m_origin.m_x -= p_halfSize;
-	m_origin.m_z -= p_halfSize;
-	m_shift = FindPowerOfTwo(p_cells);
-	m_pool = p_pool;
-	m_cellArr = new sGridCell[m_cells * m_cells];
+	m_Cells = p_cells;
+	m_Size = p_halfSize + p_halfSize;
+	m_invCellSize = p_cells / m_Size;
+	m_Origin = p_center;
+	m_Origin.m_x -= p_halfSize;
+	m_Origin.m_z -= p_halfSize;
+	m_Shift = FindPowerOfTwo(p_cells);
+	m_pPool = p_pool;
+	m_pCellArr = new sGridCell[m_Cells * m_Cells];
 }
 
 // FUNCTION: LEGORACERS2 0x508740
 void scPartitionerStatic::Add(scPartitionerInfo* p_entry)
 {
-	int cells = m_cells;
+	int cells = m_Cells;
 	float inv = m_invCellSize;
 
-	p_entry->m_cellX0 = FloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
-	p_entry->m_cellZ0 = FloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
-	p_entry->m_cellX1 = FloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
-	p_entry->m_cellZ1 = FloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
+	p_entry->m_CellX0 = FloatToInt((p_entry->m_minX - m_Origin.m_x) * inv - 0.5f);
+	p_entry->m_CellZ0 = FloatToInt((p_entry->m_minZ - m_Origin.m_z) * inv - 0.5f);
+	p_entry->m_CellX1 = FloatToInt((p_entry->m_maxX - m_Origin.m_x) * inv + 0.5f);
+	p_entry->m_CellZ1 = FloatToInt((p_entry->m_maxZ - m_Origin.m_z) * inv + 0.5f);
 
-	if (p_entry->m_cellX0 < 0) {
-		p_entry->m_cellX0 = 0;
+	if (p_entry->m_CellX0 < 0) {
+		p_entry->m_CellX0 = 0;
 	}
 
-	if (p_entry->m_cellZ0 < 0) {
-		p_entry->m_cellZ0 = 0;
+	if (p_entry->m_CellZ0 < 0) {
+		p_entry->m_CellZ0 = 0;
 	}
 
-	if (p_entry->m_cellX1 >= cells) {
-		p_entry->m_cellX1 = cells - 1;
+	if (p_entry->m_CellX1 >= cells) {
+		p_entry->m_CellX1 = cells - 1;
 	}
 
-	if (p_entry->m_cellZ1 >= cells) {
-		p_entry->m_cellZ1 = cells - 1;
+	if (p_entry->m_CellZ1 >= cells) {
+		p_entry->m_CellZ1 = cells - 1;
 	}
 
-	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
-		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
+	for (int x = p_entry->m_CellX0; x < p_entry->m_CellX1; x++) {
+		for (int z = p_entry->m_CellZ0; z < p_entry->m_CellZ1; z++) {
 			sGridCell* cell = GetVoxel(x, z);
-			cell->Add(p_entry, m_pool);
+			cell->Add(p_entry, m_pPool);
 		}
 	}
 }
@@ -174,10 +174,10 @@ void scPartitionerStatic::Add(scPartitionerInfo* p_entry)
 // FUNCTION: LEGORACERS2 0x508840
 void scPartitionerStatic::Remove(scPartitionerInfo* p_entry)
 {
-	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
-		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
+	for (int x = p_entry->m_CellX0; x < p_entry->m_CellX1; x++) {
+		for (int z = p_entry->m_CellZ0; z < p_entry->m_CellZ1; z++) {
 			sGridCell* cell = GetVoxel(x, z);
-			cell->Remove(p_entry, m_pool);
+			cell->Remove(p_entry, m_pPool);
 		}
 	}
 }
@@ -192,9 +192,9 @@ void scPartitionerStatic::Move(scPartitionerInfo* p_entry)
 // FUNCTION: LEGORACERS2 0x5088b0
 void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 {
-	for (scNodePtr* node = p_broadPhase->m_x.m_head; node; node = node->m_next) {
-		scPartitionerInfo* entry = (scPartitionerInfo*) node->m_data;
-		int type = entry->m_type;
+	for (scNodePtr* node = p_broadPhase->m_X.m_pHead; node; node = node->m_pNext) {
+		scPartitionerInfo* entry = (scPartitionerInfo*) node->m_Data;
+		int type = entry->m_Type;
 
 		if (type != tPhysicsGroupFrozen && type != tPhysicsGroupPathed && type != tPhysicsGroupAlwaysHit) {
 			Intersect(entry);
@@ -218,12 +218,12 @@ int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector*
 		p_from->m_z,
 		p_to->m_x,
 		p_to->m_z,
-		m_origin.m_x,
-		m_origin.m_z,
-		m_size,
-		m_size,
-		m_cells,
-		m_cells,
+		m_Origin.m_x,
+		m_Origin.m_z,
+		m_Size,
+		m_Size,
+		m_Cells,
+		m_Cells,
 		ProcessRayVoxel
 	);
 
@@ -244,8 +244,8 @@ inline cCollisionObject** FindBody(cCollisionObject** p_begin, cCollisionObject*
 // FUNCTION: LEGORACERS2 0x508970
 int ProcessRayVoxel(int p_x, int p_z)
 {
-	for (scNodePtr* node = pPartitionerTested->GetVoxel(p_x, p_z)->m_head; node; node = node->m_next) {
-		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
+	for (scNodePtr* node = pPartitionerTested->GetVoxel(p_x, p_z)->m_pHead; node; node = node->m_pNext) {
+		cCollisionObject* body = ((scPartitionerInfo*) node->m_Data)->m_pBody;
 
 		if (FindBody(Statics, pLastStatic, body)) {
 			continue;
@@ -269,65 +269,65 @@ int ProcessRayVoxel(int p_x, int p_z)
 // FUNCTION: LEGORACERS2 0x508a10
 int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_objB)
 {
-	m_a = p_objA;
-	m_b = p_objB;
+	m_pA = p_objA;
+	m_pB = p_objB;
 	m_unk0x4c6c = 0;
 
-	if (p_objA->m_partitionerInfo.m_type == tPhysicsGroupAlwaysHit || p_objB->m_partitionerInfo.m_type == tPhysicsGroupAlwaysHit) {
-		cCollisionInfo* contact = &m_contacts[m_count];
+	if (p_objA->m_PartitionerInfo.m_Type == tPhysicsGroupAlwaysHit || p_objB->m_PartitionerInfo.m_Type == tPhysicsGroupAlwaysHit) {
+		cCollisionInfo* contact = &m_Contacts[m_Count];
 		Vector up;
 
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		contact->m_normal = up;
+		contact->m_Normal = up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		contact->m_depthDir = up;
+		contact->m_DepthDir = up;
 		up.m_x = 0.0f;
 		up.m_y = 0.0f;
 		up.m_z = 0.0f;
-		contact->m_pointA = up;
-		contact->m_depth = 0.0f;
-		contact->m_objects[0] = p_objA->m_owner;
-		contact->m_objects[1] = p_objB->m_owner;
+		contact->m_PointA = up;
+		contact->m_Depth = 0.0f;
+		contact->m_Objects[0] = p_objA->m_pOwner;
+		contact->m_Objects[1] = p_objB->m_pOwner;
 
-		if (m_count < 0xff) {
-			m_count++;
+		if (m_Count < 0xff) {
+			m_Count++;
 		}
 
 		return 1;
 	}
 
-	if (p_objA->m_priority < p_objB->m_priority) {
-		m_a = p_objB;
-		m_b = p_objA;
+	if (p_objA->m_Priority < p_objB->m_Priority) {
+		m_pA = p_objB;
+		m_pB = p_objA;
 	}
 
-	scPhysics* placementA = &m_a->m_placement;
-	scPhysics* placementB = &m_b->m_placement;
-	scPhysics* rel = &m_rel;
-	rel->m_pos.m_x = placementB->m_pos.m_x - placementA->m_pos.m_x;
-	rel->m_pos.m_y = placementB->m_pos.m_y - placementA->m_pos.m_y;
-	rel->m_pos.m_z = placementB->m_pos.m_z - placementA->m_pos.m_z;
-	rel->m_pos.TransposedMatMul(placementA->m_rot);
-	rel->m_rot.GetMatMulTransposedFirst(placementA->m_rot, placementB->m_rot);
+	scPhysics* placementA = &m_pA->m_Placement;
+	scPhysics* placementB = &m_pB->m_Placement;
+	scPhysics* rel = &m_Rel;
+	rel->m_Pos.m_x = placementB->m_Pos.m_x - placementA->m_Pos.m_x;
+	rel->m_Pos.m_y = placementB->m_Pos.m_y - placementA->m_Pos.m_y;
+	rel->m_Pos.m_z = placementB->m_Pos.m_z - placementA->m_Pos.m_z;
+	rel->m_Pos.TransposedMatMul(placementA->m_Rot);
+	rel->m_Rot.GetMatMulTransposedFirst(placementA->m_Rot, placementB->m_Rot);
 
-	int first = m_count;
-	scShape* shapeA = &m_a->m_model->m_shape;
-	scShape* shapeB = &m_b->m_model->m_shape;
+	int first = m_Count;
+	scShape* shapeA = &m_pA->m_pModel->m_Shape;
+	scShape* shapeB = &m_pB->m_pModel->m_Shape;
 
-	if (m_b->m_indexAndFlags & 0x80000000) {
-		if (!ShapeBoxRayIntersect(shapeA, shapeB->m_boxes)) {
+	if (m_pB->m_IndexAndFlags & 0x80000000) {
+		if (!ShapeBoxRayIntersect(shapeA, shapeB->m_pBoxes)) {
 			return 0;
 		}
 	}
 	else {
-		pDebugStaticObject = m_a;
-		pDebugMobileObject = m_b;
-		pDebugStaticPhysics = &m_a->m_placement;
-		pDebugMobilePhysics = &m_b->m_placement;
+		pDebugStaticObject = m_pA;
+		pDebugMobileObject = m_pB;
+		pDebugStaticPhysics = &m_pA->m_Placement;
+		pDebugMobilePhysics = &m_pB->m_Placement;
 		int result = shapeA->Intersect(shapeB);
 		pDebugStaticObject = 0;
 		pDebugMobileObject = 0;
@@ -339,13 +339,13 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 
 	scPhysics unused;
 
-	for (int i = first; i < m_count; i++) {
-		cCollisionInfo* contact = &m_contacts[i];
-		contact->m_objects[0] = m_a->m_owner;
-		contact->m_objects[1] = m_b->m_owner;
-		contact->m_normal *= m_a->m_placement.m_rot;
-		contact->m_depthDir *= m_a->m_placement.m_rot;
-		contact->m_pointA *= m_a->m_placement.m_rot;
+	for (int i = first; i < m_Count; i++) {
+		cCollisionInfo* contact = &m_Contacts[i];
+		contact->m_Objects[0] = m_pA->m_pOwner;
+		contact->m_Objects[1] = m_pB->m_pOwner;
+		contact->m_Normal *= m_pA->m_Placement.m_Rot;
+		contact->m_DepthDir *= m_pA->m_Placement.m_Rot;
+		contact->m_PointA *= m_pA->m_Placement.m_Rot;
 	}
 
 	return 1;
@@ -354,28 +354,28 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 // FUNCTION: LEGORACERS2 0x508ca0
 int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template)
 {
-	if (m_count >= 0xff) {
+	if (m_Count >= 0xff) {
 		return 0;
 	}
 
-	cCollisionInfo* out = &m_contacts[m_count];
+	cCollisionInfo* out = &m_Contacts[m_Count];
 	scCollisionManager* buffer = pCollisionManager;
 	scOBox box = *p_template;
-	scPhysics* xf = &buffer->m_rel;
+	scPhysics* xf = &buffer->m_Rel;
 
-	box.m_centre *= xf->m_rot;
-	box.m_centre.m_x += xf->m_pos.m_x;
-	box.m_centre.m_y += xf->m_pos.m_y;
-	box.m_centre.m_z += xf->m_pos.m_z;
-	box.m_axis[0] *= xf->m_rot;
-	box.m_axis[1] *= xf->m_rot;
-	box.m_axis[2] *= xf->m_rot;
+	box.m_Centre *= xf->m_Rot;
+	box.m_Centre.m_x += xf->m_Pos.m_x;
+	box.m_Centre.m_y += xf->m_Pos.m_y;
+	box.m_Centre.m_z += xf->m_Pos.m_z;
+	box.m_Axis[0] *= xf->m_Rot;
+	box.m_Axis[1] *= xf->m_Rot;
+	box.m_Axis[2] *= xf->m_Rot;
 
 	if (!p_shape->ShapeBoxRayIntersect(box, *out)) {
 		return 0;
 	}
 
-	m_count++;
+	m_Count++;
 	return 1;
 }
 

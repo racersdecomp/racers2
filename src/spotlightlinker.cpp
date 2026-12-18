@@ -4,7 +4,7 @@
 
 // FUNCTION: LEGORACERS2 0x501b40
 cSpotLightLinker::cSpotLightLinker(sInitSpotLightLinker* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_lightName(g_emptyName), m_speed(p_desc->m_speed), m_distance(0), m_startPercent(p_desc->m_startPercent), m_flags(0)
+	: cObject(tGeneral, p_desc, 0), m_LightName(g_emptyName), m_Speed(p_desc->m_Speed), m_Distance(0), m_StartPercent(p_desc->m_StartPercent), m_Flags(0)
 {
 }
 
@@ -12,49 +12,49 @@ cSpotLightLinker::cSpotLightLinker(sInitSpotLightLinker* p_desc)
 void cSpotLightLinker::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_lightName = ((sInitSpotLightLinker*) m_desc)->m_lightName;
+	m_LightName = ((sInitSpotLightLinker*) pDesc)->m_LightName;
 	String24 empty(g_emptyName);
-	if (m_lightName == empty) {
-		m_flags |= 0x80;
+	if (m_LightName == empty) {
+		m_Flags |= 0x80;
 	}
 	else {
-		m_light = (cSpotLight*) cObject::GetcObject(m_lightName, 1, 0);
-		m_spline = (cSpline*) m_parent;
-		SetLength(m_spline->m_length);
+		m_pLight = (cSpotLight*) cObject::GetcObject(m_LightName, 1, 0);
+		m_pSpline = (cSpline*) pParent;
+		SetLength(m_pSpline->m_Length);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x501c40
 int cSpotLightLinker::UpdateObject(float p_time)
 {
-	if (m_flags & 0x80) {
+	if (m_Flags & 0x80) {
 		return 0;
 	}
 
-	FollowSpline(m_spline, m_light, p_time);
+	FollowSpline(m_pSpline, m_pLight, p_time);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x501c70
 void cSpotLightLinker::FollowSpline(cSpline* p_curve, cSpotLight* p_light, float p_time)
 {
-	float t = p_time * m_speed + m_distance;
-	if (t >= m_length) {
-		t = t - m_length;
+	float t = p_time * m_Speed + m_Distance;
+	if (t >= m_Length) {
+		t = t - m_Length;
 	}
 	else if (t < 0.0f) {
-		t = t + m_length;
+		t = t + m_Length;
 	}
 
 	Vector position;
 	int unused;
 	p_curve->GetPointAtDistance(position, t, unused);
-	m_distance = t;
+	m_Distance = t;
 
-	if ((position -= m_light->m_position).GetLengthSquared() > 0.0f) {
+	if ((position -= m_pLight->m_Position).GetLengthSquared() > 0.0f) {
 		position.Normalise();
-		m_light->SetDirection(position);
-		m_light->SetLightInfo();
+		m_pLight->SetDirection(position);
+		m_pLight->SetLightInfo();
 	}
 }
 

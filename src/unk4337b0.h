@@ -34,15 +34,15 @@ public:
 	// 0x502a10 (store a value; the link folds it with cVizBatch::SetBuffer, vizshapes.cpp).
 	void SetLoadingProgress(float p_a); // PS2 name
 
-	int m_active;            // 0x00
-	int m_worldLoading;           // 0x04 -1 or an id
-	float m_loadProgress;         // 0x08
-	float m_time;            // 0x0c
+	int m_Active;            // 0x00
+	int m_WorldLoading;           // 0x04 -1 or an id
+	float m_LoadProgress;         // 0x08
+	float m_ScrollTimer;            // 0x0c
 	float m_TimeOfLastRender;        // 0x10
-	float m_target[5];       // 0x14
-	float m_level[5];        // 0x28
-	float m_rate[5];         // 0x3c
-	cOverlay* m_sprites[18]; // 0x50
+	float m_BrickTargetSize[5];       // 0x14
+	float m_BrickCurrSize[5];        // 0x28
+	float m_BrickVel[5];         // 0x3c
+	cOverlay* m_pOverlays[18]; // 0x50
 };
 
 #endif // UNK4337B0_H

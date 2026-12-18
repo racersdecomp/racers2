@@ -14,10 +14,10 @@ const float cPassiveForceObject::m_MaxContactDepth = 0.03f;
 const float cPassiveForceObject::m_MaxContactNormalSpeed = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x4cd7c0
-cPassiveForceObject::cPassiveForceObject() : m_force(0, 0, 0)
+cPassiveForceObject::cPassiveForceObject() : m_Force(0, 0, 0)
 {
-	m_ends[0].Initialise(0);
-	m_ends[1].Initialise(0);
+	m_Ends[0].Initialise(0);
+	m_Ends[1].Initialise(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4cd820
@@ -25,8 +25,8 @@ int cPassiveForceObject::ForceObjectIsSleeping()
 {
 	int i;
 	cMaterialPoint* end;
-	for (i = 0, end = m_ends; i < 2; i++, end++) {
-		cMobilePhysics* body = end->m_body;
+	for (i = 0, end = m_Ends; i < 2; i++, end++) {
+		cMobilePhysics* body = end->m_pBody;
 		if (body->IsMobile(0) && !FUN_inline_IsFrozen(body)) {
 			return 0;
 		}
@@ -39,8 +39,8 @@ int cPassiveForceObject::ForceObjectIsSleeping()
 void cPassiveForceObject::GetWorldPositionDiff(Vector& p_out)
 {
 	Vector otherPos;
-	m_ends[0].GetWorldPos(otherPos);
-	m_ends[1].GetWorldPos(p_out);
+	m_Ends[0].GetWorldPos(otherPos);
+	m_Ends[1].GetWorldPos(p_out);
 	p_out -= otherPos;
 }
 
@@ -48,8 +48,8 @@ void cPassiveForceObject::GetWorldPositionDiff(Vector& p_out)
 void cPassiveForceObject::GetWorldVelocityDiff(Vector& p_out)
 {
 	Vector otherVel;
-	m_ends[0].GetWorldVel(p_out);
-	m_ends[1].GetWorldVel(otherVel);
+	m_Ends[0].GetWorldVel(p_out);
+	m_Ends[1].GetWorldVel(otherVel);
 	p_out -= otherVel;
 }
 
@@ -62,11 +62,11 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 
 	int applied = 0;
 	for (int i = 0; i < 2; i++) {
-		if (!m_ends[i].m_static) {
-			cMobilePhysics* body = m_ends[i].m_body;
+		if (!m_Ends[i].m_Static) {
+			cMobilePhysics* body = m_Ends[i].m_pBody;
 			if (!FUN_inline_IsFrozen(body)) {
 				applied = 1;
-				Vector impulse = m_force;
+				Vector impulse = m_Force;
 				if (i == 1) {
 					impulse *= -1.0f;
 				}
@@ -74,30 +74,30 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 					impulse *= -1.0f;
 				}
 
-				body->m_f += impulse;
-				Vector offset = m_ends[i].m_worldRelPos;
+				body->F += impulse;
+				Vector offset = m_Ends[i].m_WorldRelPos;
 				Vector torque;
 				torque.Cross(offset, impulse);
-				body->m_t += torque;
+				body->T += torque;
 			}
 		}
 	}
 
 	if (applied) {
-		cMaterialPoint* end = m_ends;
+		cMaterialPoint* end = m_Ends;
 		for (int j = 2; j != 0; j--, end++) {
-			if (!end->m_static && FUN_inline_IsFrozen(end->m_body)) {
-				end->m_body->m_delayedWakeup = 1;
+			if (!end->m_Static && FUN_inline_IsFrozen(end->m_pBody)) {
+				end->m_pBody->DelayedWakeup = 1;
 			}
 		}
 	}
-	int static0 = m_ends[0].m_static;
-	int static1 = m_ends[1].m_static;
+	int static0 = m_Ends[0].m_Static;
+	int static1 = m_Ends[1].m_Static;
 	if (!static0 && static1) {
-		m_ends[0].m_body->TryToSleep();
+		m_Ends[0].m_pBody->TryToSleep();
 	}
 	else if (static0 && !static1) {
-		m_ends[1].m_body->TryToSleep();
+		m_Ends[1].m_pBody->TryToSleep();
 	}
 }
 
@@ -105,8 +105,8 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 void cPassiveForceObject::SetupContactPoints(cCollisionInfo* p_info)
 {
 	for (int i = 0; i < 2; i++) {
-		cAtomPhysics* body = p_info->m_objects[i];
-		const Vector* src = i == 0 ? &p_info->m_pointA : &p_info->m_pointB;
+		cAtomPhysics* body = p_info->m_Objects[i];
+		const Vector* src = i == 0 ? &p_info->m_PointA : &p_info->m_PointB;
 
 		Vector point = *src;
 		cAtomPhysics* parent = body->GetpParentPhysics();
@@ -126,9 +126,9 @@ void cPassiveForceObject::SetupContactPoints(cCollisionInfo* p_info)
 		}
 
 		sInitMaterialPoint attach;
-		attach.m_point = point;
-		attach.m_body = body;
-		m_ends[i].InitialiseWR(&attach, 0);
+		attach.m_Point = point;
+		attach.m_pBody = body;
+		m_Ends[i].InitialiseWR(&attach, 0);
 	}
 }
 
@@ -136,8 +136,8 @@ void cPassiveForceObject::SetupContactPoints(cCollisionInfo* p_info)
 void cReactiveForceObject::GetWorldAccelDiff(Vector& p_out)
 {
 	Vector otherAccel;
-	m_ends[0].GetWorldAcceleration(p_out);
-	m_ends[1].GetWorldAcceleration(otherAccel);
+	m_Ends[0].GetWorldAcceleration(p_out);
+	m_Ends[1].GetWorldAcceleration(otherAccel);
 	p_out -= otherAccel;
 }
 
@@ -157,10 +157,10 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector&
 void cReactiveForceObject::CacheMassMatrix(int p_invert)
 {
 	Matrix otherInvMass;
-	m_ends[0].GetEffectiveInvMassMatrix(m_invMassMatrix);
-	m_ends[1].GetEffectiveInvMassMatrix(otherInvMass);
+	m_Ends[0].GetEffectiveInvMassMatrix(m_invMassMatrix);
+	m_Ends[1].GetEffectiveInvMassMatrix(otherInvMass);
 	m_invMassMatrix += otherInvMass;
 	if (p_invert) {
-		m_massMatrix.Invert(m_invMassMatrix);
+		m_MassMatrix.Invert(m_invMassMatrix);
 	}
 }

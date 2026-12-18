@@ -7,9 +7,9 @@
 // Description of a cSpotLightLinker: the common header, then the light's name, its speed along the path and its
 // start position.
 struct sInitSpotLightLinker : public sInitCObject { // UNSURE-NAME
-	String24 m_lightName;     // 0x34
-	float m_speed;            // 0x4c UNSURE-NAME: distance per second
-	float m_startPercent;     // 0x50 UNSURE-NAME: start position, percent of the length
+	String24 m_LightName;     // 0x34
+	float m_Speed;            // 0x4c UNSURE-NAME: distance per second
+	float m_StartPercent;     // 0x50 UNSURE-NAME: start position, percent of the length
 };
 
 // Moves along its parent spline and keeps a spot light aimed at the moving point. 0x8c bytes.
@@ -26,18 +26,18 @@ public:
 	// Sets the length of the path and the start position (m_startPercent percent of it).
 	void SetLength(float p_length)
 	{
-		m_length = p_length;
-		m_distance = m_length * m_startPercent * 0.01f;
+		m_Length = p_length;
+		m_Distance = m_Length * m_StartPercent * 0.01f;
 	}
 
-	String24 m_lightName;  // 0x58 UNSURE-NAME
-	cSpline* m_spline;     // 0x70 UNSURE-NAME: the parent object
-	cSpotLight* m_light;   // 0x74 UNSURE-NAME: found by m_lightName
-	float m_length;        // 0x78 UNSURE-NAME
-	float m_speed;         // 0x7c UNSURE-NAME
-	float m_distance;      // 0x80 UNSURE-NAME: distance along the spline
-	float m_startPercent;  // 0x84 UNSURE-NAME
-	unsigned int m_flags;  // 0x88 UNSURE-NAME: 0x80 disabled (no light name)
+	String24 m_LightName;  // 0x58 UNSURE-NAME
+	cSpline* m_pSpline;     // 0x70 UNSURE-NAME: the parent object
+	cSpotLight* m_pLight;   // 0x74 UNSURE-NAME: found by m_lightName
+	float m_Length;        // 0x78 UNSURE-NAME
+	float m_Speed;         // 0x7c UNSURE-NAME
+	float m_Distance;      // 0x80 UNSURE-NAME: distance along the spline
+	float m_StartPercent;  // 0x84 UNSURE-NAME
+	unsigned int m_Flags;  // 0x88 UNSURE-NAME: 0x80 disabled (no light name)
 };
 
 class cObjectFactory;

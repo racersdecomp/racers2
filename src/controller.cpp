@@ -18,36 +18,36 @@
 
 // FUNCTION: LEGORACERS2 0x4b7b80
 cController::cController(int p_record)
-	: m_valid(1), m_owner(NULL), m_device(0), m_history(NULL), NumMappings(0)
+	: ValidForSaving(1), pUser(NULL), UserID(0), pData(NULL), NumMappings(0)
 {
-	m_pInputDevice = NULL;
-	m_lastFrame = -1;
-	m_record = p_record;
-	m_doesNotReplay = p_record == 0;
-	m_isRemote = 0;
+	pInputDevice = NULL;
+	m_HighInputFrame = -1;
+	RecordData = p_record;
+	DoesNotReplay = p_record == 0;
+	IsRemote = 0;
 
 	if (p_record) {
-		m_history = (cControlData*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
+		pData = (cControlData*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c20
 cController::~cController()
 {
-	if (m_history) {
+	if (pData) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_history);
+		mm->FreeMemory(pData);
 	}
 
-	m_history = NULL;
+	pData = NULL;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c50
 void cControlInterface::Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame)
 {
-	m_ticksPerFrame = p_ticksPerFrame;
-	m_rate = p_rate;
-	m_frameOffset = 0;
+	m_TicksPerFrame = p_ticksPerFrame;
+	m_Rate = p_rate;
+	m_FrameOffset = 0;
 	InitialiseThread();
 }
 
@@ -59,29 +59,29 @@ int cControlInterface::Restart(int p_keep)
 		token = LockControlInterface();
 	}
 
-	m_paused = 0;
-	m_pausedTicks = 0;
-	m_pausedTime.m_sec = 0;
-	m_pausedTime.m_usec = 0;
-	m_physicsTick = 0;
+	m_Paused = 0;
+	m_PausedTicks = 0;
+	m_PausedTime.m_Sec = 0;
+	m_PausedTime.m_Usec = 0;
+	m_PhysicsTick = 0;
 
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
-		if (p_keep == 1 || m_records[i]->m_doesNotReplay == 1) {
-			m_records[i]->m_record = 0;
+		if (p_keep == 1 || m_Records[i]->DoesNotReplay == 1) {
+			m_Records[i]->RecordData = 0;
 		}
 		else {
-			m_records[i]->m_record = 1;
+			m_Records[i]->RecordData = 1;
 		}
 
-		m_records[i]->FUN_00479030();
-		m_records[i]->m_valid = 1;
+		m_Records[i]->FUN_00479030();
+		m_Records[i]->ValidForSaving = 1;
 	}
 
 	if (p_keep == 0) {
-		m_frame = -1;
+		m_Frame = -1;
 		for (i = 0; i < m_numRecords; i++) {
-			m_records[i]->m_lastFrame = -1;
+			m_Records[i]->m_HighInputFrame = -1;
 		}
 	}
 
@@ -95,20 +95,20 @@ void cControlInterface::Shutdown()
 	ShutdownThread();
 
 	for (int i = m_numRecords - 1; i >= 0; i--) {
-		cController* record = m_records[i];
+		cController* record = m_Records[i];
 		if (record) {
 			delete record;
 		}
 
-		m_records[i] = NULL;
+		m_Records[i] = NULL;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b7d80
 void cController::AssignObject(void* p_owner, int p_device, int p_unused)
 {
-	m_owner = p_owner;
-	m_device = p_device;
+	pUser = p_owner;
+	UserID = p_device;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7da0
@@ -126,17 +126,17 @@ cInputDevice* cController::GetRealDevice()
 	}
 
 	cControllerMapper* binding = GetMapping(0);
-	if (m_pInputDevice) {
-		return m_pInputDevice;
+	if (pInputDevice) {
+		return pInputDevice;
 	}
 
-	switch (binding->m_deviceType) {
+	switch (binding->m_DeviceType) {
 	case tKeyboard:
-		return gpControlInterface->m_keyboard;
+		return gpControlInterface->m_pKeyboard;
 	case tMouse:
-		return gpControlInterface->m_mouse;
+		return gpControlInterface->m_pMouse;
 	case tJoystick:
-		return gpInputSystem->GetNextDevice(binding->m_deviceId, tJoystick);
+		return gpInputSystem->GetNextDevice(binding->m_DeviceId, tJoystick);
 	}
 
 	return NULL;
@@ -151,12 +151,12 @@ cControllerMapper* cController::GetMapping(unsigned int p_index)
 // FUNCTION: LEGORACERS2 0x4b7e40
 cControlData* cController::GetData(unsigned int p_frame)
 {
-	if (p_frame > m_lastFrame) {
+	if (p_frame > m_HighInputFrame) {
 		static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 		return &NullData;
 	}
 
-	return &m_history[p_frame & 0x3fff];
+	return &pData[p_frame & 0x3fff];
 }
 
 // 0x4b7ea0: compiler-generated destructor thunk for NullData, registered with atexit.
@@ -164,16 +164,16 @@ cControlData* cController::GetData(unsigned int p_frame)
 // FUNCTION: LEGORACERS2 0x4b7eb0
 cControlData* cController::GetLastUsedData()
 {
-	if (m_history == NULL) {
-		return &m_state;
+	if (pData == NULL) {
+		return &CurrentData;
 	}
 
 	static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
-	if (m_lastFrame == -1) {
+	if (m_HighInputFrame == -1) {
 		return &NullData;
 	}
 
-	return GetData(m_lastFrame);
+	return GetData(m_HighInputFrame);
 }
 
 // 0x4b7f10: compiler-generated destructor thunk for NullData, registered with atexit.
@@ -182,11 +182,11 @@ cControlData* cController::GetLastUsedData()
 void cController::AddNewData(const cControlData* p_state, unsigned int p_from, unsigned int p_to)
 {
 	for (; p_from <= p_to; p_from++) {
-		m_history[p_from & 0x3fff] = *p_state;
+		pData[p_from & 0x3fff] = *p_state;
 	}
 
 	if (p_to >= 0x4000) {
-		m_valid = 0;
+		ValidForSaving = 0;
 	}
 }
 
@@ -195,8 +195,8 @@ cController* cControlInterface::GetController(cObject* p_owner, int p_device, in
 {
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
-		if (m_records[i]->m_owner == p_owner && m_records[i]->m_device == p_device) {
-			return m_records[i];
+		if (m_Records[i]->pUser == p_owner && m_Records[i]->UserID == p_device) {
+			return m_Records[i];
 		}
 	}
 
@@ -205,12 +205,12 @@ cController* cControlInterface::GetController(cObject* p_owner, int p_device, in
 	}
 
 	if (i >= 12) {
-		return m_records[0];
+		return m_Records[0];
 	}
 
-	m_records[m_numRecords] = new cController(p_record);
-	m_records[m_numRecords]->AssignObject(p_owner, p_device, 0);
-	return m_records[m_numRecords++];
+	m_Records[m_numRecords] = new cController(p_record);
+	m_Records[m_numRecords]->AssignObject(p_owner, p_device, 0);
+	return m_Records[m_numRecords++];
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010
@@ -222,7 +222,7 @@ void cControlInterface::ReassignController(cObject* p_owner, cObject* p_newOwner
 // FUNCTION: LEGORACERS2 0x4b8040
 void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults)
 {
-	GetController(p_owner, p_device, 1, p_record)->m_pInputDevice = NULL;
+	GetController(p_owner, p_device, 1, p_record)->pInputDevice = NULL;
 
 	if (p_defaults) {
 		cControllerMapper buttons[12];
@@ -231,21 +231,21 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 
 		if (gpInputSystem->GetNextDevice(p_device, tJoystick)) {
 			for (i = 0; i < 2; i++) {
-				axes[i].m_destControlType = tDestControlAxis;
-				axes[i].m_targetIndex = i & 1;
-				axes[i].m_deviceType = tJoystick;
-				axes[i].m_deviceId = p_device;
-				axes[i].m_sourceControlType = tSourceControlDigitalAxis;
-				axes[i].m_inputIndex = i & 1;
+				axes[i].m_DestControlType = tDestControlAxis;
+				axes[i].m_TargetIndex = i & 1;
+				axes[i].m_DeviceType = tJoystick;
+				axes[i].m_DeviceId = p_device;
+				axes[i].m_SourceControlType = tSourceControlDigitalAxis;
+				axes[i].m_InputIndex = i & 1;
 			}
 
 			for (i = 0; i < 12; i++) {
-				buttons[i].m_destControlType = tDestControlDigitalButton;
-				buttons[i].m_targetIndex = i;
-				buttons[i].m_deviceType = tJoystick;
-				buttons[i].m_deviceId = p_device;
-				buttons[i].m_sourceControlType = tSourceControlDigitalButton;
-				buttons[i].m_inputIndex = i;
+				buttons[i].m_DestControlType = tDestControlDigitalButton;
+				buttons[i].m_TargetIndex = i;
+				buttons[i].m_DeviceType = tJoystick;
+				buttons[i].m_DeviceId = p_device;
+				buttons[i].m_SourceControlType = tSourceControlDigitalButton;
+				buttons[i].m_InputIndex = i;
 			}
 		}
 		else {
@@ -253,21 +253,21 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 			unsigned char buttonKeys[12] = {0x27, 0x28, 0x34, 2, 3, 4};
 
 			for (i = 0; i < 2; i++) {
-				axes[i].m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
-				axes[i].m_targetIndex = 0;
-				axes[i].m_deviceType = tKeyboard;
-				axes[i].m_deviceId = 0;
-				axes[i].m_sourceControlType = tSourceControlDigitalButton;
-				axes[i].m_inputIndex = axisKeys[i];
+				axes[i].m_DestControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
+				axes[i].m_TargetIndex = 0;
+				axes[i].m_DeviceType = tKeyboard;
+				axes[i].m_DeviceId = 0;
+				axes[i].m_SourceControlType = tSourceControlDigitalButton;
+				axes[i].m_InputIndex = axisKeys[i];
 			}
 
 			for (i = 0; i < 12; i++) {
-				buttons[i].m_destControlType = tDestControlDigitalButton;
-				buttons[i].m_targetIndex = i;
-				buttons[i].m_deviceType = tKeyboard;
-				buttons[i].m_deviceId = 0;
-				buttons[i].m_sourceControlType = tSourceControlDigitalButton;
-				buttons[i].m_inputIndex = buttonKeys[i];
+				buttons[i].m_DestControlType = tDestControlDigitalButton;
+				buttons[i].m_TargetIndex = i;
+				buttons[i].m_DeviceType = tKeyboard;
+				buttons[i].m_DeviceId = 0;
+				buttons[i].m_SourceControlType = tSourceControlDigitalButton;
+				buttons[i].m_InputIndex = buttonKeys[i];
 			}
 		}
 
@@ -292,24 +292,24 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 {
 	static cControlData NullData;
 
-	unsigned int frame = m_physicsTick / m_ticksPerFrame;
+	unsigned int frame = m_PhysicsTick / m_TicksPerFrame;
 	cController* record = GetController(p_owner, p_device, 0, 1);
 	p_state = NullData;
 
 	if (record) {
-		if (record->m_isRemote && frame > m_frameOffset && gpNetworkManager->AreWeBroadcastingControlData() &&
-			!gpNetworkManager->IsFrameAvailable(record, frame - m_frameOffset)) {
-			gpNetworkManager->StopForData(record, frame - m_frameOffset);
+		if (record->IsRemote && frame > m_FrameOffset && gpNetworkManager->AreWeBroadcastingControlData() &&
+			!gpNetworkManager->IsFrameAvailable(record, frame - m_FrameOffset)) {
+			gpNetworkManager->StopForData(record, frame - m_FrameOffset);
 		}
 
-		if (m_paused == 1 || record->m_doesNotReplay == 1 || p_live == 1) {
+		if (m_Paused == 1 || record->DoesNotReplay == 1 || p_live == 1) {
 			PollInputDevices(1);
-			p_state = record->m_state;
+			p_state = record->CurrentData;
 		}
 		else {
-			if (record->m_isRemote == 0) {
-				while (frame > m_frame || m_frame == -1) {
-					if (record->m_record != 1) {
+			if (record->IsRemote == 0) {
+				while (frame > m_Frame || m_Frame == -1) {
+					if (record->RecordData != 1) {
 						return;
 					}
 
@@ -317,17 +317,17 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 				}
 			}
 
-			if (record->m_record == 1) {
-				if (gpNetworkManager->AreWeBroadcastingControlData() && record->m_isRemote == 0) {
+			if (record->RecordData == 1) {
+				if (gpNetworkManager->AreWeBroadcastingControlData() && record->IsRemote == 0) {
 					cControlData state = *record->GetData(frame);
 					gpNetworkManager->BroadcastControlData(record, &state, frame);
 				}
 
-				if (frame < m_frameOffset) {
+				if (frame < m_FrameOffset) {
 					p_state = NullData;
 				}
 				else {
-					p_state = *record->GetData(frame - m_frameOffset);
+					p_state = *record->GetData(frame - m_FrameOffset);
 				}
 			}
 			else {
@@ -336,8 +336,8 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 		}
 	}
 
-	if (m_mirrorSteering == 1) {
-		float axis = p_state.m_d[0] * (-1.0f / 127.0f);
+	if (m_MirrorSteering == 1) {
+		float axis = p_state.m_D[0] * (-1.0f / 127.0f);
 		if (axis < -1.0f) {
 			axis = -1.0f;
 		}
@@ -345,7 +345,7 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 			axis = 1.0f;
 		}
 
-		p_state.m_d[0] = axis * 127.0f;
+		p_state.m_D[0] = axis * 127.0f;
 	}
 }
 
@@ -355,36 +355,36 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 void cControlInterface::GetTime(cPhysicsTimeInfo& p_time)
 {
 	cMDTimer* timer = gpTimer();
-	timer->GetTimeInMicroSeconds(&p_time.m_real.m_sec, &p_time.m_real.m_usec);
-	p_time.m_ticks = p_time.m_real.m_usec * m_rate / 1000000 + p_time.m_real.m_sec * m_rate;
+	timer->GetTimeInMicroSeconds(&p_time.m_Real.m_Sec, &p_time.m_Real.m_Usec);
+	p_time.m_Ticks = p_time.m_Real.m_Usec * m_Rate / 1000000 + p_time.m_Real.m_Sec * m_Rate;
 
-	if (m_paused == 1) {
-		p_time.m_game.m_sec = m_pauseTime.m_game.m_sec;
-		p_time.m_game.m_usec = m_pauseTime.m_game.m_usec;
-		p_time.m_gameTicks = m_pauseTime.m_gameTicks;
+	if (m_Paused == 1) {
+		p_time.m_Game.m_Sec = m_PauseTime.m_Game.m_Sec;
+		p_time.m_Game.m_Usec = m_PauseTime.m_Game.m_Usec;
+		p_time.m_GameTicks = m_PauseTime.m_GameTicks;
 		return;
 	}
 
-	p_time.m_game = p_time.m_real;
-	p_time.m_game.Subtract(m_pausedTime);
-	p_time.m_gameTicks = p_time.m_ticks;
-	p_time.m_gameTicks -= m_pausedTicks;
+	p_time.m_Game = p_time.m_Real;
+	p_time.m_Game.Subtract(m_PausedTime);
+	p_time.m_GameTicks = p_time.m_Ticks;
+	p_time.m_GameTicks -= m_PausedTicks;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8520
 void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
 {
 	cPhysicsTimeInfo time;
-	time.m_real.m_sec = 0;
-	time.m_real.m_usec = 0;
-	time.m_game.m_sec = 0;
-	time.m_game.m_usec = 0;
-	time.m_ticks = 0;
-	time.m_gameTicks = 0;
+	time.m_Real.m_Sec = 0;
+	time.m_Real.m_Usec = 0;
+	time.m_Game.m_Sec = 0;
+	time.m_Game.m_Usec = 0;
+	time.m_Ticks = 0;
+	time.m_GameTicks = 0;
 	GetTime(time);
-	*p_sec = time.m_game.m_sec;
-	*p_usec = time.m_game.m_usec;
-	*p_ticks = time.m_gameTicks;
+	*p_sec = time.m_Game.m_Sec;
+	*p_usec = time.m_Game.m_Usec;
+	*p_ticks = time.m_GameTicks;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8570
@@ -394,7 +394,7 @@ unsigned int cControlInterface::GetRealTimeInputFrame()
 	unsigned int usec;
 	unsigned int sec;
 	GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
-	return ticks / m_ticksPerFrame + 1;
+	return ticks / m_TicksPerFrame + 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b85a0
@@ -411,14 +411,14 @@ int cControlInterface::PollInputDevices(int p_force)
 	unsigned int first;
 	unsigned int last;
 
-	if (frame > m_frame || m_frame == -1) {
+	if (frame > m_Frame || m_Frame == -1) {
 		newFrames = 1;
 		last = frame;
-		if (m_frame == -1) {
+		if (m_Frame == -1) {
 			first = 0;
 		}
 		else {
-			first = m_frame + 1;
+			first = m_Frame + 1;
 		}
 
 		count = frame - first + 1;
@@ -428,22 +428,22 @@ int cControlInterface::PollInputDevices(int p_force)
 		count = 0;
 	}
 
-	m_frame = frame;
+	m_Frame = frame;
 
 	int i;
 	if (newFrames | p_force) {
-		m_keyboard = gpInputSystem->GetNextDevice(0, tKeyboard);
-		m_mouse = gpInputSystem->GetNextDevice(0, tMouse);
+		m_pKeyboard = gpInputSystem->GetNextDevice(0, tKeyboard);
+		m_pMouse = gpInputSystem->GetNextDevice(0, tMouse);
 		gpInputSystem->Update();
 
 		for (i = 0; i < m_numRecords; i++) {
-			cController* record = m_records[i];
-			if (record->m_isRemote == 0) {
+			cController* record = m_Records[i];
+			if (record->IsRemote == 0) {
 				for (int k = 0; k < 2; k++) {
-					record->m_state.m_d[k] = 0;
+					record->CurrentData.m_D[k] = 0;
 				}
-				record->m_state.m_buttons[0] = 0;
-				record->m_state.m_buttons[1] = 0;
+				record->CurrentData.m_Buttons[0] = 0;
+				record->CurrentData.m_Buttons[1] = 0;
 				PollInputDevice(record, count);
 			}
 		}
@@ -451,9 +451,9 @@ int cControlInterface::PollInputDevices(int p_force)
 
 	if (newFrames == 1) {
 		for (i = 0; i < m_numRecords; i++) {
-			cController* record = m_records[i];
-			if (record->m_record == 1 && record->m_doesNotReplay == 0 && record->m_isRemote == 0) {
-				record->AddNewData(&record->m_state, first, last);
+			cController* record = m_Records[i];
+			if (record->RecordData == 1 && record->DoesNotReplay == 0 && record->IsRemote == 0) {
+				record->AddNewData(&record->CurrentData, first, last);
 			}
 		}
 	}
@@ -487,10 +487,10 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 	cControlInterface* mgr = this;
 	cControlData latest = *p_record->GetLastUsedData();
 	float frames = (float) (int) p_frames;
-	float rampStep = frames * m_keyRampStep;
-	float returnStep = frames * m_keyReturnStep;
+	float rampStep = frames * m_KeyRampStep;
+	float returnStep = frames * m_KeyReturnStep;
 
-	if (p_record->m_isRemote != 0) {
+	if (p_record->IsRemote != 0) {
 		return 0;
 	}
 
@@ -504,7 +504,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 	}
 
 	int snap;
-	if (p_record->m_doesNotReplay == 0 && gpControlInterface->m_paused == 0) {
+	if (p_record->DoesNotReplay == 0 && gpControlInterface->m_Paused == 0) {
 		snap = 0;
 	}
 	else {
@@ -513,17 +513,17 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 
 	for (unsigned int n = 0; n < (unsigned int) p_record->NumMappings; n++) {
 		cControllerMapper* binding = p_record->GetMapping(n);
-		cInputDevice* device = p_record->m_pInputDevice;
+		cInputDevice* device = p_record->pInputDevice;
 		if (!device) {
-			switch (binding->m_deviceType) {
+			switch (binding->m_DeviceType) {
 			case tKeyboard:
-				device = mgr->m_keyboard;
+				device = mgr->m_pKeyboard;
 				break;
 			case tMouse:
-				device = mgr->m_mouse;
+				device = mgr->m_pMouse;
 				break;
 			case tJoystick:
-				device = gpInputSystem->GetNextDevice(binding->m_deviceId, tJoystick);
+				device = gpInputSystem->GetNextDevice(binding->m_DeviceId, tJoystick);
 				break;
 			default:
 				continue;
@@ -533,174 +533,174 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 		}
 
-		switch (binding->m_sourceControlType) {
+		switch (binding->m_SourceControlType) {
 		case tSourceControlAnalogAxis: {
-			float v = device->GetAxisPosition(binding->m_inputIndex);
-			if (binding->m_destControlType != tDestControlAxis) {
-				if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
-					p_record->m_state.SetButton(binding->m_targetIndex, v * 0.5f + 1.0f);
+			float v = device->GetAxisPosition(binding->m_InputIndex);
+			if (binding->m_DestControlType != tDestControlAxis) {
+				if (binding->m_DestControlType > tDestControlAxisPositive && binding->m_DestControlType <= tDestControlAnalogButton) {
+					p_record->CurrentData.SetButton(binding->m_TargetIndex, v * 0.5f + 1.0f);
 				}
 			}
 			else {
-				p_record->m_state.SetAxis(binding->m_targetIndex, v);
+				p_record->CurrentData.SetAxis(binding->m_TargetIndex, v);
 			}
 			break;
 		}
 		case tSourceControlAnalogAxisNegative: {
-			float v = device->GetAxisPosition(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_InputIndex);
 			if (v < 0.0f) {
-				if (binding->m_destControlType != tDestControlAxis) {
-					if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
-						p_record->m_state.SetButton(binding->m_targetIndex, v * -1.0f);
+				if (binding->m_DestControlType != tDestControlAxis) {
+					if (binding->m_DestControlType > tDestControlAxisPositive && binding->m_DestControlType <= tDestControlAnalogButton) {
+						p_record->CurrentData.SetButton(binding->m_TargetIndex, v * -1.0f);
 					}
 				}
 				else {
-					p_record->m_state.SetAxis(binding->m_targetIndex, v);
+					p_record->CurrentData.SetAxis(binding->m_TargetIndex, v);
 				}
 			}
 			break;
 		}
 		case tSourceControlAnalogAxisPositive: {
-			float v = device->GetAxisPosition(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_InputIndex);
 			if (!(v < 0.0f)) {
-				if (binding->m_destControlType != tDestControlAxis) {
-					if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
-						p_record->m_state.SetButton(binding->m_targetIndex, v);
+				if (binding->m_DestControlType != tDestControlAxis) {
+					if (binding->m_DestControlType > tDestControlAxisPositive && binding->m_DestControlType <= tDestControlAnalogButton) {
+						p_record->CurrentData.SetButton(binding->m_TargetIndex, v);
 					}
 				}
 				else {
-					p_record->m_state.SetAxis(binding->m_targetIndex, v);
+					p_record->CurrentData.SetAxis(binding->m_TargetIndex, v);
 				}
 			}
 			break;
 		}
 		case tSourceControlDigitalAxis: {
-			float v = device->GetAxisPosition(binding->m_inputIndex);
-			switch (binding->m_destControlType) {
+			float v = device->GetAxisPosition(binding->m_InputIndex);
+			switch (binding->m_DestControlType) {
 			case tDestControlAxis:
-				flags[binding->m_targetIndex] |= 1;
+				flags[binding->m_TargetIndex] |= 1;
 				if (v >= 0.5f) {
-					flags[binding->m_targetIndex] |= 2;
+					flags[binding->m_TargetIndex] |= 2;
 					if (snap) {
-						value[binding->m_targetIndex] = 1.0f;
+						value[binding->m_TargetIndex] = 1.0f;
 					}
 					else {
-						RampUp(&value[binding->m_targetIndex], rampStep);
+						RampUp(&value[binding->m_TargetIndex], rampStep);
 					}
 				}
 				else if (v <= -0.5f) {
-					flags[binding->m_targetIndex] |= 2;
+					flags[binding->m_TargetIndex] |= 2;
 					if (snap) {
-						value[binding->m_targetIndex] = -1.0f;
+						value[binding->m_TargetIndex] = -1.0f;
 					}
 					else {
-						RampDown(&value[binding->m_targetIndex], rampStep);
+						RampDown(&value[binding->m_TargetIndex], rampStep);
 					}
 				}
 				break;
 			case tDestControlAnalogButton:
 				v = AbsBits(v);
-				p_record->m_state.SetButton(binding->m_targetIndex, v);
+				p_record->CurrentData.SetButton(binding->m_TargetIndex, v);
 				break;
 			case tDestControlDigitalButton:
 				v = AbsBits(v);
-				p_record->m_state.SetButton(binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
+				p_record->CurrentData.SetButton(binding->m_TargetIndex, v >= 0.5f ? 1.0f : 0.0f);
 				break;
 			}
 			break;
 		}
 		case tSourceControlDigitalAxisNegative: {
-			float v = device->GetAxisPosition(binding->m_inputIndex);
-			if (binding->m_destControlType != tDestControlAxis) {
-				if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
+			float v = device->GetAxisPosition(binding->m_InputIndex);
+			if (binding->m_DestControlType != tDestControlAxis) {
+				if (binding->m_DestControlType > tDestControlAxisPositive && binding->m_DestControlType <= tDestControlAnalogButton) {
 					if (v <= -0.5f) {
-						p_record->m_state.SetButton(binding->m_targetIndex, -v);
+						p_record->CurrentData.SetButton(binding->m_TargetIndex, -v);
 					}
 				}
 			}
 			else {
-				flags[binding->m_targetIndex] |= 1;
+				flags[binding->m_TargetIndex] |= 1;
 				if (v <= -0.5f) {
-					flags[binding->m_targetIndex] |= 2;
+					flags[binding->m_TargetIndex] |= 2;
 					if (snap) {
-						value[binding->m_targetIndex] = -1.0f;
+						value[binding->m_TargetIndex] = -1.0f;
 					}
 					else {
-						RampDown(&value[binding->m_targetIndex], rampStep);
+						RampDown(&value[binding->m_TargetIndex], rampStep);
 					}
 				}
 			}
 			break;
 		}
 		case tSourceControlDigitalAxisPositive: {
-			float v = device->GetAxisPosition(binding->m_inputIndex);
-			if (binding->m_destControlType != tDestControlAxis) {
-				if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
+			float v = device->GetAxisPosition(binding->m_InputIndex);
+			if (binding->m_DestControlType != tDestControlAxis) {
+				if (binding->m_DestControlType > tDestControlAxisPositive && binding->m_DestControlType <= tDestControlAnalogButton) {
 					if (v >= 0.5f) {
-						p_record->m_state.SetButton(binding->m_targetIndex, 1.0f);
+						p_record->CurrentData.SetButton(binding->m_TargetIndex, 1.0f);
 					}
 				}
 			}
 			else {
-				flags[binding->m_targetIndex] |= 1;
+				flags[binding->m_TargetIndex] |= 1;
 				if (v >= 0.5f) {
-					flags[binding->m_targetIndex] |= 2;
+					flags[binding->m_TargetIndex] |= 2;
 					if (snap) {
-						value[binding->m_targetIndex] = 1.0f;
+						value[binding->m_TargetIndex] = 1.0f;
 					}
 					else {
-						RampUp(&value[binding->m_targetIndex], rampStep);
+						RampUp(&value[binding->m_TargetIndex], rampStep);
 					}
 				}
 			}
 			break;
 		}
 		case tSourceControlDigitalButton: {
-			float v = device->GetButton(binding->m_inputIndex);
-			switch (binding->m_destControlType) {
+			float v = device->GetButton(binding->m_InputIndex);
+			switch (binding->m_DestControlType) {
 			case tDestControlAxisNegative:
-				flags[binding->m_targetIndex] |= 1;
+				flags[binding->m_TargetIndex] |= 1;
 				if (v >= 0.5f) {
-					flags[binding->m_targetIndex] |= 2;
+					flags[binding->m_TargetIndex] |= 2;
 					if (snap) {
-						value[binding->m_targetIndex] = -1.0f;
+						value[binding->m_TargetIndex] = -1.0f;
 					}
 					else {
-						RampDown(&value[binding->m_targetIndex], rampStep);
+						RampDown(&value[binding->m_TargetIndex], rampStep);
 					}
 				}
 				break;
 			case tDestControlAxisPositive:
-				flags[binding->m_targetIndex] |= 1;
+				flags[binding->m_TargetIndex] |= 1;
 				if (v >= 0.5f) {
-					flags[binding->m_targetIndex] |= 2;
+					flags[binding->m_TargetIndex] |= 2;
 					if (snap) {
-						value[binding->m_targetIndex] = 1.0f;
+						value[binding->m_TargetIndex] = 1.0f;
 					}
 					else {
-						RampUp(&value[binding->m_targetIndex], rampStep);
+						RampUp(&value[binding->m_TargetIndex], rampStep);
 					}
 				}
 				break;
 			case tDestControlDigitalButton:
 			case tDestControlAnalogButton:
-				p_record->m_state.SetButton(binding->m_targetIndex, v);
+				p_record->CurrentData.SetButton(binding->m_TargetIndex, v);
 				break;
 			}
 			break;
 		}
 		case tSourceControlAnalogButton: {
-			float v = device->GetButton(binding->m_inputIndex);
-			switch (binding->m_destControlType) {
+			float v = device->GetButton(binding->m_InputIndex);
+			switch (binding->m_DestControlType) {
 			case tDestControlAxisNegative:
-				p_record->m_state.SetAxis(binding->m_targetIndex, v * -1.0f);
+				p_record->CurrentData.SetAxis(binding->m_TargetIndex, v * -1.0f);
 				break;
 			case tDestControlAxisPositive:
-				p_record->m_state.SetAxis(binding->m_targetIndex, v);
+				p_record->CurrentData.SetAxis(binding->m_TargetIndex, v);
 				break;
 			case tDestControlDigitalButton:
 			case tDestControlAnalogButton:
-				p_record->m_state.SetButton(binding->m_targetIndex, v);
+				p_record->CurrentData.SetButton(binding->m_TargetIndex, v);
 				break;
 			}
 			break;
@@ -714,7 +714,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 				value[i] = 0.0f;
 			}
 			else {
-				switch (mgr->m_axisReturnMode) {
+				switch (mgr->m_AxisReturnMode) {
 				case tAxisReturnStep:
 					if (value[i] < 0.0f) {
 						float v = returnStep + value[i];
@@ -739,12 +739,12 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 		}
 
 		if (flags[i] != 0) {
-			p_record->m_state.SetAxis(i, value[i]);
+			p_record->CurrentData.SetAxis(i, value[i]);
 		}
 	}
 
-	if (p_record->m_record != 0) {
-		p_record->m_lastFrame = mgr->GetFrame();
+	if (p_record->RecordData != 0) {
+		p_record->m_HighInputFrame = mgr->GetFrame();
 	}
 
 	return 1;
@@ -753,52 +753,52 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 // FUNCTION: LEGORACERS2 0x4b8f40
 void cControlInterface::SetPaused(int p_paused)
 {
-	if (m_paused == p_paused) {
+	if (m_Paused == p_paused) {
 		return;
 	}
 
 	if (p_paused == 1) {
-		GetTime(m_pauseTime);
+		GetTime(m_PauseTime);
 	}
 	else {
 		cPhysicsTimeInfo now;
-		now.m_real.m_sec = 0;
-		now.m_real.m_usec = 0;
-		now.m_game.m_sec = 0;
-		now.m_game.m_usec = 0;
-		now.m_ticks = 0;
-		now.m_gameTicks = 0;
+		now.m_Real.m_Sec = 0;
+		now.m_Real.m_Usec = 0;
+		now.m_Game.m_Sec = 0;
+		now.m_Game.m_Usec = 0;
+		now.m_Ticks = 0;
+		now.m_GameTicks = 0;
 		GetTime(now);
 
 		// time spent paused = now - the time the pause started
-		now.m_real.Subtract(m_pauseTime.m_real);
-		m_pausedTime.Add(now.m_real);
-		now.m_ticks -= m_pauseTime.m_ticks;
-		m_pausedTicks += now.m_ticks;
+		now.m_Real.Subtract(m_PauseTime.m_Real);
+		m_PausedTime.Add(now.m_Real);
+		now.m_Ticks -= m_PauseTime.m_Ticks;
+		m_PausedTicks += now.m_Ticks;
 	}
-	m_paused = p_paused;
+	m_Paused = p_paused;
 }
 
 // FUNCTION: LEGORACERS2 0x4b9030
 void cControlInterface::StartRetry()
 {
-	GetTime(m_retryStart);
+	GetTime(m_RetryStart);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9040
 void cControlInterface::GetRetryTime(unsigned int* p_sec, unsigned int* p_usec)
 {
-	gpTimer()->GetTimeInMicroSeconds(&m_retryElapsed.m_sec, &m_retryElapsed.m_usec);
-	unsigned int* usec = &m_retryElapsed.m_usec;
-	sControllerTimeVal* t = &m_retryElapsed;
-	t->m_usec -= m_retryStart.m_real.m_usec;
-	while (t->m_usec & 0x80000000) {
-		t->m_usec += 1000000;
-		t->m_sec--;
+	gpTimer()->GetTimeInMicroSeconds(&m_RetryElapsed.m_Sec, &m_RetryElapsed.m_Usec);
+	unsigned int* usec = &m_RetryElapsed.m_Usec;
+	sControllerTimeVal* t = &m_RetryElapsed;
+	t->m_Usec -= m_RetryStart.m_Real.m_Usec;
+	while (t->m_Usec & 0x80000000) {
+		t->m_Usec += 1000000;
+		t->m_Sec--;
 	}
 
-	t->m_sec -= m_retryStart.m_real.m_sec;
-	*p_sec = m_retryElapsed.m_sec;
+	t->m_Sec -= m_RetryStart.m_Real.m_Sec;
+	*p_sec = m_RetryElapsed.m_Sec;
 	*p_usec = *usec;
 }
 
@@ -811,22 +811,22 @@ void cControlInterface::SaveController(int p_a, const char* p_name)
 		int header[4];
 		header[0] = 0x12344321;
 		header[1] = 1;
-		if (m_frame == -1) {
+		if (m_Frame == -1) {
 			header[2] = 0;
 			header[3] = 0;
 		}
 		else {
 			header[2] = m_numRecords;
-			header[3] = m_frame + 1;
+			header[3] = m_Frame + 1;
 		}
 		file.Write(header, 0x10);
 
 		for (int i = 0; i < m_numRecords; i++) {
 			int flag;
-			if (m_records[i]->m_valid == 1 && m_records[i]->m_history != 0) {
+			if (m_Records[i]->ValidForSaving == 1 && m_Records[i]->pData != 0) {
 				flag = 1;
 				file.Write(&flag, 4);
-				file.Write(m_records[i]->m_history, 0x10000);
+				file.Write(m_Records[i]->pData, 0x10000);
 			}
 			else {
 				flag = 0;
@@ -850,17 +850,17 @@ void cControlInterface::LoadController(int p_a, const char* p_name)
 				int flag;
 				file.Read(&flag, 4, 1);
 				if (flag == 1) {
-					m_records[i]->m_record = 0;
-					file.Read(m_records[i]->m_history, 0x10000, 1);
+					m_Records[i]->RecordData = 0;
+					file.Read(m_Records[i]->pData, 0x10000, 1);
 				}
 			}
 		}
 
 		if (header[3] == 0) {
-			m_frame = -1;
+			m_Frame = -1;
 		}
 		else {
-			m_frame = header[3] - 1;
+			m_Frame = header[3] - 1;
 		}
 	}
 }
@@ -870,7 +870,7 @@ int cControlInterface::ReplayAllowed()
 {
 	int ok = 1;
 	for (int i = 0; i < m_numRecords; i++) {
-		if (m_records[i]->m_valid == 0) {
+		if (m_Records[i]->ValidForSaving == 0) {
 			ok = 0;
 		}
 	}
@@ -880,9 +880,9 @@ int cControlInterface::ReplayAllowed()
 // FUNCTION: LEGORACERS2 0x4b92b0
 void sEdgeControlData::CalculateEdgeValues(cControlData& p_raw)
 {
-	unsigned int oldButtons = m_buttons;
+	unsigned int oldButtons = Buttons;
 	unsigned int oldStick = AxesBits;
-	m_buttons = (p_raw.m_buttons[0] << 8) | p_raw.m_buttons[1];
+	Buttons = (p_raw.m_Buttons[0] << 8) | p_raw.m_Buttons[1];
 	float x = p_raw.GetAxis(0);
 	float y = p_raw.GetAxis(1);
 	AxesBits = 0;
@@ -900,15 +900,15 @@ void sEdgeControlData::CalculateEdgeValues(cControlData& p_raw)
 		AxesBits |= 8;
 	}
 
-	m_pressed = ~oldButtons & m_buttons;
+	EdgeButtons = ~oldButtons & Buttons;
 	EdgeAxesBits = ~oldStick & AxesBits;
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370
 void sEdgeControlData::MergeControlData(const sEdgeControlData& p_other)
 {
-	m_buttons |= p_other.m_buttons;
-	m_pressed |= p_other.m_pressed;
+	Buttons |= p_other.Buttons;
+	EdgeButtons |= p_other.EdgeButtons;
 	AxesBits |= p_other.AxesBits;
 	EdgeAxesBits |= p_other.EdgeAxesBits;
 }

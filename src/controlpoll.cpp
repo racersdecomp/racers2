@@ -32,8 +32,8 @@ void CALLBACK FUN_004b95b0(UINT p_id, UINT p_msg, DWORD p_user, DWORD p_dw1, DWO
 int cControlInterface::InitialiseThread()
 {
 	cMMTimer::Start();
-	g_pTimer->CreateNamedMutex("ATDControlInterfacePollMutex", &m_mutex);
-	g_pTimer->StartPeriodicEvent(&m_timer, FUN_004b95b0, m_ticksPerFrame * 1000 / m_rate - 5);
+	g_pTimer->CreateNamedMutex("ATDControlInterfacePollMutex", &m_Mutex);
+	g_pTimer->StartPeriodicEvent(&m_Timer, FUN_004b95b0, m_TicksPerFrame * 1000 / m_Rate - 5);
 	PollInputDevices(1);
 	return 1;
 }
@@ -46,9 +46,9 @@ void cControlInterface::ShutdownThread()
 		mutex = LockControlInterface();
 	}
 
-	g_pTimer->KillPeriodicEvent(&m_timer);
+	g_pTimer->KillPeriodicEvent(&m_Timer);
 	UnlockControlInterface(mutex);
-	g_pTimer->CloseMutex(&m_mutex);
+	g_pTimer->CloseMutex(&m_Mutex);
 	cMMTimer::Stop();
 }
 

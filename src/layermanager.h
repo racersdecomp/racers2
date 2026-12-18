@@ -11,16 +11,16 @@
 // SIZE 0x528
 struct sInitLayerManager : public sInitCObject {
 	char m_unk0x34[0x2c4];     // 0x034
-	cLayerMask m_masks[10];      // 0x2f8
-	String24 m_layerNames[10]; // 0x438
+	cLayerMask m_Masks[10];      // 0x2f8
+	String24 m_LayerNames[10]; // 0x438
 };
 
 // The layer masks of a cLayerManager; the constructor clears all ten with a single memset.
 // SIZE 0x140
 struct sLayerMasks {
-	sLayerMasks() { memset(m_masks, 0, sizeof(m_masks)); }
+	sLayerMasks() { memset(m_Masks, 0, sizeof(m_Masks)); }
 
-	cLayerMask m_masks[10]; // 0x00
+	cLayerMask m_Masks[10]; // 0x00
 };
 
 struct sInitLayerManager;
@@ -37,8 +37,8 @@ public:
 
 	int GetLayerMask(const String24& p_name, cLayerMask& p_mask);
 
-	sLayerMasks m_layers;     // 0x058
-	String24 m_layerNames[10]; // 0x198
+	sLayerMasks Layers;     // 0x058
+	String24 LayerNames[10]; // 0x198
 };
 
 // Factory registered as "cLayerManager" (0x67dd20).
@@ -57,18 +57,18 @@ public:
 class cWorld : public cObject {
 public:
 	// Inlined into cLegoWorld's constructor (0x49ae10): type category 1, no description.
-	cWorld(const sFileName& p_fileName) : cObject(tWorld, 0, 0), m_fileName(p_fileName) {}
+	cWorld(const sFileName& p_fileName) : cObject(tWorld, 0, 0), FileName(p_fileName) {}
 
 	void InitialiseObject(); // vtable+0x10, 0x4e63b0 here
 
-	sFileName m_fileName; // 0x58
+	sFileName FileName; // 0x58
 };
 
 // Header of each object record in the file loaded by cWorld::InitialiseObject.
 // SIZE 0x20
 struct sObjectRecordHeader {
 	int m_unk0x00;  // 0x00
-	String24 m_name; // 0x04 class name
+	String24 m_Name; // 0x04 class name
 	int m_unk0x1c;  // 0x1c
 };
 

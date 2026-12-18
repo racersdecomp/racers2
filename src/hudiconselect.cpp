@@ -56,27 +56,27 @@ const Vector g_racerSelectDirection1 = Vector(-0.70710677f, 0.0f, -0.70710677f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cMiniFigSelect::cMiniFigSelect()
-	: cHudWidget(-1), m_unk0x48(0), m_count(0), m_current(0), m_camera(0), m_cameraHandle(-1),
-	  m_sprite(0), m_spriteHandle(-1), m_scene(0), m_sceneHandle(-1), m_size(0.0f, 0.0f),
-	  m_pos(0.0f, 0.0f)
+	: cHudWidget(-1), m_unk0x48(0), m_Count(0), m_Current(0), m_pCamera(0), m_CameraHandle(-1),
+	  m_pSprite(0), m_SpriteHandle(-1), m_pScene(0), m_SceneHandle(-1), m_Size(0.0f, 0.0f),
+	  m_Pos(0.0f, 0.0f)
 {
 	for (int i = 0; i < 2; i++) {
-		m_lights[i] = 0;
-		m_lightHandles[i] = -1;
+		m_Lights[i] = 0;
+		m_LightHandles[i] = -1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42c4b0
 void cMiniFigSelect::ShutDown()
 {
-	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
-		m_cameraHandle = -1;
+	if (m_CameraHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnCamera3D(m_pCamera, m_CameraHandle);
+		m_CameraHandle = -1;
 	}
 
-	if (m_spriteHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnMiniFig(m_sprite, m_spriteHandle);
-		m_spriteHandle = -1;
+	if (m_SpriteHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnMiniFig(m_pSprite, m_SpriteHandle);
+		m_SpriteHandle = -1;
 	}
 
 	RemoveLights();
@@ -86,33 +86,33 @@ void cMiniFigSelect::ShutDown()
 void cMiniFigSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
+	Id = p_id;
+	Wrap = p_wrap;
 	m_unk0x48 = p_flag;
-	m_count = 0;
-	m_current = 0;
-	cSecondaryManager* figs = gTheGameManager.m_pSecondaryManager;
-	m_spriteHandle = figs->GetMiniFig(m_sprite);
-	cSecondaryManager* cams = gTheGameManager.m_pSecondaryManager;
-	m_cameraHandle = cams->GetCamera3D(m_camera);
-	m_size = MiniFigViewPortSize;
-	m_size *= p_scale;
-	float halfHeight = m_size.m_y * 0.5f;
-	m_pos = p_pos;
-	m_pos.m_y = halfHeight + m_pos.m_y;
+	m_Count = 0;
+	m_Current = 0;
+	cSecondaryManager* figs = gTheGameManager.pSecondaryManager;
+	m_SpriteHandle = figs->GetMiniFig(m_pSprite);
+	cSecondaryManager* cams = gTheGameManager.pSecondaryManager;
+	m_CameraHandle = cams->GetCamera3D(m_pCamera);
+	m_Size = MiniFigViewPortSize;
+	m_Size *= p_scale;
+	float halfHeight = m_Size.m_Y * 0.5f;
+	m_Pos = p_pos;
+	m_Pos.m_Y = halfHeight + m_Pos.m_Y;
 	if (p_build) {
 		SetUpLights();
 	}
 
-	SetUpViewPort(m_pos, m_size);
-	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_body->SetPos(g_racerSelectSpritePos);
+	SetUpViewPort(m_Pos, m_Size);
+	m_pSprite->ChangeMiniFigMode(6);
+	m_pSprite->m_pBody->SetPos(g_racerSelectSpritePos);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sPoint centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
-		SetUpArrowOverlays(centre, centre.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays(centre, centre.m_X - HudMin().m_X, -1, 1.0f);
 	}
 
 	FindMenuItemBounds();
@@ -121,14 +121,14 @@ void cMiniFigSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_f
 // FUNCTION: LEGORACERS2 0x42c670
 void cMiniFigSelect::AddMiniFig(const sCharacterInfo& p_entry)
 {
-	m_entries[m_count] = p_entry;
-	m_count = m_count + 1;
+	m_Entries[m_Count] = p_entry;
+	m_Count = m_Count + 1;
 }
 
 // FUNCTION: LEGORACERS2 0x42c6b0
 void cMiniFigSelect::SetCurrMiniFig(int p_index)
 {
-	m_current = p_index;
+	m_Current = p_index;
 	PickMiniFigParts(p_index);
 }
 
@@ -139,34 +139,34 @@ int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 	if (!m_unk0x48) {
 		int step = UpdateArrows(p_input, 1);
 		if (step) {
-			int cur = m_current;
+			int cur = m_Current;
 			int start = cur;
 			sCharacterInfo* entry;
 			do {
-				m_current = cur + step;
-				cur = m_current;
+				m_Current = cur + step;
+				cur = m_Current;
 				if (cur < 0) {
-					if (m_wrap) {
-						cur = m_count - 1;
-						m_current = cur;
+					if (Wrap) {
+						cur = m_Count - 1;
+						m_Current = cur;
 					}
 					else {
-						m_current = 0;
+						m_Current = 0;
 					}
 				}
 				else {
-					int last = m_count - 1;
+					int last = m_Count - 1;
 					if (cur > last) {
-						cur = m_wrap ? 0 : last;
-						m_current = cur;
+						cur = Wrap ? 0 : last;
+						m_Current = cur;
 					}
 				}
-				cur = m_current;
-				entry = &m_entries[cur];
-			} while ((entry->m_headID < 0 || entry->m_faceID < 0 || entry->m_torsoID < 0 || entry->m_legsID < 0) && cur != start);
+				cur = m_Current;
+				entry = &m_Entries[cur];
+			} while ((entry->HeadID < 0 || entry->FaceID < 0 || entry->TorsoID < 0 || entry->LegsID < 0) && cur != start);
 
-			if (m_current != start) {
-				PickMiniFigParts(m_current);
+			if (m_Current != start) {
+				PickMiniFigParts(m_Current);
 				p_out = 3;
 			}
 		}
@@ -183,14 +183,14 @@ void cMiniFigSelect::End()
 	}
 
 	cMenuItem::End();
-	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
-		m_cameraHandle = -1;
+	if (m_CameraHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnCamera3D(m_pCamera, m_CameraHandle);
+		m_CameraHandle = -1;
 	}
 
-	if (m_spriteHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnMiniFig(m_sprite, m_spriteHandle);
-		m_spriteHandle = -1;
+	if (m_SpriteHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnMiniFig(m_pSprite, m_SpriteHandle);
+		m_SpriteHandle = -1;
 	}
 
 	RemoveLights();
@@ -199,11 +199,11 @@ void cMiniFigSelect::End()
 // FUNCTION: LEGORACERS2 0x42c810
 void cMiniFigSelect::PickMiniFigParts(int p_index)
 {
-	m_sprite->PickHead(m_entries[p_index].m_headID);
-	m_sprite->PickFace(m_entries[p_index].m_faceID);
-	m_sprite->PickExpression(0);
-	m_sprite->PickTorso(m_entries[p_index].m_torsoID, 0);
-	m_sprite->PickLegs(m_entries[p_index].m_legsID);
+	m_pSprite->PickHead(m_Entries[p_index].HeadID);
+	m_pSprite->PickFace(m_Entries[p_index].FaceID);
+	m_pSprite->PickExpression(0);
+	m_pSprite->PickTorso(m_Entries[p_index].TorsoID, 0);
+	m_pSprite->PickLegs(m_Entries[p_index].LegsID);
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
@@ -211,17 +211,17 @@ void cMiniFigSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	sPoint size = p_max;
-	size.m_x = size.m_x - p_min.m_x;
-	size.m_y = size.m_y - p_min.m_y;
-	if (size.m_x > m_size.m_x) {
-		size.m_x = m_size.m_x;
+	size.m_X = size.m_X - p_min.m_X;
+	size.m_Y = size.m_Y - p_min.m_Y;
+	if (size.m_X > m_Size.m_X) {
+		size.m_X = m_Size.m_X;
 	}
 
-	if (size.m_y > m_size.m_y) {
-		size.m_y = m_size.m_y;
+	if (size.m_Y > m_Size.m_Y) {
+		size.m_Y = m_Size.m_Y;
 	}
 
-	SetUpViewPort(m_pos, size);
+	SetUpViewPort(m_Pos, size);
 }
 
 // FUNCTION: LEGORACERS2 0x42c910
@@ -230,29 +230,29 @@ void cMiniFigSelect::FindMenuItemBounds()
 	sPoint min;
 	sPoint max;
 	cMenuItem::FindMenuItemBounds();
-	min.m_x = (float) gpDisplayChars->m_width;
-	max.m_x = (float) gpDisplayChars->m_height;
-	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
-		float invW = 1.0f / min.m_x;
-		max.m_x = 1.0f / max.m_x;
-		min.m_x = m_camera->m_windowCoords.m_x * invW;
-		min.m_y = m_camera->m_windowCoords.m_y * max.m_x;
-		sPoint size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
+	min.m_X = (float) gpDisplayChars->m_Width;
+	max.m_X = (float) gpDisplayChars->m_Height;
+	if (min.m_X >= 0.001f && max.m_X >= 0.001f) {
+		float invW = 1.0f / min.m_X;
+		max.m_X = 1.0f / max.m_X;
+		min.m_X = m_pCamera->WindowCoords.X * invW;
+		min.m_Y = m_pCamera->WindowCoords.Y * max.m_X;
+		sPoint size(invW * m_pCamera->WindowCoords.Width, m_pCamera->WindowCoords.Height * max.m_X);
 		size += min;
-		if (min.m_x < HudMin().m_x) {
-			HudMin().m_x = min.m_x;
+		if (min.m_X < HudMin().m_X) {
+			HudMin().m_X = min.m_X;
 		}
 
-		if (min.m_y < HudMin().m_y) {
-			HudMin().m_y = min.m_y;
+		if (min.m_Y < HudMin().m_Y) {
+			HudMin().m_Y = min.m_Y;
 		}
 
-		if (size.m_x > HudMax().m_x) {
-			HudMax().m_x = size.m_x;
+		if (size.m_X > HudMax().m_X) {
+			HudMax().m_X = size.m_X;
 		}
 
-		if (size.m_y > HudMax().m_y) {
-			HudMax().m_y = size.m_y;
+		if (size.m_Y > HudMax().m_Y) {
+			HudMax().m_Y = size.m_Y;
 		}
 	}
 }
@@ -260,52 +260,52 @@ void cMiniFigSelect::FindMenuItemBounds()
 // FUNCTION: LEGORACERS2 0x42ca10
 int cMiniFigSelect::GetMiniFigInfo(sCharacterInfo& p_out)
 {
-	p_out = m_entries[m_current];
-	return m_current;
+	p_out = m_Entries[m_Current];
+	return m_Current;
 }
 
 // FUNCTION: LEGORACERS2 0x42ca50
 void cMiniFigSelect::SetUpLights()
 {
-	if (m_sceneHandle == -1) {
-		m_sceneHandle = gTheGameManager.m_pSecondaryManager->GetAmbientLight(m_scene);
+	if (m_SceneHandle == -1) {
+		m_SceneHandle = gTheGameManager.pSecondaryManager->GetAmbientLight(m_pScene);
 	}
 
 	for (int i = 0; i < 2; i++) {
-		if (m_lightHandles[i] == -1) {
-			cSecondaryManager* res = gTheGameManager.m_pSecondaryManager;
-			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
+		if (m_LightHandles[i] == -1) {
+			cSecondaryManager* res = gTheGameManager.pSecondaryManager;
+			m_LightHandles[i] = res->GetDirectionalLight(m_Lights[i]);
 		}
 	}
 
-	m_scene->m_desc.m_colour = g_racerSelectSceneColour;
-	m_scene->SetLightInfo();
-	m_lights[0]->m_ambient = g_racerSelectAmbient0;
-	m_lights[0]->m_diffuse = g_racerSelectDiffuse0;
-	m_lights[0]->m_specular = g_racerSelectSpecular0;
-	m_lights[0]->m_direction = g_racerSelectDirection0;
-	m_lights[0]->SwitchLight(1);
-	m_lights[0]->SetLightInfo();
-	m_lights[1]->m_ambient = g_racerSelectAmbient1;
-	m_lights[1]->m_diffuse = g_racerSelectDiffuse1;
-	m_lights[1]->m_specular = g_racerSelectSpecular1;
-	m_lights[1]->m_direction = g_racerSelectDirection1;
-	m_lights[1]->SwitchLight(1);
-	m_lights[1]->SetLightInfo();
+	m_pScene->Desc.Colour = g_racerSelectSceneColour;
+	m_pScene->SetLightInfo();
+	m_Lights[0]->AmbientColour = g_racerSelectAmbient0;
+	m_Lights[0]->DiffuseColour = g_racerSelectDiffuse0;
+	m_Lights[0]->SpecularColour = g_racerSelectSpecular0;
+	m_Lights[0]->Direction = g_racerSelectDirection0;
+	m_Lights[0]->SwitchLight(1);
+	m_Lights[0]->SetLightInfo();
+	m_Lights[1]->AmbientColour = g_racerSelectAmbient1;
+	m_Lights[1]->DiffuseColour = g_racerSelectDiffuse1;
+	m_Lights[1]->SpecularColour = g_racerSelectSpecular1;
+	m_Lights[1]->Direction = g_racerSelectDirection1;
+	m_Lights[1]->SwitchLight(1);
+	m_Lights[1]->SetLightInfo();
 }
 
 // FUNCTION: LEGORACERS2 0x42cc40
 void cMiniFigSelect::RemoveLights()
 {
-	if (m_sceneHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnAmbientLight(m_scene, m_sceneHandle);
-		m_sceneHandle = -1;
+	if (m_SceneHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnAmbientLight(m_pScene, m_SceneHandle);
+		m_SceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
-		if (m_lightHandles[i] != -1) {
-			gTheGameManager.m_pSecondaryManager->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
-			m_lightHandles[i] = -1;
+		if (m_LightHandles[i] != -1) {
+			gTheGameManager.pSecondaryManager->ReturnDirectionalLight(m_Lights[i], m_LightHandles[i]);
+			m_LightHandles[i] = -1;
 		}
 	}
 }
@@ -315,20 +315,20 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 {
 	Vector target;
 	Vector eye;
-	if (m_camera) {
-		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
+	if (m_pCamera) {
+		if (p_size.m_X >= 0.01f && p_size.m_Y >= 0.01f) {
 			{
 				sPoint corner = p_size;
 				corner *= -0.5f;
 				corner += p_pos;
-				float screenWidth = (float) gpDisplayChars->m_width;
-				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(cRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
-					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
+				float screenWidth = (float) gpDisplayChars->m_Width;
+				float screenHeight = (float) gpDisplayChars->m_Height;
+				m_pCamera->SetDimensions(cRect(FloatToInt(corner.m_X * screenWidth), FloatToInt(corner.m_Y * screenHeight),
+					FloatToInt(screenWidth * p_size.m_X), FloatToInt(screenHeight * p_size.m_Y)));
 			}
 			float fov = g_unk0x53066c;
-			m_camera->m_fov = fov;
-			m_camera->SetCameraActive();
+			m_pCamera->Zoom = fov;
+			m_pCamera->SetCameraActive();
 			target = g_racerSelectTarget;
 			target += g_racerSelectTargetOffset;
 			eye = g_racerSelectTarget;
@@ -337,11 +337,11 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
-				m_camera->PointAtThereFromHere(eye, target, up);
+				m_pCamera->PointAtThereFromHere(eye, target, up);
 			}
 		}
 		else {
-			m_camera->m_cameraIsActive = 0;
+			m_pCamera->CameraIsActive = 0;
 		}
 	}
 }
@@ -349,5 +349,5 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cMiniFigSelect::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }

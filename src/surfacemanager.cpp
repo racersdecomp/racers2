@@ -12,7 +12,7 @@ cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager;
 // FUNCTION: LEGORACERS2 0x4e7de0
 sPhysicalSurfaceProps* cSurfaceManager::GetpSurface(int p_index)
 {
-	return &m_table.m_surfaces[p_index];
+	return &m_Table.m_Surfaces[p_index];
 }
 
 // VTABLE: LEGORACERS2 0x536cf8
@@ -34,7 +34,7 @@ cObjectFactory* pRegisterSurfaceManager = &RegisterSurfaceManager;
 void cSurfaceManager::CheatMode_RallySurfaces()
 {
 	for (int i = 0; i < 0x40; i++) {
-		float x = m_table.m_surfaces[i].m_grip;
-		m_table.m_surfaces[i].m_grip = x * (x * 3.1250002f - 2.1250002f);
+		float x = m_Table.m_Surfaces[i].m_Grip;
+		m_Table.m_Surfaces[i].m_Grip = x * (x * 3.1250002f - 2.1250002f);
 	}
 }

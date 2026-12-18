@@ -25,29 +25,29 @@ struct sCorkVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sCorkVertex() {}
 
-	Vector m_pos;            // 0x00 UNSURE-NAME
-	cBGRA m_colour;          // 0x0c
-	float m_u;              // 0x10
-	float m_v;              // 0x14
+	Vector m_Pos;            // 0x00 UNSURE-NAME
+	cBGRA m_Colour;          // 0x0c
+	float m_U;              // 0x10
+	float m_V;              // 0x14
 };
 
 // The head of a trail quad: the first words of an sPrimitive (display.h), which the renderer reads it as.
 // They sit in a base with its own constructor, which the store order needs; the split is a guess.
 struct sCorkQuadHead {
-	sCorkQuadHead(int p_type) : m_type(p_type) {}
+	sCorkQuadHead(int p_type) : m_Type(p_type) {}
 
-	int m_type;                // 0x00 eRenderPrimitive (UNSURE-NAME)
-	int m_blend;               // 0x04 transparency mode (UNSURE-NAME)
+	int m_Type;                // 0x00 eRenderPrimitive (UNSURE-NAME)
+	int m_Blend;               // 0x04 transparency mode (UNSURE-NAME)
 };
 // One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
 // SIZE 0x70
 struct sCorkQuad : public sCorkQuadHead {
-	sCorkQuad() : sCorkQuadHead(2), m_flags(0) {}
+	sCorkQuad() : sCorkQuadHead(2), m_Flags(0) {}
 
-	short m_flags;             // 0x08 (UNSURE-NAME)
+	short m_Flags;             // 0x08 (UNSURE-NAME)
 	short m_unk0x0a;           // 0x0a
-	int m_texture;             // 0x0c
-	sCorkVertex m_verts[4];    // 0x10
+	int m_Texture;             // 0x0c
+	sCorkVertex m_Verts[4];    // 0x10
 };
 
 // The sensor that rides along (constructed by 0x48d590 from the static description 0x576000) is
@@ -68,9 +68,9 @@ inline void FUN_inline_CorkScale(Vector* p_out, const Vector* p_in, float p_s)
 
 inline void FUN_inline_CorkColumn(Matrix& p_m, int p_c, float p_x, float p_y, float p_z)
 {
-	p_m.m_m[0][p_c] = p_x;
-	p_m.m_m[1][p_c] = p_y;
-	p_m.m_m[2][p_c] = p_z;
+	p_m.m[0][p_c] = p_x;
+	p_m.m[1][p_c] = p_y;
+	p_m.m[2][p_c] = p_z;
 }
 
 // UNSURE-NAME: states of cWeaponCorkScrew::m_corkState, named after what UpdateObject does in each.
@@ -116,29 +116,29 @@ public:
 	// Member names from here on are UNSURE-NAME (from what this file does with them).
 	int m_unk0x194;                 // 0x194
 	int m_unk0x198;                 // 0x198
-	float m_flightTime;             // 0x19c time since launch
-	int m_corkState;                // 0x1a0 eCorkScrewState
-	int m_hit;                      // 0x1a4 hit something
-	int m_fireReleased;             // 0x1a8
-	Vector m_heading;               // 0x1ac heading
-	Vector m_wantedHeading;         // 0x1b8 wanted heading
-	Vector m_thrust;                // 0x1c4 thrust
-	Vector m_kartOffset;            // 0x1d0 offset from the kart
-	Vector m_trailDir;              // 0x1dc trail direction
-	float m_speed;                  // 0x1e8
+	float m_FlightTime;             // 0x19c time since launch
+	int m_CorkState;                // 0x1a0 eCorkScrewState
+	int m_Hit;                      // 0x1a4 hit something
+	int m_FireReleased;             // 0x1a8
+	Vector m_Heading;               // 0x1ac heading
+	Vector m_WantedHeading;         // 0x1b8 wanted heading
+	Vector m_Thrust;                // 0x1c4 thrust
+	Vector m_KartOffset;            // 0x1d0 offset from the kart
+	Vector m_TrailDir;              // 0x1dc trail direction
+	float m_Speed;                  // 0x1e8
 	int m_unk0x1ec;                 // 0x1ec
 	int m_unk0x1f0;                 // 0x1f0
-	cGeneralMobile* m_drill;        // 0x1f4 drill model
-	cSpinner* m_spinner;            // 0x1f8
-	cBGRA m_ringColour1;            // 0x1fc colour
-	cBGRA m_ringColour2;            // 0x200 colour
-	int m_skidmark;                 // 0x204 trail handle
-	cCorkscrewSensor* m_sensor;     // 0x208
-	Vector m_wantedVel;             // 0x20c
-	int m_trailTextures[4];         // 0x218 trail textures
-	int m_trailFrame;               // 0x228
-	sCorkQuad m_trailQuads[8];      // 0x22c
-	cSoundVoice* m_sounds[4];       // 0x5ac launch, fly loop, explode, drill
+	cGeneralMobile* m_pDrill;        // 0x1f4 drill model
+	cSpinner* m_pSpinner;            // 0x1f8
+	cBGRA m_RingColour1;            // 0x1fc colour
+	cBGRA m_RingColour2;            // 0x200 colour
+	int m_Skidmark;                 // 0x204 trail handle
+	cCorkscrewSensor* m_pSensor;     // 0x208
+	Vector m_WantedVel;             // 0x20c
+	int m_TrailTextures[4];         // 0x218 trail textures
+	int m_TrailFrame;               // 0x228
+	sCorkQuad m_TrailQuads[8];      // 0x22c
+	cSoundVoice* m_Sounds[4];       // 0x5ac launch, fly loop, explode, drill
 };
 
 // 0x576fc8 is eventnames.h's g_hitByCorkScrew.

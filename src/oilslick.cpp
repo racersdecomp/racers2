@@ -29,40 +29,40 @@ float cWeaponOilslick::m_SplatSizeSQ = cWeaponOilslick::m_SplatSize * cWeaponOil
 void cWeaponOilslick::ShutDownObject()
 {
 	cLegoWeapon::ShutDownObject();
-	gpRenderer->UnloadTexture(m_texture, 1);
+	gpRenderer->UnloadTexture(m_Texture, 1);
 }
 // FUNCTION: LEGORACERS2 0x488970
 cWeaponOilslick::cWeaponOilslick(sInitLegoWeapon* p_desc)
 	: cLegoWeapon(p_desc)
 {
-	m_kind = tWeaponOilSlick;
+	m_Kind = tWeaponOilSlick;
 }
 
 // FUNCTION: LEGORACERS2 0x4889f0
 void cWeaponOilslick::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", tMapTypeBase, -1, 1, 1);
+		m_Texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", tMapTypeBase, -1, 1, 1);
 	}
 
 	cLegoWeapon::InitialiseObject();
 	sOilColour col;
-	col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(255.0f);
-	sOilQuad& q = m_quad; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	q.m_texture = m_texture;
-	q.m_v[1].m_uv[0].m_x = 1.0f;
-	q.m_v[3].m_uv[0].m_x = 1.0f;
-	q.m_v[2].m_uv[0].m_y = 1.0f;
-	q.m_v[3].m_uv[0].m_y = 1.0f;
-	q.m_v[0].m_uv[0].m_x = 0;
-	q.m_v[2].m_uv[0].m_x = 0;
-	q.m_v[0].m_uv[0].m_y = 0;
-	q.m_v[1].m_uv[0].m_y = 0;
-	q.m_blend = 5;
-	q.m_v[0].m_colour = col;
-	q.m_v[1].m_colour = col;
-	q.m_v[2].m_colour = col;
-	q.m_v[3].m_colour = col;
+	col.m_R = col.m_G = col.m_B = col.m_A = FloatToInt(255.0f);
+	sOilQuad& q = m_Quad; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	q.m_Texture = m_Texture;
+	q.m_V[1].m_Uv[0].m_X = 1.0f;
+	q.m_V[3].m_Uv[0].m_X = 1.0f;
+	q.m_V[2].m_Uv[0].m_Y = 1.0f;
+	q.m_V[3].m_Uv[0].m_Y = 1.0f;
+	q.m_V[0].m_Uv[0].m_X = 0;
+	q.m_V[2].m_Uv[0].m_X = 0;
+	q.m_V[0].m_Uv[0].m_Y = 0;
+	q.m_V[1].m_Uv[0].m_Y = 0;
+	q.m_Blend = 5;
+	q.m_V[0].m_Colour = col;
+	q.m_V[1].m_Colour = col;
+	q.m_V[2].m_Colour = col;
+	q.m_V[3].m_Colour = col;
 
 	GetControl().SetRenderSleep(1);
 
@@ -75,14 +75,14 @@ void cWeaponOilslick::InitialiseObject()
 void cWeaponOilslick::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
-	m_state = tWeaponStateReady;
+	m_State = tWeaponStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x488b20
 void cWeaponOilslick::UseWeapon()
 {
-	m_state = tWeaponStateReleased;
-	m_subState = tOilSlickDropping;
+	m_State = tWeaponStateReleased;
+	m_SubState = tOilSlickDropping;
 	GetControl().SetUpdateSleep(0);
 
 	GetControl().SetRenderSleep(0);
@@ -105,39 +105,39 @@ void cWeaponOilslick::DeactivateWeapon()
 int cWeaponOilslick::UpdateObject(float p_dt)
 {
 	int result = cLegoWeapon::UpdateObject(p_dt);
-	if (m_state >= tWeaponStateReleased) {
-		switch (m_subState) {
+	if (m_State >= tWeaponStateReleased) {
+		switch (m_SubState) {
 		case tOilSlickOnGround:
-			p_dt = p_dt + m_timer;
-			m_timer = p_dt;
+			p_dt = p_dt + m_Timer;
+			m_Timer = p_dt;
 			if (p_dt > cWeaponOilslick::m_MaxOilTime - cWeaponOilslick::m_FadeDownTime) {
 				sOilColour col;
 				float fade = 1.0f - (1.0f / cWeaponOilslick::m_MaxOilTime) * (p_dt - cWeaponOilslick::m_FadeDownTime);
-				col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(fade * 255.0f);
-				m_quad.SetColour(col);
-				if (m_timer >= cWeaponOilslick::m_MaxOilTime) {
+				col.m_R = col.m_G = col.m_B = col.m_A = FloatToInt(fade * 255.0f);
+				m_Quad.SetColour(col);
+				if (m_Timer >= cWeaponOilslick::m_MaxOilTime) {
 					DeactivateWeapon();
 				}
 			}
 			break;
 		default:
-			m_timer = 0;
-			m_subState = tOilSlickOnGround;
+			m_Timer = 0;
+			m_SubState = tOilSlickOnGround;
 		}
 
-		int count = gpRaceData->m_numberOfRacers;
+		int count = gpRaceData->NumberOfRacers;
 		if (count > 0) {
 			int i;
 			for (i = 0; i < count; i++) {
 				cLegoRacer* kart = gpRaceData->m_pRacer[i];
-				cLegoRacer* owner = (cLegoRacer*) m_ownerRacer;
-				if (kart->m_mode == tRacerModeDriving && kart != owner) {
+				cLegoRacer* owner = (cLegoRacer*) m_pOwnerRacer;
+				if (kart->m_Mode == tRacerModeDriving && kart != owner) {
 					cGeneralMobile* mobile = (cGeneralMobile*) kart->GetCurrentMobile();
 					Vector p = *mobile->GetPos();
-					p -= m_centre;
+					p -= m_Centre;
 					float distSq = p.GetLengthSquared();
-					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_gripLoss < 1.0f) {
-						kart->m_gripLoss = 1.0f;
+					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_GripLoss < 1.0f) {
+						kart->m_GripLoss = 1.0f;
 					}
 				}
 			}
@@ -152,8 +152,8 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x488d60
 void cWeaponOilslick::Render()
 {
-	if (m_state == tWeaponStateReleased && m_subState != tOilSlickDropping) {
-		gpRenderer->m_caches[0]->Add(tPolygon, 0, &m_quad, 100);
+	if (m_State == tWeaponStateReleased && m_SubState != tOilSlickDropping) {
+		gpRenderer->Caches[0]->Add(tPolygon, 0, &m_Quad, 100);
 	}
 }
 
@@ -172,15 +172,15 @@ int cWeaponOilslick::DropASplat()
 {
 	Vector n;
 	Vector hit;
-	Vector from = *m_ownerRacer->GetPosition();
+	Vector from = *m_pOwnerRacer->GetPosition();
 	hit = from;
 	Vector u;
 	Vector w;
-	if (m_ownerRacer->m_racerType != tRacerTypeNormal && m_ownerRacer->m_racerType != tRacerTypeDinoBoss) {
+	if (m_pOwnerRacer->m_RacerType != tRacerTypeNormal && m_pOwnerRacer->m_RacerType != tRacerTypeDinoBoss) {
 		return 0;
 	}
 
-	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_ownerRacer)->m_pCar)->m_carFlags & 8)) {
+	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_pOwnerRacer)->m_pCar)->m_CarFlags & 8)) {
 		return 0;
 	}
 
@@ -190,10 +190,10 @@ int cWeaponOilslick::DropASplat()
 
 	gpRaceData->m_pBaseTerrain->GetSupportPoint(from, hit, n);
 
-	Vector* pos = &m_centre;
+	Vector* pos = &m_Centre;
 	*pos = n;
-	m_centre *= 0.1f;
-	m_centre += hit;
+	m_Centre *= 0.1f;
+	m_Centre += hit;
 	w.m_x = 0.0f;
 	w.m_z = 1.0f;
 	w.m_y = 0.0f;
@@ -207,16 +207,16 @@ int cWeaponOilslick::DropASplat()
 	OilCross(w, n, u);
 	w *= cWeaponOilslick::m_SplatSize;
 	u *= cWeaponOilslick::m_SplatSize;
-	m_quad.m_v[3].m_pos = w;
+	m_Quad.m_V[3].m_Pos = w;
 	w *= -1.0f;
-	m_quad.m_v[0].m_pos = w;
-	m_quad.m_v[2].m_pos = u;
+	m_Quad.m_V[0].m_Pos = w;
+	m_Quad.m_V[2].m_Pos = u;
 	u *= -1.0f;
-	m_quad.m_v[1].m_pos = u;
+	m_Quad.m_V[1].m_Pos = u;
 
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_quad.m_v[i].m_pos += *pos;
+		m_Quad.m_V[i].m_Pos += *pos;
 	}
 
 	return 1;

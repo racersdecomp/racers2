@@ -103,16 +103,16 @@ enum eHUDWeaponStatus {
 
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sInitHUD* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(p_desc->m_owner),
-	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(tHUDArrowAtCar), m_arrowCPIndex(0),
-	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(tHUDWeaponIdle)
+	: cObject(tGeneral, p_desc, 0), HudState(HUDStateInactive), Timer(0), m_manager(p_desc->m_pOwner),
+	  pRacer(0), pCPObjectInfo(0), pCamera(0), pCPArrow(0), ArrowTimer(0), ArrowMode(tHUDArrowAtCar), ArrowCPIndex(0),
+	  RageValue(0), WeaponTimer(0), WeaponCountDownTimer(0), WeaponTimerCount(0), m_pSFXPowerSpin(0), WeaponMode(tHUDWeaponIdle)
 {
 	int i;
 	for (i = 0; i < 0x11; i++) {
-		m_texts[i] = 0;
+		pStrings[i] = 0;
 	}
 	for (i = 0; i < 0x3b; i++) {
-		m_sprites[i] = 0;
+		pOverlays[i] = 0;
 	}
 }
 
@@ -143,14 +143,14 @@ void cHUD::InitialiseObject()
 	eHUDMode owner = m_manager->HUDMode;
 	if (owner == HUDModeRace || owner == HUDModeNeitherRaceNorBonusGame) {
 		char name[0x20]; // orig: the String24 temporary sits 0x20 above this buffer
-		sprintf(name, "%s CPArrow", m_name.m_name);
+		sprintf(name, "%s CPArrow", Name.Name);
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
 		// the two names are explicit temporaries, left to right inside the nested header
 		sInitGeneralMobile desc(
 			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_emptyName)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
-		desc.m_flags.SetAIData(tAIDataIgnored); // PS2: AIData = 1, a bitfield store into the built head
+		desc.State.SetAIData(tAIDataIgnored); // PS2: AIData = 1, a bitfield store into the built head
 		pCPArrow = new cGreenHudArrowThing(9, &desc);
 		pCPArrow->InitialiseObject();
 		cObjectControl& flags = pCPArrow->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -158,202 +158,202 @@ void cHUD::InitialiseObject()
 	}
 
 	sTextStringProps textDesc;
-	textDesc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
-	textDesc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
+	textDesc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
+	textDesc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
-		m_texts[i] = g_overlayManager.GetTextString(textDesc, -1);
+		pStrings[i] = g_overlayManager.GetTextString(textDesc, -1);
 	}
 
-	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 	sOverlayProps desc;
-	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0);
-	desc.m_rect[1] += *m_manager->GetHUDPosition(1);
-	desc.m_texture = *table->FUN_inline_Entry(1);
-	desc.m_transparency = tAdditiveAlphaOptimised;
-	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-	desc.m_angle = 0;
-	desc.m_mode = 0;
-	m_sprites[0] = g_overlayManager.GetOverlay(desc);
-	m_sprites[0]->SetVisibility(0);
-	m_sprites[0]->SetLayer(2);
+	desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(0);
+	desc.Positions[1] += *m_manager->GetHUDPosition(1);
+	desc.Texture = *table->FUN_inline_Entry(1);
+	desc.Transparency = tAdditiveAlphaOptimised;
+	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+	desc.Angle = 0;
+	desc.OverlayFlags = 0;
+	pOverlays[0] = g_overlayManager.GetOverlay(desc);
+	pOverlays[0]->SetVisibility(0);
+	pOverlays[0]->SetLayer(2);
 
-	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(2);
-	desc.m_rect[1] += *m_manager->GetHUDPosition(3);
-	desc.m_texture = *table->FUN_inline_Entry(3);
-	desc.m_transparency = tAdditiveAlphaOptimised;
-	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-	desc.m_angle = 0;
-	desc.m_mode = 0;
-	m_sprites[1] = g_overlayManager.GetOverlay(desc);
-	m_sprites[1]->SetVisibility(0);
-	m_sprites[1]->SetLayer(2);
+	desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(2);
+	desc.Positions[1] += *m_manager->GetHUDPosition(3);
+	desc.Texture = *table->FUN_inline_Entry(3);
+	desc.Transparency = tAdditiveAlphaOptimised;
+	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+	desc.Angle = 0;
+	desc.OverlayFlags = 0;
+	pOverlays[1] = g_overlayManager.GetOverlay(desc);
+	pOverlays[1]->SetVisibility(0);
+	pOverlays[1]->SetLayer(2);
 
-	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(4);
-	desc.m_rect[1] += *m_manager->GetHUDPosition(5);
-	desc.m_texture = *table->FUN_inline_Entry(5);
-	desc.m_transparency = tAdditiveAlphaOptimised;
-	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-	desc.m_angle = 0;
-	desc.m_mode = 0;
-	m_sprites[2] = g_overlayManager.GetOverlay(desc);
-	m_sprites[2]->SetVisibility(0);
-	m_sprites[2]->SetLayer(2);
+	desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(4);
+	desc.Positions[1] += *m_manager->GetHUDPosition(5);
+	desc.Texture = *table->FUN_inline_Entry(5);
+	desc.Transparency = tAdditiveAlphaOptimised;
+	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+	desc.Angle = 0;
+	desc.OverlayFlags = 0;
+	pOverlays[2] = g_overlayManager.GetOverlay(desc);
+	pOverlays[2]->SetVisibility(0);
+	pOverlays[2]->SetLayer(2);
 
 	// Six speedometer digits.
 	sPoint size = *m_manager->GetHUDPosition(7);
-	size.m_x *= 0.2f;
-	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(6);
-	sPoint& max = desc.m_rect[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	max.m_x += size.m_x;
-	max.m_y += size.m_y;
-	desc.m_texture = *table->FUN_inline_Entry(21);
-	desc.m_transparency = tAdditiveAlphaOptimised;
-	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-	desc.m_angle = 0;
-	desc.m_mode = 0;
+	size.m_X *= 0.2f;
+	desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(6);
+	sPoint& max = desc.Positions[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	max.m_X += size.m_X;
+	max.m_Y += size.m_Y;
+	desc.Texture = *table->FUN_inline_Entry(21);
+	desc.Transparency = tAdditiveAlphaOptimised;
+	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+	desc.Angle = 0;
+	desc.OverlayFlags = 0;
 	for (i = 0; i < 6; i++) {
-		m_sprites[3 + i] = g_overlayManager.GetOverlay(desc);
-		m_sprites[3 + i]->SetVisibility(0);
-		m_sprites[3 + i]->SetLayer(2);
-		desc.m_rect[0].m_x += size.m_x;
-		desc.m_rect[1].m_x += size.m_x;
+		pOverlays[3 + i] = g_overlayManager.GetOverlay(desc);
+		pOverlays[3 + i]->SetVisibility(0);
+		pOverlays[3 + i]->SetLayer(2);
+		desc.Positions[0].m_X += size.m_X;
+		desc.Positions[1].m_X += size.m_X;
 	}
-	m_currentSpeed = 0.0f;
-	m_schmittTimer = 1.0f;
+	CurrentSpeed = 0.0f;
+	SchmittTimer = 1.0f;
 
 	// Three digits (m_sprites[10 - 12]).
 	// A second size variable (not `size` reused): its later symbol id gives the original's operand order in the
 	// x sums below (orig loads size.x first here, rect.x first in the six-digit loop; X16).
 	sPoint size3 = *m_manager->GetHUDPosition(0x13);
-	size3.m_x *= (1.0f / 3.0f);
-	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0x12);
-	desc.m_rect[1].m_x += size3.m_x;
-	desc.m_rect[1].m_y += size3.m_y;
-	desc.m_texture = *table->FUN_inline_Entry(30);
+	size3.m_X *= (1.0f / 3.0f);
+	desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(0x12);
+	desc.Positions[1].m_X += size3.m_X;
+	desc.Positions[1].m_Y += size3.m_Y;
+	desc.Texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
-		m_sprites[10 + i] = g_overlayManager.GetOverlay(desc);
-		m_sprites[10 + i]->SetVisibility(0);
-		m_sprites[10 + i]->SetLayer(1);
-		desc.m_rect[0].m_x += size3.m_x;
-		desc.m_rect[1].m_x += size3.m_x;
+		pOverlays[10 + i] = g_overlayManager.GetOverlay(desc);
+		pOverlays[10 + i]->SetVisibility(0);
+		pOverlays[10 + i]->SetLayer(1);
+		desc.Positions[0].m_X += size3.m_X;
+		desc.Positions[1].m_X += size3.m_X;
 	}
 
-	if (gpRaceData->m_adventureMode) {
-		desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(8);
-		desc.m_rect[1] += *m_manager->GetHUDPosition(9);
-		desc.m_texture = *table->FUN_inline_Entry(6);
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-		desc.m_angle = 0;
-		desc.m_mode = 0;
-		m_sprites[9] = g_overlayManager.GetOverlay(desc);
-		m_sprites[9]->SetVisibility(0);
-		m_sprites[9]->SetLayer(2);
+	if (gpRaceData->AdventureMode) {
+		desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(8);
+		desc.Positions[1] += *m_manager->GetHUDPosition(9);
+		desc.Texture = *table->FUN_inline_Entry(6);
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+		desc.Angle = 0;
+		desc.OverlayFlags = 0;
+		pOverlays[9] = g_overlayManager.GetOverlay(desc);
+		pOverlays[9]->SetVisibility(0);
+		pOverlays[9]->SetLayer(2);
 	}
 
 	if (m_manager->HUDMode == HUDModeRace) {
-		int position = gpRaceData->m_raceType != tRaceTypeBattle ? 0x14 : 0x3b;
-		desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(position);
-		desc.m_rect[1] += *m_manager->GetHUDPosition(0x15);
-		desc.m_texture = *table->FUN_inline_Entry(31);
-		m_sprites[13] = g_overlayManager.GetOverlay(desc);
-		m_sprites[13]->SetVisibility(0);
-		m_sprites[13]->SetLayer(1);
+		int position = gpRaceData->RaceType != tRaceTypeBattle ? 0x14 : 0x3b;
+		desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(position);
+		desc.Positions[1] += *m_manager->GetHUDPosition(0x15);
+		desc.Texture = *table->FUN_inline_Entry(31);
+		pOverlays[13] = g_overlayManager.GetOverlay(desc);
+		pOverlays[13]->SetVisibility(0);
+		pOverlays[13]->SetLayer(1);
 
-		desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0xc);
-		desc.m_rect[1] += *m_manager->GetHUDPosition(0xd);
-		desc.m_texture = *table->FUN_inline_Entry(7);
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-		desc.m_angle = 0;
-		desc.m_mode = tOverlayFlagCentred;
-		m_sprites[14] = g_overlayManager.GetOverlay(desc);
-		m_sprites[14]->SetVisibility(0);
-		m_sprites[14]->SetLayer(2);
-		m_sprites[15] = g_overlayManager.GetOverlay(desc);
-		m_sprites[15]->SetVisibility(0);
-		m_sprites[15]->SetLayer(2);
+		desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(0xc);
+		desc.Positions[1] += *m_manager->GetHUDPosition(0xd);
+		desc.Texture = *table->FUN_inline_Entry(7);
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+		desc.Angle = 0;
+		desc.OverlayFlags = tOverlayFlagCentred;
+		pOverlays[14] = g_overlayManager.GetOverlay(desc);
+		pOverlays[14]->SetVisibility(0);
+		pOverlays[14]->SetLayer(2);
+		pOverlays[15] = g_overlayManager.GetOverlay(desc);
+		pOverlays[15]->SetVisibility(0);
+		pOverlays[15]->SetLayer(2);
 
-		desc.m_rect[1] = desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] += *m_manager->GetHUDPosition(0x11);
-		desc.m_texture = *table->FUN_inline_Entry(27);
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_mode = tOverlayFlagCentred;
-		m_sprites[16] = g_overlayManager.GetOverlay(desc);
-		m_sprites[16]->SetVisibility(0);
-		m_sprites[16]->SetLayer(2);
+		desc.Positions[1] = desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] += *m_manager->GetHUDPosition(0x11);
+		desc.Texture = *table->FUN_inline_Entry(27);
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.OverlayFlags = tOverlayFlagCentred;
+		pOverlays[16] = g_overlayManager.GetOverlay(desc);
+		pOverlays[16]->SetVisibility(0);
+		pOverlays[16]->SetLayer(2);
 
-		if (gpRaceData->m_raceType != tRaceTypeBattle) {
-			desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0xe);
-			desc.m_rect[1] += *m_manager->GetHUDPosition(0xf);
+		if (gpRaceData->RaceType != tRaceTypeBattle) {
+			desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(0xe);
+			desc.Positions[1] += *m_manager->GetHUDPosition(0xf);
 		}
 		else {
-			desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0x41);
-			desc.m_rect[1] += *m_manager->GetHUDPosition(0x42);
+			desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(0x41);
+			desc.Positions[1] += *m_manager->GetHUDPosition(0x42);
 		}
-		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-		desc.m_texture = *table->FUN_inline_Entry(28);
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_angle = 0;
-		desc.m_mode = tOverlayFlagCentred;
-		m_sprites[17] = g_overlayManager.GetOverlay(desc);
-		m_sprites[17]->SetVisibility(0);
-		m_sprites[17]->SetLayer(2);
+		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+		desc.Texture = *table->FUN_inline_Entry(28);
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.Angle = 0;
+		desc.OverlayFlags = tOverlayFlagCentred;
+		pOverlays[17] = g_overlayManager.GetOverlay(desc);
+		pOverlays[17]->SetVisibility(0);
+		pOverlays[17]->SetLayer(2);
 
-		desc.m_rect[1] = desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] += *m_manager->GetHUDPosition(0x10);
-		desc.m_texture = *table->FUN_inline_Entry(29);
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-		desc.m_angle = 0;
-		desc.m_mode = tOverlayFlagCentred;
+		desc.Positions[1] = desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] += *m_manager->GetHUDPosition(0x10);
+		desc.Texture = *table->FUN_inline_Entry(29);
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+		desc.Angle = 0;
+		desc.OverlayFlags = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
-			m_sprites[18 + i] = g_overlayManager.GetOverlay(desc);
-			m_sprites[18 + i]->SetVisibility(0);
-			m_sprites[18 + i]->SetLayer(3);
+			pOverlays[18 + i] = g_overlayManager.GetOverlay(desc);
+			pOverlays[18 + i]->SetVisibility(0);
+			pOverlays[18 + i]->SetLayer(3);
 		}
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_mode = tOverlayFlagCentred;
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.OverlayFlags = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
-			m_sprites[26 + i] = g_overlayManager.GetOverlay(desc);
-			m_sprites[26 + i]->SetVisibility(0);
-			m_sprites[26 + i]->SetLayer(2);
+			pOverlays[26 + i] = g_overlayManager.GetOverlay(desc);
+			pOverlays[26 + i]->SetVisibility(0);
+			pOverlays[26 + i]->SetLayer(2);
 		}
 	}
 
 	if (m_manager->HUDMode == HUDModeBonusGame) {
 		sOverlayProps map;
 		sBonusGameHUDItems bonus;
-		map.m_rect[1] = map.m_rect[0] = *m_manager->GetHUDPosition(0x41);
-		map.m_rect[1] += *m_manager->GetHUDPosition(0x42);
-		map.m_mode = 0;
-		map.m_texture.m_uv[0].m_u = 0.0f;
-		map.m_texture.m_uv[0].m_v = 1.0f;
-		map.m_texture.m_uv[1].m_u = 1.0f;
-		map.m_texture.m_uv[1].m_v = 0.0f;
+		map.Positions[1] = map.Positions[0] = *m_manager->GetHUDPosition(0x41);
+		map.Positions[1] += *m_manager->GetHUDPosition(0x42);
+		map.OverlayFlags = 0;
+		map.Texture.Uv[0].U = 0.0f;
+		map.Texture.Uv[0].V = 1.0f;
+		map.Texture.Uv[1].U = 1.0f;
+		map.Texture.Uv[1].V = 0.0f;
 		int texture = gpRenderer->LoadTexture(BonusMapTexture, tMapTypeBase, -1, 1, 1);
-		map.m_texture.m_page = texture;
-		map.m_transparency = tAdditiveAlphaOptimised;
-		map.m_color = cBGRA(0xff, 0xff, 0xff, 0);
-		bonus.m_pMapOverlay = m_sprites[34] = g_overlayManager.GetOverlay(map);
-		m_sprites[34]->SetVisibility(0);
-		map.m_transparency = tNotTransparent;
-		map.m_color = 0xffffffff;
+		map.Texture.Page = texture;
+		map.Transparency = tAdditiveAlphaOptimised;
+		map.Colour = cBGRA(0xff, 0xff, 0xff, 0);
+		bonus.m_pMapOverlay = pOverlays[34] = g_overlayManager.GetOverlay(map);
+		pOverlays[34]->SetVisibility(0);
+		map.Transparency = tNotTransparent;
+		map.Colour = 0xffffffff;
 		for (i = 0; i < 0x18; i++) {
-			m_sprites[35 + i] = g_overlayManager.GetOverlay(map);
-			m_sprites[35 + i]->SetLayer(2);
-			m_sprites[35 + i]->SetVisibility(0);
+			pOverlays[35 + i] = g_overlayManager.GetOverlay(map);
+			pOverlays[35 + i]->SetLayer(2);
+			pOverlays[35 + i]->SetVisibility(0);
 		}
-		m_sprites[57]->SetLayer(3);
-		bonus.m_ppCarriedOverlays = &m_sprites[36];
-		bonus.m_ppPickupOverlays = &m_sprites[41];
-		bonus.m_pPlayerOverlay = m_sprites[57];
-		bonus.m_pTargetOverlay = m_sprites[58];
-		bonus.m_pScoreOverlay = m_sprites[35];
-		bonus.m_pScoreString = m_texts[6];
-		bonus.m_mapTexture = texture;
-		gTheGameManager.m_pBonusGameManager->SetUpHUD(bonus);
+		pOverlays[57]->SetLayer(3);
+		bonus.m_ppCarriedOverlays = &pOverlays[36];
+		bonus.m_ppPickupOverlays = &pOverlays[41];
+		bonus.m_pPlayerOverlay = pOverlays[57];
+		bonus.m_pTargetOverlay = pOverlays[58];
+		bonus.m_pScoreOverlay = pOverlays[35];
+		bonus.m_pScoreString = pStrings[6];
+		bonus.m_MapTexture = texture;
+		gTheGameManager.pBonusGameManager->SetUpHUD(bonus);
 	}
 
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -366,7 +366,7 @@ void cHUD::InitialiseObject()
 	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
 	// ?s_desc@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
 	// Built with m_unk0xd8 = 0, like the start-light sounds (0x40f7e0).
-	static sInitSoundEffect s_desc(sample, s_file, m_name, 0);
+	static sInitSoundEffect s_desc(sample, s_file, Name, 0);
 
 	sound->SfxAddSound(&s_desc, this, 0);
 	m_pSFXPowerSpin = sound->SfxGetSound(this, &sample);
@@ -382,7 +382,7 @@ void cHUD::ShutDownObject()
 		sound->SfxRemoveSound(m_pSFXPowerSpin);
 		m_pSFXPowerSpin = 0;
 	}
-	cOverlay** sprite = &m_sprites[0x3a];
+	cOverlay** sprite = &pOverlays[0x3a];
 	int i = 0x3b;
 	do {
 		if (*sprite) {
@@ -392,7 +392,7 @@ void cHUD::ShutDownObject()
 		sprite--;
 		i--;
 	} while (i != 0);
-	cTextString** text = &m_texts[0x10];
+	cTextString** text = &pStrings[0x10];
 	i = 0x11;
 	do {
 		(*text)->Free();
@@ -414,36 +414,36 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 {
 	cCheckPointSupervisor* table;
 	float height;
-	if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
-		table = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
+	if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+		table = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
 		if (!table) {
 			return;
 		}
 		cGeneralMobile* racer = p_car->GetCurrentMobile();
-		m_pCPObjectInfo = table->FUN_inline_Find(racer);
+		pCPObjectInfo = table->FUN_inline_Find(racer);
 	}
-	m_pRacer = p_car;
-	m_pCamera = p_car->m_camera;
-	SetOverlayCameraType(m_pCamera->m_viewOverlaysType);
+	pRacer = p_car;
+	pCamera = p_car->m_pCamera;
+	SetOverlayCameraType(pCamera->ViewOverlaysType);
 	if (pCPArrow) {
-		FUN_inline_SetArrowCamera(pCPArrow, 0, m_pCamera);
+		FUN_inline_SetArrowCamera(pCPArrow, 0, pCamera);
 	}
-	m_currentSpeed = 0.0f;
-	m_schmittTimer = 1.0f;
-	m_screenProjectionScaleX = 0.5f / tanf(m_pCamera->m_horizFOV * 0.5f);
-	m_screenProjectionScaleY = 0.5f / tanf(m_pCamera->m_vertFOV * 0.5f);
-	m_hudState = HUDStateOff;
-	m_timer = 0;
-	height = m_pRacer->m_rage;
-	m_rageValue = height;
-	m_arrowTimer = 0;
-	m_arrowMode = tHUDArrowAtCar;
-	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-		sBestTime* record = gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
-		m_recordTime = record->m_time;
-		m_newRecordTimer = -1.0f;
+	CurrentSpeed = 0.0f;
+	SchmittTimer = 1.0f;
+	m_ScreenProjectionScaleX = 0.5f / tanf(pCamera->HorizFOV * 0.5f);
+	m_ScreenProjectionScaleY = 0.5f / tanf(pCamera->VertFOV * 0.5f);
+	HudState = HUDStateOff;
+	Timer = 0;
+	height = pRacer->m_Rage;
+	RageValue = height;
+	ArrowTimer = 0;
+	ArrowMode = tHUDArrowAtCar;
+	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
+		sBestTime* record = gpGameData->m_BestTimes.GetBestLapTime(gpRaceData->WorldID, gpRaceData->TrackID);
+		RecordTime = record->Time;
+		NewRecordTimer = -1.0f;
 	}
-	m_weaponMode = tHUDWeaponIdle;
+	WeaponMode = tHUDWeaponIdle;
 	GetControl().SetUpdateSleep(0);
 }
 
@@ -451,7 +451,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 void cHUD::EndHUD()
 {
 	ClearHUD();
-	m_hudState = HUDStateInactive;
+	HudState = HUDStateInactive;
 }
 
 // FUNCTION: LEGORACERS2 0x42f620
@@ -459,16 +459,16 @@ void cHUD::SetUpHUD()
 {
 	int i;
 	float scale;
-	switch (m_hudState) {
+	switch (HudState) {
 	case HUDStateFinished: {
-		if (m_manager->HUDMode != HUDModeRace || gTheGameManager.m_gameState != tGSRace || gTheGameManager.m_pRaceManager->m_isReplay != 0) {
+		if (m_manager->HUDMode != HUDModeRace || gTheGameManager.GameState != tGSRace || gTheGameManager.pRaceManager->m_IsReplay != 0) {
 			return;
 		}
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
-		int place = m_pCPObjectInfo->GetRacePosition();
+		cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
+		int place = pCPObjectInfo->GetRacePosition();
 		int placeText = place + 0x2b;
 		int message;
-		if (place > 3 || place == gpRaceData->m_numberOfRacers) {
+		if (place > 3 || place == gpRaceData->NumberOfRacers) {
 			message = 0x24;
 		}
 		else if (place == 1) {
@@ -484,58 +484,58 @@ void cHUD::SetUpHUD()
 			message = -1;
 		}
 		if (message != -1) {
-			m_texts[0]->SetFont(*font);
-			m_texts[0]->SetText(message, 1, 0);
-			m_texts[0]->SetScale(m_manager->GetHUDPosition(0x32)->m_x);
-			m_texts[0]->SetPosition(*m_manager->GetHUDPosition(0x31), -1);
-			m_texts[0]->SetLayer(4);
+			pStrings[0]->SetFont(*font);
+			pStrings[0]->SetText(message, 1, 0);
+			pStrings[0]->SetScale(m_manager->GetHUDPosition(0x32)->m_X);
+			pStrings[0]->SetPosition(*m_manager->GetHUDPosition(0x31), -1);
+			pStrings[0]->SetLayer(4);
 		}
 		if (placeText != -1) {
-			m_texts[1]->SetFont(*font);
-			m_texts[1]->SetText(placeText, 1, 0);
-			m_texts[1]->SetPosition(*m_manager->GetHUDPosition(0x33), -1);
-			m_texts[1]->SetLayer(4);
+			pStrings[1]->SetFont(*font);
+			pStrings[1]->SetText(placeText, 1, 0);
+			pStrings[1]->SetPosition(*m_manager->GetHUDPosition(0x33), -1);
+			pStrings[1]->SetLayer(4);
 		}
-		if (gpRaceData->m_gameType != tGameTypeNetwork) {
-			m_texts[3]->SetFont(*font);
-			m_texts[3]->SetText(0x25, 1, 0);
-			m_texts[3]->SetPosition(*m_manager->GetHUDPosition(0x34), -1);
-			m_texts[3]->SetLayer(4);
-			m_texts[4]->SetFont(*font);
-			m_texts[4]->SetText(0x26, 1, 0);
-			m_texts[4]->SetPosition(*m_manager->GetHUDPosition(0x36), -1);
-			m_texts[4]->SetLayer(4);
+		if (gpRaceData->GameType != tGameTypeNetwork) {
+			pStrings[3]->SetFont(*font);
+			pStrings[3]->SetText(0x25, 1, 0);
+			pStrings[3]->SetPosition(*m_manager->GetHUDPosition(0x34), -1);
+			pStrings[3]->SetLayer(4);
+			pStrings[4]->SetFont(*font);
+			pStrings[4]->SetText(0x26, 1, 0);
+			pStrings[4]->SetPosition(*m_manager->GetHUDPosition(0x36), -1);
+			pStrings[4]->SetLayer(4);
 			scale = 0.8f;
-			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
+			if (gpRaceData->GameType != tGameTypeSplitScreen) {
 				scale = 1.0f;
 			}
-			cLapTimer* stats = m_pCPObjectInfo->m_timer;
-			cTimerText time(stats->m_total.m_frac + stats->m_total.m_sec, 0x3a);
-			m_texts[5]->SetFont(*font);
-			m_texts[5]->SetScale(scale);
-			m_texts[5]->SetText((unsigned char*) time.m_text, 0xd, 0);
-			m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x35), -1);
-			m_texts[5]->SetLayer(4);
-			float* lapTimes = stats->m_laps;
-			int laps = stats->m_numLaps;
+			cLapTimer* stats = pCPObjectInfo->pTimer;
+			cTimerText time(stats->RaceTime.Frac + stats->RaceTime.Sec, 0x3a);
+			pStrings[5]->SetFont(*font);
+			pStrings[5]->SetScale(scale);
+			pStrings[5]->SetText((unsigned char*) time.m_Text, 0xd, 0);
+			pStrings[5]->SetPosition(*m_manager->GetHUDPosition(0x35), -1);
+			pStrings[5]->SetLayer(4);
+			float* lapTimes = stats->pLapTimes;
+			int laps = stats->NumLapTimes;
 			if (laps > 9) {
 				laps = 9;
 			}
 			sPoint pos = *m_manager->GetHUDPosition(0x37);
 			float step = 0.055f;
-			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
+			if (gpRaceData->GameType != tGameTypeSplitScreen) {
 				step = 0.04f;
 			}
 			for (i = 0; i < laps; i++) {
 				float lap = lapTimes[i];
-				cTextString* text = m_texts[6 + i];
+				cTextString* text = pStrings[6 + i];
 				time.ConvertTimeToText(lap);
 				text->SetFont(*font);
 				text->SetScale(scale);
-				text->SetText((unsigned char*) time.m_text, 0xd, 0);
+				text->SetText((unsigned char*) time.m_Text, 0xd, 0);
 				text->SetPosition(pos, -1);
 				text->SetLayer(4);
-				pos.m_y += step;
+				pos.m_Y += step;
 			}
 		}
 		else {
@@ -544,131 +544,131 @@ void cHUD::SetUpHUD()
 		break;
 	}
 	case HUDStateFadeUp: {
-			cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
-			m_texts[0]->SetFont(*font);
-			m_texts[0]->SetLayer(4);
-			m_texts[0]->SetText(0x20, 0, 0);
-			m_texts[0]->SetPosition(*m_manager->GetHUDPosition(0x27), -1);
-			m_texts[0]->SetScale(m_manager->GetHUDPosition(0x28)->m_x);
+			cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
+			pStrings[0]->SetFont(*font);
+			pStrings[0]->SetLayer(4);
+			pStrings[0]->SetText(0x20, 0, 0);
+			pStrings[0]->SetPosition(*m_manager->GetHUDPosition(0x27), -1);
+			pStrings[0]->SetScale(m_manager->GetHUDPosition(0x28)->m_X);
 			UpdateSpeedo();
-			scale = m_manager->GetHUDPosition(0x2c)->m_x;
-			m_texts[1]->SetScale(scale);
-			m_texts[2]->SetScale(scale);
-			m_texts[3]->SetScale(scale);
+			scale = m_manager->GetHUDPosition(0x2c)->m_X;
+			pStrings[1]->SetScale(scale);
+			pStrings[2]->SetScale(scale);
+			pStrings[3]->SetScale(scale);
 			SetUpCarUpgrades();
-			if (m_manager->HUDMode != HUDModeBonusGame && gpRaceData->m_raceType != tRaceTypeTimeAttack) {
+			if (m_manager->HUDMode != HUDModeBonusGame && gpRaceData->RaceType != tRaceTypeTimeAttack) {
 				for (i = 0; i < 5; i++) {
-					m_sprites[3 + i]->SetVisibility(1);
+					pOverlays[3 + i]->SetVisibility(1);
 				}
 				UpdateRageGauge(0);
 			}
-			if (gpRaceData->m_adventureMode) {
-				m_sprites[9]->SetVisibility(1);
-				m_texts[16]->SetFont(*font);
-				m_texts[16]->SetLayer(4);
+			if (gpRaceData->AdventureMode) {
+				pOverlays[9]->SetVisibility(1);
+				pStrings[16]->SetFont(*font);
+				pStrings[16]->SetLayer(4);
 				sPoint pos = *m_manager->GetHUDPosition(8);
 				pos += *m_manager->GetHUDPosition(0x2d);
-				m_texts[16]->SetPosition(pos, -1);
-				m_texts[16]->SetScale(m_manager->GetHUDPosition(0x2e)->m_x);
+				pStrings[16]->SetPosition(pos, -1);
+				pStrings[16]->SetScale(m_manager->GetHUDPosition(0x2e)->m_X);
 				UpdateGoldenBrick();
 			}
-			if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
-				m_texts[4]->SetFont(*font);
-				m_texts[5]->SetFont(*font);
-				m_texts[6]->SetFont(*font);
-				m_texts[7]->SetFont(*font);
-				m_texts[8]->SetFont(*font);
-				m_texts[9]->SetFont(*font);
-				m_texts[4]->SetLayer(4);
-				m_texts[5]->SetLayer(4);
-				m_texts[6]->SetLayer(4);
-				m_texts[7]->SetLayer(4);
-				m_texts[8]->SetLayer(4);
-				m_texts[9]->SetLayer(4);
-				m_texts[4]->SetText(0x1d, 0, 0);
-				m_texts[6]->SetText(0x1e, 0, 0);
-				m_texts[8]->SetText(0x1f, 0, 0);
-				m_texts[4]->SetPosition(*m_manager->GetHUDPosition(0x18), -1);
-				m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x19), -1);
-				m_texts[6]->SetPosition(*m_manager->GetHUDPosition(0x1a), -1);
-				m_texts[7]->SetPosition(*m_manager->GetHUDPosition(0x1b), -1);
-				m_texts[8]->SetPosition(*m_manager->GetHUDPosition(0x1c), -1);
-				m_texts[9]->SetPosition(*m_manager->GetHUDPosition(0x1d), -1);
-				scale = m_manager->GetHUDPosition(0x1e)->m_x;
-				m_texts[4]->SetScale(scale);
-				m_texts[5]->SetScale(scale);
-				m_texts[6]->SetScale(scale);
-				m_texts[7]->SetScale(scale);
-				m_texts[8]->SetScale(scale);
-				m_texts[9]->SetScale(scale);
+			if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+				pStrings[4]->SetFont(*font);
+				pStrings[5]->SetFont(*font);
+				pStrings[6]->SetFont(*font);
+				pStrings[7]->SetFont(*font);
+				pStrings[8]->SetFont(*font);
+				pStrings[9]->SetFont(*font);
+				pStrings[4]->SetLayer(4);
+				pStrings[5]->SetLayer(4);
+				pStrings[6]->SetLayer(4);
+				pStrings[7]->SetLayer(4);
+				pStrings[8]->SetLayer(4);
+				pStrings[9]->SetLayer(4);
+				pStrings[4]->SetText(0x1d, 0, 0);
+				pStrings[6]->SetText(0x1e, 0, 0);
+				pStrings[8]->SetText(0x1f, 0, 0);
+				pStrings[4]->SetPosition(*m_manager->GetHUDPosition(0x18), -1);
+				pStrings[5]->SetPosition(*m_manager->GetHUDPosition(0x19), -1);
+				pStrings[6]->SetPosition(*m_manager->GetHUDPosition(0x1a), -1);
+				pStrings[7]->SetPosition(*m_manager->GetHUDPosition(0x1b), -1);
+				pStrings[8]->SetPosition(*m_manager->GetHUDPosition(0x1c), -1);
+				pStrings[9]->SetPosition(*m_manager->GetHUDPosition(0x1d), -1);
+				scale = m_manager->GetHUDPosition(0x1e)->m_X;
+				pStrings[4]->SetScale(scale);
+				pStrings[5]->SetScale(scale);
+				pStrings[6]->SetScale(scale);
+				pStrings[7]->SetScale(scale);
+				pStrings[8]->SetScale(scale);
+				pStrings[9]->SetScale(scale);
 				UpdateRaceTimes();
 				SetRecordText();
-				float placeScale = m_manager->GetHUDPosition(0x20)->m_x;
-				cTextString* last = m_texts[6];
-				float gap = placeScale * (font->m_spaceWidth * font->m_xScale); // plain: the accessor adds an inline site the original lacks (99.08)
-				sPoint pos = last->m_desc.m_pos;
+				float placeScale = m_manager->GetHUDPosition(0x20)->m_X;
+				cTextString* last = pStrings[6];
+				float gap = placeScale * (font->SpaceWidth * font->XScale); // plain: the accessor adds an inline site the original lacks (99.08)
+				sPoint pos = last->Desc.Position;
 				float lastWidth = last->StringWidth;
-				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);
-				m_texts[10]->SetFont(*font);
-				m_texts[10]->SetLayer(4);
-				m_texts[10]->SetPosition(pos, -1);
-				m_texts[10]->SetScale(placeScale);
+				pos.m_X = (gap + gap) + (lastWidth + pos.m_X);
+				pStrings[10]->SetFont(*font);
+				pStrings[10]->SetLayer(4);
+				pStrings[10]->SetPosition(pos, -1);
+				pStrings[10]->SetScale(placeScale);
 				UpdateLap();
-				m_texts[11]->SetFont(*font);
-				m_texts[11]->SetLayer(4);
-				m_texts[11]->SetPosition(*m_manager->GetHUDPosition(0x21), -1);
-				m_texts[11]->SetScale(m_manager->GetHUDPosition(0x22)->m_x);
+				pStrings[11]->SetFont(*font);
+				pStrings[11]->SetLayer(4);
+				pStrings[11]->SetPosition(*m_manager->GetHUDPosition(0x21), -1);
+				pStrings[11]->SetScale(m_manager->GetHUDPosition(0x22)->m_X);
 				UpdateRacePosition();
-				m_sprites[17]->SetPosition(*m_manager->GetHUDPosition(0xe));
-				m_sprites[17]->SetSize(m_manager->m_size);
-				m_sprites[17]->SetVisibility(1);
+				pOverlays[17]->SetPosition(*m_manager->GetHUDPosition(0xe));
+				pOverlays[17]->SetSize(m_manager->MapSize);
+				pOverlays[17]->SetVisibility(1);
 				UpdateMap();
-				for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-					m_sprites[18 + i]->SetAlpha(0);
+				for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+					pOverlays[18 + i]->SetAlpha(0);
 				}
-				if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+				if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
 					return;
 				}
-				m_sprites[14]->SetVisibility(1);
-				m_sprites[14]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7));
-				m_sprites[14]->SetAlpha(0xff);
-				m_sprites[15]->SetVisibility(1);
-				m_sprites[15]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7));
-				m_sprites[15]->SetAlpha(0);
+				pOverlays[14]->SetVisibility(1);
+				pOverlays[14]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(7));
+				pOverlays[14]->SetAlpha(0xff);
+				pOverlays[15]->SetVisibility(1);
+				pOverlays[15]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(7));
+				pOverlays[15]->SetAlpha(0);
 				return;
 			}
-			if (gTheGameManager.m_gameState == tGSBattle) {
-				m_sprites[17]->SetPosition(*m_manager->GetHUDPosition(0x3a));
-				m_sprites[17]->SetSize(m_manager->m_size);
-				m_sprites[17]->SetVisibility(1);
+			if (gTheGameManager.GameState == tGSBattle) {
+				pOverlays[17]->SetPosition(*m_manager->GetHUDPosition(0x3a));
+				pOverlays[17]->SetSize(m_manager->MapSize);
+				pOverlays[17]->SetVisibility(1);
 				UpdateMap();
-				for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-					m_sprites[18 + i]->SetVisibility(1);
-					m_sprites[18 + i]->SetAlpha(0);
+				for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+					pOverlays[18 + i]->SetVisibility(1);
+					pOverlays[18 + i]->SetAlpha(0);
 				}
-				m_sprites[14]->SetVisibility(1);
-				m_sprites[14]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7));
-				m_sprites[14]->SetAlpha(0xff);
-				m_sprites[15]->SetVisibility(1);
-				m_sprites[15]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7));
-				m_sprites[15]->SetAlpha(0);
-				m_texts[11]->SetFont(*font);
-				m_texts[11]->SetLayer(4);
-				m_texts[11]->SetPosition(*m_manager->GetHUDPosition(0x3c), -1);
-				m_texts[11]->SetScale(m_manager->GetHUDPosition(0x22)->m_x);
+				pOverlays[14]->SetVisibility(1);
+				pOverlays[14]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(7));
+				pOverlays[14]->SetAlpha(0xff);
+				pOverlays[15]->SetVisibility(1);
+				pOverlays[15]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(7));
+				pOverlays[15]->SetAlpha(0);
+				pStrings[11]->SetFont(*font);
+				pStrings[11]->SetLayer(4);
+				pStrings[11]->SetPosition(*m_manager->GetHUDPosition(0x3c), -1);
+				pStrings[11]->SetScale(m_manager->GetHUDPosition(0x22)->m_X);
 				UpdateRacePosition();
 				return;
 			}
-			if (gTheGameManager.m_gameState == tGSBonus) {
-				m_texts[4]->SetFont(*font);
-				m_texts[5]->SetFont(*font);
-				m_texts[4]->SetLayer(4);
-				m_texts[5]->SetLayer(4);
-				m_texts[4]->SetText(0x89, 0, 0);
-				m_texts[4]->SetPosition(*m_manager->GetHUDPosition(0x3f), -1);
-				m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x3d), -1);
-				m_texts[4]->SetScale(m_manager->GetHUDPosition(0x40)->m_x);
-				m_texts[5]->SetScale(m_manager->GetHUDPosition(0x3e)->m_x);
+			if (gTheGameManager.GameState == tGSBonus) {
+				pStrings[4]->SetFont(*font);
+				pStrings[5]->SetFont(*font);
+				pStrings[4]->SetLayer(4);
+				pStrings[5]->SetLayer(4);
+				pStrings[4]->SetText(0x89, 0, 0);
+				pStrings[4]->SetPosition(*m_manager->GetHUDPosition(0x3f), -1);
+				pStrings[5]->SetPosition(*m_manager->GetHUDPosition(0x3d), -1);
+				pStrings[4]->SetScale(m_manager->GetHUDPosition(0x40)->m_X);
+				pStrings[5]->SetScale(m_manager->GetHUDPosition(0x3e)->m_X);
 				UpdateBonusTimer();
 			}
 		break;
@@ -679,15 +679,15 @@ void cHUD::SetUpHUD()
 // FUNCTION: LEGORACERS2 0x430090
 void cHUD::SetUpCarUpgrades()
 {
-	if (gpRaceData->m_adventureMode) {
-		cCarUpgradeAwards count = gTheGameManager.m_pStoryManager->m_medals;
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
-		m_texts[1]->SetFont(*font);
-		m_texts[2]->SetFont(*font);
-		m_texts[3]->SetFont(*font);
-		m_texts[1]->SetLayer(4);
-		m_texts[2]->SetLayer(4);
-		m_texts[3]->SetLayer(4);
+	if (gpRaceData->AdventureMode) {
+		cCarUpgradeAwards count = gTheGameManager.pStoryManager->m_Medals;
+		cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
+		pStrings[1]->SetFont(*font);
+		pStrings[2]->SetFont(*font);
+		pStrings[3]->SetFont(*font);
+		pStrings[1]->SetLayer(4);
+		pStrings[2]->SetLayer(4);
+		pStrings[3]->SetLayer(4);
 		int i;
 		for (i = 0; i < 3; i++) {
 			int index;
@@ -708,23 +708,23 @@ void cHUD::SetUpCarUpgrades()
 			}
 			char buffer[16];
 			sprintf(buffer, "%d", count.GetNumCarBonuses((eCarUpgradeType) key));
-			m_texts[index]->SetText((unsigned char*) buffer, 4, 0);
+			pStrings[index]->SetText((unsigned char*) buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;
-		sPoint pos = *m1->m_positions.GetHUDPosition(0);
+		sPoint pos = *m1->HUDPositions.GetHUDPosition(0);
 		cHUDManager* m2 = m_manager;
-		pos += *m2->m_positions.GetHUDPosition(0x29);
-		m_texts[1]->SetPosition(pos, -1);
+		pos += *m2->HUDPositions.GetHUDPosition(0x29);
+		pStrings[1]->SetPosition(pos, -1);
 		cHUDManager* m3 = m_manager;
-		pos = *m3->m_positions.GetHUDPosition(2);
+		pos = *m3->HUDPositions.GetHUDPosition(2);
 		cHUDManager* m4 = m_manager;
-		pos += *m4->m_positions.GetHUDPosition(0x2a);
-		m_texts[2]->SetPosition(pos, -1);
+		pos += *m4->HUDPositions.GetHUDPosition(0x2a);
+		pStrings[2]->SetPosition(pos, -1);
 		cHUDManager* m5 = m_manager;
-		pos = *m5->m_positions.GetHUDPosition(4);
+		pos = *m5->HUDPositions.GetHUDPosition(4);
 		cHUDManager* m6 = m_manager;
-		pos += *m6->m_positions.GetHUDPosition(0x2b);
-		m_texts[3]->SetPosition(pos, -1);
+		pos += *m6->HUDPositions.GetHUDPosition(0x2b);
+		pStrings[3]->SetPosition(pos, -1);
 		for (int j = 0; j < 3; j++) {
 			int sprite;
 			int rect;
@@ -749,8 +749,8 @@ void cHUD::SetUpCarUpgrades()
 			if (count.HasCarUpgrade((eCarUpgradeType) key) == 0) {
 				rect++;
 			}
-			m_sprites[sprite]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(rect));
-			m_sprites[sprite]->SetVisibility(1);
+			pOverlays[sprite]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(rect));
+			pOverlays[sprite]->SetVisibility(1);
 		}
 	}
 }
@@ -760,13 +760,13 @@ void cHUD::SetOverlayCameraType(int p_value)
 {
 	int i;
 	for (i = 0; i < 0x3b; i++) {
-		if (m_sprites[i]) {
-			m_sprites[i]->m_desc.m_viewport = (eOverlayCamera) p_value;
+		if (pOverlays[i]) {
+			pOverlays[i]->Desc.OverlayCamera = (eOverlayCamera) p_value;
 		}
 	}
 	for (i = 0; i < 0x11; i++) {
-		if (m_texts[i]) {
-			m_texts[i]->m_desc.m_viewport = (eOverlayCamera) p_value;
+		if (pStrings[i]) {
+			pStrings[i]->Desc.OverlayCamera = (eOverlayCamera) p_value;
 		}
 	}
 }
@@ -777,84 +777,84 @@ int cHUD::UpdateObject(float p_time)
 {
 	int result = 0;
 	int i;
-	switch (m_hudState) {
+	switch (HudState) {
 	case HUDStateOff: {
-		cRaceManager* race = gTheGameManager.m_pRaceManager;
+		cRaceManager* race = gTheGameManager.pRaceManager;
 		int show = 0;
-		if (gTheGameManager.m_gameState != tGSRace) {
+		if (gTheGameManager.GameState != tGSRace) {
 			show = 1;
 		}
-		else if (race->m_state == tRaceManagerStateCountdown) {
-			if (race->m_startOfRace->m_state > tStartOfRaceStateScript) {
+		else if (race->m_State == tRaceManagerStateCountdown) {
+			if (race->m_pStartOfRace->m_State > tStartOfRaceStateScript) {
 				show = 1;
 			}
 		}
-		else if (race->m_state == tRaceManagerStateRacing) {
+		else if (race->m_State == tRaceManagerStateRacing) {
 			show = 1;
 		}
 		if (show) {
-			m_timer = 0;
-			if (race != 0 && race->m_isReplay != 0) {
-				m_hudState = HUDStateReplay;
+			Timer = 0;
+			if (race != 0 && race->m_IsReplay != 0) {
+				HudState = HUDStateReplay;
 			}
 			else {
-				m_hudState = HUDStateFadeUp;
+				HudState = HUDStateFadeUp;
 			}
 			SetUpHUD();
 		}
 		break;
 	}
 	case HUDStateFadeUp:
-		m_timer = p_time + m_timer;
-		p_time = m_timer * g_hudTimerRate;
+		Timer = p_time + Timer;
+		p_time = Timer * g_hudTimerRate;
 		if (p_time >= 1.0f) {
 			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;
-			m_timer = 0;
-			m_hudState = HUDStateStartRace;
+			Timer = 0;
+			HudState = HUDStateStartRace;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, 1);
 			}
 		}
 		for (i = 0; i < 0x11; i++) {
-			if (m_texts[i]) {
-				m_texts[i]->SetAlpha(FloatToInt(p_time * 255.0f));
+			if (pStrings[i]) {
+				pStrings[i]->SetAlpha(FloatToInt(p_time * 255.0f));
 			}
 		}
 		for (i = 0; i < 0x3b; i++) {
-			if (m_sprites[i]) {
+			if (pOverlays[i]) {
 				if (i != 0x22) {
-					m_sprites[i]->SetAlpha(FloatToInt(p_time * 255.0f));
+					pOverlays[i]->SetAlpha(FloatToInt(p_time * 255.0f));
 				}
 				else {
-					m_sprites[i]->SetAlpha(FloatToInt(p_time * 128.0f));
+					pOverlays[i]->SetAlpha(FloatToInt(p_time * 128.0f));
 				}
 			}
 		}
 		break;
 	case HUDStateStartRace:
-		m_timer = p_time + m_timer;
-		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
-			eStartOfRaceState state = gTheGameManager.m_pRaceManager->m_startOfRace->m_state;
+		Timer = p_time + Timer;
+		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+			eStartOfRaceState state = gTheGameManager.pRaceManager->m_pStartOfRace->m_State;
 			if (state > tStartOfRaceStateScript && state < tStartOfRaceStateGo) {
 				UpdateCPArrow(p_time);
 			}
 			else if (state == tStartOfRaceStateGo) {
-				m_hudState = HUDStateNormal;
-				m_timer = 0;
+				HudState = HUDStateNormal;
+				Timer = 0;
 			}
 		}
 		else {
-			m_hudState = HUDStateNormal;
-			m_timer = 0;
+			HudState = HUDStateNormal;
+			Timer = 0;
 		}
 		result = 1;
 		break;
 	case HUDStateNormal:
-		m_timer = p_time + m_timer;
-		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
+		Timer = p_time + Timer;
+		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
 			int place = UpdateLap();
-			if (place <= gpRaceData->m_numberOfLaps) {
+			if (place <= gpRaceData->NumberOfLaps) {
 				UpdateRaceTimes();
 				UpdateRacePosition();
 				UpdateSpeedo();
@@ -869,14 +869,14 @@ int cHUD::UpdateObject(float p_time)
 			}
 			else {
 				ClearHUD();
-				m_hudState = HUDStateFinished;
-				m_timer = 0;
+				HudState = HUDStateFinished;
+				Timer = 0;
 				SetUpHUD();
 			}
 		}
-		else if (gTheGameManager.m_gameState == tGSBattle) {
-			if (gTheGameManager.m_pBattleManager->m_state < tBattleStateResult) {
-				if (gpRaceData->m_numberOfRacers == 2) {
+		else if (gTheGameManager.GameState == tGSBattle) {
+			if (gTheGameManager.pBattleManager->m_State < tBattleStateResult) {
+				if (gpRaceData->NumberOfRacers == 2) {
 					UpdateCPArrow(p_time);
 				}
 				UpdateMap();
@@ -887,14 +887,14 @@ int cHUD::UpdateObject(float p_time)
 			}
 			else {
 				ClearHUD();
-				m_hudState = HUDStateFinished;
+				HudState = HUDStateFinished;
 			}
 		}
-		else if (gTheGameManager.m_gameState == tGSBonus) {
+		else if (gTheGameManager.GameState == tGSBonus) {
 			UpdateSpeedo();
 			UpdateBonusTimer();
 			UpdateGoldenBrick();
-			gTheGameManager.m_pBonusGameManager->UpdateHUD();
+			gTheGameManager.pBonusGameManager->UpdateHUD();
 		}
 		else {
 			UpdateSpeedo();
@@ -908,47 +908,47 @@ int cHUD::UpdateObject(float p_time)
 		if (m_manager->HUDMode != HUDModeRace) {
 			break;
 		}
-		if (m_pCPObjectInfo->GetLap() <= gpRaceData->m_numberOfLaps) {
+		if (pCPObjectInfo->GetLap() <= gpRaceData->NumberOfLaps) {
 			break;
 		}
 		ClearHUD();
-		m_hudState = HUDStateFinished;
-		m_timer = 0;
+		HudState = HUDStateFinished;
+		Timer = 0;
 		SetUpHUD();
 		for (i = 0; i < 0x11; i++) {
-			if (m_texts[i]) {
-				m_texts[i]->SetAlpha(0xff);
+			if (pStrings[i]) {
+				pStrings[i]->SetAlpha(0xff);
 			}
 		}
 		result = 1;
 		break;
 	case HUDStateFinished:
-		m_timer = p_time + m_timer;
+		Timer = p_time + Timer;
 		if (m_manager->HUDMode == HUDModeRace) {
 			int done;
-			if (gpRaceData->m_gameType == tGameTypeNetwork && gTheGameManager.m_gameState == tGSRace) {
+			if (gpRaceData->GameType == tGameTypeNetwork && gTheGameManager.GameState == tGSRace) {
 				UpdateNetworkRaceResultsText();
 			}
-			if (gTheGameManager.m_gameState == tGSRace) {
-				cRaceManager* race = gTheGameManager.m_pRaceManager;
-				done = race->m_state == tRaceManagerStatePostRaceWait;
-				if (race->m_isReplay != 0) {
+			if (gTheGameManager.GameState == tGSRace) {
+				cRaceManager* race = gTheGameManager.pRaceManager;
+				done = race->m_State == tRaceManagerStatePostRaceWait;
+				if (race->m_IsReplay != 0) {
 					done = 0;
 				}
 			}
 			else {
-				done = gTheGameManager.m_pBattleManager->m_state == tBattleStateWaitButton;
+				done = gTheGameManager.pBattleManager->m_State == tBattleStateWaitButton;
 			}
 			if (done) {
-				m_texts[2]->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
-				m_texts[2]->SetText(0x2b, 1, 0);
+				pStrings[2]->SetFont(*gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal]);
+				pStrings[2]->SetText(0x2b, 1, 0);
 				cHUDManager* mgr = m_manager;
-				m_texts[2]->SetScale(mgr->m_positions.GetHUDPosition(0x39)->m_x);
+				pStrings[2]->SetScale(mgr->HUDPositions.GetHUDPosition(0x39)->m_X);
 				cHUDManager* mgr2 = m_manager;
-				m_texts[2]->SetPosition(*mgr2->m_positions.GetHUDPosition(0x38), -1);
-				m_texts[2]->SetLayer(4);
-				m_hudState = HUDStateWaitForPress;
-				m_timer = 0;
+				pStrings[2]->SetPosition(*mgr2->HUDPositions.GetHUDPosition(0x38), -1);
+				pStrings[2]->SetLayer(4);
+				HudState = HUDStateWaitForPress;
+				Timer = 0;
 			}
 		}
 		result = 1;
@@ -962,17 +962,17 @@ int cHUD::UpdateObject(float p_time)
 // Seconds on a lap clock (the fraction added to the whole seconds).
 inline float GetClockSeconds(const sLapTime* p_clock)
 {
-	return p_clock->m_frac + p_clock->m_sec;
+	return p_clock->Frac + p_clock->Sec;
 }
 
 // FUNCTION: LEGORACERS2 0x4307a0
 void cHUD::UpdateNetworkRaceResultsText()
 {
-	int count = gpRaceData->m_numberOfRacers;
+	int count = gpRaceData->NumberOfRacers;
 	sPoint namePos = *m_manager->GetHUDPosition(0x35);
 	sPoint timePos = *m_manager->GetHUDPosition(0x37);
-	cCheckPointSupervisor* table = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
+	cCheckPointSupervisor* table = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
+	cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
 	// The matching racer and player persist across places (the original leaves them stale when nobody
 	// finished in a given place, and never initialises them - as here).
 	sHudRacer* finisher;
@@ -984,20 +984,20 @@ void cHUD::UpdateNetworkRaceResultsText()
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->GetRacePosition() == i + 1) {
 				finisher = racer;
-				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_networkID))->m_chars;
+				name = gTheGameManager.pNetControl->FUN_inline_GetPlayerName(gTheGameManager.pNetControl->FUN_inline_FindPlayer(car->m_NetworkID))->Chars;
 			}
 		}
-		m_texts[3 + i]->SetFont(*font);
-		m_texts[3 + i]->SetText((wchar_t*) name, 1, 0);
-		m_texts[3 + i]->SetPosition(namePos, -1);
-		m_texts[3 + i]->SetLayer(4);
-		namePos.m_y += 0.05f;
-		cTimerText time(GetClockSeconds(&finisher->m_timer->m_total), 0x3a);
-		m_texts[11 + i]->SetFont(*font);
-		m_texts[11 + i]->SetText((unsigned char*) time.m_text, 5, 0);
-		m_texts[11 + i]->SetPosition(timePos, -1);
-		m_texts[11 + i]->SetLayer(4);
-		timePos.m_y += 0.05f;
+		pStrings[3 + i]->SetFont(*font);
+		pStrings[3 + i]->SetText((wchar_t*) name, 1, 0);
+		pStrings[3 + i]->SetPosition(namePos, -1);
+		pStrings[3 + i]->SetLayer(4);
+		namePos.m_Y += 0.05f;
+		cTimerText time(GetClockSeconds(&finisher->pTimer->RaceTime), 0x3a);
+		pStrings[11 + i]->SetFont(*font);
+		pStrings[11 + i]->SetText((unsigned char*) time.m_Text, 5, 0);
+		pStrings[11 + i]->SetPosition(timePos, -1);
+		pStrings[11 + i]->SetLayer(4);
+		timePos.m_Y += 0.05f;
 	}
 }
 
@@ -1007,10 +1007,10 @@ char HudTextBuffer[0x10];
 // FUNCTION: LEGORACERS2 0x4309c0
 int cHUD::UpdateLap()
 {
-	int place = m_pCPObjectInfo->GetLap();
+	int place = pCPObjectInfo->GetLap();
 	char* out = HudTextBuffer;
 	int count = 2;
-	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
 		count = 1;
 	}
 	for (int part = 0; part < count; part++) {
@@ -1022,7 +1022,7 @@ int cHUD::UpdateLap()
 			value = place;
 		}
 		else {
-			value = gpRaceData->m_numberOfLaps;
+			value = gpRaceData->NumberOfLaps;
 		}
 		int digits[3];
 		digits[0] = 0;
@@ -1044,40 +1044,40 @@ int cHUD::UpdateLap()
 		}
 	}
 	*out = 0;
-	m_texts[10]->SetText((unsigned char*) HudTextBuffer, 0xc, 0);
+	pStrings[10]->SetText((unsigned char*) HudTextBuffer, 0xc, 0);
 	return place;
 }
 
 // FUNCTION: LEGORACERS2 0x430ad0
 void cHUD::UpdateRaceTimes()
 {
-	cLapTimer* stats = m_pCPObjectInfo->m_timer;
+	cLapTimer* stats = pCPObjectInfo->pTimer;
 	cTimerText time(0.0f, 0x3a);
-	m_manager->m_positions.GetHUDPosition(0x1e);
+	m_manager->HUDPositions.GetHUDPosition(0x1e);
 	for (int i = 0; i < 3; i++) {
 		float value;
 		int index;
 		switch (i) {
 		case 1:
-			value = stats->m_lap.m_frac + stats->m_lap.m_sec;
+			value = stats->CurrentLapTime.Frac + stats->CurrentLapTime.Sec;
 			index = 7;
 			break;
 		case 2:
-			if (stats->m_numBest == 0) {
+			if (stats->NumBestLapTimes == 0) {
 				value = 0.0f;
 			}
 			else {
-				value = *stats->m_best;
+				value = *stats->pBestLapTimes;
 			}
 			index = 9;
 			break;
 		default:
-			value = stats->m_total.m_frac + stats->m_total.m_sec;
+			value = stats->RaceTime.Frac + stats->RaceTime.Sec;
 			index = 5;
 			break;
 		}
 		time.ConvertTimeToText(value);
-		m_texts[index]->SetText((unsigned char*) time.m_text, 0xc, 0);
+		pStrings[index]->SetText((unsigned char*) time.m_Text, 0xc, 0);
 	}
 }
 
@@ -1085,40 +1085,40 @@ void cHUD::UpdateRaceTimes()
 void cHUD::UpdateBonusTimer()
 {
 	cTimerText time(0.0f, 0x3a);
-	time.ConvertTimeToText(FUN_inline_Float(gTheGameManager.m_pBonusGameManager->m_gameTimer));
-	m_texts[5]->SetText((unsigned char*) time.m_text, 4, 0);
+	time.ConvertTimeToText(FUN_inline_Float(gTheGameManager.pBonusGameManager->m_GameTimer));
+	pStrings[5]->SetText((unsigned char*) time.m_Text, 4, 0);
 	cHUDManager* mgr = m_manager;
-	m_texts[5]->SetScale(FUN_inline_Float(mgr->m_positions.GetHUDPosition(0x3e)->m_x));
+	pStrings[5]->SetScale(FUN_inline_Float(mgr->HUDPositions.GetHUDPosition(0x3e)->m_X));
 }
 
 // FUNCTION: LEGORACERS2 0x430bf0
 void cHUD::UpdateRecordLapDisplay(float p_time)
 {
-	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-		if (m_newRecordTimer < 0.0f) {
-			sHudRacer* racer = m_pRacer->m_raceProgress;
+	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
+		if (NewRecordTimer < 0.0f) {
+			sHudRacer* racer = pRacer->m_pRaceProgress;
 			unsigned int flags = racer->GetStateFlags();
 			if ((flags & 4) && (flags & 8)) {
-				float best = racer->m_timer->m_lastLap;
-				if (m_recordTime < 0.0f || best < m_recordTime) {
-					m_recordTime = best;
-					m_newRecordTimer = g_unk0x53075c;
-					cTextString* text = m_texts[14];
-					text->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
+				float best = racer->pTimer->PreviousLapTime;
+				if (RecordTime < 0.0f || best < RecordTime) {
+					RecordTime = best;
+					NewRecordTimer = g_unk0x53075c;
+					cTextString* text = pStrings[14];
+					text->SetFont(*gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal]);
 					text->SetLayer(4);
 					cHUDManager* m1 = m_manager;
-					text->SetScale(m1->m_positions.GetHUDPosition(0x26)->m_x);
+					text->SetScale(m1->HUDPositions.GetHUDPosition(0x26)->m_X);
 					text->SetText(0x140, 0x49, 0);
 					cHUDManager* m2 = m_manager;
-					text->SetPosition(*m2->m_positions.GetHUDPosition(0x25), -1);
+					text->SetPosition(*m2->HUDPositions.GetHUDPosition(0x25), -1);
 				}
 			}
 		}
 		else {
-			p_time = m_newRecordTimer - p_time;
-			m_newRecordTimer = p_time;
+			p_time = NewRecordTimer - p_time;
+			NewRecordTimer = p_time;
 			if (p_time < 0.0f) {
-				m_texts[14]->SetText(-1, 0, 0);
+				pStrings[14]->SetText(-1, 0, 0);
 				SetRecordText();
 				return;
 			}
@@ -1129,35 +1129,35 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 // FUNCTION: LEGORACERS2 0x430d20
 void cHUD::SetRecordText()
 {
-	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
-		m_texts[12]->SetFont(*font);
-		m_texts[13]->SetFont(*font);
-		m_texts[12]->SetLayer(4);
-		m_texts[13]->SetLayer(4);
+	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
+		cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
+		pStrings[12]->SetFont(*font);
+		pStrings[13]->SetFont(*font);
+		pStrings[12]->SetLayer(4);
+		pStrings[13]->SetLayer(4);
 		cHUDManager* m1 = m_manager;
-		sPoint start = *m1->m_positions.GetHUDPosition(0x23);
+		sPoint start = *m1->HUDPositions.GetHUDPosition(0x23);
 		cHUDManager* m2 = m_manager;
-		sPoint end = *m2->m_positions.GetHUDPosition(0x24);
-		m_texts[12]->SetPosition(start, -1);
-		m_texts[13]->SetPosition(end, -1);
+		sPoint end = *m2->HUDPositions.GetHUDPosition(0x24);
+		pStrings[12]->SetPosition(start, -1);
+		pStrings[13]->SetPosition(end, -1);
 		cHUDManager* m3 = m_manager;
-		float scale = m3->m_positions.GetHUDPosition(0x1e)->m_x;
-		m_texts[12]->SetScale(scale);
-		m_texts[13]->SetScale(scale);
-		sBestTime record = *gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
-		cTimerText time(record.m_time, 0x3a);
-		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
-		m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
-		float width = m_texts[12]->StringWidth;
-		float available = (end.m_x - start.m_x) - 0.01f;
+		float scale = m3->HUDPositions.GetHUDPosition(0x1e)->m_X;
+		pStrings[12]->SetScale(scale);
+		pStrings[13]->SetScale(scale);
+		sBestTime record = *gpGameData->m_BestTimes.GetBestLapTime(gpRaceData->WorldID, gpRaceData->TrackID);
+		cTimerText time(record.Time, 0x3a);
+		pStrings[13]->SetText((unsigned char*) time.m_Text, 0xc, 0);
+		pStrings[12]->SetText(record.PlayerName.Chars, 8, 0);
+		float width = pStrings[12]->StringWidth;
+		float available = (end.m_X - start.m_X) - 0.01f;
 		if (width > available) {
 			scale = (available / width) * scale;
 		}
-		m_texts[12]->SetScale(scale);
-		m_texts[12]->SetText(-1, 0, 0);
-		if (!(record.m_time < 0.0f)) {
-			m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
+		pStrings[12]->SetScale(scale);
+		pStrings[12]->SetText(-1, 0, 0);
+		if (!(record.Time < 0.0f)) {
+			pStrings[12]->SetText(record.PlayerName.Chars, 8, 0);
 		}
 	}
 }
@@ -1165,51 +1165,51 @@ void cHUD::SetRecordText()
 // FUNCTION: LEGORACERS2 0x430ee0
 void cHUD::UpdateRacePosition()
 {
-	if (gpRaceData->m_raceType != tRaceTypeTimeAttack) {
+	if (gpRaceData->RaceType != tRaceTypeTimeAttack) {
 		int index;
-		if (gpRaceData->m_raceType == tRaceTypeBattle) {
-			cBattleManager* bm = gTheGameManager.m_pBattleManager;
-			index = bm->GetFightPosition(m_pRacer);
+		if (gpRaceData->RaceType == tRaceTypeBattle) {
+			cBattleManager* bm = gTheGameManager.pBattleManager;
+			index = bm->GetFightPosition(pRacer);
 		}
 		else {
-			index = m_pCPObjectInfo->GetRacePosition();
+			index = pCPObjectInfo->GetRacePosition();
 		}
-		cTextureRect* rect = gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(30 + index);
-		m_sprites[13]->SetTextureRect(*rect);
-		m_sprites[13]->SetVisibility(1);
+		cTextureRect* rect = gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(30 + index);
+		pOverlays[13]->SetTextureRect(*rect);
+		pOverlays[13]->SetVisibility(1);
 		int id = GetSTNDTHTextID(index);
-		m_texts[11]->SetText(id, 8, 0);
+		pStrings[11]->SetText(id, 8, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x430f60
 void cHUD::UpdateSpeedo()
 {
-	Vector* velocity = &m_pRacer->GetCurrentMobile()->GetVel();
+	Vector* velocity = &pRacer->GetCurrentMobile()->GetVel();
 	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
-	if (speed < m_currentSpeed) {
-		m_schmittTimer = cMobilePhysics::DeltaTime + m_schmittTimer;
+	if (speed < CurrentSpeed) {
+		SchmittTimer = cMobilePhysics::DeltaTime + SchmittTimer;
 	}
-	else if (speed > m_currentSpeed) {
-		m_schmittTimer = cMobilePhysics::DeltaTime + m_schmittTimer;
+	else if (speed > CurrentSpeed) {
+		SchmittTimer = cMobilePhysics::DeltaTime + SchmittTimer;
 	}
 	else {
-		m_schmittTimer = 0.0f;
+		SchmittTimer = 0.0f;
 	}
-	if (m_schmittTimer > 0.15f) {
-		m_currentSpeed = speed;
-		m_schmittTimer = 0.0f;
+	if (SchmittTimer > 0.15f) {
+		CurrentSpeed = speed;
+		SchmittTimer = 0.0f;
 	}
 	int value;
-	if (m_pRacer->m_mode < 4) {
-		value = FloatToInt(m_currentSpeed);
+	if (pRacer->m_Mode < 4) {
+		value = FloatToInt(CurrentSpeed);
 	}
 	else {
 		value = 0;
 	}
-	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 	for (int digit = 2; digit >= 0; digit--) {
-		cOverlay** sprite = &m_sprites[10 + digit];
+		cOverlay** sprite = &pOverlays[10 + digit];
 		(*sprite)->SetTextureRect(*table->FUN_inline_Entry(30 + value % 10));
 		(*sprite)->SetVisibility(1);
 		if (digit <= 0) {
@@ -1251,13 +1251,13 @@ void cHUD::UpdateCPArrow(float p_time)
 	Matrix camMatrix;
 	Vector* pos;
 	Vector camPos;
-	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
-		camMatrix = *m_pRacer->GetCurrentMobile()->GetMatrix();
-		camPos = *m_pRacer->GetCurrentMobile()->GetPos();
+	if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
+		camMatrix = *pRacer->GetCurrentMobile()->GetMatrix();
+		camPos = *pRacer->GetCurrentMobile()->GetPos();
 	}
 	else {
-		camMatrix = *m_pCamera->GetMatrix();
-		camPos = *m_pCamera->GetPos();
+		camMatrix = *pCamera->GetMatrix();
+		camPos = *pCamera->GetPos();
 	}
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
@@ -1268,15 +1268,15 @@ void cHUD::UpdateCPArrow(float p_time)
 	int targetIndex;
 	float threshold;
 	cFoyerManager* foyer;
-	switch (gpRaceData->m_raceType) {
+	switch (gpRaceData->RaceType) {
 	case tRaceTypeFoyer:
-		foyer = gTheGameManager.m_pFoyerManager;
+		foyer = gTheGameManager.pFoyerManager;
 		if (foyer->GetTargetPos(targetPos)) {
 			delta = targetPos;
-			delta -= *m_pRacer->GetCurrentMobile()->GetPos();
+			delta -= *pRacer->GetCurrentMobile()->GetPos();
 			dist = delta.GetLength();
 			targetIndex = 1;
-			targetMatrix = *m_pRacer->GetCurrentMobile()->cObject::m_pPhysicsObject->GetMatrix();
+			targetMatrix = *pRacer->GetCurrentMobile()->cObject::pPhysicsObject->GetMatrix();
 			threshold = 0.0f;
 			FUN_inline_SetHidden(pCPArrow, 1);
 			break;
@@ -1284,25 +1284,25 @@ void cHUD::UpdateCPArrow(float p_time)
 		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
 	case tRaceTypeBattle: {
-		cLegoRacer* target = gTheGameManager.m_pBattleManager->GetOpponent(m_pRacer);
+		cLegoRacer* target = gTheGameManager.pBattleManager->GetOpponent(pRacer);
 		delta = *target->GetCurrentMobile()->GetPos();
-		delta -= *m_pRacer->GetCurrentMobile()->GetPos();
+		delta -= *pRacer->GetCurrentMobile()->GetPos();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
 		targetPos = *target->GetCurrentMobile()->GetPos();
-		targetMatrix = *target->GetCurrentMobile()->cObject::m_pPhysicsObject->GetMatrix();
-		threshold = target->GetCurrentMobile()->m_pRenderObject->m_pModel->m_radius;
+		targetMatrix = *target->GetCurrentMobile()->cObject::pPhysicsObject->GetMatrix();
+		threshold = target->GetCurrentMobile()->pRenderObject->pModel->Radius;
 		break;
 	}
 	default: {
-		delta = *m_pCPObjectInfo->GetCPDir();
-		dist = m_pCPObjectInfo->m_distance;
-		targetIndex = m_pCPObjectInfo->NearestCPIndex;
-		cCheckPoint* checkPoint = gTheGameManager.m_pRaceManager->m_checkPointSupervisor->m_checkPoints[targetIndex - 1];
+		delta = *pCPObjectInfo->GetCPDir();
+		dist = pCPObjectInfo->NearestCPDist;
+		targetIndex = pCPObjectInfo->NearestCPIndex;
+		cCheckPoint* checkPoint = gTheGameManager.pRaceManager->m_pCheckPointSupervisor->m_CheckPoints[targetIndex - 1];
 		targetMatrix = *checkPoint->GetMatrix();
-		targetPos = checkPoint->m_gate.m_centre;
-		threshold = checkPoint->m_radius;
+		targetPos = checkPoint->m_Gate.m_Centre;
+		threshold = checkPoint->m_Radius;
 		break;
 	}
 	}
@@ -1311,23 +1311,23 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector view;
 	int changed = 0;
 	int wanted;
-	if (gTheGameManager.m_gameState == tGSRace && gTheGameManager.m_pRaceManager->m_state != tRaceManagerStateRacing) {
+	if (gTheGameManager.GameState == tGSRace && gTheGameManager.pRaceManager->m_State != tRaceManagerStateRacing) {
 		wanted = tHUDArrowAtCar;
 	}
-	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
+	else if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
 		wanted = tHUDArrowAtCar;
 	}
 	else if (dist > 100.0f) {
 		wanted = tHUDArrowAtCar;
 	}
 	else {
-		view.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+		view.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
 		float limit;
 		float alignment;
 		if (dist < threshold) {
 			limit = 0.0f;
 			Vector axis;
-			axis.Set(targetMatrix.m_m[0][2], targetMatrix.m_m[1][2], targetMatrix.m_m[2][2]);
+			axis.Set(targetMatrix.m[0][2], targetMatrix.m[1][2], targetMatrix.m[2][2]);
 			if (delta.Dot(axis) < 0.0f) {
 				axis.m_x = -axis.m_x;
 				axis.m_y = -axis.m_y;
@@ -1353,15 +1353,15 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 	}
 
-	if (m_arrowCPIndex != targetIndex) {
-		m_arrowCPIndex = targetIndex;
-		if (m_arrowMode == tHUDArrowAtTarget && wanted == tHUDArrowAtTarget) {
+	if (ArrowCPIndex != targetIndex) {
+		ArrowCPIndex = targetIndex;
+		if (ArrowMode == tHUDArrowAtTarget && wanted == tHUDArrowAtTarget) {
 			wanted = tHUDArrowToTarget;
 		}
 	}
-	if (m_arrowMode != wanted) {
+	if (ArrowMode != wanted) {
 		changed = 1;
-		m_arrowMode = wanted != tHUDArrowAtCar ? tHUDArrowToTarget : tHUDArrowToCar;
+		ArrowMode = wanted != tHUDArrowAtCar ? tHUDArrowToTarget : tHUDArrowToCar;
 	}
 
 	// The new position of the arrow in arrowPos, its axes in right / up / forward.
@@ -1371,13 +1371,13 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector forward;
 	int bob = 1;
 	float bobSize = 0.0f;
-	int state = m_arrowMode;
+	int state = ArrowMode;
 	if (state == tHUDArrowAtCar) {
 		bobSize = g_unk0x53074c;
-		ChaseOffset(&arrowPos, gpRaceData->m_viewportSetup);
-		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
-			arrowPos.Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
-			if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
+		ChaseOffset(&arrowPos, gpRaceData->ViewportSetup);
+		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
+			arrowPos.Set(camMatrix.m[0][2], 0.0f, camMatrix.m[2][2]);
+			if (gpRaceData->GameType == tGameTypeSplitScreen) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
 				arrowPos.m_z = arrowPos.m_z * 12.0f;
 			}
@@ -1396,11 +1396,11 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
-		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
+		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
 			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
-			up.Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
+			up.Set(camMatrix.m[0][1], camMatrix.m[1][1], camMatrix.m[2][1]);
 		}
 		float dx2 = delta.m_x;
 		float dy2 = delta.m_y;
@@ -1415,7 +1415,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			forward.Normalise();
 		}
 		else {
-			forward.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+			forward.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
 		}
 		right.m_z = forward.m_y * up.m_x - forward.m_x * up.m_y;
 		right.m_x = forward.m_z * up.m_y - forward.m_y * up.m_z;
@@ -1423,7 +1423,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	else if (state == tHUDArrowAtTarget) {
 		bobSize = g_unk0x530750;
-		if (gTheGameManager.m_gameState == tGSRace) {
+		if (gTheGameManager.GameState == tGSRace) {
 			arrowPos = *pCPArrow->GetPos();
 		}
 		else {
@@ -1433,7 +1433,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
 			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
 		}
-		up.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+		up.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
 		up.m_y = 0.0f;
 		if (up.m_z * up.m_z + up.m_x * up.m_x > 0.001f) {
 			up.Normalise();
@@ -1448,7 +1448,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		bob = 0;
 		Vector goal = targetPos;
 		if (state == tHUDArrowToTarget) {
-			if (gTheGameManager.m_gameState == tGSRace) {
+			if (gTheGameManager.GameState == tGSRace) {
 				view = CPArrowCPOffset;
 			}
 			else {
@@ -1458,7 +1458,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view += goal;
 		}
 		else {
-			ChaseOffset(&view, gpRaceData->m_viewportSetup);
+			ChaseOffset(&view, gpRaceData->ViewportSetup);
 			view *= camMatrix;
 			float vx0 = view.m_x;
 			view.m_x = camPos.m_x + vx0;
@@ -1476,17 +1476,17 @@ void cHUD::UpdateCPArrow(float p_time)
 			else {
 				flight = Vector(0.0f, 0.0f, 0.0f);
 			}
-			m_arrowVel = flight;
-			m_arrowVel *= g_arrowSpeed;
-			m_arrowTimer = length * g_arrowTimerRate;
+			ArrowVel = flight;
+			ArrowVel *= g_arrowSpeed;
+			ArrowTimer = length * g_arrowTimerRate;
 		}
-		Vector step = m_arrowVel;
+		Vector step = ArrowVel;
 		step *= p_time;
 		arrowPos += step;
-		m_arrowTimer = m_arrowTimer - p_time;
-		if (m_arrowTimer <= 0.0f) {
-			m_arrowTimer = 0.0f;
-			m_arrowMode = m_arrowMode != tHUDArrowToTarget ? tHUDArrowAtCar : tHUDArrowAtTarget;
+		ArrowTimer = ArrowTimer - p_time;
+		if (ArrowTimer <= 0.0f) {
+			ArrowTimer = 0.0f;
+			ArrowMode = ArrowMode != tHUDArrowToTarget ? tHUDArrowAtCar : tHUDArrowAtTarget;
 		}
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
@@ -1513,8 +1513,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		Vector offset;
 		offset.m_x = 0.0f;
 		offset.m_y = 0.0f;
-		m_arrowTimer = g_unk0x530748 * p_time + m_arrowTimer;
-		offset.m_z = sinf(m_arrowTimer) * bobSize;
+		ArrowTimer = g_unk0x530748 * p_time + ArrowTimer;
+		offset.m_z = sinf(ArrowTimer) * bobSize;
 		Matrix bobMatrix;
 		bobMatrix = rotation;
 		offset *= bobMatrix;
@@ -1524,7 +1524,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	pCPArrow->SetPos(arrowPos);
 	pCPArrow->SetRot(rotation);
-	pCPArrow->m_onTop = m_arrowMode == tHUDArrowAtCar;
+	pCPArrow->OnTop = ArrowMode == tHUDArrowAtCar;
 }
 
 // GLOBAL: LEGORACERS2 0x530754
@@ -1533,61 +1533,61 @@ const float g_rageGaugeRate = 1.0f; // rage gauge change per second. UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x431f10
 void cHUD::UpdateRageGauge(float p_time)
 {
-	if (gpRaceData->m_raceType != tRaceTypeTimeAttack) {
-		float target = m_pRacer->m_rage;
-		if (target > m_rageValue) {
-			float value = g_rageGaugeRate * p_time + m_rageValue;
-			m_rageValue = value;
+	if (gpRaceData->RaceType != tRaceTypeTimeAttack) {
+		float target = pRacer->m_Rage;
+		if (target > RageValue) {
+			float value = g_rageGaugeRate * p_time + RageValue;
+			RageValue = value;
 			if (value > target) {
-				m_rageValue = target;
+				RageValue = target;
 			}
 		}
-		else if (target < m_rageValue) {
-			float value = m_rageValue - g_rageGaugeRate * p_time;
-			m_rageValue = value;
+		else if (target < RageValue) {
+			float value = RageValue - g_rageGaugeRate * p_time;
+			RageValue = value;
 			if (value < target) {
-				m_rageValue = target;
+				RageValue = target;
 			}
 		}
-		float fill = m_rageValue;
+		float fill = RageValue;
 		cHUDManager* mgr = m_manager;
-		sPoint pos = *mgr->m_positions.GetHUDPosition(6);
+		sPoint pos = *mgr->HUDPositions.GetHUDPosition(6);
 		mgr = m_manager;
-		sPoint size = *mgr->m_positions.GetHUDPosition(7);
-		size.m_x *= 0.2f;
-		m_sprites[8]->SetVisibility(0);
+		sPoint size = *mgr->HUDPositions.GetHUDPosition(7);
+		size.m_X *= 0.2f;
+		pOverlays[8]->SetVisibility(0);
 		for (int i = 0; i < 5; i++) {
 			if (fill >= 0.2f) {
-				m_sprites[3 + i]->SetSize(size);
-				m_sprites[3 + i]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(22 + i));
+				pOverlays[3 + i]->SetSize(size);
+				pOverlays[3 + i]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(22 + i));
 			}
 			else if (fill <= 0.0f) {
-				m_sprites[3 + i]->SetSize(size);
-				m_sprites[3 + i]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(21));
+				pOverlays[3 + i]->SetSize(size);
+				pOverlays[3 + i]->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(21));
 			}
 			else {
 				float frac = fill * 5.0f;
 				sPoint part = size;
-				part.m_x = frac * size.m_x;
-				m_sprites[3 + i]->SetSize(part);
-				cTextureRect rect = *gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(22 + i);
-				rect.m_uv[1].m_u = (rect.m_uv[1].m_u - rect.m_uv[0].m_u) * frac;
-				rect.m_uv[1].m_u += rect.m_uv[0].m_u;
-				m_sprites[3 + i]->SetTextureRect(rect);
+				part.m_X = frac * size.m_X;
+				pOverlays[3 + i]->SetSize(part);
+				cTextureRect rect = *gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(22 + i);
+				rect.Uv[1].U = (rect.Uv[1].U - rect.Uv[0].U) * frac;
+				rect.Uv[1].U += rect.Uv[0].U;
+				pOverlays[3 + i]->SetTextureRect(rect);
 				sPoint rest = pos;
-				float partWidth = frac * size.m_x;
-				rest.m_x = partWidth + pos.m_x;
-				m_sprites[8]->SetPosition(rest);
+				float partWidth = frac * size.m_X;
+				rest.m_X = partWidth + pos.m_X;
+				pOverlays[8]->SetPosition(rest);
 				sPoint restSize = size;
-				restSize.m_x = size.m_x - part.m_x;
-				m_sprites[8]->SetSize(restSize);
-				rect = *gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(21);
-				rect.m_uv[0].m_u = (rect.m_uv[1].m_u - rect.m_uv[0].m_u) * frac + rect.m_uv[0].m_u;
-				m_sprites[8]->SetTextureRect(rect);
-				m_sprites[8]->SetVisibility(1);
+				restSize.m_X = size.m_X - part.m_X;
+				pOverlays[8]->SetSize(restSize);
+				rect = *gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(21);
+				rect.Uv[0].U = (rect.Uv[1].U - rect.Uv[0].U) * frac + rect.Uv[0].U;
+				pOverlays[8]->SetTextureRect(rect);
+				pOverlays[8]->SetVisibility(1);
 			}
-			m_sprites[3 + i]->SetVisibility(1);
-			pos.m_x += size.m_x;
+			pOverlays[3 + i]->SetVisibility(1);
+			pos.m_X += size.m_X;
 			fill -= 0.2f;
 		}
 	}
@@ -1596,12 +1596,12 @@ void cHUD::UpdateRageGauge(float p_time)
 // FUNCTION: LEGORACERS2 0x4321f0
 void cHUD::UpdateGoldenBrick()
 {
-	if (gpRaceData->m_adventureMode) {
-		cGoldenBrickAwards pair = gTheGameManager.m_pStoryManager->m_unlocks;
+	if (gpRaceData->AdventureMode) {
+		cGoldenBrickAwards pair = gTheGameManager.pStoryManager->m_Unlocks;
 		int count = pair.GetNumGoldenBricks();
 		String24 buffer;
-		sprintf(buffer.m_name, "%d/%d", count, 0x23);
-		m_texts[0x10]->SetText((unsigned char*) buffer.m_name, 0xc, 0);
+		sprintf(buffer.Name, "%d/%d", count, 0x23);
+		pStrings[0x10]->SetText((unsigned char*) buffer.Name, 0xc, 0);
 	}
 }
 
@@ -1649,17 +1649,17 @@ const float g_unk0x530774 = 1.1f;
 // FUNCTION: LEGORACERS2 0x432310
 void cHUD::UpdateWeaponIcon(float p_time)
 {
-	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
 		return;
 	}
-	cWeaponsManager* table = gTheGameManager.m_pWeaponsManager;
-	cLegoWeapon* player = table->DoesRacerHaveAWeapon(m_pRacer);
+	cWeaponsManager* table = gTheGameManager.pWeaponsManager;
+	cLegoWeapon* player = table->DoesRacerHaveAWeapon(pRacer);
 	int icon = 0;
 	int flag;
 	int kind = tHUDWeaponStatusNone;
 	if (player) {
-		icon = player->m_kind;
-		switch (player->m_state) {
+		icon = player->m_Kind;
+		switch (player->m_State) {
 		case tWeaponStateSelecting:
 			kind = tHUDWeaponStatusSelecting;
 			break;
@@ -1682,18 +1682,18 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	float scaleA = 1.0f;
 	float scaleB = 1.0f;
 	int matched;
-	switch (m_weaponMode) {
+	switch (WeaponMode) {
 	case tHUDWeaponCycling:
-		if (m_numWeaponsCycled > 10) {
-			m_weaponsCycleChangeTime = p_time * 0.1f + m_weaponsCycleChangeTime;
-			if (m_weaponsCycleChangeTime > g_unk0x530764) {
-				m_weaponsCycleChangeTime = g_unk0x530764;
+		if (NumWeaponsCycled > 10) {
+			WeaponsCycleChangeTime = p_time * 0.1f + WeaponsCycleChangeTime;
+			if (WeaponsCycleChangeTime > g_unk0x530764) {
+				WeaponsCycleChangeTime = g_unk0x530764;
 			}
 		}
 		flag = 0;
 		matched = 0;
-		if (kind != tHUDWeaponStatusSelecting && m_weaponTimer > m_weaponsCycleChangeTime) {
-			if (m_lastWeaponID == icon) {
+		if (kind != tHUDWeaponStatusSelecting && WeaponTimer > WeaponsCycleChangeTime) {
+			if (LastWeaponID == icon) {
 				matched = 1;
 			}
 			else {
@@ -1701,28 +1701,28 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			}
 		}
 		if (!matched) {
-			if (m_weaponTimer > m_weaponsCycleChangeTime) {
-				m_weaponTimer = 0.0f;
-				m_numWeaponsCycled = m_numWeaponsCycled + 1;
-				rectB = m_lastWeaponID + 7;
+			if (WeaponTimer > WeaponsCycleChangeTime) {
+				WeaponTimer = 0.0f;
+				NumWeaponsCycled = NumWeaponsCycled + 1;
+				rectB = LastWeaponID + 7;
 				alphaB = g_weaponCycleAlpha;
 				if (flag) {
-					m_lastWeaponID = icon;
+					LastWeaponID = icon;
 				}
 				else {
 					int limit = 7;
-					if (m_lastWeaponID != 0) {
+					if (LastWeaponID != 0) {
 						limit = 6;
 					}
-					unsigned int next = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
+					unsigned int next = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
 					int value = (int) ((next >> 8) * limit) >> 0x18;
 					value = value + 1;
-					if (!(value < m_lastWeaponID) && m_lastWeaponID != 0) {
+					if (!(value < LastWeaponID) && LastWeaponID != 0) {
 						value = value + 1;
 					}
-					m_lastWeaponID = value;
+					LastWeaponID = value;
 				}
-				rectA = m_lastWeaponID + 7;
+				rectA = LastWeaponID + 7;
 				alphaA = 0.0f;
 				p_time = 0.0f;
 				if (m_pSFXPowerSpin) {
@@ -1731,72 +1731,72 @@ void cHUD::UpdateWeaponIcon(float p_time)
 				}
 			}
 			else {
-				float alphaFrac = g_weaponCycleAlpha / m_weaponsCycleChangeTime * m_weaponTimer;
+				float alphaFrac = g_weaponCycleAlpha / WeaponsCycleChangeTime * WeaponTimer;
 				alphaA = alphaFrac;
 				alphaB = g_weaponCycleAlpha - alphaFrac;
-				m_weaponTimer = p_time + m_weaponTimer;
+				WeaponTimer = p_time + WeaponTimer;
 			}
 		}
 		else {
 			alphaA = 1.0f;
 			rectA = icon + 7;
-			m_weaponMode = tHUDWeaponSelected;
-			m_weaponTimer = 0.0f;
+			WeaponMode = tHUDWeaponSelected;
+			WeaponTimer = 0.0f;
 		}
 		break;
 	case tHUDWeaponSelected:
 		if (kind != tHUDWeaponStatusReady) {
-			m_weaponMode = tHUDWeaponCountDown;
-			m_weaponTimer = 0.0f;
-			m_weaponTimerCount = 0;
-			m_weaponCountDownTimer = 0.0f;
-			m_countDownTime = CalcCountDownTimeForWeapon(player);
+			WeaponMode = tHUDWeaponCountDown;
+			WeaponTimer = 0.0f;
+			WeaponTimerCount = 0;
+			WeaponCountDownTimer = 0.0f;
+			CountDownTime = CalcCountDownTimeForWeapon(player);
 			float step = CalcPulseTimeForWeapon(player);
-			m_pulseTime = step;
+			PulseTime = step;
 			if (step > 0.0f) {
-				m_invPulseTime = 1.0f / step;
+				InvPulseTime = 1.0f / step;
 			}
 		}
 		alphaA = 1.0f;
 		break;
 	case tHUDWeaponCountDown: {
 		int wrapped = 0;
-		if (m_pulseTime + m_pulseTime < m_weaponTimer) {
-			m_weaponTimer = 0.0f;
+		if (PulseTime + PulseTime < WeaponTimer) {
+			WeaponTimer = 0.0f;
 			wrapped = 1;
-			m_pulseCount = m_pulseCount + 1;
+			PulseCount = PulseCount + 1;
 			if (kind != tHUDWeaponStatusFired) {
-				m_weaponCountDownTimer = 0.0f;
-				m_countDownTime = g_weaponPulseTime;
-				m_pulseTime = g_weaponPulseTime;
-				m_invPulseTime = 1.0f / g_weaponPulseTime;
+				WeaponCountDownTimer = 0.0f;
+				CountDownTime = g_weaponPulseTime;
+				PulseTime = g_weaponPulseTime;
+				InvPulseTime = 1.0f / g_weaponPulseTime;
 			}
 		}
-		if (m_weaponCountDownTimer <= 0.0f) {
-			int number = m_weaponTimerCount;
+		if (WeaponCountDownTimer <= 0.0f) {
+			int number = WeaponTimerCount;
 			if (number <= 6) {
 				rectA = 7;
 				if (number != 6) {
 					rectA = number + 0xf;
 				}
 				if (number == 0) {
-					rectB = m_lastWeaponID + 7;
+					rectB = LastWeaponID + 7;
 				}
 				else {
 					rectB = number + 0xe;
 				}
-				m_weaponCountDownTimer = m_countDownTime;
-				m_weaponTimerCount = number + 1;
-				m_pulseCount = 0;
+				WeaponCountDownTimer = CountDownTime;
+				WeaponTimerCount = number + 1;
+				PulseCount = 0;
 			}
 		}
-		float phase = m_invPulseTime * m_weaponTimer * 0.5f;
+		float phase = InvPulseTime * WeaponTimer * 0.5f;
 		float wave = phase + phase;
 		if (wave > 1.0f) {
 			wave = 2.0f - wave;
 		}
 		scaleB = scaleA = (g_unk0x530774 - 1.0f) * wave + 1.0f;
-		if (m_pulseCount == 0) {
+		if (PulseCount == 0) {
 			alphaA = g_weaponPulseAlpha * phase;
 			alphaB = (1.0f - phase) * g_weaponPulseAlpha;
 		}
@@ -1804,57 +1804,57 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			alphaA = g_weaponPulseAlpha;
 			alphaB = 0.0f;
 		}
-		m_weaponCountDownTimer = m_weaponCountDownTimer - p_time;
-		m_weaponTimer = p_time + m_weaponTimer;
-		if (m_weaponTimerCount > 6 && wrapped) {
-			m_weaponMode = tHUDWeaponFlash;
-			m_weaponTimer = 0.0f;
-			m_weaponCountDownTimer = 0.0f;
+		WeaponCountDownTimer = WeaponCountDownTimer - p_time;
+		WeaponTimer = p_time + WeaponTimer;
+		if (WeaponTimerCount > 6 && wrapped) {
+			WeaponMode = tHUDWeaponFlash;
+			WeaponTimer = 0.0f;
+			WeaponCountDownTimer = 0.0f;
 		}
 		break;
 	}
 	case tHUDWeaponFlash:
-		if (m_weaponTimer > 0.2f) {
-			m_weaponMode = tHUDWeaponIdle;
-			m_weaponTimer = 0.0f;
+		if (WeaponTimer > 0.2f) {
+			WeaponMode = tHUDWeaponIdle;
+			WeaponTimer = 0.0f;
 			alphaA = 1.0f;
 		}
 		else {
-			float pulse = m_weaponTimer * 5.0f;
+			float pulse = WeaponTimer * 5.0f;
 			alphaA = pulse * (1.0f - g_weaponPulseAlpha) + g_weaponPulseAlpha;
-			m_weaponTimer = p_time + m_weaponTimer;
+			WeaponTimer = p_time + WeaponTimer;
 		}
 		break;
 	default:
 		alphaA = 1.0f;
 		rectA = 7;
 		if (kind != tHUDWeaponStatusNone) {
-			m_weaponMode = tHUDWeaponCycling;
-			m_weaponTimer = 100.0f;
-			m_lastWeaponID = 0;
-			m_numWeaponsCycled = 0;
-			m_weaponsCycleChangeTime = g_unk0x530760;
+			WeaponMode = tHUDWeaponCycling;
+			WeaponTimer = 100.0f;
+			LastWeaponID = 0;
+			NumWeaponsCycled = 0;
+			WeaponsCycleChangeTime = g_unk0x530760;
 		}
 		break;
 	}
 
 	if (rectA != -1) {
-		cTextureRect* entry = gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(rectA);
-		m_sprites[14]->SetTextureRect(*entry);
+		cTextureRect* entry = gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(rectA);
+		pOverlays[14]->SetTextureRect(*entry);
 	}
 	if (rectB != -1) {
-		cTextureRect* entry = gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(rectB);
-		m_sprites[15]->SetTextureRect(*entry);
+		cTextureRect* entry = gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(rectB);
+		pOverlays[15]->SetTextureRect(*entry);
 	}
-	m_sprites[14]->SetAlpha((int) (alphaA * 255.0f));
-	m_sprites[15]->SetAlpha((int) (alphaB * 255.0f));
+	pOverlays[14]->SetAlpha((int) (alphaA * 255.0f));
+	pOverlays[15]->SetAlpha((int) (alphaB * 255.0f));
 	cHUDManager* mgr = m_manager;
-	sPoint sizeA = *mgr->m_positions.GetHUDPosition(0xd);
+	sPoint sizeA = *mgr->HUDPositions.GetHUDPosition(0xd);
 	sPoint sizeB = sizeA;
 	sizeA *= scaleA;
 	sizeB *= scaleB;
-	m_sprites[14]->SetSize(sizeA);
-	m_sprites[15]->SetSize(sizeB);
+	pOverlays[14]->SetSize(sizeA);
+	pOverlays[15]->SetSize(sizeB);
 }
 
 // GLOBAL: LEGORACERS2 0x530778
@@ -1873,28 +1873,28 @@ const float g_unk0x530784 = 0.1f;
 void cHUD::UpdateStealWeaponIcons()
 {
 	int hide = 0;
-	cWeaponsManager* table = gTheGameManager.m_pWeaponsManager;
-	cLegoWeapon* me = table->DoesRacerHaveAWeapon(m_pRacer);
+	cWeaponsManager* table = gTheGameManager.pWeaponsManager;
+	cLegoWeapon* me = table->DoesRacerHaveAWeapon(pRacer);
 	if (me == 0) {
 		hide = 1;
 	}
 	else {
-		if (me->m_kind != tWeaponStealth) {
+		if (me->m_Kind != tWeaponStealth) {
 			hide = 1;
 		}
-		if (me->m_state != tWeaponStateInUse || me->m_subState != 1) {
+		if (me->m_State != tWeaponStateInUse || me->m_SubState != 1) {
 			hide = 1;
 		}
 	}
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		cLegoRacer* car = gpRaceData->m_pRacer[i];
-		if (car != m_pRacer) {
+		if (car != pRacer) {
 			int show = 0;
-			cOverlay* sprite = m_sprites[26 + i];
+			cOverlay* sprite = pOverlays[26 + i];
 			cLegoWeapon* player;
 			sPoint pos;
 			float distance;
-			if (!hide && (player = table->DoesRacerHaveAWeapon(car)) != 0 && player->m_state == tWeaponStateReady) {
+			if (!hide && (player = table->DoesRacerHaveAWeapon(car)) != 0 && player->m_State == tWeaponStateReady) {
 				cObject* body = car->GetCurrentMobile();
 				if (CalcScreenPosOfObject(body, pos, distance) != 0) {
 					float clamped = distance;
@@ -1905,13 +1905,13 @@ void cHUD::UpdateStealWeaponIcons()
 						clamped = g_unk0x53077c;
 					}
 					float scale = (g_unk0x530780 * g_stealIconMinDistance) / clamped;
-					pos.m_y = pos.m_y - g_unk0x530784 * scale;
+					pos.m_Y = pos.m_Y - g_unk0x530784 * scale;
 					sprite->SetPosition(pos);
 					cHUDManager* mgr = m_manager;
-					sPoint size = *mgr->m_positions.GetHUDPosition(0xd);
+					sPoint size = *mgr->HUDPositions.GetHUDPosition(0xd);
 					size *= scale;
 					sprite->SetSize(size);
-					sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7 + player->m_kind));
+					sprite->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(7 + player->m_Kind));
 					sprite->SetAlpha(0x7f);
 					show = 1;
 				}
@@ -1925,9 +1925,9 @@ void cHUD::UpdateStealWeaponIcons()
 void cHUD::UpdateTarget()
 {
 	int shown = 0;
-	cOverlay* sprite = m_sprites[16];
-	cLegoWeapon* player = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon(m_pRacer);
-	m_texts[15]->SetText(-1, 0, 0);
+	cOverlay* sprite = pOverlays[16];
+	cLegoWeapon* player = gTheGameManager.pWeaponsManager->DoesRacerHaveAWeapon(pRacer);
+	pStrings[15]->SetText(-1, 0, 0);
 	if (player) {
 		cLegoRacer* car;
 		if (player->GetWeaponTarget(car)) {
@@ -1938,21 +1938,21 @@ void cHUD::UpdateTarget()
 				sprite->SetPosition(pos);
 				shown = 1;
 			}
-			int place = car->m_raceProgress->GetRacePosition();
+			int place = car->m_pRaceProgress->GetRacePosition();
 			if (place >= 1 && place <= 8) {
 				char buffer[8];
 				sprintf(buffer, ": %d", place);
 				int id = GetSTNDTHTextID(place);
-				cTextString* text = m_texts[15];
-				text->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
+				cTextString* text = pStrings[15];
+				text->SetFont(*gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal]);
 				text->SetLayer(4);
 				cHUDManager* mgr = m_manager;
-				text->SetScale(mgr->m_positions.GetHUDPosition(0x30)->m_x);
+				text->SetScale(mgr->HUDPositions.GetHUDPosition(0x30)->m_X);
 				text->SetText(0x347, 8, 0);
 				text->CatText((unsigned char*) buffer, 0);
 				text->CatText(id, 0);
 				mgr = m_manager;
-				text->SetPosition(*mgr->m_positions.GetHUDPosition(0x2f), -1);
+				text->SetPosition(*mgr->HUDPositions.GetHUDPosition(0x2f), -1);
 			}
 		}
 	}
@@ -1965,20 +1965,20 @@ const double g_unk0x530938 = 0.001f; // the original widens the float constant
 // FUNCTION: LEGORACERS2 0x432c30
 int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_distance)
 {
-	m_pCamera->Use();
-	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
-		Vector delta = *p_object->m_pPhysicsObject->GetPos();
-		Vector* camPos = (*m_pCamera).GetPos();
+	pCamera->Use();
+	if (p_object->IsVisible() != 0 && p_object->pPhysicsObject != 0) {
+		Vector delta = *p_object->pPhysicsObject->GetPos();
+		Vector* camPos = (*pCamera).GetPos();
 		delta -= *camPos;
 		Matrix transposed;
-		transposed.Transpose(*(*m_pCamera).GetMatrix());
+		transposed.Transpose(*(*pCamera).GetMatrix());
 		Vector local = delta;
 		local *= transposed;
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
-			float x = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatMirrorMode)) ? local.m_x * -1.0f : local.m_x;
-			p_screen.m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
-			p_screen.m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
+			float x = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatMirrorMode)) ? local.m_x * -1.0f : local.m_x;
+			p_screen.m_X = x * m_ScreenProjectionScaleX * inverse + 0.5f;
+			p_screen.m_Y = 0.5f - local.m_y * m_ScreenProjectionScaleY * inverse;
 			float dist = delta.GetLength();
 			p_distance = dist;
 			return 1;
@@ -1992,13 +1992,13 @@ void cHUD::ClearHUD()
 {
 	int i;
 	for (i = 0; i < 0x11; i++) {
-		if (m_texts[i]) {
-			m_texts[i]->SetText(-1, 0, 0);
+		if (pStrings[i]) {
+			pStrings[i]->SetText(-1, 0, 0);
 		}
 	}
 	for (i = 0; i < 0x3b; i++) {
-		if (m_sprites[i]) {
-			m_sprites[i]->SetVisibility(0);
+		if (pOverlays[i]) {
+			pOverlays[i]->SetVisibility(0);
 		}
 	}
 	if (pCPArrow) {
@@ -2027,7 +2027,7 @@ int cHUD::GetSTNDTHTextID(int p_place)
 
 // FUNCTION: LEGORACERS2 0x432e40
 cHUDManager::cHUDManager(sInitHUDManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), HUDMode((eHUDMode) p_desc->m_mode)
+	: cObject(tGeneral, p_desc, 0), HUDMode((eHUDMode) p_desc->m_Mode)
 {
 	for (int i = 0; i < 2; i++) {
 		pHUDs[i] = 0;
@@ -2046,25 +2046,25 @@ cHUDManager::~cHUDManager()
 void cHUDManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_positions.InitialiseHUDPositions();
-	gTheGameManager.m_pOverlayTextureManager->LoadHUDTextures(HUDMode);
+	HUDPositions.InitialiseHUDPositions();
+	gTheGameManager.pOverlayTextureManager->LoadHUDTextures(HUDMode);
 	if (HUDMode == HUDModeRace) {
 		CalcMapParameters();
 	}
 
 	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sInitHUD desc(head, this);
-	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
-		m_count = 2;
+	if (gpRaceData->GameType == tGameTypeSplitScreen) {
+		NumHUDs = 2;
 	}
 	else {
-		m_count = 1;
+		NumHUDs = 1;
 	}
 
-	for (int i = 0; i < m_count; i++) {
+	for (int i = 0; i < NumHUDs; i++) {
 		char name[0x10];
 		sprintf(name, "HUD %d", i);
-		desc.m_name = String24(name);
+		desc.ObjName = String24(name);
 		cHUD* hud = new cHUD(&desc);
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
@@ -2076,19 +2076,19 @@ void cHUDManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x433000
 void cHUDManager::ShutDownObject()
 {
-	for (int i = m_count - 1; i >= 0; i--) {
+	for (int i = NumHUDs - 1; i >= 0; i--) {
 		pHUDs[i]->ShutDownObject();
 		delete pHUDs[i];
 	}
-	gTheGameManager.m_pOverlayTextureManager->RemoveHUDTextures(HUDMode);
+	gTheGameManager.pOverlayTextureManager->RemoveHUDTextures(HUDMode);
 	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x433050
 void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 {
-	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_hudState == HUDStateInactive) {
+	for (int i = 0; i < NumHUDs; i++) {
+		if (pHUDs[i]->HudState == HUDStateInactive) {
 			pHUDs[i]->StartHUD(p_car);
 			return;
 		}
@@ -2098,8 +2098,8 @@ void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 // FUNCTION: LEGORACERS2 0x433090
 void cHUDManager::ClearAllHUDs()
 {
-	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_hudState != HUDStateInactive) {
+	for (int i = 0; i < NumHUDs; i++) {
+		if (pHUDs[i]->HudState != HUDStateInactive) {
 			pHUDs[i]->EndHUD();
 		}
 	}
@@ -2108,8 +2108,8 @@ void cHUDManager::ClearAllHUDs()
 // FUNCTION: LEGORACERS2 0x4330c0
 void cHUDManager::SetHUDArrowEnabled(cLegoRacer* p_car, int p_flag)
 {
-	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_pRacer == p_car) {
+	for (int i = 0; i < NumHUDs; i++) {
+		if (pHUDs[i]->pRacer == p_car) {
 			cGreenHudArrowThing* arrow = pHUDs[i]->pCPArrow;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, p_flag);
@@ -2122,8 +2122,8 @@ void cHUDManager::SetHUDArrowEnabled(cLegoRacer* p_car, int p_flag)
 // FUNCTION: LEGORACERS2 0x433130
 void cHUDManager::NotifyBonusHasBeenAwarded()
 {
-	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_hudState != HUDStateInactive) {
+	for (int i = 0; i < NumHUDs; i++) {
+		if (pHUDs[i]->HudState != HUDStateInactive) {
 			pHUDs[i]->SetUpCarUpgrades();
 		}
 	}
@@ -2136,45 +2136,45 @@ void cGreenHudArrowThing::InitialiseObject()
 {
 	cMaterialProps material;
 	cGeneralMobile::InitialiseObject();
-	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sMaterialColourValue(2.0f, 2.0f, 2.0f, 2.0f);
-	material.m_specular = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.5f);
-	material.m_emissive = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.75f);
-	material.m_power = 10.0f;
-	material.m_transparency = 0.0f;
-	material.m_transparencyType = tAdditiveAlphaOptimised;
-	m_materialIndex = gpRenderer->LoadMaterial(material, 1);
+	material.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sMaterialColourValue(2.0f, 2.0f, 2.0f, 2.0f);
+	material.m_Specular = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.5f);
+	material.m_Emissive = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.75f);
+	material.m_Power = 10.0f;
+	material.m_Transparency = 0.0f;
+	material.m_TransparencyType = tAdditiveAlphaOptimised;
+	MaterialIndex = gpRenderer->LoadMaterial(material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
 void cGreenHudArrowThing::ShutDownObject()
 {
-	gpRenderer->UnloadMaterial(m_materialIndex);
+	gpRenderer->UnloadMaterial(MaterialIndex);
 	cGeneralMobile::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4332d0
 void cGreenHudArrowThing::Render()
 {
-	if (m_renderInAllCameras || gpCurrentCamera == m_pRenderCam) {
+	if (m_RenderInAllCameras || gpCurrentCamera == m_pRenderCam) {
 		if (IsVisible() == 1) {
-			if (m_onTop == 1) {
+			if (OnTop == 1) {
 				SetZTesting(0);
-				Vector* centre = &m_pRenderObject->m_bounds->m_centre;
+				Vector* centre = &pRenderObject->pBounds->Centre;
 				Vector saved = *centre;
 				Matrix matrix;
-				matrix = gpCurrentCamera->m_rot;
-				Vector dir = Vector(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
-				Vector pos = gpCurrentCamera->m_pos;
+				matrix = gpCurrentCamera->RenderOri;
+				Vector dir = Vector(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]);
+				Vector pos = gpCurrentCamera->RenderPos;
 				pos += dir;
-				m_pRenderObject->m_bounds->m_centre = pos;
-				m_pRenderObject->Render();
-				centre = &m_pRenderObject->m_bounds->m_centre;
+				pRenderObject->pBounds->Centre = pos;
+				pRenderObject->Render();
+				centre = &pRenderObject->pBounds->Centre;
 				*centre = saved;
 				return;
 			}
 			SetZTesting(1);
-			m_pRenderObject->Render();
+			pRenderObject->Render();
 		}
 	}
 }
@@ -2182,15 +2182,15 @@ void cGreenHudArrowThing::Render()
 // FUNCTION: LEGORACERS2 0x433400
 void cGreenHudArrowThing::SetZTesting(int p_a)
 {
-	cModel* model = m_pRenderObject->m_pModel;
-	int groups = model->m_numGroups;
+	cModel* model = pRenderObject->pModel;
+	int groups = model->NumDetailLevels;
 	for (int i = 0; i < groups; i++) {
-		sModelGroup* group = &model->m_groups[i];
-		cRenderGroup* meshes = group->m_meshes;
-		int numMeshes = group->m_numMeshes;
+		sModelGroup* group = &model->pDetailLevels[i];
+		cRenderGroup* meshes = group->pRenderGroups;
+		int numMeshes = group->NumRenderGroups;
 		for (int j = 0; j < numMeshes; j++) {
-			meshes[j].m_flags.m_effects.m_noZTesting = (p_a == 0);
-			meshes[j].FUN_inline_SetMaterial(m_materialIndex);
+			meshes[j].Effects.m_Effects.NoZTesting = (p_a == 0);
+			meshes[j].FUN_inline_SetMaterial(MaterialIndex);
 		}
 	}
 }

@@ -10,7 +10,7 @@
 // SIZE 0x04
 class cMMTimer {
 public:
-	cMMTimer() : m_period(0) {}
+	cMMTimer() : m_Period(0) {}
 
 	static int Start();   // point g_pTimer at g_timer and request the timer resolution
 	int BeginPeriod();    // timeBeginPeriod
@@ -23,7 +23,7 @@ public:
 	HANDLE LockNamedMutex(LPCSTR p_name, int p_wait); // open and wait; 0 if it could not be taken
 	void UnlockNamedMutex(HANDLE* p_mutex);           // release and close
 
-	UINT m_period; // 0x00 timer resolution passed to timeBeginPeriod, 0 when not started
+	UINT m_Period; // 0x00 timer resolution passed to timeBeginPeriod, 0 when not started
 };
 
 extern cMMTimer g_timer;

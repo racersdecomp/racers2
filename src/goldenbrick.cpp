@@ -61,10 +61,10 @@ cObjectFactory* pRegisterGoldenBrick = &RegisterGoldenBrick;
 
 // FUNCTION: LEGORACERS2 0x43b4e0
 cGoldenBrick::cGoldenBrick(sInitGoldenBrick* p_desc)
-	: cGeneralStatic(9, p_desc), m_state(tBrickStateIdle), m_fade(0.0f), m_inst(0), m_angle(0.0f), m_counter(0)
+	: cGeneralStatic(9, p_desc), m_State(tBrickStateIdle), m_Fade(0.0f), m_pInst(0), m_Angle(0.0f), m_Counter(0)
 {
 	for (int i = 0; i < 2; i++) {
-		m_shards[i] = 0;
+		m_Shards[i] = 0;
 	}
 }
 
@@ -78,40 +78,40 @@ int cGoldenBrick::GetObjectSize()
 void cGoldenBrick::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		if (((cStoryManager*) gTheGameManager.m_pStoryManager)->RegisterGoldenBrick(this)) {
+		if (((cStoryManager*) gTheGameManager.pStoryManager)->RegisterGoldenBrick(this)) {
 			StartFade(1);
 
-			m_inst = new cRenderObject(this, g_emptyName);
+			m_pInst = new cRenderObject(this, g_emptyName);
 
 			char name[] = "game data\\common\\models\\Pickups\\gbshard_01.MD2";
 			for (int i = 0; i < 2; i++) {
 				name[40] = (char) ((i + 1) / 10) + '0';
 				name[41] = (char) ((i + 1) % 10) + '0';
-				m_shards[i] = cModel::Read(name, 0, 0, 0);
+				m_Shards[i] = cModel::Read(name, 0, 0, 0);
 			}
 
-			m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-			m_counter = 0;
-			CalculateRotationQuat(m_spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
-			CalculateRotationQuat(m_step, Vector(0.0f, -1.0f, 0.0f), (((cGoldenBrick::m_ShardRotSpeed * g_pi) + (cGoldenBrick::m_ShardRotSpeed * g_pi)) * (1.0f / 60.0f)) * cAtomPhysics::PhysicsDeltaTime);
-			CalculateRotationQuat(m_tilt, Vector(1.0f, 0.0f, 0.0f), g_shardTiltRadians);
+			m_Rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+			m_Counter = 0;
+			CalculateRotationQuat(m_Spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
+			CalculateRotationQuat(m_Step, Vector(0.0f, -1.0f, 0.0f), (((cGoldenBrick::m_ShardRotSpeed * g_pi) + (cGoldenBrick::m_ShardRotSpeed * g_pi)) * (1.0f / 60.0f)) * cAtomPhysics::PhysicsDeltaTime);
+			CalculateRotationQuat(m_Tilt, Vector(1.0f, 0.0f, 0.0f), g_shardTiltRadians);
 		}
 		else {
 			SwitchVisOnOff(0);
 		}
 
-		m_spawnTimer = 0.0f;
-		m_spawnInterval = 20.0f;
-		m_head = 0;
-		m_count = 0x55;
+		m_SpawnTimer = 0.0f;
+		m_SpawnInterval = 20.0f;
+		m_Head = 0;
+		m_Count = 0x55;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_nodes = (cParticle**) mm->GetMemory(m_count * 4, "Golden brick dust particles");
+		m_ppNodes = (cParticle**) mm->GetMemory(m_Count * 4, "Golden brick dust particles");
 		int j;
-		for (j = 0; j < m_count; j++) {
-			m_nodes[j] = 0;
+		for (j = 0; j < m_Count; j++) {
+			m_ppNodes[j] = 0;
 		}
 
-		m_texture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
+		m_Texture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 	}
 
 	cGeneralStatic::InitialiseObject();
@@ -121,56 +121,56 @@ void cGoldenBrick::InitialiseObject()
 void cGoldenBrick::ShutDownObject()
 {
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	cRenderer::Instance()->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_Texture, 1);
 
 	int i;
-	for (i = 0; i < m_count; i++) {
-		gParticleManager.FreeParticle(m_nodes[i]);
-		m_nodes[i] = 0;
+	for (i = 0; i < m_Count; i++) {
+		gParticleManager.FreeParticle(m_ppNodes[i]);
+		m_ppNodes[i] = 0;
 	}
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_nodes);
+	mm->FreeMemory(m_ppNodes);
 
 	for (i = 1; i >= 0; i--) {
-		if (m_shards[i]) {
-			ModelTracker.DeleteModel(m_shards[i]);
-			m_shards[i] = 0;
+		if (m_Shards[i]) {
+			ModelTracker.DeleteModel(m_Shards[i]);
+			m_Shards[i] = 0;
 		}
 	}
 
-	if (m_inst) {
-		delete m_inst;
-		m_inst = 0;
+	if (m_pInst) {
+		delete m_pInst;
+		m_pInst = 0;
 	}
 
-	if (gTheGameManager.m_pStoryManager) {
-		((cStoryManager*) gTheGameManager.m_pStoryManager)->UnregisterGoldenBrick(this);
+	if (gTheGameManager.pStoryManager) {
+		((cStoryManager*) gTheGameManager.pStoryManager)->UnregisterGoldenBrick(this);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::UpdateObject(float p_time)
 {
-	if (m_state) {
-		m_rot *= m_step;
-		m_counter++;
-		if (m_counter >= 0x2000) {
-			m_rot.Normalise();
-			m_counter = 0;
+	if (m_State) {
+		m_Rot *= m_Step;
+		m_Counter++;
+		if (m_Counter >= 0x2000) {
+			m_Rot.Normalise();
+			m_Counter = 0;
 		}
 
-		m_angle = g_brickSpinSpeed * p_time + m_angle;
-		if (m_angle > g_pi * 2.0f) {
-			m_angle -= g_pi * 2.0f;
+		m_Angle = g_brickSpinSpeed * p_time + m_Angle;
+		if (m_Angle > g_pi * 2.0f) {
+			m_Angle -= g_pi * 2.0f;
 		}
 
-		m_spawnTimer = cAtomPhysics::PhysicsDeltaMS + m_spawnTimer;
-		while (m_spawnTimer > m_spawnInterval) {
-			m_spawnTimer -= m_spawnInterval;
-			cParticle** slot = &m_nodes[m_head];
-			m_head++;
-			if (m_head == m_count) {
-				m_head = 0;
+		m_SpawnTimer = cAtomPhysics::PhysicsDeltaMS + m_SpawnTimer;
+		while (m_SpawnTimer > m_SpawnInterval) {
+			m_SpawnTimer -= m_SpawnInterval;
+			cParticle** slot = &m_ppNodes[m_Head];
+			m_Head++;
+			if (m_Head == m_Count) {
+				m_Head = 0;
 			}
 
 			if (!*slot) {
@@ -182,7 +182,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = cRandom::GetRandomWrapper();
 				float twoPi = (g_pi * 2.0f);
-				float phi = (random->m_float1.rand() * twoPi); // match-only: one paren layer = T+1, flips the RNG imul operand order
+				float phi = (random->m_Float1.rand() * twoPi); // match-only: one paren layer = T+1, flips the RNG imul operand order
 				float theta = FUN_inline_NonCriticalScaled(TWO_PI);
 				float sinTheta = sinf(theta);
 
@@ -193,42 +193,42 @@ int cGoldenBrick::UpdateObject(float p_time)
 
 				offset += *GetPos();
 
-				node->m_xSize = 0.25f;
-				node->m_ySize = 0.25f;
+				node->XSize = 0.25f;
+				node->YSize = 0.25f;
 				node->GetPosition() = offset;
-				node->m_maxSize = 0.5f;
-				node->m_colourStore = cBGRA(0xffffff00);
-				node->m_transparency = tSaturativeColour;
-				node->m_texture = cTextureRect(m_texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+				node->MaxSize = 0.5f;
+				node->ColourStore = cBGRA(0xffffff00);
+				node->Transparency = tSaturativeColour;
+				node->Texture = cTextureRect(m_Texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 				node->m_userInts[0] = 0x800000;
 				int life = FloatToInt(cAtomPhysics::Physics30FPSRatio * 50.0f);
 				node->m_userInts[1] = node->m_userInts[0] / life;
 			}
 		}
 
-		cParticle** p = m_nodes;
-		for (int i = 0; i < m_count; i++, p++) {
+		cParticle** p = m_ppNodes;
+		for (int i = 0; i < m_Count; i++, p++) {
 			cParticle* node = *p;
 			if (node) {
 				node->m_userInts[0] -= node->m_userInts[1];
 			}
 		}
 
-		switch (m_state) { // LS9: sub/dec chain, case 3 body laid out first
+		switch (m_State) { // LS9: sub/dec chain, case 3 body laid out first
 		case tBrickStateFadingIn:
-			m_fade = g_brickFadeRate * p_time + m_fade;
-			if (m_fade > 1.0f) {
-				m_state = tBrickStateIdle;
-				m_fade = 1.0f;
+			m_Fade = g_brickFadeRate * p_time + m_Fade;
+			if (m_Fade > 1.0f) {
+				m_State = tBrickStateIdle;
+				m_Fade = 1.0f;
 				SwitchVisOnOff(0);
 				return 0;
 			}
 			break;
 		case tBrickStateFadingOut:
-			m_fade -= g_brickFadeRate * p_time;
-			if (m_fade < 0.0f) {
-				m_state = tBrickStateCollected;
-				m_fade = 0.0f;
+			m_Fade -= g_brickFadeRate * p_time;
+			if (m_Fade < 0.0f) {
+				m_State = tBrickStateCollected;
+				m_Fade = 0.0f;
 			}
 			break;
 		}
@@ -248,24 +248,24 @@ float cRandqfloat::rand()
 // FUNCTION: LEGORACERS2 0x43bce0
 void cGoldenBrick::Render()
 {
-	if (m_state && m_pRenderObject) {
+	if (m_State && pRenderObject) {
 		if (IsVisible()) {
-			if (m_fade > 0.0f) {
-				FUN_inline_SetFade(m_pRenderObject, m_fade);
+			if (m_Fade > 0.0f) {
+				FUN_inline_SetFade(pRenderObject, m_Fade);
 			}
 
-			m_pRenderObject->Render();
+			pRenderObject->Render();
 
 			Vector base = *GetPos();
 			base.m_y = cGoldenBrick::m_ShardOffsetY + base.m_y;
 			Vector offset(0.0f, 0.0f, cGoldenBrick::m_ShardRadius);
 
 			Matrix matrix;
-			matrix = m_rot;
+			matrix = m_Rot;
 			offset *= matrix;
 
-			Quaternion q = m_rot;
-			float angle = m_angle;
+			Quaternion q = m_Rot;
+			float angle = m_Angle;
 
 			int i = 0;
 			do {
@@ -274,22 +274,22 @@ void cGoldenBrick::Render()
 				shardPos.m_y = sinf(angle) * cGoldenBrick::m_ShardBounceSize + shardPos.m_y;
 
 				Quaternion shardRot = q;
-				shardRot *= m_tilt;
-				RenderShard(shardPos, shardRot, m_shards[i & 1]);
+				shardRot *= m_Tilt;
+				RenderShard(shardPos, shardRot, m_Shards[i & 1]);
 
 				if (i == 5) {
 					break;
 				}
 
-				matrix = m_spin;
+				matrix = m_Spin;
 				offset *= matrix;
-				q *= m_spin;
+				q *= m_Spin;
 				angle = cGoldenBrick::m_ShardBounceDeltaAng + angle;
 				i++;
 			} while (i < m_NumShards);
 
 			int group = gpRenderer->GetZOrder(GetPos());
-			cRenderer::Instance()->m_caches[0]->Add(tGenericObject, 0, this, group);
+			cRenderer::Instance()->Caches[0]->Add(tGenericObject, 0, this, group);
 		}
 	}
 }
@@ -299,23 +299,23 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 {
 	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 
-	cParticle** p = m_nodes;
+	cParticle** p = m_ppNodes;
 	int i = 0;
-	for (; i < m_count; i++, p++) {
+	for (; i < m_Count; i++, p++) {
 		if (*p) {
-			gpRenderer->SetupParticleRendering((*p)->m_texture.m_page, (*p)->m_transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->SetupParticleRendering((*p)->Texture.Page, (*p)->Transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
 
-	for (; i < m_count; i++, p++) {
+	for (; i < m_Count; i++, p++) {
 		if (*p) {
 			int age = (*p)->m_userInts[0];
 			if (age > 0) {
 				cBGRA color = (*p)->GetColourStore();
 				int index = (age >> 16) & 0xff;
 				color *= SineLookup(index);
-				(*p)->m_colour = color;
+				(*p)->Colour = color;
 				cRenderer::Instance()->RenderParticle(**p);
 			}
 		}
@@ -327,30 +327,30 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 // FUNCTION: LEGORACERS2 0x43c060
 void cGoldenBrick::RenderShard(const Vector& p_pos, const Quaternion& p_rot, cModel* p_model)
 {
-	cRenderObject* saved = m_pRenderObject;
-	m_pRenderObject = m_inst;
-	m_pRenderObject->SetPosition(p_pos);
-	m_pRenderObject->SetOrientation(p_rot);
-	m_pRenderObject->m_pModel = p_model;
+	cRenderObject* saved = pRenderObject;
+	pRenderObject = m_pInst;
+	pRenderObject->SetPosition(p_pos);
+	pRenderObject->SetOrientation(p_rot);
+	pRenderObject->pModel = p_model;
 
 	if (IsVisible() == 1) {
-		float dist = m_pRenderObject->m_dist;
-		m_pRenderObject->m_projectedRadius = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
-		m_pRenderObject->m_lights.m_lightMask = -1;
-		p_model->RenderDirectly(*m_pRenderObject);
+		float dist = pRenderObject->Dist;
+		pRenderObject->ProjectedRadius = gpRenderer->FUN_inline_Size(dist, p_model->Radius);
+		pRenderObject->Lights.LightMask = -1;
+		p_model->RenderDirectly(*pRenderObject);
 	}
 
-	m_pRenderObject->m_pModel = 0;
-	m_pRenderObject = saved;
+	pRenderObject->pModel = 0;
+	pRenderObject = saved;
 }
 
 // FUNCTION: LEGORACERS2 0x43c100
 int cGoldenBrick::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	if (m_state == tBrickStateCollected) {
-		cObject* other = p_contact->m_objects[0]->m_owner;
+	if (m_State == tBrickStateCollected) {
+		cObject* other = p_contact->m_Objects[0]->pOwner;
 		if (this == other) {
-			other = p_contact->m_objects[1]->m_owner;
+			other = p_contact->m_Objects[1]->pOwner;
 		}
 
 		other->ProcessMessage(g_hitAGoldenBrick, this);
@@ -364,12 +364,12 @@ void cGoldenBrick::StartFade(int p_collected)
 {
 	if (p_collected != 0) {
 		SwitchVisOnOff(1);
-		m_state = tBrickStateFadingOut;
-		m_fade = 1.0f;
+		m_State = tBrickStateFadingOut;
+		m_Fade = 1.0f;
 	}
 	else {
-		m_state = tBrickStateFadingIn;
-		m_fade = 0.0f;
+		m_State = tBrickStateFadingIn;
+		m_Fade = 0.0f;
 	}
 }
 

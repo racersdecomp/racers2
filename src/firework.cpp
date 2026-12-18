@@ -98,25 +98,25 @@ void cFireWork::Initialise()
 	m_pSFXCrackle->SetFlags(0x80);
 	m_pSFXCrackle->SetDirection(1.0f, 0.0f, 0.0f);
 
-	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", tMapTypeBase, -1, 1, 1);
-	cTextureRect tex(m_texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
-	m_tex = tex;
+	m_Texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", tMapTypeBase, -1, 1, 1);
+	cTextureRect tex(m_Texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+	Tex = tex;
 	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	m_pos = zero;
+	Pos = zero;
 	for (int i = 0; i < 256; i++) {
-		m_particles[i] = 0;
+		Particles[i] = 0;
 	}
 
-	m_state = tFireworkIdle;
+	State = tFireworkIdle;
 }
 
 // FUNCTION: LEGORACERS2 0x474d20
 void cFireWork::Shutdown()
 {
-	cParticle** slot = m_particles;
+	cParticle** slot = Particles;
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->SfxRemoveSound(m_pSFXCrackle);
 	sm->SfxRemoveSound(m_pSFXExplode2);
@@ -129,34 +129,34 @@ void cFireWork::Shutdown()
 		slot++;
 	}
 
-	cRenderer::Instance()->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_Texture, 1);
 }
 
 // Spawns one spark of the rocket's trail from the ring of 256 particles.
 // FUNCTION: LEGORACERS2 0x474db0
 void cFireWork::SetNextTrailParticle(Vector p_pos)
 {
-	cParticle* node = m_particles[m_next];
-	m_next++;
-	cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_int1;
-	rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
-	unsigned int green = rnd->m_seed & 0x7f;
-	if (m_next >= 0x100) {
-		m_next = 0;
+	cParticle* node = Particles[Next];
+	Next++;
+	cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_Int1;
+	rnd->m_Seed = rnd->m_Seed * rnd->m_Mul + rnd->m_Add;
+	unsigned int green = rnd->m_Seed & 0x7f;
+	if (Next >= 0x100) {
+		Next = 0;
 	}
 
 	cBGRA colour;
-	colour.m_blue = 0x34;
-	colour.m_green = (unsigned char) green;
-	colour.m_red = 0xfc;
-	colour.m_alpha = 0xff;
+	colour.Blue = 0x34;
+	colour.Green = (unsigned char) green;
+	colour.Red = 0xfc;
+	colour.Alpha = 0xff;
 	if (node) {
-		node->m_colour = colour;
-		node->m_userFloats[0] = cMobilePhysics::DeltaTime;
+		node->Colour = colour;
+		node->UserFloats[0] = cMobilePhysics::DeltaTime;
 		node->m_userInts[3] = 0;
 		node->GetPosition() = p_pos;
 		node->m_userInts[1] = tSparkBrighten;
-		node->m_userFloats[2] = 0.15f;
+		node->UserFloats[2] = 0.15f;
 		node->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
 	}
 }
@@ -164,7 +164,7 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 // FUNCTION: LEGORACERS2 0x474e70
 int cFireWork::Update()
 {
-	cParticle** slot = m_particles;
+	cParticle** slot = Particles;
 	int i;
 	if (!*slot) {
 		return 0;
@@ -179,86 +179,86 @@ int cFireWork::Update()
 	// (IMUL-OPERAND-ORDER: c2 decides it per pointer symbol).
 	cRandqfloat* stream;
 	cRandom* random = cRandom::GetRandomWrapper();
-	float velX = random->m_float1.FUN_inline_Range(-0.15f, 0.15f);
-	float velZ = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
+	float velX = random->m_Float1.FUN_inline_Range(-0.15f, 0.15f);
+	float velZ = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Range(-0.15f, 0.15f);
 	vel.m_x = velX;
 	vel.m_y = 0.0f;
 	vel.m_z = velZ;
 
-	int state = m_state;
+	int state = State;
 	switch (state) {
 	case tFireworkWaiting:
-		if (m_delay > 0.0f) {
-			m_delay -= cMobilePhysics::DeltaTime;
+		if (Delay > 0.0f) {
+			Delay -= cMobilePhysics::DeltaTime;
 			return 0;
 		}
 
 		{
 		cBGRA c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
-		cRandomInt* colourStream = &cRandom::GetRandomWrapper()->m_int1;
+		cRandomInt* colourStream = &cRandom::GetRandomWrapper()->m_Int1;
 		switch (colourStream->FUN_inline_Next() & 3) {
 		case 0:
 			c = cBGRA(0xc0, 0xc0, 0xc0, 0xff);
-			m_colour = c;
+			Colour = c;
 			break;
 		case 1:
 			c = cBGRA(0xc0, 0xc0, 0x40, 0xff);
-			m_colour = c;
+			Colour = c;
 			break;
 		case 2:
 			c = cBGRA(0x40, 0xc0, 0x40, 0xff);
-			m_colour = c;
+			Colour = c;
 			break;
 		case 3:
 			c = cBGRA(0xc0, 0x40, 0x40, 0xff);
-			m_colour = c;
+			Colour = c;
 			break;
 		}
 		}
 
 		m_pSFXLaunch->StartSound();
 		m_pSFXSqueal->StartSound();
-		m_rocketPos = m_pos;
-		m_rocketVel = vel;
-		m_state++;
+		RocketPos = Pos;
+		RocketVel = vel;
+		State++;
 		// fall through
 	case tFireworkRising:
 	case tFireworkRising2:
-		if (m_state == tFireworkRising) {
-			if (m_rocketVel.m_y < g_fwMaxRise) {
-				m_rocketVel.m_y += 0.045f;
+		if (State == tFireworkRising) {
+			if (RocketVel.m_y < g_fwMaxRise) {
+				RocketVel.m_y += 0.045f;
 			}
 			else {
-				m_state = tFireworkRising2;
+				State = tFireworkRising2;
 			}
 		}
 
-		if (!(m_rocketVel.m_y < 0.0f)) {
+		if (!(RocketVel.m_y < 0.0f)) {
 			break;
 		}
 
-		m_state++;
+		State++;
 		// fall through
 	case tFireworkExploding: {
 		int burst = 0;
-		switch (m_stage) {
+		switch (Stage) {
 		case tFireWorkBurst:
 			m_pSFXExplode1->StartSound();
-			m_crackle = 0;
-			m_stage = tFireWorkFragments;
+			Crackle = 0;
+			Stage = tFireWorkFragments;
 			burst = 1;
 			break;
 		case tFireWorkFragments:
 			m_pSFXExplode1->StartSound();
 			m_pSFXExplode2->StartSound();
-			m_stage = tFireWorkBanger;
-			gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateHotFragments(m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
-			m_state = tFireworkWaiting;
+			Stage = tFireWorkBanger;
+			gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateHotFragments(RocketPos, 4.0f, 12.0f, 0x200, Colour, 3.0f);
+			State = tFireworkWaiting;
 			break;
 		case tFireWorkBanger:
 			m_pSFXExplode2->StartSound();
-			m_crackle = 1;
-			m_stage = tFireWorkBurst;
+			Crackle = 1;
+			Stage = tFireWorkBurst;
 			burst = 1;
 			break;
 		}
@@ -266,15 +266,15 @@ int cFireWork::Update()
 		if (burst) {
 			float step2 = (g_pi + g_pi) * 0.0625f;
 			float step1 = g_pi * 0.0625f;
-			cBGRA colour = m_colour; // PS2: copied once, before the ring loop
+			cBGRA colour = Colour; // PS2: copied once, before the ring loop
 			for (i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
 				cRandom* skip = cRandom::GetRandomWrapper();
-				skip->m_int1.FUN_inline_Next();
+				skip->m_Int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						stream = &cRandom::GetRandomWrapper()->m_float1;
+						stream = &cRandom::GetRandomWrapper()->m_Float1;
 						float r = stream->FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
@@ -283,23 +283,23 @@ int cFireWork::Update()
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
 						(*slot)->SetColour(colour); // PS2 SetColour (by-value copy, then the store)
-						(*slot)->m_position = m_rocketPos;
-						(*slot)->m_velocity = dir;
+						(*slot)->Position = RocketPos;
+						(*slot)->Velocity = dir;
 						slot++;
-						slot[-1]->m_userFloats[0] = (r - 1.0f) * 2.0f;
+						slot[-1]->UserFloats[0] = (r - 1.0f) * 2.0f;
 						slot[-1]->m_userInts[1] = tSparkBrighten;
-						slot[-1]->m_userFloats[2] = 0.5f;
+						slot[-1]->UserFloats[2] = 0.5f;
 						slot[-1]->m_userInts[3] = 1;
 					}
 				}
 			}
 
-			m_state++;
+			State++;
 		}
 	}
 		// fall through
 	case tFireworkSettling: {
-		cParticle** scan = m_particles;
+		cParticle** scan = Particles;
 		i = 0;
 		while (i < 0x100 && (*scan)->m_userInts[1] == tSparkOff) {
 			i++;
@@ -307,20 +307,20 @@ int cFireWork::Update()
 		}
 
 		if (i == 0x100) {
-			m_state = tFireworkWaiting;
+			State = tFireworkWaiting;
 		}
 	}
 	}
 
-	if (m_state != tFireworkIdle && m_state < tFireworkExploding) {
-		m_rocketVel.m_y -= 0.025f;
-		Vector* rp = &m_rocketPos;
+	if (State != tFireworkIdle && State < tFireworkExploding) {
+		RocketVel.m_y -= 0.025f;
+		Vector* rp = &RocketPos;
 		w = *rp;
-		*rp += m_rocketVel;
+		*rp += RocketVel;
 		Vector v = *rp;
-		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
+		float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
-		gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(v, cBGRA(0x80, 0x80, 0x80, 0x80), 0.1f, size);
+		gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(v, cBGRA(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
 		w -= *rp;
 		float length = w.GetLength();
@@ -329,9 +329,9 @@ int cFireWork::Update()
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				stream = &cRandom::GetRandomWrapper()->m_float1;
+				stream = &cRandom::GetRandomWrapper()->m_Float1;
 				float jitterX = stream->GetScaledRand(0.3f);
-				float jitterZ = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
+				float jitterZ = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
 				v.m_x += jitterX - 0.15f;
 				v.m_z += jitterZ - 0.15f;
@@ -340,28 +340,28 @@ int cFireWork::Update()
 			} while (travelled < length);
 		}
 
-		m_pSFXLaunch->SetPosition(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
-		m_pSFXSqueal->SetPosition(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
-		m_pSFXExplode1->SetPosition(m_pos.m_x, m_pos.m_y, m_pos.m_z);
-		m_pSFXExplode2->SetPosition(m_pos.m_x, m_pos.m_y, m_pos.m_z);
-		m_pSFXCrackle->SetPosition(m_pos.m_x, m_pos.m_y, m_pos.m_z);
-		m_pSFXLaunch->SetVelocity(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
-		m_pSFXSqueal->SetVelocity(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
+		m_pSFXLaunch->SetPosition(RocketPos.m_x, RocketPos.m_y, RocketPos.m_z);
+		m_pSFXSqueal->SetPosition(RocketPos.m_x, RocketPos.m_y, RocketPos.m_z);
+		m_pSFXExplode1->SetPosition(Pos.m_x, Pos.m_y, Pos.m_z);
+		m_pSFXExplode2->SetPosition(Pos.m_x, Pos.m_y, Pos.m_z);
+		m_pSFXCrackle->SetPosition(Pos.m_x, Pos.m_y, Pos.m_z);
+		m_pSFXLaunch->SetVelocity(RocketVel.m_x, RocketVel.m_y, RocketVel.m_z);
+		m_pSFXSqueal->SetVelocity(RocketVel.m_x, RocketVel.m_y, RocketVel.m_z);
 		m_pSFXExplode1->SetVelocity(0.0f, 0.0f, 0.0f);
 		m_pSFXExplode2->SetVelocity(0.0f, 0.0f, 0.0f);
 		m_pSFXCrackle->SetVelocity(0.0f, 0.0f, 0.0f);
 	}
 
-	slot = m_particles;
+	slot = Particles;
 	for (i = 0; i < 0x100; i++, slot++) {
 		cParticle* p = *slot;
 		if (!p || p->m_userInts[1] == tSparkOff) {
 			continue;
 		}
 
-		int red = p->m_colour.m_red;
-		int green = p->m_colour.m_green;
-		int blue = p->m_colour.m_blue;
+		int red = p->Colour.Red;
+		int green = p->Colour.Green;
+		int blue = p->Colour.Blue;
 		Vector v = p->GetPosition();
 		w = p->GetVelocity();
 		v += w;
@@ -378,8 +378,8 @@ int cFireWork::Update()
 				blue += 4;
 			}
 
-			if (p->m_userFloats[2] < 0.3f) {
-				p->m_userFloats[2] += 0.04f;
+			if (p->UserFloats[2] < 0.3f) {
+				p->UserFloats[2] += 0.04f;
 			}
 
 			if (red < 0xff) {
@@ -420,8 +420,8 @@ int cFireWork::Update()
 				blue -= 2;
 			}
 
-			if (p->m_userFloats[2] > 0.0f) {
-				p->m_userFloats[2] -= 0.001f;
+			if (p->UserFloats[2] > 0.0f) {
+				p->UserFloats[2] -= 0.001f;
 			}
 
 			if (red > 0) {
@@ -446,33 +446,33 @@ int cFireWork::Update()
 			}
 
 			if (count == 0) {
-				p->m_userFloats[0] -= cMobilePhysics::DeltaTime;
-				if (p->m_userFloats[0] < 0.0f) {
-					if (m_crackle != 0 && p->m_userInts[3] == 1 && (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
+				p->UserFloats[0] -= cMobilePhysics::DeltaTime;
+				if (p->UserFloats[0] < 0.0f) {
+					if (Crackle != 0 && p->m_userInts[3] == 1 && (cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 3) == 0) {
 						green = 0xfa;
 						blue = 0xfa;
 						red = 0xfa;
-						p->m_userFloats[2] = 2.0f;
+						p->UserFloats[2] = 2.0f;
 						p->m_userInts[1]++; // tSparkFade -> tSparkFlash
 						if (i & 1) {
 							m_pSFXCrackle->StartSound();
 						}
 
-						gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
+						gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 					}
 					else {
 						p->m_userInts[1] = tSparkOff;
 					}
-					p->m_userFloats[0] = 0.0f;
+					p->UserFloats[0] = 0.0f;
 				}
 			}
 			break;
 		case tSparkFlash:
-			p->m_userFloats[2] -= 0.2f;
+			p->UserFloats[2] -= 0.2f;
 			red -= 0x19;
 			green -= 0x19;
 			blue -= 0x19;
-			if (p->m_userFloats[2] <= 0.0f) {
+			if (p->UserFloats[2] <= 0.0f) {
 				p->m_userInts[1] = tSparkOff;
 			}
 			break;
@@ -487,11 +487,11 @@ int cFireWork::Update()
 		}
 
 		p->GetPosition() = v;
-		p->FUN_inline_SetSize(p->m_userFloats[2], p->m_userFloats[2]);
+		p->FUN_inline_SetSize(p->UserFloats[2], p->UserFloats[2]);
 		p->GetVelocity() = w;
-		p->m_colour.m_red = (unsigned char) red;
-		p->m_colour.m_green = (unsigned char) green;
-		p->m_colour.m_blue = (unsigned char) blue;
+		p->Colour.Red = (unsigned char) red;
+		p->Colour.Green = (unsigned char) green;
+		p->Colour.Blue = (unsigned char) blue;
 	}
 
 	return 1;
@@ -500,22 +500,22 @@ int cFireWork::Update()
 // FUNCTION: LEGORACERS2 0x4758d0
 void cFireWork::Render()
 {
-	if (m_particles[0]) {
-		int h = cRenderer::Instance()->GetZOrder(&m_pos);
-		cRenderer::Instance()->m_caches[0]->Add(tEffectRenderer, 0, this, h);
+	if (Particles[0]) {
+		int h = cRenderer::Instance()->GetZOrder(&Pos);
+		cRenderer::Instance()->Caches[0]->Add(tEffectRenderer, 0, this, h);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x475900
 void cFireWork::RenderDirectly(void* p_a)
 {
-	cParticle** slot = m_particles;
+	cParticle** slot = Particles;
 	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_userInts[1] != tSparkOff) {
 			cParticle* first = *slot;
-			cRenderer::Instance()->SetupParticleRendering(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->SetupParticleRendering(first->Texture.Page, first->Transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_userInts[1] != tSparkOff) {
 					cRenderer::Instance()->RenderParticle(**slot);
@@ -531,25 +531,25 @@ void cFireWork::RenderDirectly(void* p_a)
 // FUNCTION: LEGORACERS2 0x4759a0
 void cFireWork::GetParticles(const Vector& p_pos)
 {
-	m_state = tFireworkIdle;
-	m_pos = p_pos;
-	m_stage = tFireWorkBurst;
-	m_next = 0;
-	m_crackle = 0;
-	if (!m_particles[0]) {
-		cParticle** slot = m_particles;
+	State = tFireworkIdle;
+	Pos = p_pos;
+	Stage = tFireWorkBurst;
+	Next = 0;
+	Crackle = 0;
+	if (!Particles[0]) {
+		cParticle** slot = Particles;
 		for (int i = 0x100; i != 0; i--) {
 			cParticle* node = gParticleManager.GetParticle();
 			*slot = node;
 			if (node) {
-				node->m_userFloats[0] = 0.0f;
+				node->UserFloats[0] = 0.0f;
 				node->m_userInts[1] = tSparkOff;
-				node->m_userFloats[2] = 0.0f;
+				node->UserFloats[2] = 0.0f;
 				node->m_userInts[3] = 0;
 				node->m_userInts[4] = 0;
-				node->m_transparency = tSaturativeColour;
-				node->m_maxSize = 1.0f;
-				node->m_texture = m_tex;
+				node->Transparency = tSaturativeColour;
+				node->MaxSize = 1.0f;
+				node->Texture = Tex;
 			}
 
 			slot++;
@@ -577,7 +577,7 @@ cFireWorkManager::~cFireWorkManager()
 void cFireWorkManager::Initialise()
 {
 	cFireWork** p = m_FireWorkSubManagers;
-	m_enabled = 0;
+	m_Enabled = 0;
 	for (int i = 0; i < 4; i++, p++) {
 		(*p)->Initialise();
 	}
@@ -594,7 +594,7 @@ void cFireWorkManager::Shutdown()
 // FUNCTION: LEGORACERS2 0x475af0
 int cFireWorkManager::Update()
 {
-	if (m_enabled == 0) {
+	if (m_Enabled == 0) {
 		return 1;
 	}
 
@@ -608,7 +608,7 @@ int cFireWorkManager::Update()
 // FUNCTION: LEGORACERS2 0x475b20
 void cFireWorkManager::Render()
 {
-	if (m_enabled != 0) {
+	if (m_Enabled != 0) {
 		for (int i = 0; i < 4; i++) {
 			m_FireWorkSubManagers[i]->Render();
 		}
@@ -620,8 +620,8 @@ void cFireWorkManager::MakeFireWork(Vector* p_pos, float p_delay)
 {
 	cFireWork** p = m_FireWorkSubManagers;
 	for (int i = 0; i < 4; i++, p++) {
-		if ((*p)->m_state == tFireworkIdle) {
-			(*p)->m_delay = p_delay;
+		if ((*p)->State == tFireworkIdle) {
+			(*p)->Delay = p_delay;
 			(*p)->GetParticles(*p_pos);
 			return;
 		}
@@ -632,8 +632,8 @@ void cFireWorkManager::MakeFireWork(Vector* p_pos, float p_delay)
 void cFireWorkManager::SwitchFireWorks(int p_enable)
 {
 	cFireWork** p = m_FireWorkSubManagers;
-	m_enabled = p_enable;
+	m_Enabled = p_enable;
 	for (int i = 0; i < 4; i++, p++) {
-		(*p)->m_state = p_enable != 0;
+		(*p)->State = p_enable != 0;
 	}
 }

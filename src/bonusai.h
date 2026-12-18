@@ -29,9 +29,9 @@ public:
 	void Following(float p_time);
 	void ChaseStuff();
 
-	int m_bonusNumber;           // 0x2a8 from RefCount; seeds m_tick. UNSURE-NAME
-	float m_recoverTime;         // 0x2ac time spent recovering; over 5 s respawns. UNSURE-NAME
-	float m_chaseCooldown;       // 0x2b0 no new chase until this runs out. UNSURE-NAME
+	int m_BonusNumber;           // 0x2a8 from RefCount; seeds m_tick. UNSURE-NAME
+	float m_RecoverTime;         // 0x2ac time spent recovering; over 5 s respawns. UNSURE-NAME
+	float m_ChaseCooldown;       // 0x2b0 no new chase until this runs out. UNSURE-NAME
 
 	static int RefCount; // 0x56f7c0
 };

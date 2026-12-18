@@ -11,10 +11,10 @@
 // FUNCTION: LEGORACERS2 0x4f4c50
 void ciCollisionSystem::ClearAll()
 {
-	scNodePtr* node = pPartitioner->m_pInfoList->m_head;
+	scNodePtr* node = pPartitioner->m_pInfoList->m_pHead;
 	while (node) {
-		scNodePtr* next = node->m_next;
-		((scPartitionerInfo*) node->m_data)->m_body->Disable();
+		scNodePtr* next = node->m_pNext;
+		((scPartitionerInfo*) node->m_Data)->m_pBody->Disable();
 		node = next;
 	}
 }
@@ -111,8 +111,8 @@ int ciCollisionSystem::FreeMemoryInternal(cCollisionShell*& p_buffer)
 int ciCollisionSystem::FindCollision(cCollisionInfo*& p_out)
 {
 	pPartitioner->Intersect();
-	p_out = pCollisionManager->m_contacts;
-	return pCollisionManager->m_count;
+	p_out = pCollisionManager->m_Contacts;
+	return pCollisionManager->m_Count;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70
@@ -141,7 +141,7 @@ float ciCollisionSystem::RestObject(cCollisionObject* p_object, const Vector& p_
 		p_epsilon = 0.0001f;
 	}
 
-	Vector* pos = &p_object->m_placement.m_pos;
+	Vector* pos = &p_object->m_Placement.m_Pos;
 	float distance = 0.0f;
 	float step = 0.1f;
 	Vector saved = *pos;

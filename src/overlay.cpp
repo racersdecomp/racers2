@@ -37,76 +37,76 @@ wchar_t OverlayTextBuffer[0x100];
 // FUNCTION: LEGORACERS2 0x4b2de0
 void cOverlay::ReInitialise(const sOverlayProps* p_desc)
 {
-	m_desc = *p_desc;
-	m_flags = 3;
+	Desc = *p_desc;
+	Flags = 3;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e00
 void cOverlay::Free()
 {
-	m_flags = 0;
-	g_overlayManager.UpdateOverlayLists(this, m_desc.m_layer, -1);
+	Flags = 0;
+	g_overlayManager.UpdateOverlayLists(this, Desc.Layer, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e20
 void cOverlay::SetVisibility(int p_visible)
 {
 	if (p_visible == 1) {
-		m_flags |= 2;
+		Flags |= 2;
 	}
 	else {
-		m_flags &= ~2;
+		Flags &= ~2;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e40
 void cOverlay::SetPosition(const sPoint& p_pos)
 {
-	sPoint size = m_desc.m_rect[1];
-	size -= m_desc.m_rect[0];
-	m_desc.m_rect[0] = p_pos;
-	m_desc.m_rect[1] = p_pos;
+	sPoint size = Desc.Positions[1];
+	size -= Desc.Positions[0];
+	Desc.Positions[0] = p_pos;
+	Desc.Positions[1] = p_pos;
 
-	if (m_desc.m_mode & tOverlayFlagCentred) {
+	if (Desc.OverlayFlags & tOverlayFlagCentred) {
 		sPoint half = size;
 		half *= 0.5f;
-		m_desc.m_rect[0] -= half;
-		m_desc.m_rect[1] += half;
+		Desc.Positions[0] -= half;
+		Desc.Positions[1] += half;
 	}
 	else {
-		m_desc.m_rect[1] += size;
+		Desc.Positions[1] += size;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f00
 void cOverlay::MovePosition(const sPoint& p_delta)
 {
-	m_desc.m_rect[0] += p_delta;
-	m_desc.m_rect[1] += p_delta;
+	Desc.Positions[0] += p_delta;
+	Desc.Positions[1] += p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f30
 void cOverlay::SetSize(const sPoint& p_size)
 {
-	if (p_size.m_x >= 0.0f) {
-		if (m_desc.m_mode & tOverlayFlagCentred) {
-			float half = (p_size.m_x - (m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x)) * 0.5f;
-			m_desc.m_rect[0].m_x -= half;
-			m_desc.m_rect[1].m_x += half;
+	if (p_size.m_X >= 0.0f) {
+		if (Desc.OverlayFlags & tOverlayFlagCentred) {
+			float half = (p_size.m_X - (Desc.Positions[1].m_X - Desc.Positions[0].m_X)) * 0.5f;
+			Desc.Positions[0].m_X -= half;
+			Desc.Positions[1].m_X += half;
 		}
 		else {
-			m_desc.m_rect[1].m_x = m_desc.m_rect[0].m_x + p_size.m_x;
+			Desc.Positions[1].m_X = Desc.Positions[0].m_X + p_size.m_X;
 		}
 	}
 
-	if (p_size.m_y >= 0.0f) {
-		if (m_desc.m_mode & tOverlayFlagCentred) {
-			float half = (p_size.m_y - (m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y)) * 0.5f;
-			m_desc.m_rect[0].m_y -= half;
-			m_desc.m_rect[1].m_y += half;
+	if (p_size.m_Y >= 0.0f) {
+		if (Desc.OverlayFlags & tOverlayFlagCentred) {
+			float half = (p_size.m_Y - (Desc.Positions[1].m_Y - Desc.Positions[0].m_Y)) * 0.5f;
+			Desc.Positions[0].m_Y -= half;
+			Desc.Positions[1].m_Y += half;
 		}
 		else {
-			m_desc.m_rect[1].m_y = m_desc.m_rect[0].m_y + p_size.m_y;
+			Desc.Positions[1].m_Y = Desc.Positions[0].m_Y + p_size.m_Y;
 		}
 	}
 }
@@ -114,94 +114,94 @@ void cOverlay::SetSize(const sPoint& p_size)
 // FUNCTION: LEGORACERS2 0x4b2fb0
 void cOverlay::GetSize(sPoint& p_size)
 {
-	p_size.m_x = m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x;
-	p_size.m_y = m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y;
+	p_size.m_X = Desc.Positions[1].m_X - Desc.Positions[0].m_X;
+	p_size.m_Y = Desc.Positions[1].m_Y - Desc.Positions[0].m_Y;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fd0
 void cOverlay::GetOverlayBounds(sPoint& p_min, sPoint& p_max) const
 {
-	p_min = m_desc.m_rect[0];
-	p_max = m_desc.m_rect[1];
+	p_min = Desc.Positions[0];
+	p_max = Desc.Positions[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b3000
 void cOverlay::SetTexture(const cTextureUV& p_uv0, const cTextureUV& p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
-		m_desc.m_texture.m_page = p_texture;
+		Desc.Texture.Page = p_texture;
 	}
 
-	m_desc.m_texture.m_uv[0] = p_uv0;
-	m_desc.m_texture.m_uv[1] = p_uv1;
+	Desc.Texture.Uv[0] = p_uv0;
+	Desc.Texture.Uv[1] = p_uv1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3030
 void cOverlay::SetTexturePage(int p_texture)
 {
-	m_desc.m_texture.m_page = p_texture;
+	Desc.Texture.Page = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3040
 void cOverlay::SetColour(const cBGRA& p_color)
 {
-	m_desc.m_color = p_color;
+	Desc.Colour = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3050
 void cOverlay::SetAlpha(unsigned char p_alpha)
 {
-	m_desc.m_color.m_alpha = p_alpha;
+	Desc.Colour.Alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
 void cOverlay::SetAngle(float p_unk)
 {
-	m_desc.m_angle = p_unk;
+	Desc.Angle = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3070
 void cOverlay::SetLayer(int p_layer)
 {
-	g_overlayManager.UpdateOverlayLists(this, m_desc.m_layer, p_layer);
-	m_desc.m_layer = p_layer;
+	g_overlayManager.UpdateOverlayLists(this, Desc.Layer, p_layer);
+	Desc.Layer = p_layer;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3090
 void cOverlay::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
-	m_desc.m_clip[0] = p_min;
-	m_desc.m_clip[1] = p_max;
+	Desc.ClipWindow[0] = p_min;
+	Desc.ClipWindow[1] = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b30c0
 cOverlayManager::cOverlayManager(sInitCObject* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
+	: cObject(tGeneral, p_desc, 0), m_NumLayersOnTop(0), m_bSplitScreenHorizontal(1), pLocalisationManager(0), pSpecialCharManager(0)
 {
 	int i;
 
-	sOverlaySpriteNode* spriteNode = m_spriteNodes;
+	sOverlaySpriteNode* spriteNode = OverlayListItems;
 	for (i = 0; i < 300; i++) {
-		spriteNode->m_item = &m_sprites[i];
-		spriteNode->m_next = spriteNode + 1;
-		spriteNode = spriteNode->m_next;
+		spriteNode->m_pItem = &Overlays[i];
+		spriteNode->m_pNext = spriteNode + 1;
+		spriteNode = spriteNode->m_pNext;
 	}
-	m_spriteNodes[299].m_next = 0;
-	m_spriteFree = m_spriteNodes;
+	OverlayListItems[299].m_pNext = 0;
+	m_pOverlayListFree = OverlayListItems;
 	for (i = 0; i < 16; i++) {
-		m_spriteLayers[i] = 0;
+		m_pOverlayListLayer[i] = 0;
 	}
 
-	sOverlayTextNode* textNode = m_textNodes;
+	sOverlayTextNode* textNode = TextStringListItems;
 	for (i = 0; i < 200; i++) {
-		textNode->m_item = &m_texts[i];
-		textNode->m_next = textNode + 1;
-		textNode = textNode->m_next;
+		textNode->m_pItem = &TextStrings[i];
+		textNode->m_pNext = textNode + 1;
+		textNode = textNode->m_pNext;
 	}
-	m_textNodes[199].m_next = 0;
-	m_textFree = m_textNodes;
+	TextStringListItems[199].m_pNext = 0;
+	m_pTextStringListFree = TextStringListItems;
 	for (i = 0; i < 16; i++) {
-		m_textLayers[i] = 0;
+		m_pTextStringListLayer[i] = 0;
 	}
 }
 
@@ -211,9 +211,9 @@ cOverlayManager::cOverlayManager(sInitCObject* p_desc)
 // FUNCTION: LEGORACERS2 0x4b3370
 int cOverlayManager::UpdateObject(float p_time)
 {
-	cTextString* text = m_texts;
+	cTextString* text = TextStrings;
 	for (int i = 0; i < 200; i++, text++) {
-		if (text->m_flags & 1) {
+		if (text->Flags & 1) {
 			text->Update(p_time);
 		}
 	}
@@ -224,13 +224,13 @@ int cOverlayManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4b33b0
 cOverlay* cOverlayManager::GetOverlay(const sOverlayProps& p_desc)
 {
-	sOverlaySpriteNode* node = m_spriteFree;
+	sOverlaySpriteNode* node = m_pOverlayListFree;
 	if (!node) {
 		return 0;
 	}
 
-	UpdateOverlayLists(node->m_item, -1, p_desc.m_layer);
-	cOverlay* item = node->m_item;
+	UpdateOverlayLists(node->m_pItem, -1, p_desc.Layer);
+	cOverlay* item = node->m_pItem;
 	item->ReInitialise(&p_desc);
 	return item;
 }
@@ -238,29 +238,29 @@ cOverlay* cOverlayManager::GetOverlay(const sOverlayProps& p_desc)
 // FUNCTION: LEGORACERS2 0x4b33f0
 void cOverlayManager::UpdateOverlayLists(const cOverlay* p_item, int p_from, int p_to)
 {
-	sOverlaySpriteNode** head = p_from == -1 ? &m_spriteFree : &m_spriteLayers[p_from];
+	sOverlaySpriteNode** head = p_from == -1 ? &m_pOverlayListFree : &m_pOverlayListLayer[p_from];
 
 	sOverlaySpriteNode* node = *head;
 	sOverlaySpriteNode* prev = 0;
 	for (int i = 0; i < 300; i++) {
-		if (!node || node->m_item == p_item) {
+		if (!node || node->m_pItem == p_item) {
 			break;
 		}
 
 		prev = node;
-		node = node->m_next;
+		node = node->m_pNext;
 	}
 
 	if (node) {
 		if (prev) {
-			prev->m_next = node->m_next;
+			prev->m_pNext = node->m_pNext;
 		}
 		else {
-			*head = node->m_next;
+			*head = node->m_pNext;
 		}
 
-		sOverlaySpriteNode** dst = p_to == -1 ? &m_spriteFree : &m_spriteLayers[p_to];
-		node->m_next = *dst;
+		sOverlaySpriteNode** dst = p_to == -1 ? &m_pOverlayListFree : &m_pOverlayListLayer[p_to];
+		node->m_pNext = *dst;
 		*dst = node;
 	}
 }
@@ -268,13 +268,13 @@ void cOverlayManager::UpdateOverlayLists(const cOverlay* p_item, int p_from, int
 // FUNCTION: LEGORACERS2 0x4b3470
 cTextString* cOverlayManager::GetTextString(const sTextStringProps& p_desc, int p_id)
 {
-	sOverlayTextNode* node = m_textFree;
+	sOverlayTextNode* node = m_pTextStringListFree;
 	if (!node) {
 		return 0;
 	}
 
-	UpdateTextStringLists(node->m_item, -1, p_desc.m_layer);
-	cTextString* item = node->m_item;
+	UpdateTextStringLists(node->m_pItem, -1, p_desc.Layer);
+	cTextString* item = node->m_pItem;
 	item->ReInitialise(p_id, p_desc);
 	return item;
 }
@@ -282,29 +282,29 @@ cTextString* cOverlayManager::GetTextString(const sTextStringProps& p_desc, int 
 // FUNCTION: LEGORACERS2 0x4b34b0
 void cOverlayManager::UpdateTextStringLists(const cTextString* p_item, int p_from, int p_to)
 {
-	sOverlayTextNode** head = p_from == -1 ? &m_textFree : &m_textLayers[p_from];
+	sOverlayTextNode** head = p_from == -1 ? &m_pTextStringListFree : &m_pTextStringListLayer[p_from];
 
 	sOverlayTextNode* node = *head;
 	sOverlayTextNode* prev = 0;
 	for (int i = 0; i < 200; i++) {
-		if (!node || node->m_item == p_item) {
+		if (!node || node->m_pItem == p_item) {
 			break;
 		}
 
 		prev = node;
-		node = node->m_next;
+		node = node->m_pNext;
 	}
 
 	if (node) {
 		if (prev) {
-			prev->m_next = node->m_next;
+			prev->m_pNext = node->m_pNext;
 		}
 		else {
-			*head = node->m_next;
+			*head = node->m_pNext;
 		}
 
-		sOverlayTextNode** dst = p_to == -1 ? &m_textFree : &m_textLayers[p_to];
-		node->m_next = *dst;
+		sOverlayTextNode** dst = p_to == -1 ? &m_pTextStringListFree : &m_pTextStringListLayer[p_to];
+		node->m_pNext = *dst;
 		*dst = node;
 	}
 }
@@ -312,105 +312,105 @@ void cOverlayManager::UpdateTextStringLists(const cTextString* p_item, int p_fro
 // FUNCTION: LEGORACERS2 0x4b3530
 void cOverlayManager::SetNumLayersOnTop(int p_count)
 {
-	m_numFrontLayers = p_count;
+	m_NumLayersOnTop = p_count;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3540
 void cOverlayManager::RenderOverlay(int p_front)
 {
 	int first = 0;
-	int last = 15 - m_numFrontLayers;
+	int last = 15 - m_NumLayersOnTop;
 	if (p_front) {
-		if (!m_numFrontLayers) {
+		if (!m_NumLayersOnTop) {
 			return;
 		}
 
-		first = 16 - m_numFrontLayers;
+		first = 16 - m_NumLayersOnTop;
 		last = 15;
 	}
 
-	int viewport = gpCurrentCamera->m_viewOverlaysType;
+	int viewport = gpCurrentCamera->ViewOverlaysType;
 	if (viewport == -1) {
 		return;
 	}
 
 	cTextureBlends state;
-	state.m_numCoords = 1;
-	state.m_numEffects = 1;
-	state.m_blends[0].m_effect = 0;
-	state.m_blends[0].m_textureIndex = 0;
-	state.m_blends[0].m_coordIndex = 0;
-	state.m_blends[0].m_tilingInfo = 0;
-	state.m_effects = 1;
+	state.NumCoords = 1;
+	state.NumEffects = 1;
+	state.Blends[0].Effect = 0;
+	state.Blends[0].TextureIndex = 0;
+	state.Blends[0].CoordIndex = 0;
+	state.Blends[0].TilingInfo = 0;
+	state.Effects = 1;
 
 	cRenderer::Instance()->SetRenderPipeline(tOverlayRendering);
 	cRenderer::Instance()->SetZBuffer(0);
 
 	for (int layer = first; layer <= last; layer++) {
-		sOverlaySpriteNode* spriteNode = m_spriteLayers[layer];
-		for (int i = 0; i < 300 && spriteNode; i++, spriteNode = spriteNode->m_next) {
-			cOverlay* sprite = spriteNode->m_item;
+		sOverlaySpriteNode* spriteNode = m_pOverlayListLayer[layer];
+		for (int i = 0; i < 300 && spriteNode; i++, spriteNode = spriteNode->m_pNext) {
+			cOverlay* sprite = spriteNode->m_pItem;
 
 			// viewport 3 = every viewport, when the camera enables it; the original branches here, no 0/1 value
-			if (sprite->m_desc.m_viewport == tOverlayCameraWorldView) {
-				if (!gpCurrentCamera->m_bViewObjects) {
+			if (sprite->Desc.OverlayCamera == tOverlayCameraWorldView) {
+				if (!gpCurrentCamera->bViewObjects) {
 					continue;
 				}
 			}
-			else if (sprite->m_desc.m_viewport != viewport) {
+			else if (sprite->Desc.OverlayCamera != viewport) {
 				continue;
 			}
 
-			if ((sprite->m_flags & 2) == 0) {
+			if ((sprite->Flags & 2) == 0) {
 				continue;
 			}
 
 			// written out: through sOverlayProps::IsInClipWindow the inlined `this` (&m_desc) gets its own
 			// register (lea edx,[ebp+4]); the original addresses the sprite directly (91.07 vs 99.11)
-			if (sprite->m_desc.m_rect[1].m_x < sprite->m_desc.m_clip[0].m_x ||
-				sprite->m_desc.m_rect[1].m_y < sprite->m_desc.m_clip[0].m_y ||
-				!(sprite->m_desc.m_rect[0].m_x <= sprite->m_desc.m_clip[1].m_x) ||
-				!(sprite->m_desc.m_rect[0].m_y <= sprite->m_desc.m_clip[1].m_y)) {
+			if (sprite->Desc.Positions[1].m_X < sprite->Desc.ClipWindow[0].m_X ||
+				sprite->Desc.Positions[1].m_Y < sprite->Desc.ClipWindow[0].m_Y ||
+				!(sprite->Desc.Positions[0].m_X <= sprite->Desc.ClipWindow[1].m_X) ||
+				!(sprite->Desc.Positions[0].m_Y <= sprite->Desc.ClipWindow[1].m_Y)) {
 				continue;
 			}
 
-			state.m_blends[0].m_textureIndex = sprite->m_desc.m_texture.m_page;
+			state.Blends[0].TextureIndex = sprite->Desc.Texture.Page;
 
-			if (sprite->m_desc.m_mode != tOverlayFlagTiled) {
-				cRenderer::Instance()->RenderOverlay(&sprite->m_desc, state);
+			if (sprite->Desc.OverlayFlags != tOverlayFlagTiled) {
+				cRenderer::Instance()->RenderOverlay(&sprite->Desc, state);
 				continue;
 			}
 
-			sOverlayProps quad = sprite->m_desc;
-			float halfX = quad.m_tile.m_x * 0.5f;
-			float halfY = quad.m_tile.m_y * 0.5f;
-			float endX = quad.m_rect[1].m_x - halfX;
-			float endY = quad.m_rect[1].m_y - halfY;
+			sOverlayProps quad = sprite->Desc;
+			float halfX = quad.TileSize.m_X * 0.5f;
+			float halfY = quad.TileSize.m_Y * 0.5f;
+			float endX = quad.Positions[1].m_X - halfX;
+			float endY = quad.Positions[1].m_Y - halfY;
 
 			sPoint pos;
-			for (pos.m_x = sprite->m_desc.m_rect[0].m_x; pos.m_x < endX; pos.m_x += quad.m_tile.m_x) {
-				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tile.m_y) {
-					quad.m_rect[0] = pos;
-					quad.m_rect[1] = sPoint(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
+			for (pos.m_X = sprite->Desc.Positions[0].m_X; pos.m_X < endX; pos.m_X += quad.TileSize.m_X) {
+				for (pos.m_Y = sprite->Desc.Positions[0].m_Y; pos.m_Y < endY; pos.m_Y += quad.TileSize.m_Y) {
+					quad.Positions[0] = pos;
+					quad.Positions[1] = sPoint(pos.m_X + quad.TileSize.m_X, pos.m_Y + quad.TileSize.m_Y);
 					cRenderer::Instance()->RenderOverlay(&quad, state);
 				}
 			}
 		}
 
-		sOverlayTextNode* textNode = m_textLayers[layer];
-		for (int j = 0; j < 200 && textNode; j++, textNode = textNode->m_next) {
-			cTextString* text = textNode->m_item;
+		sOverlayTextNode* textNode = m_pTextStringListLayer[layer];
+		for (int j = 0; j < 200 && textNode; j++, textNode = textNode->m_pNext) {
+			cTextString* text = textNode->m_pItem;
 
-			if (text->m_desc.m_viewport == tOverlayCameraWorldView) {
-				if (!gpCurrentCamera->m_bViewObjects) {
+			if (text->Desc.OverlayCamera == tOverlayCameraWorldView) {
+				if (!gpCurrentCamera->bViewObjects) {
 					continue;
 				}
 			}
-			else if (text->m_desc.m_viewport != viewport) {
+			else if (text->Desc.OverlayCamera != viewport) {
 				continue;
 			}
 
-			if ((text->m_flags & 2) && text->m_text[0]) {
+			if ((text->Flags & 2) && text->Text[0]) {
 				text->Render(state);
 			}
 		}
@@ -423,48 +423,48 @@ void cOverlayManager::RenderOverlay(int p_front)
 // FUNCTION: LEGORACERS2 0x4b3880
 void cOverlayManager::RegisterLocalisationManager(cLocalisationStringsManager* p_unk)
 {
-	m_pLocalisationManager = p_unk;
+	pLocalisationManager = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3890
 void cOverlayManager::UnregisterLocalisationManager(cLocalisationStringsManager* p_unk)
 {
-	if (m_pLocalisationManager == p_unk) {
-		m_pLocalisationManager = 0;
+	if (pLocalisationManager == p_unk) {
+		pLocalisationManager = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b38b0
 void cOverlayManager::RegisterSpecialCharManager(cSpecialCharManager* p_unk)
 {
-	m_pSpecialCharManager = p_unk;
+	pSpecialCharManager = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b38c0
 void cTextString::ReInitialise(int p_id, const sTextStringProps& p_desc)
 {
-	m_desc = p_desc;
-	m_flags = 3;
-	SetText(p_id, m_desc.m_flags, m_desc.m_speed);
-	SetPosition(m_desc.m_pos, m_desc.m_flags);
+	Desc = p_desc;
+	Flags = 3;
+	SetText(p_id, Desc.TextFlags, Desc.WorkTime);
+	SetPosition(Desc.Position, Desc.TextFlags);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3920
 void cTextString::Free()
 {
-	m_flags = 0;
-	m_text[0] = 0;
-	g_overlayManager.UpdateTextStringLists(this, m_desc.m_layer, -1);
+	Flags = 0;
+	Text[0] = 0;
+	g_overlayManager.UpdateTextStringLists(this, Desc.Layer, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3950
 void cTextString::SetVisibility(int p_visible)
 {
 	if (p_visible == 1) {
-		m_flags |= 2;
+		Flags |= 2;
 	}
 	else {
-		m_flags &= ~2;
+		Flags &= ~2;
 	}
 }
 
@@ -473,25 +473,25 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 {
 	wchar_t* src = p_text;
 	int done = 0;
-	unsigned int oldFlags = m_desc.m_flags;
-	wchar_t* dst = m_text;
-	m_desc.m_speed = p_speed;
-	m_desc.m_flags = p_flags;
-	m_time = 0;
+	unsigned int oldFlags = Desc.TextFlags;
+	wchar_t* dst = Text;
+	Desc.WorkTime = p_speed;
+	Desc.TextFlags = p_flags;
+	Time = 0;
 	Counter = 0;
-	m_numMarkers = 0;
-	m_flags |= 2;
+	NumMarkers = 0;
+	Flags |= 2;
 
 	if (p_flags & 0x10) {
 		*dst = 0;
 		dst++;
 	}
 
-	if ((m_desc.m_flags & 0x20) && p_speed != 0.0f) {
-		m_desc.m_speed = g_pi * 2.0f / p_speed;
+	if ((Desc.TextFlags & 0x20) && p_speed != 0.0f) {
+		Desc.WorkTime = g_pi * 2.0f / p_speed;
 	}
 
-	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
+	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
 	do {
 		int length = 1;
 
@@ -502,8 +502,8 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 
 			int glyph = glyphs->GetSpecialCharIconIndex(src, length);
 			if (glyph > -1) {
-				m_markers[m_numMarkers] = dst - m_text;
-				m_numMarkers++;
+				Markers[NumMarkers] = dst - Text;
+				NumMarkers++;
 				*dst = glyph + 0xd903;
 				dst++;
 				goto next;
@@ -523,12 +523,12 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 		src += length;
 	} while (!done);
 
-	sPoint pos = m_desc.m_pos; // copied as two dwords
+	sPoint pos = Desc.Position; // copied as two dwords
 	if (oldFlags & 1) {
-		pos.m_x += StringWidth * 0.5f;
+		pos.m_X += StringWidth * 0.5f;
 	}
 	else if (oldFlags & 2) {
-		pos.m_x += StringWidth;
+		pos.m_X += StringWidth;
 	}
 
 	SetPosition(pos, p_flags);
@@ -544,7 +544,7 @@ void cTextString::SetText(int p_id, int p_flags, float p_speed)
 		return;
 	}
 
-	cLocalisationStringsManager* localisation = g_overlayManager.m_pLocalisationManager;
+	cLocalisationStringsManager* localisation = g_overlayManager.pLocalisationManager;
 	if (localisation->GetString(p_id, *((wchar_t**) &p_id))) {
 		SetText((wchar_t*) p_id, p_flags, p_speed);
 	}
@@ -565,24 +565,24 @@ void cTextString::SetText(unsigned char* p_text, int p_flags, float p_speed)
 // FUNCTION: LEGORACERS2 0x4b3bb0
 void cTextString::CatText(wchar_t* p_text, int p_space)
 {
-	wchar_t* src = m_text;
+	wchar_t* src = Text;
 	wchar_t* dst = OverlayTextBuffer;
 	const wchar_t* suffix = p_text;
 	int marker = 0;
 	int next = -1;
 	int i = 0;
 
-	if (m_numMarkers) {
-		next = m_markers[0];
+	if (NumMarkers) {
+		next = Markers[0];
 	}
 
-	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
+	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
 	while (*src) {
 		if (i == next) {
 			marker++;
-			next = marker < m_numMarkers ? m_markers[marker] : -1;
+			next = marker < NumMarkers ? Markers[marker] : -1;
 
-			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_code;
+			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->Code;
 			while (*name) {
 				*dst = *name;
 				name++;
@@ -608,7 +608,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 		dst++;
 	} while (*suffix++);
 
-	SetText(OverlayTextBuffer, m_desc.m_flags, m_desc.m_speed);
+	SetText(OverlayTextBuffer, Desc.TextFlags, Desc.WorkTime);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3cc0
@@ -616,7 +616,7 @@ void cTextString::CatText(const int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
 	wchar_t* string;
-	if (p_id != -1 && (localisation = g_overlayManager.m_pLocalisationManager)->GetString(p_id, string)) {
+	if (p_id != -1 && (localisation = g_overlayManager.pLocalisationManager)->GetString(p_id, string)) {
 		CatText(string, p_space);
 	}
 }
@@ -636,63 +636,63 @@ void cTextString::CatText(unsigned char* p_text, int p_space)
 // FUNCTION: LEGORACERS2 0x4b3d40
 void cTextString::SetPosition(const sPoint& p_pos, int p_align)
 {
-	m_desc.m_pos.m_x = p_pos.m_x;
-	m_desc.m_pos.m_y = p_pos.m_y;
+	Desc.Position.m_X = p_pos.m_X;
+	Desc.Position.m_Y = p_pos.m_Y;
 
 	if (p_align != -1) {
-		m_desc.m_flags = (m_desc.m_flags & ~3) | p_align;
+		Desc.TextFlags = (Desc.TextFlags & ~3) | p_align;
 	}
 
 	float width = CalcStringWidth();
 	StringWidth = width;
-	if (m_desc.m_flags & 1) {
-		m_desc.m_pos.m_x -= width * 0.5f;
+	if (Desc.TextFlags & 1) {
+		Desc.Position.m_X -= width * 0.5f;
 	}
-	else if (m_desc.m_flags & 2) {
-		m_desc.m_pos.m_x -= width;
+	else if (Desc.TextFlags & 2) {
+		Desc.Position.m_X -= width;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b3dc0
 void cTextString::MovePosition(const sPoint& p_delta)
 {
-	m_desc.m_pos += p_delta;
+	Desc.Position += p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0
 void cTextString::SetColour(const cBGRA& p_color)
 {
-	m_desc.m_color = p_color;
+	Desc.Colour = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e00
 void cTextString::SetAlpha(unsigned char p_alpha)
 {
-	m_desc.m_color.m_alpha = p_alpha;
+	Desc.Colour.Alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e10
 void cTextString::SetLayer(int p_layer)
 {
-	g_overlayManager.UpdateTextStringLists(this, m_desc.m_layer, p_layer);
-	m_desc.m_layer = p_layer;
+	g_overlayManager.UpdateTextStringLists(this, Desc.Layer, p_layer);
+	Desc.Layer = p_layer;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e40
 void cTextString::SetFont(cFont& p_font)
 {
-	m_desc.m_font = &p_font;
+	Desc.m_font = &p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e50
 void cTextString::SetScale(float p_scale)
 {
-	m_desc.m_scale = p_scale;
+	Desc.Scale = p_scale;
 	if (fabs(1.0f - p_scale) < 0.01f) {
-		m_desc.m_flags &= ~8;
+		Desc.TextFlags &= ~8;
 	}
 	else {
-		m_desc.m_flags |= 8;
+		Desc.TextFlags |= 8;
 	}
 
 	StringWidth = CalcStringWidth();
@@ -701,8 +701,8 @@ void cTextString::SetScale(float p_scale)
 // FUNCTION: LEGORACERS2 0x4b3ea0
 float cTextString::GetScale() const
 {
-	if (m_desc.m_flags & 8) {
-		return m_desc.m_scale;
+	if (Desc.TextFlags & 8) {
+		return Desc.Scale;
 	}
 
 	return 1.0f;
@@ -711,15 +711,15 @@ float cTextString::GetScale() const
 // FUNCTION: LEGORACERS2 0x4b3ec0
 float cTextString::GetStringHeight() const
 {
-	cFont* font = m_desc.m_font;
-	return GetScale() * (font->m_maxHeight * font->m_yScale); // plain product (orig keeps the grouping after the call; the accessor would flatten it)
+	cFont* font = Desc.m_font;
+	return GetScale() * (font->MaxHeight * font->YScale); // plain product (orig keeps the grouping after the call; the accessor would flatten it)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
 void cTextString::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
-	m_desc.m_clip[0] = p_min;
-	m_desc.m_clip[1] = p_max;
+	Desc.ClipWindow[0] = p_min;
+	Desc.ClipWindow[1] = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f10
@@ -727,7 +727,7 @@ int cTextString::GetNumChars() const
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
-		if (!m_text[i]) {
+		if (!Text[i]) {
 			break;
 		}
 	}
@@ -738,18 +738,18 @@ int cTextString::GetNumChars() const
 // FUNCTION: LEGORACERS2 0x4b3f30
 void cTextString::GetStringBounds(sPoint& p_min, sPoint& p_max) const
 {
-	if (!m_text[0]) {
+	if (!Text[0]) {
 		p_min = sPoint(1.0f, 1.0f);
 		p_max = sPoint(0.0f, 0.0f);
 		return;
 	}
 
-	p_min.m_x = m_desc.m_pos.m_x;
-	p_min.m_y = m_desc.m_pos.m_y;
-	p_max.m_x = m_desc.m_pos.m_x;
-	p_max.m_y = m_desc.m_pos.m_y;
-	p_max.m_x = StringWidth + p_max.m_x;
-	p_max.m_y += GetStringHeight();
+	p_min.m_X = Desc.Position.m_X;
+	p_min.m_Y = Desc.Position.m_Y;
+	p_max.m_X = Desc.Position.m_X;
+	p_max.m_Y = Desc.Position.m_Y;
+	p_max.m_X = StringWidth + p_max.m_X;
+	p_max.m_Y += GetStringHeight();
 }
 
 // Draws the text glyph by glyph from the pen position (m_desc.m_x, m_desc.m_y): '\n' moves the pen
@@ -763,27 +763,27 @@ static inline void FUN_inline_PadSites() {}
 void cTextString::Render(cTextureBlends& p_blends)
 {
 	sOverlayProps quad;
-	cFont* font = m_desc.m_font;
+	cFont* font = Desc.m_font;
 	float lineHeight = font->GetHeight();
 	float spaceWidth = font->GetSpaceWidth();
 	float digitWidth = font->GetNumberWidth();
 	int next = -1;
-	sPoint pen = m_desc.m_pos;
-	wchar_t* text = m_text;
+	sPoint pen = Desc.Position;
+	wchar_t* text = Text;
 	int index = 0;
 	int marker = 0;
 	float xScale = 1.0f;
 	float yScale = 1.0f;
-	cBGRA color = m_desc.m_color;
-	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
+	cBGRA color = Desc.Colour;
+	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
 	float width;
 
-	int scaled = (m_desc.m_flags >> 3) & 1;
+	int scaled = (Desc.TextFlags >> 3) & 1;
 	if (scaled) {
-		xScale = yScale = m_desc.m_scale;
+		xScale = yScale = Desc.Scale;
 	}
 
-	if (m_desc.m_viewport != tOverlayCameraFull) {
+	if (Desc.OverlayCamera != tOverlayCameraFull) {
 		if (g_overlayManager.m_bSplitScreenHorizontal != 0) {
 			yScale = yScale + yScale;
 			scaled = 1;
@@ -800,49 +800,49 @@ void cTextString::Render(cTextureBlends& p_blends)
 		digitWidth = xScale * digitWidth;
 	}
 
-	if (m_numMarkers) {
-		next = m_markers[0];
+	if (NumMarkers) {
+		next = Markers[0];
 	}
 
-	quad.m_clip[0] = m_desc.m_clip[0];
-	quad.m_clip[1] = m_desc.m_clip[1];
-	if (m_desc.m_flags & 0x40) {
-		float v = sinf(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
-		color.m_alpha = (unsigned char) FloatToInt(v);
+	quad.ClipWindow[0] = Desc.ClipWindow[0];
+	quad.ClipWindow[1] = Desc.ClipWindow[1];
+	if (Desc.TextFlags & 0x40) {
+		float v = sinf(g_pi * Time * 3.0f) * 95.0f + 160.0f;
+		color.Alpha = (unsigned char) FloatToInt(v);
 	}
 
-	quad.m_transparency = tAdditiveAlphaOptimised;
+	quad.Transparency = tAdditiveAlphaOptimised;
 
 	wchar_t*& textRef = text; // UNSURE-REF: reference local reproduces original order; author intent unverified (keeps quad.m_transparency = 7 above the first *text load; ng31, op140)
 	while (*textRef) {
 		wchar_t c = *textRef;
 		switch (c) {
 		case ' ':
-			pen.m_x = pen.m_x + spaceWidth;
+			pen.m_X = pen.m_X + spaceWidth;
 			break;
 		case '\r':
-			pen.m_x = m_desc.m_pos.m_x;
+			pen.m_X = Desc.Position.m_X;
 			break;
 		case '\n':
-			pen.m_y = pen.m_y + lineHeight;
+			pen.m_Y = pen.m_Y + lineHeight;
 			break;
 		default: {
-			quad.m_color = color;
-			quad.m_rect[0] = pen;
-			if (m_desc.m_flags & 0x20) {
-				float wave = sinf(m_time * m_desc.m_speed + (float) (index << 2)) * 0.01f;
+			quad.Colour = color;
+			quad.Positions[0] = pen;
+			if (Desc.TextFlags & 0x20) {
+				float wave = sinf(Time * Desc.WorkTime + (float) (index << 2)) * 0.01f;
 				if (scaled) {
 					wave = wave * yScale;
 				}
-				quad.m_rect[0].m_y = wave + pen.m_y;
+				quad.Positions[0].m_Y = wave + pen.m_Y;
 			}
 
 			int drawn;
 			int special = 0; // original: one font call site (PS2 cTextString::Render calls cFont::GetCharacter once; tools/ps2/shape.py 0x4b3fd0)
 			if (index == next) {
 				marker++;
-				if (marker < m_numMarkers) {
-					next = m_markers[marker];
+				if (marker < NumMarkers) {
+					next = Markers[marker];
 				}
 				else {
 					next = -1;
@@ -858,26 +858,26 @@ void cTextString::Render(cTextureBlends& p_blends)
 				drawn = 1;
 			}
 			else {
-				drawn = m_desc.m_font->GetCharacter(c, quad, width);
+				drawn = Desc.m_font->GetCharacter(c, quad, width);
 			}
 
 			if (drawn == 1) {
 				if (scaled) {
 					width = width * xScale;
-					quad.m_rect[1] -= quad.m_rect[0];
-					quad.m_rect[1].m_x *= xScale; // direct field stores: rect[1].x stays resident on the x87 stack (X20)
-					quad.m_rect[1].m_y *= yScale;
-					quad.m_rect[1] += quad.m_rect[0];
+					quad.Positions[1] -= quad.Positions[0];
+					quad.Positions[1].m_X *= xScale; // direct field stores: rect[1].x stays resident on the x87 stack (X20)
+					quad.Positions[1].m_Y *= yScale;
+					quad.Positions[1] += quad.Positions[0];
 				}
 
-				if ((m_desc.m_flags & 4) && c >= '0' && c <= '9') {
-					pen.m_x = pen.m_x + digitWidth;
+				if ((Desc.TextFlags & 4) && c >= '0' && c <= '9') {
+					pen.m_X = pen.m_X + digitWidth;
 					float shift = (digitWidth - width) * 0.5f;
-					quad.m_rect[0].m_x = quad.m_rect[0].m_x + shift;
-					quad.m_rect[1].m_x = shift + quad.m_rect[1].m_x;
+					quad.Positions[0].m_X = quad.Positions[0].m_X + shift;
+					quad.Positions[1].m_X = shift + quad.Positions[1].m_X;
 				}
 				else {
-					pen.m_x = width + pen.m_x;
+					pen.m_X = width + pen.m_X;
 				}
 
 				// The original has two more top-level inline sites after quad than this body: with them the sOverlayProps
@@ -886,7 +886,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 				// 0x22f210): no accessor read/call identifiable at any statement.
 				FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (window k 2..6 measured, inltrace, op140)
 				if (quad.IsInClipWindow()) {
-					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
+					p_blends.Blends[0].TextureIndex = (short) quad.Texture.Page;
 					cRenderer::Instance()->RenderOverlay(&quad, p_blends);
 				}
 			}
@@ -902,40 +902,40 @@ void cTextString::Render(cTextureBlends& p_blends)
 // FUNCTION: LEGORACERS2 0x4b43d0
 void cTextString::Update(float p_dt)
 {
-	if (!(m_desc.m_flags & 0x70) || !(m_flags & 2)) {
+	if (!(Desc.TextFlags & 0x70) || !(Flags & 2)) {
 		return;
 	}
 
-	m_time += p_dt;
-	if (!(m_desc.m_flags & 0x10) || !m_text[Counter + 1]) {
+	Time += p_dt;
+	if (!(Desc.TextFlags & 0x10) || !Text[Counter + 1]) {
 		return;
 	}
 
-	while (m_time > m_desc.m_speed && m_text[Counter + 1]) {
-		m_time -= m_desc.m_speed;
-		m_text[Counter] = m_text[Counter + 1];
+	while (Time > Desc.WorkTime && Text[Counter + 1]) {
+		Time -= Desc.WorkTime;
+		Text[Counter] = Text[Counter + 1];
 		Counter++;
 
-		for (int i = 0; i < m_numMarkers; i++) {
-			if (m_markers[i] == Counter) {
-				m_markers[i]--;
+		for (int i = 0; i < NumMarkers; i++) {
+			if (Markers[i] == Counter) {
+				Markers[i]--;
 			}
 		}
 
-		m_text[Counter] = 0;
+		Text[Counter] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b44e0
 float cTextString::CalcStringWidth()
 {
-	wchar_t* text = m_text;
-	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
+	wchar_t* text = Text;
+	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
 	int next = -1;
 	int marker = 0;
 
-	if (m_numMarkers) {
-		next = m_markers[0];
+	if (NumMarkers) {
+		next = Markers[0];
 	}
 
 	int pos = 0;
@@ -943,12 +943,12 @@ float cTextString::CalcStringWidth()
 	float width = 0;
 	int scaled = 0;
 	float scale = 1.0f;
-	if (m_desc.m_flags & 8) {
+	if (Desc.TextFlags & 8) {
 		scaled = 1;
-		scale = m_desc.m_scale;
+		scale = Desc.Scale;
 	}
 
-	if (m_desc.m_viewport && !g_overlayManager.m_bSplitScreenHorizontal) {
+	if (Desc.OverlayCamera && !g_overlayManager.m_bSplitScreenHorizontal) {
 		scale += scale;
 		scaled = 1;
 	}
@@ -959,19 +959,19 @@ float cTextString::CalcStringWidth()
 
 		if (pos == next) {
 			marker++;
-			next = marker < m_numMarkers ? m_markers[marker] : -1;
+			next = marker < NumMarkers ? Markers[marker] : -1;
 			if (glyphs) {
-				charWidth = glyphs->GetSpecialCharIconWidth(*text - 0xd903, m_desc.m_font);
+				charWidth = glyphs->GetSpecialCharIconWidth(*text - 0xd903, Desc.m_font);
 			}
 		}
 		else if (*text == ' ') {
-			charWidth = m_desc.m_font->GetSpaceWidth();
+			charWidth = Desc.m_font->GetSpaceWidth();
 		}
-		else if ((m_desc.m_flags & 4) && *text >= '0' && *text <= '9') {
-			charWidth = m_desc.m_font->GetNumberWidth();
+		else if ((Desc.TextFlags & 4) && *text >= '0' && *text <= '9') {
+			charWidth = Desc.m_font->GetNumberWidth();
 		}
 		else {
-			m_desc.m_font->GetCharacterWidth(text, length, charWidth);
+			Desc.m_font->GetCharacterWidth(text, length, charWidth);
 		}
 
 		if (scaled) {

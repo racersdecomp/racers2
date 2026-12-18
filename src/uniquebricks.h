@@ -12,11 +12,11 @@ class cBrickCollisionData;
 // "game data\objects\bricks\sandy\Chassis\Chassis CG4x4.MD2   SCALE=1.5  ORI=225  OFFSET=0.2".
 // SIZE 0x90
 struct sUniqueBlockDataFromUBFile {
-	sFileName m_name; // 0x00 model file name; empty for comment and blank lines
-	int m_category;   // 0x80 index into gBrickDirNames (the model's directory), or -1
-	float m_scale;    // 0x84 SCALE=
-	int m_ori;        // 0x88 ORI= (degrees)
-	float m_offset;   // 0x8c OFFSET=
+	sFileName m_Name; // 0x00 model file name; empty for comment and blank lines
+	int m_Category;   // 0x80 index into gBrickDirNames (the model's directory), or -1
+	float m_Scale;    // 0x84 SCALE=
+	int m_Ori;        // 0x88 ORI= (degrees)
+	float m_Offset;   // 0x8c OFFSET=
 };
 
 class cModel;
@@ -28,24 +28,24 @@ struct sUniqueBrickVariant {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sUniqueBrickVariant() {}
 
-	cModel* m_model;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
-	Vector m_min;       // 0x04
-	Vector m_max;       // 0x10
-	Vector m_offset;    // 0x1c
+	cModel* m_pModel;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
+	Vector m_Min;       // 0x04
+	Vector m_Max;       // 0x10
+	Vector m_Offset;    // 0x1c
 };
 
 // One brick of the list.
 // SIZE 0x13c
 struct sUniqueBlockData {
-	int m_inUse;                         // 0x00 UNSURE-NAME: cleared by AddName, set when its model is loaded (IsBlockActive)
-	sFileName m_name;                    // 0x04
-	int m_id;                            // 0x84 UNSURE-NAME: own index (passed to FindSeatPosition)
-	int m_category;                      // 0x88
-	sUniqueBrickVariant m_variants[4];   // 0x8c one per quarter turn (UNSURE-NAME)
-	float m_scale;                       // 0x12c
-	int m_ori;                           // 0x130
-	float m_offset;                      // 0x134
-	int m_worldMask;                     // 0x138 UNSURE-NAME: bit per world (SetUniqueBlockMask, GetWorldMask)
+	int m_InUse;                         // 0x00 UNSURE-NAME: cleared by AddName, set when its model is loaded (IsBlockActive)
+	sFileName m_Name;                    // 0x04
+	int m_Id;                            // 0x84 UNSURE-NAME: own index (passed to FindSeatPosition)
+	int m_Category;                      // 0x88
+	sUniqueBrickVariant m_Variants[4];   // 0x8c one per quarter turn (UNSURE-NAME)
+	float m_Scale;                       // 0x12c
+	int m_Ori;                           // 0x130
+	float m_Offset;                      // 0x134
+	int m_WorldMask;                     // 0x138 UNSURE-NAME: bit per world (SetUniqueBlockMask, GetWorldMask)
 };
 
 struct cRenderGroup;
@@ -64,30 +64,30 @@ struct sInitLegoUniqueBlocks : public sInitCObject {
 		float p_scale, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
 		: sInitCObject(p_head)
 	{
-		memcpy(m_listName, p_0.m_name, sizeof(m_listName));
-		memcpy(m_genericList, p_1.m_name, sizeof(m_genericList));
-		memcpy(m_worldList, p_2.m_name, sizeof(m_worldList));
-		m_cars = p_players;
+		memcpy(m_ListName, p_0.Name, sizeof(m_ListName));
+		memcpy(m_GenericList, p_1.Name, sizeof(m_GenericList));
+		memcpy(m_WorldList, p_2.Name, sizeof(m_WorldList));
+		m_ppCars = p_players;
 		m_numCars = p_count;
-		m_garageCars = 0;
+		m_ppGarageCars = 0;
 		m_numGarageCars = 0;
-		m_turnBricks = 0;
-		m_useCollision = 0;
-		m_progressStart = p_second;
-		m_progressEnd = p_scale;
+		m_TurnBricks = 0;
+		m_UseCollision = 0;
+		m_ProgressStart = p_second;
+		m_ProgressEnd = p_scale;
 	}
 
-	char m_listName[0x80];               // 0x34
-	char m_genericList[0x80];            // 0xb4
-	char m_worldList[0x80];              // 0x134
-	sBrickCreationWrapper** m_cars;      // 0x1b4
+	char m_ListName[0x80];               // 0x34
+	char m_GenericList[0x80];            // 0xb4
+	char m_WorldList[0x80];              // 0x134
+	sBrickCreationWrapper** m_ppCars;      // 0x1b4
 	int m_numCars;                       // 0x1b8
-	sBrickCreationWrapper** m_garageCars; // 0x1bc
+	sBrickCreationWrapper** m_ppGarageCars; // 0x1bc
 	int m_numGarageCars;                 // 0x1c0
-	int m_turnBricks;                    // 0x1c4
-	int m_useCollision;       // 0x1c8
-	float m_progressStart;               // 0x1cc
-	float m_progressEnd;                 // 0x1d0
+	int m_TurnBricks;                    // 0x1c4
+	int m_UseCollision;       // 0x1c8
+	float m_ProgressStart;               // 0x1cc
+	float m_ProgressEnd;                 // 0x1d0
 };
 
 // PS2 names the type; the enumerators are ours.
@@ -109,11 +109,11 @@ public:
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks). Everything is in the
 	// init list: the original stores m_progressStart / m_progressEnd after the bricks and BEFORE the vptr (hierscan).
 	cLegoUniqueBlocks(sInitLegoUniqueBlocks* p_init)
-		: cObject(tGeneral, p_init, 0), m_gridWidth(0.4f), m_gridHeight(0.16f), m_fileName(AsFileName(p_init->m_listName)),
-		  m_genericList(AsFileName(p_init->m_genericList)), m_worldList(AsFileName(p_init->m_worldList)), m_cars(p_init->m_cars),
-		  m_numCars(p_init->m_numCars), m_garageCars(p_init->m_garageCars), m_numGarageCars(p_init->m_numGarageCars),
-		  m_turnBricks(p_init->m_turnBricks), m_useCollision(p_init->m_useCollision),
-		  m_progressStart(p_init->m_progressStart), m_progressEnd(p_init->m_progressEnd)
+		: cObject(tGeneral, p_init, 0), m_GridWidth(0.4f), m_GridHeight(0.16f), m_FileName(AsFileName(p_init->m_ListName)),
+		  m_GenericList(AsFileName(p_init->m_GenericList)), m_WorldList(AsFileName(p_init->m_WorldList)), m_ppCars(p_init->m_ppCars),
+		  m_numCars(p_init->m_numCars), m_ppGarageCars(p_init->m_ppGarageCars), m_numGarageCars(p_init->m_numGarageCars),
+		  m_TurnBricks(p_init->m_TurnBricks), m_UseCollision(p_init->m_UseCollision),
+		  m_ProgressStart(p_init->m_ProgressStart), m_ProgressEnd(p_init->m_ProgressEnd)
 	{
 	}
 
@@ -145,22 +145,22 @@ public:
 	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
 	int FindSeatPosition(int p_brick, int p_rot, Vector& p_out, int p_flag); // next unit (carbuilder.cpp)
 
-	float m_gridWidth;                   // 0x58 0.4, grid cell across (UNSURE-NAME)
-	float m_gridHeight;                  // 0x5c 0.16, grid cell height (UNSURE-NAME)
-	sFileName m_fileName;                // 0x60 the brick list (UniqueBricks*.txt)
-	sFileName m_genericList;             // 0xe0 UNSURE-NAME: brick list marked for loading (generic / full list)
-	sFileName m_worldList;               // 0x160 UNSURE-NAME: brick list marked for loading (the world's)
-	sBrickCreationWrapper** m_cars;      // 0x1e0 cars (player slots / the saved-car store)
+	float m_GridWidth;                   // 0x58 0.4, grid cell across (UNSURE-NAME)
+	float m_GridHeight;                  // 0x5c 0.16, grid cell height (UNSURE-NAME)
+	sFileName m_FileName;                // 0x60 the brick list (UniqueBricks*.txt)
+	sFileName m_GenericList;             // 0xe0 UNSURE-NAME: brick list marked for loading (generic / full list)
+	sFileName m_WorldList;               // 0x160 UNSURE-NAME: brick list marked for loading (the world's)
+	sBrickCreationWrapper** m_ppCars;      // 0x1e0 cars (player slots / the saved-car store)
 	int m_numCars;                       // 0x1e4
-	sBrickCreationWrapper** m_garageCars; // 0x1e8 more cars (the garage)
+	sBrickCreationWrapper** m_ppGarageCars; // 0x1e8 more cars (the garage)
 	int m_numGarageCars;                 // 0x1ec
-	int m_turnBricks;                    // 0x1f0 UNSURE-NAME: InitialiseUniqueModelBlocks makes the turned copies
-	int m_useCollision;                  // 0x1f4 load the car builder collision data
-	int m_count;                         // 0x1f8
-	sUniqueBlockData m_bricks[0x200];        // 0x1fc
-	float m_progressStart;               // 0x279fc UNSURE-NAME: loading bar fraction at the start (0.34)
-	float m_progressEnd;                 // 0x27a00 UNSURE-NAME: loading bar fraction at the end (0.7)
-	cBrickCollisionData* m_collision;   // 0x27a04
+	int m_TurnBricks;                    // 0x1f0 UNSURE-NAME: InitialiseUniqueModelBlocks makes the turned copies
+	int m_UseCollision;                  // 0x1f4 load the car builder collision data
+	int m_Count;                         // 0x1f8
+	sUniqueBlockData m_Bricks[0x200];        // 0x1fc
+	float m_ProgressStart;               // 0x279fc UNSURE-NAME: loading bar fraction at the start (0.34)
+	float m_ProgressEnd;                 // 0x27a00 UNSURE-NAME: loading bar fraction at the end (0.7)
+	cBrickCollisionData* m_pCollision;   // 0x27a04
 	int m_unk0x27a08;                    // 0x27a08
 	int m_numModels;                     // 0x27a0c UNSURE-NAME: m_count as of the model load (carbuilder bound check)
 };

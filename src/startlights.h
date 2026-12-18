@@ -28,12 +28,12 @@ extern int StartLightRenderGroupIndex;
 // VTABLE: LEGORACERS2 0x52f7f4
 class cRaceStartPos : public cPositionalObj {
 public:
-	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc, p_desc->m_placement.m_pos), m_rot(p_desc->m_placement.m_rot) {}
+	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc, p_desc->m_Placement.Pos), m_Rot(p_desc->m_Placement.Q) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	Quaternion m_rot; // 0x64
+	Quaternion m_Rot; // 0x64
 };
 
 // VTABLE: LEGORACERS2 0x52f7e4
@@ -44,7 +44,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x40ecb0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sObjectDesc*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cRaceStartPos((sObjectDesc*) p_desc);
 	}
@@ -61,10 +61,10 @@ typedef cSoundVoice cStartLightsVoice;
 // VTABLE: LEGORACERS2 0x52f900
 class cStartLights : public cEffectRenderer {
 public:
-	cStartLights(cStartLightsManager* p_owner) : m_count(0), m_unk0x20(0), m_flag(0), m_owner(p_owner)
+	cStartLights(cStartLightsManager* p_owner) : m_Count(0), m_unk0x20(0), m_Flag(0), m_pOwner(p_owner)
 	{
 		for (int i = 0; i < 6; i++) {
-			m_nodes[i] = 0;
+			m_Nodes[i] = 0;
 		}
 	}
 
@@ -76,12 +76,12 @@ public:
 
 	void SetupLights();         // not virtual: place the six lights above the start checkpoint gate
 
-	cParticle* m_nodes[6]; // 0x04
-	int m_count;                  // 0x1c nodes taken from the pool
+	cParticle* m_Nodes[6]; // 0x04
+	int m_Count;                  // 0x1c nodes taken from the pool
 	int m_unk0x20;                // 0x20
-	int m_flag;                   // 0x24 the lights are placed and drawn
-	float m_brightness;           // 0x28 UNSURE-NAME: 0..1
-	cStartLightsManager* m_owner; // 0x2c
+	int m_Flag;                   // 0x24 the lights are placed and drawn
+	float m_Brightness;           // 0x28 UNSURE-NAME: 0..1
+	cStartLightsManager* m_pOwner; // 0x2c
 };
 
 // The light source the start lights create (0xb0 bytes, vtable 0x52f914) is a cPointLight (light.h).
@@ -128,17 +128,17 @@ public:
 	void Begin(int p_a);
 	void LoadStartSounds();          // creates the two sounds ("321" and "Go")
 
-	cCheckPoint* m_startCheckPoint;    // 0x58 the lights hang over its gate
-	cStartLights m_lights;             // 0x5c
-	cMaterial* m_lightMaterials[3];    // 0x8c UNSURE-NAME: the materials "LIGHT1" - "LIGHT3"
-	int m_state;                       // 0x98 eStartLightsState
-	float m_stageTimeLeft;             // 0x9c UNSURE-NAME: seconds until the next state
-	cStartLightsVoice* m_countSound;   // 0xa0 UNSURE-NAME: the "321" sound
-	cStartLightsVoice* m_goSound;      // 0xa4 UNSURE-NAME: the "Go" sound
-	int m_isSetUp;                     // 0xa8 UNSURE-NAME: the first update has run
-	cStartLightSource* m_lightSource;  // 0xac UNSURE-NAME: point light shining from the lights
-	int m_flareTexture;                // 0xb0 UNSURE-NAME: texture handle of the light particles
-	float m_brightness;                // 0xb4 UNSURE-NAME: 0..1, scales the materials and the particles
+	cCheckPoint* m_pStartCheckPoint;    // 0x58 the lights hang over its gate
+	cStartLights m_Lights;             // 0x5c
+	cMaterial* m_LightMaterials[3];    // 0x8c UNSURE-NAME: the materials "LIGHT1" - "LIGHT3"
+	int m_State;                       // 0x98 eStartLightsState
+	float m_StageTimeLeft;             // 0x9c UNSURE-NAME: seconds until the next state
+	cStartLightsVoice* m_pCountSound;   // 0xa0 UNSURE-NAME: the "321" sound
+	cStartLightsVoice* m_pGoSound;      // 0xa4 UNSURE-NAME: the "Go" sound
+	int m_IsSetUp;                     // 0xa8 UNSURE-NAME: the first update has run
+	cStartLightSource* m_pLightSource;  // 0xac UNSURE-NAME: point light shining from the lights
+	int m_FlareTexture;                // 0xb0 UNSURE-NAME: texture handle of the light particles
+	float m_Brightness;                // 0xb4 UNSURE-NAME: 0..1, scales the materials and the particles
 };
 
 // sInitCObject: objectlist.h.
@@ -186,10 +186,10 @@ public:
 	void End();
 	void RestartTimersAndObjects();           // shows the race timer (ignores this)
 
-	eStartOfRaceState m_state;           // 0x58
-	float m_time;          // 0x5c
-	cStartLightsManager* m_lights; // 0x60
-	cEventList* m_script;  // 0x64 UNSURE-NAME: the intro script, from GetStartOfRaceScript
+	eStartOfRaceState m_State;           // 0x58
+	float m_Time;          // 0x5c
+	cStartLightsManager* m_pLights; // 0x60
+	cEventList* m_pScript;  // 0x64 UNSURE-NAME: the intro script, from GetStartOfRaceScript
 };
 
 #endif // STARTLIGHTS_H

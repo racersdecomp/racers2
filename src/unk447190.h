@@ -57,8 +57,8 @@ public:
 
 	cLegoMiniFig* m_pMiniFig; // 0x1f4 the driver's figure (UNSURE-NAME)
 	cLegoCar* m_pCar;         // 0x1f8 the car (UNSURE-NAME)
-	float m_wheelieTime;      // 0x1fc wheelie time left, counted down by UpdateWheelie (UNSURE-NAME)
-	float m_wheelieAmount;    // 0x200 wheelie amount 0..1, scaled by m_MaxWheelieAngle for the tilt (UNSURE-NAME)
+	float m_WheelieTime;      // 0x1fc wheelie time left, counted down by UpdateWheelie (UNSURE-NAME)
+	float m_WheelieAmount;    // 0x200 wheelie amount 0..1, scaled by m_MaxWheelieAngle for the tilt (UNSURE-NAME)
 	cSpotLight* m_pHeadlight;  // 0x204 headlight (UNSURE-NAME)
 	void DumpCarPhysics(); // PS2-only declaration: no PC body, return type assumed
 public: // PS2 method names (void: the PS2 body only stores, no v0/f0 result)

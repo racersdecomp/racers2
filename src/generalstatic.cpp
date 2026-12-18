@@ -9,9 +9,9 @@
 
 // FUNCTION: LEGORACERS2 0x4a3cd0
 cGeneralStatic::cGeneralStatic(eObjType p_type, sInitGeneralStatic* p_desc)
-	: cObject(p_type, p_desc, this), cAtomPhysics(this, &p_desc->m_placement)
+	: cObject(p_type, p_desc, this), cAtomPhysics(this, &p_desc->m_Placement)
 {
-	CreateRenderObject(AsFileName(p_desc->m_model), &m_pos, &m_rot, 0);
+	CreateRenderObject(AsFileName(p_desc->m_Model), &Pos, &Rot, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3db0
@@ -23,7 +23,7 @@ cGeneralStatic::~cGeneralStatic()
 // FUNCTION: LEGORACERS2 0x4a3de0
 void cGeneralStatic::InitialiseObject()
 {
-	m_pRenderObject->Initialise();
+	pRenderObject->Initialise();
 	cObject::InitialiseObject();
 }
 
@@ -59,7 +59,7 @@ cObjectFactory* pRegisterMergedGenStatic = &gRegisterMergedGenStatic;
 // FUNCTION: LEGORACERS2 0x4a3e60
 cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)
 {
-	((sInitGeneralStatic*) p_desc)->m_flags.SetUpdateSleep(1);
+	((sInitGeneralStatic*) p_desc)->State.SetUpdateSleep(1);
 
 	return new cGeneralStatic(9, (sInitGeneralStatic*) p_desc);
 }
@@ -70,5 +70,5 @@ cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)
 void cGeneralStatic::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	m_pRenderObject->ShutDown();
+	pRenderObject->ShutDown();
 }

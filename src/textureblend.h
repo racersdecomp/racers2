@@ -11,7 +11,7 @@
 struct cTextureBlend {
 	// Inline; out-of-line copy where the nested inline share runs out.
 	// FUNCTION: LEGORACERS2 0x43b860
-	cTextureBlend() : m_effect(-1), m_textureIndex(-1), m_coordIndex(0xf), m_tilingInfo(3) {}
+	cTextureBlend() : Effect(-1), TextureIndex(-1), CoordIndex(0xf), TilingInfo(3) {}
 
 	// Sets all four fields. An inline member in the original: called where the nested inline share runs out
 	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::MakeModel calls it), expanded
@@ -19,10 +19,10 @@ struct cTextureBlend {
 	// FUNCTION: LEGORACERS2 0x4b5fd0
 	void Set(int p_effect, short p_texture, unsigned char p_coord, unsigned char p_tiling)
 	{
-		m_effect = p_effect;
-		m_textureIndex = p_texture;
-		m_coordIndex = p_coord;
-		m_tilingInfo = p_tiling;
+		Effect = p_effect;
+		TextureIndex = p_texture;
+		CoordIndex = p_coord;
+		TilingInfo = p_tiling;
 	}
 
 	// User-defined: the original has an out-of-line copy (0x4e2730, called once from 0x4e24f0's third
@@ -41,10 +41,10 @@ struct cTextureBlend {
 		return *this;
 	}
 
-	int m_effect;              // 0x00 PS2 Effect (eMapType)
-	short m_textureIndex;      // 0x04 texture index or -1
-	signed char m_coordIndex;  // 0x06 low nibble: coordinate set; high nibble: coordinate modifier
-	signed char m_tilingInfo;  // 0x07 address mode bits (stage states 0xd / 0xe)
+	int Effect;              // 0x00 PS2 Effect (eMapType)
+	short TextureIndex;      // 0x04 texture index or -1
+	signed char CoordIndex;  // 0x06 low nibble: coordinate set; high nibble: coordinate modifier
+	signed char TilingInfo;  // 0x07 address mode bits (stage states 0xd / 0xe)
 };
 
 // The texture layers of a render group (cRenderGroup +0x14), of the display's own primitive state
@@ -55,30 +55,30 @@ struct cTextureBlend {
 struct cTextureBlends {
 	// An inline constructor; 0x479490 is its out-of-line copy (called where the nested inline share runs out).
 	// FUNCTION: LEGORACERS2 0x479490
-	cTextureBlends() : m_effects(0), m_numEffects(0), m_spare(0), m_numCoords(1) {}
+	cTextureBlends() : Effects(0), NumEffects(0), Spare(0), NumCoords(1) {}
 
 	void FUN_inline_Add(const cTextureBlend& p_layer)
 	{
-		if (m_numEffects < 4) {
-			m_blends[m_numEffects++] = p_layer;
-			m_effects |= 1 << p_layer.m_effect;
+		if (NumEffects < 4) {
+			Blends[NumEffects++] = p_layer;
+			Effects |= 1 << p_layer.Effect;
 		}
 	}
 
 	// Starts a new layer list (the original writes these three fields through a pointer to the layer block).
 	void FUN_inline_Reset(unsigned char p_unk)
 	{
-		m_effects = 0;
-		m_numEffects = 0;
-		m_numCoords = p_unk;
+		Effects = 0;
+		NumEffects = 0;
+		NumCoords = p_unk;
 	}
 
 	// Appends a layer (the texture is narrowed by the layer setter).
 	void FUN_inline_AddLayer(int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
 	{
-		if (m_numEffects < 4) {
-			m_blends[m_numEffects++].Set(p_id, p_texture, p_a, p_b);
-			m_effects |= 1 << p_id;
+		if (NumEffects < 4) {
+			Blends[NumEffects++].Set(p_id, p_texture, p_a, p_b);
+			Effects |= 1 << p_id;
 		}
 	}
 
@@ -88,12 +88,12 @@ struct cTextureBlends {
 	// copy). UNSURE-NAME
 	int GetFreeCoordIndex()
 	{
-		int n = m_numEffects;
+		int n = NumEffects;
 		int value = 0;
 		do {
 			int k;
 			for (k = 0; k < n; k++) {
-				if ((m_blends[k].m_coordIndex & 0xf) == value) {
+				if ((Blends[k].CoordIndex & 0xf) == value) {
 					break;
 				}
 			}
@@ -103,8 +103,8 @@ struct cTextureBlends {
 			value++;
 		} while (value < 4);
 
-		if (value >= (signed char) m_numCoords) {
-			m_numCoords = (unsigned char) (value + 1);
+		if (value >= (signed char) NumCoords) {
+			NumCoords = (unsigned char) (value + 1);
 		}
 		return value;
 	}
@@ -114,19 +114,19 @@ struct cTextureBlends {
 	cTextureBlend* FindEffect(int p_id); // UNSURE-NAME
 	cTextureBlend* FUN_inline_FindBlend(int p_id) // HELPER-FIT
 	{
-		for (short i = 0; i < m_numEffects; i++) {
-			if (m_blends[i].m_effect == p_id) {
-				return &m_blends[i];
+		for (short i = 0; i < NumEffects; i++) {
+			if (Blends[i].Effect == p_id) {
+				return &Blends[i];
 			}
 		}
 		return 0;
 	}
 
-	unsigned int m_effects;    // 0x00 PS2 Effects (int)
-	short m_numEffects;        // 0x04 number of used m_blends entries
-	signed char m_spare;       // 0x06
-	signed char m_numCoords;   // 0x07
-	cTextureBlend m_blends[4]; // 0x08
+	unsigned int Effects;    // 0x00 PS2 Effects (int)
+	short NumEffects;        // 0x04 number of used m_blends entries
+	signed char Spare;       // 0x06
+	signed char NumCoords;   // 0x07
+	cTextureBlend Blends[4]; // 0x08
 };
 
 #endif // TEXTUREBLEND_H

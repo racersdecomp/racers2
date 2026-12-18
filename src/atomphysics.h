@@ -23,15 +23,15 @@ struct sInitAtomPhysics {
 	sInitAtomPhysics() {}
 	// FUNCTION: LEGORACERS2 0x404210
 	sInitAtomPhysics(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
-		: m_pos(p_pos), m_rot(p_rot), m_coF(p_coF), m_coR(p_coR), m_surfaceIndex(p_surfaceIndex)
+		: Pos(p_pos), Q(p_rot), CoF(p_coF), CoR(p_coR), SurfaceIndex(p_surfaceIndex)
 	{
 	}
 
-	Vector m_pos;     // 0x00
-	Quaternion m_rot; // 0x0c
-	float m_coF;  // 0x1c CoF
-	float m_coR;  // 0x20 CoR
-	int m_surfaceIndex;    // 0x24 SurfaceIndex
+	Vector Pos;     // 0x00
+	Quaternion Q; // 0x0c
+	float CoF;  // 0x1c CoF
+	float CoR;  // 0x20 CoR
+	int SurfaceIndex;    // 0x24 SurfaceIndex
 };
 typedef sInitAtomPhysics sPlacementDesc;
 
@@ -44,23 +44,23 @@ typedef sInitAtomPhysics sPlacementDesc;
 // VTABLE: LEGORACERS2 0x531c3c
 class cAtomPhysics {
 public:
-	cAtomPhysics() : m_owner(0), m_pCollObject(0)
+	cAtomPhysics() : pOwner(0), pCollObject(0)
 	{
-		m_pathedMobile = 0;
-		m_foundContact = 0;
+		PathedMobile = 0;
+		FoundContact = 0;
 	}
 	// The placement is copied in the init list (before the vtable pointer store, which the
 	// original makes after these members: 0x4a3cd0, 0x4a6070); members of one class so that
 	// &m_rot is one value for the copy and both calls.
 	cAtomPhysics(cObject* p_owner, const sPlacementDesc* p_desc)
-		: m_owner(p_owner), m_pCollObject(0),
-		  m_pathedMobile(0), // init list: this bit-field store precedes the vtable pointer store; m_foundContact (body) follows it
-		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_coF(p_desc->m_coF),
-		  m_coR(p_desc->m_coR), m_surfaceIndex(p_desc->m_surfaceIndex)
+		: pOwner(p_owner), pCollObject(0),
+		  PathedMobile(0), // init list: this bit-field store precedes the vtable pointer store; m_foundContact (body) follows it
+		  Rot(p_desc->Q), Pos(p_desc->Pos), CoF(p_desc->CoF),
+		  CoR(p_desc->CoR), SurfaceIndex(p_desc->SurfaceIndex)
 	{
-		m_foundContact = 0;
-		m_rot.Normalise();
-		m_matrix = m_rot;
+		FoundContact = 0;
+		Rot.Normalise();
+		m_matrix = Rot;
 	}
 	// Slot order from the vtables at 0x531c3c (cAtomPhysics) and 0x52f318 / 0x53529c. The inline
 	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).
@@ -76,11 +76,11 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void CollisionEffectCallBack(cCollisionInfo*) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
-	virtual Vector* GetPos() const { return (Vector*) &m_pos; }       // 0x14: 0x403940
+	virtual Vector* GetPos() const { return (Vector*) &Pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
 	virtual Matrix* GetMatrix() const { return (Matrix*) &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
-	virtual Quaternion* GetRot() const { return (Quaternion*) &m_rot; }       // 0x1c: 0x403960
+	virtual Quaternion* GetRot() const { return (Quaternion*) &Rot; }       // 0x1c: 0x403960
 	virtual void SetPos(const Vector& p_pos);         // 0x20: 0x4a63b0
 	virtual void SetRot(const Quaternion& p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -103,22 +103,22 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ZeroKineticEnergy() {}                     // 0x4c: 0x4038d0
 
-	cObject* m_owner;                   // 0x04
-	cCollisionObject* m_pCollObject;                      // 0x08
+	cObject* pOwner;                   // 0x04
+	cCollisionObject* pCollObject;                      // 0x08
 	// 0x0c PS2 bit fields PathedMobile (bit 0), FoundContact (bit 1), Pad (DWARF). PathedMobile: the body is moved
 	// along a path, not by the physics step (no forces, no update, never mobile to collisions). FoundContact: set by
 	// TryToSleep when the body is slow enough to sleep, cleared by a hard collision; the next update then puts the
 	// owner to sleep (0x4a6710).
-	unsigned int m_pathedMobile : 1; // PS2 PathedMobile
-	unsigned int m_foundContact : 1; // PS2 FoundContact
-	unsigned int m_pad : 30;         // PS2 Pad
+	unsigned int PathedMobile : 1; // PS2 PathedMobile
+	unsigned int FoundContact : 1; // PS2 FoundContact
+	unsigned int Pad : 30;         // PS2 Pad
 
-	Quaternion m_rot;                        // 0x10
-	Vector m_pos;                        // 0x20
+	Quaternion Rot;                        // 0x10
+	Vector Pos;                        // 0x20
 	Matrix m_matrix;                 // 0x2c
-	float m_coF;                    // 0x50
-	float m_coR;                    // 0x54
-	int m_surfaceIndex;                      // 0x58 SurfaceIndex (PS2 cAtomPhysics int)
+	float CoF;                    // 0x50
+	float CoR;                    // 0x54
+	int SurfaceIndex;                      // 0x58 SurfaceIndex (PS2 cAtomPhysics int)
 
 	// PS2 cAtomPhysics statics (LR2.MAP, Rigid Physics.cpp; defined in mobilebody.cpp): the physics frame rate and
 	// the per-frame values derived from it (dynamically initialised), and the frame counter (.data).
@@ -131,7 +131,7 @@ public:
 	static unsigned int RewindFrameID;
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
-	cCollisionObject* GetCollisionObject() { return m_pCollObject; }
+	cCollisionObject* GetCollisionObject() { return pCollObject; }
 	// PS2 cAtomPhysics inline accessors (multidef in Terrain Generic.cpp): forward to the virtuals.
 	Vector* GetPosition() { return GetPos(); }
 	Quaternion* GetQuaternion() { return GetRot(); }
@@ -139,7 +139,7 @@ public:
 	// Sets bit 0 (PS2 cAtomPhysics::PathedMobile). The `!= 0` normalisation keeps a load / and / store through a
 	// register even for a constant argument (a plain `m_bit0 = 0` becomes `and [m],~1`; mcn1: 0x4d7300, 0x4d65a0).
 	// Inline everywhere on PS2 (no symbol), so the name is ours.
-	void SetPathedMobile(int p_on) { m_pathedMobile = p_on != 0; }
+	void SetPathedMobile(int p_on) { PathedMobile = p_on != 0; }
 	void FUN_inline_SyncMobile() // UNSURE-NAME: the IsMobile -> bit 0 sequence written out at 4 sites
 	{
 		unsigned int on = 1;
@@ -147,7 +147,7 @@ public:
 			on = 0;
 		}
 
-		m_pathedMobile = on;
+		PathedMobile = on;
 	}
 	sPhysicalSurfaceProps* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
 	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested (op126)

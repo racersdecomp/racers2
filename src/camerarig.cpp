@@ -40,7 +40,7 @@ float g_rigFadeRate = 1.0f / g_rigFadeTime;
 float cScriptActor::m_Speed;
 
 // FUNCTION: LEGORACERS2 0x47c060
-cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_faceTexturesRequired(0), m_nameB()
+cScriptActor::cScriptActor() : m_pOwner(0), m_Mode(0), m_NameA(), m_FaceTexturesRequired(0), m_NameB()
 {
 }
 
@@ -51,12 +51,12 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_faceTexturesR
 void cScriptActor::Initialise()
 {
 	sInitSplineSkeleton desc;
-	desc.m_offsetX = 0.0f;
-	desc.m_offsetY = 0.0f;
-	desc.m_startPercent = 0.0f;
+	desc.m_OffsetX = 0.0f;
+	desc.m_OffsetY = 0.0f;
+	desc.m_StartPercent = 0.0f;
 
 	cSplineSkeleton* camera = new cSplineSkeleton(&desc);
-	m_camera = camera;
+	m_pCamera = camera;
 	camera->InitialiseObject();
 	camera->GetControl().SetNoAutoDelete(1);
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
@@ -64,14 +64,14 @@ void cScriptActor::Initialise()
 	*state &= ~2;
 	camera->GetControl().SetUpdateSleep(1);
 
-	if (m_mode) {
-		m_owner = cActorFactory::Instance()->NewActor(m_mode);
+	if (m_Mode) {
+		m_pOwner = cActorFactory::Instance()->NewActor(m_Mode);
 	}
 
-	if (m_faceTexturesRequired) {
-		m_nextExpression = ((cLegoSkeleton*) m_owner)->m_miniFig;
-		int group = m_nextExpression->m_headID;
-		cBodypartManager* db = gTheGameManager.m_pBodypartManager;
+	if (m_FaceTexturesRequired) {
+		m_pNextExpression = ((cLegoSkeleton*) m_pOwner)->m_pMiniFig;
+		int group = m_pNextExpression->m_HeadID;
+		cBodypartManager* db = gTheGameManager.pBodypartManager;
 		for (int i = 0; i < 8; i++) {
 			db->CacheFace(group, i, 1);
 		}
@@ -81,9 +81,9 @@ void cScriptActor::Initialise()
 // FUNCTION: LEGORACERS2 0x47c1f0
 void cScriptActor::Shutdown()
 {
-	if (m_faceTexturesRequired) {
-		int faceId = m_nextExpression->m_headID;
-		cBodypartManager* bodyParts = gTheGameManager.m_pBodypartManager;
+	if (m_FaceTexturesRequired) {
+		int faceId = m_pNextExpression->m_HeadID;
+		cBodypartManager* bodyParts = gTheGameManager.pBodypartManager;
 
 		if (bodyParts) {
 			for (int i = 7; i >= 0; i--) {
@@ -92,62 +92,62 @@ void cScriptActor::Shutdown()
 		}
 	}
 
-	if (m_mode) {
-		cActorFactory::Instance()->DeleteActor(m_mode);
+	if (m_Mode) {
+		cActorFactory::Instance()->DeleteActor(m_Mode);
 	}
 
-	m_camera->ShutDownObject();
+	m_pCamera->ShutDownObject();
 
-	delete m_camera;
+	delete m_pCamera;
 
-	m_camera = 0;
+	m_pCamera = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47c260
 void cScriptActor::SetSkeleton(cSkeleton* p_owner)
 {
-	m_owner = p_owner;
+	m_pOwner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x47c270
 void cScriptActor::SetFaceTexturesRequired()
 {
-	m_faceTexturesRequired = 1;
+	m_FaceTexturesRequired = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47c280
 void cScriptActor::StartScript()
 {
-	if (m_mode == tActorSecondPlace || m_mode == tActorThirdPlace) {
+	if (m_Mode == tActorSecondPlace || m_Mode == tActorThirdPlace) {
 		SetupPodiumActor();
 	}
 
-	m_animPending = 0;
-	m_slot = 0;
-	m_elapsed = 0.0f;
-	m_state = tExpressionNone;
+	m_AnimPending = 0;
+	m_Slot = 0;
+	m_Elapsed = 0.0f;
+	m_State = tExpressionNone;
 
-	cAnimMaster* display = m_owner->m_pAnimMaster;
-	display->m_mode = 1;
-	display->InitAnimIntoSlot(m_nameA.m_name, 0);
-	float rate0 = display->m_tracks[0]->m_speed;
-	m_rate[0] = rate0;
-	m_scale[0] = 1.0f;
-	display->InitAnimIntoSlot(m_nameA.m_name, 1);
-	float rate1 = display->m_tracks[1]->m_speed;
-	m_rate[1] = rate1;
-	m_scale[1] = 1.0f;
-	float duration = display->m_tracks[0]->m_entry->m_duration;
-	m_duration = duration;
+	cAnimMaster* display = m_pOwner->m_pAnimMaster;
+	display->m_Mode = 1;
+	display->InitAnimIntoSlot(m_NameA.Name, 0);
+	float rate0 = display->m_Tracks[0]->m_Speed;
+	m_Rate[0] = rate0;
+	m_Scale[0] = 1.0f;
+	display->InitAnimIntoSlot(m_NameA.Name, 1);
+	float rate1 = display->m_Tracks[1]->m_Speed;
+	m_Rate[1] = rate1;
+	m_Scale[1] = 1.0f;
+	float duration = display->m_Tracks[0]->m_pEntry->m_Duration;
+	m_Duration = duration;
 	display->SetManualParameters(0, 1.0f, 0.0f, 0);
 	display->SetManualParameters(1, 1.0f, 1.0f, 0);
 	display->SetManualBlend(0.0f);
 	display->SetAnimBlend(0.0f, 2);
 	display->SetAnimBlend(0.0f, 3);
-	m_owner->HeadOverride(0);
-	m_following = 0;
+	m_pOwner->HeadOverride(0);
+	m_Following = 0;
 
-	m_camera->GetControl().SetUpdateSleep(0);
+	m_pCamera->GetControl().SetUpdateSleep(0);
 }
 
 // FUNCTION: LEGORACERS2 0x47c370
@@ -155,169 +155,169 @@ void cScriptActor::EndScript()
 {
 	StopMotion();
 
-	cAnimMaster* display = m_owner->m_pAnimMaster;
-	display->InitAnimIntoSlot(m_nameA.m_name, 0);
-	display->InitAnimIntoSlot(m_nameA.m_name, 1);
-	display->SetManualSpeed(0, m_rate[0]);
-	display->SetManualSpeed(1, m_rate[1]);
+	cAnimMaster* display = m_pOwner->m_pAnimMaster;
+	display->InitAnimIntoSlot(m_NameA.Name, 0);
+	display->InitAnimIntoSlot(m_NameA.Name, 1);
+	display->SetManualSpeed(0, m_Rate[0]);
+	display->SetManualSpeed(1, m_Rate[1]);
 
-	m_camera->GetControl().SetUpdateSleep(1);
+	m_pCamera->GetControl().SetUpdateSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x47c3d0
 void cScriptActor::Update(float p_dt)
 {
-	cAnimMaster* display = m_owner->m_pAnimMaster;
-	m_owner->m_skeletonDisplayOff |= 0x4000;
+	cAnimMaster* display = m_pOwner->m_pAnimMaster;
+	m_pOwner->m_SkeletonDisplayOff |= 0x4000;
 
-	m_elapsed = p_dt + m_elapsed;
+	m_Elapsed = p_dt + m_Elapsed;
 
-	if (m_elapsed < g_rigFadeTime) {
-		SetRigFade(display, g_rigFadeRate * m_elapsed, m_slot);
-	} else if (m_elapsed < m_duration) {
-		display->StopAnim(m_slot);
+	if (m_Elapsed < g_rigFadeTime) {
+		SetRigFade(display, g_rigFadeRate * m_Elapsed, m_Slot);
+	} else if (m_Elapsed < m_Duration) {
+		display->StopAnim(m_Slot);
 
-		if (m_animPending) {
-			m_animPending = 0;
-			SetNextAnim(m_nameB, m_nextSpeed, m_nextDuration);
+		if (m_AnimPending) {
+			m_AnimPending = 0;
+			SetNextAnim(m_NameB, m_NextSpeed, m_NextDuration);
 		}
 	} else {
-		SetNextAnim(m_nameA, 1.0f, 3.4028235e38f);
+		SetNextAnim(m_NameA, 1.0f, 3.4028235e38f);
 	}
 
-	display->SetManualSpeed(0, cScriptActor::m_Speed * m_scale[0]);
-	display->SetManualSpeed(1, cScriptActor::m_Speed * m_scale[1]);
+	display->SetManualSpeed(0, cScriptActor::m_Speed * m_Scale[0]);
+	display->SetManualSpeed(1, cScriptActor::m_Speed * m_Scale[1]);
 
-	if (m_state != tExpressionNone) {
-		float st = p_dt + m_stateTime;
-		m_stateTime = st;
+	if (m_State != tExpressionNone) {
+		float st = p_dt + m_StateTime;
+		m_StateTime = st;
 
-		if (st < m_stateLength) {
-			if (m_state == tExpressionTalk) {
-				if (st > m_nextTime) {
-					m_toggle = m_toggle == 0;
-					cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+		if (st < m_StateLength) {
+			if (m_State == tExpressionTalk) {
+				if (st > m_NextTime) {
+					m_Toggle = m_Toggle == 0;
+					cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
 					float r = rf->FUN_inline_Next01();
 					int v = r < 0.65f ? tExpressionHappy2 : tExpressionSurprised1;
 
-					m_nextExpression->PickExpression(m_toggle * v);
+					m_pNextExpression->PickExpression(m_Toggle * v);
 
-					if (m_toggle) {
-						m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.1f;
+					if (m_Toggle) {
+						m_NextTime = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.2f) + m_NextTime + 0.1f;
 					} else {
-						m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.05f;
+						m_NextTime = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.2f) + m_NextTime + 0.05f;
 					}
 				}
-			} else if (m_state == tExpressionTalkSad && st > m_nextTime) {
-				m_toggle = m_toggle == 0;
-				cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+			} else if (m_State == tExpressionTalkSad && st > m_NextTime) {
+				m_Toggle = m_Toggle == 0;
+				cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
 				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
-				if (m_toggle) {
+				if (m_Toggle) {
 					v = tExpressionSad1;
 				} else {
 					v += 2;
 				}
 
-				m_nextExpression->PickExpression(v);
+				m_pNextExpression->PickExpression(v);
 
-				if (m_toggle) {
-					rf = &cRandom::GetRandomWrapper()->m_float1;
-					m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
+				if (m_Toggle) {
+					rf = &cRandom::GetRandomWrapper()->m_Float1;
+					m_NextTime = rf->FUN_inline_Next01() * 0.2f + m_NextTime + 0.1f;
 				} else {
-					m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.05f;
+					m_NextTime = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.2f) + m_NextTime + 0.05f;
 				}
 			}
 		} else {
-			m_state = tExpressionNone;
-			m_nextExpression->PickExpression(tExpressionHappy1);
+			m_State = tExpressionNone;
+			m_pNextExpression->PickExpression(tExpressionHappy1);
 		}
 	}
 
-	if (m_following) {
-		Quaternion* rot = m_target->GetRot();
-		Vector v = m_offset;
+	if (m_Following) {
+		Quaternion* rot = m_pTarget->GetRot();
+		Vector v = m_Offset;
 		Matrix m;
 		m = *rot;
 		v *= m;
-		const Vector* pos = m_target->GetPos();
+		const Vector* pos = m_pTarget->GetPos();
 		v += *pos;
-		m_owner->SetPos(v);
-		m_owner->SetRot(*rot);
+		m_pOwner->SetPos(v);
+		m_pOwner->SetRot(*rot);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
 void cScriptActor::SetNextAnim(String24& p_name, float p_speed, float p_duration)
 {
-	if (m_elapsed < g_rigFadeTime) {
-		m_nameB = p_name;
-		m_nextSpeed = p_speed;
-		m_nextDuration = p_duration;
-		m_animPending = 1;
+	if (m_Elapsed < g_rigFadeTime) {
+		m_NameB = p_name;
+		m_NextSpeed = p_speed;
+		m_NextDuration = p_duration;
+		m_AnimPending = 1;
 		return;
 	}
 
-	cAnimMaster* display = m_owner->m_pAnimMaster;
-	display->InitAnimIntoSlot(p_name.m_name, m_slot);
-	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
+	cAnimMaster* display = m_pOwner->m_pAnimMaster;
+	display->InitAnimIntoSlot(p_name.Name, m_Slot);
+	display->SetManualBlend(m_Slot == 1 ? 1.0f : 0.0f);
 
 	if (p_duration == 0.0f) {
-		m_duration = display->m_tracks[m_slot]->m_entry->m_duration / p_speed - g_rigFadeTime;
+		m_Duration = display->m_Tracks[m_Slot]->m_pEntry->m_Duration / p_speed - g_rigFadeTime;
 	} else {
-		m_duration = p_duration;
+		m_Duration = p_duration;
 	}
 
-	m_elapsed = 0.0f;
-	display->SetManualSpeed(m_slot, p_speed);
-	m_scale[m_slot] = p_speed;
-	m_slot = m_slot == 0;
+	m_Elapsed = 0.0f;
+	display->SetManualSpeed(m_Slot, p_speed);
+	m_Scale[m_Slot] = p_speed;
+	m_Slot = m_Slot == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47c870
 void cScriptActor::SetNextExpression(int p_state, float p_length)
 {
-	m_state = p_state;
-	m_stateLength = p_length;
-	m_stateTime = 0.0f;
-	m_nextExpression = ((cLegoSkeleton*) m_owner)->m_miniFig;
+	m_State = p_state;
+	m_StateLength = p_length;
+	m_StateTime = 0.0f;
+	m_pNextExpression = ((cLegoSkeleton*) m_pOwner)->m_pMiniFig;
 
 	if (p_state == tExpressionTalk || p_state == tExpressionTalkSad) {
-		m_toggle = 0;
-		m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
-		m_nextExpression->PickExpression(tExpressionHappy1);
+		m_Toggle = 0;
+		m_NextTime = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.2f + 0.1f;
+		m_pNextExpression->PickExpression(tExpressionHappy1);
 		return;
 	}
 
-	m_nextExpression->PickExpression(p_state);
+	m_pNextExpression->PickExpression(p_state);
 }
 
 // FUNCTION: LEGORACERS2 0x47c900
 void cScriptActor::StartMotion(cSpline* p_spline)
 {
-	m_camera->SetSplineAndSkeleton(p_spline, m_owner);
-	m_camera->StartMotion();
-	m_following = 0;
+	m_pCamera->SetSplineAndSkeleton(p_spline, m_pOwner);
+	m_pCamera->StartMotion();
+	m_Following = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47c930
 void cScriptActor::StopMotion()
 {
-	m_camera->StopMotion();
+	m_pCamera->StopMotion();
 }
 
 // FUNCTION: LEGORACERS2 0x47c940
 void cScriptActor::SetPosition(const Vector& p_pos)
 {
-	m_following = 0;
+	m_Following = 0;
 	StopMotion();
-	m_owner->SetPos(p_pos);
+	m_pOwner->SetPos(p_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
 void cScriptActor::SetOrientation(const Quaternion& p_rot)
 {
-	m_owner->SetRot(p_rot);
+	m_pOwner->SetRot(p_rot);
 
 	Vector forward;
 	forward.m_x = 0.0f;
@@ -331,9 +331,9 @@ void cScriptActor::SetOrientation(const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x47c9c0
 void cScriptActor::LinkToMobile(const cMobilePhysics* p_target, const Vector& p_offset)
 {
-	m_target = p_target;
-	m_offset = p_offset;
-	m_following = 1;
+	m_pTarget = p_target;
+	m_Offset = p_offset;
+	m_Following = 1;
 	StopMotion();
 }
 
@@ -341,14 +341,14 @@ void cScriptActor::LinkToMobile(const cMobilePhysics* p_target, const Vector& p_
 void cScriptActor::SetupPodiumActor()
 {
 	sRaceData* params = gpRaceData;
-	int want = (m_mode != tActorSecondPlace) + 2;
-	int count = params->m_numberOfRacers;
+	int want = (m_Mode != tActorSecondPlace) + 2;
+	int count = params->NumberOfRacers;
 
 	for (int i = 0; i < count; i++) {
 		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_pRacer[i];
 
-		if (player->m_raceProgress->GetRacePosition() == want) {
-			m_owner = player->m_pMiniFig->m_body;
+		if (player->m_pRaceProgress->GetRacePosition() == want) {
+			m_pOwner = player->m_pMiniFig->m_pBody;
 			player->SetModeStanding();
 			return;
 		}

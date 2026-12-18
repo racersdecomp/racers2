@@ -207,8 +207,8 @@ cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
 	: CBaseVideoRenderer(__uuidof(CLSID_TextureRenderer), NULL, p_unknown, p_result), m_numTextures(0)
 {
 	for (int i = 0; i < 8; i++) {
-		m_sysTextures[i] = NULL;
-		m_textures[i] = NULL;
+		m_SysTextures[i] = NULL;
+		m_Textures[i] = NULL;
 	}
 
 	*p_result = 0;
@@ -221,12 +221,12 @@ cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
 cMovieRenderer::~cMovieRenderer()
 {
 	for (int i = m_numTextures - 1; i >= 0; i--) {
-		if (m_textures[i] != NULL) {
-			m_textures[i]->Release();
+		if (m_Textures[i] != NULL) {
+			m_Textures[i]->Release();
 		}
 
-		if (m_sysTextures[i] != NULL) {
-			m_sysTextures[i]->Release();
+		if (m_SysTextures[i] != NULL) {
+			m_SysTextures[i]->Release();
 		}
 	}
 }
@@ -252,17 +252,17 @@ HRESULT cMovieRenderer::CheckMediaType(const CMediaType* p_type)
 HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 {
 	VIDEOINFO* info = (VIDEOINFO*) p_type->pbFormat;
-	IDirect3DDevice8* device = g_display.m_device;
+	IDirect3DDevice8* device = g_display.m_pDevice;
 	int i = 0;
 
-	m_ready = 0;
+	m_Ready = 0;
 
 	switch (info->bmiHeader.biBitCount) {
 	case 0x18:
-		m_bytesPerPixel = 3;
+		m_BytesPerPixel = 3;
 		break;
 	case 0x20:
-		m_bytesPerPixel = 4;
+		m_BytesPerPixel = 4;
 		break;
 	default:
 		return 0;
@@ -280,7 +280,7 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 	int* candidate = formats;
 	for (; i < 7; i++, candidate++) {
 		if (g_display.IsTextureFormatSupported((D3DFORMAT) *candidate) == 1) {
-			m_format = (D3DFORMAT) formats[i];
+			m_Format = (D3DFORMAT) formats[i];
 			break;
 		}
 	}
@@ -289,54 +289,54 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 		return 0;
 	}
 
-	m_formatInfo.SetFormat(m_format);
-	m_width = info->bmiHeader.biWidth;
-	m_height = abs(info->bmiHeader.biHeight);
-	m_tileWidth = m_width;
-	m_pitch = (m_bytesPerPixel * m_width + 3) & ~3;
-	m_tileHeight = m_height;
-	g_display.ClampTextureSize(&m_tileWidth, &m_tileHeight, 0);
+	m_FormatInfo.SetFormat(m_Format);
+	m_Width = info->bmiHeader.biWidth;
+	m_Height = abs(info->bmiHeader.biHeight);
+	m_TileWidth = m_Width;
+	m_Pitch = (m_BytesPerPixel * m_Width + 3) & ~3;
+	m_TileHeight = m_Height;
+	g_display.ClampTextureSize(&m_TileWidth, &m_TileHeight, 0);
 
-	m_rows = 0;
-	m_cols = 0;
-	if (m_width > 0) {
+	m_Rows = 0;
+	m_Cols = 0;
+	if (m_Width > 0) {
 		int x = 0;
 		do {
-			m_cols++;
-			x += m_tileWidth;
-		} while (x < m_width);
+			m_Cols++;
+			x += m_TileWidth;
+		} while (x < m_Width);
 	}
 
-	if (m_height > 0) {
+	if (m_Height > 0) {
 		int y = 0;
 		do {
-			m_rows++;
-			y += m_tileHeight;
-		} while (y < m_height);
+			m_Rows++;
+			y += m_TileHeight;
+		} while (y < m_Height);
 	}
 
-	m_numTextures = m_rows * m_cols;
+	m_numTextures = m_Rows * m_Cols;
 
 	for (int n = 0; n < m_numTextures; n++) {
-		device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_SYSTEMMEM, &m_sysTextures[n]);
-		device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_DEFAULT, &m_textures[n]);
+		device->CreateTexture(m_TileWidth, m_TileHeight, 1, 0, m_Format, D3DPOOL_SYSTEMMEM, &m_SysTextures[n]);
+		device->CreateTexture(m_TileWidth, m_TileHeight, 1, 0, m_Format, D3DPOOL_DEFAULT, &m_Textures[n]);
 	}
 
 	IDirect3DSurface8* surface = NULL;
 	device->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &surface);
-	surface->GetDesc(&m_desc);
+	surface->GetDesc(&m_Desc);
 	surface->Release();
 
 	cBGRA specular(0, 0, 0, 0);
 
 	for (int v = 0; v < 4; v++) {
-		m_vertices[v].m_z = 0.5f;
-		m_vertices[v].m_rhw = 2.0f;
-		m_vertices[v].m_diffuse = 0xffffffff;
-		m_vertices[v].m_specular = specular;
+		m_Vertices[v].m_Z = 0.5f;
+		m_Vertices[v].m_Rhw = 2.0f;
+		m_Vertices[v].m_Diffuse = 0xffffffff;
+		m_Vertices[v].m_Specular = specular;
 	}
 
-	m_ready = 1;
+	m_Ready = 1;
 	return 0;
 }
 
@@ -345,12 +345,12 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 // FUNCTION: LEGORACERS2 0x499d30
 HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 {
-	IDirect3DTexture8** sysTextures = m_sysTextures;
+	IDirect3DTexture8** sysTextures = m_SysTextures;
 
-	if (m_sysTextures[0] != NULL) {
-		int bytesPerPixel = m_bytesPerPixel;
-		cTextureEntrySub info = m_formatInfo;
-		IDirect3DDevice8* device = g_display.m_device;
+	if (m_SysTextures[0] != NULL) {
+		int bytesPerPixel = m_BytesPerPixel;
+		cTextureEntrySub info = m_FormatInfo;
+		IDirect3DDevice8* device = g_display.m_pDevice;
 		unsigned char* source;
 		D3DLOCKED_RECT locked;
 
@@ -362,33 +362,33 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		int col;
 		int width;
 
-		for (row = 0, index = 0; row < m_rows; row++) {
-			for (col = 0; col < m_cols; col++, index++) {
-				if (m_sysTextures[index]->LockRect(0, &locked, NULL, 0) != 0) {
+		for (row = 0, index = 0; row < m_Rows; row++) {
+			for (col = 0; col < m_Cols; col++, index++) {
+				if (m_SysTextures[index]->LockRect(0, &locked, NULL, 0) != 0) {
 					return E_FAIL;
 				}
 
 				unsigned char* src =
-					source + (m_width * m_tileHeight * row + m_tileWidth * col) * m_bytesPerPixel;
+					source + (m_Width * m_TileHeight * row + m_TileWidth * col) * m_BytesPerPixel;
 				unsigned char* dst = (unsigned char*) locked.pBits;
 
-				width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
+				width = m_Width - m_TileWidth * col < m_TileWidth ? m_Width - m_TileWidth * col : m_TileWidth;
 
-				height = m_height - m_tileHeight * row;
-				if (!(height < m_tileHeight)) {
-					height = m_tileHeight;
+				height = m_Height - m_TileHeight * row;
+				if (!(height < m_TileHeight)) {
+					height = m_TileHeight;
 				}
 
-				int srcPad = m_pitch - m_bytesPerPixel * width;
-				int dstPad = locked.Pitch - info.m_bytes * width;
+				int srcPad = m_Pitch - m_BytesPerPixel * width;
+				int dstPad = locked.Pitch - info.m_Bytes * width;
 
 				// The two pixel loops are hand-written assembly in the original (it saves and
 				// reloads `this` around them and keeps every operand in memory).
-				if (m_bytesPerPixel >= 3) {
-					if (info.m_bytes == 4) {
+				if (m_BytesPerPixel >= 3) {
+					if (info.m_Bytes == 4) {
 						width--;
-						srcPad += m_bytesPerPixel;
-						dstPad += info.m_bytes;
+						srcPad += m_BytesPerPixel;
+						dstPad += info.m_Bytes;
 
 						// the last pixel of a row is read as 3 bytes so that nothing past the
 						// end of the sample is touched
@@ -416,7 +416,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 							jnz copy32
 						}
 					}
-					else if (info.m_bytes == 2) {
+					else if (info.m_Bytes == 2) {
 						__asm {
 							mov esi, src
 							mov edi, dst
@@ -428,16 +428,16 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 							mov cl, info.m_bShift
 							movzx eax, byte ptr [esi + 1]
 							shl ebx, cl
-							mov cl, info.m_gBits
+							mov cl, info.m_GBits
 							shr eax, cl
-							mov cl, info.m_gShift
+							mov cl, info.m_GShift
 							shl eax, cl
 							or ebx, eax
 							movzx eax, byte ptr [esi + 2]
-							mov cl, info.m_rBits
+							mov cl, info.m_RBits
 							add esi, bytesPerPixel
 							shr eax, cl
-							mov cl, info.m_rShift
+							mov cl, info.m_RShift
 							shl eax, cl
 							or ebx, eax
 							mov [edi], bx
@@ -453,7 +453,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					}
 				}
 
-				if (m_sysTextures[index]->UnlockRect(0) != 0) {
+				if (m_SysTextures[index]->UnlockRect(0) != 0) {
 					return E_FAIL;
 				}
 			}
@@ -465,21 +465,21 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 
 			g_display.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
 
-			g_display.m_streamSource = 0;
-			if (g_display.m_vertexShader != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
-				g_display.m_vertexShader = (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
-				g_display.m_device->SetVertexShader((D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1));
+			g_display.m_StreamSource = 0;
+			if (g_display.m_VertexShader != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
+				g_display.m_VertexShader = (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
+				g_display.m_pDevice->SetVertexShader((D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1));
 			}
 
-			float scaleX = (float) (int) m_desc.Width / (float) m_width;
-			float scaleY = (float) (int) m_desc.Height / (float) m_height;
+			float scaleX = (float) (int) m_Desc.Width / (float) m_Width;
+			float scaleY = (float) (int) m_Desc.Height / (float) m_Height;
 			float top = 0.0f;
 
-			for (row = 0; row < m_rows; row++) {
+			for (row = 0; row < m_Rows; row++) {
 				float left = 0.0f;
-				int tileHeight = m_tileHeight;
-				bytesPerPixel = m_rows - row - 1;
-				height = m_height - bytesPerPixel * tileHeight;
+				int tileHeight = m_TileHeight;
+				bytesPerPixel = m_Rows - row - 1;
+				height = m_Height - bytesPerPixel * tileHeight;
 				float vFraction;
 
 				if (height < tileHeight) {
@@ -492,11 +492,11 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 				float quadHeight = (float) tileHeight * vFraction;
 				quadHeight *= scaleY;
 
-				int base = (m_rows - row - 1) * m_cols;
+				int base = (m_Rows - row - 1) * m_Cols;
 
-				for (int tileCol = 0; tileCol < m_cols; tileCol++) {
-					int tileWidth = m_tileWidth;
-					width = m_width - tileWidth * tileCol;
+				for (int tileCol = 0; tileCol < m_Cols; tileCol++) {
+					int tileWidth = m_TileWidth;
+					width = m_Width - tileWidth * tileCol;
 					float uFraction;
 
 					if (width < tileWidth) {
@@ -509,25 +509,25 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					float right = (float) tileWidth * uFraction * scaleX + left;
 					float bottom = quadHeight + top;
 
-					m_vertices[2].m_x = left;
-					m_vertices[0].m_x = left;
-					m_vertices[1].m_y = top;
-					m_vertices[0].m_y = top;
-					m_vertices[3].m_y = bottom;
-					m_vertices[2].m_y = bottom;
-					m_vertices[2].m_tu = 0.0f;
-					m_vertices[0].m_tu = 0.0f;
-					m_vertices[1].m_tv = vFraction;
-					m_vertices[3].m_x = right;
-					m_vertices[1].m_x = right;
-					m_vertices[0].m_tv = vFraction;
-					m_vertices[3].m_tv = 0.0f;
-					m_vertices[3].m_tu = uFraction;
-					m_vertices[1].m_tu = uFraction;
-					m_vertices[2].m_tv = 0.0f;
+					m_Vertices[2].m_X = left;
+					m_Vertices[0].m_X = left;
+					m_Vertices[1].m_Y = top;
+					m_Vertices[0].m_Y = top;
+					m_Vertices[3].m_Y = bottom;
+					m_Vertices[2].m_Y = bottom;
+					m_Vertices[2].m_Tu = 0.0f;
+					m_Vertices[0].m_Tu = 0.0f;
+					m_Vertices[1].m_Tv = vFraction;
+					m_Vertices[3].m_X = right;
+					m_Vertices[1].m_X = right;
+					m_Vertices[0].m_Tv = vFraction;
+					m_Vertices[3].m_Tv = 0.0f;
+					m_Vertices[3].m_Tu = uFraction;
+					m_Vertices[1].m_Tu = uFraction;
+					m_Vertices[2].m_Tv = 0.0f;
 
-					device->SetTexture(0, m_textures[base + tileCol]);
-					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
+					device->SetTexture(0, m_Textures[base + tileCol]);
+					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_Vertices, sizeof(sMovieVertex));
 
 					left += (float) tileWidth * uFraction * scaleX;
 				}
@@ -576,29 +576,29 @@ int cMovieRenderer::IsPlaying(IMediaEvent* p_events)
 // FUNCTION: LEGORACERS2 0x49a210
 void cMovieRenderer::CopyFrame()
 {
-	IDirect3DTexture8** tex = m_sysTextures;
+	IDirect3DTexture8** tex = m_SysTextures;
 	int index;
 	int rowBytes;
 	int row;
 	char* dst;
 	D3DLOCKED_RECT locked;
 
-	if (m_sysTextures[0] != 0) {
+	if (m_SysTextures[0] != 0) {
 		index = 0;
-		rowBytes = m_formatInfo.m_bytes * m_tileWidth;
+		rowBytes = m_FormatInfo.m_Bytes * m_TileWidth;
 		for (; index < m_numTextures; index++, tex++) {
 			if ((*tex)->LockRect(0, &locked, 0, 0) != 0) {
 				return;
 			}
 			dst = (char*) locked.pBits;
-			for (row = 0; row < m_tileHeight; row++) {
+			for (row = 0; row < m_TileHeight; row++) {
 				ZERO_MEMORY(dst, rowBytes, row_clear);
 				dst += locked.Pitch;
 			}
 			if ((*tex)->UnlockRect(0) != 0) {
 				return;
 			}
-			g_display.m_device->UpdateTexture(*tex, tex[8]);
+			g_display.m_pDevice->UpdateTexture(*tex, tex[8]);
 		}
 	}
 }

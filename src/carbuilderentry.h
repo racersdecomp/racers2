@@ -9,10 +9,10 @@ struct sCarBuilderEntry {
 	sCarBuilderEntry();
 	sCarBuilderEntry(int p_type, const Vector& p_a, const Vector& p_b, const Vector& p_c);
 
-	int m_type;   // 0x00
-	Vector m_a;    // 0x04
-	Vector m_b;    // 0x10
-	Vector m_c;    // 0x1c
+	int m_Type;   // 0x00
+	Vector m_A;    // 0x04
+	Vector m_B;    // 0x10
+	Vector m_C;    // 0x1c
 };
 
 extern sCarBuilderEntry WheelData[41]; // wheel placement per chassis (0x466470)

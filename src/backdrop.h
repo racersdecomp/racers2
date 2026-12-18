@@ -23,13 +23,13 @@ public:
 	void ClearBackGround();                   // hide the sprites
 	int GetNextMenuBackGround();                    // picture for the current state, -1 none
 
-	cOverlay* m_sprites[8]; // 0x00 tiles of the new picture at 0-3, of the old one at 4-7
-	int m_current;                // 0x20 picture shown, -1 = none
-	int m_target;                 // 0x24
-	int m_previous;               // 0x28 picture fading out
-	int m_mode;                   // 0x2c
-	int m_fading;                 // 0x30
-	float m_timer;                // 0x34 time left of the fade
+	cOverlay* m_pOverlays[8]; // 0x00 tiles of the new picture at 0-3, of the old one at 4-7
+	int m_CurrBackGroundIndex;                // 0x20 picture shown, -1 = none
+	int m_NextBackGroundIndex;                 // 0x24
+	int m_OldBackGroundIndex;               // 0x28 picture fading out
+	int m_Mode;                   // 0x2c
+	int m_FadeMode;                 // 0x30
+	float m_Timer;                // 0x34 time left of the fade
 	int m_TexturesLoaded;                // 0x38 sprites exist
 	void DisplayBackground(int); // PS2 (no PC body; return type assumed)
 };

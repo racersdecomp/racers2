@@ -71,8 +71,8 @@ cBaseTexture* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, i
 		p_mode = 0;
 	}
 	else if (p_mode == 1) {
-		if (m_pHashTable[hash] != 0 && ((cTexture*) m_pHashTable[hash])->IsTextureTheSame(p_name, hash, p_type) != 0) {
-			return m_pHashTable[hash];
+		if (pHashTable[hash] != 0 && ((cTexture*) pHashTable[hash])->IsTextureTheSame(p_name, hash, p_type) != 0) {
+			return pHashTable[hash];
 		}
 		for (i = 0; i < 800; i++) {
 			if (GetTexture(i)->IsTextureTheSame(p_name, hash, p_type) != 0) {
@@ -88,9 +88,9 @@ cBaseTexture* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, i
 			item->m_inUse = 1;
 			item->m_delayed = 1;
 			item->Initialise(p_name, p_type, p_mode);
-			item->m_id = i;
+			item->m_Id = i;
 			if (p_load == 0 || item->Load() != 0) {
-				m_pHashTable[hash] = item;
+				pHashTable[hash] = item;
 				return item;
 			}
 			item->m_inUse = 0;
@@ -104,12 +104,12 @@ cBaseTexture* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, i
 void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 {
 	unsigned char hash;
-	m_shared = (char) p_flag;
-	strcpy(m_name, p_name);
-	m_defaultSkybox = 0;
-	m_mapType = p_type;
-	m_alphaMapType = 0;
-	hash = ComputeHash(m_name);
+	Shared = (char) p_flag;
+	strcpy(m_Name, p_name);
+	DefaultSkybox = 0;
+	MapType = p_type;
+	AlphaMapType = 0;
+	hash = ComputeHash(m_Name);
 	m_nameHash = hash;
 }
 
@@ -120,43 +120,43 @@ int cTexture::Load()
 	static char* pSuffixes[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
 
 	m_delayed = 0;
-	if (m_name[0] != 0) {
-		int len = strlen(m_name);
+	if (m_Name[0] != 0) {
+		int len = strlen(m_Name);
 		cTGABitmap image;
-		if (m_mapType == tMapTypeReflect) {
+		if (MapType == tMapTypeReflect) {
 			int i;
-			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {
+			for (i = len; i >= 0 && m_Name[i] != '\\'; i--) {
 			}
-			m_defaultSkybox = (char) (strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0);
+			DefaultSkybox = (char) (strcmp(m_Name + i + 1, "DEFAULT SKY BOX.TGA") == 0);
 		}
-		if (m_mapType == tMapTypeReflect && gpRenderer->AreCubeTexturesAvailable() == 1) {
+		if (MapType == tMapTypeReflect && gpRenderer->AreCubeTexturesAvailable() == 1) {
 			char name[0x84];
-			fmemcpy(name, m_name, len + 1);
+			fmemcpy(name, m_Name, len + 1);
 			int face;
 			for (face = 0; face < 6; face++) {
 				strcpy(name + len - 4, pSuffixes[face]);
 				if (LoadMIPFile(name, image) != 1) {
 					return 0;
 				}
-				gpRenderer->UploadCubeTexture(m_id, image, name, face);
+				gpRenderer->UploadCubeTexture(m_Id, image, name, face);
 				image.ReleaseBitmap();
 			}
 		}
 		else {
 			int result;
 			// DUP-TAIL (fr8): the check / upload / release tail is written in both arms
-			if (m_mapType == tMapTypeBump) {
-				result = LoadNormalMapMIPFile(m_name, &image);
+			if (MapType == tMapTypeBump) {
+				result = LoadNormalMapMIPFile(m_Name, &image);
 				if (result != 1) {
 					return 0;
 				}
-				gpRenderer->UploadTexture(m_id, image, m_mapType, m_name);
+				gpRenderer->UploadTexture(m_Id, image, MapType, m_Name);
 				image.ReleaseBitmap();
 			}
 			else {
-				result = LoadMIPFile(m_name, image);
+				result = LoadMIPFile(m_Name, image);
 				if (result == 1) {
-					gpRenderer->UploadTexture(m_id, image, m_mapType, m_name);
+					gpRenderer->UploadTexture(m_Id, image, MapType, m_Name);
 					image.ReleaseBitmap();
 				}
 				else {
@@ -183,8 +183,8 @@ int ComputeHash(const char* p_str)
 // FUNCTION: LEGORACERS2 0x4bffd0
 int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type)
 {
-	if (m_inUse != 0 && m_shared != 0 && m_nameHash == p_hash) {
-		if (strcmp(m_name, p_name) == 0 && m_mapType == p_type) {
+	if (m_inUse != 0 && Shared != 0 && m_nameHash == p_hash) {
+		if (strcmp(m_Name, p_name) == 0 && MapType == p_type) {
 			return 1;
 		}
 	}
@@ -194,14 +194,14 @@ int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType
 // FUNCTION: LEGORACERS2 0x4c0050
 void cTexture::Remove()
 {
-	gpRenderer->RemoveTexture(m_id);
+	gpRenderer->RemoveTexture(m_Id);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0070 FOLDED
 int cMultiFrameTexture::Initialise(const char* p_name)
 {
-	strcpy(m_name, p_name);
-	m_id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
+	strcpy(m_Name, p_name);
+	m_Id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
 	return 1;
 }
 
@@ -210,8 +210,8 @@ int cMultiFrameTexture::Initialise(const char* p_name)
 // _purecall (0x5356f0).
 int cBaseTexture::Initialise(const char* p_name)
 {
-	strcpy(m_name, p_name);
-	m_id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
+	strcpy(m_Name, p_name);
+	m_Id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
 	return 1;
 }
 
@@ -230,19 +230,19 @@ int cMultiFrameTexture::Load()
 	float scale;
 	int i;
 
-	cFile file(m_name, tFileRead, 0);
+	cFile file(m_Name, tFileRead, 0);
 	cMemorySystem* memory = cMemorySystem::GetMemorySys();
 	buf = (char*) memory->GetMemoryHigh(file.Size(), "Temporary IFL file");
 	end = buf + file.Size();
 	cursor = buf;
 	m_delayed = 0;
 	name = path;
-	m_pos = 0;
+	Time = 0;
 	NumFrames = 0;
 	file.Read(buf, file.Size(), 1);
 	file.CloseFile();
-	strcpy(path, m_name);
-	for (i = strlen(m_name) - 1; i > 0; i--) {
+	strcpy(path, m_Name);
+	for (i = strlen(m_Name) - 1; i > 0; i--) {
 		if (path[i] == '\\') {
 			name = path + i + 1;
 			break;
@@ -263,7 +263,7 @@ int cMultiFrameTexture::Load()
 				if (ext != 0) {
 					ext[4] = 0;
 					strcpy(name, line);
-					m_frames[NumFrames] = gpRenderer->LoadTexture(path, tMapTypeBase, -1, 1, 1);
+					TextureIndices[NumFrames] = gpRenderer->LoadTexture(path, tMapTypeBase, -1, 1, 1);
 					char* digit = digits;
 					for (cursor = ext + 5; cursor < lineEnd; cursor++) {
 						if (*cursor >= '0' && *cursor <= '9') {
@@ -291,14 +291,14 @@ done:
 	if (NumFrames > 0) {
 		scale = (float) (int) cAtomPhysics::PhysicsFPS * (1.0f / 30.0f);
 		scale *= cAtomPhysics::PhysicsDeltaMS;
-		gpRenderer->SetupTextureRedirection(m_id, m_frames[0]);
+		gpRenderer->SetupTextureRedirection(m_Id, TextureIndices[0]);
 		for (i = 1; i < NumFrames; i++) {
 			Intervals[i] += Intervals[i - 1];
 		}
 		for (i = 0; i < NumFrames; i++) {
 			Intervals[i] = FloatToInt((float) Intervals[i] * scale);
 		}
-		m_length = Intervals[NumFrames - 1];
+		TimeFrames = Intervals[NumFrames - 1];
 		return 1;
 	}
 
@@ -311,8 +311,8 @@ void cMultiFrameTexture::Update()
 	int i;
 	unsigned int time;
 	if (0 < NumFrames) {
-		time = m_pos % m_length;
-		m_pos += FloatToInt(cAtomPhysics::PhysicsDeltaMS);
+		time = Time % TimeFrames;
+		Time += FloatToInt(cAtomPhysics::PhysicsDeltaMS);
 		i = 0;
 		if (0 < NumFrames) {
 			short* end = Intervals;
@@ -321,7 +321,7 @@ void cMultiFrameTexture::Update()
 					i++;
 					end++;
 				} else {
-					gpRenderer->SetupTextureRedirection(m_id, m_frames[i]);
+					gpRenderer->SetupTextureRedirection(m_Id, TextureIndices[i]);
 					return;
 				}
 			} while (i < NumFrames);
@@ -334,10 +334,10 @@ void cMultiFrameTexture::Remove()
 {
 	int i;
 	short* frame;
-	gpRenderer->UnloadTexture(m_id, 0);
+	gpRenderer->UnloadTexture(m_Id, 0);
 	i = 0;
 	if (0 < NumFrames) {
-		frame = m_frames;
+		frame = TextureIndices;
 		do {
 			gpRenderer->UnloadTexture(*frame, 1);
 			i++;
@@ -349,48 +349,48 @@ void cMultiFrameTexture::Remove()
 // FUNCTION: LEGORACERS2 0x4c04a0
 void cMultiFrameTexture::SetAnimationFrame(unsigned int p_pos)
 {
-	gpRenderer->SetupTextureRedirection(m_id, m_frames[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
+	gpRenderer->SetupTextureRedirection(m_Id, TextureIndices[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
 void cMaterialProps::SetAnimName(char* p_name)
 {
-	strcpy(m_animName, p_name);
+	strcpy(m_AnimName, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
 void cMaterial::Allocate(const cMaterialProps* p_desc, unsigned char p_shared)
 {
-	m_inUse = 1;
-	m_referenceCount = 0;
-	m_diffuse = p_desc->m_diffuse;
-	m_ambient = p_desc->m_ambient;
-	m_specular = p_desc->m_specular;
-	m_emissive = p_desc->m_emissive;
-	m_power = p_desc->m_power;
-	m_transparency = p_desc->m_transparency;
-	m_transparencyType = p_desc->m_transparencyType;
-	strcpy(m_animName, p_desc->m_animName);
+	InUse = 1;
+	ReferenceCount = 0;
+	m_Diffuse = p_desc->m_Diffuse;
+	m_Ambient = p_desc->m_Ambient;
+	m_Specular = p_desc->m_Specular;
+	m_Emissive = p_desc->m_Emissive;
+	m_Power = p_desc->m_Power;
+	m_Transparency = p_desc->m_Transparency;
+	m_TransparencyType = p_desc->m_TransparencyType;
+	strcpy(m_AnimName, p_desc->m_AnimName);
 	m_pCallback = 0;
-	m_shared = p_shared;
+	Shared = p_shared;
 }
 
 // FUNCTION: LEGORACERS2 0x4c05e0
 int cMaterial::IsMaterialTheSame(const cMaterialProps* p_desc)
 {
-	if (m_inUse == 0 || m_shared == 0) {
+	if (InUse == 0 || Shared == 0) {
 		return 0;
 	}
 	if (FindDifference(p_desc) != 0) {
 		return 0;
 	}
-	return strcmp(m_animName, p_desc->m_animName) == 0;
+	return strcmp(m_AnimName, p_desc->m_AnimName) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c0670
 int cMaterial::SetUpdateCallback(tMaterialCallback p_callback)
 {
-	if (m_animName[0] == 0) {
+	if (m_AnimName[0] == 0) {
 		return 0;
 	}
 	if (m_pCallback != 0) {
@@ -403,7 +403,7 @@ int cMaterial::SetUpdateCallback(tMaterialCallback p_callback)
 // FUNCTION: LEGORACERS2 0x4c06a0
 int cMaterial::RemoveUpdateCallback(tMaterialCallback p_callback)
 {
-	if (m_animName[0] == 0) {
+	if (m_AnimName[0] == 0) {
 		return 0;
 	}
 	if (m_pCallback != p_callback) {
@@ -416,14 +416,14 @@ int cMaterial::RemoveUpdateCallback(tMaterialCallback p_callback)
 // FUNCTION: LEGORACERS2 0x4c06d0
 cMaterial* cRenderer::GetMaterial(int p_id)
 {
-	return m_pMaterials + p_id;
+	return pMaterials + p_id;
 }
 
 // FUNCTION: LEGORACERS2 0x4c06f0
 cMaterial* cRenderer::GetMaterial(unsigned char* p_name)
 {
 	int i = 0;
-	char* name = m_pMaterials->m_animName;
+	char* name = pMaterials->m_AnimName;
 	for (; i < 0x7d; i++, name += 0x5c) {
 		if (name[0xc] != 0) {
 			if (strcmp(name, (char*) p_name) == 0) {
@@ -433,7 +433,7 @@ cMaterial* cRenderer::GetMaterial(unsigned char* p_name)
 	}
 	return 0;
 found:
-	return (cMaterial*) ((int) m_pMaterials + i * 0x5c);
+	return (cMaterial*) ((int) pMaterials + i * 0x5c);
 }
 
 // Returns the id of the new (or, with p_shared == 1, an identical shared) material; 0 when all
@@ -446,23 +446,23 @@ int cRenderer::LoadMaterial(const cMaterialProps& p_desc, int p_shared)
 	int j;
 	if (p_shared == 1) {
 		for (i = 0; i < 0x7d; i++) {
-			if (m_pMaterials[i].IsMaterialTheSame(&p_desc) != 0) {
-				m_pMaterials[i].AddRef();
+			if (pMaterials[i].IsMaterialTheSame(&p_desc) != 0) {
+				pMaterials[i].AddRef();
 				return i;
 			}
 		}
 	}
 	for (i = 0; i < 0x7d; i++) {
-		if (m_pMaterials[i].m_inUse == 0) {
-			m_pMaterials[i].Allocate(&p_desc, p_shared);
-			m_pMaterials[i].AddRef();
-			if (p_desc.m_animName[0] != 0) {
-				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
-				m_numAnimatedMaterials++;
-				for (j = 0; j < m_numMaterialAnimators; j++) {
-					if (strcmp(m_pMaterialAnimators[j].m_name, m_pMaterials[i].m_animName) == 0) {
-						m_pMaterials[i].SetUpdateCallback(m_pMaterialAnimators[j].m_callback);
-						cMaterial* material = &m_pMaterials[i];
+		if (pMaterials[i].InUse == 0) {
+			pMaterials[i].Allocate(&p_desc, p_shared);
+			pMaterials[i].AddRef();
+			if (p_desc.m_AnimName[0] != 0) {
+				pAnimatedMaterials[NumAnimatedMaterials] = &pMaterials[i];
+				NumAnimatedMaterials++;
+				for (j = 0; j < NumMaterialAnimators; j++) {
+					if (strcmp(pMaterialAnimators[j].m_Name, pMaterials[i].m_AnimName) == 0) {
+						pMaterials[i].SetUpdateCallback(pMaterialAnimators[j].m_Callback);
+						cMaterial* material = &pMaterials[i];
 						if (material->m_pCallback != 0) {
 							material->m_pCallback(material, tMaterialCallbackCreate);
 						}
@@ -480,41 +480,41 @@ int cRenderer::LoadMaterial(const cMaterialProps& p_desc, int p_shared)
 void cRenderer::UpdateResources()
 {
 	int i = 0;
-	if (0 < m_numAnimatedTextures) {
+	if (0 < NumAnimatedTextures) {
 		do {
-			m_pAnimatedTextures[i]->m_object->Update();
+			pAnimatedTextures[i]->m_pObject->Update();
 			i++;
-		} while (i < m_numAnimatedTextures);
+		} while (i < NumAnimatedTextures);
 	}
 	i = 0;
-	if (0 < m_numAnimatedMaterials) {
+	if (0 < NumAnimatedMaterials) {
 		do {
-			cMaterial* material = m_pAnimatedMaterials[i];
+			cMaterial* material = pAnimatedMaterials[i];
 			if (material->m_pCallback != 0) {
 				material->m_pCallback(material, tMaterialCallbackPreUpdate);
 			}
 			i++;
-		} while (i < m_numAnimatedMaterials);
+		} while (i < NumAnimatedMaterials);
 	}
 	i = 0;
-	if (0 < m_numAnimatedMaterials) {
+	if (0 < NumAnimatedMaterials) {
 		do {
-			cMaterial* material = m_pAnimatedMaterials[i];
+			cMaterial* material = pAnimatedMaterials[i];
 			if (material->m_pCallback != 0) {
 				material->m_pCallback(material, tMaterialCallbackUpdate);
 			}
 			i++;
-		} while (i < m_numAnimatedMaterials);
+		} while (i < NumAnimatedMaterials);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
 cBaseTexture* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
 {
-	cMultiFrameTexture* list = m_pMultiFrameTextures;
+	cMultiFrameTexture* list = pMultiFrameTextures;
 	int i;
 	for (i = 0; i < 0x20; i++) {
-		if (list[i].m_inUse != 0 && strcmp(p_name, list[i].m_name) == 0) {
+		if (list[i].m_inUse != 0 && strcmp(p_name, list[i].m_Name) == 0) {
 			return &list[i];
 		}
 	}
@@ -542,54 +542,54 @@ int cRenderer::GetTextureIndex(cBaseTexture* p_object, short p_flags)
 	}
 	entry = GetTextureBind(p_object);
 	if (entry == 0) {
-		entry = &m_pBaseTextures[m_numBaseTextures];
-		m_numBaseTextures++;
-		entry->m_object = p_object;
-		entry->m_refs = 0;
-		entry->m_flags = p_flags;
+		entry = &pBaseTextures[NumBaseTextures];
+		NumBaseTextures++;
+		entry->m_pObject = p_object;
+		entry->m_Refs = 0;
+		entry->m_Flags = p_flags;
 		if (p_object->IsAnimated() != 0) {
-			m_pAnimatedTextures[m_numAnimatedTextures] = entry;
-			m_numAnimatedTextures++;
+			pAnimatedTextures[NumAnimatedTextures] = entry;
+			NumAnimatedTextures++;
 		}
 	}
-	entry->m_refs++;
-	return p_object->m_id;
+	entry->m_Refs++;
+	return p_object->m_Id;
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ae0
 sModelTextureEntry* cRenderer::GetTextureBind(int p_id, int p_flags)
 {
 	int i = 0;
-	int count = m_numBaseTextures;
+	int count = NumBaseTextures;
 	if (0 < count) {
-		sModelTextureEntry* entry = m_pBaseTextures;
+		sModelTextureEntry* entry = pBaseTextures;
 		for (; i < count; i++, entry++) {
-			if (!(entry->m_object->m_id != p_id || entry->m_flags != p_flags)) {
+			if (!(entry->m_pObject->m_Id != p_id || entry->m_Flags != p_flags)) {
 				goto found;
 			}
 		}
 	}
 	return 0;
 found:
-	return &m_pBaseTextures[i];
+	return &pBaseTextures[i];
 }
 
 // FUNCTION: LEGORACERS2 0x4c0b30
 sModelTextureEntry* cRenderer::GetTextureBind(cBaseTexture* p_object)
 {
 	int i = 0;
-	int count = m_numBaseTextures;
+	int count = NumBaseTextures;
 	if (0 < count) {
-		sModelTextureEntry* entry = m_pBaseTextures;
+		sModelTextureEntry* entry = pBaseTextures;
 		for (; i < count; i++, entry++) {
-			if (!(entry->m_object != p_object || entry->m_flags == 0)) {
+			if (!(entry->m_pObject != p_object || entry->m_Flags == 0)) {
 				goto found;
 			}
 		}
 	}
 	return 0;
 found:
-	return &m_pBaseTextures[i];
+	return &pBaseTextures[i];
 }
 
 // Load (or share) a texture and return its id, -1 on failure. p_a: type (passed to VTable0x6c,
@@ -602,7 +602,7 @@ int cRenderer::LoadTexture(const char* p_name, eMapType p_mapType, int p_b, int 
 {
 	char name[0x8c];
 	int len = strlen(p_name);
-	int load = m_delayedTextureLoading != 1;
+	int load = DelayedTextureLoading != 1;
 	fmemcpy(name, p_name, len + 1);
 	strupr(name);
 	char* ext = name + len - 4;
@@ -613,7 +613,7 @@ int cRenderer::LoadTexture(const char* p_name, eMapType p_mapType, int p_b, int 
 		if (DoesMapTypeUseAlphaChannel(p_mapType) == 1) {
 			if (p_b != -1) {
 				cTexture* item = GetTexture(p_b);
-				item->m_alphaMapType = p_mapType;
+				item->AlphaMapType = p_mapType;
 				return GetTextureIndex(item, p_d);
 			}
 			return -1;
@@ -654,7 +654,7 @@ void cRenderer::LoadTexture(int p_id)
 	if (p_id != -1) {
 		sModelTextureEntry* entry = GetTextureBind(p_id, 1);
 		if (entry != 0) {
-			entry->m_refs++;
+			entry->m_Refs++;
 		}
 	}
 }
@@ -664,48 +664,48 @@ void cRenderer::LoadTexture(int p_id)
 void cRenderer::UnloadTexture(int p_id, int p_flag)
 {
 	sModelTextureEntry* entry;
-	if (p_id != -1 && (entry = GetTextureBind(p_id, p_flag)) != 0 && --entry->m_refs == 0) {
-		cBaseTexture* object = entry->m_object;
+	if (p_id != -1 && (entry = GetTextureBind(p_id, p_flag)) != 0 && --entry->m_Refs == 0) {
+		cBaseTexture* object = entry->m_pObject;
 		int i;
 		if (object->m_inUse != 0) {
 			if (object->IsAnimated() != 0) {
-				for (i = 0; i < m_numAnimatedTextures; i++) {
-					if (m_pAnimatedTextures[i] == entry) {
-						m_numAnimatedTextures--;
-						m_pAnimatedTextures[i] = m_pAnimatedTextures[m_numAnimatedTextures];
+				for (i = 0; i < NumAnimatedTextures; i++) {
+					if (pAnimatedTextures[i] == entry) {
+						NumAnimatedTextures--;
+						pAnimatedTextures[i] = pAnimatedTextures[NumAnimatedTextures];
 						break;
 					}
 				}
 			}
-			if (m_defaultSkyBox == 1) {
+			if (DefaultSkyBox == 1) {
 				for (i = 0; i < 6; i++) {
-					if (m_defaultSkyBoxTextures[i] == object->m_id) {
-						m_defaultSkyBox = 0;
+					if (DefaultSkyBoxTextures[i] == object->m_Id) {
+						DefaultSkyBox = 0;
 						break;
 					}
 				}
 			}
-			cBaseTexture** slot = &m_pHashTable[object->m_nameHash];
+			cBaseTexture** slot = &pHashTable[object->m_nameHash];
 			if (*slot == object) {
 				*slot = 0;
 			}
 			object->Remove();
 			entry = GetTextureBind(p_id, p_flag);
-			entry->m_object->m_inUse = 0;
+			entry->m_pObject->m_inUse = 0;
 		}
-		sModelTextureEntry* last = &m_pBaseTextures[m_numBaseTextures - 1];
+		sModelTextureEntry* last = &pBaseTextures[NumBaseTextures - 1];
 		if (entry < last) {
 			*entry = *last;
-			if (last->m_object->IsAnimated() != 0) {
-				for (i = 0; i < m_numAnimatedTextures; i++) {
-					if (m_pAnimatedTextures[i] == last) {
-						m_pAnimatedTextures[i] = entry;
+			if (last->m_pObject->IsAnimated() != 0) {
+				for (i = 0; i < NumAnimatedTextures; i++) {
+					if (pAnimatedTextures[i] == last) {
+						pAnimatedTextures[i] = entry;
 						break;
 					}
 				}
 			}
 		}
-		m_numBaseTextures--;
+		NumBaseTextures--;
 	}
 }
 
@@ -713,18 +713,18 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 void cRenderer::UnloadMaterial(int p_id)
 {
 	if (p_id != -1) {
-		cMaterial* material = &m_pMaterials[p_id];
-		if (material->m_inUse != 0 && --material->m_referenceCount == 0) {
-			if (material->m_animName[0] != 0) {
-				for (int i = 0; i < m_numAnimatedMaterials; i++) {
-					if (m_pAnimatedMaterials[i] == material) {
-						m_numAnimatedMaterials--;
-						m_pAnimatedMaterials[i] = m_pAnimatedMaterials[m_numAnimatedMaterials];
+		cMaterial* material = &pMaterials[p_id];
+		if (material->InUse != 0 && --material->ReferenceCount == 0) {
+			if (material->m_AnimName[0] != 0) {
+				for (int i = 0; i < NumAnimatedMaterials; i++) {
+					if (pAnimatedMaterials[i] == material) {
+						NumAnimatedMaterials--;
+						pAnimatedMaterials[i] = pAnimatedMaterials[NumAnimatedMaterials];
 						break;
 					}
 				}
 			}
-			material->m_inUse = 0;
+			material->InUse = 0;
 		}
 	}
 }
@@ -733,9 +733,9 @@ void cRenderer::UnloadMaterial(int p_id)
 void cRenderer::RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallback p_callback)
 {
 	cMaterial* material;
-	m_pMaterialAnimators[m_numMaterialAnimators].m_callback = p_callback;
-	strcpy(m_pMaterialAnimators[m_numMaterialAnimators].m_name, (char*) p_name);
-	m_numMaterialAnimators++;
+	pMaterialAnimators[NumMaterialAnimators].m_Callback = p_callback;
+	strcpy(pMaterialAnimators[NumMaterialAnimators].m_Name, (char*) p_name);
+	NumMaterialAnimators++;
 	material = GetMaterial(p_name);
 	if (material != 0) {
 		material->SetUpdateCallback(p_callback);
@@ -745,15 +745,15 @@ void cRenderer::RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallbac
 // FUNCTION: LEGORACERS2 0x4c1150
 void cRenderer::UnregisterMaterialAnimator(tMaterialCallback p_callback)
 {
-	for (int i = 0; i < m_numMaterialAnimators; i++) {
-		if (m_pMaterialAnimators[i].m_callback == p_callback) {
-			cMaterial* material = GetMaterial((unsigned char*) m_pMaterialAnimators[i].m_name);
+	for (int i = 0; i < NumMaterialAnimators; i++) {
+		if (pMaterialAnimators[i].m_Callback == p_callback) {
+			cMaterial* material = GetMaterial((unsigned char*) pMaterialAnimators[i].m_Name);
 			if (material != 0) {
 				material->RemoveUpdateCallback(p_callback);
 			}
-			m_numMaterialAnimators--;
-			if (i < m_numMaterialAnimators) {
-				m_pMaterialAnimators[i] = m_pMaterialAnimators[m_numMaterialAnimators];
+			NumMaterialAnimators--;
+			if (i < NumMaterialAnimators) {
+				pMaterialAnimators[i] = pMaterialAnimators[NumMaterialAnimators];
 			}
 			return;
 		}
@@ -763,7 +763,7 @@ void cRenderer::UnregisterMaterialAnimator(tMaterialCallback p_callback)
 // Whether all four components of a material colour are zero.
 static inline int IsBlack(const sMaterialColourValue& p_c)
 {
-	return p_c.m_r == 0.0f && p_c.m_g == 0.0f && p_c.m_b == 0.0f && p_c.m_a == 0.0f;
+	return p_c.m_R == 0.0f && p_c.m_G == 0.0f && p_c.m_B == 0.0f && p_c.m_A == 0.0f;
 }
 
 // Fill the description from compact parameters: colour bytes (top four bits used), diffuse * 3,
@@ -772,66 +772,66 @@ static inline int IsBlack(const sMaterialColourValue& p_c)
 // FUNCTION: LEGORACERS2 0x4c11e0
 void cMaterialProps::Convert(cShadeProps p_params)
 {
-	p_params.m_diffuse.m_r &= 0xf0;
-	p_params.m_diffuse.m_g &= 0xf0;
-	p_params.m_diffuse.m_b &= 0xf0;
-	p_params.m_ambient.m_r &= 0xf0;
-	p_params.m_ambient.m_g &= 0xf0;
-	p_params.m_ambient.m_b &= 0xf0;
-	p_params.m_ambient.m_a &= 0xf0;
-	p_params.m_specular.m_r &= 0xf0;
-	p_params.m_specular.m_g &= 0xf0;
-	p_params.m_specular.m_b &= 0xf0;
-	p_params.m_specular.m_a &= 0xf0;
-	m_diffuse.m_r = (float) p_params.m_diffuse.m_r * (1.0f / 255.0f);
-	m_diffuse.m_g = (float) p_params.m_diffuse.m_g * (1.0f / 255.0f);
-	m_diffuse.m_b = (float) p_params.m_diffuse.m_b * (1.0f / 255.0f);
-	sMaterialColourValue* ambient = &m_ambient;
-	ambient->m_r = (float) p_params.m_ambient.m_r * (1.0f / 255.0f);
-	ambient->m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
-	ambient->m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
-	ambient->m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
-	sMaterialColourValue* specular = &m_specular;
-	specular->m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
-	specular->m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);
-	specular->m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
-	specular->m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
-	m_power = p_params.m_power;
-	m_transparency = p_params.m_opacity;
-	m_transparencyType = p_params.m_blend;
-	m_specular.m_a = 0.0f;
-	m_ambient.m_a = 0.0f;
-	m_diffuse.m_a = 0.0f;
-	if (IsBlack(m_ambient)) {
-		m_emissive.m_r = p_params.m_emissive;
-		m_emissive.m_g = p_params.m_emissive;
-		m_emissive.m_b = p_params.m_emissive;
-		m_emissive.m_a = p_params.m_emissive;
+	p_params.m_Diffuse.Red &= 0xf0;
+	p_params.m_Diffuse.Green &= 0xf0;
+	p_params.m_Diffuse.Blue &= 0xf0;
+	p_params.m_Ambient.Red &= 0xf0;
+	p_params.m_Ambient.Green &= 0xf0;
+	p_params.m_Ambient.Blue &= 0xf0;
+	p_params.m_Ambient.Alpha &= 0xf0;
+	p_params.m_Specular.Red &= 0xf0;
+	p_params.m_Specular.Green &= 0xf0;
+	p_params.m_Specular.Blue &= 0xf0;
+	p_params.m_Specular.Alpha &= 0xf0;
+	m_Diffuse.m_R = (float) p_params.m_Diffuse.Red * (1.0f / 255.0f);
+	m_Diffuse.m_G = (float) p_params.m_Diffuse.Green * (1.0f / 255.0f);
+	m_Diffuse.m_B = (float) p_params.m_Diffuse.Blue * (1.0f / 255.0f);
+	sMaterialColourValue* ambient = &m_Ambient;
+	ambient->m_R = (float) p_params.m_Ambient.Red * (1.0f / 255.0f);
+	ambient->m_G = (float) p_params.m_Ambient.Green * (1.0f / 255.0f);
+	ambient->m_B = (float) p_params.m_Ambient.Blue * (1.0f / 255.0f);
+	ambient->m_A = (float) p_params.m_Ambient.Alpha * (1.0f / 255.0f);
+	sMaterialColourValue* specular = &m_Specular;
+	specular->m_R = (float) p_params.m_Specular.Red * (1.0f / 255.0f);
+	specular->m_G = (float) p_params.m_Specular.Green * (1.0f / 255.0f);
+	specular->m_B = (float) p_params.m_Specular.Blue * (1.0f / 255.0f);
+	specular->m_A = (float) p_params.m_Specular.Alpha * (1.0f / 255.0f);
+	m_Power = p_params.m_Power;
+	m_Transparency = p_params.m_Opacity;
+	m_TransparencyType = p_params.m_Blend;
+	m_Specular.m_A = 0.0f;
+	m_Ambient.m_A = 0.0f;
+	m_Diffuse.m_A = 0.0f;
+	if (IsBlack(m_Ambient)) {
+		m_Emissive.m_R = p_params.m_Emissive;
+		m_Emissive.m_G = p_params.m_Emissive;
+		m_Emissive.m_B = p_params.m_Emissive;
+		m_Emissive.m_A = p_params.m_Emissive;
 	}
 	else {
-		sMaterialColourValue* emissive = &m_emissive;
-		*emissive = m_ambient;
-		m_emissive.m_r = p_params.m_emissive * m_emissive.m_r;
-		m_emissive.m_g = p_params.m_emissive * m_emissive.m_g;
-		m_emissive.m_b = p_params.m_emissive * m_emissive.m_b;
-		m_emissive.m_a = p_params.m_emissive * m_emissive.m_a;
+		sMaterialColourValue* emissive = &m_Emissive;
+		*emissive = m_Ambient;
+		m_Emissive.m_R = p_params.m_Emissive * m_Emissive.m_R;
+		m_Emissive.m_G = p_params.m_Emissive * m_Emissive.m_G;
+		m_Emissive.m_B = p_params.m_Emissive * m_Emissive.m_B;
+		m_Emissive.m_A = p_params.m_Emissive * m_Emissive.m_A;
 	}
-	m_diffuse.m_r *= 3.0f;
-	m_diffuse.m_a = 0.0f;
-	m_specular.m_a = 0.0f;
-	m_diffuse.m_g *= 3.0f;
-	m_diffuse.m_b *= 3.0f;
-	m_specular.m_r *= 0.75f;
-	m_specular.m_g *= 0.75f;
-	m_specular.m_b *= 0.75f;
-	m_power = p_params.m_power * 192.0f;
-	if (IsBlack(m_specular)) {
-		m_power = 0.0f;
+	m_Diffuse.m_R *= 3.0f;
+	m_Diffuse.m_A = 0.0f;
+	m_Specular.m_A = 0.0f;
+	m_Diffuse.m_G *= 3.0f;
+	m_Diffuse.m_B *= 3.0f;
+	m_Specular.m_R *= 0.75f;
+	m_Specular.m_G *= 0.75f;
+	m_Specular.m_B *= 0.75f;
+	m_Power = p_params.m_Power * 192.0f;
+	if (IsBlack(m_Specular)) {
+		m_Power = 0.0f;
 	}
-	if (p_params.m_opacity == 0.0f && p_params.m_blend == tAdditiveAlpha) {
-		m_transparencyType = tNotTransparent;
+	if (p_params.m_Opacity == 0.0f && p_params.m_Blend == tAdditiveAlpha) {
+		m_TransparencyType = tNotTransparent;
 	}
-	m_animName[0] = 0;
+	m_AnimName[0] = 0;
 	m_pCallback = 0;
 }
 
@@ -839,15 +839,15 @@ void cMaterialProps::Convert(cShadeProps p_params)
 void cRenderer::SetDelayedTextureLoading(int p_flag)
 {
 	int i;
-	m_delayedTextureLoading = p_flag;
-	if (p_flag == 0 && (i = 0, 0 < m_numBaseTextures)) {
+	DelayedTextureLoading = p_flag;
+	if (p_flag == 0 && (i = 0, 0 < NumBaseTextures)) {
 		do {
-			cBaseTexture* object = m_pBaseTextures[i].m_object;
+			cBaseTexture* object = pBaseTextures[i].m_pObject;
 			if (object->m_delayed == 1) {
 				object->Load();
 			}
 			i++;
-		} while (i < m_numBaseTextures);
+		} while (i < NumBaseTextures);
 	}
 }
 
@@ -864,7 +864,7 @@ void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int
 		for (i = 0; i < p_resources.NumTextureIndices; i++) {
 			cBaseTexture* texture = GetTexture(p_resources.GetTexture(i));
 			if (texture != 0) {
-				char* end = texture->m_name;
+				char* end = texture->m_Name;
 				int len = strlen(end);
 				end += len;
 				if (len > 7) {
@@ -875,17 +875,17 @@ void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int
 						}
 					}
 					if (j == 4) {
-						m_defaultSkyBoxTextures[face] = p_resources.GetTexture(i);
+						DefaultSkyBoxTextures[face] = p_resources.GetTexture(i);
 						break;
 					}
 				}
 			}
 		}
 		if (i == p_resources.NumTextureIndices) {
-			m_defaultSkyBox = 0;
+			DefaultSkyBox = 0;
 			return;
 		}
 	}
-	m_defaultSkyBox = 1;
-	m_defaultEnvironmentMap = p_value;
+	DefaultSkyBox = 1;
+	DefaultEnvironmentMap = p_value;
 }

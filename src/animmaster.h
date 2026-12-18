@@ -13,7 +13,7 @@
 // SIZE 0x48
 struct sAnimBone {
 	char m_unk0x00[0x1c]; // 0x00
-	Quaternion m_rot;          // 0x1c
+	Quaternion m_Rot;          // 0x1c
 	char m_unk0x2c[0x1c]; // 0x2c
 };
 
@@ -25,20 +25,20 @@ class cAnimMaster;
 struct sAnimListHead {
 	char m_unk0x00[0x18];
 	int m_numAnims;     // 0x18
-	int m_nameOffset;   // 0x1c offset of the first name
+	int m_NameOffset;   // 0x1c offset of the first name
 };
 
 struct sAnimOwner {
 	char m_unk0x00[0x18c];
-	unsigned int m_flags;        // 0x18c bit 0: pose changed, bit 14: snap the bones
+	unsigned int m_Flags;        // 0x18c bit 0: pose changed, bit 14: snap the bones
 	int m_numBones;              // 0x190
-	sAnimBone* m_bones;          // 0x194
+	sAnimBone* m_pBones;          // 0x194
 	char m_unk0x198[0x1e4 - 0x198];
-	cAnimMaster* m_animMaster;   // 0x1e4
+	cAnimMaster* m_pAnimMaster;   // 0x1e4
 	int m_unk0x1e8;              // 0x1e8
-	Vector m_pos;                 // 0x1ec
-	Vector m_velocity;            // 0x1f8 as cSkeleton::m_velocity. UNSURE-NAME
-	char m_animFile[0x100];      // 0x204 path of the animation list
+	Vector m_Pos;                 // 0x1ec
+	Vector m_Velocity;            // 0x1f8 as cSkeleton::m_velocity. UNSURE-NAME
+	char m_AnimFile[0x100];      // 0x204 path of the animation list
 };
 
 // cAnimMaster::m_mode. UNSURE-NAME
@@ -77,17 +77,17 @@ public:
 	void ProcessAutoAnimation(float p_dt);                         // start the run loop
 
 	int m_unk0x58;            // 0x58
-	sAnimOwner* m_owner;      // 0x5c
-	sAnimFrame m_pose;         // 0x60 blended pose
+	sAnimOwner* m_pOwner;      // 0x5c
+	sAnimFrame m_Pose;         // 0x60 blended pose
 	int m_numBones;           // 0x80
-	int m_mode;               // 0x84 1 or 2; 2 starts "RUN_LOOP" on the first update
-	int m_runState;           // 0x88
-	float m_runSpeed;         // 0x8c
-	cAnimPlayer* m_tracks[4];  // 0x90
-	cAnimHandler* m_cache;       // 0xa0
+	int m_Mode;               // 0x84 1 or 2; 2 starts "RUN_LOOP" on the first update
+	int m_RunState;           // 0x88
+	float m_RunSpeed;         // 0x8c
+	cAnimPlayer* m_Tracks[4];  // 0x90
+	cAnimHandler* m_pCache;       // 0xa0
 	int m_numAnims;           // 0xa4
-	int m_anims[64];          // 0xa8 cache indices
-	void* m_animList;         // 0x1a8 preloaded animation list, or 0 to load it from m_owner->m_animFile
+	int m_Anims[64];          // 0xa8 cache indices
+	void* m_pAnimList;         // 0x1a8 preloaded animation list, or 0 to load it from m_owner->m_animFile
 };
 
 #endif // ANIMMASTER_H

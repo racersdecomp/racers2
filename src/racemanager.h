@@ -71,15 +71,15 @@ struct cRaceManager : public cObject {
 	void LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	void RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 
-	int m_state;                             // 0x58 eRaceManagerState (kept int: stores mix in arithmetic)
-	float m_time;                            // 0x5c
-	int m_isReplay;                           // 0x60 non-zero: replay / second pass (no human control) (UNSURE-NAME)
-	cCheckPointSupervisor* m_checkPointSupervisor;        // 0x64 the "CP Supervisor"
-	cAISupervisor* m_aiSupervisor;                // 0x68 the "AI Supervisor"
-	cStartOfRace* m_startOfRace;          // 0x6c "Start of Race Manager"
-	cLegoRacer* m_winner;          // 0x70 first place, from InformRaceHasFinished (UNSURE-NAME)
-	cEventList* m_endOfRaceEvents;                    // 0x74 the end-of-race script (UNSURE-NAME)
-	int m_endOfRaceScript;                           // 0x78
+	int m_State;                             // 0x58 eRaceManagerState (kept int: stores mix in arithmetic)
+	float m_Time;                            // 0x5c
+	int m_IsReplay;                           // 0x60 non-zero: replay / second pass (no human control) (UNSURE-NAME)
+	cCheckPointSupervisor* m_pCheckPointSupervisor;        // 0x64 the "CP Supervisor"
+	cAISupervisor* m_pAiSupervisor;                // 0x68 the "AI Supervisor"
+	cStartOfRace* m_pStartOfRace;          // 0x6c "Start of Race Manager"
+	cLegoRacer* m_pWinner;          // 0x70 first place, from InformRaceHasFinished (UNSURE-NAME)
+	cEventList* m_pEndOfRaceEvents;                    // 0x74 the end-of-race script (UNSURE-NAME)
+	int m_EndOfRaceScript;                           // 0x78
 };
 
 #endif // RACEMANAGER_H

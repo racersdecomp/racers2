@@ -23,7 +23,7 @@ int cForceContact::PreparePhysics()
 		return 0;
 	}
 
-	cMaterialPoint* end = m_ends;
+	cMaterialPoint* end = m_Ends;
 	int n = 2;
 	do {
 		end->CacheWorldRelPos();
@@ -33,8 +33,8 @@ int cForceContact::PreparePhysics()
 	} while (n);
 
 	CacheMassMatrix(0);
-	m_justPrepared = 1;
-	m_force = Vector(0, 0, 0);
+	m_JustPrepared = 1;
+	m_Force = Vector(0, 0, 0);
 	return 0;
 }
 
@@ -46,11 +46,11 @@ int cForceContact::UpdatePhysics()
 		return 0;
 	}
 
-	if (m_justPrepared == 0) {
+	if (m_JustPrepared == 0) {
 		ApplyForce(1);
 	}
 
-	m_justPrepared = 0;
+	m_JustPrepared = 0;
 
 	Vector* dir;
 	{
@@ -106,11 +106,11 @@ int cForceContact::UpdatePhysics()
 		damp *= v;
 	}
 	push += damp;
-	Vector* impulse = &m_force;
+	Vector* impulse = &m_Force;
 	GetWorldForceToProduceAccelerationInDirection(*impulse, push, *dir);
 
-	float mass = ((float*) m_ends[1].m_body)[0x14];
-	float mass0 = ((float*) m_ends[0].m_body)[0x14];
+	float mass = ((float*) m_Ends[1].m_pBody)[0x14];
+	float mass0 = ((float*) m_Ends[0].m_pBody)[0x14];
 	if (mass < mass0) {
 		mass0 = mass;
 	}
@@ -130,7 +130,7 @@ int cForceContact::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x4fbe50
 void cContactForceController::ClearAll()
 {
-	m_count = 0;
+	m_Count = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fbe60
@@ -139,22 +139,22 @@ void cContactForceController::AddContacts(cCollisionInfo* p_contacts, int p_coun
 	int i;
 	cCollisionInfo* contact;
 	for (i = 0, contact = p_contacts; i < p_count; i++, contact++) {
-		if (!(contact->m_flags & 0x40)) {
-			cAtomPhysics* shapeA = contact->m_objects[0];
-			cAtomPhysics* shapeB = contact->m_objects[1];
-			if (contact->m_flags & 0x20) {
+		if (!(contact->m_Flags & 0x40)) {
+			cAtomPhysics* shapeA = contact->m_Objects[0];
+			cAtomPhysics* shapeB = contact->m_Objects[1];
+			if (contact->m_Flags & 0x20) {
 				shapeA->StoreSpecialContact(contact);
 				shapeB->StoreSpecialContact(contact);
 			}
-			else if (contact->m_flags & 2) {
-				if (m_count >= 0x80) {
+			else if (contact->m_Flags & 2) {
+				if (m_Count >= 0x80) {
 					return;
 				}
 
-				cForceContact* constraint = &m_constraints[m_count++];
+				cForceContact* constraint = &m_Constraints[m_Count++];
 				constraint->SetupContactPoints(contact);
-				constraint->m_unk0xc0 = contact->m_normal;
-				constraint->m_force = Vector(0, 0, 0);
+				constraint->m_unk0xc0 = contact->m_Normal;
+				constraint->m_Force = Vector(0, 0, 0);
 			}
 		}
 	}
@@ -164,13 +164,13 @@ void cContactForceController::AddContacts(cCollisionInfo* p_contacts, int p_coun
 int cContactForceController::PreparePhysics()
 {
 	int i = 0;
-	if (m_count > 0) {
-		cForceContact* constraint = m_constraints;
+	if (m_Count > 0) {
+		cForceContact* constraint = m_Constraints;
 		do {
 			constraint->PreparePhysics();
 			i++;
 			constraint++;
-		} while (i < m_count);
+		} while (i < m_Count);
 	}
 
 	return 0;
@@ -180,13 +180,13 @@ int cContactForceController::PreparePhysics()
 int cContactForceController::UpdatePhysics()
 {
 	int i = 0;
-	if (m_count > 0) {
-		cForceContact* constraint = m_constraints;
+	if (m_Count > 0) {
+		cForceContact* constraint = m_Constraints;
 		do {
 			constraint->UpdatePhysics();
 			i++;
 			constraint++;
-		} while (i < m_count);
+		} while (i < m_Count);
 	}
 
 	return 0;

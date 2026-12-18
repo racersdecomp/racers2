@@ -23,25 +23,25 @@ cObjectFactory* pRegisterAwardDisplay = &RegisterAwardDisplay;
 void cAwardDisplay::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_model1 = cModel::Read(m_name1.m_name, 1, 0, 0);
-		m_model2 = cModel::Read(m_name2.m_name, 1, 0, 0);
+		m_pModel1 = cModel::Read(m_Name1.Name, 1, 0, 0);
+		m_pModel2 = cModel::Read(m_Name2.Name, 1, 0, 0);
 	}
 
 	cGeneralStatic::InitialiseObject();
 
 	if (IsAwardOn()) {
 		m_unk0x1c0 = 1;
-		m_pRenderObject->m_pModel = m_model2;
+		pRenderObject->pModel = m_pModel2;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x439250
 void cAwardDisplay::ShutDownObject()
 {
-	m_pRenderObject->m_pModel = m_model1;
+	pRenderObject->pModel = m_pModel1;
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	ModelTracker.DeleteModel(m_model2);
-	ModelTracker.DeleteModel(m_model1);
+	ModelTracker.DeleteModel(m_pModel2);
+	ModelTracker.DeleteModel(m_pModel1);
 }
 
 // FUNCTION: LEGORACERS2 0x439290
@@ -52,7 +52,7 @@ int cAwardDisplay::UpdateObject(float p_time)
 	if (m_unk0x1c0 == 0 && IsAwardOn()) {
 		result = 1;
 		m_unk0x1c0 = result;
-		m_pRenderObject->m_pModel = m_model2;
+		pRenderObject->pModel = m_pModel2;
 	}
 
 	return result;
@@ -61,27 +61,27 @@ int cAwardDisplay::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4392d0
 int cAwardDisplay::IsAwardOn()
 {
-	cGoldenBrickAwards first = gTheGameManager.m_pStoryManager->m_unlocks;
+	cGoldenBrickAwards first = gTheGameManager.pStoryManager->m_Unlocks;
 
-	switch (m_type) {
+	switch (m_Type) {
 	case 0:
 	case 1:
 	case 2:
 	case 3:
-		return first.HasGoldenBrickRace(gpRaceData->m_worldID, m_type + 1);
+		return first.HasGoldenBrickRace(gpRaceData->WorldID, m_Type + 1);
 	case 4:
 	case 5:
 	case 6:
-		return first.HasGoldenBrickHidden(gpRaceData->m_worldID, m_type - 4);
+		return first.HasGoldenBrickHidden(gpRaceData->WorldID, m_Type - 4);
 	case 7:
 		break;
 	default:
 		return 0;
 	}
 
-	if (gpRaceData->m_worldID == tWorldXalax) {
-		return gTheGameManager.m_pStoryManager->m_xalaxBossBeaten;
+	if (gpRaceData->WorldID == tWorldXalax) {
+		return gTheGameManager.pStoryManager->m_XalaxBossBeaten;
 	}
 
-	return gTheGameManager.m_pStoryManager->m_medals.HasCarUpgradeForWorld(gpRaceData->m_worldID);
+	return gTheGameManager.pStoryManager->m_Medals.HasCarUpgradeForWorld(gpRaceData->WorldID);
 }

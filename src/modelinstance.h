@@ -19,17 +19,17 @@ public:
 	// emits the out-of-line copy 0x4c8e90.
 	// FUNCTION: LEGORACERS2 0x4c8e90
 	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag)
-		: m_owner(p_owner), m_pModel(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_materialIndex(-1),
-		  m_bit0(p_flag), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-		  m_fadeScalar(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
+		: pOwner(p_owner), pModel(0), Name(p_name), Rot(*p_rot), Pos(*p_pos), MaterialIndex(-1),
+		  Bit0(p_flag), Bit1(0), Bit2(0), Bit3(1), Bit4(0), Bit5(0), Fade(0.0f),
+		  FadeScalar(1.0f / (DefaultFadeBack - DefaultFadeFront)), Near(DefaultFadeFront), Far(DefaultFadeBack), pBounds(0)
 	{
 	}
 	// At the origin with no rotation, the model file name given as a string (cGoldenBrick, 0x43b550; the PS2
 	// goldenbrick expands the same sFileName(const char*) form).
 	cRenderObject(cObject* p_owner, const char* p_name)
-		: m_owner(p_owner), m_pModel(0), m_name(p_name), m_rot(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_pos(0.0f, 0.0f, 0.0f),
-		  m_materialIndex(-1), m_bit0(0), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-		  m_fadeScalar(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
+		: pOwner(p_owner), pModel(0), Name(p_name), Rot(Vector(0.0f, 0.0f, 0.0f), 1.0f), Pos(0.0f, 0.0f, 0.0f),
+		  MaterialIndex(-1), Bit0(0), Bit1(0), Bit2(0), Bit3(1), Bit4(0), Bit5(0), Fade(0.0f),
+		  FadeScalar(1.0f / (DefaultFadeBack - DefaultFadeFront)), Near(DefaultFadeFront), Far(DefaultFadeBack), pBounds(0)
 	{
 	}
 
@@ -46,12 +46,12 @@ public:
 	void SetForcedTexture(cTextureBlend& p_texture); // PS2 signature
 	void UpdateMaterialFlag(); // flag 0x10 = has a material or texture blend. UNSURE-NAME
 	void SetFading(int p_a);
-	int IsFading() { return *(int*) &m_fade != 0; }
-	int HasLayer() { return m_textureBlend.m_effect != -1; }
-	float GetFadeFront() const { return DistanceScalar * m_near; } // PS2 FadeFront, scaled (SetDistanceScalar)
-	float GetFadeBack() const { return DistanceScalar * m_far; }   // PS2 FadeBack, scaled
-	float GetFadeScalar() const { return m_fadeScalar; } // PS2 FadeScalar
-	void SetFade(float p_fade) { m_fade = p_fade; } // PS2 Fade
+	int IsFading() { return *(int*) &Fade != 0; }
+	int HasLayer() { return TextureBlend.Effect != -1; }
+	float GetFadeFront() const { return DistanceScalar * Near; } // PS2 FadeFront, scaled (SetDistanceScalar)
+	float GetFadeBack() const { return DistanceScalar * Far; }   // PS2 FadeBack, scaled
+	float GetFadeScalar() const { return FadeScalar; } // PS2 FadeScalar
+	void SetFade(float p_fade) { Fade = p_fade; } // PS2 Fade
 
 	static void ChangeDetailLevel(int p_level);
 	static void SetDistanceScalar(float p_a, float p_b);
@@ -67,32 +67,32 @@ public:
 	// GLOBAL: LEGORACERS2 0x549c7c
 	static float DistanceScalar; // distance scale
 
-	cObject* m_owner;  // 0x04
-	cModel* m_pModel; // 0x08 model
-	sFileName m_name;  // 0x0c
-	Quaternion m_rot;  // 0x8c
-	Vector m_pos;      // 0x9c
-	int m_materialIndex;      // 0xa8 material index
-	cTextureBlend m_textureBlend; // 0xac texture blend
+	cObject* pOwner;  // 0x04
+	cModel* pModel; // 0x08 model
+	sFileName Name;  // 0x0c
+	Quaternion Rot;  // 0x8c
+	Vector Pos;      // 0x9c
+	int MaterialIndex;      // 0xa8 material index
+	cTextureBlend TextureBlend; // 0xac texture blend
 	union {
-		unsigned int m_flags; // 0xb4
+		unsigned int Flags; // 0xb4
 		struct {
-			unsigned int m_bit0 : 1; // PS2 IsUniqueModel: own copy of the model (not from the model cache)
-			unsigned int m_bit1 : 1; // PS2 ShadowPresent: casts a shadow
-			unsigned int m_bit2 : 1; // PS2 ControlShadow: shadow registered
-			unsigned int m_bit3 : 1; // PS2 NeedsClipping
-			unsigned int m_bit4 : 1; // PS2 RenderProperties
-			unsigned int m_bit5 : 1; // PS2 OverrideType
+			unsigned int Bit0 : 1; // PS2 IsUniqueModel: own copy of the model (not from the model cache)
+			unsigned int Bit1 : 1; // PS2 ShadowPresent: casts a shadow
+			unsigned int Bit2 : 1; // PS2 ControlShadow: shadow registered
+			unsigned int Bit3 : 1; // PS2 NeedsClipping
+			unsigned int Bit4 : 1; // PS2 RenderProperties
+			unsigned int Bit5 : 1; // PS2 OverrideType
 		};
 	};
-	float m_dist;           // 0xb8 distance to the camera
-	float m_projectedRadius;        // 0xbc
-	float m_fade;           // 0xc0
-	float m_fadeScalar;        // 0xc4 1 / (m_far - m_near)
-	float m_near;           // 0xc8
-	float m_far;            // 0xcc
-	cBoundingBox* m_bounds; // 0xd0
-	cActiveLights m_lights; // 0xd4 PS2 ActiveLights
+	float Dist;           // 0xb8 distance to the camera
+	float ProjectedRadius;        // 0xbc
+	float Fade;           // 0xc0
+	float FadeScalar;        // 0xc4 1 / (m_far - m_near)
+	float Near;           // 0xc8
+	float Far;            // 0xcc
+	cBoundingBox* pBounds; // 0xd0
+	cActiveLights Lights; // 0xd4 PS2 ActiveLights
 	void SetModelName(char* p_name); // PS2, unreferenced (no PC code) (hdr28)
 };
 

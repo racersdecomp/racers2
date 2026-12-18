@@ -9,12 +9,12 @@
 
 // SIZE 0x14
 struct sWaveDesc {
-	int m_type;         // 0x00 1 triangle, 2 square, 3 rising saw, 4 falling saw, 5 noisy sine,
+	int m_Type;         // 0x00 1 triangle, 2 square, 3 rising saw, 4 falling saw, 5 noisy sine,
 	                    //      anything else sine
-	float m_offset;     // 0x04
-	float m_amplitude;  // 0x08
-	float m_phase;      // 0x0c
-	float m_frequency;  // 0x10
+	float m_Offset;     // 0x04
+	float m_Amplitude;  // 0x08
+	float m_Phase;      // 0x0c
+	float m_Frequency;  // 0x10
 };
 
 // UNSURE-NAME (no PS2 enum): sWaveDesc::m_type, named after the class CreateWave makes for each value.
@@ -32,8 +32,8 @@ enum eWaveType {
 class cWave {
 public:
 	cWave(const sWaveDesc* p_desc)
-		: m_offset(p_desc->m_offset), m_amplitude(p_desc->m_amplitude), m_phase(p_desc->m_phase),
-		  m_frequency(p_desc->m_frequency)
+		: m_Offset(p_desc->m_Offset), m_Amplitude(p_desc->m_Amplitude), m_Phase(p_desc->m_Phase),
+		  m_Frequency(p_desc->m_Frequency)
 	{
 	}
 	virtual ~cWave() {} // 0x47aed0, shared by all the subclasses
@@ -44,16 +44,16 @@ public:
 	// Stores and returns frac(p_time * m_frequency + m_phase).
 	float FUN_inline_SetPhase(float p_time)
 	{
-		m_current = p_time * m_frequency + m_phase;
-		m_current -= FloatToInt(m_current - 0.5f);
-		return m_current;
+		m_Current = p_time * m_Frequency + m_Phase;
+		m_Current -= FloatToInt(m_Current - 0.5f);
+		return m_Current;
 	}
 
-	float m_offset;    // 0x04
-	float m_amplitude; // 0x08
-	float m_phase;     // 0x0c
-	float m_frequency; // 0x10
-	float m_current;   // 0x14
+	float m_Offset;    // 0x04
+	float m_Amplitude; // 0x08
+	float m_Phase;     // 0x0c
+	float m_Frequency; // 0x10
+	float m_Current;   // 0x14
 };
 
 // VTABLE: LEGORACERS2 0x53312c

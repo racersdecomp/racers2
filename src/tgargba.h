@@ -10,13 +10,13 @@ struct sTgaRgba {
 	sTgaRgba(unsigned int p_value) { *(unsigned int*) this = p_value; }
 	sTgaRgba(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
+		m_R = p_r;
+		m_G = p_g;
+		m_B = p_b;
+		m_A = p_a;
 	}
 
-	unsigned char m_r, m_g, m_b, m_a;
+	unsigned char m_R, m_G, m_B, m_A;
 };
 
 #endif // TGARGBA_H

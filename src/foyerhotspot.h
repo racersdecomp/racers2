@@ -17,8 +17,8 @@ class cFoyerHotSpot;
 class cFoyerHotSpot : public cPositionalObj {
 public:
 	cFoyerHotSpot(sObjectDesc* p_desc)
-		: cPositionalObj(p_desc, p_desc->m_placement.m_pos), m_radiusSq(FUN_inline_Square(p_desc->m_placement.m_rot.V.m_x)),
-		  m_index(*(int*) &p_desc->m_placement.m_rot.V.m_y)
+		: cPositionalObj(p_desc, p_desc->m_Placement.Pos), m_RadiusSq(FUN_inline_Square(p_desc->m_Placement.Q.V.m_x)),
+		  m_Index(*(int*) &p_desc->m_Placement.Q.V.m_y)
 	{
 	}
 
@@ -33,8 +33,8 @@ public:
 
 	int CheckObjectActivation(const Vector& p_pos) const;
 
-	float m_radiusSq; // 0x64
-	int m_index;      // 0x68
+	float m_RadiusSq; // 0x64
+	int m_Index;      // 0x68
 };
 
 // VTABLE: LEGORACERS2 0x530fb4

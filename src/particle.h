@@ -15,36 +15,36 @@ public:
 	// argument comes from an implicit conversion and builds that argument in the argument slot: the three callers
 	// that pass a plain value (shockwave 0xffff8000, waterfall 0) call this out-of-line copy (shockwave.cpp's COMDAT).
 	// FUNCTION: LEGORACERS2 0x48b0c0
-	void SetColour(cBGRA p_color) { m_colour = p_color; } // UNSURE-NAME
-	const cBGRA& GetColourStore() const { return m_colourStore; } // base colour the effects fade from
-	void SetColourStore(cBGRA p_colour) { m_colourStore = p_colour; } // op63 (dustpuffs.cpp's file-local copy). UNSURE-NAME
-	Vector& GetPosition() { return m_position; } // PS2 Position; by reference: the effects read and write through it (acs2: the geyser update needs the write sites)
-	Vector& GetVelocity() { return m_velocity; } // PS2 Velocity
+	void SetColour(cBGRA p_color) { Colour = p_color; } // UNSURE-NAME
+	const cBGRA& GetColourStore() const { return ColourStore; } // base colour the effects fade from
+	void SetColourStore(cBGRA p_colour) { ColourStore = p_colour; } // op63 (dustpuffs.cpp's file-local copy). UNSURE-NAME
+	Vector& GetPosition() { return Position; } // PS2 Position; by reference: the effects read and write through it (acs2: the geyser update needs the write sites)
+	Vector& GetVelocity() { return Velocity; } // PS2 Velocity
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{
-		m_xSize = p_w;
-		m_ySize = p_h;
+		XSize = p_w;
+		YSize = p_h;
 	}
 	// Sizes read by value: the renderer's particle setup receives them through the FPU.
-	float FUN_inline_GetXSize() const { return m_xSize; }
-	float FUN_inline_GetMaxSize() const { return m_maxSize; }
+	float FUN_inline_GetXSize() const { return XSize; }
+	float FUN_inline_GetMaxSize() const { return MaxSize; }
 
-	Vector m_velocity;           // 0x00
-	cBGRA m_colourStore;         // 0x0c PS2 ColourStore: base colour (the effects fade it into m_colour)
-	Vector m_position;           // 0x10
-	cBGRA m_colour;              // 0x1c PS2 Colour
-	cTextureRect m_texture;      // 0x20
-	float m_maxSize;             // 0x34
-	float m_xSize;               // 0x38
-	float m_ySize;               // 0x3c
-	int m_angle;                 // 0x40
-	float m_zBias;               // 0x44 PS2 ZBias (depth bias)
-	eTransparencyType m_transparency; // 0x48
+	Vector Velocity;           // 0x00
+	cBGRA ColourStore;         // 0x0c PS2 ColourStore: base colour (the effects fade it into m_colour)
+	Vector Position;           // 0x10
+	cBGRA Colour;              // 0x1c PS2 Colour
+	cTextureRect Texture;      // 0x20
+	float MaxSize;             // 0x34
+	float XSize;               // 0x38
+	float YSize;               // 0x3c
+	int Angle;                 // 0x40
+	float ZBias;               // 0x44 PS2 ZBias (depth bias)
+	eTransparencyType Transparency; // 0x48
 	// PS2 DWARF: an anonymous union of five per-effect user slots (PS2 UserFloats / UserInts); each effect
 	// gives them its own meaning (age, life, state, size, ...).
 	union {
-		float m_userFloats[5]; // 0x4c
+		float UserFloats[5]; // 0x4c
 		int m_userInts[5];     // 0x4c
 	};
 };
@@ -54,10 +54,10 @@ public:
 // SIZE 0x68
 class cParticleLink : public cParticle {
 public:
-	cParticleLink() : m_prev(0), m_next(0) {}
+	cParticleLink() : m_pPrev(0), m_pNext(0) {}
 
-	cParticleLink* m_prev; // 0x60
-	cParticleLink* m_next; // 0x64
+	cParticleLink* m_pPrev; // 0x60
+	cParticleLink* m_pNext; // 0x64
 };
 
 // PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers the particle manager

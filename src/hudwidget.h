@@ -35,8 +35,8 @@ class __declspec(novtable) cHudWidget : public cMenuItem {
 public:
 	cHudWidget(int p_id) : cMenuItem(p_id) {}
 
-	sPoint& HudMin() { return *(sPoint*) &m_boundsMin; } // 0x28
-	sPoint& HudMax() { return *(sPoint*) &m_boundsMax; } // 0x30
+	sPoint& HudMin() { return *(sPoint*) &BoundsMin; } // 0x28
+	sPoint& HudMax() { return *(sPoint*) &BoundsMax; } // 0x30
 };
 
 

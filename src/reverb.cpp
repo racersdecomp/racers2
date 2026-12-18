@@ -12,16 +12,16 @@
 // `*=` and every corner operator after it; the column reads go through Matrix::Get per element. notes/vc6_inlining.md.
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
-	  m_mode(p_desc->m_placement.m_surfaceIndex),
-	  m_radiusSq(-1.0f)
+	: cObject(tGeneral, p_desc, 0), m_Pos(p_desc->m_Placement.Pos),
+	  m_Mode(p_desc->m_Placement.SurfaceIndex),
+	  m_RadiusSq(-1.0f)
 {
 	InitQuad(p_desc);
 
-	if (p_desc->m_parentName.m_name[0]) {
-		unsigned char group = p_desc->m_flags.LayerNumber;
-		cReverbArea* area = (cReverbArea*) cObject::GetcObject(p_desc->m_parentName, 1, &cLayerMask(group));
-		area->m_gateways[area->m_numGateways] = this;
+	if (p_desc->ParentName.Name[0]) {
+		unsigned char group = p_desc->State.LayerNumber;
+		cReverbArea* area = (cReverbArea*) cObject::GetcObject(p_desc->ParentName, 1, &cLayerMask(group));
+		area->m_Gateways[area->m_numGateways] = this;
 		area->m_numGateways++;
 	}
 }
@@ -29,38 +29,38 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 inline void cReverbGateway::InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
-	m = p_desc->m_placement.m_rot;
+	m = p_desc->m_Placement.Q;
 
 	Vector c0;
 	c0.Set(m.Get(0), m.Get(3), m.Get(6));
-	float halfWidth = p_desc->m_placement.m_coF * 0.5f;
+	float halfWidth = p_desc->m_Placement.CoF * 0.5f;
 	c0 *= halfWidth;
 	Vector c1;
 	c1.Set(m.Get(1), m.Get(4), m.Get(7));
-	float halfHeight = p_desc->m_placement.m_coR * 0.5f;
+	float halfHeight = p_desc->m_Placement.CoR * 0.5f;
 	c1 *= halfHeight;
 
-	Vector& n = m_normal; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Vector& n = m_Normal; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	n.m_x = m.Get(2);
 	n.m_y = m.Get(5);
 	n.m_z = m.Get(8);
-	m_normal *= -1.0f;
+	m_Normal *= -1.0f;
 
-	m_corners[0] = m_pos;
-	m_corners[0] += c1;
-	m_corners[1] = m_corners[0];
-	m_corners[0] -= c0;
-	m_corners[1] += c0;
-	m_corners[2] = m_pos;
-	m_corners[2] -= c1;
-	m_corners[3] = m_corners[2];
-	m_corners[2] += c0;
-	m_corners[3] -= c0;
+	m_Corners[0] = m_Pos;
+	m_Corners[0] += c1;
+	m_Corners[1] = m_Corners[0];
+	m_Corners[0] -= c0;
+	m_Corners[1] += c0;
+	m_Corners[2] = m_Pos;
+	m_Corners[2] -= c1;
+	m_Corners[3] = m_Corners[2];
+	m_Corners[2] += c0;
+	m_Corners[3] -= c0;
 
-	Vector t = m_corners[0];
-	t -= m_pos;
+	Vector t = m_Corners[0];
+	t -= m_Pos;
 	t *= 1.5f;
-	m_radiusSq = t.GetLengthSquared() + 5.0f;
+	m_RadiusSq = t.GetLengthSquared() + 5.0f;
 }
 
 // VTABLE: LEGORACERS2 0x5311e8
@@ -71,7 +71,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43cf40
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sObjectDesc*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cReverbGateway((sObjectDesc*) p_desc);
 	}
@@ -87,11 +87,11 @@ int gDefaultReverb = 1; // the default reverb effect
 
 // FUNCTION: LEGORACERS2 0x43ce00
 cReverbArea::cReverbArea(sInitReverbArea* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_reverbParam0(p_desc->m_unk0x34), m_reverbParam1(p_desc->m_unk0x38), m_effect(p_desc->m_effect),
-	  m_belowGroundFlag(p_desc->m_unk0x40), m_numGateways(0)
+	: cObject(tGeneral, p_desc, 0), m_ReverbParam0(p_desc->m_unk0x34), m_ReverbParam1(p_desc->m_unk0x38), m_Effect(p_desc->m_Effect),
+	  m_BelowGroundFlag(p_desc->m_unk0x40), m_numGateways(0)
 {
-	cReverbAreaManager* manager = gTheGameManager.m_pReverbAreaManager;
-	manager->m_areas[manager->m_numAreas] = this;
+	cReverbAreaManager* manager = gTheGameManager.pReverbAreaManager;
+	manager->m_Areas[manager->m_numAreas] = this;
 	manager->m_numAreas++;
 }
 
@@ -120,7 +120,7 @@ cLayerMask::cLayerMask(unsigned char p_group)
 	}
 
 	for (int i = 0; i < 8; i++) {
-		m_bits[i] = fill;
+		Bits[i] = fill;
 	}
 
 	if (p_group != 0xfc) {
@@ -136,22 +136,22 @@ int cReverbGateway::IsCrossed(const Vector* p_start, const Vector* p_dir, const 
 {
 	Vector d;
 
-	if (m_mode != tReverbGatewayNeverCrossed) {
+	if (m_Mode != tReverbGatewayNeverCrossed) {
 		d = *p_start;
-		d -= m_pos;
-		if (d.GetLengthSquared() <= m_radiusSq) {
+		d -= m_Pos;
+		if (d.GetLengthSquared() <= m_RadiusSq) {
 			Vector q;
 			Vector e;
 			Vector e1;
 
-			e = m_pos;
+			e = m_Pos;
 			e -= *p_start;
-			float t0 = e.Dot(m_normal);
+			float t0 = e.Dot(m_Normal);
 			*p_t = t0;
 
-			e1 = m_pos;
+			e1 = m_Pos;
 			e1 -= *p_end;
-			float t1 = e1.Dot(m_normal);
+			float t1 = e1.Dot(m_Normal);
 			if (t1 != 0.0f) {
 				int crossing = 1;
 				if (t0 == 0.0f) {
@@ -159,7 +159,7 @@ int cReverbGateway::IsCrossed(const Vector* p_start, const Vector* p_dir, const 
 					*p_t = -t1;
 				}
 				else if ((t0 < 0.0f && t1 > 0.0f) || (t0 > 0.0f && t1 < 0.0f)) {
-					t1 = t0 / p_dir->Dot(m_normal);
+					t1 = t0 / p_dir->Dot(m_Normal);
 					q = *p_start;
 					q.AddScaled(*p_dir, t1);
 				}
@@ -168,8 +168,8 @@ int cReverbGateway::IsCrossed(const Vector* p_start, const Vector* p_dir, const 
 				}
 
 				if (crossing) {
-					Vector* cur = &m_corners[0];
-					Vector* prev = &m_corners[3];
+					Vector* cur = &m_Corners[0];
+					Vector* prev = &m_Corners[3];
 					for (int i = 0; i < 4; prev = cur, i++, cur++) {
 						Vector a;
 						Vector b;
@@ -179,7 +179,7 @@ int cReverbGateway::IsCrossed(const Vector* p_start, const Vector* p_dir, const 
 						b = *cur;
 						b -= q;
 						cross.Cross(a, b);
-						float side = cross.Dot(m_normal);
+						float side = cross.Dot(m_Normal);
 						if (side < 0.0f) {
 							return 0;
 						}
@@ -197,13 +197,13 @@ int cReverbGateway::IsCrossed(const Vector* p_start, const Vector* p_dir, const 
 // FUNCTION: LEGORACERS2 0x43d5d0
 int cReverbGateway::Contains(const Vector* p_pos)
 {
-	if (m_mode == tReverbGatewayAlwaysInside) {
+	if (m_Mode == tReverbGatewayAlwaysInside) {
 		return 1;
 	}
 
-	Vector offset = m_pos;
+	Vector offset = m_Pos;
 	offset -= *p_pos;
-	if (offset.Dot(m_normal) < 0.0f) {
+	if (offset.Dot(m_Normal) < 0.0f) {
 		return 1;
 	}
 
@@ -213,7 +213,7 @@ int cReverbGateway::Contains(const Vector* p_pos)
 // FUNCTION: LEGORACERS2 0x43d660
 int cReverbArea::Contains(const Vector* p_pos, int p_flag)
 {
-	if (m_belowGroundFlag != p_flag) {
+	if (m_BelowGroundFlag != p_flag) {
 		return 0;
 	}
 
@@ -222,7 +222,7 @@ int cReverbArea::Contains(const Vector* p_pos, int p_flag)
 	}
 
 	for (int i = 0; i < m_numGateways; i++) {
-		if (!m_gateways[i]->Contains(p_pos)) {
+		if (!m_Gateways[i]->Contains(p_pos)) {
 			return 0;
 		}
 	}
@@ -234,7 +234,7 @@ int cReverbArea::Contains(const Vector* p_pos, int p_flag)
 int cReverbArea::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
 	for (int i = 0; i < m_numGateways; i++) {
-		if (m_gateways[i]->IsCrossed(p_start, p_dir, p_end, p_t)) {
+		if (m_Gateways[i]->IsCrossed(p_start, p_dir, p_end, p_t)) {
 			return 1;
 		}
 	}
@@ -252,50 +252,50 @@ cReverbAreaManager::cReverbAreaManager(sInitCObject* p_desc) : cObject(tGeneralP
 void cReverbAreaManager::Reset()
 {
 	m_numAreas = 0;
-	m_defaultReverbParam0 = 0.0f;
-	m_defaultReverbParam1 = 0.0f;
-	m_defaultEffect = gDefaultReverb;
+	m_DefaultReverbParam0 = 0.0f;
+	m_DefaultReverbParam1 = 0.0f;
+	m_DefaultEffect = gDefaultReverb;
 
 	for (int i = 0; i < 2; i++) {
-		m_current[i] = 0;
-		m_listeners[i] = 0;
+		m_Current[i] = 0;
+		m_Listeners[i] = 0;
 	}
 
-	m_currentEffect = gDefaultReverb;
-	m_listenerCut = 1;
-	m_graceFrames = 8;
+	m_CurrentEffect = gDefaultReverb;
+	m_ListenerCut = 1;
+	m_GraceFrames = 8;
 }
 
 // FUNCTION: LEGORACERS2 0x43d7b0
 void cReverbAreaManager::SetDefaultsAndInitialise(int p_effect, float p_a, float p_b)
 {
-	m_defaultEffect = p_effect;
-	m_defaultReverbParam0 = p_a;
-	m_defaultReverbParam1 = p_b;
+	m_DefaultEffect = p_effect;
+	m_DefaultReverbParam0 = p_a;
+	m_DefaultReverbParam1 = p_b;
 
 	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
-		m_listeners[i] = cObjectList::GetpObjList()->GetWorldCamera(i);
+		m_Listeners[i] = cObjectList::GetpObjList()->GetWorldCamera(i);
 	}
 
 	for (i = 0; i < 2; i++) {
-		m_current[i] = 0;
+		m_Current[i] = 0;
 	}
 
-	m_graceFrames = 8;
-	m_listenerCut = 1;
+	m_GraceFrames = 8;
+	m_ListenerCut = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43d830
 int cReverbAreaManager::IsOutsideAllAreas(cCamera* p_listener)
 {
 	for (int i = 0; i < 2; i++) {
-		if (!m_listeners[i]) {
+		if (!m_Listeners[i]) {
 			return 0;
 		}
 
-		if (m_listeners[i] == p_listener) {
-			return m_current[i] == 0;
+		if (m_Listeners[i] == p_listener) {
+			return m_Current[i] == 0;
 		}
 	}
 
@@ -305,7 +305,7 @@ int cReverbAreaManager::IsOutsideAllAreas(cCamera* p_listener)
 // FUNCTION: LEGORACERS2 0x43d870
 int cReverbAreaManager::CameraHasJumped(int p_index, Vector p_pos)
 {
-	p_pos -= m_lastPos[p_index];
+	p_pos -= m_LastPos[p_index];
 
 	if (p_pos.GetLengthSquared() > 4.0f) {
 		return 1;
@@ -317,17 +317,17 @@ int cReverbAreaManager::CameraHasJumped(int p_index, Vector p_pos)
 // FUNCTION: LEGORACERS2 0x43d8d0
 int cReverbAreaManager::UpdateObject(float p_time)
 {
-	if (gTheGameManager.m_gameState < tGSFoyer) {
+	if (gTheGameManager.GameState < tGSFoyer) {
 		return 0;
 	}
 
-	if (m_graceFrames > 0) {
-		m_graceFrames--;
-		if (m_graceFrames != 0) {
+	if (m_GraceFrames > 0) {
+		m_GraceFrames--;
+		if (m_GraceFrames != 0) {
 			return 1;
 		}
 
-		m_listenerCut = 1;
+		m_ListenerCut = 1;
 	}
 
 	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
@@ -335,17 +335,17 @@ int cReverbAreaManager::UpdateObject(float p_time)
 		cCamera* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
 		const Vector* src = listener->GetPos();
 		Vector pos = *src;
-		if (m_listenerCut == 0 && CameraHasJumped(i, *src) == 0) {
+		if (m_ListenerCut == 0 && CameraHasJumped(i, *src) == 0) {
 			Vector movement = pos;
-			movement -= m_lastPos[i];
+			movement -= m_LastPos[i];
 			int index = -1;
 			float crossing = 0.0f;
-			if (m_current[i] != 0) {
-				if (m_current[i]->IsCrossed(&m_lastPos[i], &movement, &pos, &crossing)) {
+			if (m_Current[i] != 0) {
+				if (m_Current[i]->IsCrossed(&m_LastPos[i], &movement, &pos, &crossing)) {
 				found:
 					if (crossing > 0.0f) {
 						if (index >= 0) {
-							EnterArea(i, m_areas[index]);
+							EnterArea(i, m_Areas[index]);
 						}
 					}
 					else {
@@ -355,7 +355,7 @@ int cReverbAreaManager::UpdateObject(float p_time)
 			}
 			else {
 				for (index = 0; index < m_numAreas; index++) {
-					if (m_areas[index]->IsCrossed(&m_lastPos[i], &movement, &pos, &crossing)) {
+					if (m_Areas[index]->IsCrossed(&m_LastPos[i], &movement, &pos, &crossing)) {
 						goto found;
 					}
 				}
@@ -365,22 +365,22 @@ int cReverbAreaManager::UpdateObject(float p_time)
 			SetReverbArea(i, pos);
 		}
 
-		m_lastPos[i] = pos;
+		m_LastPos[i] = pos;
 	}
 
-	m_listenerCut = 0;
+	m_ListenerCut = 0;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43dad0
 void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 {
-	if (m_current[p_index] != p_area) {
-		m_current[p_index] = p_area;
+	if (m_Current[p_index] != p_area) {
+		m_Current[p_index] = p_area;
 
-		if (p_index == 0 && gpRaceData->m_gameType != tGameTypeSplitScreen) {
-			m_currentEffect = p_area->m_effect;
-			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_current[0]->m_reverbParam0, m_current[0]->m_reverbParam1);
+		if (p_index == 0 && gpRaceData->GameType != tGameTypeSplitScreen) {
+			m_CurrentEffect = p_area->m_Effect;
+			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_Current[0]->m_ReverbParam0, m_Current[0]->m_ReverbParam1);
 		}
 	}
 }
@@ -388,12 +388,12 @@ void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 // FUNCTION: LEGORACERS2 0x43db30
 void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 {
-	if (p_flag != 0 || m_current[p_index] != 0) {
-		m_current[p_index] = 0;
+	if (p_flag != 0 || m_Current[p_index] != 0) {
+		m_Current[p_index] = 0;
 
-		if (p_flag != 0 || (p_index == 0 && gpRaceData->m_gameType != tGameTypeSplitScreen)) {
-			m_currentEffect = m_defaultEffect;
-			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_defaultReverbParam0, m_defaultReverbParam1);
+		if (p_flag != 0 || (p_index == 0 && gpRaceData->GameType != tGameTypeSplitScreen)) {
+			m_CurrentEffect = m_DefaultEffect;
+			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_DefaultReverbParam0, m_DefaultReverbParam1);
 		}
 	}
 }
@@ -401,16 +401,16 @@ void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 // FUNCTION: LEGORACERS2 0x43dba0
 void cReverbAreaManager::EnterPauseMode()
 {
-	m_currentEffect = 1;
+	m_CurrentEffect = 1;
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43dbc0
 void cReverbAreaManager::ExitPauseMode()
 {
-	cReverbArea* area = m_current[0];
+	cReverbArea* area = m_Current[0];
 	if (area != 0) {
-		m_current[0] = 0;
+		m_Current[0] = 0;
 		EnterArea(0, area);
 	}
 	else {
@@ -433,7 +433,7 @@ void cReverbAreaManager::SetReverbArea(int p_index, const Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x43dc30
 void cReverbAreaManager::ListenerHasCutToNewPosition()
 {
-	m_listenerCut = 1;
+	m_ListenerCut = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43dc40
@@ -458,8 +458,8 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector& p_pos)
 
 	cReverbArea* found = 0;
 	for (int i = 0; i < m_numAreas; i++) {
-		if (m_areas[i]->Contains(&p_pos, flag)) {
-			found = m_areas[i];
+		if (m_Areas[i]->Contains(&p_pos, flag)) {
+			found = m_Areas[i];
 			break;
 		}
 	}
@@ -470,8 +470,8 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x43dcd0
 int cSoundInterface::GetReverbType()
 {
-	if (gTheGameManager.m_pReverbAreaManager != 0) {
-		return gTheGameManager.m_pReverbAreaManager->m_currentEffect;
+	if (gTheGameManager.pReverbAreaManager != 0) {
+		return gTheGameManager.pReverbAreaManager->m_CurrentEffect;
 	}
 
 	return gDefaultReverb;

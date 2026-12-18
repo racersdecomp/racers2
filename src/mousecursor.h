@@ -13,7 +13,7 @@ struct cControlData;
 // the screen).
 class cMouseControl {
 public:
-	cMouseControl() : m_enabled(0), m_sprite(0), m_buttons(0), m_pressed(0) {}
+	cMouseControl() : m_Active(0), m_pCursorOverlay(0), Buttons(0), EdgeButtons(0) {}
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	void Begin();                       // create the sprite
@@ -25,10 +25,10 @@ public:
 	int IsCursorWithinStringBounds(const cTextString* p_text) const;    // is the pointer over the text
 	int IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const;
 
-	int m_enabled;               // 0x00
-	cOverlay* m_sprite;    // 0x04
-	unsigned int m_buttons;      // 0x08
-	unsigned int m_pressed;      // 0x0c newly pressed buttons
+	int m_Active;               // 0x00
+	cOverlay* m_pCursorOverlay;    // 0x04
+	unsigned int Buttons;      // 0x08
+	unsigned int EdgeButtons;      // 0x0c newly pressed buttons
 };
 
 #endif // MOUSECURSOR_H

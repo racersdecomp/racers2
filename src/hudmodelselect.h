@@ -33,18 +33,18 @@ public:
 	void SetUpViewPort(const sPoint& p_pos, const sPoint& p_size);
 
 	int m_unk0x48;                    // 0x48
-	sBrickCreationWrapper* m_models[80];      // 0x4c
-	int m_count;                      // 0x18c
-	int m_current;                    // 0x190
-	cCamera* m_camera;      // 0x194
-	int m_cameraHandle;               // 0x198
-	cCarDisplay* m_view;              // 0x19c
-	cAmbientLight* m_scene;  // 0x1a0
-	int m_sceneHandle;                // 0x1a4
-	cDirectionalLight* m_lights[2]; // 0x1a8
-	int m_lightHandles[2];            // 0x1b0
-	sPoint m_size;                  // 0x1b8
-	sPoint m_pos;                   // 0x1c0
+	sBrickCreationWrapper* m_Models[80];      // 0x4c
+	int m_Count;                      // 0x18c
+	int m_Current;                    // 0x190
+	cCamera* m_pCamera;      // 0x194
+	int m_CameraHandle;               // 0x198
+	cCarDisplay* m_pView;              // 0x19c
+	cAmbientLight* m_pScene;  // 0x1a0
+	int m_SceneHandle;                // 0x1a4
+	cDirectionalLight* m_Lights[2]; // 0x1a8
+	int m_LightHandles[2];            // 0x1b0
+	sPoint m_Size;                  // 0x1b8
+	sPoint m_Pos;                   // 0x1c0
 };
 
 #endif // HUDMODELSELECT_H

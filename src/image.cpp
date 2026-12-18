@@ -40,69 +40,69 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	char id[0x100];
 
 	open.m_result = 0;
-	open.m_defaults.m_magic = TGA_MIP_MAGIC;
-	open.m_defaults.m_levels = 0;
-	open.m_defaults.m_flag9 = 0;
-	open.m_defaults.m_flag10 = 1;
-	open.m_defaults.m_flag11 = 0;
+	open.m_defaults.m_Magic = TGA_MIP_MAGIC;
+	open.m_defaults.m_Levels = 0;
+	open.m_defaults.m_Flag9 = 0;
+	open.m_defaults.m_Flag10 = 1;
+	open.m_defaults.m_Flag11 = 0;
 	cFile file(p_name, tFileRead, &open.m_result);
 	if (open.m_result == 0) {
 		return 0;
 	}
 
 	remaining = file.Size() - 0x12;
-	open.m_defaults.m_flag9 = 0;
-	open.m_defaults.m_flag10 = 1;
-	open.m_defaults.m_levels = 1;
-	open.m_defaults.m_flag11 = 0;
+	open.m_defaults.m_Flag9 = 0;
+	open.m_defaults.m_Flag10 = 1;
+	open.m_defaults.m_Levels = 1;
+	open.m_defaults.m_Flag11 = 0;
 	file.Read(&header, 0x12, 1);
 
 	if (cApplication::GetApp()->IsEditor()) {
-		if (header.m_imageType != tTgaPalettised && header.m_imageType != tTgaGreyscale && header.m_imageType != tTgaTrueColour) {
+		if (header.m_ImageType != tTgaPalettised && header.m_ImageType != tTgaGreyscale && header.m_ImageType != tTgaTrueColour) {
 			Fatal("'%s' is not an uncompressed palettised or true colour TGA", p_name);
 		}
-		if (header.m_bpp != 8 && header.m_bpp != 0x10 && header.m_bpp != 0x18 && header.m_bpp != 0x20) {
-			Fatal("'%s' has %d bits per pixel (which is bad)", p_name, header.m_bpp);
+		if (header.m_Bpp != 8 && header.m_Bpp != 0x10 && header.m_Bpp != 0x18 && header.m_Bpp != 0x20) {
+			Fatal("'%s' has %d bits per pixel (which is bad)", p_name, header.m_Bpp);
 		}
 	}
 
-	m_width = header.m_width;
-	m_height = header.m_height;
-	m_bpp = header.m_bpp;
-	SetPaletteSize(((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8);
+	m_Width = header.m_Width;
+	m_Height = header.m_Height;
+	m_Bpp = header.m_Bpp;
+	SetPaletteSize(((unsigned char*) &header.m_MapLength)[0] | ((unsigned char*) &header.m_MapLength)[1] << 8);
 
-	if (cApplication::GetApp()->IsEditor() && header.m_idLength > sizeof(id)) {
+	if (cApplication::GetApp()->IsEditor() && header.m_IdLength > sizeof(id)) {
 		Fatal("ID field too large in TGA");
 	}
-	file.Read(id, header.m_idLength, 1);
-	remaining -= header.m_idLength;
+	file.Read(id, header.m_IdLength, 1);
+	remaining -= header.m_IdLength;
 
 	sTgaMipInfo* info = &open.m_defaults;
-	if (header.m_idLength == sizeof(sTgaMipInfo)) {
+	if (header.m_IdLength == sizeof(sTgaMipInfo)) {
 		info = (sTgaMipInfo*) id;
-		if (info->m_magic != TGA_MIP_MAGIC) {
+		if (info->m_Magic != TGA_MIP_MAGIC) {
 			info = &open.m_defaults;
 		}
 	}
-	SetFlag9(info->m_flag9);
-	SetFlag10(info->m_flag10);
-	SetFlag11(info->m_flag11);
-	int levels = info->m_levels;
-	m_levels = levels;
+	SetFlag9(info->m_Flag9);
+	SetFlag10(info->m_Flag10);
+	SetFlag11(info->m_Flag11);
+	int levels = info->m_Levels;
+	m_Levels = levels;
 
-	if (header.m_bpp == 8) {
-		m_kind = 2;
+	if (header.m_Bpp == 8) {
+		m_Kind = 2;
 		SetPaletteSize(0x100);
-		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
-		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(0), "BitMap Data TGA::LoadFile");
-		file.Read(m_palette, m_flags.m_unk0 * (header.m_mapEntrySize >> 3), 1);
-		remaining -= m_flags.m_unk0 * (header.m_mapEntrySize >> 3);
-		switch (header.m_mapEntrySize) {
+		m_pPalette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
+		m_pData = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(0), "BitMap Data TGA::LoadFile");
+		file.Read(m_pPalette, m_Flags.m_unk0 * (header.m_MapEntrySize >> 3), 1);
+		remaining -= m_Flags.m_unk0 * (header.m_MapEntrySize >> 3);
+		switch (header.m_MapEntrySize) {
 		case 0x18: {
 			// Expand the 3-byte entries to 4 bytes in place, last first.
-			int entry = header.m_mapEntrySize >> 3;
-			unsigned char* src = m_palette + entry * 0xff;
-			unsigned char* dst = m_palette + 0x3fc;
+			int entry = header.m_MapEntrySize >> 3;
+			unsigned char* src = m_pPalette + entry * 0xff;
+			unsigned char* dst = m_pPalette + 0x3fc;
 			int n = 0x100;
 			do {
 				dst[3] = 0;
@@ -113,31 +113,31 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 				dst -= 4;
 			} while (--n);
 			for (int i = 0; i < 0x100; i++) {
-				m_palette[i * 4 + 3] = 0xff;
+				m_pPalette[i * 4 + 3] = 0xff;
 			}
-			if (((sPalette32*) m_palette)->m_entry[0xff] == 0xff000000) {
-				m_palette[0x3ff] = 0;
+			if (((sPalette32*) m_pPalette)->m_entry[0xff] == 0xff000000) {
+				m_pPalette[0x3ff] = 0;
 			}
 			break;
 		}
 		case 0x20:
 			break;
 		default:
-			if (cApplication::GetApp()->IsEditor() && header.m_imageType != tTgaGreyscale) {
-				Fatal("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_mapEntrySize);
+			if (cApplication::GetApp()->IsEditor() && header.m_ImageType != tTgaGreyscale) {
+				Fatal("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_MapEntrySize);
 			}
 			break;
 		}
 		file.Read(GetMipMapData(0), min(remaining, GetRequiredMemory(0)), 1);
 	}
 	else {
-		m_kind = 1;
+		m_Kind = 1;
 		SetPaletteSize(0);
-		m_palette = 0;
+		m_pPalette = 0;
 		data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(4), "BitMap Data TGA::LoadFile");
-		m_data = data;
-		if (header.m_bpp == 0x20) {
-			m_flags.m_bit11 = 1;
+		m_pData = data;
+		if (header.m_Bpp == 0x20) {
+			m_Flags.m_Bit11 = 1;
 		}
 		file.Read(GetMipMapData(0), min(remaining, GetRequiredMemory(0)), 1);
 	}
@@ -152,12 +152,12 @@ void cTGABitmap::ReleaseBitmap()
 	unsigned char* data = GetMipMapData(0);
 	if (data != 0) {
 		cMemorySystem::GetMemorySys()->FreeMemory(data);
-		m_data = 0;
+		m_pData = 0;
 	}
-	unsigned char* palette = m_palette;
+	unsigned char* palette = m_pPalette;
 	if (palette != 0) {
 		cMemorySystem::GetMemorySys()->FreeMemory(palette);
-		m_palette = 0;
+		m_pPalette = 0;
 	}
 }
 
@@ -175,11 +175,11 @@ int cTGABitmap::LoadHeader(const char* p_name)
 	sTgaMipInfo info;
 	int mip;
 
-	info.m_magic = TGA_MIP_MAGIC;
-	info.m_levels = 0;
-	info.m_flag9 = 0;
-	info.m_flag10 = 1;
-	info.m_flag11 = 0;
+	info.m_Magic = TGA_MIP_MAGIC;
+	info.m_Levels = 0;
+	info.m_Flag9 = 0;
+	info.m_Flag10 = 1;
+	info.m_Flag11 = 0;
 	cFile file(p_name, tFileWrite, &result);
 	mip = 0;
 	int len = strlen(p_name);
@@ -188,41 +188,41 @@ int cTGABitmap::LoadHeader(const char* p_name)
 	}
 	if (result == 1) {
 		if (mip == 1) {
-			header.m_mapEntrySize = 0x20;
-			header.m_idLength = 0x14;
+			header.m_MapEntrySize = 0x20;
+			header.m_IdLength = 0x14;
 		}
 		else {
-			header.m_mapEntrySize = 0x18;
-			header.m_idLength = 0;
+			header.m_MapEntrySize = 0x18;
+			header.m_IdLength = 0;
 		}
-		header.m_mapLength = m_flagBits & 0x1ff;
-		header.m_descriptor = 0;
-		header.m_yOrigin = 0;
-		header.m_xOrigin = 0;
-		header.m_mapFirst = 0;
-		header.m_bpp = m_bpp;
-		header.m_width = m_width;
-		header.m_height = m_height;
-		if (header.m_bpp == 8) {
-			header.m_colourMapType = 1;
-			header.m_imageType = 1;
+		header.m_MapLength = m_FlagBits & 0x1ff;
+		header.m_Descriptor = 0;
+		header.m_YOrigin = 0;
+		header.m_XOrigin = 0;
+		header.m_MapFirst = 0;
+		header.m_Bpp = m_Bpp;
+		header.m_Width = m_Width;
+		header.m_Height = m_Height;
+		if (header.m_Bpp == 8) {
+			header.m_ColourMapType = 1;
+			header.m_ImageType = 1;
 		}
 		else {
-			header.m_colourMapType = 0;
-			header.m_imageType = 2;
+			header.m_ColourMapType = 0;
+			header.m_ImageType = 2;
 		}
 		file.Write(&header, 0x12);
 		if (mip == 1) {
-			unsigned int flags = m_flagBits;
-			info.m_flag9 = (flags >> 9) & 1;
-			info.m_flag10 = (flags >> 0xa) & 1;
-			info.m_flag11 = (flags >> 0xb) & 1;
-			info.m_levels = m_levels;
+			unsigned int flags = m_FlagBits;
+			info.m_Flag9 = (flags >> 9) & 1;
+			info.m_Flag10 = (flags >> 0xa) & 1;
+			info.m_Flag11 = (flags >> 0xb) & 1;
+			info.m_Levels = m_Levels;
 			file.Write(&info, 0x14);
 		}
-		if (header.m_colourMapType == 1) {
-			for (int i = 0; i < (m_flagBits & 0x1ff); i++) {
-				file.Write(m_palette + i * 4, header.m_mapEntrySize >> 3);
+		if (header.m_ColourMapType == 1) {
+			for (int i = 0; i < (m_FlagBits & 0x1ff); i++) {
+				file.Write(m_pPalette + i * 4, header.m_MapEntrySize >> 3);
 			}
 		}
 		file.Write(GetMipMapData(0), GetRequiredMemory(0));
@@ -235,8 +235,8 @@ int cTGABitmap::LoadHeader(const char* p_name)
 unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 {
 	unsigned char* data = GetMipMapData(0);
-	int bytes = m_bpp >> 3;
-	int row = m_width * bytes;
+	int bytes = m_Bpp >> 3;
+	int row = m_Width * bytes;
 	switch (bytes) {
 	case 1:
 		return data[row * p_y + p_x];
@@ -256,7 +256,7 @@ unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4f5cc0
 sTgaRgba cTGABitmap::GetPixelRGBA(int p_x, int p_y)
 {
-	int bytes = m_bpp >> 3;
+	int bytes = m_Bpp >> 3;
 	if (bytes != 1) {
 		if (bytes > 2 && bytes <= 4) {
 			return sTgaRgba(GetPixelColor(p_x, p_y));
@@ -264,6 +264,6 @@ sTgaRgba cTGABitmap::GetPixelRGBA(int p_x, int p_y)
 		Fatal("Type of bitmap Unknown.");
 		return sTgaRgba(0xff, 0xff, 0xff, 0xff);
 	}
-	sTgaRgba colour = ((sTgaRgba*) m_palette)[GetPixelColor(p_x, p_y)];
+	sTgaRgba colour = ((sTgaRgba*) m_pPalette)[GetPixelColor(p_x, p_y)];
 	return colour;
 }

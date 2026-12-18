@@ -15,17 +15,17 @@
 // SIZE 0x14
 struct cTextureRect {
 	// FUNCTION: LEGORACERS2 0x40b840
-	cTextureRect() : m_page(0) {}
-	cTextureRect(int p_page, const cTextureUV& p_uv0, const cTextureUV& p_uv1) : m_page(p_page)
+	cTextureRect() : Page(0) {}
+	cTextureRect(int p_page, const cTextureUV& p_uv0, const cTextureUV& p_uv1) : Page(p_page)
 	{
-		m_uv[0] = p_uv0;
-		m_uv[1] = p_uv1;
+		Uv[0] = p_uv0;
+		Uv[1] = p_uv1;
 	}
 
 	void SetWholeTexture(); // uv (0, 1) - (1, 0). UNSURE-NAME
 
-	int m_page;     // 0x00 PS2 Index
-	cTextureUV m_uv[2]; // 0x04 PS2 Coords
+	int Page;     // 0x00 PS2 Index
+	cTextureUV Uv[2]; // 0x04 PS2 Coords
 };
 
 // PS2 eOverlayCamera (sOverlayProps / sTextStringProps::OverlayCamera).
@@ -50,16 +50,16 @@ enum eOverlayFlags {
 // (1, 1). On PC it is inline.
 // SIZE 0x54
 struct sOverlayProps {
-	sOverlayProps() : m_color(0xffffffffu)
+	sOverlayProps() : Colour(0xffffffffu)
 	{
-		m_angle = 0;
-		m_transparency = tNotTransparent;
-		m_mode = 0;
-		m_viewport = tOverlayCameraFull;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sPoint(0.0f, 0.0f);
-		m_clip[0] = sPoint(0.0f, 0.0f);
-		m_clip[1] = sPoint(1.0f, 1.0f);
+		Angle = 0;
+		Transparency = tNotTransparent;
+		OverlayFlags = 0;
+		OverlayCamera = tOverlayCameraFull;
+		Layer = 0;
+		Positions[0] = Positions[1] = sPoint(0.0f, 0.0f);
+		ClipWindow[0] = sPoint(0.0f, 0.0f);
+		ClipWindow[1] = sPoint(1.0f, 1.0f);
 	}
 
 	// PS2 has a sOverlayProps::operator= (Overlay.cpp, 200 bytes, out of line). On PC it is an inline site: the
@@ -74,28 +74,28 @@ struct sOverlayProps {
 	// Not fully inside the clip window: the renderer clips a copy first.
 	int IsClipped() const
 	{
-		return m_rect[0].m_x < m_clip[0].m_x || m_rect[0].m_y < m_clip[0].m_y || m_rect[1].m_x > m_clip[1].m_x
-			|| m_rect[1].m_y > m_clip[1].m_y;
+		return Positions[0].m_X < ClipWindow[0].m_X || Positions[0].m_Y < ClipWindow[0].m_Y || Positions[1].m_X > ClipWindow[1].m_X
+			|| Positions[1].m_Y > ClipWindow[1].m_Y;
 	}
 
 	// Overlaps the clip window at all (otherwise nothing is drawn): the overlay manager and the text
 	// string both test this before handing the quad to the renderer.
 	int IsInClipWindow() const
 	{
-		return m_rect[1].m_x >= m_clip[0].m_x && m_rect[1].m_y >= m_clip[0].m_y && m_rect[0].m_x <= m_clip[1].m_x
-			&& m_rect[0].m_y <= m_clip[1].m_y;
+		return Positions[1].m_X >= ClipWindow[0].m_X && Positions[1].m_Y >= ClipWindow[0].m_Y && Positions[0].m_X <= ClipWindow[1].m_X
+			&& Positions[0].m_Y <= ClipWindow[1].m_Y;
 	}
 
-	sPoint m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
-	sPoint m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
-	sPoint m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
-	cBGRA m_color;          // 0x28 PS2 Colour: white from the packed word (PS2 ctor: one store of -1)
-	cTextureRect m_texture; // 0x2c PS2 Texture
-	float m_angle;          // 0x40 PS2 Angle
-	eTransparencyType m_transparency; // 0x44 PS2 Transparency
-	int m_mode;             // 0x48 PS2 OverlayFlags: bit 0 position is the centre; 2: tiled
-	eOverlayCamera m_viewport; // 0x4c PS2 OverlayCamera: 3 = all viewports
-	int m_layer;            // 0x50 PS2 Layer: 0 - 15
+	sPoint Positions[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
+	sPoint ClipWindow[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
+	sPoint TileSize;           // 0x20 PS2 TileSize: tile size for m_mode 2
+	cBGRA Colour;          // 0x28 PS2 Colour: white from the packed word (PS2 ctor: one store of -1)
+	cTextureRect Texture; // 0x2c PS2 Texture
+	float Angle;          // 0x40 PS2 Angle
+	eTransparencyType Transparency; // 0x44 PS2 Transparency
+	int OverlayFlags;             // 0x48 PS2 OverlayFlags: bit 0 position is the centre; 2: tiled
+	eOverlayCamera OverlayCamera; // 0x4c PS2 OverlayCamera: 3 = all viewports
+	int Layer;            // 0x50 PS2 Layer: 0 - 15
 };
 
 #endif // OVERLAYPROPS_H

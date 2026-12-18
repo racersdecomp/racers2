@@ -18,9 +18,9 @@ HWND g_enumParentWindow; // parent window while FitWindowToChildren enumerates i
 // FUNCTION: LEGORACERS2 0x4b4690
 int SetWinMainArgs(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
 {
-	g_appState.m_hInstance = p_instance;
-	g_appState.m_wndProc = p_wndProc;
-	g_appState.m_cmdLine = p_cmdLine;
+	g_appState.m_HInstance = p_instance;
+	g_appState.m_WndProc = p_wndProc;
+	g_appState.m_pCmdLine = p_cmdLine;
 	strlwr(p_cmdLine);
 	return 1;
 }
@@ -45,16 +45,16 @@ int CreateMainWindow(WNDPROC p_wndProc)
 		1,
 		x,
 		y,
-		gpDisplayChars->m_width,
-		gpDisplayChars->m_height,
-		gpDisplayChars->m_fullscreen
+		gpDisplayChars->m_Width,
+		gpDisplayChars->m_Height,
+		gpDisplayChars->m_Fullscreen
 	);
 }
 
 // FUNCTION: LEGORACERS2 0x4b4750
 ATOM RegisterMainWindowClass(WNDPROC p_wndProc, HBRUSH p_background)
 {
-	HINSTANCE instance = g_appState.m_hInstance;
+	HINSTANCE instance = g_appState.m_HInstance;
 	if ((unsigned int) p_background <= 24) {
 		p_background = (HBRUSH) ((unsigned int) p_background + 1);
 	}
@@ -101,7 +101,7 @@ int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, in
 		wnd = CreateWindowExA(
 			WS_EX_TOPMOST,
 			"Saracen II",
-			g_appState.m_title,
+			g_appState.m_Title,
 			WS_POPUP,
 			0,
 			0,
@@ -109,7 +109,7 @@ int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, in
 			GetSystemMetrics(SM_CYSCREEN),
 			NULL,
 			NULL,
-			g_appState.m_hInstance,
+			g_appState.m_HInstance,
 			NULL
 		);
 	}
@@ -123,7 +123,7 @@ int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, in
 		wnd = CreateWindowExA(
 			WS_EX_OVERLAPPEDWINDOW,
 			"Saracen II",
-			g_appState.m_title,
+			g_appState.m_Title,
 			WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
 			p_x,
 			p_y,
@@ -131,7 +131,7 @@ int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, in
 			rect.bottom - rect.top,
 			NULL,
 			NULL,
-			g_appState.m_hInstance,
+			g_appState.m_HInstance,
 			NULL
 		);
 	}
@@ -153,7 +153,7 @@ int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, in
 			p_height,
 			wnd,
 			(HMENU) 1,
-			g_appState.m_hInstance,
+			g_appState.m_HInstance,
 			NULL
 		);
 		if (!view) {
@@ -169,11 +169,11 @@ int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, in
 	SetFocus(wnd);
 	ShowWindow(wnd, SW_SHOWNORMAL);
 	FitWindowToChildren(wnd);
-	g_appState.m_hwnd = wnd;
-	g_appState.m_view = view;
+	g_appState.m_Hwnd = wnd;
+	g_appState.m_View = view;
 
 	if (cApplication::GetApp()->IsEditor()) {
-		g_appState.m_accel = LoadAcceleratorsA(g_appState.m_hInstance, MAKEINTRESOURCE(cApplication::GetApp()->GetMainKeyboardAccelerators()));
+		g_appState.m_Accel = LoadAcceleratorsA(g_appState.m_HInstance, MAKEINTRESOURCE(cApplication::GetApp()->GetMainKeyboardAccelerators()));
 	}
 
 	return 1;
@@ -201,17 +201,17 @@ char* FindSubstringNoCase(char* p_str, const char* p_sub)
 // FUNCTION: LEGORACERS2 0x4b4a60
 int HasCommandLineSwitch(const char* p_switch)
 {
-	return FindSubstringNoCase(g_appState.m_cmdLine, p_switch) != NULL;
+	return FindSubstringNoCase(g_appState.m_pCmdLine, p_switch) != NULL;
 }
 
 // FUNCTION: LEGORACERS2 0x4b4a80
 int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size)
 {
-	char* end = g_appState.m_cmdLine + strlen(g_appState.m_cmdLine);
+	char* end = g_appState.m_pCmdLine + strlen(g_appState.m_pCmdLine);
 	int n = 0;
 	int quoted = 0;
 
-	char* p = FindSubstringNoCase(g_appState.m_cmdLine, p_switch);
+	char* p = FindSubstringNoCase(g_appState.m_pCmdLine, p_switch);
 	if (!p) {
 		return 0;
 	}

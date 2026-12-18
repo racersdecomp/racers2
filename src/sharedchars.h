@@ -54,18 +54,18 @@ public:
 	cStaticChar* NewBerg();     // slot 5
 	cSkeleton* NewSanister();              // slot 6: sam sanister
 
-	cCharacter* m_sparky; // 0x00
-	int m_sparkyCount;      // 0x04
-	cStaticChar* m_bossMech; // 0x08
-	int m_bossMechCount;      // 0x0c
-	cCharacter* m_alienQueen; // 0x10
-	int m_alienQueenCount;      // 0x14
-	cCharacter* m_rocketRacer; // 0x18
-	int m_rocketRacerCount;      // 0x1c
-	cStaticChar* m_berg; // 0x20
-	int m_bergCount;      // 0x24
-	cCharacter* m_sanister; // 0x28
-	int m_sanisterCount;      // 0x2c
+	cCharacter* m_pSparky; // 0x00
+	int m_SparkyCount;      // 0x04
+	cStaticChar* m_pBossMech; // 0x08
+	int m_BossMechCount;      // 0x0c
+	cCharacter* m_pAlienQueen; // 0x10
+	int m_AlienQueenCount;      // 0x14
+	cCharacter* m_pRocketRacer; // 0x18
+	int m_RocketRacerCount;      // 0x1c
+	cStaticChar* m_pBerg; // 0x20
+	int m_BergCount;      // 0x24
+	cCharacter* m_pSanister; // 0x28
+	int m_SanisterCount;      // 0x2c
 };
 
 #endif // SHAREDCHARS_H

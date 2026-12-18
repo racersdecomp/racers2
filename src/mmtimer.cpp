@@ -34,9 +34,9 @@ int cMMTimer::BeginPeriod()
 		return 0;
 	}
 
-	m_period = min(max(caps.wPeriodMin, 5), caps.wPeriodMax);
-	if (timeBeginPeriod(m_period) != TIMERR_NOERROR) {
-		m_period = 0;
+	m_Period = min(max(caps.wPeriodMin, 5), caps.wPeriodMax);
+	if (timeBeginPeriod(m_Period) != TIMERR_NOERROR) {
+		m_Period = 0;
 		return 0;
 	}
 
@@ -55,16 +55,16 @@ void cMMTimer::Stop()
 // FUNCTION: LEGORACERS2 0x4f4af0
 void cMMTimer::EndPeriod()
 {
-	if (m_period) {
-		timeEndPeriod(m_period);
-		m_period = 0;
+	if (m_Period) {
+		timeEndPeriod(m_Period);
+		m_Period = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f4b10
 int cMMTimer::StartPeriodicEvent(MMRESULT* p_id, LPTIMECALLBACK p_callback, UINT p_delay)
 {
-	MMRESULT id = timeSetEvent(p_delay, m_period, p_callback, 0, TIME_PERIODIC);
+	MMRESULT id = timeSetEvent(p_delay, m_Period, p_callback, 0, TIME_PERIODIC);
 	*p_id = id;
 	return id != 0;
 }

@@ -38,11 +38,11 @@ enum eEventType {
 
 // A bit view of cObject::m_flags (only scripttrigger.cpp still uses it).
 struct sFlagBits {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_bit2 : 1;
-	unsigned int m_bit3 : 1;
-	unsigned int m_bit4 : 1;
+	unsigned int m_Bit0 : 1;
+	unsigned int m_Bit1 : 1;
+	unsigned int m_Bit2 : 1;
+	unsigned int m_Bit3 : 1;
+	unsigned int m_Bit4 : 1;
 };
 
 // Script position markers ("$position" / "$carposition" / "$figposition" / "$smoke" name an object read for its
@@ -68,13 +68,13 @@ class cScriptActor;
 
 // SIZE 0x8
 struct sInitScriptedEvent {
-	cEventList* m_list; // 0x00 (cutscene.h)
-	float m_time;       // 0x04
+	cEventList* m_pList; // 0x00 (cutscene.h)
+	float m_Time;       // 0x04
 };
 
 // SIZE 0xc
 struct sInitSoundEvent : public sInitScriptedEvent {
-	int m_soundIndex; // 0x08 index into the list's sounds
+	int m_SoundIndex; // 0x08 index into the list's sounds
 };
 
 // A camera shot ("$cinematic"); the constructor (out of line) fills in the defaults.
@@ -82,106 +82,106 @@ struct sInitSoundEvent : public sInitScriptedEvent {
 struct sInitCinematicEvent : public sInitScriptedEvent {
 	sInitCinematicEvent();
 
-	int m_kind;          // 0x08 eShotKind
-	int m_zoomMode;      // 0x0c eEventZoom
-	float m_zoomValue;   // 0x10
-	int m_firstObject;   // 0x14 actor index (< 0xc) or object pointer
-	int m_secondObject;  // 0x18 actor index (< 0xc) or object pointer
+	int m_Kind;          // 0x08 eShotKind
+	int m_ZoomMode;      // 0x0c eEventZoom
+	float m_ZoomValue;   // 0x10
+	int m_FirstObject;   // 0x14 actor index (< 0xc) or object pointer
+	int m_SecondObject;  // 0x18 actor index (< 0xc) or object pointer
 	float m_maxDuration; // 0x1c
-	int m_startMode;     // 0x20 eShotStart
-	Vector m_startOffset; // 0x24
-	Vector m_endOffset;  // 0x30
-	Vector m_offset;     // 0x3c
-	float m_trackingRate; // 0x48
+	int m_StartMode;     // 0x20 eShotStart
+	Vector m_StartOffset; // 0x24
+	Vector m_EndOffset;  // 0x30
+	Vector m_Offset;     // 0x3c
+	float m_TrackingRate; // 0x48
 };
 
 // SIZE 0x28
 struct sInitTextBoxEvent : public sInitScriptedEvent {
-	int m_speaker;    // 0x08 eNPCType
-	String24 m_name;  // 0x0c text id
-	float m_duration; // 0x24
+	int m_Speaker;    // 0x08 eNPCType
+	String24 m_Name;  // 0x0c text id
+	float m_Duration; // 0x24
 };
 
 // SIZE 0x2c
 struct sInitAnimationEvent : public sInitScriptedEvent {
-	cScriptActor* m_actor; // 0x08
-	String24 m_name;       // 0x0c animation
-	float m_duration;      // 0x24
-	float m_speed;         // 0x28
+	cScriptActor* m_pActor; // 0x08
+	String24 m_Name;       // 0x0c animation
+	float m_Duration;      // 0x24
+	float m_Speed;         // 0x28
 };
 
 // SIZE 0x14
 struct sInitExpressionEvent : public sInitScriptedEvent {
-	cScriptActor* m_actor; // 0x08
-	int m_expression;      // 0x0c
-	float m_length;        // 0x10
+	cScriptActor* m_pActor; // 0x08
+	int m_Expression;      // 0x0c
+	float m_Length;        // 0x10
 };
 
 // SIZE 0x10
 struct sInitActorPositionEvent : public sInitScriptedEvent {
-	cScriptActor* m_actor;   // 0x08
-	cFoyerStartPos* m_marker;  // 0x0c
+	cScriptActor* m_pActor;   // 0x08
+	cFoyerStartPos* m_pMarker;  // 0x0c
 };
 
 // SIZE 0x10
 struct sInitActorMotionEvent : public sInitScriptedEvent {
-	cScriptActor* m_actor; // 0x08
-	cSpline* m_spline;     // 0x0c
+	cScriptActor* m_pActor; // 0x08
+	cSpline* m_pSpline;     // 0x0c
 };
 
 // SIZE 0x1c
 struct sInitActorLinkEvent : public sInitScriptedEvent {
-	cScriptActor* m_actor;    // 0x08
-	cMobilePhysics* m_mobile; // 0x0c
-	Vector m_offset;          // 0x10
+	cScriptActor* m_pActor;    // 0x08
+	cMobilePhysics* m_pMobile; // 0x0c
+	Vector m_Offset;          // 0x10
 };
 
 // SIZE 0xc
 struct sInitScreenFadeEvent : public sInitScriptedEvent {
-	int m_fadeDirection; // 0x08 (fade table: idle / up / down)
+	int m_FadeDirection; // 0x08 (fade table: idle / up / down)
 };
 
 // SIZE 0x10
 struct sInitSpinnerEvent : public sInitScriptedEvent {
-	cSpinner* m_spinner; // 0x08
-	float m_speed;       // 0x0c
+	cSpinner* m_pSpinner; // 0x08
+	float m_Speed;       // 0x0c
 };
 
 // SIZE 0x1c
 struct sInitMobileMotionEvent : public sInitScriptedEvent {
-	int m_linker;             // 0x08 overlay (spline linker) index
-	cGeneralMobile* m_mobile; // 0x0c
-	cSpline* m_spline;        // 0x10
-	int m_flag;               // 0x14 StartMotion's flag
-	float m_duration;         // 0x18
+	int m_Linker;             // 0x08 overlay (spline linker) index
+	cGeneralMobile* m_pMobile; // 0x0c
+	cSpline* m_pSpline;        // 0x10
+	int m_Flag;               // 0x14 StartMotion's flag
+	float m_Duration;         // 0x18
 };
 
 // SIZE 0x10
 struct sInitMobilePositionEvent : public sInitScriptedEvent {
-	cGeneralMobile* m_mobile; // 0x08
-	cFoyerStartPos* m_marker;   // 0x0c
+	cGeneralMobile* m_pMobile; // 0x08
+	cFoyerStartPos* m_pMarker;   // 0x0c
 };
 
 // SIZE 0xc
 struct sInitJibberEvent : public sInitScriptedEvent {
-	int m_jibber; // 0x08 (jibber table)
+	int m_Jibber; // 0x08 (jibber table)
 };
 
 // SIZE 0x10
 struct sInitRenderSleepEvent : public sInitScriptedEvent {
-	cObject* m_object;  // 0x08
-	int m_renderSleep;  // 0x0c
+	cObject* m_pObject;  // 0x08
+	int m_RenderSleep;  // 0x0c
 };
 
 // SIZE 0xc
 struct sInitSmokeEvent : public sInitScriptedEvent {
-	cFoyerStartPos* m_marker; // 0x08
+	cFoyerStartPos* m_pMarker; // 0x08
 };
 
 // SIZE 0x10
 struct sInitMobileFadeEvent : public sInitScriptedEvent {
-	cObject* m_object; // 0x08
-	int m_fading;      // 0x0c
+	cObject* m_pObject; // 0x08
+	int m_Fading;      // 0x0c
 };
 
 // Base of the events, vtable 0x53335c (slot 0 is pure).
@@ -189,7 +189,7 @@ struct sInitMobileFadeEvent : public sInitScriptedEvent {
 // VTABLE: LEGORACERS2 0x53335c
 class cScriptedEvent {
 public:
-	cScriptedEvent(int p_type, sInitScriptedEvent& p_desc) : m_type(p_type), m_time(p_desc.m_time), m_list(p_desc.m_list) {}
+	cScriptedEvent(int p_type, sInitScriptedEvent& p_desc) : m_Type(p_type), m_Time(p_desc.m_Time), m_pList(p_desc.m_pList) {}
 
 	virtual void Execute() = 0; // run
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -199,11 +199,11 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void Stretch(float p_scale) {}
 
-	void SetTime(float p_time) { m_time = p_time; }
+	void SetTime(float p_time) { m_Time = p_time; }
 
-	int m_type;        // 0x04
-	float m_time;      // 0x08
-	cEventList* m_list; // 0x0c
+	int m_Type;        // 0x04
+	float m_Time;      // 0x08
+	cEventList* m_pList; // 0x0c
 };
 
 // Type 0.
@@ -213,7 +213,7 @@ public:
 	cSoundEvent(sInitSoundEvent& p_desc);
 	void Execute();
 
-	int m_soundIndex; // 0x10 // UNSURE-NAME
+	int m_SoundIndex; // 0x10 // UNSURE-NAME
 };
 
 // Type 1: a camera shot (the parser's "$shot"). Its state is the 0x5c bytes at +0x10, copied from
@@ -231,11 +231,11 @@ public:
 	cAtomPhysics* MakePhysics(cObject* p_object);
 	cEventBuffer* MakePath(cObject* p_a);
 
-	sCinematicShot m_shot; // 0x10
-	unsigned int m_firstObject; // 0x6c // UNSURE-NAME
-	unsigned int m_secondObject; // 0x70 // UNSURE-NAME
-	int m_ownsFirstPath;     // 0x74 // UNSURE-NAME
-	int m_ownsSecond;     // 0x78 // UNSURE-NAME
+	sCinematicShot m_Shot; // 0x10
+	unsigned int m_FirstObject; // 0x6c // UNSURE-NAME
+	unsigned int m_SecondObject; // 0x70 // UNSURE-NAME
+	int m_OwnsFirstPath;     // 0x74 // UNSURE-NAME
+	int m_OwnsSecond;     // 0x78 // UNSURE-NAME
 };
 
 // Type 2.
@@ -246,9 +246,9 @@ public:
 	void Execute();
 	void Initialise();
 
-	int m_speaker;   // 0x10 // UNSURE-NAME
-	String24 m_name;  // 0x14
-	float m_duration; // 0x2c // UNSURE-NAME
+	int m_Speaker;   // 0x10 // UNSURE-NAME
+	String24 m_Name;  // 0x14
+	float m_Duration; // 0x2c // UNSURE-NAME
 };
 
 // Type 3.
@@ -259,10 +259,10 @@ public:
 	void Execute();
 	void Stretch(float p_scale);
 
-	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	String24 m_name;         // 0x14
-	float m_duration;        // 0x2c // UNSURE-NAME
-	float m_speed;        // 0x30 // UNSURE-NAME
+	cEventActor* m_pActor; // 0x10 // UNSURE-NAME
+	String24 m_Name;         // 0x14
+	float m_Duration;        // 0x2c // UNSURE-NAME
+	float m_Speed;        // 0x30 // UNSURE-NAME
 };
 
 // Type 4.
@@ -273,9 +273,9 @@ public:
 	void Execute();
 	void Stretch(float p_scale);
 
-	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	int m_expression;          // 0x14 // UNSURE-NAME
-	float m_length;        // 0x18 // UNSURE-NAME
+	cEventActor* m_pActor; // 0x10 // UNSURE-NAME
+	int m_Expression;          // 0x14 // UNSURE-NAME
+	float m_Length;        // 0x18 // UNSURE-NAME
 };
 
 // Type 5.
@@ -285,8 +285,8 @@ public:
 	cActorPositionEvent(sInitActorPositionEvent& p_desc);
 	void Execute();
 
-	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	cFoyerStartPos* m_marker; // 0x14 // UNSURE-NAME
+	cEventActor* m_pActor; // 0x10 // UNSURE-NAME
+	cFoyerStartPos* m_pMarker; // 0x14 // UNSURE-NAME
 };
 
 // Type 6.
@@ -296,8 +296,8 @@ public:
 	cActorMotionEvent(sInitActorMotionEvent& p_desc);
 	void Execute();
 
-	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	cSpline* m_spline;     // 0x14 // UNSURE-NAME
+	cEventActor* m_pActor; // 0x10 // UNSURE-NAME
+	cSpline* m_pSpline;     // 0x14 // UNSURE-NAME
 };
 
 // Type 7.
@@ -307,9 +307,9 @@ public:
 	cActorLinkEvent(sInitActorLinkEvent& p_desc);
 	void Execute();
 
-	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	cMobilePhysics* m_mobile;  // 0x14 // UNSURE-NAME
-	Vector m_offset;        // 0x18 // UNSURE-NAME
+	cEventActor* m_pActor; // 0x10 // UNSURE-NAME
+	cMobilePhysics* m_pMobile;  // 0x14 // UNSURE-NAME
+	Vector m_Offset;        // 0x18 // UNSURE-NAME
 };
 
 // Type 8.
@@ -327,7 +327,7 @@ public:
 	cScreenFadeEvent(sInitScreenFadeEvent& p_desc);
 	void Execute();
 
-	int m_fadeDirection; // 0x10 // UNSURE-NAME
+	int m_FadeDirection; // 0x10 // UNSURE-NAME
 };
 
 // Type 10.
@@ -345,8 +345,8 @@ public:
 	cSpinnerEvent(sInitSpinnerEvent& p_desc);
 	void Execute();
 
-	cSpinner* m_spinner; // 0x10 // UNSURE-NAME
-	float m_speed;         // 0x14 // UNSURE-NAME
+	cSpinner* m_pSpinner; // 0x10 // UNSURE-NAME
+	float m_Speed;         // 0x14 // UNSURE-NAME
 };
 
 // Type 0xe.
@@ -357,11 +357,11 @@ public:
 	void Execute();
 	void Stretch(float p_scale);
 
-	int m_linker;   // 0x10 // UNSURE-NAME
-	cGeneralMobile* m_mobile; // 0x14 // UNSURE-NAME
-	cSpline* m_spline;        // 0x18 // UNSURE-NAME
+	int m_Linker;   // 0x10 // UNSURE-NAME
+	cGeneralMobile* m_pMobile; // 0x14 // UNSURE-NAME
+	cSpline* m_pSpline;        // 0x18 // UNSURE-NAME
 	int m_unk0x1c;   // 0x1c
-	float m_duration; // 0x20 // UNSURE-NAME
+	float m_Duration; // 0x20 // UNSURE-NAME
 };
 
 // Type 0xd.
@@ -371,8 +371,8 @@ public:
 	cMobilePositionEvent(sInitMobilePositionEvent& p_desc);
 	void Execute();
 
-	cGeneralMobile* m_mobile; // 0x10 the mobile moved (PS2 Execute: SetPosition / SetOrientation through its cMobilePhysics) // UNSURE-NAME
-	cFoyerStartPos* m_marker; // 0x14 // UNSURE-NAME
+	cGeneralMobile* m_pMobile; // 0x10 the mobile moved (PS2 Execute: SetPosition / SetOrientation through its cMobilePhysics) // UNSURE-NAME
+	cFoyerStartPos* m_pMarker; // 0x14 // UNSURE-NAME
 };
 
 // Type 0x11.
@@ -382,7 +382,7 @@ public:
 	cJibberEvent(sInitJibberEvent& p_desc);
 	void Execute();
 
-	int m_jibber; // 0x10 // UNSURE-NAME
+	int m_Jibber; // 0x10 // UNSURE-NAME
 };
 
 // Type 0x12.
@@ -392,8 +392,8 @@ public:
 	cRenderSleepEvent(sInitRenderSleepEvent& p_desc);
 	void Execute();
 
-	cObject* m_object; // 0x10 // UNSURE-NAME
-	int m_renderSleep;           // 0x14 // UNSURE-NAME
+	cObject* m_pObject; // 0x10 // UNSURE-NAME
+	int m_RenderSleep;           // 0x14 // UNSURE-NAME
 };
 
 // Type 0xb.
@@ -403,7 +403,7 @@ public:
 	cSmokeEvent(sInitSmokeEvent& p_desc);
 	void Execute();
 
-	cFoyerStartPos* m_marker; // 0x10 // UNSURE-NAME
+	cFoyerStartPos* m_pMarker; // 0x10 // UNSURE-NAME
 };
 
 // Type 0x13.
@@ -421,8 +421,8 @@ public:
 	cMobileFadeEvent(sInitMobileFadeEvent& p_desc);
 	void Execute();
 
-	cObject* m_object; // 0x10 // UNSURE-NAME
-	int m_fading;      // 0x14 // UNSURE-NAME
+	cObject* m_pObject; // 0x10 // UNSURE-NAME
+	int m_Fading;      // 0x14 // UNSURE-NAME
 };
 
 #endif // EVENT_H

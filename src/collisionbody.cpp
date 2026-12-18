@@ -10,21 +10,21 @@
 
 // FUNCTION: LEGORACERS2 0x4d78b0
 cCollisionShell::cCollisionShell(const scOBox& p_box)
-	: m_type(0x82), m_unk0x4c(0)
+	: m_Type(0x82), m_unk0x4c(0)
 {
-	m_shape.Reset();
-	m_shape.Allocate(0, 1, 0, 0);
+	m_Shape.Reset();
+	m_Shape.Allocate(0, 1, 0, 0);
 	ResetBoundingBox(p_box);
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
 void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 {
-	m_shape.m_numBoxes = 1;
-	*m_shape.m_boxes = p_box;
+	m_Shape.m_numBoxes = 1;
+	*m_Shape.m_pBoxes = p_box;
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = scBoundingVolume(m_shape.GetPmin(), m_shape.GetPmax());
+	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
@@ -34,48 +34,48 @@ cCollisionShell::~cCollisionShell()
 
 // FUNCTION: LEGORACERS2 0x4d7be0
 cCollisionShell::cCollisionShell(cTerrain2* p_source)
-	: m_type(0x82), m_shape(p_source), m_unk0x4c(0)
+	: m_Type(0x82), m_Shape(p_source), m_unk0x4c(0)
 {
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = scBoundingVolume(m_shape.GetPmin(), m_shape.GetPmax());
+	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
 	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION, B16 son319): the PS2 constructor (scShell.cpp, 260 B) has no such
 	// block and nothing in the PS2 build reads these hooks, so the statements are NOT evidenced; they model
 	// compiled-out collision debug code (it points the debug physics hooks at the matching part of this shell).
 	// It emits nothing but counts toward the inline budget of the bounds constructor, so it must contain no calls.
 	if (0) {
-		for (int i = 0; i < m_childs.m_numChildren; i++) {
-			cCollisionShell* child = m_childs.m_shells[m_childs.m_shellIndices[i]];
-			if (pDebugStaticObject && pDebugStaticObject->m_model == child) {
-				pDebugStaticPhysics = &m_childs.m_physics[i];
+		for (int i = 0; i < m_Childs.m_numChildren; i++) {
+			cCollisionShell* child = m_Childs.m_ppShells[m_Childs.m_pShellIndices[i]];
+			if (pDebugStaticObject && pDebugStaticObject->m_pModel == child) {
+				pDebugStaticPhysics = &m_Childs.m_pPhysics[i];
 			}
-			if (pDebugMobileObject && pDebugMobileObject->m_model == child) {
-				pDebugMobilePhysics = &m_childs.m_physics[i];
+			if (pDebugMobileObject && pDebugMobileObject->m_pModel == child) {
+				pDebugMobilePhysics = &m_Childs.m_pPhysics[i];
 			}
 		}
 		if (pDebugStaticObject) {
-			if (pDebugStaticObject->m_model == this) {
-				pDebugStaticPhysics = &pDebugStaticObject->m_placement;
+			if (pDebugStaticObject->m_pModel == this) {
+				pDebugStaticPhysics = &pDebugStaticObject->m_Placement;
 			}
-			else if (pDebugStaticObject->m_parent && pDebugStaticObject->m_parent->m_model == this) {
-				pDebugStaticPhysics = &pDebugStaticObject->m_parent->m_placement;
+			else if (pDebugStaticObject->m_pParent && pDebugStaticObject->m_pParent->m_pModel == this) {
+				pDebugStaticPhysics = &pDebugStaticObject->m_pParent->m_Placement;
 			}
 			for (int j = 0; j < pDebugStaticObject->m_numChildren; j++) {
-				if (pDebugStaticObject->m_children[j]->m_model == this) {
-					pDebugStaticPhysics = &pDebugStaticObject->m_children[j]->m_placement;
+				if (pDebugStaticObject->m_ppChildren[j]->m_pModel == this) {
+					pDebugStaticPhysics = &pDebugStaticObject->m_ppChildren[j]->m_Placement;
 				}
 			}
 		}
 		if (pDebugMobileObject) {
-			if (pDebugMobileObject->m_model == this) {
-				pDebugMobilePhysics = &pDebugMobileObject->m_placement;
+			if (pDebugMobileObject->m_pModel == this) {
+				pDebugMobilePhysics = &pDebugMobileObject->m_Placement;
 			}
-			else if (pDebugMobileObject->m_parent && pDebugMobileObject->m_parent->m_model == this) {
-				pDebugMobilePhysics = &pDebugMobileObject->m_parent->m_placement;
+			else if (pDebugMobileObject->m_pParent && pDebugMobileObject->m_pParent->m_pModel == this) {
+				pDebugMobilePhysics = &pDebugMobileObject->m_pParent->m_Placement;
 			}
 			for (int j = 0; j < pDebugMobileObject->m_numChildren; j++) {
-				if (pDebugMobileObject->m_children[j]->m_model == this) {
-					pDebugMobilePhysics = &pDebugMobileObject->m_children[j]->m_placement;
+				if (pDebugMobileObject->m_ppChildren[j]->m_pModel == this) {
+					pDebugMobilePhysics = &pDebugMobileObject->m_ppChildren[j]->m_Placement;
 				}
 			}
 		}
@@ -84,14 +84,14 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 
 // FUNCTION: LEGORACERS2 0x4d7eb0
 cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner)
-	: m_model(p_model), m_unk0x38(0), m_partitionerInfo(this)
+	: m_pModel(p_model), m_unk0x38(0), m_PartitionerInfo(this)
 {
-	m_owner = p_owner;
-	if (m_model) {
-		m_children = m_model->m_childs.AddCollisionObjects(this, m_numChildren);
-		m_parent = 0;
-		m_index = 0;
-		m_fixed = 0;
+	m_pOwner = p_owner;
+	if (m_pModel) {
+		m_ppChildren = m_pModel->m_Childs.AddCollisionObjects(this, m_numChildren);
+		m_pParent = 0;
+		m_Index = 0;
+		m_Fixed = 0;
 		FUN_inline_UpdatePriority();
 	}
 }
@@ -99,12 +99,12 @@ cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_own
 // FUNCTION: LEGORACERS2 0x4d7fa0
 cCollisionObject::~cCollisionObject()
 {
-	if (m_children) {
+	if (m_ppChildren) {
 		for (int i = m_numChildren - 1; i >= 0; i--) {
-			cCollisionSystem::Delete(m_children[i]);
+			cCollisionSystem::Delete(m_ppChildren[i]);
 		}
 
-		delete m_children;
+		delete m_ppChildren;
 		m_numChildren = 0;
 	}
 }
@@ -112,14 +112,14 @@ cCollisionObject::~cCollisionObject()
 // FUNCTION: LEGORACERS2 0x4d7ff0
 void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c)
 {
-	m_placement.FUN_inline_Set(p_pos, p_rot);
-	m_partitionerInfo.SetGroup(&p_c);
-	m_partitionerInfo.Update();
+	m_Placement.FUN_inline_Set(p_pos, p_rot);
+	m_PartitionerInfo.SetGroup(&p_c);
+	m_PartitionerInfo.Update();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->Update(
-				m_placement,
-				*m_model->m_childs.GetPhysics(m_children[i]->m_indexAndFlags & 0x7fffffff),
+			m_ppChildren[i]->Update(
+				m_Placement,
+				*m_pModel->m_Childs.GetPhysics(m_ppChildren[i]->m_IndexAndFlags & 0x7fffffff),
 				p_c
 			);
 		}
@@ -129,18 +129,18 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 // FUNCTION: LEGORACERS2 0x4d8090
 void cCollisionObject::Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c)
 {
-	m_placement.FUN_inline_Combine(p_parent, p_local);
-	m_partitionerInfo.SetGroup(&p_c);
-	m_partitionerInfo.Update();
+	m_Placement.FUN_inline_Combine(p_parent, p_local);
+	m_PartitionerInfo.SetGroup(&p_c);
+	m_PartitionerInfo.Update();
 }
 
 // FUNCTION: LEGORACERS2 0x4d8110
 void cCollisionObject::Disable()
 {
-	m_partitionerInfo.Disable();
+	m_PartitionerInfo.Disable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->Disable();
+			m_ppChildren[i]->Disable();
 		}
 	}
 }
@@ -148,10 +148,10 @@ void cCollisionObject::Disable()
 // FUNCTION: LEGORACERS2 0x4d8150
 void cCollisionObject::Enable()
 {
-	m_partitionerInfo.Enable();
+	m_PartitionerInfo.Enable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->Enable();
+			m_ppChildren[i]->Enable();
 		}
 	}
 }
@@ -159,30 +159,30 @@ void cCollisionObject::Enable()
 // FUNCTION: LEGORACERS2 0x4d8190
 int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, cCollisionInfo* p_out)
 {
-	return m_shape.RayIntersect(*p_start, *p_dir, *p_out);
+	return m_Shape.RayIntersect(*p_start, *p_dir, *p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
 int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_out)
 {
 	scPhysics inv;
-	inv.FUN_inline_Invert(m_placement);
+	inv.FUN_inline_Invert(m_Placement);
 
 	Vector start = p_start;
 	Vector dir = p_dir;
 	inv.FUN_inline_Transform(start);
-	dir *= inv.m_rot;
+	dir *= inv.m_Rot;
 
 	int result;
 
-	if (!m_model->RayIntersect(&start, &dir, &p_out)) {
+	if (!m_pModel->RayIntersect(&start, &dir, &p_out)) {
 		result = 0;
 	}
 	else {
-		m_placement.FUN_inline_Transform(p_out.m_pointA);
-		p_out.m_normal *= m_placement.m_rot;
-		p_out.m_objects[0] = m_owner;
-		p_out.m_objects[1] = m_owner;
+		m_Placement.FUN_inline_Transform(p_out.m_PointA);
+		p_out.m_Normal *= m_Placement.m_Rot;
+		p_out.m_Objects[0] = m_pOwner;
+		p_out.m_Objects[1] = m_pOwner;
 		result = 1;
 	}
 	return result;
@@ -191,46 +191,46 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, c
 // FUNCTION: LEGORACERS2 0x4d8300
 void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
-	if (p_index >= 0 && p_index <= m_model->m_shape.m_numSpheres) {
-		m_model->m_shape.m_spheres[p_index].m_centre = p_pos;
+	if (p_index >= 0 && p_index <= m_pModel->m_Shape.m_numSpheres) {
+		m_pModel->m_Shape.m_pSpheres[p_index].m_Centre = p_pos;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d8330
 void cCollisionObject::GetOBox(scOBox& p_box) const
 {
-	cCollisionShell* model = m_model;
+	cCollisionShell* model = m_pModel;
 	if (!model) {
 		return;
 	}
-	p_box.m_centre = model->m_bounds.m_max;
-	p_box.m_centre.m_x += model->m_bounds.m_min.m_x;
-	p_box.m_centre.m_y += model->m_bounds.m_min.m_y;
-	p_box.m_centre.m_z += model->m_bounds.m_min.m_z;
-	p_box.m_centre *= 0.5f;
+	p_box.m_Centre = model->m_Bounds.m_Max;
+	p_box.m_Centre.m_x += model->m_Bounds.m_Min.m_x;
+	p_box.m_Centre.m_y += model->m_Bounds.m_Min.m_y;
+	p_box.m_Centre.m_z += model->m_Bounds.m_Min.m_z;
+	p_box.m_Centre *= 0.5f;
 
-	Vector* half = &p_box.m_half;
-	*half = model->m_bounds.m_max;
-	*half -= model->m_bounds.m_min;
+	Vector* half = &p_box.m_Half;
+	*half = model->m_Bounds.m_Max;
+	*half -= model->m_Bounds.m_Min;
 	*half *= 0.5f;
 
-	Matrix* axes = (Matrix*) p_box.m_axis;
+	Matrix* axes = (Matrix*) p_box.m_Axis;
 	for (unsigned int i = 0; i < 3; i++) {
 		for (unsigned int j = 0; j < 3; j++) {
 			if (i == j) {
-				axes->m_m[i][j] = 1.0f;
+				axes->m[i][j] = 1.0f;
 			}
 			else {
-				axes->m_m[i][j] = 0.0f;
+				axes->m[i][j] = 0.0f;
 			}
 		}
 	}
 
-	p_box.m_centre *= m_placement.m_rot;
-	p_box.m_centre += m_placement.m_pos;
-	p_box.m_axis[0] *= m_placement.m_rot;
-	p_box.m_axis[1] *= m_placement.m_rot;
-	p_box.m_axis[2] *= m_placement.m_rot;
+	p_box.m_Centre *= m_Placement.m_Rot;
+	p_box.m_Centre += m_Placement.m_Pos;
+	p_box.m_Axis[0] *= m_Placement.m_Rot;
+	p_box.m_Axis[1] *= m_Placement.m_Rot;
+	p_box.m_Axis[2] *= m_Placement.m_Rot;
 }
 
 
@@ -239,26 +239,26 @@ void cCollisionObject::GetOBox(scOBox& p_box) const
 // FUNCTION: LEGORACERS2 0x4d8460
 void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale)
 {
-	scOBox* box = m_model->m_shape.m_boxes;
+	scOBox* box = m_pModel->m_Shape.m_pBoxes;
 	Matrix rot;
 	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 
-	box->m_axis[0].m_x = rot.Get(0);
-	box->m_axis[0].m_y = rot.Get(3);
-	box->m_axis[0].m_z = rot.Get(6);
-	box->m_axis[1].m_x = rot.Get(1);
-	box->m_axis[1].m_y = rot.Get(4);
-	box->m_axis[1].m_z = rot.Get(7);
-	box->m_axis[2].m_x = rot.Get(2);
-	box->m_axis[2].m_y = rot.Get(5);
-	box->m_axis[2].m_z = rot.Get(8);
-	box->m_centre = p_pos;
-	box->m_half = Vector(p_scale, 0.0f, 0.0f);
+	box->m_Axis[0].m_x = rot.Get(0);
+	box->m_Axis[0].m_y = rot.Get(3);
+	box->m_Axis[0].m_z = rot.Get(6);
+	box->m_Axis[1].m_x = rot.Get(1);
+	box->m_Axis[1].m_y = rot.Get(4);
+	box->m_Axis[1].m_z = rot.Get(7);
+	box->m_Axis[2].m_x = rot.Get(2);
+	box->m_Axis[2].m_y = rot.Get(5);
+	box->m_Axis[2].m_z = rot.Get(8);
+	box->m_Centre = p_pos;
+	box->m_Half = Vector(p_scale, 0.0f, 0.0f);
 
 	FUN_inline_UpdatePriority();
 	Vector tmp1;
 	Vector tmp2;
-	m_model->m_bounds = scBoundingVolume(m_model->m_shape.GetPmin(), m_model->m_shape.GetPmax());
+	m_pModel->m_Bounds = scBoundingVolume(m_pModel->m_Shape.GetPmin(), m_pModel->m_Shape.GetPmax());
 
 	if (IsLinked()) {
 		Disable();

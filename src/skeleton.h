@@ -18,19 +18,19 @@ class cRenderSkin; // model.h
 struct sSkelFileHeader {
 	char m_unk0x00[0x10];
 	int m_numBones;   // 0x10
-	int m_boneOffset; // 0x14 offset of the bone table (0x20 bytes per entry)
+	int m_BoneOffset; // 0x14 offset of the bone table (0x20 bytes per entry)
 	char m_unk0x18[8];
-	int m_root;       // 0x20 index of the controlled bone
+	int m_Root;       // 0x20 index of the controlled bone
 };
 
 class cSkeleton;
 
 // One bone entry of a skeleton file: index, parent, local rotation and offset from the parent (PS2 name).
 struct sInitBone {
-	short m_index;
-	short m_parentIndex;
-	Quaternion m_rot;
-	Vector m_offset;
+	short m_Index;
+	short m_ParentIndex;
+	Quaternion m_Rot;
+	Vector m_Offset;
 };
 
 // A bone (0x48 bytes). The constructor is empty and out of line (0x460680, shared with other
@@ -40,14 +40,14 @@ struct cBone {
 	void Initialise(sInitBone* p_entry, cSkeleton* p_owner); // init from a file entry
 	void CalcBonePos();                                          // compute the world rotation / position
 
-	cSkeleton* m_owner;   // 0x00
-	cBone* m_parent;  // 0x04
-	int m_index;          // 0x08
-	int m_parentIndex;    // 0x0c -1 = the root of the skeleton
-	Vector m_offset;       // 0x10 offset from the parent
-	Quaternion m_rot;          // 0x1c local rotation
-	Quaternion m_worldRot;     // 0x2c
-	Vector m_worldPos;     // 0x3c
+	cSkeleton* m_pOwner;   // 0x00
+	cBone* m_pParent;  // 0x04
+	int m_Index;          // 0x08
+	int m_ParentIndex;    // 0x0c -1 = the root of the skeleton
+	Vector m_Offset;       // 0x10 offset from the parent
+	Quaternion m_Rot;          // 0x1c local rotation
+	Quaternion m_WorldRot;     // 0x2c
+	Vector m_WorldPos;     // 0x3c
 	void CalcWRPosFromBRPos(Vector& p_pos); // PS2 only; no PC code references it
 	void CalcWRPosFromBRPos(Vector& p_in, Vector& p_out); // PS2 only; no PC code references it
 };
@@ -86,32 +86,32 @@ public:
 	// Set the head's look-at target and start the blend (inline in the original, so the PS2 map has no name for it).
 	void FUN_inline_SetHeadTarget(const Vector& p_target)
 	{
-		m_headTarget = p_target;
-		m_headBlendTime = 1.0f;
+		m_HeadTarget = p_target;
+		m_HeadBlendTime = 1.0f;
 	}
 
 	// Slot 20 (0x4c1f40): size getter
 	virtual int GetObjectSize(); // VTable0x50
 
-	unsigned int m_skeletonDisplayOff;     // 0x18c flags
+	unsigned int m_SkeletonDisplayOff;     // 0x18c flags
 	int m_numBones;              // 0x190 number of bones; UNSURE-NAME
-	cBone* m_bones;       // 0x194 bones (array of 0x48 byte entries); UNSURE-NAME
-	int m_headBoneIndex;              // 0x198 index of the controlled (head) bone, -1 = none; UNSURE-NAME
-	Vector m_headTarget;            // 0x19c target point of the head look-at; UNSURE-NAME
-	Vector m_headUp;            // 0x1a8 up vector for the look-at; UNSURE-NAME
-	int m_headLookAtEnabled;              // 0x1b4 1 while the head follows the target; UNSURE-NAME
-	float m_headMaxViewCos;            // 0x1b8 cos of the look-at limit angle; UNSURE-NAME
-	Quaternion m_lastHeadRot;            // 0x1bc last orientation of the controlled bone; UNSURE-NAME
-	float m_headBlendTime;            // 0x1cc blend time; UNSURE-NAME
+	cBone* m_pBones;       // 0x194 bones (array of 0x48 byte entries); UNSURE-NAME
+	int m_HeadBoneIndex;              // 0x198 index of the controlled (head) bone, -1 = none; UNSURE-NAME
+	Vector m_HeadTarget;            // 0x19c target point of the head look-at; UNSURE-NAME
+	Vector m_HeadUp;            // 0x1a8 up vector for the look-at; UNSURE-NAME
+	int m_HeadLookAtEnabled;              // 0x1b4 1 while the head follows the target; UNSURE-NAME
+	float m_HeadMaxViewCos;            // 0x1b8 cos of the look-at limit angle; UNSURE-NAME
+	Quaternion m_LastHeadRot;            // 0x1bc last orientation of the controlled bone; UNSURE-NAME
+	float m_HeadBlendTime;            // 0x1cc blend time; UNSURE-NAME
 	unsigned int m_unk0x1d0;     // 0x1d0 bit 0: restart the blend (tested and cleared, never set)
 	Quaternion m_unk0x1d4;            // 0x1d4 written, never read
 	cAnimMaster* m_pAnimMaster;     // 0x1e4 the animation master (made by slot 4); UNSURE-NAME
 	int m_unk0x1e8;              // 0x1e8 no use in our source
-	Vector m_rootBoneOffset;            // 0x1ec position offset of the root bone; UNSURE-NAME
-	Vector m_velocity;            // 0x1f8 velocity (in the body frame); UNSURE-NAME
-	sFileName m_bsb;             // 0x204 skeleton file (from the description)
+	Vector m_RootBoneOffset;            // 0x1ec position offset of the root bone; UNSURE-NAME
+	Vector m_Velocity;            // 0x1f8 velocity (in the body frame); UNSURE-NAME
+	sFileName m_Bsb;             // 0x204 skeleton file (from the description)
 	cRenderSkin* m_pRenderSkin;     // 0x284 the model's skin; UNSURE-NAME
-	Vector m_externalForce;            // 0x288
+	Vector m_ExternalForce;            // 0x288
 	int m_unk0x294;              // 0x294 written when the physics freeze starts, never read
 	Vector m_unk0x298;            // 0x298 body position saved with m_unk0x294, never read
 };

@@ -66,11 +66,11 @@ public:
 	void LoadNPCs(int p_speaker);
 	void DestroyNPCs(int p_speaker);
 
-	cTextBoxManager* m_manager;     // 0x58
-	int m_id;                    // 0x5c -1 when idle
-	cTextBox* m_bubble; // 0x60
-	float m_time;                // 0x64 time left
-	float m_speed;               // 0x68
+	cTextBoxManager* m_pManager;     // 0x58
+	int m_Id;                    // 0x5c -1 when idle
+	cTextBox* m_pBubble; // 0x60
+	float m_Time;                // 0x64 time left
+	float m_Speed;               // 0x68
 	eTextBoxJibberFlags m_unk0x6c; // 0x6c voice mode of the bubbles
 };
 

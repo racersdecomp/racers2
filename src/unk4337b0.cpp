@@ -46,10 +46,10 @@ const sPoint EqualiserBrickSize(0.0625f, 0.0651041716f);
 const sPoint LoadingWordSize(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
-cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_worldLoading(-1), m_loadProgress(0), m_time(0)
+cLoadingScreensManager::cLoadingScreensManager() : m_Active(0), m_WorldLoading(-1), m_LoadProgress(0), m_ScrollTimer(0)
 {
 	for (int i = 0; i < 18; i++) {
-		m_sprites[i] = 0;
+		m_pOverlays[i] = 0;
 	}
 }
 
@@ -74,20 +74,20 @@ void cLoadingScreensManager::ShutDown()
 // FUNCTION: LEGORACERS2 0x4338f0
 void cLoadingScreensManager::Begin(int LoadingSecondaries)
 {
-	m_active = 1;
+	m_Active = 1;
 	if (LoadingSecondaries) {
-		m_worldLoading = -1;
+		m_WorldLoading = -1;
 	}
 	else {
-		m_worldLoading = gpRaceData->m_worldID;
+		m_WorldLoading = gpRaceData->WorldID;
 	}
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(0, 0);
-	m_loadProgress = 0;
-	m_time = 0;
+	gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(0, 0);
+	m_LoadProgress = 0;
+	m_ScrollTimer = 0;
 	int i = 5;
-	float* p = &m_level[0];
+	float* p = &m_BrickCurrSize[0];
 	do {
-		cRandqfloat* r = &cRandom::GetRandomWrapper()->m_float1;
+		cRandqfloat* r = &cRandom::GetRandomWrapper()->m_Float1;
 		float f = r->FUN_inline_Next01();
 		p[-5] = f;
 		p[0] = f;
@@ -95,15 +95,15 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 		p[4] = 0;
 		i--;
 	} while (i != 0);
-	gTheGameManager.m_pOverlayTextureManager->LoadLoadingScreenTextures(m_worldLoading);
+	gTheGameManager.pOverlayTextureManager->LoadLoadingScreenTextures(m_WorldLoading);
 	InitialiseOverlays();
 }
 
 // FUNCTION: LEGORACERS2 0x4339a0
 void cLoadingScreensManager::End()
 {
-	m_active = 0;
-	cOverlay** p = &m_sprites[17];
+	m_Active = 0;
+	cOverlay** p = &m_pOverlays[17];
 	int i = 18;
 	do {
 		if (*p) {
@@ -113,13 +113,13 @@ void cLoadingScreensManager::End()
 		p--;
 		i--;
 	} while (i != 0);
-	gTheGameManager.m_pOverlayTextureManager->RemoveLoadingScreenTextures(m_worldLoading);
+	gTheGameManager.pOverlayTextureManager->RemoveLoadingScreenTextures(m_WorldLoading);
 }
 
 // FUNCTION: LEGORACERS2 0x4339e0
 void cLoadingScreensManager::Update(int Begin)
 {
-	if (m_active) {
+	if (m_Active) {
 		float CurrentTime = GetCurrentTimeInSeconds();
 		float DeltaTime;
 		if (Begin) {
@@ -132,11 +132,11 @@ void cLoadingScreensManager::Update(int Begin)
 			}
 		}
 		m_TimeOfLastRender = CurrentTime;
-		m_time = DeltaTime + m_time;
+		m_ScrollTimer = DeltaTime + m_ScrollTimer;
 		UpdateBricks(DeltaTime);
 		SetOverlayPositions();
 		if (gpRenderer->BeginRendering() == 1) {
-			gTheGameManager.m_pSecondaryManager->m_pCamera->Use();
+			gTheGameManager.pSecondaryManager->pCamera->Use();
 			g_overlayManager.RenderOverlay(0);
 			gpRenderer->FinishRendering();
 			gpRenderer->DisplayBackSurface();
@@ -149,17 +149,17 @@ void cLoadingScreensManager::Update(int Begin)
 void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
-		if (m_level[i] == m_target[i]) {
-			float TargetDelta = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_equaliserRateRange + 0.05f;
+		if (m_BrickCurrSize[i] == m_BrickTargetSize[i]) {
+			float TargetDelta = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * g_equaliserRateRange + 0.05f;
 			float Dir;
-			if (m_target[i] > 0.99f) {
+			if (m_BrickTargetSize[i] > 0.99f) {
 				Dir = -1.0f;
 			}
-			else if (m_target[i] < 0.01f) {
+			else if (m_BrickTargetSize[i] < 0.01f) {
 				Dir = 1.0f;
 			}
 			else {
-				cRandomInt* r = &cRandom::GetRandomWrapper()->m_int1;
+				cRandomInt* r = &cRandom::GetRandomWrapper()->m_Int1;
 				if (r->FUN_inline_Next() & 0x1000000) {
 					Dir = -1.0f;
 				}
@@ -168,26 +168,26 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				}
 			}
 			TargetDelta *= Dir;
-			m_target[i] += TargetDelta;
-			if (m_target[i] > 1.0f) {
-				float over = 1.0f - m_target[i];
-				m_target[i] = 1.0f;
+			m_BrickTargetSize[i] += TargetDelta;
+			if (m_BrickTargetSize[i] > 1.0f) {
+				float over = 1.0f - m_BrickTargetSize[i];
+				m_BrickTargetSize[i] = 1.0f;
 				TargetDelta += over;
 			}
-			else if (m_target[i] < 0.0f) {
-				TargetDelta -= m_target[i];
-				m_target[i] = 0;
+			else if (m_BrickTargetSize[i] < 0.0f) {
+				TargetDelta -= m_BrickTargetSize[i];
+				m_BrickTargetSize[i] = 0;
 			}
-			cRandqfloat* r = &cRandom::GetRandomWrapper()->m_float1;
-			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_equaliserRateRange + 0.05f);
+			cRandqfloat* r = &cRandom::GetRandomWrapper()->m_Float1;
+			m_BrickVel[i] = TargetDelta / (r->FUN_inline_Next01() * g_equaliserRateRange + 0.05f);
 		}
-		float DeltaSize = DeltaTime * m_rate[i];
-		float diff = m_target[i] - m_level[i];
+		float DeltaSize = DeltaTime * m_BrickVel[i];
+		float diff = m_BrickTargetSize[i] - m_BrickCurrSize[i];
 		if (AbsBits(diff) < AbsBits(DeltaSize)) {
-			m_level[i] = m_target[i];
+			m_BrickCurrSize[i] = m_BrickTargetSize[i];
 		}
 		else {
-			m_level[i] += DeltaSize;
+			m_BrickCurrSize[i] += DeltaSize;
 		}
 	}
 }
@@ -197,36 +197,36 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 // FUNCTION: LEGORACERS2 0x502a10 FOLDED
 void cLoadingScreensManager::SetLoadingProgress(float p_a)
 {
-	m_loadProgress = p_a;
+	m_LoadProgress = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x433c50
 void cLoadingScreensManager::InitialiseOverlays()
 {
-	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 	cOverlay** ppOverlay;
 	sPoint Pos;
 	sOverlayProps OverlayProps;
 	int i;
 
 	// The four corner tiles of the background.
-	OverlayProps.m_layer = 6;
+	OverlayProps.Layer = 6;
 	sPoint Size(0.5f, 0.5f);
-	ppOverlay = m_sprites;
+	ppOverlay = m_pOverlays;
 	for (i = 0; i < 4; i++, ppOverlay++) {
 		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + i));
-		Pos.m_x = (float) (i & 1) * Size.m_x;
-		Pos.m_y = (float) ((i >> 1) & 1) * Size.m_y;
+		Pos.m_X = (float) (i & 1) * Size.m_X;
+		Pos.m_Y = (float) ((i >> 1) & 1) * Size.m_Y;
 		pOverlay->SetPosition(Pos);
 		pOverlay->SetSize(Size);
 		pOverlay->SetVisibility(1);
 	}
 
 	// The frame, its fill and its end.
-	OverlayProps.m_layer = 7;
-	ppOverlay = &m_sprites[4];
+	OverlayProps.Layer = 7;
+	ppOverlay = &m_pOverlays[4];
 	for (i = 0; i < 3; i++, ppOverlay++) {
 		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
@@ -236,24 +236,24 @@ void cLoadingScreensManager::InitialiseOverlays()
 		pOverlay->SetVisibility(1);
 	}
 
-	OverlayProps.m_layer = 8;
-	m_sprites[7] = g_overlayManager.GetOverlay(OverlayProps);
-	cOverlay* pOverlay = m_sprites[7];
+	OverlayProps.Layer = 8;
+	m_pOverlays[7] = g_overlayManager.GetOverlay(OverlayProps);
+	cOverlay* pOverlay = m_pOverlays[7];
 	pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 7));
 	Pos = LoadingBarPosLeft;
 	// A named half bar length (one more x87 value entry on the product) lets the Pos copy stores issue first.
 	float HalfBarLen = g_loadingBarLength * 0.5f;
-	Pos.m_x = LoadingBarPosLeft.m_x + (HalfBarLen + LoadingBarSizeSides.m_x);
-	Pos.m_y += LoadingBarSizeSides.m_y * 0.5f;
-	Pos.m_x -= LoadingWordSize.m_x * 0.5f;
-	Pos.m_y -= LoadingWordSize.m_y * 0.5f;
+	Pos.m_X = LoadingBarPosLeft.m_X + (HalfBarLen + LoadingBarSizeSides.m_X);
+	Pos.m_Y += LoadingBarSizeSides.m_Y * 0.5f;
+	Pos.m_X -= LoadingWordSize.m_X * 0.5f;
+	Pos.m_Y -= LoadingWordSize.m_Y * 0.5f;
 	pOverlay->SetPosition(Pos);
 	pOverlay->SetSize(LoadingWordSize);
 	pOverlay->SetVisibility(1);
 
 	// The five bars, each a body and a cap.
-	OverlayProps.m_layer = 7;
-	ppOverlay = &m_sprites[8];
+	OverlayProps.Layer = 7;
+	ppOverlay = &m_pOverlays[8];
 	for (i = 0; i < 5; i++) {
 		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
@@ -267,7 +267,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 
-		SetBrickPositionAndSize(i, m_level[i]);
+		SetBrickPositionAndSize(i, m_BrickCurrSize[i]);
 	}
 }
 
@@ -275,15 +275,15 @@ void cLoadingScreensManager::InitialiseOverlays()
 void cLoadingScreensManager::SetOverlayPositions()
 {
 	sPoint Pos(LoadingBarPosLeft);
-	m_sprites[4]->SetPosition(Pos);
-	Pos.m_x = LoadingBarSizeSides.m_x + Pos.m_x;
-	sPoint Size(g_loadingBarLength * m_loadProgress, LoadingBarSizeSides.m_y);
-	m_sprites[5]->SetPosition(Pos);
-	m_sprites[5]->SetSize(Size);
-	Pos.m_x = Size.m_x + Pos.m_x;
-	m_sprites[6]->SetPosition(Pos);
+	m_pOverlays[4]->SetPosition(Pos);
+	Pos.m_X = LoadingBarSizeSides.m_X + Pos.m_X;
+	sPoint Size(g_loadingBarLength * m_LoadProgress, LoadingBarSizeSides.m_Y);
+	m_pOverlays[5]->SetPosition(Pos);
+	m_pOverlays[5]->SetSize(Size);
+	Pos.m_X = Size.m_X + Pos.m_X;
+	m_pOverlays[6]->SetPosition(Pos);
 	for (int i = 0; i < 5; i++) {
-		SetBrickPositionAndSize(i, m_level[i]);
+		SetBrickPositionAndSize(i, m_BrickCurrSize[i]);
 	}
 }
 
@@ -291,18 +291,18 @@ void cLoadingScreensManager::SetOverlayPositions()
 void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 {
 	sPoint Size(EqualiserBrickSize);
-	Size.m_y = (EqualiserBrickSize.m_y - g_equaliserBrickTopHeight) * Val;
+	Size.m_Y = (EqualiserBrickSize.m_Y - g_equaliserBrickTopHeight) * Val;
 	sPoint Pos(FirstEqualiserBrickPosition);
-	Pos.m_x = (g_unk0x5309c4 + EqualiserBrickSize.m_x) * BrickIndex + FirstEqualiserBrickPosition.m_x;
-	Pos.m_y = Pos.m_y - Size.m_y;
+	Pos.m_X = (g_unk0x5309c4 + EqualiserBrickSize.m_X) * BrickIndex + FirstEqualiserBrickPosition.m_X;
+	Pos.m_Y = Pos.m_Y - Size.m_Y;
 	int Index = BrickIndex * 2 + 9;
-	cOverlay* pOverlay = m_sprites[Index];
+	cOverlay* pOverlay = m_pOverlays[Index];
 	pOverlay->SetPosition(Pos);
 	pOverlay->SetSize(Size);
-	sPoint TopSize(EqualiserBrickSize.m_x, g_equaliserBrickTopHeight);
+	sPoint TopSize(EqualiserBrickSize.m_X, g_equaliserBrickTopHeight);
 	sPoint TopPos(Pos);
-	TopPos.m_y = TopPos.m_y - TopSize.m_y;
-	pOverlay = m_sprites[Index - 1];
+	TopPos.m_Y = TopPos.m_Y - TopSize.m_Y;
+	pOverlay = m_pOverlays[Index - 1];
 	pOverlay->SetPosition(TopPos);
 	pOverlay->SetSize(TopSize);
 }

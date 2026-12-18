@@ -7,5 +7,5 @@
 // FUNCTION: LEGORACERS2 0x4ee6d0
 HWND GetMainWindowHandle()
 {
-	return g_appState.m_hwnd;
+	return g_appState.m_Hwnd;
 }

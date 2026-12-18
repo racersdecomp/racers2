@@ -21,21 +21,21 @@
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
 static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV& p_uv)
 {
-	*(Vector*) p_sea->m_vertexCursor = p_pos;
-	*(int*) (p_sea->m_vertexCursor + p_sea->m_colourOffset) = *(int*) &p_sea->m_vertexColour;
-	*(cTextureUV*) (p_sea->m_vertexCursor + p_sea->m_uvOffset) = p_uv;
-	p_sea->m_vertexCursor += p_sea->m_vertexSize;
+	*(Vector*) p_sea->m_pVertexCursor = p_pos;
+	*(int*) (p_sea->m_pVertexCursor + p_sea->m_ColourOffset) = *(int*) &p_sea->m_VertexColour;
+	*(cTextureUV*) (p_sea->m_pVertexCursor + p_sea->m_UvOffset) = p_uv;
+	p_sea->m_pVertexCursor += p_sea->m_VertexSize;
 }
 
 // FUNCTION: LEGORACERS2 0x4fdd30
 cSea::cSea(sInitSea* p_desc)
 	: cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *p_desc;
-	m_cells = 0;
+	m_Desc = *p_desc;
+	m_pCells = 0;
 	m_unk0x1b8 = 0;
-	m_renderGroup = 0;
-	m_terrain = 0;
+	m_pRenderGroup = 0;
+	m_pTerrain = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fde10
@@ -44,86 +44,86 @@ void cSea::InitialiseObject()
 	cMaterialProps material;
 
 	cObject::InitialiseObject();
-	m_wavePhase = 0.0f;
-	m_fadeDepth = 2.0f;
-	m_vertexColour.FUN_inline_SetRGBA(m_desc.m_colour);
-	m_vertexColour.m_alpha = 0xff;
-	m_depthFadeEnabled = 1;
-	m_outerGrid.m_columns = 3;
-	m_outerGrid.m_rows = 3;
-	if (gpRenderer->m_detailLevel <= 2) {
-		m_innerGrid.m_columns = 3;
-		m_innerGrid.m_rows = 3;
-		m_depthFadeEnabled = 0;
+	m_WavePhase = 0.0f;
+	m_FadeDepth = 2.0f;
+	m_VertexColour.FUN_inline_SetRGBA(m_Desc.m_Colour);
+	m_VertexColour.Alpha = 0xff;
+	m_DepthFadeEnabled = 1;
+	m_OuterGrid.m_Columns = 3;
+	m_OuterGrid.m_Rows = 3;
+	if (gpRenderer->DetailLevel <= 2) {
+		m_InnerGrid.m_Columns = 3;
+		m_InnerGrid.m_Rows = 3;
+		m_DepthFadeEnabled = 0;
 	}
 	else {
-		m_innerGrid.m_columns = 9;
-		m_innerGrid.m_rows = 9;
+		m_InnerGrid.m_Columns = 9;
+		m_InnerGrid.m_Rows = 9;
 	}
 
-	m_outerGrid.m_vertices = m_outerGrid.m_columns * m_outerGrid.m_rows;
-	m_innerGrid.m_vertices = m_innerGrid.m_columns * m_innerGrid.m_rows;
-	m_outerGrid.m_indices = (m_outerGrid.m_columns * 2 + 1) * (m_outerGrid.m_rows - 1);
-	m_innerGrid.m_indices = (m_innerGrid.m_columns * 2 + 1) * (m_innerGrid.m_rows - 1);
-	m_outerGrid.m_step =
-		sPoint(1.0f / (float) (m_outerGrid.m_columns - 1), 1.0f / (float) (m_outerGrid.m_rows - 1));
-	m_innerGrid.m_step =
-		sPoint(1.0f / (float) (m_innerGrid.m_columns - 1), 1.0f / (float) (m_innerGrid.m_rows - 1));
+	m_OuterGrid.m_Vertices = m_OuterGrid.m_Columns * m_OuterGrid.m_Rows;
+	m_InnerGrid.m_Vertices = m_InnerGrid.m_Columns * m_InnerGrid.m_Rows;
+	m_OuterGrid.m_Indices = (m_OuterGrid.m_Columns * 2 + 1) * (m_OuterGrid.m_Rows - 1);
+	m_InnerGrid.m_Indices = (m_InnerGrid.m_Columns * 2 + 1) * (m_InnerGrid.m_Rows - 1);
+	m_OuterGrid.m_Step =
+		sPoint(1.0f / (float) (m_OuterGrid.m_Columns - 1), 1.0f / (float) (m_OuterGrid.m_Rows - 1));
+	m_InnerGrid.m_Step =
+		sPoint(1.0f / (float) (m_InnerGrid.m_Columns - 1), 1.0f / (float) (m_InnerGrid.m_Rows - 1));
 	m_numBatchVertices = 0;
-	m_maxBatchVertices = m_innerGrid.m_vertices * 16;
+	m_maxBatchVertices = m_InnerGrid.m_Vertices * 16;
 	m_numBatchIndices = 0;
-	m_maxBatchIndices = m_innerGrid.m_indices * 16;
-	m_textureScale = 0.015625f;
+	m_maxBatchIndices = m_InnerGrid.m_Indices * 16;
+	m_TextureScale = 0.015625f;
 	CreateRequiredGrids();
 
-	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_power = 0.0f;
-	material.m_transparencyType = tAdditiveAlpha;
+	material.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Power = 0.0f;
+	material.m_TransparencyType = tAdditiveAlpha;
 	cRenderer* renderer;
-	m_materialIndex = gpRenderer->LoadMaterial(material, 1);
-	m_texture2Index = -1;
-	m_textureIndex = -1;
-	m_textureIndex = gpRenderer->LoadTexture(m_desc.m_texture.m_name, tMapTypeBase, -1, 1, 1);
-	if (m_desc.m_texture2.m_name[0]) {
-		m_texture2Index = gpRenderer->LoadTexture(m_desc.m_texture2.m_name, tMapTypeAdd, m_textureIndex, 1, 1);
+	m_MaterialIndex = gpRenderer->LoadMaterial(material, 1);
+	m_Texture2Index = -1;
+	m_TextureIndex = -1;
+	m_TextureIndex = gpRenderer->LoadTexture(m_Desc.m_Texture.Name, tMapTypeBase, -1, 1, 1);
+	if (m_Desc.m_Texture2.Name[0]) {
+		m_Texture2Index = gpRenderer->LoadTexture(m_Desc.m_Texture2.Name, tMapTypeAdd, m_TextureIndex, 1, 1);
 	}
 
-	m_renderGroup = new cRenderGroup;
-	m_renderGroup->FUN_inline_SetMaterial(m_materialIndex);
-	m_renderGroup->FUN_inline_SetNumPrims(0);
-	m_renderGroup->FUN_inline_SetNumVertices(0);
+	m_pRenderGroup = new cRenderGroup;
+	m_pRenderGroup->FUN_inline_SetMaterial(m_MaterialIndex);
+	m_pRenderGroup->FUN_inline_SetNumPrims(0);
+	m_pRenderGroup->FUN_inline_SetNumVertices(0);
 	renderer = gpRenderer;
-	m_renderGroup->FUN_inline_SetVertices(renderer->CreateVertexBuffer(0xd, m_maxBatchVertices, 1, 1));
+	m_pRenderGroup->FUN_inline_SetVertices(renderer->CreateVertexBuffer(0xd, m_maxBatchVertices, 1, 1));
 	renderer = gpRenderer;
-	m_renderGroup->FUN_inline_SetIndices(renderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, m_maxBatchIndices));
-	m_renderGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_renderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textureIndex, 0, 3);
-	if (m_texture2Index != -1) {
-		m_renderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(4, m_texture2Index, 0, 3);
+	m_pRenderGroup->FUN_inline_SetIndices(renderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, m_maxBatchIndices));
+	m_pRenderGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_pRenderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_TextureIndex, 0, 3);
+	if (m_Texture2Index != -1) {
+		m_pRenderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(4, m_Texture2Index, 0, 3);
 	}
 
-	m_renderGroup->FUN_inline_SetFlag(0x40);
+	m_pRenderGroup->FUN_inline_SetFlag(0x40);
 	renderer = gpRenderer;
-	renderer->FinaliseRenderGroup(*m_renderGroup);
-	m_vertexBuffer = m_renderGroup->FUN_inline_GetVertices();
-	m_indexBuffer = m_renderGroup->FUN_inline_GetIndices();
-	cVertexBuffer* vb = m_vertexBuffer;
+	renderer->FinaliseRenderGroup(*m_pRenderGroup);
+	m_pVertexBuffer = m_pRenderGroup->FUN_inline_GetVertices();
+	m_pIndexBuffer = m_pRenderGroup->FUN_inline_GetIndices();
+	cVertexBuffer* vb = m_pVertexBuffer;
 	int colourEnd = vb->GetColourOffset();
 	int start = vb->GetVectorOffset();
-	vb = m_vertexBuffer;
-	m_colourOffset = colourEnd - start;
+	vb = m_pVertexBuffer;
+	m_ColourOffset = colourEnd - start;
 	int uvEnd = vb->GetTextureCoordsOffset();
 	start = vb->GetVectorOffset();
-	m_uvOffset = uvEnd - start;
-	m_vertexSize = m_vertexBuffer->GetVertexSize();
-	if (m_vertexBuffer->Open(0, 1, 0, 0) == 1) {
-		m_vertexBuffer->SetVertex(0);
-		m_vertexBuffer->SetColour(m_vertexColour);
-		m_vertexColour = *m_vertexBuffer->GetColour();
-		m_vertexBuffer->Close(0);
+	m_UvOffset = uvEnd - start;
+	m_VertexSize = m_pVertexBuffer->GetVertexSize();
+	if (m_pVertexBuffer->Open(0, 1, 0, 0) == 1) {
+		m_pVertexBuffer->SetVertex(0);
+		m_pVertexBuffer->SetColour(m_VertexColour);
+		m_VertexColour = *m_pVertexBuffer->GetColour();
+		m_pVertexBuffer->Close(0);
 	}
 
 	UpdateObject(0.0f);
@@ -132,18 +132,18 @@ void cSea::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4fe320
 void cSea::ShutDownObject()
 {
-	cRenderGroup* mesh = m_renderGroup;
+	cRenderGroup* mesh = m_pRenderGroup;
 	if (mesh) {
 		delete mesh;
-		m_renderGroup = 0;
+		m_pRenderGroup = 0;
 	}
 
-	gpRenderer->UnloadTexture(m_texture2Index, 1);
-	gpRenderer->UnloadTexture(m_textureIndex, 1);
-	gpRenderer->UnloadMaterial(m_materialIndex);
-	if (m_cells) {
-		delete m_cells;
-		m_cells = 0;
+	gpRenderer->UnloadTexture(m_Texture2Index, 1);
+	gpRenderer->UnloadTexture(m_TextureIndex, 1);
+	gpRenderer->UnloadMaterial(m_MaterialIndex);
+	if (m_pCells) {
+		delete m_pCells;
+		m_pCells = 0;
 	}
 
 	cObject::ShutDownObject();
@@ -155,46 +155,46 @@ const float g_unk0x537300 = 0.075f;
 // FUNCTION: LEGORACERS2 0x4fe3b0
 int cSea::UpdateObject(float p_time)
 {
-	float phase = cAtomPhysics::Physics30FPSRatio * 0.02f + m_wavePhase;
-	m_wavePhase = phase;
+	float phase = cAtomPhysics::Physics30FPSRatio * 0.02f + m_WavePhase;
+	m_WavePhase = phase;
 	if (phase > g_pi + g_pi) {
-		m_wavePhase = phase - (g_pi + g_pi);
+		m_WavePhase = phase - (g_pi + g_pi);
 	}
 
-	m_waveHeight = (float) (sin((double) m_wavePhase) * m_desc.m_depth);
-	m_textureScroll.m_x = sinf(m_wavePhase) * g_unk0x537300;
-	m_textureScroll.m_y = sinf(m_wavePhase + 1.0f) * 0.15f;
+	m_WaveHeight = (float) (sin((double) m_WavePhase) * m_Desc.m_Depth);
+	m_TextureScroll.m_X = sinf(m_WavePhase) * g_unk0x537300;
+	m_TextureScroll.m_Y = sinf(m_WavePhase + 1.0f) * 0.15f;
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fe440
 void cSea::Render()
 {
-	if (m_terrain) {
-		cRenderCache* sub = gpRenderer->m_caches[0];
+	if (m_pTerrain) {
+		cRenderCache* sub = gpRenderer->Caches[0];
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->Add(tGenericObject, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
+		renderer->Caches[0]->Add(tGenericObject, 0, this, (sub->m_TableSize - 3) << sub->m_Shift);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fe480
 void cSea::RenderDirectly(void* p_a)
 {
-	cTerrain2* terrain = m_terrain;
-	sTerrainFreed* shell = terrain->m_occlusion;
+	cTerrain2* terrain = m_pTerrain;
+	sTerrainFreed* shell = terrain->m_pOcclusion;
 	m_numBatchVertices = 0;
 	m_numBatchIndices = 0;
-	m_vertexBuffer->SetDirectAccess(1);
-	m_indexBuffer->SetDirectAccess(1);
-	m_vertexBuffer->Open(0, 0, 1, 0);
-	m_indexBuffer->Open(0, 0, 1);
-	cVertexBuffer* vb = m_vertexBuffer;
-	m_vertexCursor = vb->GetVertexOffset(0) + vb->GetVectorOffset();
-	m_indexCursor = m_indexBuffer->m_vertexIndices;
+	m_pVertexBuffer->SetDirectAccess(1);
+	m_pIndexBuffer->SetDirectAccess(1);
+	m_pVertexBuffer->Open(0, 0, 1, 0);
+	m_pIndexBuffer->Open(0, 0, 1);
+	cVertexBuffer* vb = m_pVertexBuffer;
+	m_pVertexCursor = vb->GetVertexOffset(0) + vb->GetVectorOffset();
+	m_pIndexCursor = m_pIndexBuffer->m_pVertexIndices;
 	if (shell) {
 		cSeaGrid* cell;
 		int i;
-		for (i = 0, cell = m_cells; i < m_numCells; i++, cell++) {
+		for (i = 0, cell = m_pCells; i < m_numCells; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
 			if (cell->m_flags & 0x20) {
 				for (int j = 0; j < 4; j++) {
@@ -213,37 +213,37 @@ void cSea::RenderDirectly(void* p_a)
 	else {
 		cSeaGrid* cell;
 		int i;
-		for (i = 0, cell = m_cells; i < m_numCells; i++, cell++) {
+		for (i = 0, cell = m_pCells; i < m_numCells; i++, cell++) {
 			RenderGrid(cell);
 		}
 	}
 
 	FlushVertexBatch();
-	m_indexBuffer->Close(1, 0);
-	m_vertexBuffer->Close(1);
-	m_indexBuffer->SetDirectAccess(0);
-	m_vertexBuffer->SetDirectAccess(0);
+	m_pIndexBuffer->Close(1, 0);
+	m_pVertexBuffer->Close(1);
+	m_pIndexBuffer->SetDirectAccess(0);
+	m_pVertexBuffer->SetDirectAccess(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4fe600
 void cSea::FlushVertexBatch()
 {
 	if (m_numBatchIndices > 0) {
-		m_indexBuffer->Close(1, 0);
-		m_vertexBuffer->Close(1);
-		m_renderGroup->FUN_inline_SetNumVertices(m_numBatchVertices);
-		m_renderGroup->FUN_inline_SetNumPrims(m_numBatchIndices - 3);
-		Matrix* matrix = m_terrain->cObject::m_pPhysicsObject->GetMatrix();
-		gpRenderer->SetWorldMatrix(matrix, m_terrain->GetPos());
-		gpRenderer->ProcessAndRenderGeometry(*m_renderGroup);
-		m_vertexBuffer->Open(0, 0, 1, 0);
-		m_indexBuffer->Open(0, 0, 1);
+		m_pIndexBuffer->Close(1, 0);
+		m_pVertexBuffer->Close(1);
+		m_pRenderGroup->FUN_inline_SetNumVertices(m_numBatchVertices);
+		m_pRenderGroup->FUN_inline_SetNumPrims(m_numBatchIndices - 3);
+		Matrix* matrix = m_pTerrain->cObject::pPhysicsObject->GetMatrix();
+		gpRenderer->SetWorldMatrix(matrix, m_pTerrain->GetPos());
+		gpRenderer->ProcessAndRenderGeometry(*m_pRenderGroup);
+		m_pVertexBuffer->Open(0, 0, 1, 0);
+		m_pIndexBuffer->Open(0, 0, 1);
 	}
 
 	m_numBatchVertices = 0;
 	m_numBatchIndices = 0;
-	m_vertexCursor = m_vertexBuffer->GetVertexOffset(0) + m_vertexBuffer->GetVectorOffset();
-	m_indexCursor = m_indexBuffer->m_vertexIndices;
+	m_pVertexCursor = m_pVertexBuffer->GetVertexOffset(0) + m_pVertexBuffer->GetVectorOffset();
+	m_pIndexCursor = m_pIndexBuffer->m_pVertexIndices;
 }
 
 // FUNCTION: LEGORACERS2 0x4fe700
@@ -255,158 +255,158 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 	int column;
 	int alpha;
 	if (type == 0) {
-		grid = &m_innerGrid;
+		grid = &m_InnerGrid;
 	}
 	else {
-		grid = &m_outerGrid;
+		grid = &m_OuterGrid;
 	}
 
-	if (m_numBatchVertices + grid->m_vertices > m_maxBatchVertices) {
+	if (m_numBatchVertices + grid->m_Vertices > m_maxBatchVertices) {
 		FlushVertexBatch();
 	}
-	else if (m_numBatchIndices + 2 + grid->m_indices > m_maxBatchIndices) {
+	else if (m_numBatchIndices + 2 + grid->m_Indices > m_maxBatchIndices) {
 		FlushVertexBatch();
 	}
 
 	Vector pos;
 	Vector step;
-	int addVertices = grid->m_vertices;
-	int addIndices = grid->m_indices;
-	pos.m_y = m_waveHeight + m_desc.m_level;
-	pos.m_z = p_cell->m_pos.m_z;
+	int addVertices = grid->m_Vertices;
+	int addIndices = grid->m_Indices;
+	pos.m_y = m_WaveHeight + m_Desc.m_Level;
+	pos.m_z = p_cell->m_pos.m_Z;
 	cTextureUV cellUv = p_cell->m_uv;
-	step.m_x = p_cell->m_size.m_x * grid->m_step.m_x;
-	int columns = grid->m_columns;
-	step.m_y = p_cell->m_size.m_z * grid->m_step.m_y;
-	cellUv.m_u += m_textureScroll.m_x;
+	step.m_x = p_cell->m_size.m_X * grid->m_Step.m_X;
+	int columns = grid->m_Columns;
+	step.m_y = p_cell->m_size.m_Z * grid->m_Step.m_Y;
+	cellUv.U += m_TextureScroll.m_X;
 	cTextureUV uv;
-	uv.m_v = cellUv.m_v + m_textureScroll.m_y;
+	uv.V = cellUv.V + m_TextureScroll.m_Y;
 	cTextureUV duv;
-	duv.m_u = step.m_x * m_textureScale;
-	duv.m_v = step.m_y * m_textureScale;
+	duv.U = step.m_x * m_TextureScale;
+	duv.V = step.m_y * m_TextureScale;
 	if (type < 2) {
 		if (p_cell->m_flags & 0x10) {
 			int tileX = p_cell->m_tileX;
 			int tileY = p_cell->m_tileY;
 			int halfColumns = columns >> 1;
-			int halfRows = grid->m_rows >> 1;
-			int stride = m_terrain->GetGridInfo(0, 0)->m_mip[2].m_width;
+			int halfRows = grid->m_Rows >> 1;
+			int stride = m_pTerrain->GetGridInfo(0, 0)->m_Mip[2].m_Width;
 			for (int pass = 0; pass < 2; pass++) {
 				sHMapPoint* heights[2];
-				sMapGrid* mip = &m_terrain->GetGridInfo(tileX, tileY + pass)->m_mip[2];
-				heights[0] = (sHMapPoint*) mip->m_data;
-				mip = &m_terrain->GetGridInfo(tileX + 1, tileY + pass)->m_mip[2];
-				heights[1] = (sHMapPoint*) mip->m_data;
+				sMapGrid* mip = &m_pTerrain->GetGridInfo(tileX, tileY + pass)->m_Mip[2];
+				heights[0] = (sHMapPoint*) mip->m_pData;
+				mip = &m_pTerrain->GetGridInfo(tileX + 1, tileY + pass)->m_Mip[2];
+				heights[1] = (sHMapPoint*) mip->m_pData;
 				for (row = 0; row < halfRows; row++) {
-					pos.m_x = p_cell->m_pos.m_x;
-					uv.m_u = cellUv.m_u;
+					pos.m_x = p_cell->m_pos.m_X;
+					uv.U = cellUv.U;
 					for (int half = 0; half < 2; half++, halfColumns++) {
 						sHMapPoint* line = &heights[half][row * stride];
 						for (column = 0; column < halfColumns; column++) {
-							float depth = pos.m_y - (float) line[column].m_height * m_terrainHeightScale;
+							float depth = pos.m_y - (float) line[column].m_Height * m_TerrainHeightScale;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
-								m_vertexColour.m_alpha = 0x40;
+								m_VertexColour.Alpha = 0x40;
 							}
-							else if (depth > m_fadeDepth) {
-								m_vertexColour.m_alpha = 0xff;
+							else if (depth > m_FadeDepth) {
+								m_VertexColour.Alpha = 0xff;
 							}
 							else {
 								// Keep the literal: it is shared with overlay.cpp's pulse constant.
 								float scaled = depth * 95.0f;
 								alpha = FloatToInt(scaled);
-								m_vertexColour.m_alpha = (char) alpha + 0x40;
+								m_VertexColour.Alpha = (char) alpha + 0x40;
 							}
 
 							AddVertex(this, pos, uv);
 							pos.m_x += step.m_x;
-							uv.m_u += duv.m_u;
+							uv.U += duv.U;
 						}
 					}
 
 					halfColumns -= 2;
 					pos.m_z += step.m_y;
-					uv.m_v += duv.m_v;
+					uv.V += duv.V;
 				}
 
 				halfRows++;
 			}
 		}
 		else {
-			m_vertexColour.m_alpha = 0xff;
-			for (row = grid->m_rows; row > 0; row--) {
-				pos.m_x = p_cell->m_pos.m_x;
-				uv.m_u = cellUv.m_u;
+			m_VertexColour.Alpha = 0xff;
+			for (row = grid->m_Rows; row > 0; row--) {
+				pos.m_x = p_cell->m_pos.m_X;
+				uv.U = cellUv.U;
 				for (column = columns; column > 0; column--) {
 					AddVertex(this, pos, uv);
 					pos.m_x += step.m_x;
-					uv.m_u += duv.m_u;
+					uv.U += duv.U;
 				}
 
 				pos.m_z += step.m_y;
-				uv.m_v += duv.m_v;
+				uv.V += duv.V;
 			}
 		}
 	}
 	else {
 		int left = p_cell->m_colour[0] << 16;
 		int right = p_cell->m_colour[1] << 16;
-		int dLeft = FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_step.m_y);
-		int dRight = FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_step.m_y);
-		for (row = grid->m_rows; row > 0; row--) {
-			pos.m_x = p_cell->m_pos.m_x;
-			uv.m_u = cellUv.m_u;
+		int dLeft = FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_Step.m_Y);
+		int dRight = FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_Step.m_Y);
+		for (row = grid->m_Rows; row > 0; row--) {
+			pos.m_x = p_cell->m_pos.m_X;
+			uv.U = cellUv.U;
 			alpha = left;
-			int dAlpha = FloatToInt((float) (right - left) * grid->m_step.m_x);
+			int dAlpha = FloatToInt((float) (right - left) * grid->m_Step.m_X);
 			for (column = columns; column > 0; column--) {
-				m_vertexColour.m_alpha = (unsigned char) (alpha >> 16);
+				m_VertexColour.Alpha = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
 				pos.m_x += step.m_x;
 				alpha += dAlpha;
-				uv.m_u += duv.m_u;
+				uv.U += duv.U;
 			}
 
 			pos.m_z += step.m_y;
 			left += dLeft;
 			right += dRight;
-			uv.m_v += duv.m_v;
+			uv.V += duv.V;
 		}
 	}
 
 	unsigned short index = (unsigned short) m_numBatchVertices;
 	unsigned short other = columns + index;
 	if (m_numBatchIndices != 0) {
-		*m_indexCursor = m_indexCursor[-1];
-		m_indexCursor++;
-		*m_indexCursor = index;
-		m_indexCursor++;
+		*m_pIndexCursor = m_pIndexCursor[-1];
+		m_pIndexCursor++;
+		*m_pIndexCursor = index;
+		m_pIndexCursor++;
 		addIndices += 2;
 	}
 
-	for (int strips = (grid->m_rows - 1) >> 1; strips > 0; strips--) {
+	for (int strips = (grid->m_Rows - 1) >> 1; strips > 0; strips--) {
 		for (column = columns; column > 0; column--) {
-			*m_indexCursor = index;
-			m_indexCursor++;
+			*m_pIndexCursor = index;
+			m_pIndexCursor++;
 			index++;
-			*m_indexCursor = other;
-			m_indexCursor++;
+			*m_pIndexCursor = other;
+			m_pIndexCursor++;
 			other++;
 		}
 
-		*m_indexCursor = m_indexCursor[-1];
-		m_indexCursor++;
+		*m_pIndexCursor = m_pIndexCursor[-1];
+		m_pIndexCursor++;
 		unsigned short top = other - 1;
 		unsigned short back = columns + top;
 		for (column = columns; column > 0; column--) {
-			*m_indexCursor = top;
-			m_indexCursor++;
+			*m_pIndexCursor = top;
+			m_pIndexCursor++;
 			top--;
-			*m_indexCursor = back;
-			m_indexCursor++;
+			*m_pIndexCursor = back;
+			m_pIndexCursor++;
 			back--;
 		}
 
-		*m_indexCursor = m_indexCursor[-1];
-		m_indexCursor++;
+		*m_pIndexCursor = m_pIndexCursor[-1];
+		m_pIndexCursor++;
 		index = back + 1;
 		other = columns + index;
 	}
@@ -418,35 +418,35 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 // FUNCTION: LEGORACERS2 0x4fed90
 void cSea::CreateRequiredGrids()
 {
-	float low = m_desc.m_level - m_desc.m_depth;
+	float low = m_Desc.m_Level - m_Desc.m_Depth;
 	m_numSkirtCells = 0;
 	m_numEdgeCells = 0;
-	float top = m_desc.m_depth + m_desc.m_level;
+	float top = m_Desc.m_Depth + m_Desc.m_Level;
 	m_numInnerCells = 0;
 	m_numCells = 0;
-	if (m_desc.m_terrainName.m_name[0]) {
-		m_terrain = (cTerrain2*) cObject::GetcObject(m_desc.m_terrainName, 1, 0);
-		if (m_terrain) {
-			int tilesX = m_terrain->m_tilesX >> 1;
-			int tilesY = m_terrain->m_tilesY >> 1;
+	if (m_Desc.m_TerrainName.Name[0]) {
+		m_pTerrain = (cTerrain2*) cObject::GetcObject(m_Desc.m_TerrainName, 1, 0);
+		if (m_pTerrain) {
+			int tilesX = m_pTerrain->m_TilesX >> 1;
+			int tilesY = m_pTerrain->m_TilesY >> 1;
 			unsigned int* list =
 				(unsigned int*) cMemorySystem::GetMemorySys()->GetMemoryHigh(tilesY * tilesX * 4, "Sea level testing");
-			sTerrainFreed* shell = m_terrain->m_occlusion;
-			float seaTop = top + m_terrain->GetPos()->m_y;
+			sTerrainFreed* shell = m_pTerrain->m_pOcclusion;
+			float seaTop = top + m_pTerrain->GetPos()->m_y;
 			sTerrainTile* tile;
-			m_terrainHeightScale = m_terrain->m_scale.m_y;
+			m_TerrainHeightScale = m_pTerrain->m_Scale.m_y;
 
 			// The tiles (in steps of two) that have a corner below the top of the waves.
 			int i;
 			int j;
-			for (j = 0; j < m_terrain->m_tilesY; j += 2) {
-				for (i = 0; i < m_terrain->m_tilesX; i += 2) {
+			for (j = 0; j < m_pTerrain->m_TilesY; j += 2) {
+				for (i = 0; i < m_pTerrain->m_TilesX; i += 2) {
 					int found = 0;
 					for (int dy = 0; dy < 2; dy++) {
 						for (int dx = 0; dx < 2; dx++) {
-							tile = m_terrain->GetGridInfo(dx + i, dy + j);
+							tile = m_pTerrain->GetGridInfo(dx + i, dy + j);
 							for (int k = 0; k < 8; k++) {
-								if (tile->m_corner[k].m_pos.m_y < top) {
+								if (tile->m_Corner[k].m_Pos.m_Y < top) {
 									list[m_numInnerCells] = j << 16 | i;
 									m_numInnerCells++;
 									found = 1;
@@ -475,37 +475,37 @@ void cSea::CreateRequiredGrids()
 			m_numCells += m_numInnerCells;
 			m_numCells += m_numEdgeCells;
 			m_numCells += m_numSkirtCells;
-			m_cells = new cSeaGrid[m_numCells];
-			cSeaGrid* cells = m_cells;
+			m_pCells = new cSeaGrid[m_numCells];
+			cSeaGrid* cells = m_pCells;
 			j = 0;
 			sSeaVec2 size;
-			size = sSeaVec2(tile->m_corner[6].m_pos.m_x, tile->m_corner[6].m_pos.m_z);
-			size -= sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
+			size = sSeaVec2(tile->m_Corner[6].m_Pos.m_X, tile->m_Corner[6].m_Pos.m_Z);
+			size -= sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
 			size *= 2.0f; // a cell spans two tiles
 			for (; j < m_numInnerCells; j++) {
 				unsigned int entry = list[j];
 				int tx = entry & 0xffff;
 				int ty = (int) entry >> 16;
-				tile = m_terrain->GetGridInfo(tx, ty);
-				cells->m_pos = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
+				tile = m_pTerrain->GetGridInfo(tx, ty);
+				cells->m_pos = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
 				cells->m_size = size;
 				for (i = 0; i < 4; i++) {
-					if (low - m_terrain->GetGridInfo((i & 1) + tx, (i >> 1) + ty)->m_corner[1].m_pos.m_y <
-						m_fadeDepth) {
+					if (low - m_pTerrain->GetGridInfo((i & 1) + tx, (i >> 1) + ty)->m_Corner[1].m_Pos.m_Y <
+						m_FadeDepth) {
 						break;
 					}
 				}
 
-				cells->m_flags = i < 4 && m_depthFadeEnabled == 1 ? 0x10 : 0;
+				cells->m_flags = i < 4 && m_DepthFadeEnabled == 1 ? 0x10 : 0;
 
 				if (shell != 0) {
 					float highest = -2.1474836e+09f;
 					static sSeaCorners GridVectors;
 					for (i = 0; i < 4; i++) {
-						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, GridVectors.m_points);
+						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, GridVectors.m_Points);
 						for (int e = 0; e < 8; e++) {
-							if (highest < GridVectors.m_points[e].m_y) {
-								highest = GridVectors.m_points[e].m_y;
+							if (highest < GridVectors.m_Points[e].m_y) {
+								highest = GridVectors.m_Points[e].m_y;
 							}
 						}
 					}
@@ -522,19 +522,19 @@ void cSea::CreateRequiredGrids()
 			}
 
 			cMemorySystem::GetMemorySys()->FreeMemory(list);
-			tilesX = m_terrain->m_tilesX >> 1;
-			tilesY = m_terrain->m_tilesY >> 1;
+			tilesX = m_pTerrain->m_TilesX >> 1;
+			tilesY = m_pTerrain->m_TilesY >> 1;
 
 			// The rim of the terrain: two rows / columns of cells outside each side.
-			tile = m_terrain->GetGridInfo(0, 0);
-			sSeaVec2 pos(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
+			tile = m_pTerrain->GetGridInfo(0, 0);
+			sSeaVec2 pos(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
 			sSeaVec2 start = pos;
-			pos.m_z -= size.m_z;
+			pos.m_Z -= size.m_Z;
 			for (int row = 0; row < 2; row++) {
-				pos.m_x = start.m_x;
+				pos.m_X = start.m_X;
 				for (i = 0; i < tilesX; i++) {
 					cells->m_pos = pos;
-					pos.m_x += size.m_x;
+					pos.m_X += size.m_X;
 					cells->m_size = size;
 					cells->m_tileX = -1;
 					cells->m_type = 1;
@@ -542,18 +542,18 @@ void cSea::CreateRequiredGrids()
 					cells++;
 				}
 
-				pos.m_z -= size.m_z;
+				pos.m_Z -= size.m_Z;
 			}
 
-			tile = m_terrain->GetGridInfo(0, tilesY * 2 - 2);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			start.m_z += size.m_z;
-			pos.m_z = start.m_z;
+			tile = m_pTerrain->GetGridInfo(0, tilesY * 2 - 2);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			start.m_Z += size.m_Z;
+			pos.m_Z = start.m_Z;
 			for (int row = 0; row < 2; row++) {
-				pos.m_x = start.m_x;
+				pos.m_X = start.m_X;
 				for (i = 0; i < tilesX; i++) {
 					cells->m_pos = pos;
-					pos.m_x += size.m_x;
+					pos.m_X += size.m_X;
 					cells->m_size = size;
 					cells->m_tileX = -1;
 					cells->m_type = 1;
@@ -561,20 +561,20 @@ void cSea::CreateRequiredGrids()
 					cells++;
 				}
 
-				pos.m_z += size.m_z;
+				pos.m_Z += size.m_Z;
 			}
 
 			tilesY += 4;
-			tile = m_terrain->GetGridInfo(0, 0);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			start.m_x -= size.m_x;
-			start.m_z = start.m_z - size.m_z - size.m_z;
-			pos.m_x = start.m_x;
+			tile = m_pTerrain->GetGridInfo(0, 0);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			start.m_X -= size.m_X;
+			start.m_Z = start.m_Z - size.m_Z - size.m_Z;
+			pos.m_X = start.m_X;
 			for (int column = 0; column < 2; column++) {
-				pos.m_z = start.m_z;
+				pos.m_Z = start.m_Z;
 				for (i = 0; i < tilesY; i++) {
 					cells->m_pos = pos;
-					pos.m_z += size.m_z;
+					pos.m_Z += size.m_Z;
 					cells->m_size = size;
 					cells->m_tileX = -1;
 					cells->m_type = 1;
@@ -582,19 +582,19 @@ void cSea::CreateRequiredGrids()
 					cells++;
 				}
 
-				pos.m_x -= size.m_x;
+				pos.m_X -= size.m_X;
 			}
 
-			tile = m_terrain->GetGridInfo(tilesX * 2 - 2, 0);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			start.m_x += size.m_x;
-			start.m_z = start.m_z - size.m_z - size.m_z;
-			pos.m_x = start.m_x;
+			tile = m_pTerrain->GetGridInfo(tilesX * 2 - 2, 0);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			start.m_X += size.m_X;
+			start.m_Z = start.m_Z - size.m_Z - size.m_Z;
+			pos.m_X = start.m_X;
 			for (int column = 0; column < 2; column++) {
-				pos.m_z = start.m_z;
+				pos.m_Z = start.m_Z;
 				for (i = 0; i < tilesY; i++) {
 					cells->m_pos = pos;
-					pos.m_z += size.m_z;
+					pos.m_Z += size.m_Z;
 					cells->m_size = size;
 					cells->m_tileX = -1;
 					cells->m_type = 1;
@@ -602,23 +602,23 @@ void cSea::CreateRequiredGrids()
 					cells++;
 				}
 
-				pos.m_x += size.m_x;
+				pos.m_X += size.m_X;
 			}
 
 			// The skirt: a border of m_desc.m_border around the rim that fades out.
 			tilesX += 4;
-			tile = m_terrain->GetGridInfo(0, 0);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			float twoWidth = size.m_x + size.m_x;
-			start.m_x = start.m_x - twoWidth;
-			float twoDepth = size.m_z + size.m_z;
-			start.m_z -= twoDepth;
-			start.m_z -= m_desc.m_border;
+			tile = m_pTerrain->GetGridInfo(0, 0);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			float twoWidth = size.m_X + size.m_X;
+			start.m_X = start.m_X - twoWidth;
+			float twoDepth = size.m_Z + size.m_Z;
+			start.m_Z -= twoDepth;
+			start.m_Z -= m_Desc.m_Border;
 			sSeaVec2 corner0 = start;
-			corner0.m_x -= m_desc.m_border;
+			corner0.m_X -= m_Desc.m_Border;
 			for (i = 0; i < tilesX; i++) {
 				cells->m_pos = start;
-				cells->m_size = sSeaVec2(size.m_x, m_desc.m_border);
+				cells->m_size = sSeaVec2(size.m_X, m_Desc.m_Border);
 				cells->m_tileX = -1;
 				cells->m_type = 2;
 				cells->m_flags = 0x13;
@@ -626,21 +626,21 @@ void cSea::CreateRequiredGrids()
 				cells->m_colour[1] = 0;
 				cells->m_colour[2] = 0xff;
 				cells->m_colour[3] = 0xff;
-				start.m_x += size.m_x;
+				start.m_X += size.m_X;
 				cells++;
 			}
 
 			sSeaVec2 corner1 = start;
-			int rows = m_terrain->m_tilesY;
-			tile = m_terrain->GetGridInfo(0, rows - 2);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			start.m_x = start.m_x - twoWidth;
-			start.m_z = size.m_z * 3.0f + start.m_z;
+			int rows = m_pTerrain->m_TilesY;
+			tile = m_pTerrain->GetGridInfo(0, rows - 2);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			start.m_X = start.m_X - twoWidth;
+			start.m_Z = size.m_Z * 3.0f + start.m_Z;
 			sSeaVec2 corner2 = start;
-			corner2.m_x = start.m_x - m_desc.m_border;
+			corner2.m_X = start.m_X - m_Desc.m_Border;
 			for (i = 0; i < tilesX; i++) {
 				cells->m_pos = start;
-				cells->m_size = sSeaVec2(size.m_x, m_desc.m_border);
+				cells->m_size = sSeaVec2(size.m_X, m_Desc.m_Border);
 				cells->m_tileX = -1;
 				cells->m_type = 2;
 				cells->m_flags = 0x1c;
@@ -648,18 +648,18 @@ void cSea::CreateRequiredGrids()
 				cells->m_colour[1] = 0xff;
 				cells->m_colour[2] = 0;
 				cells->m_colour[3] = 0;
-				start.m_x += size.m_x;
+				start.m_X += size.m_X;
 				cells++;
 			}
 
 			sSeaVec2 corner3 = start;
-			tile = m_terrain->GetGridInfo(0, 0);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			start.m_x = start.m_x - twoWidth - m_desc.m_border;
-			start.m_z = start.m_z - twoDepth;
+			tile = m_pTerrain->GetGridInfo(0, 0);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			start.m_X = start.m_X - twoWidth - m_Desc.m_Border;
+			start.m_Z = start.m_Z - twoDepth;
 			for (i = 0; i < tilesY; i++) {
 				cells->m_pos = start;
-				cells->m_size = sSeaVec2(m_desc.m_border, size.m_z);
+				cells->m_size = sSeaVec2(m_Desc.m_Border, size.m_Z);
 				cells->m_tileX = -1;
 				cells->m_type = 2;
 				cells->m_flags = 0x15;
@@ -667,18 +667,18 @@ void cSea::CreateRequiredGrids()
 				cells->m_colour[1] = 0xff;
 				cells->m_colour[2] = 0;
 				cells->m_colour[3] = 0xff;
-				start.m_z += size.m_z;
+				start.m_Z += size.m_Z;
 				cells++;
 			}
 
-			int cols = m_terrain->m_tilesX;
-			tile = m_terrain->GetGridInfo(cols - 2, 0);
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			start.m_x = size.m_x * 3.0f + start.m_x;
-			start.m_z = start.m_z - twoDepth;
+			int cols = m_pTerrain->m_TilesX;
+			tile = m_pTerrain->GetGridInfo(cols - 2, 0);
+			start = sSeaVec2(tile->m_Corner[0].m_Pos.m_X, tile->m_Corner[0].m_Pos.m_Z);
+			start.m_X = size.m_X * 3.0f + start.m_X;
+			start.m_Z = start.m_Z - twoDepth;
 			for (i = 0; i < tilesY; i++) {
 				cells->m_pos = start;
-				cells->m_size = sSeaVec2(m_desc.m_border, size.m_z);
+				cells->m_size = sSeaVec2(m_Desc.m_Border, size.m_Z);
 				cells->m_tileX = -1;
 				cells->m_type = 2;
 				cells->m_flags = 0x1a;
@@ -686,13 +686,13 @@ void cSea::CreateRequiredGrids()
 				cells->m_colour[1] = 0;
 				cells->m_colour[2] = 0xff;
 				cells->m_colour[3] = 0;
-				start.m_z += size.m_z;
+				start.m_Z += size.m_Z;
 				cells++;
 			}
 
 			// The four corners of the skirt.
 			cells->m_pos = corner0;
-			cells->m_size = sSeaVec2(m_desc.m_border, m_desc.m_border);
+			cells->m_size = sSeaVec2(m_Desc.m_Border, m_Desc.m_Border);
 			cells->m_tileX = -1;
 			cells->m_type = 2;
 			cells->m_flags = 0x10;
@@ -702,7 +702,7 @@ void cSea::CreateRequiredGrids()
 			cells->m_colour[3] = 0xff;
 			cells++;
 			cells->m_pos = corner1;
-			cells->m_size = sSeaVec2(m_desc.m_border, m_desc.m_border);
+			cells->m_size = sSeaVec2(m_Desc.m_Border, m_Desc.m_Border);
 			cells->m_tileX = -1;
 			cells->m_type = 2;
 			cells->m_flags = 0x10;
@@ -712,7 +712,7 @@ void cSea::CreateRequiredGrids()
 			cells->m_colour[3] = 0;
 			cells++;
 			cells->m_pos = corner2;
-			cells->m_size = sSeaVec2(m_desc.m_border, m_desc.m_border);
+			cells->m_size = sSeaVec2(m_Desc.m_Border, m_Desc.m_Border);
 			cells->m_tileX = -1;
 			cells->m_type = 2;
 			cells->m_flags = 0x10;
@@ -722,7 +722,7 @@ void cSea::CreateRequiredGrids()
 			cells->m_colour[3] = 0;
 			cells++;
 			cells->m_pos = corner3;
-			cells->m_size = sSeaVec2(m_desc.m_border, m_desc.m_border);
+			cells->m_size = sSeaVec2(m_Desc.m_Border, m_Desc.m_Border);
 			cells->m_tileX = -1;
 			cells->m_type = 2;
 			cells->m_flags = 0x10;
@@ -732,12 +732,12 @@ void cSea::CreateRequiredGrids()
 			cells->m_colour[3] = 0;
 
 			// Texture coordinates of every cell: its corner in 1/65536 units.
-			cells = m_cells;
+			cells = m_pCells;
 			for (i = 0; i < m_numCells; i++, cells++) {
-				short u = (short) FloatToInt(m_textureScale * cells->m_pos.m_x * 65536.0f);
-				short w = (short) FloatToInt(cells->m_pos.m_z * m_textureScale * 65536.0f);
-				cells->m_uv.m_u = (float) u * 1.52587890625e-05f;
-				cells->m_uv.m_v = (float) w * 1.52587890625e-05f;
+				short u = (short) FloatToInt(m_TextureScale * cells->m_pos.m_X * 65536.0f);
+				short w = (short) FloatToInt(cells->m_pos.m_Z * m_TextureScale * 65536.0f);
+				cells->m_uv.U = (float) u * 1.52587890625e-05f;
+				cells->m_uv.V = (float) w * 1.52587890625e-05f;
 			}
 		}
 	}

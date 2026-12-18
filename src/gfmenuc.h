@@ -25,21 +25,21 @@ public:
 	void SwitchOnOff(int p_enable);
 	int SetUpIconsForMenu(eMenuType p_mode);   // build the main set for a mode, returns the number of icons
 
-	cOverlay* m_icons[7];       // 0x00 six icons, [6] (0x18) is the centre icon
+	cOverlay* m_pOverlays[7];       // 0x00 six icons, [6] (0x18) is the centre icon
 	cOverlay* m_pShadowOverlays[7];     // 0x1c their shadows, [6] (0x34) the centre's
 	cOverlay* m_pFadeOverlays[6];   // 0x38
 	cOverlay* m_pFadeShadowOverlays[6]; // 0x50
 	float m_IconAngles[6];                // 0x68 angle of each icon, -1.0 for none
 	int m_TexturesLoaded;                     // 0x80 the circular menu graphics are loaded
-	int m_enabled;                    // 0x84
-	int m_mode;                       // 0x88 number of icons of the current mode (0: none)
+	int m_Active;                    // 0x84
+	int m_NumIconsActive;                       // 0x88 number of icons of the current mode (0: none)
 	int m_PrevNumIconsActive;                   // 0x8c
-	float m_angle;                    // 0x90 angle of the ring now
-	float m_target;                   // 0x94 angle it turns to
+	float m_CurrAngle;                    // 0x90 angle of the ring now
+	float m_TargetAngle;                   // 0x94 angle it turns to
 	eMenuType m_CurrMenuType;            // 0x98 the frontend's selection last seen, -1 none
 	int m_PulsingIcon;                      // 0x9c icon that pulses, -1 none
 	float m_PulseTimer;               // 0xa0
-	int m_fading;                     // 0xa4 a mode switch is being faded
+	int m_FadeActive;                     // 0xa4 a mode switch is being faded
 	float m_FadeTimer;                // 0xa8
 };
 

@@ -19,8 +19,8 @@ char* cCollisionShell::Write(char* p_dst, int& p_size, int p_arg)
 	COPY_VARS(dst, this, count, copy);
 	((cCollisionShell*) p_dst)->m_unk0x4c = 0;
 	p_size += 0x50;
-	char* next = m_shape.Write(p_dst + sizeof(cCollisionShell), p_size, p_arg);
-	return m_childs.Write(next, p_size, p_arg);
+	char* next = m_Shape.Write(p_dst + sizeof(cCollisionShell), p_size, p_arg);
+	return m_Childs.Write(next, p_size, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x4fab80
@@ -30,39 +30,39 @@ char* scShape::Write(char* p_dst, int& p_size, int p_arg)
 	int count;
 	const void* src;
 
-	if (m_tree) {
+	if (m_pTree) {
 		const void* src0;
-		count = 0x100; src0 = m_tree;
+		count = 0x100; src0 = m_pTree;
 		COPY_VARS(dst, src0, count, copy0);
 		dst += 0x100;
 		p_size += 0x100;
 	}
 
-	if (m_terrain) {
-		count = 0x14; src = m_terrain;
+	if (m_pTerrain) {
+		count = 0x14; src = m_pTerrain;
 		COPY_VARS(dst, src, count, copy1);
 		dst += 0x14;
 		p_size += 0x14;
 	}
 
 	count = m_numSpheres * 0x14;
-	src = m_spheres;
+	src = m_pSpheres;
 	COPY_VARS(dst, src, count, copy2);
 	dst += count;
 	p_size += count;
 
 	count = m_numBoxes * 0x3c;
-	src = m_boxes;
+	src = m_pBoxes;
 	COPY_VARS(dst, src, count, copy3);
 	dst += count;
 	p_size += count;
 
-	if (m_tree) {
-		dst = m_tree->Write(dst, p_size, p_arg);
+	if (m_pTree) {
+		dst = m_pTree->Write(dst, p_size, p_arg);
 	}
 
-	if (m_terrain) {
-		dst = m_terrain->Write(dst, p_size, p_arg);
+	if (m_pTerrain) {
+		dst = m_pTerrain->Write(dst, p_size, p_arg);
 	}
 
 	return dst;
@@ -73,15 +73,15 @@ char* scAABBtree::Write(char* p_dst, int& p_size, int p_arg)
 {
 	char* dst = p_dst;
 	int count = m_numNodeWords * 2;
-	COPY_ASM(dst, m_nodes, count, copy);
+	COPY_ASM(dst, m_pNodes, count, copy);
 	p_size += count;
-	return m_mesh.Write(p_dst + count, p_size, p_arg);
+	return m_Mesh.Write(p_dst + count, p_size, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x4fad30
 char* scTerrain::Read(char* p_base)
 {
-	return m_mesh.Read(p_base);
+	return m_Mesh.Read(p_base);
 }
 
 // FUNCTION: LEGORACERS2 0x4fad40
@@ -89,13 +89,13 @@ char* scMesh::Write(char* p_dst, int& p_size, int p_arg)
 {
 	char* dst = p_dst;
 	int count = m_numTris * 0x1c;
-	const void* src = m_tris;
+	const void* src = m_pTris;
 	COPY_VARS(dst, src, count, copy0);
 	dst += count;
 	p_size += count;
 
 	count = m_numVerts * 0x18;
-	p_dst = (char*) m_verts;
+	p_dst = (char*) m_pVerts;
 	COPY_VARS(dst, p_dst, count, copy1);
 	p_size += count;
 	return dst + count;
@@ -104,5 +104,5 @@ char* scMesh::Write(char* p_dst, int& p_size, int p_arg)
 // FUNCTION: LEGORACERS2 0x4fade0
 char* scTerrain::Write(char* p_dst, int& p_size, int p_arg)
 {
-	return m_mesh.Write(p_dst, p_size, p_arg);
+	return m_Mesh.Write(p_dst, p_size, p_arg);
 }

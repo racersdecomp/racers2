@@ -35,7 +35,7 @@ public:
 	void ClearString(int p_slot);                    // clear one text
 	void PrintSpec(int p_slot, char* p_format, ...); // printf into one text
 
-	cTextString* m_texts[4]; // 0x58
+	cTextString* Texts[4]; // 0x58
 	void Print(char*, ...); // PS2 (no PC body; return type assumed)
 };
 

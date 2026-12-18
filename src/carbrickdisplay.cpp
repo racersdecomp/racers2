@@ -21,20 +21,20 @@
 // FUNCTION: LEGORACERS2 0x46a2e0
 void cCarDisplay::Initialise()
 {
-	m_bricks = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(0x90, "lego brick array in Car Display in car builder");
+	m_ppBricks = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(0x90, "lego brick array in Car Display in car builder");
 	for (int i = 0; i < 36; i++) {
-		m_bricks[i] = (cObject*) cLegoBrickUtils::CreateALegoBrick();
+		m_ppBricks[i] = (cObject*) cLegoBrickUtils::CreateALegoBrick();
 	}
 
 	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
-		AsFileName(desc.m_model) = gLegoWheelModelFileNames[wheel];
+		AsFileName(desc.m_Model) = gLegoWheelModelFileNames[wheel];
 		for (int corner = 0; corner < 4; corner++) {
 			cGeneralStatic* object = new cGeneralStatic(9, &desc);
-			m_objs[wheel][corner] = object;
+			m_Objs[wheel][corner] = object;
 			object->InitialiseObject();
-			m_objs[wheel][corner]->GetControl().SetNoAutoDelete(1);
+			m_Objs[wheel][corner]->GetControl().SetNoAutoDelete(1);
 		}
 	}
 }
@@ -44,7 +44,7 @@ void cCarDisplay::ShutDown()
 {
 	int i;
 	int j;
-	cObject** wheel = &m_objs[8][3];
+	cObject** wheel = &m_Objs[8][3];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, wheel--) {
 			(*wheel)->ShutDownObject();
@@ -55,11 +55,11 @@ void cCarDisplay::ShutDown()
 	}
 
 	for (i = 35; i >= 0; i--) {
-		DestroyALegoBrick(((cObject**) m_bricks)[i]);
+		DestroyALegoBrick(((cObject**) m_ppBricks)[i]);
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_bricks);
+	mm->FreeMemory(m_ppBricks);
 }
 
 // Places the bricks of a car (p_data) in the display: each brick object is given its model and
@@ -70,30 +70,30 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 {
 	Vector off = p_pos;
 	if (p_d != 0) {
-		Vector centre = p_data->m_min;
-		centre.m_x += p_data->m_max.m_x;
-		centre.m_z += p_data->m_max.m_z;
+		Vector centre = p_data->CarMinBound;
+		centre.m_x += p_data->CarMaxBound.m_x;
+		centre.m_z += p_data->CarMaxBound.m_z;
 		centre.m_x *= 0.5f;
 		centre.m_z *= 0.5f;
 		off.m_x -= centre.m_x;
-		off.m_y -= p_data->m_min.m_y;
+		off.m_y -= p_data->CarMinBound.m_y;
 		off.m_z -= centre.m_z;
 	}
 	else {
-		sBrickCreationInfo* last = &p_data->m_bricks[p_data->m_count - 1];
-		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_bricks[last->m_brick].m_variants[last->m_rot].m_offset;
+		sBrickCreationInfo* last = &p_data->BrickData[p_data->ActiveBricks - 1];
+		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_Bricks[last->UniqueID].m_Variants[last->UniqueRotation].m_Offset;
 		off.m_x = centre.m_x + off.m_x;
 		off.m_y = centre.m_y + off.m_y;
 		off.m_z = centre.m_z + off.m_z;
 	}
 
 	int i;
-	m_count = p_data->m_count;
-	sBrickCreationInfo* entry = p_data->m_bricks;
-	for (i = 0; i < m_count; i++, entry++) {
-		cCarBrick* brick = (cCarBrick*) m_bricks[i];
-		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
-		Vector pos = entry->m_pos;
+	m_Count = p_data->ActiveBricks;
+	sBrickCreationInfo* entry = p_data->BrickData;
+	for (i = 0; i < m_Count; i++, entry++) {
+		cCarBrick* brick = (cCarBrick*) m_ppBricks[i];
+		brick->ChangeBrickModel(entry->UniqueID, entry->UniqueRotation, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->UniqueID, entry->UniqueRotation));
+		Vector pos = entry->Position;
 		Matrix matrix;
 		matrix = p_rot;
 		pos *= matrix;
@@ -105,11 +105,11 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 		brick->Activate();
 	}
 
-	int chassis = p_data->m_chassis;
-	if (p_data->m_version < 3) {
+	int chassis = p_data->ChassisIndex;
+	if (p_data->VersionNumber < 3) {
 		chassis = 0;
 	}
-	cObject** wheel = &m_objs[0][0];
+	cObject** wheel = &m_Objs[0][0];
 	sCarBuilderEntry* info = &WheelData[chassis];
 	for (i = 9; i != 0; i--) {
 		for (int j = 4; j != 0; j--, wheel++) {
@@ -117,7 +117,7 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 		}
 	}
 
-	if (info->m_type <= 8) {
+	if (info->m_Type <= 8) {
 		Quaternion flipped;
 		Vector pos;
 		pos.Set(0.0f, 1.0f, 0.0f);
@@ -125,55 +125,55 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 		flipped.R = 0.0f;
 		flipped *= p_rot;
 		for (int j = 0; j < 4; j++) {
-			if (info->m_type >= 2 && info->m_type <= 8) {
+			if (info->m_Type >= 2 && info->m_Type <= 8) {
 				switch (j) {
 				case 0:
-					pos.m_x = info->m_b.m_x + info->m_a.m_x;
-					pos.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_B.m_x + info->m_A.m_x;
+					pos.m_z = info->m_B.m_z + info->m_A.m_z;
 					break;
 				case 2:
-					pos.m_x = info->m_b.m_x + info->m_a.m_x;
-					pos.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_B.m_x + info->m_A.m_x;
+					pos.m_z = info->m_A.m_z - info->m_B.m_z;
 					break;
 				case 3:
-					pos.m_x = info->m_a.m_x - info->m_b.m_x;
-					pos.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_A.m_x - info->m_B.m_x;
+					pos.m_z = info->m_A.m_z - info->m_B.m_z;
 					break;
 				default:
-					pos.m_x = info->m_a.m_x - info->m_b.m_x;
-					pos.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_A.m_x - info->m_B.m_x;
+					pos.m_z = info->m_B.m_z + info->m_A.m_z;
 					break;
 				}
 			}
 			else {
 				switch (j) {
 				case 1:
-					pos.m_x = info->m_b.m_x + info->m_a.m_x;
-					pos.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_B.m_x + info->m_A.m_x;
+					pos.m_z = info->m_B.m_z + info->m_A.m_z;
 					break;
 				case 2:
-					pos.m_x = info->m_a.m_x - info->m_b.m_x;
-					pos.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_A.m_x - info->m_B.m_x;
+					pos.m_z = info->m_A.m_z - info->m_B.m_z;
 					break;
 				case 3:
-					pos.m_x = info->m_b.m_x + info->m_a.m_x;
-					pos.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_B.m_x + info->m_A.m_x;
+					pos.m_z = info->m_A.m_z - info->m_B.m_z;
 					break;
 				default:
-					pos.m_x = info->m_a.m_x - info->m_b.m_x;
-					pos.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_A.m_x - info->m_B.m_x;
+					pos.m_z = info->m_B.m_z + info->m_A.m_z;
 					break;
 				}
 			}
 
-			pos.m_y = info->m_a.m_y;
+			pos.m_y = info->m_A.m_y;
 			Matrix matrix;
 			matrix = p_rot;
 			pos *= matrix;
 			pos.m_x += off.m_x;
 			pos.m_y += off.m_y;
 			pos.m_z += off.m_z;
-			cGeneralStatic* peg = (cGeneralStatic*) m_objs[info->m_type][j];
+			cGeneralStatic* peg = (cGeneralStatic*) m_Objs[info->m_Type][j];
 			peg->SetPos(pos);
 			if (j & 1) {
 				peg->SetRot(p_rot);
@@ -191,28 +191,28 @@ void cCarDisplay::DestroyCar()
 {
 	int i;
 	int j;
-	cObject** wheel = &m_objs[0][0];
+	cObject** wheel = &m_Objs[0][0];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, wheel++) {
 			(*wheel)->GetControl().SetRenderSleep(1);
 		}
 	}
 
-	for (i = m_count - 1; i >= 0; i--) {
-		((cCarBrick*) m_bricks[i])->Deactivate();
+	for (i = m_Count - 1; i >= 0; i--) {
+		((cCarBrick*) m_ppBricks[i])->Deactivate();
 	}
 
-	m_count = 0;
-	m_newCar = 0;
+	m_Count = 0;
+	m_pNewCar = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
 void cCarDisplay::SetNewCar(sBrickCreationWrapper* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
 {
-	if (m_count > 0) {
+	if (m_Count > 0) {
 		DestroyCar();
 	}
 
 	BuildCar(p_data, p_pos, p_rot, p_d);
-	m_newCar = p_data;
+	m_pNewCar = p_data;
 }

@@ -36,29 +36,29 @@ void cGeyserObject::Initialise()
 	int tex;
 	cParticle** part = pParticles;
 
-	m_strength = 0.0f;
-	m_ramp = 0.0f;
+	m_Size = 0.0f;
+	m_BuildCount = 0.0f;
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser01.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[0] = tex;
-	m_tex[0] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+	m_TextureIndex[0] = tex;
+	m_GeyserTexture[0] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser02.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[1] = tex;
-	m_tex[1] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+	m_TextureIndex[1] = tex;
+	m_GeyserTexture[1] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser03.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[2] = tex;
-	m_tex[2] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+	m_TextureIndex[2] = tex;
+	m_GeyserTexture[2] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser04.tga", tMapTypeBase, -1, 1, 1);
-	m_texture[3] = tex;
-	m_tex[3] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+	m_TextureIndex[3] = tex;
+	m_GeyserTexture[3] = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 
 	for (int i = 0; i < 0x80; i++) {
 		part[i] = 0;
 	}
-	m_state = tGeyserStateIdle;
+	Status = tGeyserStateIdle;
 	gParticleManager.RegisterRenderer(this);
 }
 
@@ -69,10 +69,10 @@ void cGeyserObject::Shutdown()
 		gParticleManager.FreeParticle(pParticles[i]);
 		pParticles[i] = 0;
 	}
-	gpRenderer->UnloadTexture(m_texture[3], 1);
-	gpRenderer->UnloadTexture(m_texture[2], 1);
-	gpRenderer->UnloadTexture(m_texture[1], 1);
-	gpRenderer->UnloadTexture(m_texture[0], 1);
+	gpRenderer->UnloadTexture(m_TextureIndex[3], 1);
+	gpRenderer->UnloadTexture(m_TextureIndex[2], 1);
+	gpRenderer->UnloadTexture(m_TextureIndex[1], 1);
+	gpRenderer->UnloadTexture(m_TextureIndex[0], 1);
 	gParticleManager.UnregisterRenderer(this);
 }
 
@@ -81,12 +81,12 @@ int cGeyserObject::Update()
 {
 	cParticle** part = pParticles;
 	float gust = cRandom::GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
-	cRandomInt& intRand = cRandom::GetRandomWrapper()->m_int1; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cRandomInt& intRand = cRandom::GetRandomWrapper()->m_Int1; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	int rnd = intRand.FUN_inline_Next() & 0x7f;
 	Vector up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
-	up.m_y = m_ramp * m_strength;
+	up.m_y = m_BuildCount * m_Size;
 	int spawned = 0;
 
 	if (*part == 0) {
@@ -95,40 +95,40 @@ int cGeyserObject::Update()
 
 	TextureIndex++;
 
-	switch (m_state) {
+	switch (Status) {
 	case tGeyserStateDying:
-		if (m_ramp > 0.0f) {
-			m_ramp = m_ramp - 0.005f;
+		if (m_BuildCount > 0.0f) {
+			m_BuildCount = m_BuildCount - 0.005f;
 		}
 		else {
-			m_state = tGeyserStateIdle;
-			m_ramp = 0.0f;
+			Status = tGeyserStateIdle;
+			m_BuildCount = 0.0f;
 		}
 		break;
 	case tGeyserStateFull:
-		m_timer = m_timer - cMobilePhysics::DeltaTime;
+		EffectTime = EffectTime - cMobilePhysics::DeltaTime;
 		if (rnd > 0x78) {
-			m_ramp = m_ramp > gust ? gust : m_ramp;
+			m_BuildCount = m_BuildCount > gust ? gust : m_BuildCount;
 		}
-		if (m_timer <= 0.0f) {
-			m_timer = 30.0f;
+		if (EffectTime <= 0.0f) {
+			EffectTime = 30.0f;
 			WaitingTime = 10.0f;
-			m_state = tGeyserStateDying;
+			Status = tGeyserStateDying;
 			break;
 		}
 	case tGeyserStateRising:
-		if (m_ramp < 1.0f) {
-			m_ramp = m_ramp + 0.01f;
+		if (m_BuildCount < 1.0f) {
+			m_BuildCount = m_BuildCount + 0.01f;
 		}
 		else {
-			m_state = tGeyserStateFull;
-			m_ramp = 1.0f;
+			Status = tGeyserStateFull;
+			m_BuildCount = 1.0f;
 		}
 		break;
 	default:
 		WaitingTime -= cMobilePhysics::DeltaTime;
 		if (WaitingTime <= 0.0f) {
-			m_state = tGeyserStateRising;
+			Status = tGeyserStateRising;
 		}
 		break;
 	}
@@ -136,18 +136,18 @@ int cGeyserObject::Update()
 	for (int i = 0; i < 0x80; i++, part++) {
 		cParticle* p = *part;
 
-		if (p->m_userFloats[1] > 0.0f) {
-			p->m_userFloats[0] = cMobilePhysics::DeltaTime + p->m_userFloats[0];
-			if (p->m_userFloats[0] < m_ParticleLife) {
-				cBGRA c = p->m_colour;
-				if (c.m_red > 0) {
-					c.m_red--;
+		if (p->UserFloats[1] > 0.0f) {
+			p->UserFloats[0] = cMobilePhysics::DeltaTime + p->UserFloats[0];
+			if (p->UserFloats[0] < m_ParticleLife) {
+				cBGRA c = p->Colour;
+				if (c.Red > 0) {
+					c.Red--;
 				}
-				if (c.m_green > 0) {
-					c.m_green--;
+				if (c.Green > 0) {
+					c.Green--;
 				}
-				if (c.m_blue > 0) {
-					c.m_blue--;
+				if (c.Blue > 0) {
+					c.Blue--;
 				}
 				p->SetColour(c);
 
@@ -155,11 +155,11 @@ int cGeyserObject::Update()
 				Vector& pos = p->GetPosition() += p->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 				p->GetPosition() = pos;
 				float lenSq = p->GetPosition().DistanceSquared(oldPos);
-				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
-				p->m_ySize = sqrtf(lenSq) * 3.0f;
+				p->XSize = (4.0f - p->UserFloats[0]) * 0.2857143f;
+				p->YSize = sqrtf(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
-				cEffectWind* wind = gTheGameManager.m_pEffectsManager->m_pFXWind;
+				cEffectWind* wind = gTheGameManager.pEffectsManager->m_pFXWind;
 				Vector oldWind = wind->GetOldWindVel();
 				oldWind *= 30.0f;
 				Vector newWind = wind->GetWindVel();
@@ -168,47 +168,47 @@ int cGeyserObject::Update()
 				p->GetVelocity() += newWind;
 
 				if (p->GetVelocity().m_y > 0.5f) {
-					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
-						float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+					if ((cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f) > 0x78) {
+						float size = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.5f) + 0.5f;
+						gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
-				if (p->GetVelocity().m_y < (m_state != tGeyserStateDying ? p->m_userFloats[4] : 1.0f) * 0.8f) {
-					if (p->m_userFloats[1] <= 1.0f) {
-						p->m_userFloats[1] = p->m_userFloats[1] + 0.05f;
+				if (p->GetVelocity().m_y < (Status != tGeyserStateDying ? p->UserFloats[4] : 1.0f) * 0.8f) {
+					if (p->UserFloats[1] <= 1.0f) {
+						p->UserFloats[1] = p->UserFloats[1] + 0.05f;
 					}
-					float side = p->m_userFloats[2];
-					p->GetVelocity().m_x = side * p->m_userFloats[1];
-					p->GetVelocity().m_z = p->m_userFloats[3] * p->m_userFloats[1];
+					float side = p->UserFloats[2];
+					p->GetVelocity().m_x = side * p->UserFloats[1];
+					p->GetVelocity().m_z = p->UserFloats[3] * p->UserFloats[1];
 				}
 				p->GetVelocity().m_y = p->GetVelocity().m_y - 0.0165f;
 			}
 			else {
-				p->m_userFloats[1] = 0.0f;
+				p->UserFloats[1] = 0.0f;
 			}
 		}
-		else if (!spawned && m_state != tGeyserStateIdle) {
-			Vector pos = m_pos;
-			pos.m_y = pos.m_y - p->m_userFloats[3];
+		else if (!spawned && Status != tGeyserStateIdle) {
+			Vector pos = Pos;
+			pos.m_y = pos.m_y - p->UserFloats[3];
 			p->GetPosition() = pos;
 
 			cBGRA c = p->GetColourStore();
-			c.m_blue = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
+			c.Blue = (cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f) + 0x80;
 			p->SetColour(c);
 
 			if ((i & 0xf) == 0) {
-				float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-				gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
+				float size = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.5f) + 0.5f;
+				gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
 			p->GetVelocity() = up;
-			p->m_texture = m_tex[TextureIndex & 3];
-			p->m_userFloats[0] = 0.0f;
-			p->m_userFloats[1] = 0.1f;
-			p->m_userFloats[2] = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
-			p->m_userFloats[3] = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
-			p->m_userFloats[4] = m_ramp;
+			p->Texture = m_GeyserTexture[TextureIndex & 3];
+			p->UserFloats[0] = 0.0f;
+			p->UserFloats[1] = 0.1f;
+			p->UserFloats[2] = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->UserFloats[3] = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->UserFloats[4] = m_BuildCount;
 			spawned = 1;
 		}
 	}
@@ -221,12 +221,12 @@ void cGeyserObject::GetParticles(const Vector& p_pos, cBGRA p_color, float p_str
 {
 	int i;
 
-	m_pos = p_pos;
-	m_color = p_color;
-	m_strength = p_strength;
-	m_state = tGeyserStateRising;
-	m_ramp = 0.0f;
-	m_timer = 30.0f;
+	Pos = p_pos;
+	BaseColour = p_color;
+	m_Size = p_strength;
+	Status = tGeyserStateRising;
+	m_BuildCount = 0.0f;
+	EffectTime = 30.0f;
 	WaitingTime = 10.0f;
 
 	for (i = 0; i < 0x80; i++) {
@@ -235,17 +235,17 @@ void cGeyserObject::GetParticles(const Vector& p_pos, cBGRA p_color, float p_str
 			Fatal("Not enough Particals to generate the Geyser effect\r\n");
 		}
 		pParticles[i] = node;
-		node->m_userFloats[0] = 0.0f;
-		node->m_userFloats[1] = 0.0f;
-		node->m_userFloats[2] = 0.0f;
-		node->m_userFloats[3] = 0.0f;
-		node->m_userFloats[4] = 0.0f;
-		node->m_transparency = tAdditiveColour;
-		node->m_maxSize = 5.0f;
+		node->UserFloats[0] = 0.0f;
+		node->UserFloats[1] = 0.0f;
+		node->UserFloats[2] = 0.0f;
+		node->UserFloats[3] = 0.0f;
+		node->UserFloats[4] = 0.0f;
+		node->Transparency = tAdditiveColour;
+		node->MaxSize = 5.0f;
 		// The colour passes through a value of its own (as a by-value setter would give): it is then not a
 		// one-use temporary and takes no step of the scratch rotation.
-		cBGRA color = m_color;
-		node->m_colourStore = color;
+		cBGRA color = BaseColour;
+		node->ColourStore = color;
 	}
 }
 
@@ -253,8 +253,8 @@ void cGeyserObject::GetParticles(const Vector& p_pos, cBGRA p_color, float p_str
 void cGeyserObject::Render()
 {
 	if (pParticles[0] != 0) {
-		int distance = gpRenderer->GetZOrder(&m_pos);
-		cRenderer::Instance()->m_caches[0]->Add(tEffectRenderer, 0, this, distance);
+		int distance = gpRenderer->GetZOrder(&Pos);
+		cRenderer::Instance()->Caches[0]->Add(tEffectRenderer, 0, this, distance);
 	}
 }
 
@@ -267,7 +267,7 @@ void cGeyserObject::RenderDirectly(void* p_a)
 		cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 		for (int i = 0; i < 0x80; i++) {
 			cParticle* node = pParticles[i];
-			if (node != 0 && node->m_userFloats[1] > 0.0f) {
+			if (node != 0 && node->UserFloats[1] > 0.0f) {
 				if (!first) {
 					cRenderer::Instance()->RenderParticleSetup(*node);
 					first = 1;

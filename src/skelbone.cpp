@@ -10,18 +10,18 @@
 // FUNCTION: LEGORACERS2 0x4f60f0
 void cBone::Initialise(sInitBone* p_entry, cSkeleton* p_owner)
 {
-	m_owner = p_owner;
-	m_index = p_entry->m_index;
-	m_parentIndex = p_entry->m_parentIndex;
-	if (m_parentIndex >= 0) {
-		m_parent = this + (m_parentIndex - m_index);
+	m_pOwner = p_owner;
+	m_Index = p_entry->m_Index;
+	m_ParentIndex = p_entry->m_ParentIndex;
+	if (m_ParentIndex >= 0) {
+		m_pParent = this + (m_ParentIndex - m_Index);
 	}
 	else {
-		m_parent = 0;
+		m_pParent = 0;
 	}
-	m_offset = p_entry->m_offset;
-	m_rot = p_entry->m_rot;
-	m_worldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	m_Offset = p_entry->m_Offset;
+	m_Rot = p_entry->m_Rot;
+	m_WorldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 }
 
 // World rotation = parent's world rotation * local rotation; world position = the local offset
@@ -30,25 +30,25 @@ void cBone::Initialise(sInitBone* p_entry, cSkeleton* p_owner)
 // FUNCTION: LEGORACERS2 0x4f61a0
 void cBone::CalcBonePos()
 {
-	if (m_parentIndex >= 0) {
-		m_worldRot = m_parent->m_worldRot;
+	if (m_ParentIndex >= 0) {
+		m_WorldRot = m_pParent->m_WorldRot;
 	}
 	else {
-		m_worldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		m_WorldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	}
-	m_worldRot *= m_rot;
+	m_WorldRot *= m_Rot;
 
-	Vector pos = m_offset;
+	Vector pos = m_Offset;
 	Matrix matrix;
-	if (m_parentIndex >= 0) {
-		matrix = m_parent->m_worldRot;
+	if (m_ParentIndex >= 0) {
+		matrix = m_pParent->m_WorldRot;
 		pos *= matrix;
-		pos += m_parent->m_worldPos;
+		pos += m_pParent->m_WorldPos;
 	}
 	else {
-		pos += m_owner->m_rootBoneOffset;
-		matrix = *(m_owner->GetRot());
+		pos += m_pOwner->m_RootBoneOffset;
+		matrix = *(m_pOwner->GetRot());
 		pos *= matrix;
 	}
-	m_worldPos = pos;
+	m_WorldPos = pos;
 }

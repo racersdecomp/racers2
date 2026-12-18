@@ -22,14 +22,14 @@ static wchar_t MessageTextBuffer[0x100];
 cMessageBox::cMessageBox()
 {
 	for (int i = 0; i < 2; i++) {
-		m_texts[i] = 0;
+		m_Texts[i] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x423a00
 void cMessageBox::End()
 {
-	cTextString** text = &m_texts[1];
+	cTextString** text = &m_Texts[1];
 	int i = 2;
 	do {
 		if (*text) {
@@ -44,14 +44,14 @@ void cMessageBox::End()
 // FUNCTION: LEGORACERS2 0x423a30
 void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 {
-	cTextString** text = m_texts;
+	cTextString** text = m_Texts;
 	int i = 2;
 	sPoint pos;
 	do {
 		if (*text == 0) {
 			sTextStringProps desc;
-			desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
-			desc.m_layer = 0xb;
+			desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
+			desc.Layer = 0xb;
 			*text = g_overlayManager.GetTextString(desc, -1);
 		}
 		(*text)->SetText(-1, 0, 0);
@@ -60,14 +60,14 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 	} while (i);
 
 	wchar_t* str = 0;
-	gTheGameManager.m_pLocalisationStringsManager->GetString(p_id, str);
+	gTheGameManager.pLocalisationStringsManager->GetString(p_id, str);
 	if (str) {
 		pos = p_pos;
 		float scale = k_unk0x5303b8;
-		m_texts[0]->SetScale(scale);
-		m_texts[0]->SetPosition(pos, -1);
-		m_texts[0]->SetText(str, 9, 0);
-		if (m_texts[0]->StringWidth > p_maxWidth) {
+		m_Texts[0]->SetScale(scale);
+		m_Texts[0]->SetPosition(pos, -1);
+		m_Texts[0]->SetText(str, 9, 0);
+		if (m_Texts[0]->StringWidth > p_maxWidth) {
 			int len = 0;
 			wchar_t* p = str;
 			while (*p++ != 0) {
@@ -94,9 +94,9 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 			}
 			*dst = 0;
 			dst++;
-			m_texts[0]->SetScale(scale);
-			m_texts[0]->SetText(MessageTextBuffer, 9, 0);
-			float w0 = m_texts[0]->StringWidth;
+			m_Texts[0]->SetScale(scale);
+			m_Texts[0]->SetText(MessageTextBuffer, 9, 0);
+			float w0 = m_Texts[0]->StringWidth;
 			if (w0 > p_maxWidth) {
 				scale = (p_maxWidth / w0) * scale;
 			}
@@ -105,19 +105,19 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 				*dst++ = *src++;
 			}
 			*dst = 0;
-			m_texts[1]->SetScale(scale);
-			m_texts[1]->SetText(second, 9, 0);
-			float w1 = m_texts[1]->StringWidth;
+			m_Texts[1]->SetScale(scale);
+			m_Texts[1]->SetText(second, 9, 0);
+			float w1 = m_Texts[1]->StringWidth;
 			if (w1 > p_maxWidth) {
 				scale = (p_maxWidth / w1) * scale;
 			}
-			m_texts[0]->SetScale(scale);
-			m_texts[0]->SetPosition(pos, -1);
-			m_texts[0]->SetText(MessageTextBuffer, 9, 0);
-			pos.m_y = k_unk0x5303bc * scale + pos.m_y;
-			m_texts[1]->SetScale(scale);
-			m_texts[1]->SetPosition(pos, -1);
-			m_texts[1]->SetText(second, 9, 0);
+			m_Texts[0]->SetScale(scale);
+			m_Texts[0]->SetPosition(pos, -1);
+			m_Texts[0]->SetText(MessageTextBuffer, 9, 0);
+			pos.m_Y = k_unk0x5303bc * scale + pos.m_Y;
+			m_Texts[1]->SetScale(scale);
+			m_Texts[1]->SetPosition(pos, -1);
+			m_Texts[1]->SetText(second, 9, 0);
 		}
 	}
 }
@@ -125,7 +125,7 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 // FUNCTION: LEGORACERS2 0x423d00
 void cMessageBox::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
-	cTextString** text = m_texts;
+	cTextString** text = m_Texts;
 	int i = 2;
 	do {
 		if (*text) {
@@ -139,30 +139,30 @@ void cMessageBox::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 // FUNCTION: LEGORACERS2 0x423d30
 void cMessageBox::GetBounds(sPoint& p_min, sPoint& p_max)
 {
-	if (m_texts[0] == 0) {
+	if (m_Texts[0] == 0) {
 		p_min = sPoint(1.0f, 1.0f);
 		p_max = sPoint(0.0f, 0.0f);
 		return;
 	}
 
-	cTextString** text = m_texts;
+	cTextString** text = m_Texts;
 	int i = 2;
 	do {
-		if (*text && (*text)->m_text[0]) {
+		if (*text && (*text)->Text[0]) {
 			sPoint tmin;
 			sPoint tmax;
 			(*text)->GetStringBounds(tmin, tmax);
-			if (tmin.m_x < p_min.m_x) {
-				p_min.m_x = tmin.m_x;
+			if (tmin.m_X < p_min.m_X) {
+				p_min.m_X = tmin.m_X;
 			}
-			if (tmin.m_y < p_min.m_y) {
-				p_min.m_y = tmin.m_y;
+			if (tmin.m_Y < p_min.m_Y) {
+				p_min.m_Y = tmin.m_Y;
 			}
-			if (tmax.m_x > p_max.m_x) {
-				p_max.m_x = tmax.m_x;
+			if (tmax.m_X > p_max.m_X) {
+				p_max.m_X = tmax.m_X;
 			}
-			if (tmax.m_y > p_max.m_y) {
-				p_max.m_y = tmax.m_y;
+			if (tmax.m_Y > p_max.m_Y) {
+				p_max.m_Y = tmax.m_Y;
 			}
 		}
 		text++;

@@ -10,12 +10,12 @@
 // FUNCTION: LEGORACERS2 0x4a2130
 String24::String24(const char* p_name)
 {
-	memset(m_name, 0, sizeof(m_name));
-	strcpy(m_name, p_name);
+	memset(Name, 0, sizeof(Name));
+	strcpy(Name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2170 FOLDED
 String24::String24()
 {
-	memset(m_name, 0, sizeof(m_name));
+	memset(Name, 0, sizeof(Name));
 }

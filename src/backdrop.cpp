@@ -20,18 +20,18 @@ extern const float g_backdropFadeTime = 0.5f;
 cSecondaryBackGroundManager::cSecondaryBackGroundManager()
 {
 	for (int i = 0; i < 8; i++) {
-		m_sprites[i] = 0;
+		m_pOverlays[i] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4267e0
 void cSecondaryBackGroundManager::Initialise()
 {
-	m_mode = tBackGroundModeOff;
-	m_fading = 0;
-	m_current = -1;
-	m_target = -1;
-	m_previous = -1;
+	m_Mode = tBackGroundModeOff;
+	m_FadeMode = 0;
+	m_CurrBackGroundIndex = -1;
+	m_NextBackGroundIndex = -1;
+	m_OldBackGroundIndex = -1;
 	m_TexturesLoaded = 0;
 }
 
@@ -39,7 +39,7 @@ void cSecondaryBackGroundManager::Initialise()
 void cSecondaryBackGroundManager::ShutDown()
 {
 	if (m_TexturesLoaded) {
-		gTheGameManager.m_pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
+		gTheGameManager.pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
 		m_TexturesLoaded = 0;
 	}
 }
@@ -47,67 +47,67 @@ void cSecondaryBackGroundManager::ShutDown()
 // FUNCTION: LEGORACERS2 0x426820
 void cSecondaryBackGroundManager::Update(float p_dt)
 {
-	if (m_mode != tBackGroundModeOff && m_TexturesLoaded != 0) {
-		if (m_mode == tBackGroundModeFollowState) {
-			m_target = GetNextMenuBackGround();
+	if (m_Mode != tBackGroundModeOff && m_TexturesLoaded != 0) {
+		if (m_Mode == tBackGroundModeFollowState) {
+			m_NextBackGroundIndex = GetNextMenuBackGround();
 		}
-		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
-		if (m_target != m_current) {
-			m_previous = m_current;
-			m_current = m_target;
-			m_fading = 1;
-			m_timer = g_backdropFadeTime;
+		cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
+		if (m_NextBackGroundIndex != m_CurrBackGroundIndex) {
+			m_OldBackGroundIndex = m_CurrBackGroundIndex;
+			m_CurrBackGroundIndex = m_NextBackGroundIndex;
+			m_FadeMode = 1;
+			m_Timer = g_backdropFadeTime;
 		}
-		m_timer = m_timer - p_dt;
-		if (m_fading == 1) {
-			if (m_timer <= 0.0f) {
-				m_timer = 0.0f;
-				m_fading = 0;
+		m_Timer = m_Timer - p_dt;
+		if (m_FadeMode == 1) {
+			if (m_Timer <= 0.0f) {
+				m_Timer = 0.0f;
+				m_FadeMode = 0;
 			}
-			if (m_previous != -1) {
+			if (m_OldBackGroundIndex != -1) {
 				float fade = g_backdropFadeTime;
-				if (!(fade >= m_timer)) {
+				if (!(fade >= m_Timer)) {
 					p_dt = 1.0f;
 				}
 				else {
-					p_dt = (1.0f / fade) * m_timer;
+					p_dt = (1.0f / fade) * m_Timer;
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FloatToInt(p_dt);
-				int base = m_previous * 4 + 0xe9;
+				int base = m_OldBackGroundIndex * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					m_sprites[i + 4]->SetTextureRect(*table->FUN_inline_Entry(base + i));
-					m_sprites[i + 4]->SetAlpha(alpha);
-					m_sprites[i + 4]->SetVisibility(1);
+					m_pOverlays[i + 4]->SetTextureRect(*table->FUN_inline_Entry(base + i));
+					m_pOverlays[i + 4]->SetAlpha(alpha);
+					m_pOverlays[i + 4]->SetVisibility(1);
 				}
 			}
 			else {
 				for (int i = 4; i < 8; i++) {
-					m_sprites[i]->SetVisibility(0);
+					m_pOverlays[i]->SetVisibility(0);
 				}
 			}
-			if (m_current != -1) {
-				if (m_timer < 0.0f) {
+			if (m_CurrBackGroundIndex != -1) {
+				if (m_Timer < 0.0f) {
 					p_dt = 1.0f;
 				}
 				else {
 					float fade = g_backdropFadeTime;
 					// `x *= e` evaluates x before e on the FPU stack; `x = a * e` loads 1 / fade first (res1, FP-A2).
-					p_dt = g_backdropFadeTime - m_timer;
+					p_dt = g_backdropFadeTime - m_Timer;
 					p_dt *= 1.0f / fade;
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FloatToInt(p_dt);
-				int base = m_current * 4 + 0xe9;
+				int base = m_CurrBackGroundIndex * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					m_sprites[i + 0]->SetTextureRect(*table->FUN_inline_Entry(base + i));
-					m_sprites[i + 0]->SetAlpha(alpha);
-					m_sprites[i + 0]->SetVisibility(1);
+					m_pOverlays[i + 0]->SetTextureRect(*table->FUN_inline_Entry(base + i));
+					m_pOverlays[i + 0]->SetAlpha(alpha);
+					m_pOverlays[i + 0]->SetVisibility(1);
 				}
 			}
 			else {
 				for (int i = 0; i < 4; i++) {
-					m_sprites[i]->SetVisibility(0);
+					m_pOverlays[i]->SetVisibility(0);
 				}
 			}
 		}
@@ -119,25 +119,25 @@ void cSecondaryBackGroundManager::Begin()
 {
 	if (m_TexturesLoaded == 0) {
 		m_TexturesLoaded = 1;
-		gTheGameManager.m_pOverlayTextureManager->LoadSecondaryBackGroundTextures();
+		gTheGameManager.pOverlayTextureManager->LoadSecondaryBackGroundTextures();
 		sOverlayProps desc;
-		desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] = sPoint(0.5f, 0.5f);
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_layer = 0;
+		desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] = sPoint(0.5f, 0.5f);
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.Layer = 0;
 		for (int i = 0; i < 8; i++) {
-			m_sprites[i] = g_overlayManager.GetOverlay(desc);
-			m_sprites[i]->SetVisibility(0);
+			m_pOverlays[i] = g_overlayManager.GetOverlay(desc);
+			m_pOverlays[i]->SetVisibility(0);
 			sPoint pos;
-			pos.m_x = 0.5f;
+			pos.m_X = 0.5f;
 			if ((i & 1) == 0) {
-				pos.m_x = 0.0f;
+				pos.m_X = 0.0f;
 			}
-			pos.m_y = 0.5f;
+			pos.m_Y = 0.5f;
 			if ((i & 2) == 0) {
-				pos.m_y = 0.0f;
+				pos.m_Y = 0.0f;
 			}
-			m_sprites[i]->SetPosition(pos);
+			m_pOverlays[i]->SetPosition(pos);
 		}
 	}
 }
@@ -147,23 +147,23 @@ void cSecondaryBackGroundManager::End()
 {
 	if (m_TexturesLoaded) {
 		for (int i = 7; i >= 0; i--) {
-			if (m_sprites[i]) {
-				m_sprites[i]->Free();
-				m_sprites[i] = 0;
+			if (m_pOverlays[i]) {
+				m_pOverlays[i]->Free();
+				m_pOverlays[i] = 0;
 			}
 		}
 		m_TexturesLoaded = 0;
-		gTheGameManager.m_pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
+		gTheGameManager.pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x426bb0
 void cSecondaryBackGroundManager::SetMode(int p_mode)
 {
-	m_mode = p_mode;
+	m_Mode = p_mode;
 	if (!p_mode) {
 		ClearBackGround();
-		m_fading = 0;
+		m_FadeMode = 0;
 	}
 }
 
@@ -171,19 +171,19 @@ void cSecondaryBackGroundManager::SetMode(int p_mode)
 void cSecondaryBackGroundManager::ClearBackGround()
 {
 	for (int i = 0; i < 8; i++) {
-		if (m_sprites[i]) {
-			m_sprites[i]->SetVisibility(0);
+		if (m_pOverlays[i]) {
+			m_pOverlays[i]->SetVisibility(0);
 		}
 	}
-	m_current = -1;
+	m_CurrBackGroundIndex = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x426c00
 int cSecondaryBackGroundManager::GetNextMenuBackGround()
 {
-	eMenuType state = gTheGameManager.m_pMenuManager->m_target;
-	if (gpRaceData->m_gameType != tGameTypeSplitScreen || state == tMenuMainMenu) {
-		if (gpRaceData->m_adventureMode != 0) {
+	eMenuType state = gTheGameManager.pMenuManager->NextMenuType;
+	if (gpRaceData->GameType != tGameTypeSplitScreen || state == tMenuMainMenu) {
+		if (gpRaceData->AdventureMode != 0) {
 			return 1;
 		}
 	} else {
@@ -256,7 +256,7 @@ int cSecondaryBackGroundManager::GetNextMenuBackGround()
 	case tMenuChooseRacer:
 	case tMenuChooseCar:
 	case tMenuConfirm:
-		switch (gpRaceData->m_raceType) {
+		switch (gpRaceData->RaceType) {
 		case tRaceTypeArcade:
 		case tRaceTypeLeague:
 			return 0;

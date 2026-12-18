@@ -34,9 +34,9 @@ cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame;
 cCinematicDirector::cCinematicDirector()
 	: cObject(tGeneral, &g_cinematicManagerInit, 0)
 {
-	m_viewportState = new cCinematicDirectorImp;
-	m_viewportState->m_pGame = 0;
-	m_viewportState->m_cameraCount = 0;
+	m_pViewportState = new cCinematicDirectorImp;
+	m_pViewportState->m_pGame = 0;
+	m_pViewportState->m_CameraCount = 0;
 }
 
 // SYNTHETIC: LEGORACERS2 0x45b9b0
@@ -45,7 +45,7 @@ cCinematicDirector::cCinematicDirector()
 // FUNCTION: LEGORACERS2 0x45b9d0
 cCinematicDirector::~cCinematicDirector()
 {
-	delete m_viewportState;
+	delete m_pViewportState;
 }
 
 // FUNCTION: LEGORACERS2 0x45ba20
@@ -74,15 +74,15 @@ void cCinematicDirector::Delete()
 void cCinematicDirector::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_viewportState->m_pGame = new cCinematicGameInterfaceLR2;
-		m_viewportState->m_pGame->InitGameInterface();
-		cCinematicOperator::m_pGame = m_viewportState->m_pGame;
+		m_pViewportState->m_pGame = new cCinematicGameInterfaceLR2;
+		m_pViewportState->m_pGame->InitGameInterface();
+		cCinematicOperator::m_pGame = m_pViewportState->m_pGame;
 	}
 
 	cObject::InitialiseObject();
-	m_viewportState->InitOperators();
+	m_pViewportState->InitOperators();
 	for (int i = 0; i < 16; i++) {
-		m_viewportState->m_sorted[i] = &m_viewportState->m_entries[i];
+		m_pViewportState->m_Sorted[i] = &m_pViewportState->m_Entries[i];
 	}
 }
 
@@ -90,50 +90,50 @@ void cCinematicDirector::InitialiseObject()
 void cCinematicDirector::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	m_viewportState->m_pGame->ShutdownGameInterface();
-	delete m_viewportState->m_pGame;
-	m_viewportState->m_pGame = 0;
+	m_pViewportState->m_pGame->ShutdownGameInterface();
+	delete m_pViewportState->m_pGame;
+	m_pViewportState->m_pGame = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x45bb60
 void cCinematicDirector::RegisterCamera(cCinematicCamera* p_camera)
 {
-	if (m_viewportState->m_cameraCount < 0x40) {
-		m_viewportState->m_cameras[m_viewportState->m_cameraCount] = p_camera;
-		m_viewportState->m_cameraCount++;
+	if (m_pViewportState->m_CameraCount < 0x40) {
+		m_pViewportState->m_Cameras[m_pViewportState->m_CameraCount] = p_camera;
+		m_pViewportState->m_CameraCount++;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x45bb90
 void cCinematicDirectorImp::InitOperators()
 {
-	m_slotCount = m_pGame->GetNumViewports();
-	cCinematicOperator* slot = m_slots;
-	for (int i = 0; i < m_slotCount; i++, slot++) {
-		slot->m_camera = m_pGame->GetViewportCamera(i);
-		slot->m_entry = cCinematicOperator::m_ClearShot;
-		slot->m_state = tViewportOff;
+	m_SlotCount = m_pGame->GetNumViewports();
+	cCinematicOperator* slot = m_Slots;
+	for (int i = 0; i < m_SlotCount; i++, slot++) {
+		slot->m_pCamera = m_pGame->GetViewportCamera(i);
+		slot->m_Entry = cCinematicOperator::m_ClearShot;
+		slot->m_State = tViewportOff;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x45bc10
 void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 {
-	cCinematicOperator* slot = &m_viewportState->m_slots[p_slot];
-	if (slot->m_state != p_mode) {
-		slot->m_state = p_mode;
+	cCinematicOperator* slot = &m_pViewportState->m_Slots[p_slot];
+	if (slot->m_State != p_mode) {
+		slot->m_State = p_mode;
 		if (!p_mode) {
-			cObjectControl& flags = slot->m_camera->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = slot->m_pCamera->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetUpdateSleep(0);
-			SetCameraFov(slot->m_camera, slot->m_baseFov);
+			SetCameraFov(slot->m_pCamera, slot->m_BaseFov);
 		}
 		else {
-			cObjectControl& flags = slot->m_camera->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-			slot->m_baseFov = 100.0f;
+			cObjectControl& flags = slot->m_pCamera->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+			slot->m_BaseFov = 100.0f;
 			flags.SetUpdateSleep(1);
-			slot->m_entry = cCinematicOperator::m_ClearShot;
-			slot->m_entry.m_kind = tShotNone;
-			slot->m_firstUpdate = 1;
+			slot->m_Entry = cCinematicOperator::m_ClearShot;
+			slot->m_Entry.m_Kind = tShotNone;
+			slot->m_FirstUpdate = 1;
 		}
 	}
 }
@@ -141,14 +141,14 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 // FUNCTION: LEGORACERS2 0x45bca0
 void cCinematicDirector::SetViewportReplaySpeed(int p_slot, float p_value)
 {
-	m_viewportState->m_slots[p_slot].m_replaySpeed = p_value;
+	m_pViewportState->m_Slots[p_slot].m_ReplaySpeed = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x45bcc0
 void cCinematicDirector::SetViewportShot(int p_slot, sCinematicShot& p_entry)
 {
-	m_viewportState->m_slots[p_slot].m_entry = p_entry;
-	m_viewportState->m_slots[p_slot].InitializeShot();
+	m_pViewportState->m_Slots[p_slot].m_Entry = p_entry;
+	m_pViewportState->m_Slots[p_slot].InitializeShot();
 }
 
 // FUNCTION: LEGORACERS2 0x45bcf0
@@ -156,21 +156,21 @@ int cCinematicDirector::UpdateObject(float p_time)
 {
 	int i;
 	int result = 0;
-	for (i = 0; i < m_viewportState->m_slotCount; i++) {
-		switch (m_viewportState->m_slots[i].m_state) {
+	for (i = 0; i < m_pViewportState->m_SlotCount; i++) {
+		switch (m_pViewportState->m_Slots[i].m_State) {
 		case tViewportDirected:
-			m_viewportState->m_onlyHigherPriority = 0;
+			m_pViewportState->m_OnlyHigherPriority = 0;
 			result = 1;
-			switch (m_viewportState->m_slots[i].UpdateShot(p_time)) {
+			switch (m_pViewportState->m_Slots[i].UpdateShot(p_time)) {
 			case tShotMayChange:
-				m_viewportState->m_onlyHigherPriority = 1;
+				m_pViewportState->m_OnlyHigherPriority = 1;
 			case tShotMustChange:
-				m_viewportState->SelectShot(i);
+				m_pViewportState->SelectShot(i);
 			}
 			break;
 		case tViewportExternal:
 			result = 1;
-			m_viewportState->m_slots[i].UpdateShot(p_time);
+			m_pViewportState->m_Slots[i].UpdateShot(p_time);
 			break;
 		}
 	}
@@ -181,7 +181,7 @@ int cCinematicDirector::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x45bda0
 int cCinematicDirectorImp::VerifyProposedShot(int p_slot, sCinematicShot* p_entry)
 {
-	if (m_slots[p_slot].m_entry.m_camera && m_slots[p_slot].m_entry.m_camera == p_entry->m_camera) {
+	if (m_Slots[p_slot].m_Entry.m_pCamera && m_Slots[p_slot].m_Entry.m_pCamera == p_entry->m_pCamera) {
 		return 0;
 	}
 
@@ -197,11 +197,11 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCinematicShot* p_ent
 	float bestDist = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
 	float bestAhead = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
 	cCinematicCamera* best = 0;
-	cAtomPhysics* target = p_entry->m_followTarget;
+	cAtomPhysics* target = p_entry->m_pFollowTarget;
 
-	for (int i = 0; i < m_cameraCount; i++) {
+	for (int i = 0; i < m_CameraCount; i++) {
 		Vector pos = *target->GetPos();
-		cCinematicCamera* camera = m_cameras[i];
+		cCinematicCamera* camera = m_Cameras[i];
 		if (!camera->CanFilmPosition(pos)) {
 			continue;
 		}
@@ -211,22 +211,22 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCinematicShot* p_ent
 		ahead.m_z = pos.m_z;
 		if (target->IsMobile(0)) {
 			// a mobile body is a cMobilePhysics
-			ahead.m_x = ((cMobilePhysics*) target)->m_vel.m_x * 1.5f + ahead.m_x;
-			ahead.m_y = ((cMobilePhysics*) target)->m_vel.m_y * 1.5f + ahead.m_y;
-			ahead.m_z = ((cMobilePhysics*) target)->m_vel.m_z * 1.5f + ahead.m_z;
+			ahead.m_x = ((cMobilePhysics*) target)->Vel.m_x * 1.5f + ahead.m_x;
+			ahead.m_y = ((cMobilePhysics*) target)->Vel.m_y * 1.5f + ahead.m_y;
+			ahead.m_z = ((cMobilePhysics*) target)->Vel.m_z * 1.5f + ahead.m_z;
 			if (!camera->CanFilmPosition(ahead)) {
 				continue;
 			}
 		}
 
-		Vector c = camera->m_position;
+		Vector c = camera->m_Position;
 		float dx = c.m_x - pos.m_x;
 		float dy = c.m_y - pos.m_y;
 		float dz = c.m_z - pos.m_z;
 		float dist = dx * dx + dy * dy + dz * dz;
 		if (dist < bestDist) {
 			bestDist = dist;
-			c = camera->m_position;
+			c = camera->m_Position;
 			dx = c.m_x - ahead.m_x;
 			dy = c.m_y - ahead.m_y;
 			dz = c.m_z - ahead.m_z;
@@ -234,27 +234,27 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCinematicShot* p_ent
 			bestAhead = dx * dx + dy * dy + dz * dz;
 		}
 	}
-	m_targetRange = RangeForDistanceSquared(bestDist);
-	m_aheadRange = RangeForDistanceSquared(bestAhead);
+	m_TargetRange = RangeForDistanceSquared(bestDist);
+	m_AheadRange = RangeForDistanceSquared(bestAhead);
 	return best;
 }
 
 // FUNCTION: LEGORACERS2 0x45bfb0
 void cCinematicDirectorImp::SortShotList()
 {
-	if (m_sortedCount > 1) {
-		for (int i = 1; i < m_sortedCount; i++) {
-			sCinematicShot* key = m_sorted[i];
+	if (m_SortedCount > 1) {
+		for (int i = 1; i < m_SortedCount; i++) {
+			sCinematicShot* key = m_Sorted[i];
 			int j = i;
 			for (; j > 0; j--) {
-				if (key->m_priority > m_sorted[j - 1]->m_priority) {
-					m_sorted[j] = m_sorted[j - 1];
+				if (key->m_Priority > m_Sorted[j - 1]->m_Priority) {
+					m_Sorted[j] = m_Sorted[j - 1];
 				}
 				else {
 					break;
 				}
 			}
-			m_sorted[j] = key;
+			m_Sorted[j] = key;
 		}
 	}
 }
@@ -262,34 +262,34 @@ void cCinematicDirectorImp::SortShotList()
 // FUNCTION: LEGORACERS2 0x45c010
 void cCinematicDirectorImp::SelectShot(int p_slot)
 {
-	m_sortedCount = m_pGame->BuildShotList(p_slot, 0x10, m_entries);
+	m_SortedCount = m_pGame->BuildShotList(p_slot, 0x10, m_Entries);
 	SortShotList();
-	for (int i = 0; i < m_sortedCount; i++) {
-		sCinematicShot* entry = m_sorted[i];
-		if (m_onlyHigherPriority == 1 && entry->m_priority <= m_slots[p_slot].m_entry.m_priority) {
+	for (int i = 0; i < m_SortedCount; i++) {
+		sCinematicShot* entry = m_Sorted[i];
+		if (m_OnlyHigherPriority == 1 && entry->m_Priority <= m_Slots[p_slot].m_Entry.m_Priority) {
 			return;
 		}
 
-		cCinematicCamera* camera = entry->m_camera;
+		cCinematicCamera* camera = entry->m_pCamera;
 		if (!camera) {
 			camera = FindCameraForShot(entry);
 		}
 		if (camera) {
-			entry->m_camera = camera;
+			entry->m_pCamera = camera;
 			SetShotParameters(entry);
 			if (VerifyProposedShot(p_slot, entry)) {
-				m_slots[p_slot].m_entry = *entry;
-				m_slots[p_slot].InitializeShot();
+				m_Slots[p_slot].m_Entry = *entry;
+				m_Slots[p_slot].InitializeShot();
 				return;
 			}
 		}
 
-		if (entry->m_priority == 10 || entry->m_priority == 8) {
+		if (entry->m_Priority == 10 || entry->m_Priority == 8) {
 			break;
 		}
 	}
 
-	if (!m_onlyHigherPriority || m_sorted[0]->m_priority == 10) {
+	if (!m_OnlyHigherPriority || m_Sorted[0]->m_Priority == 10) {
 		SelectObjectBoundShot(p_slot);
 	}
 }
@@ -297,15 +297,15 @@ void cCinematicDirectorImp::SelectShot(int p_slot)
 // FUNCTION: LEGORACERS2 0x45c100
 void cCinematicDirectorImp::SelectObjectBoundShot(int p_slot)
 {
-	sCinematicShot* entry = &m_slots[p_slot].m_entry;
-	if (entry->m_kind != tShotObjectStatic) {
+	sCinematicShot* entry = &m_Slots[p_slot].m_Entry;
+	if (entry->m_Kind != tShotObjectStatic) {
 		*entry = cCinematicOperator::m_ClearShot;
-		entry->m_lookAtTarget = m_sorted[0]->m_followTarget;
-		entry->m_kind = tShotObjectStatic;
-		entry->m_zoomMode = tZoomDefault;
+		entry->m_pLookAtTarget = m_Sorted[0]->m_pFollowTarget;
+		entry->m_Kind = tShotObjectStatic;
+		entry->m_ZoomMode = tZoomDefault;
 		entry->m_minDuration = 1.5f;
 		entry->m_maxDuration = 3.4028235e38f;
-		m_slots[p_slot].InitializeShot();
+		m_Slots[p_slot].InitializeShot();
 	}
 }
 
@@ -315,24 +315,24 @@ void cCinematicDirectorImp::SetShotParameters(sCinematicShot* p_entry)
 	static int s_table[3][3] = {{tZoomFixedSize, tZoomFixedSize, tZoomFixedSize},
 		{tZoomFixedSize, tZoomFixedSize, tZoomFixedSize}, {tZoomFixedSize, tZoomFixedSize, tZoomFixedSize}};
 
-	if (p_entry->m_kind != tShotNone) {
-		if (p_entry->m_kind == tShotPathObject) {
-			p_entry->m_zoomMode = tZoomDefault;
+	if (p_entry->m_Kind != tShotNone) {
+		if (p_entry->m_Kind == tShotPathObject) {
+			p_entry->m_ZoomMode = tZoomDefault;
 		}
 		return;
 	}
 
-	cCinematicSpline* spline = p_entry->m_camera->GetSpline();
+	cCinematicSpline* spline = p_entry->m_pCamera->GetSpline();
 	if (spline) {
-		p_entry->m_spline = spline;
-		p_entry->m_kind = tShotPathObject;
-		p_entry->m_zoomMode = tZoomDefault;
+		p_entry->m_pSpline = spline;
+		p_entry->m_Kind = tShotPathObject;
+		p_entry->m_ZoomMode = tZoomDefault;
 		return;
 	}
 
-	p_entry->m_kind = tShotFixedObject;
-	if (p_entry->m_zoomMode == tZoomNone) {
-		p_entry->m_zoomMode = s_table[m_targetRange][m_aheadRange];
+	p_entry->m_Kind = tShotFixedObject;
+	if (p_entry->m_ZoomMode == tZoomNone) {
+		p_entry->m_ZoomMode = s_table[m_TargetRange][m_AheadRange];
 	}
 }
 
@@ -354,5 +354,5 @@ int cCinematicDirectorImp::RangeForDistanceSquared(float p_value)
 // FUNCTION: LEGORACERS2 0x45c210
 int cCinematicDirector::GetViewportState(int p_slot) const
 {
-	return m_viewportState->m_slots[p_slot].m_state;
+	return m_pViewportState->m_Slots[p_slot].m_State;
 }

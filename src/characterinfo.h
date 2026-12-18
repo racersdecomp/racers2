@@ -6,23 +6,23 @@
 struct sCharacterInfo {
 	sCharacterInfo() // no parts chosen
 	{
-		m_headID = 0;
-		m_faceID = 0;
-		m_torsoID = 0;
-		m_legsID = 0;
+		HeadID = 0;
+		FaceID = 0;
+		TorsoID = 0;
+		LegsID = 0;
 	}
 	sCharacterInfo(int p_head, int p_face, int p_torso, int p_legs) // the given part indices
 	{
-		m_headID = p_head;
-		m_faceID = p_face;
-		m_torsoID = p_torso;
-		m_legsID = p_legs;
+		HeadID = p_head;
+		FaceID = p_face;
+		TorsoID = p_torso;
+		LegsID = p_legs;
 	}
 
-	int m_headID;  // 0x00
-	int m_faceID;  // 0x04 the head index; -1 / -2 for the alien / Rama heads
-	int m_torsoID; // 0x08
-	int m_legsID;  // 0x0c
+	int HeadID;  // 0x00
+	int FaceID;  // 0x04 the head index; -1 / -2 for the alien / Rama heads
+	int TorsoID; // 0x08
+	int LegsID;  // 0x0c
 };
 
 #endif // CHARACTERINFO_H

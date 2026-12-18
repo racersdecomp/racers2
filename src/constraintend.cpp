@@ -10,19 +10,19 @@
 void cMaterialPoint::InitialiseWR(sInitMaterialPoint* p_attach, int p_static)
 {
 	if (!p_attach) {
-		m_body = 0;
-		m_local = Vector(0, 0, 0);
-		m_static = 1;
+		m_pBody = 0;
+		m_Local = Vector(0, 0, 0);
+		m_Static = 1;
 		return;
 	}
 
-	m_body = (cMobilePhysics*) p_attach->m_body;
-	m_local = p_attach->m_point;
+	m_pBody = (cMobilePhysics*) p_attach->m_pBody;
+	m_Local = p_attach->m_Point;
 	if (p_static) {
-		m_static = 1;
+		m_Static = 1;
 	}
 	else {
-		m_static = !m_body->IsMobile(0);
+		m_Static = !m_pBody->IsMobile(0);
 	}
 }
 
@@ -31,9 +31,9 @@ void cMaterialPoint::Initialise(sInitMaterialPoint* p_attach)
 {
 	if (p_attach) {
 		InitialiseWR(p_attach, 0);
-		if (m_static) {
-			m_local *= *m_body->GetMatrix();
-			m_local += *m_body->GetPos();
+		if (m_Static) {
+			m_Local *= *m_pBody->GetMatrix();
+			m_Local += *m_pBody->GetPos();
 		}
 	}
 }
@@ -41,84 +41,84 @@ void cMaterialPoint::Initialise(sInitMaterialPoint* p_attach)
 // FUNCTION: LEGORACERS2 0x4cde60
 void cMaterialPoint::GetWorldPos(Vector& p_out)
 {
-	if (m_static) {
-		p_out = m_local;
+	if (m_Static) {
+		p_out = m_Local;
 		return;
 	}
 
-	p_out = m_worldRelPos;
-	p_out += *m_body->GetPos();
+	p_out = m_WorldRelPos;
+	p_out += *m_pBody->GetPos();
 }
 
 // FUNCTION: LEGORACERS2 0x4cdec0
 void cMaterialPoint::CacheWorldRelPos()
 {
-	if (m_static) {
-		m_worldRelPos = m_local;
+	if (m_Static) {
+		m_WorldRelPos = m_Local;
 		return;
 	}
 
-	m_worldRelPos = m_local;
-	m_worldRelPos *= *m_body->GetMatrix();
+	m_WorldRelPos = m_Local;
+	m_WorldRelPos *= *m_pBody->GetMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10
 void cMaterialPoint::GetWorldVel(Vector& p_out)
 {
-	if (m_static) {
+	if (m_Static) {
 		p_out = Vector(0, 0, 0);
 		return;
 	}
 
-	Vector offset = m_worldRelPos;
-	cMobilePhysics* body = m_body;
-	p_out.Cross(body->m_w, offset);
-	p_out += body->m_vel;
+	Vector offset = m_WorldRelPos;
+	cMobilePhysics* body = m_pBody;
+	p_out.Cross(body->w, offset);
+	p_out += body->Vel;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdff0
 void cMaterialPoint::CacheAccelVec()
 {
-	if (m_static) {
-		m_accelVec = Vector(0, 0, 0);
+	if (m_Static) {
+		m_AccelVec = Vector(0, 0, 0);
 		return;
 	}
 
-	cMobilePhysics* body = m_body;
-	Vector offset = m_worldRelPos;
+	cMobilePhysics* body = m_pBody;
+	Vector offset = m_WorldRelPos;
 	Vector centripetal;
-	centripetal.Cross(body->m_w, offset);
-	centripetal.Cross(body->m_w, centripetal);
-	m_accelVec = centripetal;
+	centripetal.Cross(body->w, offset);
+	centripetal.Cross(body->w, centripetal);
+	m_AccelVec = centripetal;
 
 	Vector angularAccel;
-	angularAccel.Cross(body->m_l, body->m_w);
-	angularAccel *= body->m_invI;
+	angularAccel.Cross(body->L, body->w);
+	angularAccel *= body->InvI;
 	Vector tangential;
 	tangential.Cross(angularAccel, offset);
-	m_accelVec += tangential;
+	m_AccelVec += tangential;
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
 void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 {
-	cMobilePhysics* body = m_body;
-	if (m_static || FUN_inline_IsFrozen(body)) {
+	cMobilePhysics* body = m_pBody;
+	if (m_Static || FUN_inline_IsFrozen(body)) {
 		p_out = Vector(0, 0, 0);
 		return;
 	}
 
-	float invMass = body->m_invMass;
-	p_out.m_x = invMass * body->m_f.m_x;
-	p_out.m_y = invMass * body->m_f.m_y;
-	p_out.m_z = invMass * body->m_f.m_z;
-	Vector offset = m_worldRelPos;
-	p_out.m_x = m_accelVec.m_x + p_out.m_x;
-	p_out.m_y = m_accelVec.m_y + p_out.m_y;
-	p_out.m_z = m_accelVec.m_z + p_out.m_z;
+	float invMass = body->InvMass;
+	p_out.m_x = invMass * body->F.m_x;
+	p_out.m_y = invMass * body->F.m_y;
+	p_out.m_z = invMass * body->F.m_z;
+	Vector offset = m_WorldRelPos;
+	p_out.m_x = m_AccelVec.m_x + p_out.m_x;
+	p_out.m_y = m_AccelVec.m_y + p_out.m_y;
+	p_out.m_z = m_AccelVec.m_z + p_out.m_z;
 
-	Vector alpha = body->m_t;
-	alpha *= body->m_invI;
+	Vector alpha = body->T;
+	alpha *= body->InvI;
 	Vector tangential;
 	tangential.Cross(alpha, offset);
 	p_out += tangential;
@@ -127,19 +127,19 @@ void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 // FUNCTION: LEGORACERS2 0x4ce300
 void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix& p_out)
 {
-	if (m_static) {
+	if (m_Static) {
 		FUN_inline_SetDiagonal(&p_out, 0.0f);
 		return;
 	}
 
-	Vector offset = m_worldRelPos;
-	cMobilePhysics* body = m_body;
+	Vector offset = m_WorldRelPos;
+	cMobilePhysics* body = m_pBody;
 	Matrix skew;
 	skew.CreateSkewSymTransSquared(offset);
-	p_out.GetMatMul(body->m_invI, skew);
+	p_out.GetMatMul(body->InvI, skew);
 
-	float invMass = body->m_invMass;
-	p_out.m_m[0][0] += invMass;
-	p_out.m_m[1][1] += invMass;
-	p_out.m_m[2][2] += invMass;
+	float invMass = body->InvMass;
+	p_out.m[0][0] += invMass;
+	p_out.m[1][1] += invMass;
+	p_out.m[2][2] += invMass;
 }

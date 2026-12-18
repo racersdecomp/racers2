@@ -55,7 +55,7 @@ public:
 	virtual void SetTextureCoord(int p_set, const cTextureUV& p_uv) = 0;              // 0x90 PS2 (int, const cTextureUV&)
 	virtual void SetTextureCoord(int p_index, int p_set, const cTextureUV& p_uv) = 0; // 0x8c PS2 (int, int, const cTextureUV&)
 
-	int m_modifiable; // 0x04 PS2 Modifiable (SetModifiable)
+	int Modifiable; // 0x04 PS2 Modifiable (SetModifiable)
 };
 
 #endif // VERTEXBUFFER_H

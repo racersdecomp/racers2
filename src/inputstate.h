@@ -30,18 +30,18 @@ struct cControlData {
 	{
 		if (p_index <= 7) {
 			if (p_value < 0.5f) {
-				m_buttons[1] &= ~(unsigned char) (1 << p_index);
+				m_Buttons[1] &= ~(unsigned char) (1 << p_index);
 			}
 			else {
-				m_buttons[1] |= (unsigned char) (1 << p_index);
+				m_Buttons[1] |= (unsigned char) (1 << p_index);
 			}
 		}
 		else {
 			if (p_value < 0.5f) {
-				m_buttons[0] &= ~(unsigned char) (1 << (p_index - 8));
+				m_Buttons[0] &= ~(unsigned char) (1 << (p_index - 8));
 			}
 			else {
-				m_buttons[0] |= (unsigned char) (1 << (p_index - 8));
+				m_Buttons[0] |= (unsigned char) (1 << (p_index - 8));
 			}
 		}
 	}
@@ -49,16 +49,16 @@ struct cControlData {
 	// steps (* 1/127, then * 1/64: the axis read, then the turn rate); VC6 folds the pair into the PC's single
 	// 1/8128 constant. In FlyCamera these 4 calls are the inline sites after its record that make it call SetAxis
 	// like the original.
-	float GetAxis(int p_index) const { return m_d[p_index] * (1.0f / 127.0f); }
-	int GetLowButton(int p_bit) const { return (m_buttons[1] >> p_bit) & 1; }
+	float GetAxis(int p_index) const { return m_D[p_index] * (1.0f / 127.0f); }
+	int GetLowButton(int p_bit) const { return (m_Buttons[1] >> p_bit) & 1; }
 	// FUNCTION: LEGORACERS2 0x427470
 	void ClearData()
 	{
 		for (int i = 0; i < 2; i++) {
 			SetAxis(i, 0.0f);
 		}
-		m_buttons[0] = 0;
-		m_buttons[1] = 0;
+		m_Buttons[0] = 0;
+		m_Buttons[1] = 0;
 	}
 
 	// One-bit setters of the low button byte, used by the AI controllers that write their output into this record
@@ -67,63 +67,63 @@ struct cControlData {
 	void SetBit0(int p_v)
 	{
 		if (p_v) {
-			m_bit0 = 1;
+			m_Bit0 = 1;
 		}
 		else {
-			m_bit0 = 0;
+			m_Bit0 = 0;
 		}
 	}
 	void SetBit1(int p_v)
 	{
 		if (p_v) {
-			m_bit1 = 1;
+			m_Bit1 = 1;
 		}
 		else {
-			m_bit1 = 0;
+			m_Bit1 = 0;
 		}
 	}
 	void SetBit2(int p_v)
 	{
 		if (p_v) {
-			m_bit2 = 1;
+			m_Bit2 = 1;
 		}
 		else {
-			m_bit2 = 0;
+			m_Bit2 = 0;
 		}
 	}
 	void SetBit3(int p_v)
 	{
 		if (p_v) {
-			m_bit3 = 1;
+			m_Bit3 = 1;
 		}
 		else {
-			m_bit3 = 0;
+			m_Bit3 = 0;
 		}
 	}
 	void SetBit4(int p_v)
 	{
 		if (p_v) {
-			m_bit4 = 1;
+			m_Bit4 = 1;
 		}
 		else {
-			m_bit4 = 0;
+			m_Bit4 = 0;
 		}
 	}
 
 	union {
-		unsigned char m_buttons[2]; // 0x00 high byte first (PS2 HighButtons, LowButtons)
+		unsigned char m_Buttons[2]; // 0x00 high byte first (PS2 HighButtons, LowButtons)
 		struct {
 			unsigned char : 8;
-			unsigned char m_bit0 : 1; // 0x01 low button bits written by the AI
-			unsigned char m_bit1 : 1;
-			unsigned char m_bit2 : 1;
-			unsigned char m_bit3 : 1;
-			unsigned char m_bit4 : 1;
+			unsigned char m_Bit0 : 1; // 0x01 low button bits written by the AI
+			unsigned char m_Bit1 : 1;
+			unsigned char m_Bit2 : 1;
+			unsigned char m_Bit3 : 1;
+			unsigned char m_Bit4 : 1;
 		};
 	};
 	union {
-		short m_axes;           // 0x02
-		signed char m_d[2];     // 0x02 dx, dy
+		short m_Axes;           // 0x02
+		signed char m_D[2];     // 0x02 dx, dy
 	};
 };
 
@@ -136,29 +136,29 @@ inline void cControlData::SetAxis(int p_index, float p_value)
 	else if (p_value > 1.0f) {
 		p_value = 1.0f;
 	}
-	m_d[p_index] = (signed char) (int) (p_value * 127.0f);
+	m_D[p_index] = (signed char) (int) (p_value * 127.0f);
 }
 
 // SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled. PS2 DWARF (int fields, op165: int is
 // byte-neutral vs unsigned at every user): Buttons, EdgeButtons,
 // AxesBits, EdgeAxesBits. Also cLegoRacer's records at 0xb4 / 0xc8 (op165: the sAIAnalog / sAIAnalogRec twins folded).
 struct sEdgeControlData {
-	sEdgeControlData() { m_buttons = m_pressed = AxesBits = EdgeAxesBits = 0; }
+	sEdgeControlData() { Buttons = EdgeButtons = AxesBits = EdgeAxesBits = 0; }
 	// Zeroes the record from the last field down (cLegoRacer::InitialiseObject / UpdateObject; the PS2 constructor
 	// stores 0xc0 .. 0xb4 in the same order). UNSURE-NAME
 	void Clear()
 	{
 		EdgeAxesBits = 0;
 		AxesBits = 0;
-		m_pressed = 0;
-		m_buttons = 0;
+		EdgeButtons = 0;
+		Buttons = 0;
 	}
 
 	void CalculateEdgeValues(cControlData& p_raw);       // update from the raw input
 	void MergeControlData(const sEdgeControlData& p_other); // or the other record in
 
-	int m_buttons;      // 0x00
-	int m_pressed;      // 0x04 newly pressed buttons
+	int Buttons;      // 0x00
+	int EdgeButtons;      // 0x04 newly pressed buttons
 	int AxesBits;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
 	int EdgeAxesBits; // 0x0c
 };
@@ -177,7 +177,7 @@ public:
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	// Inline in the original (expanded in cSecondaryManager::InitialiseObject 0x4270a0): clears the mask, the four
 	// records (their constructors, in the array construction loop), then the raw mouse input.
-	cSecondaryControls() : m_enabled(0) {}
+	cSecondaryControls() : ControllersActive(0) {}
 	void Initialise();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
 	cSecondaryControls& SetControllerActive(int p_device);    // enable a device
 	int IsControllerActive(int p_device);             // is a device enabled
@@ -188,8 +188,8 @@ public:
 	unsigned int ReadButtons();                // buttons of the devices 0 - 2 ored
 	int GetPauseButton(eDeviceType p_set);     // a count from one of two key tables
 
-	unsigned int m_enabled; // 0x00 bit mask of enabled devices
-	sEdgeControlData m_devices[4]; // 0x04
+	unsigned int ControllersActive; // 0x00 bit mask of enabled devices
+	sEdgeControlData ControlData[4]; // 0x04
 	cControlData MouseControlData;                // 0x44 raw input of device 3 (the mouse)
 };
 

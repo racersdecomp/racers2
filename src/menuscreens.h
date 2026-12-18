@@ -32,7 +32,7 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max); // 0x426690
 
-	cTextString* m_texts[6]; // 0x48
+	cTextString* m_Texts[6]; // 0x48
 };
 
 // The object at 0x5544a8 (cMenuManager, GetMaxTrackNameWidth): gameview.h / gamemanager.h.
@@ -60,10 +60,10 @@ public:
 	virtual void End();                                   // 0x425d70: shut down
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x425dc0
 
-	int m_state;               // 0x48
-	sPoint m_pos;             // 0x4c
-	cTextString* m_texts[12]; // 0x54
-	cOverlay* m_sprite;  // 0x84
+	int m_State;               // 0x48
+	sPoint m_Pos;             // 0x4c
+	cTextString* m_Texts[12]; // 0x54
+	cOverlay* m_pSprite;  // 0x84
 };
 
 #endif // MENUSCREENS_H

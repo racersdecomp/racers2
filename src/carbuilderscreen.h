@@ -22,14 +22,14 @@ struct sBrickCreationWrapper;
 // Stand-in view of a saved car: GetDriverPos reads the record at [m_index] to find the seat.
 struct sCarBuilderRec {
 	int m_unk0x00[3];
-	int m_brick; // 0x0c UNSURE-NAME
-	int m_rot;   // 0x10 UNSURE-NAME
+	int m_Brick; // 0x0c UNSURE-NAME
+	int m_Rot;   // 0x10 UNSURE-NAME
 };
 
 struct sCarBuilderListEntry {
-	int m_index;               // 0x00
+	int m_Index;               // 0x00
 	int m_unk0x04[3];          // 0x04
-	sCarBuilderRec m_recs[1];  // 0x10
+	sCarBuilderRec m_Recs[1];  // 0x10
 };
 
 // Five ids, all -1 when unused.
@@ -42,7 +42,7 @@ struct sCarBuilderIds {
 		}
 	}
 
-	int m_ids[5];
+	int m_Ids[5];
 };
 
 // The menu item description the Make*MenuItem helpers fill in is cScrollingMenu::sInitScrollingMenuItem (scrollingmenu.h).
@@ -137,38 +137,38 @@ public:
 	int GetState(int& p_out);
 	int GetChooseBrickState();
 	int GetChassisIndexFromChassisName(char* p_name);
-	int GetChassisIndexFromChassisName(const sFileName& p_name) { return GetChassisIndexFromChassisName((char*) p_name.m_name); }
+	int GetChassisIndexFromChassisName(const sFileName& p_name) { return GetChassisIndexFromChassisName((char*) p_name.Name); }
 
-	int m_worlds; // 0x00 bit per world whose parts are offered, -1 for all. UNSURE-NAME
-	int m_player;                      // 0x04 index into the per-player data
-	eCarBuilderState m_state;          // 0x08
-	int m_racer;                       // 0x0c racer slot being built for. UNSURE-NAME
-	int m_flags;                       // 0x10 progress bits (4: building a custom car). UNSURE-NAME
-	int m_canGoBack;                   // 0x14 the back button is accepted. UNSURE-NAME
-	float m_timer;                     // 0x18 time in the current state. UNSURE-NAME
-	cFont* m_font;                     // 0x1c
-	cBrickManager* m_object;           // 0x20 PS2 pBrickManager
-	cCarDisplay* m_carDisplay;         // 0x24 UNSURE-NAME
-	int m_countA;                      // 0x28
-	int m_countB;                      // 0x2c
-	int m_selected;                    // 0x30
-	sBrickCreationWrapper* m_list[16]; // 0x34
-	cTextString* m_texts[4];           // 0x74 the four positioned labels
-	cTextString* m_counters[2];        // 0x84 the two counters (freed and cleared by their own loops)
-	cStaticOverlayManager m_menuA;     // 0x8c
-	cScrollingMenu m_menuB;            // 0x490
-	int m_pegTexture;                  // 0x279c blue peg tile, the menu background. UNSURE-NAME
-	int m_handles2[2];                 // 0x27a0
-	cCamera* m_ptrs2[2];               // 0x27a8
-	float m_orbitAngle;                // 0x27b0 UNSURE-NAME
-	float m_orbitSpeed;                // 0x27b4 UNSURE-NAME
-	cAmbientLight* m_ambientLight;     // 0x27b8 UNSURE-NAME
-	int m_ambientLightHandle;          // 0x27bc -1 when not borrowed. UNSURE-NAME
-	cDirectionalLight* m_ptrs3[3];     // 0x27c0
-	int m_handles3[3];                 // 0x27cc
-	cLegoMiniFig* m_miniFig;           // 0x27d8 the driver. UNSURE-NAME
-	int m_miniFigHandle;               // 0x27dc -1 when not borrowed. UNSURE-NAME
-	cModel** m_wheelModels;            // 0x27e0
+	int m_Worlds; // 0x00 bit per world whose parts are offered, -1 for all. UNSURE-NAME
+	int m_Player;                      // 0x04 index into the per-player data
+	eCarBuilderState m_State;          // 0x08
+	int m_Racer;                       // 0x0c racer slot being built for. UNSURE-NAME
+	int m_Flags;                       // 0x10 progress bits (4: building a custom car). UNSURE-NAME
+	int m_CanGoBack;                   // 0x14 the back button is accepted. UNSURE-NAME
+	float m_Timer;                     // 0x18 time in the current state. UNSURE-NAME
+	cFont* m_pFont;                     // 0x1c
+	cBrickManager* m_pObject;           // 0x20 PS2 pBrickManager
+	cCarDisplay* m_pCarDisplay;         // 0x24 UNSURE-NAME
+	int m_CountA;                      // 0x28
+	int m_CountB;                      // 0x2c
+	int m_Selected;                    // 0x30
+	sBrickCreationWrapper* m_List[16]; // 0x34
+	cTextString* m_Texts[4];           // 0x74 the four positioned labels
+	cTextString* m_Counters[2];        // 0x84 the two counters (freed and cleared by their own loops)
+	cStaticOverlayManager m_MenuA;     // 0x8c
+	cScrollingMenu m_MenuB;            // 0x490
+	int m_PegTexture;                  // 0x279c blue peg tile, the menu background. UNSURE-NAME
+	int m_Handles2[2];                 // 0x27a0
+	cCamera* m_Ptrs2[2];               // 0x27a8
+	float m_OrbitAngle;                // 0x27b0 UNSURE-NAME
+	float m_OrbitSpeed;                // 0x27b4 UNSURE-NAME
+	cAmbientLight* m_pAmbientLight;     // 0x27b8 UNSURE-NAME
+	int m_AmbientLightHandle;          // 0x27bc -1 when not borrowed. UNSURE-NAME
+	cDirectionalLight* m_Ptrs3[3];     // 0x27c0
+	int m_Handles3[3];                 // 0x27cc
+	cLegoMiniFig* m_pMiniFig;           // 0x27d8 the driver. UNSURE-NAME
+	int m_MiniFigHandle;               // 0x27dc -1 when not borrowed. UNSURE-NAME
+	cModel** m_ppWheelModels;            // 0x27e0
 	int GetBrickRootName(char*, char*); // PS2 (no PC body; return type assumed)
 	int GetCarBuilderWorldDir(int, char*); // PS2 (no PC body; return type assumed)
 };

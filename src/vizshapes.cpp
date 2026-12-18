@@ -376,23 +376,23 @@ int ArrowInitialised = VizArrowGeneric((Vector*) vzArrowV, vzArrowVnum, (unsigne
 // FUNCTION: LEGORACERS2 0x5028d0
 void cVizBatch::Reset(int p_count, void* p_data, int p_stride)
 {
-	m_count = p_count;
-	m_data = p_data;
-	m_stride = p_stride;
+	m_Count = p_count;
+	m_pData = p_data;
+	m_Stride = p_stride;
 }
 
 // FUNCTION: LEGORACERS2 0x5028f0
 void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
-	if (FUN_inline_Buffer()->Open(p_a, m_count, 1, 0) == 1) {
+	if (FUN_inline_Buffer()->Open(p_a, m_Count, 1, 0) == 1) {
 		cBGRA colour;
-		colour.m_red = p_colour.m_r;
-		colour.m_green = p_colour.m_g;
-		colour.m_blue = p_colour.m_b;
-		colour.m_alpha = p_colour.m_a;
-		char* data = (char*) m_data;
+		colour.Red = p_colour.Red;
+		colour.Green = p_colour.Green;
+		colour.Blue = p_colour.Blue;
+		colour.Alpha = p_colour.Alpha;
+		char* data = (char*) m_pData;
 		FUN_inline_Buffer()->SetVertex(p_a);
-		for (int i = 0; i < m_count; i++) {
+		for (int i = 0; i < m_Count; i++) {
 			Vector position = *(Vector*) data;
 			if (p_transform2) {
 				p_transform2->Transform(&position);
@@ -403,7 +403,7 @@ void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhys
 			cTextureUV uv(0.0f, 0.0f);
 			FUN_inline_Buffer()->SetTextureCoord(0, uv);
 			FUN_inline_Buffer()->SetNextVertex();
-			data += m_stride;
+			data += m_Stride;
 		}
 		FUN_inline_Buffer()->Close(1);
 	}
@@ -418,15 +418,15 @@ cVizBatch::cVizBatch()
 // FUNCTION: LEGORACERS2 0x502a10 FOLDED
 void cVizBatch::SetBuffer(void* p_buffer)
 {
-	m_buffer = p_buffer;
+	m_pBuffer = p_buffer;
 }
 
 // FUNCTION: LEGORACERS2 0x502a20
 void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
-	if (p_count + m_count <= FUN_inline_Buffer()->m_maxIndices / 3) {
-		if (FUN_inline_Buffer()->Open(0, (p_count + m_count) * 3, 1) == 1) {
-			FUN_inline_Buffer()->StackTriangles((unsigned short*) m_data, m_count, p_a, m_stride, p_flip);
+	if (p_count + m_Count <= FUN_inline_Buffer()->m_maxIndices / 3) {
+		if (FUN_inline_Buffer()->Open(0, (p_count + m_Count) * 3, 1) == 1) {
+			FUN_inline_Buffer()->StackTriangles((unsigned short*) m_pData, m_Count, p_a, m_Stride, p_flip);
 			FUN_inline_Buffer()->Close(1, 1);
 		}
 	}
@@ -439,14 +439,14 @@ void cPrimitiveBuffer::StackTriangles(unsigned short* p_indices, int p_count, in
 		unsigned short* indices = p_indices + 1;
 		for (int i = p_count; i > 0; i--) {
 			if (p_flip == 0) {
-				*m_currentIndices++ = indices[-1] + p_base;
-				*m_currentIndices++ = indices[0] + p_base;
-				*m_currentIndices++ = indices[1] + p_base;
+				*m_pCurrentIndices++ = indices[-1] + p_base;
+				*m_pCurrentIndices++ = indices[0] + p_base;
+				*m_pCurrentIndices++ = indices[1] + p_base;
 			}
 			else {
-				*m_currentIndices++ = indices[-1] + p_base;
-				*m_currentIndices++ = indices[1] + p_base;
-				*m_currentIndices++ = indices[0] + p_base;
+				*m_pCurrentIndices++ = indices[-1] + p_base;
+				*m_pCurrentIndices++ = indices[1] + p_base;
+				*m_pCurrentIndices++ = indices[0] + p_base;
 			}
 			indices = (unsigned short*) ((char*) indices + p_stride);
 		}
@@ -455,56 +455,56 @@ void cPrimitiveBuffer::StackTriangles(unsigned short* p_indices, int p_count, in
 
 // FUNCTION: LEGORACERS2 0x502b30
 vzPhysics::vzPhysics(const Vector& p_translation, const Matrix& p_rotation, const Vector& p_scale)
-	: m_translation(p_translation), m_rotation(p_rotation), m_scale(p_scale)
+	: m_Translation(p_translation), m_Rotation(p_rotation), m_Scale(p_scale)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x502b80
 void vzPhysics::Transform(Vector& p_vector, Matrix& p_matrix)
 {
-	p_vector.m_x = m_scale.m_x * p_vector.m_x;
-	p_vector.m_y = m_scale.m_y * p_vector.m_y;
-	p_vector.m_z = m_scale.m_z * p_vector.m_z;
-	p_vector *= m_rotation;
-	p_vector.m_x = p_vector.m_x + m_translation.m_x;
-	p_vector.m_y = m_translation.m_y + p_vector.m_y;
-	p_vector.m_z = m_translation.m_z + p_vector.m_z;
+	p_vector.m_x = m_Scale.m_x * p_vector.m_x;
+	p_vector.m_y = m_Scale.m_y * p_vector.m_y;
+	p_vector.m_z = m_Scale.m_z * p_vector.m_z;
+	p_vector *= m_Rotation;
+	p_vector.m_x = p_vector.m_x + m_Translation.m_x;
+	p_vector.m_y = m_Translation.m_y + p_vector.m_y;
+	p_vector.m_z = m_Translation.m_z + p_vector.m_z;
 	Matrix copy = p_matrix;
-	p_matrix.GetMatMul(m_rotation, copy);
+	p_matrix.GetMatMul(m_Rotation, copy);
 }
 
 // FUNCTION: LEGORACERS2 0x502bf0
 void vzPhysics::InverseTransform(Vector& p_vector)
 {
-	p_vector.m_x = p_vector.m_x - m_translation.m_x;
-	p_vector.m_y = p_vector.m_y - m_translation.m_y;
-	p_vector.m_z = p_vector.m_z - m_translation.m_z;
-	p_vector.TransposedMatMul(m_rotation);
-	p_vector.m_x = p_vector.m_x / m_scale.m_x;
-	p_vector.m_y = p_vector.m_y / m_scale.m_y;
-	p_vector.m_z = p_vector.m_z / m_scale.m_z;
+	p_vector.m_x = p_vector.m_x - m_Translation.m_x;
+	p_vector.m_y = p_vector.m_y - m_Translation.m_y;
+	p_vector.m_z = p_vector.m_z - m_Translation.m_z;
+	p_vector.TransposedMatMul(m_Rotation);
+	p_vector.m_x = p_vector.m_x / m_Scale.m_x;
+	p_vector.m_y = p_vector.m_y / m_Scale.m_y;
+	p_vector.m_z = p_vector.m_z / m_Scale.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x502c40
 void vzPhysics::Transform(Vector* p_vector)
 {
-	p_vector->m_x = m_scale.m_x * p_vector->m_x;
-	p_vector->m_y = m_scale.m_y * p_vector->m_y;
-	p_vector->m_z = m_scale.m_z * p_vector->m_z;
-	*p_vector *= m_rotation;
-	p_vector->m_x = p_vector->m_x + m_translation.m_x;
-	p_vector->m_y = m_translation.m_y + p_vector->m_y;
-	p_vector->m_z = m_translation.m_z + p_vector->m_z;
+	p_vector->m_x = m_Scale.m_x * p_vector->m_x;
+	p_vector->m_y = m_Scale.m_y * p_vector->m_y;
+	p_vector->m_z = m_Scale.m_z * p_vector->m_z;
+	*p_vector *= m_Rotation;
+	p_vector->m_x = p_vector->m_x + m_Translation.m_x;
+	p_vector->m_y = m_Translation.m_y + p_vector->m_y;
+	p_vector->m_z = m_Translation.m_z + p_vector->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x502c90
 int vzVertexPack::Overflow(int p_count)
 {
-	return m_count + p_count > FUN_inline_Buffer()->GetNumVertices();
+	return m_Count + p_count > FUN_inline_Buffer()->GetNumVertices();
 }
 
 // FUNCTION: LEGORACERS2 0x502cc0
 int vzTrianglePack::Overflow(int p_count)
 {
-	return m_count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
+	return m_Count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
 }

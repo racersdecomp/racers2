@@ -35,10 +35,10 @@ static const float k_unk0x5303f8 = 1.8f;
 static const float k_unk0x53041c = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x5619f0
-float BottomRowOffset2X = AlphabetGridGap.m_x * 3.0f; // offsets of the second and third button
+float BottomRowOffset2X = AlphabetGridGap.m_X * 3.0f; // offsets of the second and third button
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5619f4
-float BottomRowOffset3X = AlphabetGridGap.m_x * 1.25f;
+float BottomRowOffset3X = AlphabetGridGap.m_X * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
 const sPoint BottomRowSpaceBarSize(0.25f, 1.0f / 24.0f); // size of the first button
@@ -52,32 +52,32 @@ const sPoint BottomRowButtonSize(1.0f / 16.0f, 1.0f / 12.0f); // size of the oth
 struct sNameTextDesc : sTextStringProps {
 	sNameTextDesc()
 	{
-		m_color = 0xffffffff;
-		m_flags = 0;
-		m_scale = 1.0f;
-		m_speed = 0;
-		m_viewport = tOverlayCameraFull;
-		m_clip[0] = sPoint(0.0f, 0.0f);
-		m_clip[1] = sPoint(1.0f, 1.0f);
+		Colour = 0xffffffff;
+		TextFlags = 0;
+		Scale = 1.0f;
+		WorkTime = 0;
+		OverlayCamera = tOverlayCameraFull;
+		ClipWindow[0] = sPoint(0.0f, 0.0f);
+		ClipWindow[1] = sPoint(1.0f, 1.0f);
 	}
 };
 
 // FUNCTION: LEGORACERS2 0x4243b0
 cNameEntry::cNameEntry()
-    : cMenuItem(-1), m_mouse(-1.0f, -1.0f), m_hoverRow(-1), m_hoverCol(-1), m_lastKey(-1)
+    : cMenuItem(-1), m_Mouse(-1.0f, -1.0f), m_HoverRow(-1), m_HoverCol(-1), m_LastKey(-1)
 {
 	int i;
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
-			m_keys[i][j] = 0;
+			m_Keys[i][j] = 0;
 		}
 	}
 	for (i = 0; i < 3; i++) {
-		m_sprites[i] = 0;
+		m_Sprites[i] = 0;
 	}
 	for (i = 0; i < 8; i++) {
-		m_nameText[i] = 0;
-		m_cursorText[i] = 0;
+		m_NameText[i] = 0;
+		m_CursorText[i] = 0;
 	}
 }
 
@@ -89,27 +89,27 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 	// the exit test, no down-counter) reproduce the original frame (0x424430 81.6 -> 89.7).
 	sPoint pos;
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
+	Id = p_id;
+	Wrap = p_wrap;
 
 	sNameTextDesc desc;
-	desc.m_font = m_font;
-	desc.m_layer = 9;
+	desc.m_font = pFont;
+	desc.Layer = 9;
 
 	int i;
 	int j;			// also the letters-per-row count below: the original shares one variable (res5, ilsolve E1)
 	for (i = 0; i < 8; i++) {
-		m_nameText[i] = g_overlayManager.GetTextString(desc, -1);
-		m_cursorText[i] = g_overlayManager.GetTextString(desc, -1);
+		m_NameText[i] = g_overlayManager.GetTextString(desc, -1);
+		m_CursorText[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (j = 0; j < 10; j++) {
-			m_keys[i][j] = g_overlayManager.GetTextString(desc, -1);
+			m_Keys[i][j] = g_overlayManager.GetTextString(desc, -1);
 		}
 	}
 
 	wchar_t* letters;
-	cLocalisationStringsManager* loc = g_overlayManager.m_pLocalisationManager;
+	cLocalisationStringsManager* loc = g_overlayManager.pLocalisationManager;
 	if (loc->GetString(0xb5, letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
@@ -117,137 +117,137 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		}
 		int length = end - letters;
 		int rows = (length + 9) / 10;
-		m_rows = rows;
+		m_Rows = rows;
 		j = length / rows;
 		i = j & 1;		// i reused as the odd-row flag (the frame slot and the early `and` need it, 100)
 		int acc = 0;
 		int row;
 		int remainder = length - rows * j;
-		float startX = p_pos.m_x - k_unk0x53041c * AlphabetGridGap.m_x;
-		pos.m_y = k_unk0x5303e0 + p_pos.m_y;
+		float startX = p_pos.m_X - k_unk0x53041c * AlphabetGridGap.m_X;
+		pos.m_Y = k_unk0x5303e0 + p_pos.m_Y;
 		int skip = (10 - j) >> 1;
 		const wchar_t* letter = letters;
 
 		for (row = 0; row < 4; row++) {
-			pos.m_x = startX;
+			pos.m_X = startX;
 			if (i) {
-				pos.m_x = AlphabetGridGap.m_x * 0.5f + startX;
+				pos.m_X = AlphabetGridGap.m_X * 0.5f + startX;
 			}
 			length = 0;		// length reused as this row's letter count (shared in the original, res5)
-			if (row < m_rows) {
+			if (row < m_Rows) {
 				length = j;
 				acc += remainder;
-				if (acc >= m_rows) {
+				if (acc >= m_Rows) {
 					length = j + 1;
-					acc -= m_rows;
-					pos.m_x = pos.m_x - AlphabetGridGap.m_x * 0.5f;
+					acc -= m_Rows;
+					pos.m_X = pos.m_X - AlphabetGridGap.m_X * 0.5f;
 				}
 			}
 			for (int col = 0; col < 10; col++) {
 				if (col >= skip && col < skip + length) {
 					wchar_t text[2];
 					text[0] = *letter;
-					m_grid[row][col] = text[0];
+					m_Grid[row][col] = text[0];
 					letter++;
 					text[1] = 0;
-					m_keys[row][col]->SetPosition(pos, -1);
-					m_keys[row][col]->SetText(text, 1, 0);
+					m_Keys[row][col]->SetPosition(pos, -1);
+					m_Keys[row][col]->SetText(text, 1, 0);
 				}
 				else {
-					m_grid[row][col] = 0;
-					m_keys[row][col]->SetText(-1, 0, 0);
+					m_Grid[row][col] = 0;
+					m_Keys[row][col]->SetText(-1, 0, 0);
 				}
-				pos.m_x = pos.m_x + AlphabetGridGap.m_x;
+				pos.m_X = pos.m_X + AlphabetGridGap.m_X;
 			}
-			if (row < m_rows - 1) {
-				pos.m_y = pos.m_y + AlphabetGridGap.m_y;
+			if (row < m_Rows - 1) {
+				pos.m_Y = pos.m_Y + AlphabetGridGap.m_Y;
 			}
 		}
 
-		pos.m_y = pos.m_y + AlphabetGridGap.m_y;
-		pos.m_x = startX;
+		pos.m_Y = pos.m_Y + AlphabetGridGap.m_Y;
+		pos.m_X = startX;
 		for (int digit = 0; digit < 10; digit++) {
-			m_grid[m_rows][digit] = digit + 0x30;
+			m_Grid[m_Rows][digit] = digit + 0x30;
 			wchar_t text[2];
-			text[0] = m_grid[m_rows][digit];
+			text[0] = m_Grid[m_Rows][digit];
 			text[1] = 0;
-			m_keys[m_rows][digit]->SetPosition(pos, -1);
-			m_keys[m_rows][digit]->SetText(text, 1, 0);
-			pos.m_x = pos.m_x + AlphabetGridGap.m_x;
+			m_Keys[m_Rows][digit]->SetPosition(pos, -1);
+			m_Keys[m_Rows][digit]->SetText(text, 1, 0);
+			pos.m_X = pos.m_X + AlphabetGridGap.m_X;
 		}
 
-		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+		cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 		sOverlayProps spriteDesc;
-		spriteDesc.m_mode = tOverlayFlagCentred;
-		spriteDesc.m_transparency = tAdditiveAlphaOptimised;
+		spriteDesc.OverlayFlags = tOverlayFlagCentred;
+		spriteDesc.Transparency = tAdditiveAlphaOptimised;
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(spriteDesc);
-			m_sprites[i] = sprite;
+			m_Sprites[i] = sprite;
 			sprite->SetTextureRect(*table->FUN_inline_Entry(0xaf + i));
-			m_sprites[i]->SetLayer(9);
-			m_sprites[i]->SetVisibility(1);
+			m_Sprites[i]->SetLayer(9);
+			m_Sprites[i]->SetVisibility(1);
 			if (i == tNameEntryButtonOk) {
-				m_sprites[tNameEntryButtonOk]->SetAlpha(0x7f);
+				m_Sprites[tNameEntryButtonOk]->SetAlpha(0x7f);
 			}
 		}
 
-		pos.m_x = p_pos.m_x;
-		pos.m_y = pos.m_y + k_unk0x5303e4;
-		m_sprites[tNameEntryButtonSpace]->SetPosition(pos);
-		m_sprites[tNameEntryButtonSpace]->SetSize(BottomRowSpaceBarSize);
-		pos.m_x = pos.m_x + BottomRowOffset2X;
-		m_sprites[tNameEntryButtonBackspace]->SetPosition(pos);
-		m_sprites[tNameEntryButtonBackspace]->SetSize(BottomRowButtonSize);
-		pos.m_x = pos.m_x + BottomRowOffset3X;
-		m_sprites[tNameEntryButtonOk]->SetPosition(pos);
-		m_sprites[tNameEntryButtonOk]->SetSize(BottomRowButtonSize);
+		pos.m_X = p_pos.m_X;
+		pos.m_Y = pos.m_Y + k_unk0x5303e4;
+		m_Sprites[tNameEntryButtonSpace]->SetPosition(pos);
+		m_Sprites[tNameEntryButtonSpace]->SetSize(BottomRowSpaceBarSize);
+		pos.m_X = pos.m_X + BottomRowOffset2X;
+		m_Sprites[tNameEntryButtonBackspace]->SetPosition(pos);
+		m_Sprites[tNameEntryButtonBackspace]->SetSize(BottomRowButtonSize);
+		pos.m_X = pos.m_X + BottomRowOffset3X;
+		m_Sprites[tNameEntryButtonOk]->SetPosition(pos);
+		m_Sprites[tNameEntryButtonOk]->SetSize(BottomRowButtonSize);
 
-		m_len = 0;
-		wchar_t* dest = m_name;
+		m_Len = 0;
+		wchar_t* dest = m_Name;
 		const wchar_t* src = p_name;
 		do {
 			*dest = *src;
-			m_len++;
+			m_Len++;
 			dest++;
 		} while (*src++ != 0);
-		m_len--;
+		m_Len--;
 
-		float rowX = p_pos.m_x - k_unk0x5303e8 * 3.5f;
-		pos.m_x = rowX;
-		pos.m_y = pos.m_y + k_unk0x5303ec;
+		float rowX = p_pos.m_X - k_unk0x5303e8 * 3.5f;
+		pos.m_X = rowX;
+		pos.m_Y = pos.m_Y + k_unk0x5303ec;
 		wchar_t text[2];
 		text[1] = 0;
 		for (i = 0; i < 8; i++) {
-			if (i < m_len) {
-				text[0] = m_name[i];
+			if (i < m_Len) {
+				text[0] = m_Name[i];
 			}
 			else {
 				text[0] = 0;
 			}
-			m_nameText[i]->SetText(text, 1, 0);
-			m_nameText[i]->SetScale(k_unk0x5303f0);
-			m_nameText[i]->SetPosition(pos, -1);
-			pos.m_x = pos.m_x + k_unk0x5303e8;
+			m_NameText[i]->SetText(text, 1, 0);
+			m_NameText[i]->SetScale(k_unk0x5303f0);
+			m_NameText[i]->SetPosition(pos, -1);
+			pos.m_X = pos.m_X + k_unk0x5303e8;
 		}
 
-		pos.m_y = pos.m_y + k_unk0x5303f4;
-		pos.m_x = rowX;
+		pos.m_Y = pos.m_Y + k_unk0x5303f4;
+		pos.m_X = rowX;
 		for (i = 0; i < 8; i++) {
-			m_cursorText[i]->SetText((unsigned char*) "-", 1, 0);
-			m_cursorText[i]->SetScale(k_unk0x5303f8);
-			m_cursorText[i]->SetPosition(pos, -1);
-			pos.m_x = pos.m_x + k_unk0x5303e8;
+			m_CursorText[i]->SetText((unsigned char*) "-", 1, 0);
+			m_CursorText[i]->SetScale(k_unk0x5303f8);
+			m_CursorText[i]->SetPosition(pos, -1);
+			pos.m_X = pos.m_X + k_unk0x5303e8;
 		}
 
-		m_row = 5;
-		m_col = tNameEntryButtonOk;
-		m_done = 0;
+		m_Row = 5;
+		m_Col = tNameEntryButtonOk;
+		m_Done = 0;
 		HighlightActiveChars(1);
 		HighlightUnderString(1);
-		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
-		if (cursor != 0 && cursor->m_enabled != 0) {
-			cursor->GetCursorPosition(m_mouse);
-			GetMouseActiveChar(m_hoverRow, m_hoverCol, cursor);
+		cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
+		if (cursor != 0 && cursor->m_Active != 0) {
+			cursor->GetCursorPosition(m_Mouse);
+			GetMouseActiveChar(m_HoverRow, m_HoverCol, cursor);
 		}
 		FindMenuItemBounds();
 	}
@@ -256,7 +256,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 // FUNCTION: LEGORACERS2 0x424b10
 void cNameEntry::End()
 {
-	cOverlay** sprite = &m_sprites[2];
+	cOverlay** sprite = &m_Sprites[2];
 	int i;
 	for (i = 0; i < 3; i++, sprite--) {
 		if (*sprite != 0) {
@@ -265,7 +265,7 @@ void cNameEntry::End()
 		}
 	}
 
-	cTextString** key = &m_keys[4][9];
+	cTextString** key = &m_Keys[4][9];
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++, key--) {
 			if (*key != 0) {
@@ -276,13 +276,13 @@ void cNameEntry::End()
 	}
 
 	for (i = 7; i >= 0; i--) {
-		if (m_cursorText[i] != 0) {
-			m_cursorText[i]->Free();
-			m_cursorText[i] = 0;
+		if (m_CursorText[i] != 0) {
+			m_CursorText[i]->Free();
+			m_CursorText[i] = 0;
 		}
-		if (m_nameText[i] != 0) {
-			m_nameText[i]->Free();
-			m_nameText[i] = 0;
+		if (m_NameText[i] != 0) {
+			m_NameText[i]->Free();
+			m_NameText[i] = 0;
 		}
 	}
 
@@ -298,15 +298,15 @@ void cNameEntry::AddNameChar(int p_row, int p_col)
 		ch = 0x20;
 	}
 	else {
-		ch = m_grid[p_row][p_col];
+		ch = m_Grid[p_row][p_col];
 	}
-	m_name[m_len] = ch;
-	m_name[m_len + 1] = 0;
+	m_Name[m_Len] = ch;
+	m_Name[m_Len + 1] = 0;
 	wchar_t text[2];
 	text[0] = ch;
 	text[1] = 0;
-	m_nameText[m_len]->SetText(text, 9, 0);
-	m_len++;
+	m_NameText[m_Len]->SetText(text, 9, 0);
+	m_Len++;
 	HighlightUnderString(1);
 }
 
@@ -314,9 +314,9 @@ void cNameEntry::AddNameChar(int p_row, int p_col)
 void cNameEntry::DeleteNameChar()
 {
 	HighlightUnderString(0);
-	m_len--;
-	m_name[m_len] = 0;
-	m_nameText[m_len]->SetText(-1, 0, 0);
+	m_Len--;
+	m_Name[m_Len] = 0;
+	m_NameText[m_Len]->SetText(-1, 0, 0);
 	HighlightUnderString(1);
 }
 
@@ -325,7 +325,7 @@ void cNameEntry::HighlightActiveChars(int p_on)
 {
 	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
-		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
+		if ((~gTheGameManager.pMenuManager->ActivePlayers & 1) == 0) {
 			colour = NiceRedColour;
 		}
 		else {
@@ -333,16 +333,16 @@ void cNameEntry::HighlightActiveChars(int p_on)
 		}
 	}
 
-	if (m_row == 5) {
-		cOverlay* sprite = m_sprites[m_col];
-		if (m_col == tNameEntryButtonOk) {
+	if (m_Row == 5) {
+		cOverlay* sprite = m_Sprites[m_Col];
+		if (m_Col == tNameEntryButtonOk) {
 			sprite->SetAlpha((p_on != 0) ? 0xff : 0x7f);
 			return;
 		}
 		sprite->SetColour(colour);
 		return;
 	}
-	m_keys[m_row][m_col]->SetColour(colour);
+	m_Keys[m_Row][m_Col]->SetColour(colour);
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
@@ -350,7 +350,7 @@ void cNameEntry::HighlightUnderString(int p_on)
 {
 	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
-		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
+		if ((~gTheGameManager.pMenuManager->ActivePlayers & 1) == 0) {
 			colour = NiceRedColour;
 		}
 		else {
@@ -358,8 +358,8 @@ void cNameEntry::HighlightUnderString(int p_on)
 		}
 	}
 
-	if (m_len < 8) {
-		m_cursorText[m_len]->SetColour(colour);
+	if (m_Len < 8) {
+		m_CursorText[m_Len]->SetColour(colour);
 	}
 }
 
@@ -367,38 +367,38 @@ void cNameEntry::HighlightUnderString(int p_on)
 int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 {
 	p_out = -1;
-	int row = m_row;
+	int row = m_Row;
 	int click = 0;
-	int col = m_col;
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
+	int col = m_Col;
+	cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
 	int rightClick = 0;
-	if (cursor != 0 && cursor->m_enabled != 0) {
-		if (cursor->m_pressed & 1) {
+	if (cursor != 0 && cursor->m_Active != 0) {
+		if (cursor->EdgeButtons & 1) {
 			click = 1;
 		}
-		if (cursor->m_pressed & 2) {
+		if (cursor->EdgeButtons & 2) {
 			rightClick = 1;
 		}
-		GetMouseActiveChar(m_hoverRow, m_hoverCol, cursor);
-		if (m_hoverRow != -1 && m_hoverCol != -1) {
+		GetMouseActiveChar(m_HoverRow, m_HoverCol, cursor);
+		if (m_HoverRow != -1 && m_HoverCol != -1) {
 			cursor->SetCursorActive(1);
 		}
 		sPoint mouse;
 		cursor->GetCursorPosition(mouse);
-		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
-			if (m_hoverRow != -1 && m_hoverCol != -1) {
-				row = m_hoverRow;
-				col = m_hoverCol;
-				if (row != m_row || col != m_col) {
+		if (AbsBits(m_Mouse.m_X - mouse.m_X) > 0.0001f || AbsBits(m_Mouse.m_Y - mouse.m_Y) > 0.0001f || click != 0) {
+			if (m_HoverRow != -1 && m_HoverCol != -1) {
+				row = m_HoverRow;
+				col = m_HoverCol;
+				if (row != m_Row || col != m_Col) {
 					HighlightActiveChars(0);
-					m_row = row;
-					m_col = col;
+					m_Row = row;
+					m_Col = col;
 					HighlightActiveChars(1);
 					p_out = 3;
 				}
 			}
-			m_mouse.m_x = mouse.m_x;
-			m_mouse.m_y = mouse.m_y;
+			m_Mouse.m_X = mouse.m_X;
+			m_Mouse.m_Y = mouse.m_Y;
 		}
 	}
 
@@ -406,15 +406,15 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 	if (stick & 0xc) {
 		row += (stick & 4) ? -1 : 1;
 		if (row < 0) {
-			row = (m_wrap != 0) ? 5 : 0;
+			row = (Wrap != 0) ? 5 : 0;
 		}
-		else if (row > m_rows) {
-			if (m_row == 5) {
+		else if (row > m_Rows) {
+			if (m_Row == 5) {
 				if (row < 5) {
-					row = m_rows;
+					row = m_Rows;
 				}
 				else {
-					row = (m_wrap != 0) ? 0 : 5;
+					row = (Wrap != 0) ? 0 : 5;
 				}
 			}
 			else {
@@ -422,24 +422,24 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 			}
 		}
 
-		if (row != m_row) {
+		if (row != m_Row) {
 			if (row == 5) {
 				p_out = 3;
 				col = tNameEntryButtonSpace;
 			}
 			else {
-				if (m_row == 5) {
+				if (m_Row == 5) {
 					int columns[3];
 					columns[0] = 4;
 					columns[1] = 8;
 					columns[2] = 9;
-					col = columns[m_col];
+					col = columns[m_Col];
 				}
-				if (m_grid[row][col] == 0) {
+				if (m_Grid[row][col] == 0) {
 					int step = ((col > 5) ? -2 : 0) + 1;
 					do {
 						col += step;
-					} while (m_grid[row][col] == 0);
+					} while (m_Grid[row][col] == 0);
 				}
 				p_out = 3;
 			}
@@ -449,10 +449,10 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		int step = ((stick & 1) ? -2 : 0) + 1;
 		do {
 			int count = 10;
-			int wrap = m_wrap;
+			int wrap = Wrap;
 			if (row == 5) {
 				count = 3;
-				if (m_len == 0) {
+				if (m_Len == 0) {
 					wrap = 0;
 					count = 2;
 				}
@@ -463,7 +463,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 					col = count - 1;
 				}
 				else {
-					col = m_col;
+					col = m_Col;
 				}
 			}
 			else if (col > count - 1) {
@@ -471,18 +471,18 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 					col = 0;
 				}
 				else {
-					col = m_col;
+					col = m_Col;
 				}
 			}
-		} while (row != 5 && m_grid[row][col] == 0);
+		} while (row != 5 && m_Grid[row][col] == 0);
 
-		if (col != m_col) {
+		if (col != m_Col) {
 			p_out = 3;
 		}
 	}
 	else {
-		unsigned int pressed = p_input.m_pressed;
-		if ((pressed & 1) == 0 && (click == 0 || m_hoverRow != m_row || m_hoverCol != m_col)) {
+		unsigned int pressed = p_input.EdgeButtons;
+		if ((pressed & 1) == 0 && (click == 0 || m_HoverRow != m_Row || m_HoverCol != m_Col)) {
 			if ((pressed & 0x202) != 0 || rightClick != 0) {
 				p_out = 1;
 				return 1;
@@ -491,10 +491,10 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 		else {
 			int typed = 0;
-			if (m_row == 5) {
-				switch (m_col) {
+			if (m_Row == 5) {
+				switch (m_Col) {
 				case tNameEntryButtonBackspace:
-					if (m_len != 0) {
+					if (m_Len != 0) {
 						DeleteNameChar();
 						p_out = 1;
 					}
@@ -503,8 +503,8 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 					}
 					break;
 				case tNameEntryButtonOk:
-					if (m_len != 0) {
-						m_done = 1;
+					if (m_Len != 0) {
+						m_Done = 1;
 						p_out = 0;
 					}
 					else {
@@ -522,8 +522,8 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 
 			if (typed) {
 				p_out = 0;
-				AddNameChar(m_row, m_col);
-				if (m_len >= 8) {
+				AddNameChar(m_Row, m_Col);
+				if (m_Len >= 8) {
 					row = 5;
 					col = tNameEntryButtonOk;
 				}
@@ -532,10 +532,10 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 	}
 
 	if (p_out != -1) {
-		if (m_len < 8 || (row == 5 && col != tNameEntryButtonSpace)) {
+		if (m_Len < 8 || (row == 5 && col != tNameEntryButtonSpace)) {
 			HighlightActiveChars(0);
-			m_row = row;
-			m_col = col;
+			m_Row = row;
+			m_Col = col;
 			HighlightActiveChars(1);
 		}
 		else {
@@ -543,7 +543,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 	}
 
-	return (m_done != 0) ? 2 : 0;
+	return (m_Done != 0) ? 2 : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4251e0
@@ -563,20 +563,20 @@ void cNameEntry::CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col)
 	}
 
 	if (key < 0) {
-		m_lastKey = -1;
+		m_LastKey = -1;
 		return;
 	}
 
-	if (key == m_lastKey) {
+	if (key == m_LastKey) {
 		return;
 	}
 
-	m_lastKey = key;
+	m_LastKey = key;
 	if (key == 0xe) {
-		if (m_len > 0) {
+		if (m_Len > 0) {
 			p_out = 0;
 			DeleteNameChar();
-			if (m_len == 0) {
+			if (m_Len == 0) {
 				p_row = 5;
 				p_col = tNameEntryButtonBackspace;
 				return;
@@ -636,13 +636,13 @@ void cNameEntry::CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col)
 			col = tNameEntryButtonSpace;
 		}
 		else {
-			row = m_rows;
+			row = m_Rows;
 		}
 	}
 	else {
 		sMapping pair;
-		pair.m_kind = 0;
-		pair.m_value = key;
+		pair.Kind = 0;
+		pair.Value = key;
 		const wchar_t* text = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, pair);
 		if (text == 0) {
 			return;
@@ -668,16 +668,16 @@ void cNameEntry::CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col)
 		// `cmp; jg exit; jmp top` (a for loop, a top-tested for (;;) or a while loop end in `jle top`).
 		int found = 0;
 		int r = 0;
-		if (m_rows >= 0) {
+		if (m_Rows >= 0) {
 			do {
 				for (col = 0; col < 10; col++) {
-					if (m_grid[r][col] == ch) {
+					if (m_Grid[r][col] == ch) {
 						row = r;
 						found = 1;
 						break;
 					}
 				}
-			} while (!found && ++r <= m_rows);
+			} while (!found && ++r <= m_Rows);
 		}
 		if (!found) {
 			return;
@@ -688,7 +688,7 @@ void cNameEntry::CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col)
 		return;
 	}
 
-	if (m_len < 8) {
+	if (m_Len < 8) {
 		p_out = 0;
 		AddNameChar(row, col);
 		p_row = 5;
@@ -701,8 +701,8 @@ void cNameEntry::CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col)
 // FUNCTION: LEGORACERS2 0x425460
 wchar_t* cNameEntry::GetName()
 {
-	if (m_done != 0) {
-		return m_name;
+	if (m_Done != 0) {
+		return m_Name;
 	}
 	return 0;
 }
@@ -712,11 +712,11 @@ void cNameEntry::GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl*
 {
 	p_row = -1;
 	p_col = -1;
-	if (m_len < 8) {
+	if (m_Len < 8) {
 		for (int row = 0; row < 5; row++) {
 			for (int col = 0; col < 10; col++) {
-				cTextString* text = m_keys[row][col];
-				if (text->m_text[0] != 0 && p_cursor->IsCursorWithinStringBounds(text)) {
+				cTextString* text = m_Keys[row][col];
+				if (text->Text[0] != 0 && p_cursor->IsCursorWithinStringBounds(text)) {
 					p_row = row;
 					p_col = col;
 					break;
@@ -733,15 +733,15 @@ void cNameEntry::GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl*
 	}
 
 	for (int i = 0; i < 3; i++) {
-		cOverlay* sprite = m_sprites[i];
+		cOverlay* sprite = m_Sprites[i];
 		if (sprite != 0) {
 			if (i == tNameEntryButtonSpace) {
-				if (m_len >= 8) {
+				if (m_Len >= 8) {
 					continue;
 				}
 			}
 			else if (i == tNameEntryButtonOk) {
-				if (m_len == 0) {
+				if (m_Len == 0) {
 					continue;
 				}
 			}
@@ -760,23 +760,23 @@ void cNameEntry::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 	cMenuItem::SetClipWindow(p_min, p_max);
 	int i;
 	for (i = 0; i < 8; i++) {
-		if (m_nameText[i] != 0) {
-			m_nameText[i]->SetClipWindow(p_min, p_max);
+		if (m_NameText[i] != 0) {
+			m_NameText[i]->SetClipWindow(p_min, p_max);
 		}
-		if (m_cursorText[i] != 0) {
-			m_cursorText[i]->SetClipWindow(p_min, p_max);
+		if (m_CursorText[i] != 0) {
+			m_CursorText[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
-			if (m_keys[i][j] != 0) {
-				m_keys[i][j]->SetClipWindow(p_min, p_max);
+			if (m_Keys[i][j] != 0) {
+				m_Keys[i][j]->SetClipWindow(p_min, p_max);
 			}
 		}
 	}
 	for (i = 0; i < 3; i++) {
-		if (m_sprites[i] != 0) {
-			m_sprites[i]->SetClipWindow(p_min, p_max);
+		if (m_Sprites[i] != 0) {
+			m_Sprites[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -784,72 +784,72 @@ void cNameEntry::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 // FUNCTION: LEGORACERS2 0x425610
 void cNameEntry::FindMenuItemBounds()
 {
-	m_boundsMin = sPoint(1.0f, 1.0f);
-	m_boundsMax = sPoint(0.0f, 0.0f);
-	m_menuItemTabBoundMin = sPoint(1.0f, 1.0f);
-	m_menuItemTabBoundMax = sPoint(0.0f, 0.0f);
+	BoundsMin = sPoint(1.0f, 1.0f);
+	BoundsMax = sPoint(0.0f, 0.0f);
+	MenuItemTabBoundMin = sPoint(1.0f, 1.0f);
+	MenuItemTabBoundMax = sPoint(0.0f, 0.0f);
 
 	sPoint lo;
 	sPoint hi;
 	for (int i = 0; i < 16; i++) {
 		cTextString* text;
 		if (i < 8) {
-			text = m_cursorText[i];
+			text = m_CursorText[i];
 		}
 		else {
-			text = m_nameText[i - 8];
+			text = m_NameText[i - 8];
 		}
-		if (text->m_text[0] != 0) {
+		if (text->Text[0] != 0) {
 			text->GetStringBounds(lo, hi);
-			if (lo.m_x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = lo.m_x;
+			if (lo.m_X < BoundsMin.m_X) {
+				BoundsMin.m_X = lo.m_X;
 			}
-			if (lo.m_y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = lo.m_y;
+			if (lo.m_Y < BoundsMin.m_Y) {
+				BoundsMin.m_Y = lo.m_Y;
 			}
-			if (hi.m_x > m_boundsMax.m_x) {
-				m_boundsMax.m_x = hi.m_x;
+			if (hi.m_X > BoundsMax.m_X) {
+				BoundsMax.m_X = hi.m_X;
 			}
-			if (hi.m_y > m_boundsMax.m_y) {
-				m_boundsMax.m_y = hi.m_y;
+			if (hi.m_Y > BoundsMax.m_Y) {
+				BoundsMax.m_Y = hi.m_Y;
 			}
 		}
 	}
 
 	for (int row = 0; row < 5; row++) {
 		for (int col = 0; col < 10; col++) {
-			if (m_keys[row][col]->m_text[0] != 0) {
-				m_keys[row][col]->GetStringBounds(lo, hi);
-				if (lo.m_x < m_boundsMin.m_x) {
-					m_boundsMin.m_x = lo.m_x;
+			if (m_Keys[row][col]->Text[0] != 0) {
+				m_Keys[row][col]->GetStringBounds(lo, hi);
+				if (lo.m_X < BoundsMin.m_X) {
+					BoundsMin.m_X = lo.m_X;
 				}
-				if (lo.m_y < m_boundsMin.m_y) {
-					m_boundsMin.m_y = lo.m_y;
+				if (lo.m_Y < BoundsMin.m_Y) {
+					BoundsMin.m_Y = lo.m_Y;
 				}
-				if (hi.m_x > m_boundsMax.m_x) {
-					m_boundsMax.m_x = hi.m_x;
+				if (hi.m_X > BoundsMax.m_X) {
+					BoundsMax.m_X = hi.m_X;
 				}
-				if (hi.m_y > m_boundsMax.m_y) {
-					m_boundsMax.m_y = hi.m_y;
+				if (hi.m_Y > BoundsMax.m_Y) {
+					BoundsMax.m_Y = hi.m_Y;
 				}
 			}
 		}
 	}
 
 	for (int k = 0; k < 3; k++) {
-		if (m_sprites[k] != 0) {
-			m_sprites[k]->GetOverlayBounds(lo, hi);
-			if (lo.m_x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = lo.m_x;
+		if (m_Sprites[k] != 0) {
+			m_Sprites[k]->GetOverlayBounds(lo, hi);
+			if (lo.m_X < BoundsMin.m_X) {
+				BoundsMin.m_X = lo.m_X;
 			}
-			if (lo.m_y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = lo.m_y;
+			if (lo.m_Y < BoundsMin.m_Y) {
+				BoundsMin.m_Y = lo.m_Y;
 			}
-			if (hi.m_x > m_boundsMax.m_x) {
-				m_boundsMax.m_x = hi.m_x;
+			if (hi.m_X > BoundsMax.m_X) {
+				BoundsMax.m_X = hi.m_X;
 			}
-			if (hi.m_y > m_boundsMax.m_y) {
-				m_boundsMax.m_y = hi.m_y;
+			if (hi.m_Y > BoundsMax.m_Y) {
+				BoundsMax.m_Y = hi.m_Y;
 			}
 		}
 	}
@@ -863,5 +863,5 @@ void cNameEntry::ShutDown()
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cNameEntry::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 }

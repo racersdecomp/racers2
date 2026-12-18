@@ -57,7 +57,7 @@ void cLegoFontManager::Initialise()
 inline cFont::~cFont()
 {
 	for (int i = NumTextures - 1; i >= 0; i--) {
-		gpRenderer->UnloadTexture(m_ids[i], 1);
+		gpRenderer->UnloadTexture(TexturePages[i], 1);
 	}
 }
 
@@ -107,7 +107,7 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 			cFont* font = m_pFonts[i];
 			font->SetSize(def->m_scale, def->m_scale);
 			float unk = def->m_unk0x14;
-			m_pFonts[i]->m_pixelsBetweenCharacters = unk;
+			m_pFonts[i]->PixelsBetweenCharacters = unk;
 		}
 	}
 }

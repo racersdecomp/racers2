@@ -13,7 +13,7 @@ cSkyBox::cSkyBox(sInitSkyBox* p_desc) : cObject(tSkyBox, p_desc, 0), m_unk0x58(-
 	}
 
 	Quaternion rot(Vector(0, 0, 0), 1.0f);
-	CreateRenderObject(p_desc->m_model, &Vector(0, 0, 0), &rot, 1);
+	CreateRenderObject(p_desc->m_Model, &Vector(0, 0, 0), &rot, 1);
 }
 
 // SYNTHETIC: LEGORACERS2 0x4e8f60
@@ -41,15 +41,15 @@ void cSkyBox::InitialiseObject()
 	float x = 0;
 	float y = 0;
 	float z = 0;
-	m_pRenderObject->Initialise();
+	pRenderObject->Initialise();
 	cObject::InitialiseObject();
 
-	cModel* model = m_pRenderObject->m_pModel;
+	cModel* model = pRenderObject->pModel;
 	sModelGroup* group = model->FUN_inline_FindGroup(1);
-	cRenderGroup* meshes = group ? group->m_meshes : 0;
+	cRenderGroup* meshes = group ? group->pRenderGroups : 0;
 	cVertexBuffer* buffer = meshes->m_pVertexBuffer;
 	group = model->FUN_inline_FindGroup(1);
-	int numMeshes = group ? group->m_numMeshes : 0;
+	int numMeshes = group ? group->NumRenderGroups : 0;
 
 	if (buffer->Open(0, 0, 0, 0) == 1) {
 		buffer->SetVertex(0);
@@ -75,7 +75,7 @@ void cSkyBox::InitialiseObject()
 
 	for (int m = 0; m < numMeshes; m++) {
 		group = model->FUN_inline_FindGroup(1);
-		meshes = group ? group->m_meshes : 0;
+		meshes = group ? group->pRenderGroups : 0;
 		buffer = meshes[m].m_pVertexBuffer;
 		if (buffer->Open(0, 0, 0, 0) == 1) {
 			buffer->SetVertex(0);
@@ -90,10 +90,10 @@ void cSkyBox::InitialiseObject()
 		}
 	}
 
-	for (int t = 0; t < model->m_resources.NumTextureIndices; t++) {
-		cBaseTexture* texture = (cBaseTexture*) gpRenderer->GetTexture(model->m_resources.GetTexture(t));
+	for (int t = 0; t < model->Resources.NumTextureIndices; t++) {
+		cBaseTexture* texture = (cBaseTexture*) gpRenderer->GetTexture(model->Resources.GetTexture(t));
 		if (texture != 0) {
-			char* name = texture->m_name;
+			char* name = texture->m_Name;
 			int len = strlen(name);
 			name += len; // the name pointer moves to its end (A3)
 			if (len > 7) {
@@ -115,7 +115,7 @@ void cSkyBox::InitialiseObject()
 		}
 	}
 
-	gpRenderer->SetDefaultEnvironmentMap(model->m_resources, m_unk0x58);
+	gpRenderer->SetDefaultEnvironmentMap(model->Resources, m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9360
@@ -123,13 +123,13 @@ void cSkyBox::ShutDownObject()
 {
 	gpRenderer->UnloadTexture(m_unk0x58, 1);
 	cObject::ShutDownObject();
-	m_pRenderObject->ShutDown();
+	pRenderObject->ShutDown();
 }
 
 // FUNCTION: LEGORACERS2 0x4e9390
 void cSkyBox::SetPosition(const Vector& p_pos)
 {
-	m_pRenderObject->SetPosition(p_pos);
+	pRenderObject->SetPosition(p_pos);
 }
 
 // GLOBAL: LEGORACERS2 0x6844e0

@@ -56,9 +56,9 @@ struct sVizIdentity : public Matrix {
 	sVizIdentity()
 	{
 		fmemset(this, 0, sizeof(Matrix));
-		m_m[2][2] = 1.0f;
-		m_m[1][1] = 1.0f;
-		m_m[0][0] = 1.0f;
+		m[2][2] = 1.0f;
+		m[1][1] = 1.0f;
+		m[0][0] = 1.0f;
 	}
 };
 
@@ -142,22 +142,22 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 {
 	if (vizEnabled()) {
 		vzPhysics transform(p_pos, p_rot, p_scale);
-		sVisBuffer* buffer = pvizModel->m_groups->m_meshes;
+		sVisBuffer* buffer = pvizModel->m_pGroups->m_pMeshes;
 		void* vertices = buffer->m_pVertexBuffer;
 		sVisIndexBuffer* indices = buffer->m_pPrimitiveBuffer;
 
 		if (vizOutline) {
-			buffer->m_flags |= 6;
+			buffer->m_Flags |= 6;
 		}
 		else {
-			buffer->m_flags &= 0xfff9;
+			buffer->m_Flags &= 0xfff9;
 		}
 
 		vizVertexPack.SetBuffer(vertices);
 		vizTrianglePack.SetBuffer(indices);
 
-		int vertexCount = buffer->m_vertexCount;
-		int triangleCount = buffer->m_triangleCount;
+		int vertexCount = buffer->m_VertexCount;
+		int triangleCount = buffer->m_TriangleCount;
 
 		if (vizVertexPack.Overflow(vertexCount)) {
 			cApplication::GetApp()->DisplayStringToWindow("visualisation vertex buffer full");
@@ -171,10 +171,10 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 
 		vizVertexPack.Build(vertexCount, vizColour, &vizPhysics, &transform);
 		vizTrianglePack.Build(vertexCount, triangleCount, 0);
-		int addedVertices = vizVertexPack.m_count;
-		int addedTriangles = vizTrianglePack.m_count;
-		buffer->m_vertexCount = addedVertices + vertexCount;
-		buffer->m_triangleCount = addedTriangles + triangleCount;
+		int addedVertices = vizVertexPack.m_Count;
+		int addedTriangles = vizTrianglePack.m_Count;
+		buffer->m_VertexCount = addedVertices + vertexCount;
+		buffer->m_TriangleCount = addedTriangles + triangleCount;
 	}
 }
 
@@ -187,11 +187,11 @@ void vizReset()
 		vizTrianglePack.Reset(0, 0, 0);
 
 		if (pvizModel) {
-			sVisBuffer* buffer = pvizModel->m_groups->m_meshes;
+			sVisBuffer* buffer = pvizModel->m_pGroups->m_pMeshes;
 			sVisIndexBuffer* indices = buffer->m_pPrimitiveBuffer;
-			buffer->m_triangleCount = 0;
-			buffer->m_vertexCount = 0;
-			indices->m_currentIndices = indices->m_vertexIndices;
+			buffer->m_TriangleCount = 0;
+			buffer->m_VertexCount = 0;
+			indices->m_pCurrentIndices = indices->m_pVertexIndices;
 		}
 	}
 }
@@ -221,7 +221,7 @@ void vizAddMesh(Vector* p_dataA, unsigned short* p_dataB, int p_sizeA, int p_siz
 	Vector pos;
 	Matrix identity;
 	fmemset(&identity, 0, sizeof(identity));
-	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+	identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 1.0f;
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
@@ -255,7 +255,7 @@ void vizAddSphere(const Vector& p_pos, float p_radius)
 	if (vizEnabled()) {
 		Matrix identity;
 		fmemset(&identity, 0, sizeof(identity));
-		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+		identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 1.0f;
 		Vector scale;
 		scale.m_x = p_radius;
 		scale.m_y = p_radius;
@@ -339,7 +339,7 @@ int vizCameraInSphere(const Vector& p_pos, float p_radius)
 		scale.m_z = p_radius;
 		Matrix identity;
 		fmemset(&identity, 0, sizeof(identity));
-		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+		identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 1.0f;
 		vzPhysics transform(pos, identity, scale);
 		transform.InverseTransform(local);
 

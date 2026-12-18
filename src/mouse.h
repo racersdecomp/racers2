@@ -10,7 +10,7 @@
 // VTABLE: LEGORACERS2 0x535928
 class cMouseDevice : public cInputDevice {
 public:
-	cMouseDevice() { m_type = tMouse; }
+	cMouseDevice() { Type = tMouse; }
 
 	int SetAxisRange(const DIDEVICEOBJECTINSTANCE* p_object); // EnumObjects callback body: axis range -255..255. UNSURE-NAME
 	int UpdateFromHardware(int p_flag);                                // poll
@@ -19,7 +19,7 @@ public:
 	float GetButton(int p_button) { return IsButtonDown(p_button) == 1 ? 1.0f : 0.0f; } // folds into 0x4ee050
 	float GetAxisPosition(int p_axis);                             // axis, -1 to 1
 
-	DIMOUSESTATE m_state; // 0xbc
+	DIMOUSESTATE m_State; // 0xbc
 };
 
 BOOL CALLBACK EnumMouseObjectsCallback(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref); // UNSURE-NAME

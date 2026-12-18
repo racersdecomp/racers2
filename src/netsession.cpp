@@ -103,38 +103,38 @@ struct sNetParamsModem {
 // FUNCTION: LEGORACERS2 0x4b14e0
 void cNetworkManager::SetDeadPlayerCallback(tNetPlayerGone p_callback)
 {
-	m_playerGone = p_callback;
+	m_PlayerGone = p_callback;
 }
 
 // FUNCTION: LEGORACERS2 0x4b14f0
 void cNetworkManager::ServerIsReady(int p_value)
 {
-	m_serverReady = p_value;
+	m_ServerReady = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1500
 int cNetworkManager::IsServerReady()
 {
-	return m_serverReady;
+	return m_ServerReady;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1510
 int cNetworkManager::GetConnectionStatus()
 {
-	return m_state;
+	return m_State;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1520
 int cNetworkManager::AreWeBroadcastingControlData()
 {
-	return m_broadcasting;
+	return m_Broadcasting;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1530
 void cNetworkManager::SetBroadcastingControlData(int p_value)
 {
-	m_waitPlayer = 0;
-	m_broadcasting = p_value;
+	m_pWaitPlayer = 0;
+	m_Broadcasting = p_value;
 }
 
 // Allocates the tables, creates the DirectPlay peer and lobby objects and enumerates the service
@@ -151,34 +151,34 @@ int cNetworkManager::Initialise(sNetInit* p_init, void(__cdecl* p_callback)(int*
 	m_maxProviders = p_init->m_maxProviders;
 	m_callback = p_callback;
 	memManager = cMemorySystem::GetMemorySys();
-	m_players = (sDpnPlayer*) memManager->GetMemory(m_maxPlayers * sizeof(sDpnPlayer), "Network players");
+	m_pPlayers = (sDpnPlayer*) memManager->GetMemory(m_maxPlayers * sizeof(sDpnPlayer), "Network players");
 	memManager = cMemorySystem::GetMemorySys();
-	m_sessions = (sNetSession*) memManager->GetMemory(m_maxSessions * sizeof(sNetSession), "Network sessions");
+	m_pSessions = (sNetSession*) memManager->GetMemory(m_maxSessions * sizeof(sNetSession), "Network sessions");
 	memManager = cMemorySystem::GetMemorySys();
-	m_devices = (sNetDevice*) memManager->GetMemory(m_maxDevices * sizeof(sNetDevice), "Network devices");
+	m_pDevices = (sNetDevice*) memManager->GetMemory(m_maxDevices * sizeof(sNetDevice), "Network devices");
 	memManager = cMemorySystem::GetMemorySys();
-	m_providers = (sNetProvider*) memManager->GetMemory(m_maxProviders * sizeof(sNetProvider), "Network service providers");
-	m_pool.Initialise(p_init->m_poolA, p_init->m_poolB, p_init->m_poolC);
-	m_queue.Initialise(p_init->m_queueSize);
-	m_sends.Initialise(p_init->m_sendEntries);
+	m_pProviders = (sNetProvider*) memManager->GetMemory(m_maxProviders * sizeof(sNetProvider), "Network service providers");
+	m_Pool.Initialise(p_init->m_PoolA, p_init->m_PoolB, p_init->m_PoolC);
+	m_Queue.Initialise(p_init->m_QueueSize);
+	m_Sends.Initialise(p_init->m_SendEntries);
 
-	if (CoCreateInstance(CLSID_DirectPlay8Peer, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Peer, (LPVOID*) &m_peer) != 0) {
+	if (CoCreateInstance(CLSID_DirectPlay8Peer, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Peer, (LPVOID*) &m_pPeer) != 0) {
 		return 0;
 	}
 	if (CoCreateInstance(CLSID_DirectPlay8LobbiedApplication, NULL, CLSCTX_INPROC_SERVER,
-						 IID_IDirectPlay8LobbiedApplication, (LPVOID*) &m_lobby) != 0) {
+						 IID_IDirectPlay8LobbiedApplication, (LPVOID*) &m_pLobby) != 0) {
 		return 0;
 	}
-	if (m_peer->Initialize(NULL, NetMessageHandler, 0) != 0) {
+	if (m_pPeer->Initialize(NULL, NetMessageHandler, 0) != 0) {
 		return 0;
 	}
-	if (m_lobby->Initialize(NULL, NetLobbyMessageHandler, &connection, 0) != 0) {
+	if (m_pLobby->Initialize(NULL, NetLobbyMessageHandler, &connection, 0) != 0) {
 		return 0;
 	}
 
-	m_lobbied = connection != 0;
-	m_handles.Clear();
-	m_waitPlayer = 0;
+	m_Lobbied = connection != 0;
+	m_Handles.Clear();
+	m_pWaitPlayer = 0;
 	return EnumerateServiceProviders();
 }
 
@@ -187,48 +187,48 @@ void cNetworkManager::Shutdown()
 {
 	cMemorySystem* memManager;
 
-	if (m_lobby != 0) {
-		m_lobby->Close(0);
-		m_lobby->Release();
-		m_lobby = 0;
+	if (m_pLobby != 0) {
+		m_pLobby->Close(0);
+		m_pLobby->Release();
+		m_pLobby = 0;
 	}
 
-	if (m_peer != 0) {
-		m_queue.Shutdown();
-		m_sends.Shutdown(m_peer);
-		m_pool.Shutdown();
+	if (m_pPeer != 0) {
+		m_Queue.Shutdown();
+		m_Sends.Shutdown(m_pPeer);
+		m_Pool.Shutdown();
 		CloseSession();
-		if (m_deviceAddress != 0) {
-			m_deviceAddress->Release();
-			m_deviceAddress = 0;
+		if (m_pDeviceAddress != 0) {
+			m_pDeviceAddress->Release();
+			m_pDeviceAddress = 0;
 		}
-		if (m_hostAddress != 0) {
-			m_hostAddress->Release();
-			m_hostAddress = 0;
+		if (m_pHostAddress != 0) {
+			m_pHostAddress->Release();
+			m_pHostAddress = 0;
 		}
-		m_peer->Release();
-		m_peer = 0;
+		m_pPeer->Release();
+		m_pPeer = 0;
 	}
 
-	if (m_providers != 0) {
+	if (m_pProviders != 0) {
 		memManager = cMemorySystem::GetMemorySys();
-		memManager->FreeMemory(m_providers);
-		m_providers = 0;
+		memManager->FreeMemory(m_pProviders);
+		m_pProviders = 0;
 	}
-	if (m_players != 0) {
+	if (m_pPlayers != 0) {
 		memManager = cMemorySystem::GetMemorySys();
-		memManager->FreeMemory(m_players);
-		m_players = 0;
+		memManager->FreeMemory(m_pPlayers);
+		m_pPlayers = 0;
 	}
-	if (m_sessions != 0) {
+	if (m_pSessions != 0) {
 		memManager = cMemorySystem::GetMemorySys();
-		memManager->FreeMemory(m_sessions);
-		m_sessions = 0;
+		memManager->FreeMemory(m_pSessions);
+		m_pSessions = 0;
 	}
-	if (m_devices != 0) {
+	if (m_pDevices != 0) {
 		memManager = cMemorySystem::GetMemorySys();
-		memManager->FreeMemory(m_devices);
-		m_devices = 0;
+		memManager->FreeMemory(m_pDevices);
+		m_pDevices = 0;
 	}
 }
 
@@ -239,7 +239,7 @@ sDpnPlayer* cNetworkManager::AddPlayer()
 	if (m_numPlayers >= m_maxPlayers) {
 		return 0;
 	}
-	return &m_players[m_numPlayers++];
+	return &m_pPlayers[m_numPlayers++];
 }
 
 // Finds the player with DirectPlay id p_dpnid.
@@ -249,10 +249,10 @@ sDpnPlayer* cNetworkManager::FindPlayer(int p_dpnid)
 	int i = 0;
 
 	if (0 < m_numPlayers) {
-		sDpnPlayer* player = m_players;
+		sDpnPlayer* player = m_pPlayers;
 		for (; i < m_numPlayers; i++, player++) {
-			if (player->m_dpnid == p_dpnid) {
-				return &m_players[i];
+			if (player->m_Dpnid == p_dpnid) {
+				return &m_pPlayers[i];
 			}
 		}
 	}
@@ -267,9 +267,9 @@ void cNetworkManager::RemovePlayer(int p_dpnid)
 	int i = 0;
 
 	if (0 < m_numPlayers) {
-		player = m_players;
+		player = m_pPlayers;
 		for (; i < m_numPlayers; i++, player++) {
-			if (player->m_dpnid == p_dpnid) {
+			if (player->m_Dpnid == p_dpnid) {
 				goto found;
 			}
 		}
@@ -277,18 +277,18 @@ void cNetworkManager::RemovePlayer(int p_dpnid)
 	return;
 
 found:
-	player = &m_players[i];
-	if (player == m_waitPlayer) {
-		m_waitPlayer = 0;
+	player = &m_pPlayers[i];
+	if (player == m_pWaitPlayer) {
+		m_pWaitPlayer = 0;
 	}
 
-	if (m_playerGone != 0) {
+	if (m_PlayerGone != 0) {
 		unsigned int latest = player->LatestReceived();
-		m_playerGone(player->m_playerId, latest);
+		m_PlayerGone(player->m_PlayerId, latest);
 	}
 
 	for (int j = i; j < m_numPlayers - 1; j++) {
-		m_players[j] = m_players[j + 1];
+		m_pPlayers[j] = m_pPlayers[j + 1];
 	}
 	m_numPlayers--;
 }
@@ -300,9 +300,9 @@ sNetSession* cNetworkManager::AddSession()
 	if (m_numSessions >= m_maxSessions) {
 		return 0;
 	}
-	m_sessions[m_numSessions].m_host = 0;
-	m_sessions[m_numSessions].m_device = 0;
-	return &m_sessions[m_numSessions++];
+	m_pSessions[m_numSessions].m_pHost = 0;
+	m_pSessions[m_numSessions].m_pDevice = 0;
+	return &m_pSessions[m_numSessions++];
 }
 
 // Removes a session from the list, releasing its addresses.
@@ -310,15 +310,15 @@ sNetSession* cNetworkManager::AddSession()
 void cNetworkManager::RemoveSession(sNetSession* p_session)
 {
 	for (int i = 0; i < m_numSessions; i++) {
-		if (&m_sessions[i] == p_session) {
-			if (m_sessions[i].m_host != 0) {
-				m_sessions[i].m_host->Release();
+		if (&m_pSessions[i] == p_session) {
+			if (m_pSessions[i].m_pHost != 0) {
+				m_pSessions[i].m_pHost->Release();
 			}
-			if (m_sessions[i].m_device != 0) {
-				m_sessions[i].m_device->Release();
+			if (m_pSessions[i].m_pDevice != 0) {
+				m_pSessions[i].m_pDevice->Release();
 			}
 			for (int j = i; j < m_numSessions - 1; j++) {
-				m_sessions[j] = m_sessions[j + 1];
+				m_pSessions[j] = m_pSessions[j + 1];
 			}
 			m_numSessions--;
 			return;
@@ -334,7 +334,7 @@ int cNetworkManager::EnumerateServiceProviders()
 	DWORD size = 0;
 	DWORD count = 0;
 
-	int result = m_peer->EnumServiceProviders(NULL, NULL, NULL, &size, &count, 0);
+	int result = m_pPeer->EnumServiceProviders(NULL, NULL, NULL, &size, &count, 0);
 	if ((result != 0) && (result != DPNERR_BUFFERTOOSMALL)) {
 		return 0;
 	}
@@ -342,7 +342,7 @@ int cNetworkManager::EnumerateServiceProviders()
 	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 	DPN_SERVICE_PROVIDER_INFO* buffer =
 		(DPN_SERVICE_PROVIDER_INFO*) memManager->GetMemoryHigh(size, "DirectPlay service providers");
-	result = m_peer->EnumServiceProviders(NULL, NULL, buffer, &size, &count, 0);
+	result = m_pPeer->EnumServiceProviders(NULL, NULL, buffer, &size, &count, 0);
 	if (result != 0) {
 		cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 		return 0;
@@ -353,37 +353,37 @@ int cNetworkManager::EnumerateServiceProviders()
 	}
 	m_numProviders = count;
 
-	sNetProvider* provider = m_providers;
+	sNetProvider* provider = m_pProviders;
 	DPN_SERVICE_PROVIDER_INFO* info = buffer;
 	int i = 0;
 	if (0 < (int) count) {
 		do {
-			provider->m_guid = info->guid;
-			WideCharToMultiByte(0, 0, info->pwszName, -1, provider->m_name, 0x7f, NULL, NULL);
+			provider->m_Guid = info->guid;
+			WideCharToMultiByte(0, 0, info->pwszName, -1, provider->m_Name, 0x7f, NULL, NULL);
 
 			if (memcmp(&info->guid, &CLSID_DP8SP_TCPIP, sizeof(GUID)) == 0) {
 				static sNetParamsTcp s_tcp;
-				provider->m_type = tNetProviderTcpIp;
+				provider->m_Type = tNetProviderTcpIp;
 				provider->m_numParams = 1;
-				provider->m_params = &s_tcp.m_port;
+				provider->m_pParams = &s_tcp.m_port;
 			} else if (memcmp(&info->guid, &CLSID_DP8SP_IPX, sizeof(GUID)) == 0) {
-				provider->m_type = tNetProviderIpx;
+				provider->m_Type = tNetProviderIpx;
 				provider->m_numParams = 0;
-				provider->m_params = 0;
+				provider->m_pParams = 0;
 			} else if (memcmp(&info->guid, &CLSID_DP8SP_SERIAL, sizeof(GUID)) == 0) {
 				static sNetParamsSerial s_serial;
-				provider->m_type = tNetProviderSerial;
+				provider->m_Type = tNetProviderSerial;
 				provider->m_numParams = 5;
-				provider->m_params = &s_serial.m_device;
+				provider->m_pParams = &s_serial.m_device;
 			} else if (memcmp(&info->guid, &CLSID_DP8SP_MODEM, sizeof(GUID)) == 0) {
 				static sNetParamsModem s_modem;
-				provider->m_type = tNetProviderModem;
+				provider->m_Type = tNetProviderModem;
 				provider->m_numParams = 6;
-				provider->m_params = &s_modem.m_device;
+				provider->m_pParams = &s_modem.m_device;
 			} else {
-				provider->m_type = tNetProviderOther;
+				provider->m_Type = tNetProviderOther;
 				provider->m_numParams = 0;
-				provider->m_params = 0;
+				provider->m_pParams = 0;
 			}
 
 			i++;
@@ -409,7 +409,7 @@ int cNetworkManager::EnumerateDevices(int p_provider)
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	buffer = (DPN_SERVICE_PROVIDER_INFO*) mm->GetMemoryHigh(size, "Temporary network devices");
-	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, buffer, &size, &count, 0) != 0) {
+	if (m_pPeer->EnumServiceProviders(&m_pProviders[p_provider].m_Guid, NULL, buffer, &size, &count, 0) != 0) {
 		cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 		return 0;
 	}
@@ -417,9 +417,9 @@ int cNetworkManager::EnumerateDevices(int p_provider)
 	m_numDevices = count;
 	for (i = 0; i < m_numDevices; i++) {
 		src = &buffer[i].guid;
-		dst = &m_devices[i].m_guid;
+		dst = &m_pDevices[i].m_Guid;
 		COPY_VARS(dst, src, 0x10, copyGuid);
-		WideCharToMultiByte(0, 0, buffer[i].pwszName, -1, m_devices[i].m_name, 0x7f, NULL, NULL);
+		WideCharToMultiByte(0, 0, buffer[i].pwszName, -1, m_pDevices[i].m_Name, 0x7f, NULL, NULL);
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(buffer);
@@ -438,18 +438,18 @@ void cNetworkManager::EnumerateSessions()
 	ZERO_ASM(0x48, zeroA);
 	desc.dwSize = sizeof(DPN_APPLICATION_DESC);
 	desc.guidApplication = g_appGuid;
-	m_enumCounter++;
+	m_EnumCounter++;
 	m_numSessions = 0;
-	m_peer->EnumHosts(&desc, m_hostAddress, m_deviceAddress, NULL, 0, -1, 0, -1, (void*) m_enumCounter, &m_enumHandle, 0);
+	m_pPeer->EnumHosts(&desc, m_pHostAddress, m_pDeviceAddress, NULL, 0, -1, 0, -1, (void*) m_EnumCounter, &m_EnumHandle, 0);
 }
 
 // Stops the session enumeration.
 // FUNCTION: LEGORACERS2 0x4b1f80
 void cNetworkManager::CancelSessionEnumeration()
 {
-	if (m_enumHandle != 0) {
-		m_peer->CancelAsyncOperation(m_enumHandle, DPNCANCEL_ENUM);
-		m_enumHandle = 0;
+	if (m_EnumHandle != 0) {
+		m_pPeer->CancelAsyncOperation(m_EnumHandle, DPNCANCEL_ENUM);
+		m_EnumHandle = 0;
 	}
 }
 
@@ -463,19 +463,19 @@ int cNetworkManager::SelectServiceProvider(int p_provider, int p_count, char** p
 	if (p_provider >= m_numProviders) {
 		return 0;
 	}
-	m_selectedProvider = p_provider;
-	sNetProvider* provider = &m_providers[p_provider];
+	m_SelectedProvider = p_provider;
+	sNetProvider* provider = &m_pProviders[p_provider];
 
-	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_hostAddress) != 0) {
+	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_pHostAddress) != 0) {
 		return 0;
 	}
-	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_deviceAddress) != 0) {
+	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_pDeviceAddress) != 0) {
 		return 0;
 	}
-	if (m_hostAddress->SetSP(&provider->m_guid) != 0) {
+	if (m_pHostAddress->SetSP(&provider->m_Guid) != 0) {
 		return 0;
 	}
-	if (m_deviceAddress->SetSP(&provider->m_guid) != 0) {
+	if (m_pDeviceAddress->SetSP(&provider->m_Guid) != 0) {
 		return 0;
 	}
 	if (p_count != provider->m_numParams) {
@@ -484,7 +484,7 @@ int cNetworkManager::SelectServiceProvider(int p_provider, int p_count, char** p
 
 	int i;
 	for (i = 0; i < provider->m_numParams; i++) {
-		switch (provider->m_params[i].m_type) {
+		switch (provider->m_pParams[i].m_Type) {
 		case tNetAddrParamString:
 			strcpy(text, p_values[i]);
 			break;
@@ -515,7 +515,7 @@ int cNetworkManager::CreateSession(const char* p_name)
 	WCHAR sessionName[256];
 	void* zeroDst;
 
-	if (m_selectedProvider == -1) {
+	if (m_SelectedProvider == -1) {
 		return 0;
 	}
 
@@ -525,7 +525,7 @@ int cNetworkManager::CreateSession(const char* p_name)
 	info.dwInfoFlags = DPNINFO_NAME;
 	MultiByteToWideChar(0, 0, "UNINITIALISED", -1, playerName, 0x2f);
 	info.pwszName = playerName;
-	if (m_peer->SetPeerInfo(&info, 0, 0, DPNSETPEERINFO_SYNC) != 0) {
+	if (m_pPeer->SetPeerInfo(&info, 0, 0, DPNSETPEERINFO_SYNC) != 0) {
 		return 0;
 	}
 
@@ -536,11 +536,11 @@ int cNetworkManager::CreateSession(const char* p_name)
 	desc.dwMaxPlayers = m_maxPlayers;
 	MultiByteToWideChar(0, 0, p_name, -1, sessionName, 0x1ff);
 	desc.pwszSessionName = sessionName;
-	if (m_peer->Host(&desc, &m_deviceAddress, 1, NULL, NULL, NULL, 0) != 0) {
+	if (m_pPeer->Host(&desc, &m_pDeviceAddress, 1, NULL, NULL, NULL, 0) != 0) {
 		return 0;
 	}
-	m_state = tSessionHosting;
-	m_serverReady = 0;
+	m_State = tSessionHosting;
+	m_ServerReady = 0;
 	return 1;
 }
 
@@ -549,20 +549,20 @@ int cNetworkManager::CreateSession(const char* p_name)
 int cNetworkManager::ConnectToSession(int p_session)
 {
 	CancelSessionEnumeration();
-	if (m_selectedProvider == -1) {
+	if (m_SelectedProvider == -1) {
 		return 0;
 	}
 	if (p_session >= m_numSessions) {
 		return 0;
 	}
 
-	sNetSession* session = &m_sessions[p_session];
-	HRESULT result = m_peer->Connect(&session->m_desc, session->m_host, session->m_device, NULL, NULL, NULL, 0, NULL, NULL,
-									 &m_connectHandle, 0);
+	sNetSession* session = &m_pSessions[p_session];
+	HRESULT result = m_pPeer->Connect(&session->m_Desc, session->m_pHost, session->m_pDevice, NULL, NULL, NULL, 0, NULL, NULL,
+									 &m_ConnectHandle, 0);
 	if (result != DPNSUCCESS_PENDING) {
 		return 0;
 	}
-	m_state = tSessionJoining;
+	m_State = tSessionJoining;
 	return 1;
 }
 
@@ -570,11 +570,11 @@ int cNetworkManager::ConnectToSession(int p_session)
 // FUNCTION: LEGORACERS2 0x4b2340
 int cNetworkManager::CloseSession()
 {
-	m_state = tSessionNone;
-	if (m_peer->Close(0) != 0) {
+	m_State = tSessionNone;
+	if (m_pPeer->Close(0) != 0) {
 		return 0;
 	}
-	m_serverReady = 0;
+	m_ServerReady = 0;
 	return 1;
 }
 
@@ -582,27 +582,27 @@ int cNetworkManager::CloseSession()
 // FUNCTION: LEGORACERS2 0x4b2370
 int cNetworkManager::CloseServer()
 {
-	m_state = tSessionNone;
-	if (m_peer->TerminateSession(NULL, 0, 0) != 0) {
+	m_State = tSessionNone;
+	if (m_pPeer->TerminateSession(NULL, 0, 0) != 0) {
 		return 0;
 	}
-	if (m_peer->Close(0) != 0) {
+	if (m_pPeer->Close(0) != 0) {
 		return 0;
 	}
-	if (m_peer->Initialize(NULL, NetMessageHandler, 0) != 0) {
+	if (m_pPeer->Initialize(NULL, NetMessageHandler, 0) != 0) {
 		return 0;
 	}
-	m_serverReady = 0;
+	m_ServerReady = 0;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b23e0
 int cNetworkManager::CloseClient()
 {
-	if (m_peer->Close(0) != 0) {
+	if (m_pPeer->Close(0) != 0) {
 		return 0;
 	}
-	return m_peer->Initialize(NULL, NetMessageHandler, 0) == 0;
+	return m_pPeer->Initialize(NULL, NetMessageHandler, 0) == 0;
 }
 
 // Service routine, called every frame: handles the queued DirectPlay messages and sends the
@@ -612,13 +612,13 @@ int cNetworkManager::Update()
 {
 	sNetEvent* event;
 
-	int result = m_queue.Pop(&event);
+	int result = m_Queue.Pop(&event);
 	while (result == 1) {
 		ProcessMessage(event);
-		result = m_queue.Pop(&event);
+		result = m_Queue.Pop(&event);
 	}
-	m_handles.FreeFinished();
-	m_sends.ReleaseOldest();
+	m_Handles.FreeFinished();
+	m_Sends.ReleaseOldest();
 	return 1;
 }
 
@@ -633,7 +633,7 @@ int cNetworkManager::GetDevices(char* p_names, int* p_count)
 	*p_count = count;
 
 	for (int i = 0; i < *p_count; i++) {
-		strcpy(p_names + i * 0x80, m_devices[i].m_name);
+		strcpy(p_names + i * 0x80, m_pDevices[i].m_Name);
 	}
 	return *p_count >= m_numDevices;
 }
@@ -649,8 +649,8 @@ int cNetworkManager::GetServiceProviders(sNetProviderInfo* p_out, int* p_count)
 	*p_count = count;
 
 	for (int i = 0; i < *p_count; i++) {
-		strcpy(p_out[i].m_name, m_providers[i].m_name);
-		p_out[i].m_type = m_providers[i].m_type;
+		strcpy(p_out[i].m_Name, m_pProviders[i].m_Name);
+		p_out[i].m_Type = m_pProviders[i].m_Type;
 	}
 	return *p_count >= m_numProviders;
 }
@@ -660,9 +660,9 @@ int cNetworkManager::GetServiceProviders(sNetProviderInfo* p_out, int* p_count)
 // FUNCTION: LEGORACERS2 0x4b2580
 int cNetworkManager::GetSessions(sNetSessionInfo* p_out, int* p_count)
 {
-	while (m_listLock == 1) {
+	while (m_ListLock == 1) {
 	}
-	m_listLock = 1;
+	m_ListLock = 1;
 
 	int count = m_numSessions;
 	if (m_numSessions >= *p_count) {
@@ -673,14 +673,14 @@ int cNetworkManager::GetSessions(sNetSessionInfo* p_out, int* p_count)
 	int i = 0;
 	if (0 < count) {
 		do {
-			strcpy(p_out[i].m_name, m_sessions[i].m_name);
-			p_out[i].m_maxPlayers = m_sessions[i].m_desc.dwMaxPlayers;
-			p_out[i].m_numPlayers = m_sessions[i].m_desc.dwCurrentPlayers;
+			strcpy(p_out[i].m_Name, m_pSessions[i].m_Name);
+			p_out[i].m_maxPlayers = m_pSessions[i].m_Desc.dwMaxPlayers;
+			p_out[i].m_numPlayers = m_pSessions[i].m_Desc.dwCurrentPlayers;
 			p_out[i].m_unk0x88 = 0;
 			i++;
 		} while (i < *p_count);
 	}
-	m_listLock = 0;
+	m_ListLock = 0;
 	return *p_count >= m_numSessions;
 }
 
@@ -691,10 +691,10 @@ int cNetworkManager::GetPlayerDPNID(int p_id)
 	int i = 0;
 
 	if (0 < m_numPlayers) {
-		sDpnPlayer* player = m_players;
+		sDpnPlayer* player = m_pPlayers;
 		for (; i < m_numPlayers; i++, player++) {
-			if (player->m_playerId == p_id) {
-				return m_players[i].m_dpnid;
+			if (player->m_PlayerId == p_id) {
+				return m_pPlayers[i].m_Dpnid;
 			}
 		}
 	}
@@ -708,10 +708,10 @@ int cNetworkManager::GetHostDPNID()
 	int i = 0;
 
 	if (0 < m_numPlayers) {
-		sDpnPlayer* player = m_players;
+		sDpnPlayer* player = m_pPlayers;
 		for (; i < m_numPlayers; i++, player++) {
-			if (player->m_isHost == 1) {
-				return m_players[i].m_dpnid;
+			if (player->m_IsHost == 1) {
+				return m_pPlayers[i].m_Dpnid;
 			}
 		}
 	}
@@ -725,10 +725,10 @@ sDpnPlayer* cNetworkManager::GetLocalPlayer()
 	int i = 0;
 
 	if (0 < m_numPlayers) {
-		sDpnPlayer* player = m_players;
+		sDpnPlayer* player = m_pPlayers;
 		for (; i < m_numPlayers; i++, player++) {
-			if (player->m_dpnid == m_localDpnid) {
-				return &m_players[i];
+			if (player->m_Dpnid == m_LocalDpnid) {
+				return &m_pPlayers[i];
 			}
 		}
 	}
@@ -745,7 +745,7 @@ void cNetworkManager::SetPlayerInfo(char* p_name)
 		if (strlen(p_name) > 0x1f) {
 			p_name[0x1f] = 0;
 		}
-		strcpy(player->m_name, p_name);
+		strcpy(player->m_Name, p_name);
 	}
 }
 
@@ -754,8 +754,8 @@ void cNetworkManager::SetPlayerInfo(char* p_name)
 void cNetworkManager::SetPlayerGameID(int p_dpnid, int p_id)
 {
 	for (int i = 0; i < m_numPlayers; i++) {
-		if (m_players[i].m_dpnid == p_dpnid) {
-			m_players[i].m_playerId = p_id;
+		if (m_pPlayers[i].m_Dpnid == p_dpnid) {
+			m_pPlayers[i].m_PlayerId = p_id;
 		}
 	}
 }
@@ -767,7 +767,7 @@ int cNetworkManager::GetLocalPlayerGameID()
 	sDpnPlayer* player = GetLocalPlayer();
 
 	if (player != 0) {
-		return player->m_playerId;
+		return player->m_PlayerId;
 	}
 	return (int) player;
 }
@@ -776,7 +776,7 @@ int cNetworkManager::GetLocalPlayerGameID()
 // FUNCTION: LEGORACERS2 0x4b27e0
 int cNetworkManager::GetLocalDPNID()
 {
-	return m_localDpnid;
+	return m_LocalDpnid;
 }
 
 // Host's game player id.
@@ -786,10 +786,10 @@ int cNetworkManager::GetHostPlayerGameID()
 	int i = 0;
 
 	if (0 < m_numPlayers) {
-		sDpnPlayer* player = m_players;
+		sDpnPlayer* player = m_pPlayers;
 		for (; i < m_numPlayers; i++, player++) {
-			if (player->m_isHost == 1) {
-				return m_players[i].m_playerId;
+			if (player->m_IsHost == 1) {
+				return m_pPlayers[i].m_PlayerId;
 			}
 		}
 	}
@@ -802,7 +802,7 @@ void cNetworkManager::GetActiveGameIDs(int* p_ids, int* p_count)
 {
 	*p_count = m_numPlayers;
 	for (int i = 0; i < m_numPlayers; i++) {
-		p_ids[i] = m_players[i].m_playerId;
+		p_ids[i] = m_pPlayers[i].m_PlayerId;
 	}
 }
 
@@ -811,12 +811,12 @@ void cNetworkManager::GetActiveGameIDs(int* p_ids, int* p_count)
 void cNetworkManager::RegisterController(int p_id, cController* p_record)
 {
 	for (int i = 0; i < m_numPlayers; i++) {
-			if (m_players[i].m_playerId == p_id) {
-				m_players[i].m_record = p_record;
+			if (m_pPlayers[i].m_PlayerId == p_id) {
+				m_pPlayers[i].m_pRecord = p_record;
 				if (p_id != GetLocalPlayerGameID()) {
-					p_record->m_isRemote = 1;
+					p_record->IsRemote = 1;
 				} else {
-					p_record->m_isRemote = 0;
+					p_record->IsRemote = 0;
 				}
 			}
 	}
@@ -829,10 +829,10 @@ sNetStats* cNetworkManager::GetStatistics(sNetStats* p_out)
 	DWORD messages = 0;
 	DWORD bytes = 0;
 
-	m_peer->GetSendQueueInfo(m_localDpnid, &messages, &bytes, 0);
-	p_out->m_sendMessages = messages;
-	p_out->m_sendBytes = bytes;
-	p_out->m_queued = m_queue.m_count;
-	p_out->m_queuedBytes = m_queue.m_used - m_queue.m_skipped;
+	m_pPeer->GetSendQueueInfo(m_LocalDpnid, &messages, &bytes, 0);
+	p_out->m_SendMessages = messages;
+	p_out->m_SendBytes = bytes;
+	p_out->m_Queued = m_Queue.m_Count;
+	p_out->m_QueuedBytes = m_Queue.m_Used - m_Queue.m_Skipped;
 	return p_out;
 }

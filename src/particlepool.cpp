@@ -16,27 +16,27 @@ void cParticleManager::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	m_pool = new cParticleLink[4000];
-	m_used = 0;
-	m_free = m_pool;
+	m_pPool = new cParticleLink[4000];
+	m_pUsed = 0;
+	m_pFree = m_pPool;
 
-	cParticleLink* node = m_pool;
+	cParticleLink* node = m_pPool;
 	for (int i = 0; i < 4000; i++) {
-		node->m_prev = prev;
+		node->m_pPrev = prev;
 		prev = node;
-		node->m_next = node + 1;
+		node->m_pNext = node + 1;
 		node++;
 	}
 
-	m_pool[4000 - 1].m_next = 0;
+	m_pPool[4000 - 1].m_pNext = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd380
 void cParticleManager::ShutDownObject()
 {
-	if (m_pool) {
-		delete[] m_pool;
-		m_pool = 0;
+	if (m_pPool) {
+		delete[] m_pPool;
+		m_pPool = 0;
 	}
 
 	cObject::ShutDownObject();
@@ -51,8 +51,8 @@ int cParticleManager::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x4bd3c0
 int cParticleManager::UpdateObject(float p_time)
 {
-	cEffectRenderer** p = m_clients;
-	for (int i = 0; i < m_count; i++, p++) {
+	cEffectRenderer** p = m_Clients;
+	for (int i = 0; i < m_Count; i++, p++) {
 		(*p)->Update();
 	}
 
@@ -64,18 +64,18 @@ void cParticleManager::Render()
 {
 	cRenderer* renderer = gpRenderer;
 	renderer->SetRenderPipeline(tGenericRendering);
-	renderer->m_lastRenderPipeState = tGenericRendering;
-	renderer->m_pLastRenderObject = 0;
-	cRenderCache*& r2 = renderer->m_caches[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	renderer->LastRenderPipeState = tGenericRendering;
+	renderer->pLastRenderObject = 0;
+	cRenderCache*& r2 = renderer->Caches[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	r2->Render();
-	if (renderer->m_lastRenderPipeState) {
+	if (renderer->LastRenderPipeState) {
 		renderer->SetRenderPipeline(tUndoLastPipelineState);
 	}
 
 	gpRenderer->SetRenderPipeline(tParticleRendering);
 
-	cEffectRenderer** p = m_clients;
-	for (int i = 0; i < m_count; i++, p++) {
+	cEffectRenderer** p = m_Clients;
+	for (int i = 0; i < m_Count; i++, p++) {
 		(*p)->Render();
 	}
 
@@ -85,18 +85,18 @@ void cParticleManager::Render()
 // FUNCTION: LEGORACERS2 0x4bd480
 void cParticleManager::RegisterRenderer(cEffectRenderer* p_client)
 {
-	m_clients[m_count] = p_client;
-	m_count++;
+	m_Clients[m_Count] = p_client;
+	m_Count++;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4a0
 void cParticleManager::UnregisterRenderer(cEffectRenderer* p_client)
 {
-	for (int i = 0; i < m_count; i++) {
-		if (m_clients[i] == p_client) {
-			m_count--;
-			for (; i < m_count; i++) {
-				m_clients[i] = m_clients[i + 1];
+	for (int i = 0; i < m_Count; i++) {
+		if (m_Clients[i] == p_client) {
+			m_Count--;
+			for (; i < m_Count; i++) {
+				m_Clients[i] = m_Clients[i + 1];
 			}
 			return;
 		}
@@ -106,28 +106,28 @@ void cParticleManager::UnregisterRenderer(cEffectRenderer* p_client)
 // FUNCTION: LEGORACERS2 0x4bd4f0
 cParticle* cParticleManager::GetParticle()
 {
-	cParticleLink* node = m_free;
+	cParticleLink* node = m_pFree;
 	if (node == 0) {
 		return 0;
 	}
 
-	m_free = node->m_next;
-	node->m_next = m_used;
-	node->m_prev = 0;
-	if (m_used) {
-		m_used->m_prev = node;
+	m_pFree = node->m_pNext;
+	node->m_pNext = m_pUsed;
+	node->m_pPrev = 0;
+	if (m_pUsed) {
+		m_pUsed->m_pPrev = node;
 	}
-	m_used = node;
+	m_pUsed = node;
 
-	node->m_colour = cBGRA(0xffffffff);
-	node->m_colourStore = cBGRA(0xffffffff);
-	node->m_xSize = 1.0f;
-	node->m_ySize = 1.0f;
-	node->m_maxSize = 1.0f;
+	node->Colour = cBGRA(0xffffffff);
+	node->ColourStore = cBGRA(0xffffffff);
+	node->XSize = 1.0f;
+	node->YSize = 1.0f;
+	node->MaxSize = 1.0f;
 	Vector zero(0.0f, 0.0f, 0.0f);
-	node->m_transparency = tNotTransparent;
-	node->m_zBias = 0;
-	node->m_angle = 0;
+	node->Transparency = tNotTransparent;
+	node->ZBias = 0;
+	node->Angle = 0;
 	node->GetVelocity() = zero;
 	return node;
 }
@@ -137,20 +137,20 @@ void cParticleManager::FreeParticle(cParticle* p_node)
 {
 	if (p_node) {
 		cParticleLink* link = static_cast<cParticleLink*>(p_node);
-		cParticleLink* next = link->m_next;
-		cParticleLink* prev = link->m_prev;
+		cParticleLink* next = link->m_pNext;
+		cParticleLink* prev = link->m_pPrev;
 		if (next) {
-			next->m_prev = prev;
+			next->m_pPrev = prev;
 		}
 		if (prev) {
-			prev->m_next = next;
+			prev->m_pNext = next;
 		}
 		else {
-			m_used = next;
+			m_pUsed = next;
 		}
-		link->m_next = m_free;
-		link->m_prev = 0;
-		m_free = link;
+		link->m_pNext = m_pFree;
+		link->m_pPrev = 0;
+		m_pFree = link;
 	}
 }
 

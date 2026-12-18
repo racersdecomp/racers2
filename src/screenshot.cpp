@@ -41,8 +41,8 @@ void TakeScreenShot()
 		return;
 	}
 
-	g_display.m_device->CreateImageSurface(screenWidth, screenHeight, D3DFMT_A8R8G8B8, &surface);
-	g_display.m_device->GetFrontBuffer(surface);
+	g_display.m_pDevice->CreateImageSurface(screenWidth, screenHeight, D3DFMT_A8R8G8B8, &surface);
+	g_display.m_pDevice->GetFrontBuffer(surface);
 
 	int x0;
 	int y0;
@@ -50,26 +50,26 @@ void TakeScreenShot()
 	int y1;
 	RECT rect;
 
-	if (!gpDisplayChars->m_fullscreen) {
+	if (!gpDisplayChars->m_Fullscreen) {
 		RECT client;
-		GetClientRect(g_appState.m_view, &client);
-		unsigned short windowWidth = GetWindowWidth(g_appState.m_view);
-		unsigned short windowHeight = GetWindowHeight(g_appState.m_view);
+		GetClientRect(g_appState.m_View, &client);
+		unsigned short windowWidth = GetWindowWidth(g_appState.m_View);
+		unsigned short windowHeight = GetWindowHeight(g_appState.m_View);
 		x0 = (windowWidth - client.right) / 2;
 		int bottom = client.bottom;
 		y0 = windowHeight - bottom - x0;
 		x1 = client.right - x0;
 		y1 = y0 + bottom;
-		int originX = GetWindowLeft(g_appState.m_view) & 0xffff;
+		int originX = GetWindowLeft(g_appState.m_View) & 0xffff;
 		rect.left = originX + client.left;
-		rect.right = (unsigned short) GetWindowLeft(g_appState.m_view) + client.right;
-		rect.bottom = (unsigned short) GetWindowTop(g_appState.m_view) + client.bottom;
-		rect.top = (unsigned short) GetWindowTop(g_appState.m_view) + client.top;
+		rect.right = (unsigned short) GetWindowLeft(g_appState.m_View) + client.right;
+		rect.bottom = (unsigned short) GetWindowTop(g_appState.m_View) + client.bottom;
+		rect.top = (unsigned short) GetWindowTop(g_appState.m_View) + client.top;
 	}
 	else {
-		x1 = gpDisplayChars->m_width & 0xffff;
+		x1 = gpDisplayChars->m_Width & 0xffff;
 		y0 = 0;
-		int height = gpDisplayChars->m_height & 0xffff;
+		int height = gpDisplayChars->m_Height & 0xffff;
 		x0 = 0;
 		rect.left = 0;
 		rect.right = x1;
@@ -119,14 +119,14 @@ void TakeScreenShot()
 	infoHeader.biClrUsed = 0;
 	infoHeader.biClrImportant = 0;
 
-	CreateDirectoryA(g_screenShotDir.m_name, NULL);
+	CreateDirectoryA(g_screenShotDir.Name, NULL);
 	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	int found = 0;
 	char path[0x80];
 	char name[0x20];
 	for (; number < 1000;) {
-		strcpy(path, g_screenShotDir.m_name);
+		strcpy(path, g_screenShotDir.Name);
 		sprintf(name, "\\Photo%03d.bmp", number++);
 		strcat(path, name);
 

@@ -23,9 +23,9 @@ public:
 	void InverseTransform(Vector& p_vector);
 	void Transform(Vector* p_vector);
 
-	Vector m_translation;  // 0x00
-	Matrix m_rotation; // 0x0c
-	Vector m_scale;        // 0x30
+	Vector m_Translation;  // 0x00
+	Matrix m_Rotation; // 0x0c
+	Vector m_Scale;        // 0x30
 	void Transform(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 
@@ -37,10 +37,10 @@ public:
 	void Reset(int p_count, void* p_data, int p_stride); // PS2 name (per pack type on PS2): count, data, stride
 	void SetBuffer(void* p_buffer);                          // PS2 name (per pack type on PS2): set the buffer
 
-	void* m_data;   // 0x00
-	int m_stride;   // 0x04
-	void* m_buffer; // 0x08 cVertexBuffer or cPrimitiveBuffer
-	int m_count;    // 0x0c
+	void* m_pData;   // 0x00
+	int m_Stride;   // 0x04
+	void* m_pBuffer; // 0x08 cVertexBuffer or cPrimitiveBuffer
+	int m_Count;    // 0x0c
 };
 
 class vzVertexPack : public cVizBatch {
@@ -48,7 +48,7 @@ public:
 	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
 	int Overflow(int p_count);
 
-	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_buffer; }
+	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_pBuffer; }
 	int CheckIfReset(); // PS2 (no PC body; return type assumed)
 	int GetVertex(int); // PS2 (no PC body; return type assumed)
 };
@@ -58,7 +58,7 @@ public:
 	void Build(int p_a, int p_count, int p_flip);
 	int Overflow(int p_count);
 
-	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_buffer; }
+	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_pBuffer; }
 	int CheckIfReset(); // PS2 (no PC body; return type assumed)
 	int GetIndex(int, int); // PS2 (no PC body; return type assumed)
 };

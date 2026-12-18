@@ -10,7 +10,7 @@
 #include "collisionworld.h"
 #include "memmanager.h"
 
-#define ENTRY(p_node) ((scPartitionerInfo*) (p_node)->m_data)
+#define ENTRY(p_node) ((scPartitionerInfo*) (p_node)->m_Data)
 inline void XorSwap(int& p_a, int& p_b)
 {
 	p_a ^= p_b;
@@ -21,8 +21,8 @@ inline void XorSwap(int& p_a, int& p_b)
 // FUNCTION: LEGORACERS2 0x5077b0
 sIdPair::sIdPair()
 {
-	m_hi = 0;
-	m_lo = 0;
+	m_Hi = 0;
+	m_Lo = 0;
 }
 
 // sIdPair::SetKey (writes the key dword) is identical to cScriptActor::SetSkeleton (0x47c260; m_owner at +0): the
@@ -42,7 +42,7 @@ sIdPair::sIdPair(int p_key)
 // population, which the compiler's numbering ties depend on, stays as it was).
 void sIdPair::SetKey(int p_key)
 {
-	m_key = p_key;
+	m_Key = p_key;
 }
 
 // FUNCTION: LEGORACERS2 0x5077e0
@@ -54,8 +54,8 @@ sIdPair::sIdPair(int p_first, int p_second)
 		p_first ^= p_second;
 	}
 
-	m_hi = p_second;
-	m_lo = p_first;
+	m_Hi = p_second;
+	m_Lo = p_first;
 }
 
 // FUNCTION: LEGORACERS2 0x507800
@@ -79,33 +79,33 @@ int sIdPair::operator==(const sIdPair& p_other)
 // FUNCTION: LEGORACERS2 0x507890
 int sIdPair::GetLo()
 {
-	return m_lo;
+	return m_Lo;
 }
 
 // FUNCTION: LEGORACERS2 0x5078a0
 int sIdPair::GetHi()
 {
-	return m_hi;
+	return m_Hi;
 }
 
 // FUNCTION: LEGORACERS2 0x5078b0 FOLDED
 int sIdPair::GetKey() const
 {
-	return m_key;
+	return m_Key;
 }
 
 
 // FUNCTION: LEGORACERS2 0x5078c0
 scTestList::scTestList(int p_capacity, scInfoList* p_owner)
 {
-	m_capacity = p_capacity;
+	m_Capacity = p_capacity;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_entries = (sScEntry*) mm->GetMemory(m_capacity * sizeof(sScEntry), "New scList32.");
-	m_head.m_next = 0xffff;
-	m_end = &m_entries[0xffff];
-	m_unique = 0;
-	m_count = 0;
-	m_owner = p_owner;
+	m_pEntries = (sScEntry*) mm->GetMemory(m_Capacity * sizeof(sScEntry), "New scList32.");
+	m_Head.m_Next = 0xffff;
+	m_pEnd = &m_pEntries[0xffff];
+	m_Unique = 0;
+	m_Count = 0;
+	m_pOwner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x507910
@@ -129,17 +129,17 @@ int scTestList::CanCollide(int p_indexA, int p_indexB)
 // FUNCTION: LEGORACERS2 0x507a80
 void scTestList::Intersect(const scTestList& p_other) const
 {
-	if (!m_count || !p_other.m_count) {
+	if (!m_Count || !p_other.m_Count) {
 		return;
 	}
 
-	sScEntry* entry = &m_entries[m_head.m_next];
-	sScEntry* other = &p_other.m_entries[p_other.m_head.m_next];
+	sScEntry* entry = &m_pEntries[m_Head.m_Next];
+	sScEntry* other = &p_other.m_pEntries[p_other.m_Head.m_Next];
 	sIdPair pair;
-	sIdPair otherPair(other->m_value);
+	sIdPair otherPair(other->m_Value);
 
-	while (entry != m_end) {
-		IdPairSetKey(&pair, entry->m_value);
+	while (entry != m_pEnd) {
+		IdPairSetKey(&pair, entry->m_Value);
 
 		if (pair >= otherPair) {
 			if (pair == otherPair) {
@@ -149,12 +149,12 @@ void scTestList::Intersect(const scTestList& p_other) const
 			}
 			else {
 				while (otherPair < pair) {
-					other = &p_other.m_entries[other->m_next];
-					if (other == p_other.m_end) {
+					other = &p_other.m_pEntries[other->m_Next];
+					if (other == p_other.m_pEnd) {
 						return;
 					}
 
-					IdPairSetKey(&otherPair, other->m_value);
+					IdPairSetKey(&otherPair, other->m_Value);
 				}
 
 				if (pair == otherPair) {
@@ -165,20 +165,20 @@ void scTestList::Intersect(const scTestList& p_other) const
 			}
 		}
 
-		entry = &m_entries[entry->m_next];
+		entry = &m_pEntries[entry->m_Next];
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x507bc0
 cCollisionObject* scTestList::GetBody(int p_index) const
 {
-	return m_owner->GetCollisionObject(p_index);
+	return m_pOwner->GetCollisionObject(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x507bd0
 scPartitionerInfo* scTestList::GetEntry(int p_index)
 {
-	return m_owner->GetInfo(p_index);
+	return m_pOwner->GetInfo(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x507be0
@@ -238,23 +238,23 @@ float scZSpanList::GetMax(scNodePtr* p_node)
 // FUNCTION: LEGORACERS2 0x507d00
 int cAxisList::GetIndex(scNodePtr* p_node)
 {
-	return ENTRY(p_node)->m_index;
+	return ENTRY(p_node)->m_Index;
 }
 
 // FUNCTION: LEGORACERS2 0x507d10
 scPartitionerMobile::scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list)
-	: m_x(p_list, p_pool), m_z(p_list, p_pool), m_pairsX(p_capacity, p_list), m_pairsZ(p_capacity, p_list)
+	: m_X(p_list, p_pool), m_Z(p_list, p_pool), m_PairsX(p_capacity, p_list), m_PairsZ(p_capacity, p_list)
 {
-	m_list = p_list;
-	m_pool = p_pool;
+	m_pList = p_list;
+	m_pPool = p_pool;
 }
 
 // FUNCTION: LEGORACERS2 0x507d60
 void scPartitionerMobile::Update()
 {
-	m_x.Intersect(&m_pairsX);
-	m_z.Intersect(&m_pairsZ);
-	m_pairsX.Intersect(m_pairsZ);
+	m_X.Intersect(&m_PairsX);
+	m_Z.Intersect(&m_PairsZ);
+	m_PairsX.Intersect(m_PairsZ);
 }
 
 // FUNCTION: LEGORACERS2 0x507d90
@@ -293,9 +293,9 @@ int MergeMatchingValues(
 int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics** p_buf)
 {
 	int max = (int) *p_buf;
-	int countX = m_x.Query(p_box, p_buf, max);
+	int countX = m_X.Query(p_box, p_buf, max);
 	cAtomPhysics** rest = p_buf + countX;
-	int countZ = m_z.Query(p_box, rest, max - countX);
+	int countZ = m_Z.Query(p_box, rest, max - countX);
 	return MergeMatchingValues(p_buf, p_buf, rest, rest, rest + countZ);
 }
 
@@ -312,7 +312,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (shapes[i]->m_pCollObject->RayIntersect(p_start, p_end, p_hit)) {
+			if (shapes[i]->pCollObject->RayIntersect(p_start, p_end, p_hit)) {
 				result = 1;
 			}
 		}
@@ -326,10 +326,10 @@ void scXSpanList::Intersect(scTestList* p_pairs)
 {
 	p_pairs->Clear();
 
-	for (scNodePtr* node = m_head; node; node = node->m_next) {
+	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
 		float max = GetMax(node);
 
-		for (scNodePtr* other = node->m_next; other && GetMin(other) <= max; other = other->m_next) {
+		for (scNodePtr* other = node->m_pNext; other && GetMin(other) <= max; other = other->m_pNext) {
 			if (CanCollide(node, other)) {
 				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
 					return;
@@ -344,10 +344,10 @@ void scZSpanList::Intersect(scTestList* p_pairs)
 {
 	p_pairs->Clear();
 
-	for (scNodePtr* node = m_head; node; node = node->m_next) {
+	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
 		float max = GetMax(node);
 
-		for (scNodePtr* other = node->m_next; other && GetMin(other) <= max; other = other->m_next) {
+		for (scNodePtr* other = node->m_pNext; other && GetMin(other) <= max; other = other->m_pNext) {
 			if (CanCollide(node, other)) {
 				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
 					return;
@@ -360,24 +360,24 @@ void scZSpanList::Intersect(scTestList* p_pairs)
 // FUNCTION: LEGORACERS2 0x508010
 void scXSpanList::Update(scNodePtr* p_node)
 {
-	scNodePtr* next = p_node->m_next;
+	scNodePtr* next = p_node->m_pNext;
 	if (next && ENTRY(p_node)->m_minX > ENTRY(next)->m_minX) {
 		do {
-			XorSwap(p_node->m_data, next->m_data);
-			XorSwap((int&) ENTRY(p_node)->m_nodeX, (int&) ENTRY(next)->m_nodeX);
+			XorSwap(p_node->m_Data, next->m_Data);
+			XorSwap((int&) ENTRY(p_node)->m_pNodeX, (int&) ENTRY(next)->m_pNodeX);
 			p_node = next;
-			next = next->m_next;
+			next = next->m_pNext;
 		} while (next && ENTRY(p_node)->m_minX > ENTRY(next)->m_minX);
 		return;
 	}
 
-	scNodePtr* prev = p_node->m_prev;
+	scNodePtr* prev = p_node->m_pPrev;
 	if (prev && ENTRY(prev)->m_minX > ENTRY(p_node)->m_minX) {
 		do {
-			XorSwap(prev->m_data, p_node->m_data);
-			XorSwap((int&) ENTRY(prev)->m_nodeX, (int&) ENTRY(p_node)->m_nodeX);
+			XorSwap(prev->m_Data, p_node->m_Data);
+			XorSwap((int&) ENTRY(prev)->m_pNodeX, (int&) ENTRY(p_node)->m_pNodeX);
 			p_node = prev;
-			prev = prev->m_prev;
+			prev = prev->m_pPrev;
 			if (!prev) {
 				return;
 			}
@@ -388,24 +388,24 @@ void scXSpanList::Update(scNodePtr* p_node)
 // FUNCTION: LEGORACERS2 0x508100
 void scZSpanList::Update(scNodePtr* p_node)
 {
-	scNodePtr* next = p_node->m_next;
+	scNodePtr* next = p_node->m_pNext;
 	if (next && ENTRY(p_node)->m_minZ > ENTRY(next)->m_minZ) {
 		do {
-			XorSwap(p_node->m_data, next->m_data);
-			XorSwap((int&) ENTRY(p_node)->m_nodeZ, (int&) ENTRY(next)->m_nodeZ);
+			XorSwap(p_node->m_Data, next->m_Data);
+			XorSwap((int&) ENTRY(p_node)->m_pNodeZ, (int&) ENTRY(next)->m_pNodeZ);
 			p_node = next;
-			next = next->m_next;
+			next = next->m_pNext;
 		} while (next && ENTRY(p_node)->m_minZ > ENTRY(next)->m_minZ);
 		return;
 	}
 
-	scNodePtr* prev = p_node->m_prev;
+	scNodePtr* prev = p_node->m_pPrev;
 	if (prev && ENTRY(prev)->m_minZ > ENTRY(p_node)->m_minZ) {
 		do {
-			XorSwap(prev->m_data, p_node->m_data);
-			XorSwap((int&) ENTRY(prev)->m_nodeZ, (int&) ENTRY(p_node)->m_nodeZ);
+			XorSwap(prev->m_Data, p_node->m_Data);
+			XorSwap((int&) ENTRY(prev)->m_pNodeZ, (int&) ENTRY(p_node)->m_pNodeZ);
 			p_node = prev;
-			prev = prev->m_prev;
+			prev = prev->m_pPrev;
 			if (!prev) {
 				return;
 			}
@@ -419,7 +419,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 	cAtomPhysics** out = p_out;
 	cAtomPhysics** end = p_out + p_max;
 
-	for (scNodePtr* node = m_head; node; node = node->m_next) {
+	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
 		float min = GetMin(node);
 		float max = GetMax(node);
 
@@ -432,7 +432,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_owner;
+			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_pOwner;
 		}
 	}
 
@@ -445,7 +445,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 	cAtomPhysics** out = p_out;
 	cAtomPhysics** end = p_out + p_max;
 
-	for (scNodePtr* node = m_head; node; node = node->m_next) {
+	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
 		float min = GetMin(node);
 		float max = GetMax(node);
 
@@ -458,7 +458,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_owner;
+			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_pOwner;
 		}
 	}
 
@@ -469,24 +469,24 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
-	if (!m_head) {
-		node = m_head = p_entry->m_nodeX = m_pool->New(p_entry, m_head);
+	if (!m_pHead) {
+		node = m_pHead = p_entry->m_pNodeX = m_pPool->New(p_entry, m_pHead);
 	} else {
-		m_head = m_pool->New(p_entry, m_head);
-		p_entry->m_nodeX = m_head;
+		m_pHead = m_pPool->New(p_entry, m_pHead);
+		p_entry->m_pNodeX = m_pHead;
 
-		node = m_head;
-		scNodePtr* next = node->m_next;
+		node = m_pHead;
+		scNodePtr* next = node->m_pNext;
 		if (ENTRY(next)->m_minX <= ENTRY(node)->m_minX) {
 			do {
-				XorSwap(next->m_data, node->m_data);
-				XorSwap((int&) ENTRY(next)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
-				if (!next->m_next) {
+				XorSwap(next->m_Data, node->m_Data);
+				XorSwap((int&) ENTRY(next)->m_pNodeX, (int&) ENTRY(node)->m_pNodeX);
+				if (!next->m_pNext) {
 					break;
 				}
 
 				node = next;
-				next = next->m_next;
+				next = next->m_pNext;
 			} while (ENTRY(node)->m_minX > ENTRY(next)->m_minX);
 		}
 	}
@@ -498,24 +498,24 @@ scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 scNodePtr* scZSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
-	if (!m_head) {
-		node = m_head = p_entry->m_nodeZ = m_pool->New(p_entry, m_head);
+	if (!m_pHead) {
+		node = m_pHead = p_entry->m_pNodeZ = m_pPool->New(p_entry, m_pHead);
 	} else {
-		m_head = m_pool->New(p_entry, m_head);
-		p_entry->m_nodeZ = m_head;
+		m_pHead = m_pPool->New(p_entry, m_pHead);
+		p_entry->m_pNodeZ = m_pHead;
 
-		node = m_head;
-		scNodePtr* next = node->m_next;
+		node = m_pHead;
+		scNodePtr* next = node->m_pNext;
 		if (ENTRY(next)->m_minZ <= ENTRY(node)->m_minZ) {
 			do {
-				XorSwap(next->m_data, node->m_data);
-				XorSwap((int&) ENTRY(next)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
-				if (!next->m_next) {
+				XorSwap(next->m_Data, node->m_Data);
+				XorSwap((int&) ENTRY(next)->m_pNodeZ, (int&) ENTRY(node)->m_pNodeZ);
+				if (!next->m_pNext) {
 					break;
 				}
 
 				node = next;
-				next = next->m_next;
+				next = next->m_pNext;
 			} while (ENTRY(node)->m_minZ > ENTRY(next)->m_minZ);
 		}
 	}

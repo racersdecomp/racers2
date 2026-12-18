@@ -31,103 +31,103 @@ struct cMaterial;
 // SIZE 0x3c
 struct sDisplayOptions {
 	sDisplayOptions()
-		: m_unk0x10(0), m_dithering(1), m_antiAliasing(0), m_writeOnlyVBs(1), m_largeVBs(1), m_hardwareTnL(1),
-		  m_nvidia(0), m_vsync(1), m_tripleBuffer(0), m_device(0)
+		: m_unk0x10(0), m_Dithering(1), m_AntiAliasing(0), m_WriteOnlyVBs(1), m_LargeVBs(1), m_HardwareTnL(1),
+		  m_Nvidia(0), m_Vsync(1), m_TripleBuffer(0), m_Device(0)
 	{
 	}
 
 	// Stores a display mode (aspect = height / width). UNSURE-NAME
 	void SetMode(int p_width, int p_height, int p_bpp, int p_fullscreen)
 	{
-		m_width = p_width;
-		m_height = p_height;
-		m_bpp = p_bpp;
-		m_fullscreen = p_fullscreen;
-		m_aspect = (float) p_height / m_width;
+		m_Width = p_width;
+		m_Height = p_height;
+		m_Bpp = p_bpp;
+		m_Fullscreen = p_fullscreen;
+		m_Aspect = (float) p_height / m_Width;
 	}
 
-	int m_width;        // 0x00
-	int m_height;       // 0x04
-	int m_bpp;          // 0x08
-	int m_fullscreen;   // 0x0c
+	int m_Width;        // 0x00
+	int m_Height;       // 0x04
+	int m_Bpp;          // 0x08
+	int m_Fullscreen;   // 0x0c
 	int m_unk0x10;      // 0x10
-	float m_aspect;     // 0x14 height / width
-	int m_dithering;    // 0x18
-	int m_antiAliasing; // 0x1c
-	int m_writeOnlyVBs; // 0x20
-	int m_largeVBs;     // 0x24
-	int m_hardwareTnL;  // 0x28
-	int m_nvidia;       // 0x2c
-	int m_vsync;        // 0x30
-	int m_tripleBuffer; // 0x34
-	int m_device;       // 0x38 adapter index from "/device"
+	float m_Aspect;     // 0x14 height / width
+	int m_Dithering;    // 0x18
+	int m_AntiAliasing; // 0x1c
+	int m_WriteOnlyVBs; // 0x20
+	int m_LargeVBs;     // 0x24
+	int m_HardwareTnL;  // 0x28
+	int m_Nvidia;       // 0x2c
+	int m_Vsync;        // 0x30
+	int m_TripleBuffer; // 0x34
+	int m_Device;       // 0x38 adapter index from "/device"
 };
 
 // One Direct3D adapter that passed the capability checks of cDisplay::EnumAdapters.
 // SIZE 0x4d8
 struct sAdapterInfo {
-	UINT m_adapter;            // 0x000
-	char m_driver[0x200];      // 0x004 D3DADAPTER_IDENTIFIER8::Driver
-	char m_description[0x200]; // 0x204 D3DADAPTER_IDENTIFIER8::Description
-	D3DCAPS8 m_caps;           // 0x404
+	UINT m_Adapter;            // 0x000
+	char m_Driver[0x200];      // 0x004 D3DADAPTER_IDENTIFIER8::Driver
+	char m_Description[0x200]; // 0x204 D3DADAPTER_IDENTIFIER8::Description
+	D3DCAPS8 m_Caps;           // 0x404
 };
 
 // Three colour bytes passed by value (one stack slot).
 struct sColour3 {
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
+	unsigned char m_R;
+	unsigned char m_G;
+	unsigned char m_B;
 };
 
 // Four colour bytes passed by value (one stack slot).
 struct sColour4 {
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
+	unsigned char m_R;
+	unsigned char m_G;
+	unsigned char m_B;
+	unsigned char m_A;
 };
 
 // Vertex of the particle batch at cDisplay::m_particleVertices (4 per particle).
 // SIZE 0x20
 struct sBatchVertex {
-	float m_x;           // 0x00
-	float m_y;           // 0x04
-	float m_z;           // 0x08
-	float m_rhw;         // 0x0c
-	DWORD m_colour;      // 0x10
-	DWORD m_specular;    // 0x14
-	float m_u;           // 0x18
-	float m_v;           // 0x1c
+	float m_X;           // 0x00
+	float m_Y;           // 0x04
+	float m_Z;           // 0x08
+	float m_Rhw;         // 0x0c
+	DWORD m_Colour;      // 0x10
+	DWORD m_Specular;    // 0x14
+	float m_U;           // 0x18
+	float m_V;           // 0x1c
 };
 
 // Vertex of RenderShadow's full-screen shade quad.
 // SIZE 0x20
 struct sShadeVertex {
-	sShadeVertex() : m_z(0), m_diffuse(0), m_specular(0) {}
+	sShadeVertex() : m_Z(0), m_Diffuse(0), m_Specular(0) {}
 
-	float m_x;           // 0x00
-	float m_y;           // 0x04
-	float m_z;           // 0x08
-	float m_rhw;         // 0x0c
-	cBGRA m_diffuse;     // 0x10
-	cBGRA m_specular;    // 0x14
-	float m_u;           // 0x18
-	float m_v;           // 0x1c
+	float m_X;           // 0x00
+	float m_Y;           // 0x04
+	float m_Z;           // 0x08
+	float m_Rhw;         // 0x0c
+	cBGRA m_Diffuse;     // 0x10
+	cBGRA m_Specular;    // 0x14
+	float m_U;           // 0x18
+	float m_V;           // 0x1c
 };
 
 // Vertex of RenderOverlay's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20
 struct sSpriteVertex {
-	sSpriteVertex() : m_z(0), m_diffuse(0, 0, 0, 0), m_specular(0) {}
+	sSpriteVertex() : m_Z(0), m_Diffuse(0, 0, 0, 0), m_Specular(0) {}
 
-	float m_x;           // 0x00
-	float m_y;           // 0x04
-	float m_z;           // 0x08
-	float m_rhw;         // 0x0c
-	cBGRA m_diffuse;     // 0x10
-	cBGRA m_specular;    // 0x14
-	float m_u;           // 0x18
-	float m_v;           // 0x1c
+	float m_X;           // 0x00
+	float m_Y;           // 0x04
+	float m_Z;           // 0x08
+	float m_Rhw;         // 0x0c
+	cBGRA m_Diffuse;     // 0x10
+	cBGRA m_Specular;    // 0x14
+	float m_U;           // 0x18
+	float m_V;           // 0x1c
 };
 
 // Vertex of an untransformed single-texture primitive (sPrimitive types 0, 2, 4, 6).
@@ -136,24 +136,24 @@ struct sPrimVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sPrimVertex() {} // the shared empty constructor 0x409190 when emitted
 
-	float m_x;       // 0x00
-	float m_y;       // 0x04
-	float m_z;       // 0x08
-	DWORD m_colour;  // 0x0c
-	float m_u;       // 0x10
-	float m_v;       // 0x14
+	float m_X;       // 0x00
+	float m_Y;       // 0x04
+	float m_Z;       // 0x08
+	DWORD m_Colour;  // 0x0c
+	float m_U;       // 0x10
+	float m_V;       // 0x14
 };
 
 // Vertex of a two-texture primitive (sPrimitive types 1, 3, 5, 7).
 // SIZE 0x20
 struct sPrimVertex2 {
-	float m_x;       // 0x00
-	float m_y;       // 0x04
-	float m_z;       // 0x08
-	DWORD m_colour;  // 0x0c
-	float m_u0;      // 0x10
+	float m_X;       // 0x00
+	float m_Y;       // 0x04
+	float m_Z;       // 0x08
+	DWORD m_Colour;  // 0x0c
+	float m_U0;      // 0x10
 	float m_v0;      // 0x14
-	float m_u1;      // 0x18
+	float m_U1;      // 0x18
 	float m_v1;      // 0x1c
 };
 
@@ -163,27 +163,27 @@ struct sPrimVertex2 {
 struct sScreenVertex {
 	~sScreenVertex() {}
 
-	float m_x;       // 0x00
-	float m_y;       // 0x04
-	float m_z;       // 0x08
-	float m_rhw;     // 0x0c
-	DWORD m_colour;  // 0x10
-	float m_u;       // 0x14
-	float m_v;       // 0x18
+	float m_X;       // 0x00
+	float m_Y;       // 0x04
+	float m_Z;       // 0x08
+	float m_Rhw;     // 0x0c
+	DWORD m_Colour;  // 0x10
+	float m_U;       // 0x14
+	float m_V;       // 0x18
 };
 
 // SIZE 0x24
 struct sScreenVertex2 {
 	~sScreenVertex2() {}
 
-	float m_x;       // 0x00
-	float m_y;       // 0x04
-	float m_z;       // 0x08
-	float m_rhw;     // 0x0c
-	DWORD m_colour;  // 0x10
-	float m_u0;      // 0x14
+	float m_X;       // 0x00
+	float m_Y;       // 0x04
+	float m_Z;       // 0x08
+	float m_Rhw;     // 0x0c
+	DWORD m_Colour;  // 0x10
+	float m_U0;      // 0x14
 	float m_v0;      // 0x18
-	float m_u1;      // 0x1c
+	float m_U1;      // 0x1c
 	float m_v1;      // 0x20
 };
 
@@ -204,40 +204,40 @@ enum eRenderPrimitive {
 // same in screen space (z is turned into a depth and 1/z with the projection).
 // SIZE 0x70
 struct sPrimitive {
-	sPrimitive() : m_type(tPrimQuad), m_flags(0) {}
+	sPrimitive() : m_Type(tPrimQuad), m_Flags(0) {}
 
-	int m_type;                  // 0x00
-	eTransparencyType m_blend;                 // 0x04 SetTransparency mode
-	unsigned short m_flags;      // 0x08 bit 7: m_texture is a raw texture slot
+	int m_Type;                  // 0x00
+	eTransparencyType m_Blend;                 // 0x04 SetTransparency mode
+	unsigned short m_Flags;      // 0x08 bit 7: m_texture is a raw texture slot
 	short m_unk0x0a;             // 0x0a
-	int m_texture;               // 0x0c
-	sPrimVertex m_vertices[4];   // 0x10
+	int m_Texture;               // 0x0c
+	sPrimVertex m_Vertices[4];   // 0x10
 };
 
 // Layout of the two-texture types.
 // SIZE 0x94
 struct sPrimitive2 {
-	int m_type;                  // 0x00
-	eTransparencyType m_blend;                 // 0x04
-	unsigned short m_flags;      // 0x08
+	int m_Type;                  // 0x00
+	eTransparencyType m_Blend;                 // 0x04
+	unsigned short m_Flags;      // 0x08
 	short m_unk0x0a;             // 0x0a
-	short m_texture0;            // 0x0c
-	short m_texture1;            // 0x0e
-	int m_effect1;               // 0x10 map type of the second texture stage
-	sPrimVertex2 m_vertices[4];  // 0x14
+	short m_Texture0;            // 0x0c
+	short m_Texture1;            // 0x0e
+	int m_Effect1;               // 0x10 map type of the second texture stage
+	sPrimVertex2 m_Vertices[4];  // 0x14
 };
 
 // SIZE 0x44
 struct sMatrixSlot {
-	sMatrixSlot() : m_valid(0) {}
+	sMatrixSlot() : m_Valid(0) {}
 
-	int m_valid;       // 0x00
-	float m_m[16];     // 0x04
+	int m_Valid;       // 0x00
+	float m_M[16];     // 0x04
 };
 
 // SIZE 0x40
 struct sMatrix44 {
-	float m_m[16];
+	float m_M[16];
 };
 
 // The display's transforms: the matrices, the projection's near / far values and the flag that says
@@ -247,41 +247,41 @@ struct sDisplayTransforms {
 	void Multiply(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
 	void FUN_inline_UpdateProducts()
 	{
-		if (m_productsValid == 0) {
-			Multiply(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
-			Multiply(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
-			Multiply(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
-			m_productsValid = 1;
+		if (m_ProductsValid == 0) {
+			Multiply(m_Matrices[5].m_M, m_Matrices[1].m_M, m_Matrices[2].m_M);
+			Multiply(m_Matrices[6].m_M, m_Matrices[5].m_M, m_Matrices[3].m_M);
+			Multiply(m_Matrices[7].m_M, m_Matrices[6].m_M, m_Matrices[4].m_M);
+			m_ProductsValid = 1;
 		}
 	}
 
-	sMatrix44 m_matrices[8]; // 0x000 4x4 matrices: 1 world, 2 view, 3 projection, 5 to 7 products
-	float m_identity[16];    // 0x200 identity matrix
-	float m_near;            // 0x240 projection near plane
-	float m_far;             // 0x244 projection far plane
-	float m_screenScale;     // 0x248 projected size per unit (screen width / 640 * projection x)
-	int m_productsValid;     // 0x24c matrix products need recomputing when 0
+	sMatrix44 m_Matrices[8]; // 0x000 4x4 matrices: 1 world, 2 view, 3 projection, 5 to 7 products
+	float m_Identity[16];    // 0x200 identity matrix
+	float m_Near;            // 0x240 projection near plane
+	float m_Far;             // 0x244 projection far plane
+	float m_ScreenScale;     // 0x248 projected size per unit (screen width / 640 * projection x)
+	int m_ProductsValid;     // 0x24c matrix products need recomputing when 0
 };
 
 // What SetStreamSource / SetIndices / SetVertexShader take from a cD3DVertexBuffer.
 struct sSurfaceInfo {
-	int m_vertexBuffer;    // 0x00 IDirect3DVertexBuffer8*
-	int m_baseVertexIndex; // 0x04
-	int m_stride;          // 0x08
-	int m_fvf;             // 0x0c
+	int m_VertexBuffer;    // 0x00 IDirect3DVertexBuffer8*
+	int m_BaseVertexIndex; // 0x04
+	int m_Stride;          // 0x08
+	int m_Fvf;             // 0x0c
 };
 
 // Four floats copied as one block.
 struct sFloat4 {
-	float m_v[4];
+	float m_V[4];
 };
 
 // One of the display's 16 viewport slots, 0x1c bytes.
 struct sViewportSlot {
-	sViewportSlot() : m_used(0) {}
+	sViewportSlot() : m_Used(0) {}
 
-	int m_used;               // 0x00
-	D3DVIEWPORT8 m_viewport;  // 0x04
+	int m_Used;               // 0x00
+	D3DVIEWPORT8 m_Viewport;  // 0x04
 };
 
 // Channel layout of a D3DFORMAT (the tail of sTextureEntry). The name is a guess.
@@ -290,37 +290,37 @@ class cTextureEntrySub {
 public:
 	void SetFormat(int p_format); // fills the channel masks for a D3DFORMAT
 
-	unsigned char m_rBits; // 0x00 bits lost against 8
-	unsigned char m_rShift; // 0x01
-	unsigned char m_gBits;  // 0x02
-	unsigned char m_gShift; // 0x03
+	unsigned char m_RBits; // 0x00 bits lost against 8
+	unsigned char m_RShift; // 0x01
+	unsigned char m_GBits;  // 0x02
+	unsigned char m_GShift; // 0x03
 	unsigned char m_bBits;  // 0x04
 	unsigned char m_bShift; // 0x05
-	unsigned char m_aBits;  // 0x06
-	unsigned char m_aShift; // 0x07
-	unsigned int m_rMask;   // 0x08
-	unsigned int m_gMask;   // 0x0c
+	unsigned char m_ABits;  // 0x06
+	unsigned char m_AShift; // 0x07
+	unsigned int m_RMask;   // 0x08
+	unsigned int m_GMask;   // 0x0c
 	unsigned int m_bMask;   // 0x10
-	unsigned int m_aMask;   // 0x14
-	int m_bpp;              // 0x18
-	int m_bytes;            // 0x1c
+	unsigned int m_AMask;   // 0x14
+	int m_Bpp;              // 0x18
+	int m_Bytes;            // 0x1c
 };
 
 struct sTextureEntry {
-	int m_format;               // 0x00 D3DFORMAT
-	int m_compressed;           // 0x04 set when chosen as a DXTn format
-	cTextureEntrySub m_sub;     // 0x08
+	int m_Format;               // 0x00 D3DFORMAT
+	int m_Compressed;           // 0x04 set when chosen as a DXTn format
+	cTextureEntrySub m_Sub;     // 0x08
 };
 
 // Direct3D flags of a texture. These must stay bit-fields (the original's access code is bit-field code).
 struct sTextureD3DFlags {
-	unsigned int m_bit0 : 1;    // bit 0
-	unsigned int m_bit1 : 1;    // bit 1
-	unsigned int m_bit2 : 1;    // bit 2
-	unsigned int m_cube : 1;    // bit 3: cube texture
-	unsigned int m_bit4 : 1;    // bit 4: system copy format differs (CreateSystemTexture)
-	unsigned int m_bit5 : 1;    // bit 5
-	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_textureFormats (bpp code); bits 22-31 unused
+	unsigned int m_Bit0 : 1;    // bit 0
+	unsigned int m_Bit1 : 1;    // bit 1
+	unsigned int m_Bit2 : 1;    // bit 2
+	unsigned int m_Cube : 1;    // bit 3: cube texture
+	unsigned int m_Bit4 : 1;    // bit 4: system copy format differs (CreateSystemTexture)
+	unsigned int m_Bit5 : 1;    // bit 5
+	unsigned int m_Format : 16; // bits 6-21: index into cDisplay::m_textureFormats (bpp code); bits 22-31 unused
 };
 
 // Texture (PS2 cTexture, Textures.cpp): the renderer's 800 texture slots; cDisplay holds them at 0x38d8
@@ -354,15 +354,15 @@ public:
 
 	void ReleaseSystemCopy()
 	{
-		IDirect3DBaseTexture8* d3dTexture = m_d3dTextures[1];
+		IDirect3DBaseTexture8* d3dTexture = D3dTextures[1];
 		if (d3dTexture) {
-			if (m_d3d.m_cube == 1) {
+			if (D3d.m_Cube == 1) {
 				((IDirect3DCubeTexture8*) d3dTexture)->Release();
 			}
 			else {
 				((IDirect3DTexture8*) d3dTexture)->Release();
 			}
-			m_d3dTextures[1] = 0;
+			D3dTextures[1] = 0;
 		}
 	}
 	void DropTopMipLevel(); // drop the largest mip level
@@ -370,19 +370,19 @@ public:
 	void SetFormatIndex(const cBitmap* p_source, int p_totalPhys);
 	void ReleaseD3DTexture(int p_index);
 
-	short m_width;                        // 0x88
-	short m_height;                       // 0x8a
-	short m_mapType;                      // 0x8c type (3: normal map, 9: sky box)
-	short m_alphaMapType;                      // 0x8e
-	unsigned short m_shared : 1;          // 0x90 bit 0
-	unsigned short m_defaultSkybox : 1;   // 0x90 bit 1
-	unsigned short m_bitsPerPixel : 7;    // 0x90 bits 2-8
-	unsigned short m_mipMapLevels : 7;    // 0x90 bits 9-15
+	short Width;                        // 0x88
+	short Height;                       // 0x8a
+	short MapType;                      // 0x8c type (3: normal map, 9: sky box)
+	short AlphaMapType;                      // 0x8e
+	unsigned short Shared : 1;          // 0x90 bit 0
+	unsigned short DefaultSkybox : 1;   // 0x90 bit 1
+	unsigned short BitsPerPixel : 7;    // 0x90 bits 2-8
+	unsigned short MipMapLevels : 7;    // 0x90 bits 9-15
 	// PC only (Direct3D); PS2 cTexture ends at 0x94:
-	IDirect3DBaseTexture8* m_d3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
+	IDirect3DBaseTexture8* D3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
 	union {
-		unsigned int m_d3dFlags;          // 0x9c
-		sTextureD3DFlags m_d3d;           // 0x9c
+		unsigned int D3dFlags;          // 0x9c
+		sTextureD3DFlags D3d;           // 0x9c
 	};
 	void LoadNormalMapFile(const char*, cTGABitmap&); // PS2 (no PC body; return type assumed)
 };
@@ -395,33 +395,33 @@ class Vector;
 // requested on, bit 2 set when uploaded, bit 3 enabled on the device.
 // SIZE 0x70
 struct sLightSlot {
-	sLightSlot() : m_flags(0) {}
+	sLightSlot() : m_Flags(0) {}
 
 	void SetEnabled(int p_enable);
 	void SwitchOn(); // defined with the code that uses it (lightdata.cpp)
 	// UNSURE-NAME
-	void SetId(int p_id) { m_id = p_id; }
-	void SetFlags(unsigned short p_flags) { m_flags = p_flags; }
+	void SetId(int p_id) { m_Id = p_id; }
+	void SetFlags(unsigned short p_flags) { m_Flags = p_flags; }
 
-	unsigned short m_flags; // 0x00
-	unsigned short m_id;    // 0x02 index passed to SetLight / LightEnable
-	float m_range;          // 0x04
-	D3DLIGHT8 m_light;      // 0x08
+	unsigned short m_Flags; // 0x00
+	unsigned short m_Id;    // 0x02 index passed to SetLight / LightEnable
+	float m_Range;          // 0x04
+	D3DLIGHT8 m_Light;      // 0x08
 };
 
 // Six rates computed once a second by cDisplayCounters::UpdateStats (per elapsed unit of m_unk0x04).
 // SIZE 0x18
 struct sDisplayStats {
-	float m_rates[6];
+	float m_Rates[6];
 };
 
 // SIZE 0x08
 struct sCounterPair {
 	// Must stay inline: the constructor is both expanded and emitted out of line.
 	// FUNCTION: LEGORACERS2 0x4abe90
-	sCounterPair() : m_count(0), m_unk0x04(0) {}
+	sCounterPair() : m_Count(0), m_unk0x04(0) {}
 
-	unsigned int m_count; // 0x00
+	unsigned int m_Count; // 0x00
 	int m_unk0x04;        // 0x04
 };
 
@@ -468,10 +468,10 @@ struct sDisplayLightDir : public Vector {
 // The current viewport rectangle in screen pixels, cached by cDisplay::SetViewRect.
 // SIZE 0x20
 struct sViewRect {
-	sPoint m_pos;      // 0x00 x, y
-	sPoint m_max;      // 0x08 x + width, y + height
-	sPoint m_size;     // 0x10 width, height
-	sPoint m_halfSize; // 0x18 half width, half height
+	sPoint m_Pos;      // 0x00 x, y
+	sPoint m_Max;      // 0x08 x + width, y + height
+	sPoint m_Size;     // 0x10 width, height
+	sPoint m_HalfSize; // 0x18 half width, half height
 };
 
 // One of the four named (.AVI) textures of the display (CreateAVIVideoFile). Slot 0 stays pure.
@@ -504,8 +504,8 @@ struct sMaterial;
 class cDisplay : public cRenderer {
 public:
 	cDisplay();           // 0x4ab9e0
-	float GetAmbientAlpha() { return m_drawMaterial.Ambient.a; } // material ambient alpha
-	float GetFade() { return m_customAlpha; }
+	float GetAmbientAlpha() { return m_DrawMaterial.Ambient.a; } // material ambient alpha
+	float GetFade() { return m_CustomAlpha; }
 	// No destructor of its own: the compiler-generated teardown of g_display runs the member arrays'.
 
 	virtual int Init();                                                 // 0x000: 0x4ac130
@@ -612,7 +612,7 @@ public:
 	virtual int GetTextureMemory();                                          // 0x194: 0x4aec60 (texture memory in MB)
 	virtual int UsingHardwareTransformation();                                        // 0x198: 0x4ac120
 
-	cTextureBlends* FUN_inline_TexSet() { return &m_primitiveBlends; }
+	cTextureBlends* FUN_inline_TexSet() { return &m_PrimitiveBlends; }
 
 	void CheckNVidia();
 	int CreateVertexBuffers();
@@ -669,18 +669,18 @@ public:
 	void SetVertexStream(int p_buffer, int p_stride, int p_shader)
 	{
 		if (p_buffer == 0) {
-			m_streamSource = 0;
-			if (m_vertexShader != p_shader) {
-				m_vertexShader = p_shader;
-				m_device->SetVertexShader(p_shader);
+			m_StreamSource = 0;
+			if (m_VertexShader != p_shader) {
+				m_VertexShader = p_shader;
+				m_pDevice->SetVertexShader(p_shader);
 			}
 		}
-		else if (m_streamSource != p_buffer) {
-			m_streamSource = p_buffer;
-			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
-			if (m_vertexShader != p_shader) {
-				m_vertexShader = p_shader;
-				m_device->SetVertexShader(p_shader);
+		else if (m_StreamSource != p_buffer) {
+			m_StreamSource = p_buffer;
+			m_pDevice->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
+			if (m_VertexShader != p_shader) {
+				m_VertexShader = p_shader;
+				m_pDevice->SetVertexShader(p_shader);
 			}
 		}
 	}
@@ -709,93 +709,93 @@ public:
 	int GetFVFVertexSize(unsigned int p_fvf);                             // vertex size of an FVF
 
 	// 0x0004 - 0x04fc: cRenderer
-	int m_addressModes[16];                       // 0x04fc D3DTEXTUREADDRESS by texture tiling bits
-	sDisplayTransforms m_transforms;              // 0x053c
-	sViewRect m_view;                             // 0x078c the current viewport rectangle
-	IDirect3D8* m_d3d;                            // 0x07ac
-	IDirect3DDevice8* m_device;                   // 0x07b0
-	int m_adapter;                                // 0x07b4 -1 = not chosen
-	D3DPRESENT_PARAMETERS m_presentParams;        // 0x07b8
-	eVideoRAMScheme m_videoRAMScheme;                   // 0x07ec
-	DWORD m_behaviorFlags;                        // 0x07f0 D3DCREATE_*
-	int m_fullscreen;                             // 0x07f4
-	D3DDISPLAYMODE m_mode;                        // 0x07f8
-	D3DFORMAT GetModeFormat() { return m_mode.Format; } // UNSURE-NAME
-	int m_bpp;                                    // 0x0808
-	int m_mirrored;                               // 0x080c
-	int m_loadingTexture;                               // 0x0810 texture index or -1
-	UINT m_textureMem;                            // 0x0814
+	int m_AddressModes[16];                       // 0x04fc D3DTEXTUREADDRESS by texture tiling bits
+	sDisplayTransforms m_Transforms;              // 0x053c
+	sViewRect m_View;                             // 0x078c the current viewport rectangle
+	IDirect3D8* m_pD3d;                            // 0x07ac
+	IDirect3DDevice8* m_pDevice;                   // 0x07b0
+	int m_Adapter;                                // 0x07b4 -1 = not chosen
+	D3DPRESENT_PARAMETERS m_PresentParams;        // 0x07b8
+	eVideoRAMScheme m_VideoRAMScheme;                   // 0x07ec
+	DWORD m_BehaviorFlags;                        // 0x07f0 D3DCREATE_*
+	int m_Fullscreen;                             // 0x07f4
+	D3DDISPLAYMODE m_Mode;                        // 0x07f8
+	D3DFORMAT GetModeFormat() { return m_Mode.Format; } // UNSURE-NAME
+	int m_Bpp;                                    // 0x0808
+	int m_Mirrored;                               // 0x080c
+	int m_LoadingTexture;                               // 0x0810 texture index or -1
+	UINT m_TextureMem;                            // 0x0814
 	int m_unk0x818;                               // 0x0818
-	DWORD m_totalPhys;                            // 0x081c
-	sAdapterInfo* m_curAdapter;                   // 0x0820
-	sTextureEntry* m_textureFormats[16];          // 0x0824 chosen entries of m_entries: [0-7] plain, [8-15] compressed
-	sAdapterInfo m_adapters[10];                  // 0x0864
+	DWORD m_TotalPhys;                            // 0x081c
+	sAdapterInfo* m_pCurAdapter;                   // 0x0820
+	sTextureEntry* m_TextureFormats[16];          // 0x0824 chosen entries of m_entries: [0-7] plain, [8-15] compressed
+	sAdapterInfo m_Adapters[10];                  // 0x0864
 	int m_numAdapters;                            // 0x38d4
-	cTexture m_textures[800];                     // 0x38d8
-	int m_whiteTexture;                           // 0x22cd8 4x4 white texture slot
-	int m_textureRedirection[800];                // 0x22cdc
+	cTexture m_Textures[800];                     // 0x38d8
+	int m_WhiteTexture;                           // 0x22cd8 4x4 white texture slot
+	int m_TextureRedirection[800];                // 0x22cdc
 	int m_numEntries;                             // 0x2395c
-	sTextureEntry m_entries[0x40];                // 0x23960
-	sViewportSlot m_viewports[16];               // 0x24360 saved viewports
-	int m_fullScreenViewport;                     // 0x24520
-	int m_currentViewport;                        // 0x24524 index into m_viewports
-	D3DMATERIAL8 m_drawMaterial;                  // 0x24528 the material being drawn, as SetMaterial gets it (filled from
+	sTextureEntry m_Entries[0x40];                // 0x23960
+	sViewportSlot m_Viewports[16];               // 0x24360 saved viewports
+	int m_FullScreenViewport;                     // 0x24520
+	int m_CurrentViewport;                        // 0x24524 index into m_viewports
+	D3DMATERIAL8 m_DrawMaterial;                  // 0x24528 the material being drawn, as SetMaterial gets it (filled from
 	                                              //   the cMaterial; Power is tested as bits). UNSURE-NAME
-	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
-	int m_stencilBufferPresent;                             // 0x24570
+	DWORD m_VbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
+	int m_StencilBufferPresent;                             // 0x24570
 	int m_unk0x24574;                             // 0x24574
-	sFloat4 m_ambientValues;                      // 0x24578; the ambient colour as floats
+	sFloat4 m_AmbientValues;                      // 0x24578; the ambient colour as floats
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
-	D3DCOLOR m_ambientColour;                     // 0x24598 D3DRS_AMBIENT (SetAmbientColour packs it from floats). UNSURE-NAME
+	D3DCOLOR m_AmbientColour;                     // 0x24598 D3DRS_AMBIENT (SetAmbientColour packs it from floats). UNSURE-NAME
 	int m_unk0x2459c;                             // 0x2459c
-	D3DMATERIAL8 m_material;                       // 0x245a0 (Diffuse 0x245a0, Ambient 0x245b0 = the clear colour, ... Power 0x245e0)
+	D3DMATERIAL8 m_Material;                       // 0x245a0 (Diffuse 0x245a0, Ambient 0x245b0 = the clear colour, ... Power 0x245e0)
 	int m_unk0x245e4;                             // 0x245e4
-	cDisplayCounters m_counters;                       // 0x245e8
-	cMaterialList m_materialList;                 // 0x25148
-	cD3DVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
-	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
-	cD3DPrimitiveBuffer m_indexBuffers[5000];         // 0x8b3e8
-	sD3DAlloc m_allocs[0x40];                     // 0xc5d68
-	unsigned int m_skyBoxClearsZBuffer;           // 0xc6268
-	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
-	int m_specularEnabled;                        // 0xc6270
-	int m_materialColourOverride;                             // 0xc6274
-	D3DCOLORVALUE m_overrideColour;               // 0xc6278 SetMaterialColourOverride's colour (0..1). UNSURE-NAME
-	int m_transparencyOverride;                             // 0xc6288
-	eTransparencyType m_overrideTransparency;     // 0xc628c
-	sLightSlot m_lights[32];                      // 0xc6290
+	cDisplayCounters m_Counters;                       // 0x245e8
+	cMaterialList m_MaterialList;                 // 0x25148
+	cD3DVertexBuffer m_VertexBufferObjects[5000];    // 0x28768
+	sD3DVertexBuffer m_VertexBuffers[0x80];       // 0x8a1e8
+	cD3DPrimitiveBuffer m_IndexBuffers[5000];         // 0x8b3e8
+	sD3DAlloc m_Allocs[0x40];                     // 0xc5d68
+	unsigned int m_SkyBoxClearsZBuffer;           // 0xc6268
+	int m_FillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
+	int m_SpecularEnabled;                        // 0xc6270
+	int m_MaterialColourOverride;                             // 0xc6274
+	D3DCOLORVALUE m_OverrideColour;               // 0xc6278 SetMaterialColourOverride's colour (0..1). UNSURE-NAME
+	int m_TransparencyOverride;                             // 0xc6288
+	eTransparencyType m_OverrideTransparency;     // 0xc628c
+	sLightSlot m_Lights[32];                      // 0xc6290
 	int m_numLights;                              // 0xc7090 highest used slot + 1
-	sDisplayLightDir m_lightDir;                  // 0xc7094 direction the lighting comes from (VTable0x3c)
-	int m_mapTransformsSet;                       // 0xc70a0
-	sMatrixSlot m_mapTransforms[10];              // 0xc70a4 (the constructor clears 10, SetGroupMaterial 9)
-	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
-	int m_stageTextures[8];                      // 0xc75fc cache: the texture slot bound to each stage
-	int m_streamSource;                           // 0xc761c
-	int m_vertexShader;                           // 0xc7620
-	DWORD m_stageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]
-	int m_primVertexFormat;                       // 0xc7a24 vertex format of the last RenderPolygon primitive
-	unsigned short m_drawEffects;                 // 0xc7a28 flags of the draw call VTable0x4c is drawing
+	sDisplayLightDir m_LightDir;                  // 0xc7094 direction the lighting comes from (VTable0x3c)
+	int m_MapTransformsSet;                       // 0xc70a0
+	sMatrixSlot m_MapTransforms[10];              // 0xc70a4 (the constructor clears 10, SetGroupMaterial 9)
+	DWORD m_RenderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
+	int m_StageTextures[8];                      // 0xc75fc cache: the texture slot bound to each stage
+	int m_StreamSource;                           // 0xc761c
+	int m_VertexShader;                           // 0xc7620
+	DWORD m_StageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]
+	int m_PrimVertexFormat;                       // 0xc7a24 vertex format of the last RenderPolygon primitive
+	unsigned short m_DrawEffects;                 // 0xc7a28 flags of the draw call VTable0x4c is drawing
 	char m_unk0xc7a2a[0xc7a2c - 0xc7a2a];         // 0xc7a2a
-	float m_customAlpha;                          // 0xc7a2c
-	cDisplayMovieTexture m_movieTextures[4];      // 0xc7a30
+	float m_CustomAlpha;                          // 0xc7a2c
+	cDisplayMovieTexture m_MovieTextures[4];      // 0xc7a30
 	int m_unk0xc7ec0;                             // 0xc7ec0
-	int m_nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id
-	int m_stencilUsedByContours;                  // 0xc7ec8; contour passes own the stencil buffer. UNSURE-NAME
+	int m_Nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id
+	int m_StencilUsedByContours;                  // 0xc7ec8; contour passes own the stencil buffer. UNSURE-NAME
 	int m_unk0xc7ecc;                             // 0xc7ecc
-	int m_resourcesLoaded;                        // 0xc7ed0; device resources exist. UNSURE-NAME
-	int m_createImmediately;                      // 0xc7ed4; set in the editor: create device objects at once. UNSURE-NAME
-	int m_terrainMaterial;                        // 0xc7ed8 material id of the terrain
+	int m_ResourcesLoaded;                        // 0xc7ed0; device resources exist. UNSURE-NAME
+	int m_CreateImmediately;                      // 0xc7ed4; set in the editor: create device objects at once. UNSURE-NAME
+	int m_TerrainMaterial;                        // 0xc7ed8 material id of the terrain
 	int m_numVertices;                            // 0xc7edc
-	IDirect3DVertexBuffer8* m_terrainVertexBuffer; // 0xc7ee0
-	IDirect3DVertexBuffer8* m_terrainProcessedBuffer; // 0xc7ee4
-	cPrimitiveBuffer* m_terrainIndexBuffer;       // 0xc7ee8 index buffer of the terrain
+	IDirect3DVertexBuffer8* m_pTerrainVertexBuffer; // 0xc7ee0
+	IDirect3DVertexBuffer8* m_pTerrainProcessedBuffer; // 0xc7ee4
+	cPrimitiveBuffer* m_pTerrainIndexBuffer;       // 0xc7ee8 index buffer of the terrain
 	cVertexBuffer* m_pShadowBuffer;               // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
-	cPrimitiveBuffer* m_shadowIndexBuffer;        // 0xc7ef0 index buffer of quads (3000 quads)
+	cPrimitiveBuffer* m_pShadowIndexBuffer;        // 0xc7ef0 index buffer of quads (3000 quads)
 	int m_numParticleVertices;                    // 0xc7ef4
-	IDirect3DVertexBuffer8* m_particleVertexBuffer; // 0xc7ef8
-	cPrimitiveBuffer* m_particleIndexBuffer;      // 0xc7efc index buffer of quads (512 quads)
-	unsigned char* m_particleVertices;            // 0xc7f00 locked vertex data
-	cTextureBlends m_primitiveBlends;             // 0xc7f04 (= cTextureBlends), constructor expanded
+	IDirect3DVertexBuffer8* m_pParticleVertexBuffer; // 0xc7ef8
+	cPrimitiveBuffer* m_pParticleIndexBuffer;      // 0xc7efc index buffer of quads (512 quads)
+	unsigned char* m_pParticleVertices;            // 0xc7f00 locked vertex data
+	cTextureBlends m_PrimitiveBlends;             // 0xc7f04 (= cTextureBlends), constructor expanded
 };
 
 // Sets a render state if it changed. Must stay a header inline with an int value: the int -> DWORD conversion
@@ -803,9 +803,9 @@ public:
 // FUNCTION: LEGORACERS2 0x4adfe0
 inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, int p_value)
 {
-	if (m_renderStates[p_state] != p_value) {
-		m_renderStates[p_state] = p_value;
-		m_device->SetRenderState(p_state, p_value);
+	if (m_RenderStates[p_state] != p_value) {
+		m_RenderStates[p_state] = p_value;
+		m_pDevice->SetRenderState(p_state, p_value);
 	}
 }
 
@@ -824,10 +824,10 @@ void MultiplyMatrixInPlace(float* p_a, const float* p_b); // a = a * b (4x4 matr
 // FUNCTION: LEGORACERS2 0x4ae310
 inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value)
 {
-	DWORD* state = &m_stageStates[0][p_stage << 5 | p_type];
+	DWORD* state = &m_StageStates[0][p_stage << 5 | p_type];
 	if (*state != p_value) {
 		*state = p_value;
-		m_device->SetTextureStageState(p_stage, p_type, p_value);
+		m_pDevice->SetTextureStageState(p_stage, p_type, p_value);
 	}
 }
 

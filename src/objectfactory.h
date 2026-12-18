@@ -13,14 +13,14 @@ class cObjectFactory {
 public:
 	cObjectFactory(const char* p_name); // 0x4bd200
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
-	virtual const char* GetName() { return m_name.m_name; }
+	virtual const char* GetName() { return m_Name.Name; }
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc) = 0;        // create
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetVersionNum() { return 0; }                                      // 0x403910
 	// FUNCTION: LEGORACERS2 0x40eca0
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
 
-	String24 m_name; // 0x04
+	String24 m_Name; // 0x04
 };
 
 // Registry of the object factories, sorted by class name (case-insensitive). The data are
@@ -34,8 +34,8 @@ public:
 	cObjectFactory* GetClassRegistration(const char* p_name);               // find
 	cObject* ObjectFactory(const String24& p_name, int p_a, void* p_desc, int p_fatal); // create
 
-	static cObjectFactory* s_factories[80];
-	static unsigned int s_count;
+	static cObjectFactory* S_factories[80];
+	static unsigned int S_count;
 };
 
 extern cObjectFactoryList g_objectFactoryList;

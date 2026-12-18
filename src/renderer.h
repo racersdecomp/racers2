@@ -109,8 +109,8 @@ inline void fmemcpy(void* p_dst, const void* p_src, int p_size)
 
 inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src, int p_count)
 {
-	fmemcpy(m_currentIndices, p_src, p_count * 2);
-	m_currentIndices += p_count;
+	fmemcpy(m_pCurrentIndices, p_src, p_count * 2);
+	m_pCurrentIndices += p_count;
 }
 
 // Material returned by the renderer's GetMaterial. The name is a guess.
@@ -134,44 +134,44 @@ typedef cRGBA sMaterialColour;
 struct cShadeProps {
 	// Clears the blend flag (the model loader's record before reading it, 0x4c81e0; cTerrain2's material among its
 	// member initialisers).
-	cShadeProps() { m_blend = tNotTransparent; }
+	cShadeProps() { m_Blend = tNotTransparent; }
 
-	eTransparencyType m_blend;  // 0x00
-	sMaterialColour m_diffuse;  // 0x04
-	sMaterialColour m_ambient;  // 0x08
-	sMaterialColour m_specular; // 0x0c
-	float m_emissive;           // 0x10 scale of the ambient colour
-	float m_power;              // 0x14
-	float m_opacity;            // 0x18
+	eTransparencyType m_Blend;  // 0x00
+	sMaterialColour m_Diffuse;  // 0x04
+	sMaterialColour m_Ambient;  // 0x08
+	sMaterialColour m_Specular; // 0x0c
+	float m_Emissive;           // 0x10 scale of the ambient colour
+	float m_Power;              // 0x14
+	float m_Opacity;            // 0x18
 };
 
 // Colour value (D3DCOLORVALUE layout), copied as one block.
 struct sMaterialColourValue {
 	sMaterialColourValue() {}
-	sMaterialColourValue(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
+	sMaterialColourValue(float p_r, float p_g, float p_b, float p_a) : m_R(p_r), m_G(p_g), m_B(p_b), m_A(p_a) {}
 	// Scales all four components.
 	void operator*=(float p_s)
 	{
-		m_r *= p_s;
-		m_g *= p_s;
-		m_b *= p_s;
-		m_a *= p_s;
+		m_R *= p_s;
+		m_G *= p_s;
+		m_B *= p_s;
+		m_A *= p_s;
 	}
 
-	float m_r;
-	float m_g;
-	float m_b;
-	float m_a;
+	float m_R;
+	float m_G;
+	float m_B;
+	float m_A;
 };
 
 // sMaterialColourValue from a cBGRA (0..255 per channel). Inlined; the cBGRA temporary it is called with lives
 // until the end of the call, so every int-to-float temporary of the body interferes with it (0x490e50, 0x4914b0).
 inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
 {
-	p_dst.m_r = p_c.m_red * (1.0f / 255.0f);
-	p_dst.m_g = p_c.m_green * (1.0f / 255.0f);
-	p_dst.m_b = p_c.m_blue * (1.0f / 255.0f);
-	p_dst.m_a = p_c.m_alpha * (1.0f / 255.0f);
+	p_dst.m_R = p_c.Red * (1.0f / 255.0f);
+	p_dst.m_G = p_c.Green * (1.0f / 255.0f);
+	p_dst.m_B = p_c.Blue * (1.0f / 255.0f);
+	p_dst.m_A = p_c.Alpha * (1.0f / 255.0f);
 }
 
 // Material description handed to the renderer's LoadMaterial (create a material): a
@@ -182,9 +182,9 @@ inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
 struct cMaterialProps {
 	cMaterialProps()
 	{
-		m_transparencyType = tNotTransparent;
+		m_TransparencyType = tNotTransparent;
 		m_pCallback = 0;
-		m_animName[0] = 0;
+		m_AnimName[0] = 0;
 	}
 
 	void SetAnimName(char* p_name);
@@ -195,7 +195,7 @@ struct cMaterialProps {
 	{
 		int* a = (int*) this;
 		int* b = (int*) p_other;
-		int* end = (int*) m_animName;
+		int* end = (int*) m_AnimName;
 		while (a != end) {
 			if (*a != *b) {
 				return a;
@@ -206,14 +206,14 @@ struct cMaterialProps {
 		return 0;
 	}
 
-	sMaterialColourValue m_diffuse;  // 0x00
-	sMaterialColourValue m_ambient;  // 0x10
-	sMaterialColourValue m_specular; // 0x20
-	sMaterialColourValue m_emissive; // 0x30
-	float m_power;                   // 0x40
-	float m_transparency;            // 0x44 opacity
-	eTransparencyType m_transparencyType; // 0x48 nonzero = blended
-	char m_animName[8];              // 0x4c name; nonzero first byte = listed in m_pAnimatedMaterials
+	sMaterialColourValue m_Diffuse;  // 0x00
+	sMaterialColourValue m_Ambient;  // 0x10
+	sMaterialColourValue m_Specular; // 0x20
+	sMaterialColourValue m_Emissive; // 0x30
+	float m_Power;                   // 0x40
+	float m_Transparency;            // 0x44 opacity
+	eTransparencyType m_TransparencyType; // 0x48 nonzero = blended
+	char m_AnimName[8];              // 0x4c name; nonzero first byte = listed in m_pAnimatedMaterials
 	tMaterialCallback m_pCallback;   // 0x54 callback
 };
 
@@ -222,7 +222,7 @@ struct cMaterialProps {
 struct cMaterial : public cMaterialProps {
 	cMaterial* AddRef() // UNSURE-NAME
 	{
-		m_referenceCount++;
+		ReferenceCount++;
 		return this;
 	}
 	void CopyToD3DMaterial(void* p_out); // copies the material into a D3DMATERIAL8. UNSURE-NAME
@@ -231,15 +231,15 @@ struct cMaterial : public cMaterialProps {
 	int SetUpdateCallback(tMaterialCallback p_callback); // PS2 name
 	int RemoveUpdateCallback(tMaterialCallback p_callback); // PS2 name
 
-	char m_inUse;     // 0x58 PS2 InUse
-	char m_shared;    // 0x59 PS2 Shared (may be returned for an identical description)
-	short m_referenceCount; // 0x5a PS2 ReferenceCount
+	char InUse;     // 0x58 PS2 InUse
+	char Shared;    // 0x59 PS2 Shared (may be returned for an identical description)
+	short ReferenceCount; // 0x5a PS2 ReferenceCount
 };
 
 // Entry of the renderer's list at 0xa8 (12 bytes): a callback and the material name it is bound to.
 struct sMaterialHook {
-	tMaterialCallback m_callback; // 0x00
-	char m_name[8];               // 0x04
+	tMaterialCallback m_Callback; // 0x00
+	char m_Name[8];               // 0x04
 };
 
 // Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
@@ -265,19 +265,19 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int UsesDefaultSkyBox() { return 0; }           // VTable0x18
 
-	short m_id; // 0x04
+	short m_Id; // 0x04
 	unsigned short m_inUse : 1;    // 0x06 bit 0: slot in use
 	unsigned short m_delayed : 1;  // 0x06 bit 1: load delayed (Load runs when it is cleared)
 	unsigned short m_type : 4;     // 0x06 bits 2-5: texture type (constructor argument)
 	unsigned short m_nameHash : 8; // 0x06 bits 6-13: name hash (renderer hash table index)
-	char m_name[0x80]; // 0x08
+	char m_Name[0x80]; // 0x08
 };
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
 struct sModelTextureEntry {
-	cBaseTexture* m_object; // 0x00
-	short m_refs;             // 0x04
-	unsigned short m_flags;   // 0x06
+	cBaseTexture* m_pObject; // 0x00
+	short m_Refs;             // 0x04
+	unsigned short m_Flags;   // 0x06
 };
 
 // Stencil test / write settings (type names from the PS2 SetStencilTestOp / SetStencilWriteOp signatures; the
@@ -480,35 +480,35 @@ public:
 	void UpdateResources(); // PS2 name: per-frame texture and material animation
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
-	cSortedRenderCache m_sortedCache;     // 0x04 PS2 SortedCache
-	cGroupedRenderCache m_groupedCache;     // 0x2c PS2 GroupedCache
-	cShadowRenderCache m_shadowCache;     // 0x54 PS2 ShadowCache
-	cRenderCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
-	cMaterial* m_pMaterials;      // 0x88 materials, 0x5c each
-	sModelTextureEntry* m_pBaseTextures;   // 0x8c texture list
-	int m_numBaseTextures;                 // 0x90 count
-	cMultiFrameTexture* m_pMultiFrameTextures;            // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
-	sModelTextureEntry** m_pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
-	int m_numAnimatedTextures;                 // 0x9c count
-	cMaterial** m_pAnimatedMaterials;       // 0xa0
-	int m_numAnimatedMaterials;                // 0xa4 count
-	sMaterialHook* m_pMaterialAnimators;       // 0xa8
-	int m_numMaterialAnimators;                // 0xac count
-	int m_delayedTextureLoading;               // 0xb0 1: defer loading textures
-	cBaseTexture* m_pHashTable[0x100];       // 0xb4 last texture created per name hash
-	cRenderGroup* m_pShadowRenderGroup;        // 0x4b4 shadow quad mesh
-	int m_shadowMaterialIndex;                 // 0x4b8 its material
-	int m_shadowTextureIndex;                  // 0x4bc its texture
-	int m_numProjectedShadows;                 // 0x4c0 reference count
-	cSimpleList* m_pShadowTerrains;            // 0x4c4 list of objects
-	eRenderPipeline m_lastRenderPipeState;     // 0x4c8 current draw mode
-	cRenderObject* m_pLastRenderObject;        // 0x4cc instance being drawn
-	int m_detailLevel;                         // 0x4d0 detail level
-	int m_qualityLevel;                        // 0x4d4
-	int m_compressionLevel;                    // 0x4d8
-	int m_defaultSkyBox;                       // 0x4dc 1: sky box faces found
-	int m_defaultSkyBoxTextures[6];            // 0x4e0 sky box face texture ids
-	int m_defaultEnvironmentMap;               // 0x4f8
+	cSortedRenderCache SortedCache;     // 0x04 PS2 SortedCache
+	cGroupedRenderCache GroupedCache;     // 0x2c PS2 GroupedCache
+	cShadowRenderCache ShadowCache;     // 0x54 PS2 ShadowCache
+	cRenderCache* Caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
+	cMaterial* pMaterials;      // 0x88 materials, 0x5c each
+	sModelTextureEntry* pBaseTextures;   // 0x8c texture list
+	int NumBaseTextures;                 // 0x90 count
+	cMultiFrameTexture* pMultiFrameTextures;            // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
+	sModelTextureEntry** pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
+	int NumAnimatedTextures;                 // 0x9c count
+	cMaterial** pAnimatedMaterials;       // 0xa0
+	int NumAnimatedMaterials;                // 0xa4 count
+	sMaterialHook* pMaterialAnimators;       // 0xa8
+	int NumMaterialAnimators;                // 0xac count
+	int DelayedTextureLoading;               // 0xb0 1: defer loading textures
+	cBaseTexture* pHashTable[0x100];       // 0xb4 last texture created per name hash
+	cRenderGroup* pShadowRenderGroup;        // 0x4b4 shadow quad mesh
+	int ShadowMaterialIndex;                 // 0x4b8 its material
+	int ShadowTextureIndex;                  // 0x4bc its texture
+	int NumProjectedShadows;                 // 0x4c0 reference count
+	cSimpleList* pShadowTerrains;            // 0x4c4 list of objects
+	eRenderPipeline LastRenderPipeState;     // 0x4c8 current draw mode
+	cRenderObject* pLastRenderObject;        // 0x4cc instance being drawn
+	int DetailLevel;                         // 0x4d0 detail level
+	int QualityLevel;                        // 0x4d4
+	int CompressionLevel;                    // 0x4d8
+	int DefaultSkyBox;                       // 0x4dc 1: sky box faces found
+	int DefaultSkyBoxTextures[6];            // 0x4e0 sky box face texture ids
+	int DefaultEnvironmentMap;               // 0x4f8
 	void AddTexture(cBaseTexture* p_texture, int p_index); // PS2, unreferenced (no PC code)
 	void UnloadAllTextures(); // PS2, unreferenced (no PC code)
 	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code)
@@ -523,25 +523,25 @@ inline float FUN_inline_Abs(float p_value)
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: a member object's constructor keeps this store in order with the mesh constructor's.
 struct sRenderEffects {
-	unsigned short m_zBiased : 1;       // bit 0
-	unsigned short m_wireframe : 1;     // bit 1
-	unsigned short m_noPolygons : 1;    // bit 2
-	unsigned short m_noZTesting : 1;    // bit 3 (the hud sets / clears it for its arrow meshes)
-	unsigned short m_noZWriting : 1;    // bit 4
-	unsigned short m_noCulling : 1;     // bit 5
-	unsigned short m_noLighting : 1;    // bit 6
-	unsigned short m_minimalSetup : 1;  // bit 7
-	unsigned short m_noClipping : 1;    // bit 8 (rendergroupcache: set when the object needs no clipping)
-	unsigned short m_vertexColour : 1;  // bit 9
-	unsigned short m_spare : 6;
+	unsigned short ZBiased : 1;       // bit 0
+	unsigned short Wireframe : 1;     // bit 1
+	unsigned short NoPolygons : 1;    // bit 2
+	unsigned short NoZTesting : 1;    // bit 3 (the hud sets / clears it for its arrow meshes)
+	unsigned short NoZWriting : 1;    // bit 4
+	unsigned short NoCulling : 1;     // bit 5
+	unsigned short NoLighting : 1;    // bit 6
+	unsigned short MinimalSetup : 1;  // bit 7
+	unsigned short NoClipping : 1;    // bit 8 (rendergroupcache: set when the object needs no clipping)
+	unsigned short VertexColour : 1;  // bit 9
+	unsigned short Spare : 6;
 };
 
 struct sModelMeshFlags {
-	sModelMeshFlags() : m_word(0) {}
+	sModelMeshFlags() : m_Word(0) {}
 
 	union {
-		short m_word;
-		sRenderEffects m_effects; // the same word bit by bit
+		short m_Word;
+		sRenderEffects m_Effects; // the same word bit by bit
 	};
 };
 
@@ -552,34 +552,34 @@ struct sModelMeshFlags {
 // SIZE 0x3c
 struct cRenderGroup {
 	// FUNCTION: LEGORACERS2 0x4a8e70
-	cRenderGroup() : m_numFaces(0), m_numVertices(0), m_material(0), m_pBumpData(0), m_pVertexBuffer(0), m_pPrimitiveBuffer(0) {}
+	cRenderGroup() : NumFaces(0), NumVertices(0), Material(0), pBumpData(0), m_pVertexBuffer(0), pPrimitiveBuffer(0) {}
 	~cRenderGroup();
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
-	cTextureBlend* FUN_inline_FindLayer(int p_id) { return m_layers.FUN_inline_FindBlend(p_id); }
+	cTextureBlend* FUN_inline_FindLayer(int p_id) { return TextureBlends.FUN_inline_FindBlend(p_id); }
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
 	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { m_pVertexBuffer = p_vertices; }
-	void FUN_inline_SetIndices(cPrimitiveBuffer* p_indices) { m_pPrimitiveBuffer = p_indices; }
+	void FUN_inline_SetIndices(cPrimitiveBuffer* p_indices) { pPrimitiveBuffer = p_indices; }
 	cVertexBuffer* FUN_inline_GetVertices() { return m_pVertexBuffer; }
-	cPrimitiveBuffer* FUN_inline_GetIndices() { return m_pPrimitiveBuffer; }
-	void FUN_inline_SetNumPrims(int p_count) { m_numFaces = (short) p_count; }
-	void FUN_inline_SetNumVertices(int p_count) { m_numVertices = (short) p_count; }
-	void FUN_inline_SetMaterial(int p_material) { m_material = (short) p_material; }
-	int FUN_inline_GetMaterial() { return m_material; }
-	unsigned short FUN_inline_GetNumPrims() const { return m_numFaces; }    // aitrack.cpp, spline.cpp, displayrender.cpp (the draw widens it: unsigned short)
+	cPrimitiveBuffer* FUN_inline_GetIndices() { return pPrimitiveBuffer; }
+	void FUN_inline_SetNumPrims(int p_count) { NumFaces = (short) p_count; }
+	void FUN_inline_SetNumVertices(int p_count) { NumVertices = (short) p_count; }
+	void FUN_inline_SetMaterial(int p_material) { Material = (short) p_material; }
+	int FUN_inline_GetMaterial() { return Material; }
+	unsigned short FUN_inline_GetNumPrims() const { return NumFaces; }    // aitrack.cpp, spline.cpp, displayrender.cpp (the draw widens it: unsigned short)
 	// Opens the group's index buffer for p_count indices.
 	// UNSURE-NAME: no PS2 symbol.
 	int OpenIndices(int p_count, int p_flag) { return FUN_inline_GetIndices()->Open(0, p_count, p_flag); }
 	// The PS2 Effects NoClipping bit of the flag word. UNSURE-NAME.
-	void SetNoClipping(int p_value) { m_flags.m_effects.m_noClipping = p_value; }
-	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
-	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
+	void SetNoClipping(int p_value) { Effects.m_Effects.NoClipping = p_value; }
+	cTextureBlends* FUN_inline_GetLayers() { return &TextureBlends; }         // pickupmanager.cpp
+	void FUN_inline_SetFlag(int p_flag) { Effects.m_Word |= p_flag; }
 	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).
-	sRenderEffects GetEffects() const { return m_flags.m_effects; }
-	unsigned short FUN_inline_GetNumVertices() const { return m_numVertices; }
+	sRenderEffects GetEffects() const { return Effects.m_Effects; }
+	unsigned short FUN_inline_GetNumVertices() const { return NumVertices; }
 	// Number of indices that draw m_numFaces primitives of the given type (PS2 cRenderGroup::GetNumIndices,
 	// Rendering.cpp; no default: platform-specific primitives are not counted).
 	int GetNumIndices(ePrimitiveType p_type)
@@ -587,33 +587,33 @@ struct cRenderGroup {
 		int count;
 		switch (p_type) {
 		case tTriangleListPrimitive:
-			count = m_numFaces * 3;
+			count = NumFaces * 3;
 			break;
 		case tTriangleStripPrimitive:
 		case tTriangleFanPrimitive:
-			count = m_numFaces + 2;
+			count = NumFaces + 2;
 			break;
 		case tLineListPrimitive:
-			count = m_numFaces << 1;
+			count = NumFaces << 1;
 			break;
 		case tLineStripPrimitive:
-			count = m_numFaces + 1;
+			count = NumFaces + 1;
 			break;
 		case tPointListPrimitive:
-			count = m_numFaces;
+			count = NumFaces;
 			break;
 		}
 		return count;
 	}
 
-	unsigned short m_numFaces;      // 0x00 PS2 NumFaces
-	unsigned short m_numVertices;   // 0x02 PS2 NumVertices
-	short m_material;               // 0x04 material
-	sModelMeshFlags m_flags;        // 0x06
-	void* m_pBumpData;              // 0x08
+	unsigned short NumFaces;      // 0x00 PS2 NumFaces
+	unsigned short NumVertices;   // 0x02 PS2 NumVertices
+	short Material;               // 0x04 material
+	sModelMeshFlags Effects;        // 0x06
+	void* pBumpData;              // 0x08
 	cVertexBuffer* m_pVertexBuffer; // 0x0c
-	cPrimitiveBuffer* m_pPrimitiveBuffer; // 0x10
-	cTextureBlends m_layers;        // 0x14
+	cPrimitiveBuffer* pPrimitiveBuffer; // 0x10
+	cTextureBlends TextureBlends;        // 0x14
 	void FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const; // PS2, unreferenced (no PC code)
 	void Setup(int p_a, int p_b, unsigned short* p_indices, int p_count, cVertexBuffer* p_buffer); // PS2, unreferenced (no PC code)
 };

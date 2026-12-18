@@ -12,8 +12,8 @@
 scPartitionerInfo::scPartitionerInfo(cCollisionObject* p_owner)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
-	m_index = -1;
-	m_body = p_owner;
+	m_Index = -1;
+	m_pBody = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb550
@@ -47,25 +47,25 @@ scPartitionerInfo::~scPartitionerInfo()
 // FUNCTION: LEGORACERS2 0x4fb690
 void scPartitionerInfo::Disable()
 {
-	if (m_index != -1) {
+	if (m_Index != -1) {
 		int handle;
-		if (m_type != 0) {
+		if (m_Type != 0) {
 			handle = pPartitioner->RemoveMobile(this);
 		} else {
 			handle = pPartitioner->RemoveStatic(this);
 		}
 
-		m_cellX0 = 0;
-		m_cellX1 = 0;
-		m_cellZ0 = 0;
-		m_cellZ1 = 0;
+		m_CellX0 = 0;
+		m_CellX1 = 0;
+		m_CellZ0 = 0;
+		m_CellZ1 = 0;
 		m_minX = 0;
 		m_minZ = 0;
 		m_maxX = 0;
 		m_maxZ = 0;
-		m_nodeX = 0;
-		m_nodeZ = 0;
-		m_index = handle;
+		m_pNodeX = 0;
+		m_pNodeZ = 0;
+		m_Index = handle;
 	}
 }
 
@@ -73,22 +73,22 @@ void scPartitionerInfo::Disable()
 // FUNCTION: LEGORACERS2 0x4fb6e0
 void scPartitionerInfo::CalculateBoundingSquare()
 {
-	cCollisionObject* o = m_body;
-	m_minX = o->m_placement.m_pos.m_x - o->GetRadius();
-	m_minZ = o->m_placement.m_pos.m_z - o->GetRadius();
-	m_maxX = o->GetRadius() + o->m_placement.m_pos.m_x;
-	m_maxZ = o->GetRadius() + o->m_placement.m_pos.m_z;
+	cCollisionObject* o = m_pBody;
+	m_minX = o->m_Placement.m_Pos.m_x - o->GetRadius();
+	m_minZ = o->m_Placement.m_Pos.m_z - o->GetRadius();
+	m_maxX = o->GetRadius() + o->m_Placement.m_Pos.m_x;
+	m_maxZ = o->GetRadius() + o->m_Placement.m_Pos.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb710
 void scPartitionerInfo::Enable()
 {
-	if (m_index == -1) {
+	if (m_Index == -1) {
 		CalculateBoundingSquare();
-		if (m_type) {
-			m_index = pPartitioner->AddMobile(this);
+		if (m_Type) {
+			m_Index = pPartitioner->AddMobile(this);
 		} else {
-			m_index = pPartitioner->AddStatic(this);
+			m_Index = pPartitioner->AddStatic(this);
 		}
 	}
 }
@@ -96,22 +96,22 @@ void scPartitionerInfo::Enable()
 // FUNCTION: LEGORACERS2 0x4fb740
 void scPartitionerInfo::SetGroup(const int* p_flag)
 {
-	if (m_index != -1) {
-		if ((*p_flag == 0) ^ (m_type == 0)) {
+	if (m_Index != -1) {
+		if ((*p_flag == 0) ^ (m_Type == 0)) {
 			Disable();
-			m_type = *p_flag;
+			m_Type = *p_flag;
 			Enable();
 		}
 	}
-	m_type = *p_flag;
+	m_Type = *p_flag;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb7a0
 void scPartitionerInfo::Update()
 {
-	if (m_index != -1) {
+	if (m_Index != -1) {
 		CalculateBoundingSquare();
-		if (m_type) {
+		if (m_Type) {
 			pPartitioner->UpdateMobile(this);
 		} else {
 			pPartitioner->UpdateStatic(this);

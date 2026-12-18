@@ -17,9 +17,9 @@ public:
 	virtual float BonusGameGravity();
 	virtual int StateActive(float p_time);
 
-	float m_baseGravity;   // 0x15c gravity before the balloon scaling. UNSURE-NAME
-	float m_fullLoadTime;  // 0x160 time spent carrying the maximum load. UNSURE-NAME
-	int m_fullLoadState;   // 0x164 0 = warning pending, 1 = warned, 2 = load dropped. UNSURE-NAME
+	float m_BaseGravity;   // 0x15c gravity before the balloon scaling. UNSURE-NAME
+	float m_FullLoadTime;  // 0x160 time spent carrying the maximum load. UNSURE-NAME
+	int m_FullLoadState;   // 0x164 0 = warning pending, 1 = warned, 2 = load dropped. UNSURE-NAME
 	void Reset(); // PS2 (no PC body; return type assumed)
 };
 

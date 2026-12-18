@@ -32,10 +32,10 @@ public:
 	void StartTimer();           // go to state 1
 	void ResetTimer();           // restart the timer
 
-	int m_state;        // 0x58
-	int m_demoIndex;    // 0x5c next entry of the demo table, 0 - 4
-	float m_timer;      // 0x60 seconds left
-	cTextString* m_text;   // 0x64
+	int m_State;        // 0x58
+	int m_DemoIndex;    // 0x5c next entry of the demo table, 0 - 4
+	float m_Timer;      // 0x60 seconds left
+	cTextString* m_pText;   // 0x64
 	int m_unk0x68;          // 0x68 not used by this unit (the original allocates 0x6c bytes: 0x407250)
 };
 

@@ -25,12 +25,12 @@ public:
 
 	__int64 ReadTimeStampCounter(); // rdtsc. UNSURE-NAME
 
-	int m_depth;          // 0x04 entries used in m_stack
-	__int64 m_stack[10];  // 0x08
-	__int64 m_ticksPerSec; // 0x58 time stamp counter frequency, measured by the constructor
-	__int64 m_start;      // 0x60
-	__int64 m_last;       // 0x68
-	int m_speed;          // 0x70 10000000 / ticks for a 100000 iteration float loop, at most 10000
+	int m_Depth;          // 0x04 entries used in m_stack
+	__int64 m_Stack[10];  // 0x08
+	__int64 m_TicksPerSec; // 0x58 time stamp counter frequency, measured by the constructor
+	__int64 m_Start;      // 0x60
+	__int64 m_Last;       // 0x68
+	int m_Speed;          // 0x70 10000000 / ticks for a 100000 iteration float loop, at most 10000
 };
 
 #pragma pack(pop)

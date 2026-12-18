@@ -10,6 +10,6 @@ class cSecondaryManager;
 // pointer).
 #include "hudwidget.h" // includes gameflow.h (cSecondaryManager)
 
-inline cSecondaryManager* FUN_inline_SecondaryManager() { return gTheGameManager.m_pSecondaryManager; }
+inline cSecondaryManager* FUN_inline_SecondaryManager() { return gTheGameManager.pSecondaryManager; }
 
 #endif // UNK554470_H

@@ -27,7 +27,7 @@ sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", FF_SOUND_FILE, "nonam
 cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cTriggerManager::cTriggerManager() : cObject(tGeneral, &g_triggerManagerInit, 0), m_active(0), m_time(0), m_phase(0)
+cTriggerManager::cTriggerManager() : cObject(tGeneral, &g_triggerManagerInit, 0), m_Active(0), m_Time(0), m_Phase(0)
 {
 }
 
@@ -69,41 +69,41 @@ void cTriggerManager::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		int i;
 		sOverlayProps desc;
-		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x20);
-		desc.m_mode = 0;
-		desc.m_transparency = tAdditiveAlpha;
-		desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] = sPoint(1.0f, 0.1f);
-		desc.m_texture.m_uv[0] = cTextureUV(0.0f, 1.0f);
-		desc.m_texture.m_uv[1] = cTextureUV(1.0f, 0.0f);
-		desc.m_texture.m_page = -1;
+		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0x20);
+		desc.OverlayFlags = 0;
+		desc.Transparency = tAdditiveAlpha;
+		desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] = sPoint(1.0f, 0.1f);
+		desc.Texture.Uv[0] = cTextureUV(0.0f, 1.0f);
+		desc.Texture.Uv[1] = cTextureUV(1.0f, 0.0f);
+		desc.Texture.Page = -1;
 
 		for (i = 0; i < 3; i++) {
 			cOverlay* s = g_overlayManager.GetOverlay(desc);
 			s->SetVisibility(0);
 			s->SetLayer(0);
-			m_sprites[i] = s;
+			m_Sprites[i] = s;
 		}
 
 		cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
-		FF_SOUND_INIT.m_positional = 0;
-		FF_SOUND_INIT.m_looped = 1;
+		FF_SOUND_INIT.m_Positional = 0;
+		FF_SOUND_INIT.m_Looped = 1;
 		sound->SfxAddSound(&FF_SOUND_INIT, this, 0);
-		m_voice = sound->SfxGetSound(this, &String24("FFSND"));
-		m_voice->SetVol(0.25f, 0.25f);
+		m_pVoice = sound->SfxGetSound(this, &String24("FFSND"));
+		m_pVoice->SetVol(0.25f, 0.25f);
 
-		m_node = gParticleManager.GetParticle();
-		m_node->m_colour = cBGRA(0xffffffff);
-		m_node->m_colour.m_alpha = 0xff;
+		m_pNode = gParticleManager.GetParticle();
+		m_pNode->Colour = cBGRA(0xffffffff);
+		m_pNode->Colour.Alpha = 0xff;
 		cTextureRect tex;
-		m_node->m_angle = 0;
-		m_node->FUN_inline_SetSize(1.0f, 1.0f);
-		tex.m_uv[0].Set(0.0f, 1.0f);
-		tex.m_uv[1].Set(1.0f, 0.0f);
-		m_node->m_transparency = tNotTransparent;
-		tex.m_page = gpRenderer->LoadTexture(TALK_TEXTURE, tMapTypeBase, -1, 1, 1);
-		m_texture = tex.m_page;
-		m_node->m_texture = tex;
+		m_pNode->Angle = 0;
+		m_pNode->FUN_inline_SetSize(1.0f, 1.0f);
+		tex.Uv[0].Set(0.0f, 1.0f);
+		tex.Uv[1].Set(1.0f, 0.0f);
+		m_pNode->Transparency = tNotTransparent;
+		tex.Page = gpRenderer->LoadTexture(TALK_TEXTURE, tMapTypeBase, -1, 1, 1);
+		m_Texture = tex.Page;
+		m_pNode->Texture = tex;
 	}
 
 	cObject::InitialiseObject();
@@ -113,7 +113,7 @@ void cTriggerManager::InitialiseObject()
 void cTriggerManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	cOverlay** sprite = m_sprites;
+	cOverlay** sprite = m_Sprites;
 	for (int i = 3; i != 0; i--) {
 		(*sprite)->Free();
 		sprite++;
@@ -121,29 +121,29 @@ void cTriggerManager::ShutDownObject()
 
 	cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 	sound->SfxRemoveAllFromObj(this);
-	gpRenderer->UnloadTexture(m_texture, 1);
-	gParticleManager.FreeParticle(m_node);
+	gpRenderer->UnloadTexture(m_Texture, 1);
+	gParticleManager.FreeParticle(m_pNode);
 }
 
 // FUNCTION: LEGORACERS2 0x47e680
 int cTriggerManager::UpdateObject(float p_dt)
 {
-	if (m_active != 0) {
-		m_time = p_dt + m_time;
-		float phase = AbsBits(sinf(m_time * g_pi * 0.25f) * 0.05f) + m_phase;
-		m_phase = phase;
+	if (m_Active != 0) {
+		m_Time = p_dt + m_Time;
+		float phase = AbsBits(sinf(m_Time * g_pi * 0.25f) * 0.05f) + m_Phase;
+		m_Phase = phase;
 		if (phase < 0.0f) {
-			m_phase = phase + 1.0f;
+			m_Phase = phase + 1.0f;
 		} else if (phase > 1.0f) {
-			m_phase = phase - 1.0f;
+			m_Phase = phase - 1.0f;
 		}
 
-		float t = m_phase;
-		cOverlay** sprite = m_sprites;
+		float t = m_Phase;
+		cOverlay** sprite = m_Sprites;
 		for (int i = 3; i != 0; i--) {
 			sPoint pos;
-			pos.m_x = 0.0f;
-			*(int*) &pos.m_y = *(int*) &t;
+			pos.m_X = 0.0f;
+			*(int*) &pos.m_Y = *(int*) &t;
 			(*sprite)->SetPosition(pos);
 			t += 0.33333334f;
 			if (t > 1.0f) {
@@ -162,22 +162,22 @@ int cTriggerManager::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x47e770
 void cTriggerManager::SetFFEffectEnabled(int p_active)
 {
-	m_active = p_active;
-	cOverlay** sprite = m_sprites;
+	m_Active = p_active;
+	cOverlay** sprite = m_Sprites;
 	for (int i = 3; i != 0; i--) {
 		(*sprite)->SetVisibility(p_active);
 		sprite++;
 	}
 
 	if (p_active != 0) {
-		m_voice->StartSound();
+		m_pVoice->StartSound();
 	} else {
-		m_voice->StopSound();
+		m_pVoice->StopSound();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47e7c0
 void cTriggerManager::SetFFSoundPitch(float p_pitch)
 {
-	m_voice->SetPitch(p_pitch);
+	m_pVoice->SetPitch(p_pitch);
 }

@@ -140,14 +140,14 @@ void cBonusGameManager::InitialiseObject()
 		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
 		sPoint pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(pos, -1);
-		m_pEndString->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
+		m_pEndString->SetFont(*gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle]);
 
 		static sInitSoundEffect ScoreInit("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sInitSoundEffect GuardInit("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
 		static sInitSoundEffect TimerWarn("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
-		ScoreInit.m_positional = 0;
-		GuardInit.m_positional = 0;
-		TimerWarn.m_positional = 0;
+		ScoreInit.m_Positional = 0;
+		GuardInit.m_Positional = 0;
+		TimerWarn.m_Positional = 0;
 
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		sound->SfxAddSound(&ScoreInit, this, 0);
@@ -159,7 +159,7 @@ void cBonusGameManager::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_state = tBonusStateQuit;
+	m_State = tBonusStateQuit;
 }
 
 // FUNCTION: LEGORACERS2 0x496e10
@@ -177,7 +177,7 @@ void cBonusGameManager::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x496e70
 int cBonusGameManager::UpdateObject(float p_time)
 {
-	switch (m_state) {
+	switch (m_State) {
 	case tBonusStateIntro:
 		return StateIntro(p_time);
 	case tBonusStatePressWhenReady:
@@ -201,21 +201,21 @@ int cBonusGameManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x496f00
 void cBonusGameManager::Begin(int p_flag)
 {
-	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
+	gTheGameManager.pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-	m_timer = 0;
-	m_dropTimer = 0;
-	m_score = 0;
+	m_Timer = 0;
+	m_DropTimer = 0;
+	m_Score = 0;
 	m_numCarriedItems = 0;
-	m_difficulty = p_flag;
+	m_Difficulty = p_flag;
 	m_bBonusAwarded = 0;
-	m_timeGate = 0;
+	m_TimeGate = 0;
 	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_pRacer[0];
-	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
-	m_pRacer->m_camera->SetCameraActive();
+	gTheGameManager.pHUDManager->GetHUDForRacer(m_pRacer);
+	m_pRacer->m_pCamera->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 
-	if (gpRaceData->m_adventureMode != 0) {
+	if (gpRaceData->AdventureMode != 0) {
 		const char* name = "bonus_intro_2";
 		if (p_flag == 0) {
 			name = "bonus_intro_1";
@@ -234,13 +234,13 @@ void cBonusGameManager::Begin(int p_flag)
 
 	if (m_pScript != 0) {
 		m_pScript->Activate(m_pRacer, 1);
-		m_state = tBonusStateIntro;
+		m_State = tBonusStateIntro;
 	}
 	else {
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
-		m_state = tBonusStatePressWhenReady;
+		gTheGameManager.pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
+		m_State = tBonusStatePressWhenReady;
 		m_pRacer->FreezePlayer(1);
-		m_debounced = 0;
+		m_Debounced = 0;
 	}
 
 	FUN_inline_GetLoopTimeController()->ResetTimer(0);
@@ -250,27 +250,27 @@ void cBonusGameManager::Begin(int p_flag)
 void cBonusGameManager::Restart()
 {
 	gTheGameManager.StopMusic();
-	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
+	gTheGameManager.pHUDManager->ClearAllHUDs();
+	gTheGameManager.pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
-	m_timer = 0;
-	m_dropTimer = 0;
-	m_score = 0;
+	m_Timer = 0;
+	m_DropTimer = 0;
+	m_Score = 0;
 	m_numCarriedItems = 0;
 	m_bBonusAwarded = 0;
-	m_timeGate = 0;
+	m_TimeGate = 0;
 	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_pRacer[0];
-	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
-	m_pRacer->m_camera->SetCameraActive();
+	gTheGameManager.pHUDManager->GetHUDForRacer(m_pRacer);
+	m_pRacer->m_pCamera->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 	FUN_inline_GetLoopTimeController()->ResetTimer(0);
 	gTheGameManager.ReinitialiseObjectsAndManagers();
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
-	m_state = tBonusStatePressWhenReady;
-	m_debounced = 0;
+	gTheGameManager.pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
+	m_State = tBonusStatePressWhenReady;
+	m_Debounced = 0;
 	m_pRacer->FreezePlayer(1);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 }
@@ -279,41 +279,41 @@ void cBonusGameManager::Restart()
 void cBonusGameManager::QuitBonus(int p_a)
 {
 	gTheGameManager.StopMusic();
-	gTheGameManager.m_pHUDManager->ClearAllHUDs();
+	gTheGameManager.pHUDManager->ClearAllHUDs();
 	gTheGameManager.DestroyTrack();
 
-	if (gpRaceData->m_adventureMode == 0 || (p_a != 0 && m_state == tBonusStatePostRaceMenu)) {
-		gTheGameManager.m_gameState = tGSDestroyWorld;
-		gTheGameManager.m_waiting = 0;
-		m_state = tBonusStateQuit;
+	if (gpRaceData->AdventureMode == 0 || (p_a != 0 && m_State == tBonusStatePostRaceMenu)) {
+		gTheGameManager.GameState = tGSDestroyWorld;
+		gTheGameManager.Waiting = 0;
+		m_State = tBonusStateQuit;
 		return;
 	}
 
-	gpRaceData->m_raceType = tRaceTypeFoyer;
+	gpRaceData->RaceType = tRaceTypeFoyer;
 	FUN_inline_SecondaryManager()->SetRaceData();
-	int pending = gpRaceData->m_worldID;
-	gTheGameManager.m_gameState = tGSDestroyWorld;
-	gTheGameManager.m_waiting = 0;
-	gTheGameManager.m_nextWorld = pending;
-	m_state = tBonusStateQuit;
+	int pending = gpRaceData->WorldID;
+	gTheGameManager.GameState = tGSDestroyWorld;
+	gTheGameManager.Waiting = 0;
+	gTheGameManager.m_NextWorld = pending;
+	m_State = tBonusStateQuit;
 }
 
 // FUNCTION: LEGORACERS2 0x497280
 void cBonusGameManager::NotifyBonusHasBeenAwarded()
 {
-	m_state = tBonusStatePostAwardMenu;
-	m_timer = 0;
-	gTheGameManager.m_pHUDManager->NotifyBonusHasBeenAwarded();
+	m_State = tBonusStatePostAwardMenu;
+	m_Timer = 0;
+	gTheGameManager.pHUDManager->NotifyBonusHasBeenAwarded();
 }
 
 // FUNCTION: LEGORACERS2 0x4972a0
 int cBonusGameManager::StateIntro(float p_time)
 {
 	if (m_pScript->IsRunning() == 0) {
-		m_state = tBonusStatePressWhenReady;
-		m_debounced = 0;
+		m_State = tBonusStatePressWhenReady;
+		m_Debounced = 0;
 		m_pRacer->FreezePlayer(1);
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
+		gTheGameManager.pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
 		return 1;
 	}
 	return 0;
@@ -328,7 +328,7 @@ struct sButtonBits {
 inline sButtonBits GetButtonBits(cControlData* p_state)
 {
 	sButtonBits b;
-	b.m_bits = (p_state->m_buttons[0] << 8) | p_state->m_buttons[1];
+	b.m_bits = (p_state->m_Buttons[0] << 8) | p_state->m_Buttons[1];
 	return b;
 }
 
@@ -339,17 +339,17 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 	gpControlInterface->ReadController(m_pRacer, state, 0, 1);
 
 	if (GetButtonBits(&state).m_bits == 0) {
-		if (m_debounced == 0) {
-			m_debounced = 1;
+		if (m_Debounced == 0) {
+			m_Debounced = 1;
 			return 1;
 		}
 	}
-	else if (m_debounced != 0) {
+	else if (m_Debounced != 0) {
 		gTheGameManager.PlayMusic(tMusicBonus, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
-		m_state = tBonusStateActive;
+		m_State = tBonusStateActive;
 		m_pRacer->FreezePlayer(0);
-		gTheGameManager.m_pNPCTextManager->RemoveNPCText();
+		gTheGameManager.pNPCTextManager->RemoveNPCText();
 		return 1;
 	}
 	return 0;
@@ -358,20 +358,20 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 // FUNCTION: LEGORACERS2 0x4973c0
 int cBonusGameManager::StateActive(float p_time)
 {
-	m_gameTimer = m_gameTimer - p_time;
-	if (m_gameTimer < TimeGateValues[m_timeGate]) {
+	m_GameTimer = m_GameTimer - p_time;
+	if (m_GameTimer < TimeGateValues[m_TimeGate]) {
 		m_pTimerSound->SetPitch(2.0f);
 		m_pTimerSound->StartSound();
-		m_timeGate++;
+		m_TimeGate++;
 	}
 
-	if (m_gameTimer < 0.0f) {
-		m_gameTimer = 0;
+	if (m_GameTimer < 0.0f) {
+		m_GameTimer = 0;
 		m_bSuccess = 0;
 		PrepareEndState(0x8b);
 	}
 
-	if (m_score >= m_targetScore) {
+	if (m_Score >= m_TargetScore) {
 		m_bSuccess = 1;
 		PrepareEndState(0x23);
 	}
@@ -382,9 +382,9 @@ int cBonusGameManager::StateActive(float p_time)
 		target -= *pos;
 		float distSq = target.GetLengthSquared();
 		if (distSq < c_unk0x534568) {
-			m_dropTimer = m_dropTimer - p_time;
-			if (m_dropTimer < 0.0f) {
-				m_dropTimer = c_unk0x53456c;
+			m_DropTimer = m_DropTimer - p_time;
+			if (m_DropTimer < 0.0f) {
+				m_DropTimer = c_unk0x53456c;
 				DropPickup();
 			}
 		}
@@ -395,13 +395,13 @@ int cBonusGameManager::StateActive(float p_time)
 // FUNCTION: LEGORACERS2 0x4974f0
 void cBonusGameManager::DropPickup()
 {
-	cGeneralMobile** pickups = m_pickups;
+	cGeneralMobile** pickups = m_Pickups;
 	cBonusPickup* pickup;
 	int i;
 
 	for (i = 0; i < m_numPickups; i++, pickups++) {
 		pickup = (cBonusPickup*) *pickups;
-		if (pickup->m_pickupState == tBonusPickupStateCarried) {
+		if (pickup->m_PickupState == tBonusPickupStateCarried) {
 			goto found;
 		}
 	}
@@ -415,7 +415,7 @@ found:
 	to.m_y = to.m_y + 6.0f;
 	pickup->SetState(tBonusPickupStateInAir, &from, &to);
 	m_numCarriedItems--;
-	m_score++;
+	m_Score++;
 }
 
 // FUNCTION: LEGORACERS2 0x4975b0
@@ -423,12 +423,12 @@ void cBonusGameManager::DropAllPickups()
 {
 	m_pGuardSound->StartSound();
 
-	cGeneralMobile** pickups = m_pickups;
+	cGeneralMobile** pickups = m_Pickups;
 	int i = 0;
 	if (0 < m_numPickups) {
 		do {
 			cBonusPickup* pickup = (cBonusPickup*) *pickups;
-			if (pickup->m_pickupState == tBonusPickupStateCarried) {
+			if (pickup->m_PickupState == tBonusPickupStateCarried) {
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
@@ -442,11 +442,11 @@ void cBonusGameManager::DropAllPickups()
 				Vector velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
-				float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
+				float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 				float rx = r - 1.0f;
 				velocity.m_x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.m_z = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
-				pickup->cMobilePhysics::m_p = velocity;
+				velocity.m_z = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
+				pickup->cMobilePhysics::P = velocity;
 				pickup->GetVel() = velocity;
 				m_numCarriedItems--;
 				pickup->SetState(tBonusPickupStateDropped, 0, 0);
@@ -461,14 +461,14 @@ void cBonusGameManager::DropAllPickups()
 int cBonusGameManager::CheckForNewRecordTime()
 {
 	int result = 0;
-	sBestTime* record = gpGameData->m_bestTimes.GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
-	float time = record->m_time;
-	float limit = m_startTime - m_gameTimer;
+	sBestTime* record = gpGameData->m_BestTimes.GetBestBonusTime(gpRaceData->WorldID, m_Difficulty);
+	float time = record->Time;
+	float limit = m_StartTime - m_GameTimer;
 
 	if (time < 0.0f || limit < time) {
 		result = 1;
-		sBestTime copy(gpGameData->m_playerName[0], limit);
-		gpGameData->m_bestTimes.SetBestBonusTime(gpRaceData->m_worldID, m_difficulty, copy);
+		sBestTime copy(gpGameData->m_PlayerName[0], limit);
+		gpGameData->m_BestTimes.SetBestBonusTime(gpRaceData->WorldID, m_Difficulty, copy);
 	}
 	return result;
 }
@@ -480,11 +480,11 @@ void cBonusGameManager::PrepareEndState(int p_a)
 		CheckForNewRecordTime();
 	}
 
-	m_state = tBonusStateEndPause;
+	m_State = tBonusStateEndPause;
 	m_pEndString->SetText(p_a, 1, 0);
 	sPoint pos(0.5f, 0.5f);
 	m_pEndString->SetPosition(pos, -1);
-	m_timer = 0;
+	m_Timer = 0;
 	m_pRacer->SetIgnoreControllerInputs(1);
 	m_pRacer->StopPlayerMoving(1);
 	gpInputSystem->SwitchAllForceFeedback(0);
@@ -493,8 +493,8 @@ void cBonusGameManager::PrepareEndState(int p_a)
 // FUNCTION: LEGORACERS2 0x4978b0
 int cBonusGameManager::StateEndPause(float p_time)
 {
-	p_time = p_time + m_timer;
-	m_timer = p_time;
+	p_time = p_time + m_Timer;
+	m_Timer = p_time;
 
 	if (p_time < c_unk0x53455c) {
 		m_pEndString->SetVisibility((int) (p_time * 3.0f) & 1);
@@ -502,9 +502,9 @@ int cBonusGameManager::StateEndPause(float p_time)
 	}
 
 	m_pScript = 0;
-	if (gpRaceData->m_adventureMode != 0) {
+	if (gpRaceData->AdventureMode != 0) {
 		if (m_bSuccess != 0) {
-			m_bBonusAwarded = gTheGameManager.m_pStoryManager->NotifyBonusGameWon();
+			m_bBonusAwarded = gTheGameManager.pStoryManager->NotifyBonusGameWon();
 			if (m_bBonusAwarded != 0) {
 				m_pScript = cEventList::GetEventList("bonus_win");
 			}
@@ -516,15 +516,15 @@ int cBonusGameManager::StateEndPause(float p_time)
 
 	if (m_pScript != 0) {
 		m_pScript->Activate(m_pRacer, 1);
-		m_state = tBonusStateOutro;
+		m_State = tBonusStateOutro;
 	}
 	else {
 		if (m_bSuccess == 0 || m_bBonusAwarded == 0) {
 			FUN_inline_SecondaryManager()->StartMenu(tMenuPostRace);
-			m_state = tBonusStatePostRaceMenu;
+			m_State = tBonusStatePostRaceMenu;
 		}
 		else {
-			m_state = tBonusStateBonusAwardMenu;
+			m_State = tBonusStateBonusAwardMenu;
 			FUN_inline_SecondaryManager()->StartMenu(tMenuBonusAward);
 			m_pRacer->SetIgnoreControllerInputs(1);
 			m_pRacer->StopPlayerMoving(1);
@@ -542,10 +542,10 @@ int cBonusGameManager::StateOutro(float p_time)
 		m_pRacer->StopPlayerMoving(1);
 		if (m_bSuccess == 0 || m_bBonusAwarded == 0) {
 			FUN_inline_SecondaryManager()->StartMenu(tMenuPostRace);
-			m_state = tBonusStatePostRaceMenu;
+			m_State = tBonusStatePostRaceMenu;
 			return 1;
 		}
-		m_state = tBonusStateBonusAwardMenu;
+		m_State = tBonusStateBonusAwardMenu;
 		FUN_inline_SecondaryManager()->StartMenu(tMenuBonusAward);
 		return 1;
 	}
@@ -555,11 +555,11 @@ int cBonusGameManager::StateOutro(float p_time)
 // FUNCTION: LEGORACERS2 0x497a50
 int cBonusGameManager::StatePostAwardMenu(float p_time)
 {
-	p_time = p_time + m_timer;
-	m_timer = p_time;
+	p_time = p_time + m_Timer;
+	m_Timer = p_time;
 	if (p_time > c_unk0x534560) {
 		FUN_inline_SecondaryManager()->StartMenu(tMenuPostRace);
-		m_state = tBonusStatePostRaceMenu;
+		m_State = tBonusStatePostRaceMenu;
 	}
 	return 1;
 }
@@ -574,7 +574,7 @@ void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 	m_pScoreOverlay = p_items.m_pScoreOverlay;
 	m_pScoreString = p_items.m_pScoreString;
 	m_pMapOverlay = p_items.m_pMapOverlay;
-	m_mapTexture = p_items.m_mapTexture;
+	m_MapTexture = p_items.m_MapTexture;
 	LoadTextures();
 	InitMapHUDItems();
 	InitScoreHUDItems();
@@ -584,32 +584,32 @@ void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 // FUNCTION: LEGORACERS2 0x497b10
 void cBonusGameManager::InitMapHUDItems()
 {
-	cHUDPositions* config = &gTheGameManager.m_pHUDManager->m_positions;
-	m_mapOrigin = *config->GetHUDPosition(0x41);
-	m_mapSize = *config->GetHUDPosition(0x42);
+	cHUDPositions* config = &gTheGameManager.pHUDManager->HUDPositions;
+	m_MapOrigin = *config->GetHUDPosition(0x41);
+	m_MapSize = *config->GetHUDPosition(0x42);
 
 		cTerrain2* bounds;
 	bounds = gpRaceData->m_pBaseTerrain;
-	m_terrainMinx = bounds->GetPmin().m_x;
-	m_terrainMinz = bounds->GetPmin().m_z;
-	m_invTerrainSizex = 1.0f / (bounds->GetPmax().m_x - m_terrainMinx);
-	m_invTerrainSizez = 1.0f / (bounds->GetPmax().m_z - m_terrainMinz);
+	m_TerrainMinx = bounds->GetPmin().m_x;
+	m_TerrainMinz = bounds->GetPmin().m_z;
+	m_invTerrainSizex = 1.0f / (bounds->GetPmax().m_x - m_TerrainMinx);
+	m_invTerrainSizez = 1.0f / (bounds->GetPmax().m_z - m_TerrainMinz);
 	LoadPickups();
 }
 
 // FUNCTION: LEGORACERS2 0x497be0
 void cBonusGameManager::InitScoreHUDItems()
 {
-	cHUDManager* hud = gTheGameManager.m_pHUDManager;
-	m_pScoreString->SetPosition(*hud->m_positions.GetHUDPosition(0x45), -1);
+	cHUDManager* hud = gTheGameManager.pHUDManager;
+	m_pScoreString->SetPosition(*hud->HUDPositions.GetHUDPosition(0x45), -1);
 	cFont* font = FUN_inline_FontHolder()->m_pFonts[FontHandleHUDNormal];
 	m_pScoreString->SetFont(*font);
 	m_pScoreString->SetLayer(4);
-	float* scale = (float*) hud->m_positions.GetHUDPosition(0x46);
-	m_scoreStringScale = *scale;
-	m_pScoreOverlay->SetPosition(*hud->m_positions.GetHUDPosition(0x43));
-	m_pScoreOverlay->SetSize(*hud->m_positions.GetHUDPosition(0x44));
-	m_pScoreOverlay->SetTexturePage(m_pickupIconOn);
+	float* scale = (float*) hud->HUDPositions.GetHUDPosition(0x46);
+	m_ScoreStringScale = *scale;
+	m_pScoreOverlay->SetPosition(*hud->HUDPositions.GetHUDPosition(0x43));
+	m_pScoreOverlay->SetSize(*hud->HUDPositions.GetHUDPosition(0x44));
+	m_pScoreOverlay->SetTexturePage(m_PickupIconOn);
 }
 
 // The sprite loops of VTable0x80: the position / size scratch is four floats.
@@ -621,18 +621,18 @@ struct sBonusSpriteStep {
 // FUNCTION: LEGORACERS2 0x497c80
 void cBonusGameManager::InitCarriedHUDItems()
 {
-	cHUDPositions* config = &gTheGameManager.m_pHUDManager->m_positions;
+	cHUDPositions* config = &gTheGameManager.pHUDManager->HUDPositions;
 	sBonusSpriteStep step;
 	step.m_pos = *config->GetHUDPosition(0x47);
 	step.m_size = *config->GetHUDPosition(0x48);
 
 	for (int i = 0; i < 5; i++) {
 		cOverlay* sprite = m_ppCarriedOverlays[i];
-		sprite->SetTexturePage(m_pickupIconOff);
+		sprite->SetTexturePage(m_PickupIconOff);
 		sprite->SetPosition(step.m_pos);
 		sprite->SetSize(step.m_size);
 		sprite->SetVisibility(0);
-		step.m_pos.m_x = step.m_size.m_x + step.m_pos.m_x + c_unk0x534564;
+		step.m_pos.m_X = step.m_size.m_X + step.m_pos.m_X + c_unk0x534564;
 	}
 }
 
@@ -640,9 +640,9 @@ void cBonusGameManager::InitCarriedHUDItems()
 void cBonusGameManager::UpdateScoreHUDItems()
 {
 	char text[16];
-	sprintf(text, "%d/%d", m_score, m_targetScore);
+	sprintf(text, "%d/%d", m_Score, m_TargetScore);
 	m_pScoreString->SetText((unsigned char*) text, 0, 0);
-	m_pScoreString->SetScale(m_scoreStringScale);
+	m_pScoreString->SetScale(m_ScoreStringScale);
 	m_pScoreOverlay->SetVisibility(1);
 }
 
@@ -655,10 +655,10 @@ void cBonusGameManager::UpdateMapHUDItems()
 	int i = 0;
 	if (0 < m_numPickups) {
 		do {
-			if (((cBonusPickup*) m_pickups[i])->m_pickupState == 1) {
+			if (((cBonusPickup*) m_Pickups[i])->m_PickupState == 1) {
 				cOverlay* sprite = m_ppPickupOverlays[i];
 				sprite->SetVisibility(1);
-				GetMapDotPosition(screen, *m_pickups[i]->GetPos());
+				GetMapDotPosition(screen, *m_Pickups[i]->GetPos());
 				sprite->SetPosition(screen);
 			}
 			else {
@@ -670,7 +670,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 
 	GetMapDotPosition(screen, *m_pRacer->GetPosition());
 	m = *m_pRacer->GetOrientation();
-	m_pPlayerOverlay->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
+	m_pPlayerOverlay->SetAngle((float) atan2(m.m[0][2], -m.m[2][2]) - g_pi * 0.5f);
 	m_pPlayerOverlay->SetPosition(screen);
 	m_pPlayerOverlay->SetVisibility(1);
 
@@ -693,7 +693,7 @@ void cBonusGameManager::UpdateCarriedHUDItems()
 		do {
 			cOverlay* sprite = m_ppCarriedOverlays[i];
 			sprite->SetVisibility(1);
-			sprite->SetTexturePage(m_pickupIconOn);
+			sprite->SetTexturePage(m_PickupIconOn);
 			i++;
 		} while (i < m_numCarriedItems);
 	}
@@ -703,7 +703,7 @@ void cBonusGameManager::UpdateCarriedHUDItems()
 		do {
 			cOverlay* sprite = m_ppCarriedOverlays[i];
 			sprite->SetVisibility(1);
-			sprite->SetTexturePage(m_pickupIconOff);
+			sprite->SetTexturePage(m_PickupIconOff);
 			i++;
 		} while (i < m_maxCarriedItems);
 	}
@@ -712,22 +712,22 @@ void cBonusGameManager::UpdateCarriedHUDItems()
 // FUNCTION: LEGORACERS2 0x497f50
 void cBonusGameManager::LoadTextures()
 {
-	m_playerTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", tMapTypeBase, -1, 1, 1);
-	m_pickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", tMapTypeBase, -1, 1, 1);
-	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", tMapTypeBase, -1, 1, 1);
+	m_PlayerTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", tMapTypeBase, -1, 1, 1);
+	m_PickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", tMapTypeBase, -1, 1, 1);
+	m_TargetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", tMapTypeBase, -1, 1, 1);
 
 	m_pPlayerOverlay->SetColour(g_playerOverlayColour);
 	m_pPlayerOverlay->SetSize(g_bonusIconSize);
-	m_pPlayerOverlay->SetTexturePage(m_playerTexture);
+	m_pPlayerOverlay->SetTexturePage(m_PlayerTexture);
 	m_pTargetOverlay->SetColour(g_targetOverlayColour);
 	m_pTargetOverlay->SetSize(g_bonusIconSize);
-	m_pTargetOverlay->SetTexturePage(m_targetTexture);
+	m_pTargetOverlay->SetTexturePage(m_TargetTexture);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_ppPickupOverlays[i];
 		sprite->SetColour(g_pickupOverlayColour);
 		sprite->SetSize(g_bonusIconSize);
-		sprite->SetTexturePage(m_pickupTexture);
+		sprite->SetTexturePage(m_PickupTexture);
 		sprite->SetVisibility(0);
 	}
 	m_bTexturesAreLoaded = 1;
@@ -737,12 +737,12 @@ void cBonusGameManager::LoadTextures()
 void cBonusGameManager::FreeTextures()
 {
 	if (m_bTexturesAreLoaded != 0) {
-		gpRenderer->UnloadTexture(m_playerTexture, 1);
-		gpRenderer->UnloadTexture(m_pickupTexture, 1);
-		gpRenderer->UnloadTexture(m_targetTexture, 1);
-		gpRenderer->UnloadTexture(m_pickupIconOn, 1);
-		gpRenderer->UnloadTexture(m_pickupIconOff, 1);
-		gpRenderer->UnloadTexture(m_mapTexture, 1);
+		gpRenderer->UnloadTexture(m_PlayerTexture, 1);
+		gpRenderer->UnloadTexture(m_PickupTexture, 1);
+		gpRenderer->UnloadTexture(m_TargetTexture, 1);
+		gpRenderer->UnloadTexture(m_PickupIconOn, 1);
+		gpRenderer->UnloadTexture(m_PickupIconOff, 1);
+		gpRenderer->UnloadTexture(m_MapTexture, 1);
 	}
 }
 
@@ -765,7 +765,7 @@ void cBonusGameManager::LoadPickups()
 		if (pickup == 0) {
 			break;
 		}
-		m_pickups[m_numPickups] = pickup;
+		m_Pickups[m_numPickups] = pickup;
 		pickup->SetState(tBonusPickupStateActive, 0, 0);
 		m_numPickups++;
 	}
@@ -777,16 +777,16 @@ void cBonusGameManager::LoadPickups()
 // FUNCTION: LEGORACERS2 0x4981d0
 void cBonusGameManager::GetMapDotPosition(sPoint& p_out, const Vector& p_pos)
 {
-	float z = (1.0f - (p_pos.m_z - m_terrainMinz) * m_invTerrainSizez) - 0.5f;
+	float z = (1.0f - (p_pos.m_z - m_TerrainMinz) * m_invTerrainSizez) - 0.5f;
 	z = -z;
 	z = (z + 0.5f) * 0.8f + 0.05f;
-	float a = z * m_mapSize.m_x;
-	float x = (((p_pos.m_x - m_terrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
+	float a = z * m_MapSize.m_X;
+	float x = (((p_pos.m_x - m_TerrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
 	x = x * 0.8f + 0.05f;
-	float b = x * m_mapSize.m_y;
+	float b = x * m_MapSize.m_Y;
 	sPoint off(a, b);
-	p_out.m_x = m_mapOrigin.m_x;
-	p_out.m_y = m_mapOrigin.m_y;
+	p_out.m_X = m_MapOrigin.m_X;
+	p_out.m_Y = m_MapOrigin.m_Y;
 	p_out += off;
 }
 

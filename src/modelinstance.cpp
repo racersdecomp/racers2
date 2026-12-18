@@ -36,21 +36,21 @@ static inline void AddToBounds(Vector* p_this, const Vector* p_other) // HELPER-
 // too (op92): its charged IL is what leaves CalculateCircular too little budget for Vector::Max (call 0x43f200).
 inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src)
 {
-	Vector* corner = p_bounds->m_corners;
+	Vector* corner = p_bounds->Corners;
 	Matrix matrix;
-	matrix = m_rot;
-	const Vector* from = p_src->m_corners;
+	matrix = Rot;
+	const Vector* from = p_src->Corners;
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
 		*corner *= matrix;
-		AddToBounds(corner, &m_pos);
+		AddToBounds(corner, &Pos);
 	}
 
-	p_bounds->m_centre = p_bounds->m_corners[6];
-	p_bounds->m_centre -= p_bounds->m_corners[1];
-	p_bounds->m_centre *= 0.5f;
-	AddVectors(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
-	p_bounds->m_radius = p_src->GetRadius();
+	p_bounds->Centre = p_bounds->Corners[6];
+	p_bounds->Centre -= p_bounds->Corners[1];
+	p_bounds->Centre *= 0.5f;
+	AddVectors(&p_bounds->Centre, &p_bounds->Corners[1], &p_bounds->Centre);
+	p_bounds->Radius = p_src->GetRadius();
 
 	p_bounds->CalculateCircular();
 }
@@ -58,25 +58,25 @@ inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingB
 // FUNCTION: LEGORACERS2 0x4a9880
 void cRenderObject::Initialise()
 {
-	if (m_pModel == 0 && m_name.m_name[0]) {
-		cModel* model = cModel::Read(m_name.m_name, 1, m_flags & 1, 0);
-		m_pModel = model;
+	if (pModel == 0 && Name.Name[0]) {
+		cModel* model = cModel::Read(Name.Name, 1, Flags & 1, 0);
+		pModel = model;
 
-		if (model->m_shadow) {
-			m_flags |= 6;
+		if (model->pShadowFaceInfo) {
+			Flags |= 6;
 			model->SetShadowable(1, 0, 1);
 		}
 
-		if (!model->m_allowFading || cApplication::GetApp()->IsEditor()) {
-			m_fadeScalar = 0;
-			m_near = 8192.0f;
-			m_far = 8192.0f;
+		if (!model->AllowFading || cApplication::GetApp()->IsEditor()) {
+			FadeScalar = 0;
+			Near = 8192.0f;
+			Far = 8192.0f;
 		}
 
-		if (model->m_bounds) {
+		if (model->pBoundingBox) {
 			cBoundingBox* bounds = new cBoundingBox;
-			m_bounds = bounds;
-			UpdateBounds(bounds, model->m_bounds);
+			pBounds = bounds;
+			UpdateBounds(bounds, model->pBoundingBox);
 		}
 	}
 }
@@ -84,62 +84,62 @@ void cRenderObject::Initialise()
 // FUNCTION: LEGORACERS2 0x4a9b40
 void cRenderObject::ShutDown()
 {
-	if (m_bounds) {
-		delete m_bounds;
-		m_bounds = 0;
+	if (pBounds) {
+		delete pBounds;
+		pBounds = 0;
 	}
 
-	if ((m_flags & 4) == 4) {
-		m_flags &= ~6;
-		m_pModel->SetShadowable(0, 0, 1);
+	if ((Flags & 4) == 4) {
+		Flags &= ~6;
+		pModel->SetShadowable(0, 0, 1);
 	}
 
-	if (m_flags & 1) {
-		if (m_pModel) {
-			delete m_pModel;
-			m_pModel = 0;
+	if (Flags & 1) {
+		if (pModel) {
+			delete pModel;
+			pModel = 0;
 		}
 	}
-	else if (m_pModel) {
-		ModelTracker.DeleteModel(m_pModel);
-		m_pModel = 0;
+	else if (pModel) {
+		ModelTracker.DeleteModel(pModel);
+		pModel = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9bd0
 void cRenderObject::Render()
 {
-	if (m_pModel) {
-		float distance = m_dist;
-		m_projectedRadius = gpRenderer->FUN_inline_Size(distance, m_pModel->m_radius);
-		cModel* model = m_pModel;
-		m_lights.m_lightMask = -1;
+	if (pModel) {
+		float distance = Dist;
+		ProjectedRadius = gpRenderer->FUN_inline_Size(distance, pModel->Radius);
+		cModel* model = pModel;
+		Lights.LightMask = -1;
 
-		if (m_bounds) {
-			float radius = m_bounds->m_radius;
-			int modelValue = model->m_globalLight;
-			gpRenderer->SetupLights(GetCentreOffset(), radius, modelValue, m_lights);
+		if (pBounds) {
+			float radius = pBounds->Radius;
+			int modelValue = model->GlobalLight;
+			gpRenderer->SetupLights(GetCentreOffset(), radius, modelValue, Lights);
 		}
 		else {
-			gpRenderer->SetupLights(&m_pos, model->GetRadius(), model->m_globalLight, m_lights);
+			gpRenderer->SetupLights(&Pos, model->GetRadius(), model->GlobalLight, Lights);
 		}
 
-		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
-			m_pModel->RenderShadowVolume(*this);
+		if (Bit1 == 1 && ProjectedRadius > 0.026666667f) {
+			pModel->RenderShadowVolume(*this);
 		}
 
-		m_pModel->Render(*this);
+		pModel->Render(*this);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9cb0
 void cRenderObject::RenderShadow()
 {
-	if (m_pModel) {
-		float dist = m_dist;
-		m_projectedRadius = gpRenderer->FUN_inline_Size(dist, m_pModel->m_radius);
-		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
-			m_pModel->RenderShadowVolume(*this);
+	if (pModel) {
+		float dist = Dist;
+		ProjectedRadius = gpRenderer->FUN_inline_Size(dist, pModel->Radius);
+		if (Bit1 == 1 && ProjectedRadius > 0.026666667f) {
+			pModel->RenderShadowVolume(*this);
 		}
 	}
 }
@@ -155,8 +155,8 @@ Vector* cRenderObject::GetCentreOffset() const
 {
 	static sZeroVec3 Centre;
 
-	if (m_bounds) {
-		return &m_bounds->m_centre;
+	if (pBounds) {
+		return &pBounds->Centre;
 	}
 
 	return &Centre;
@@ -167,11 +167,11 @@ Vector* cRenderObject::GetCentreOffset() const
 // FUNCTION: LEGORACERS2 0x4a9d90
 void cRenderObject::SetPosition(const Vector& p_pos)
 {
-	m_pos = p_pos;
-	cBoundingBox* bounds = m_bounds;
+	Pos = p_pos;
+	cBoundingBox* bounds = pBounds;
 
 	if (bounds) {
-		cBoundingBox* src = m_pModel->m_bounds;
+		cBoundingBox* src = pModel->pBoundingBox;
 		UpdateBounds(bounds, src);
 	}
 }
@@ -179,11 +179,11 @@ void cRenderObject::SetPosition(const Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x4a9ff0
 void cRenderObject::SetOrientation(const Quaternion& p_rot)
 {
-	m_rot = p_rot;
-	cBoundingBox* bounds = m_bounds;
+	Rot = p_rot;
+	cBoundingBox* bounds = pBounds;
 
 	if (bounds) {
-		cBoundingBox* src = m_pModel->m_bounds;
+		cBoundingBox* src = pModel->pBoundingBox;
 		UpdateBounds(bounds, src);
 	}
 }
@@ -191,24 +191,24 @@ void cRenderObject::SetOrientation(const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x4aa260
 void cRenderObject::SetShadowable(int p_a, char* p_b, int p_c)
 {
-	m_flags = (m_flags & ~2) | ((p_a & 1) << 1);
+	Flags = (Flags & ~2) | ((p_a & 1) << 1);
 
-	if (m_pModel) {
-		m_pModel->SetShadowable(p_a, p_b, p_c);
+	if (pModel) {
+		pModel->SetShadowable(p_a, p_b, p_c);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4aa2a0
 void cRenderObject::SetForcedTexture(cTextureBlend& p_texture)
 {
-	m_textureBlend = p_texture;
-	gpRenderer->SetTextureCoordModifier(&m_textureBlend, 0);
+	TextureBlend = p_texture;
+	gpRenderer->SetTextureCoordModifier(&TextureBlend, 0);
 
-	if (m_materialIndex == -1 && m_textureBlend.m_effect == -1) {
-		m_flags &= ~0x10;
+	if (MaterialIndex == -1 && TextureBlend.Effect == -1) {
+		Flags &= ~0x10;
 	}
 	else {
-		m_flags |= 0x10;
+		Flags |= 0x10;
 	}
 }
 
@@ -229,14 +229,14 @@ void cRenderObject::ChangeDetailLevel(int p_level)
 void cRenderObject::SetFading(int p_fading)
 {
 	if (p_fading == 1) {
-		m_far = DefaultFadeBack;
-		m_near = DefaultFadeFront;
-		m_fadeScalar = 1.0f / (DefaultFadeBack - DefaultFadeFront);
+		Far = DefaultFadeBack;
+		Near = DefaultFadeFront;
+		FadeScalar = 1.0f / (DefaultFadeBack - DefaultFadeFront);
 	}
 	else {
-		m_fadeScalar = 0;
-		m_near = 8192.0f;
-		m_far = 8192.0f;
+		FadeScalar = 0;
+		Near = 8192.0f;
+		Far = 8192.0f;
 	}
 }
 

@@ -16,7 +16,7 @@ inline void FUN_inline_SyncBody(cAtomPhysics* p_body)
 		on = 0;
 	}
 
-	p_body->m_pathedMobile = on;
+	p_body->PathedMobile = on;
 }
 
 // The moved object (PS2 SetSplineAndSkeleton(cSpline*, cSkeleton*)): skeleton.h.
@@ -29,16 +29,16 @@ class cSkeleton;
 struct sInitSplineSkeleton : public sInitCObject {
 	sInitSplineSkeleton()
 		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
-		  m_splineName(g_emptyName), m_targetName(g_emptyName)
+		  m_SplineName(g_emptyName), m_TargetName(g_emptyName)
 	{
 	}
 
-	String24 m_splineName;   // 0x34
-	String24 m_targetName;   // 0x4c
-	float m_offsetX;       // 0x64 UNSURE-NAME: sideways offset from the spline
-	float m_offsetY;       // 0x68 UNSURE-NAME
-	float m_startPercent;  // 0x6c UNSURE-NAME: start position, percent of the length
-	float m_runSpeed;      // 0x70 UNSURE-NAME: copied to cAnimMaster::m_runSpeed
+	String24 m_SplineName;   // 0x34
+	String24 m_TargetName;   // 0x4c
+	float m_OffsetX;       // 0x64 UNSURE-NAME: sideways offset from the spline
+	float m_OffsetY;       // 0x68 UNSURE-NAME
+	float m_StartPercent;  // 0x6c UNSURE-NAME: start position, percent of the length
+	float m_RunSpeed;      // 0x70 UNSURE-NAME: copied to cAnimMaster::m_runSpeed
 };
 
 // Moves an object along a spline. The names of the spline and of the object to move are in
@@ -59,19 +59,19 @@ public:
 	void StopMotion();
 	void ResetAnimParams();
 
-	String24 m_name;           // 0x58
-	String24 m_targetName;     // 0x70
-	cSplineObject* m_spline;  // 0x88
-	cSkeleton* m_target;      // 0x8c
-	float m_length;           // 0x90
-	float m_speed;             // 0x94 UNSURE-NAME: along-spline speed (the target's z velocity)
-	float m_distance;          // 0x98 UNSURE-NAME: distance along the spline
+	String24 m_Name;           // 0x58
+	String24 m_TargetName;     // 0x70
+	cSplineObject* m_pSpline;  // 0x88
+	cSkeleton* m_pTarget;      // 0x8c
+	float m_Length;           // 0x90
+	float m_Speed;             // 0x94 UNSURE-NAME: along-spline speed (the target's z velocity)
+	float m_Distance;          // 0x98 UNSURE-NAME: distance along the spline
 	unsigned int m_unk0x9c;    // 0x9c flags
-	Vector m_drift;            // 0xa0 UNSURE-NAME: accumulated sideways movement
-	float m_offsetX;           // 0xac UNSURE-NAME
-	float m_offsetY;           // 0xb0 UNSURE-NAME
-	float m_startPercent;      // 0xb4 UNSURE-NAME
-	float m_runSpeed;          // 0xb8 UNSURE-NAME
+	Vector m_Drift;            // 0xa0 UNSURE-NAME: accumulated sideways movement
+	float m_OffsetX;           // 0xac UNSURE-NAME
+	float m_OffsetY;           // 0xb0 UNSURE-NAME
+	float m_StartPercent;      // 0xb4 UNSURE-NAME
+	float m_RunSpeed;          // 0xb8 UNSURE-NAME
 	int m_unk0xbc;            // 0xbc
 };
 

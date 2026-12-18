@@ -38,21 +38,21 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input);   // 0x424d70
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);       // 0x425560: clip
 
-	wchar_t m_name[10];            // 0x48
-	cTextString* m_nameText[8];   // 0x5c
-	cTextString* m_cursorText[8]; // 0x7c
-	int m_len;                     // 0x9c characters in m_name
-	wchar_t m_grid[5][10];         // 0xa0 row 5 of the display (the buttons) is not in the grid
-	cTextString* m_keys[5][10];   // 0x104
-	cOverlay* m_sprites[3];  // 0x1cc space, backspace, ok
-	int m_rows;                    // 0x1d8 rows of letters (the digits are in the row after them)
-	int m_row;                     // 0x1dc selected row, 5: the buttons
-	int m_col;                     // 0x1e0 selected column
-	int m_done;                    // 0x1e4 ok was pressed
-	sPoint m_mouse;                 // 0x1e8 last pointer position
-	int m_hoverRow;                // 0x1f0 key under the pointer
-	int m_hoverCol;                // 0x1f4
-	int m_lastKey;                 // 0x1f8 keyboard key held at the last poll
+	wchar_t m_Name[10];            // 0x48
+	cTextString* m_NameText[8];   // 0x5c
+	cTextString* m_CursorText[8]; // 0x7c
+	int m_Len;                     // 0x9c characters in m_name
+	wchar_t m_Grid[5][10];         // 0xa0 row 5 of the display (the buttons) is not in the grid
+	cTextString* m_Keys[5][10];   // 0x104
+	cOverlay* m_Sprites[3];  // 0x1cc space, backspace, ok
+	int m_Rows;                    // 0x1d8 rows of letters (the digits are in the row after them)
+	int m_Row;                     // 0x1dc selected row, 5: the buttons
+	int m_Col;                     // 0x1e0 selected column
+	int m_Done;                    // 0x1e4 ok was pressed
+	sPoint m_Mouse;                 // 0x1e8 last pointer position
+	int m_HoverRow;                // 0x1f0 key under the pointer
+	int m_HoverCol;                // 0x1f4
+	int m_LastKey;                 // 0x1f8 keyboard key held at the last poll
 };
 
 #endif // NAMEENTRY_H

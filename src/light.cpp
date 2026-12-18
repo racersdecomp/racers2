@@ -98,7 +98,7 @@ public:
 				String24(g_emptyName),
 				*(cRGBA*) p_buffer);
 			*desc = local;
-			desc->m_name = String24("Ambient Light");
+			desc->ObjName = String24("Ambient Light");
 			p_size = 0x38;
 			return 1;
 		}

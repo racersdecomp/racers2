@@ -21,7 +21,7 @@ enum eDeviceType {
 // VTABLE: LEGORACERS2 0x536ed4
 class cInputDevice {
 public:
-	cInputDevice() : m_used(0) {}
+	cInputDevice() : Used(0) {}
 	virtual int UpdateFromHardware(int p_flag) = 0;                      // poll
 	virtual int IsButtonDown(unsigned int p_button) = 0;           // button down
 	virtual float GetButton(int p_button) = 0;                  // pure; each device defines it (copies fold into the joystick's 0x4ee050)
@@ -72,19 +72,19 @@ public:
 
 	void ReadProductName(); // UNSURE-NAME
 
-	int m_used;                    // 0x04 PS2 Used (0x00 there: MW puts the vptr last)
-	eDeviceType m_type;            // 0x08
-	char m_name[0x80];             // 0x0c
+	int Used;                    // 0x04 PS2 Used (0x00 there: MW puts the vptr last)
+	eDeviceType Type;            // 0x08
+	char Name[0x80];             // 0x0c
 	// PC only (DirectInput); PS2 cInputDevice ends with Name (size 0x8c with its vptr):
-	LPDIRECTINPUTDEVICE8 m_device; // 0x8c
-	DIDEVCAPS m_caps;              // 0x90
+	LPDIRECTINPUTDEVICE8 Device; // 0x8c
+	DIDEVCAPS Caps;              // 0x90
 };
 
 // Global instance at 0x653080.
 // VTABLE: LEGORACERS2 0x535914
 class cInputManager {
 public:
-	cInputManager() : m_directInput(0), m_numDevices(0) {}
+	cInputManager() : m_DirectInput(0), m_numDevices(0) {}
 
 	virtual int SwitchAllForceFeedback(int p_time);                       // vtable+0x00 0x4af000
 	virtual int Initialise();                                 // vtable+0x04 0x4aed30 init
@@ -95,11 +95,11 @@ public:
 	void AddDevice(cInputDevice* p_device); // UNSURE-NAME
 	void AcquireDevices(); // acquire the active devices. UNSURE-NAME
 
-	LPDIRECTINPUT8 m_directInput;  // 0x04
+	LPDIRECTINPUT8 m_DirectInput;  // 0x04
 	int m_numDevices;              // 0x08
-	cInputDevice* m_devices[0x20]; // 0x0c
-	cInputDevice* m_keyboard;      // 0x8c (also in m_devices)
-	cInputDevice* m_mouse;         // 0x90 (also in m_devices)
+	cInputDevice* m_Devices[0x20]; // 0x0c
+	cInputDevice* m_pKeyboard;      // 0x8c (also in m_devices)
+	cInputDevice* m_pMouse;         // 0x90 (also in m_devices)
 };
 
 // The input manager (g_inputManager, inputtail.cpp).

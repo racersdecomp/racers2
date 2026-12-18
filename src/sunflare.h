@@ -10,7 +10,7 @@ struct cOverlay;
 
 // The sun's description: the orientation follows the common head, where sObjectDesc has its placement. UNSURE-NAME
 struct sInitSunFlare : public sInitCObject {
-	Quaternion m_rot; // 0x34
+	Quaternion m_Rot; // 0x34
 };
 
 // Unit 0x46ebb0 - 0x46f720: cSunFlare, a game object that draws a lens flare (a string of 21 sprites
@@ -36,15 +36,15 @@ public:
 	void ShutDownObject();           // 0x46f670 shut down
 	void Render();           // 0x46f130 draw
 
-	Quaternion m_rot;                   // 0x58 orientation of the sun
+	Quaternion m_Rot;                   // 0x58 orientation of the sun
 	float m_maxFade;               // 0x68
-	float m_fade;                  // 0x6c
-	int m_texture[4];              // 0x70
-	cOverlay* m_sprite[22];  // 0x80 21 flares and the glow
-	sPoint m_size[21];              // 0xd8
-	cBGRA m_color[21];             // 0x180
-	int m_visible;                 // 0x1d4 the sun is not hidden
-	int m_time;                    // 0x1d8
+	float m_Fade;                  // 0x6c
+	int m_Texture[4];              // 0x70
+	cOverlay* m_Sprite[22];  // 0x80 21 flares and the glow
+	sPoint m_Size[21];              // 0xd8
+	cBGRA m_Color[21];             // 0x180
+	int m_Visible;                 // 0x1d4 the sun is not hidden
+	int m_Time;                    // 0x1d8
 };
 
 // VTABLE: LEGORACERS2 0x532bb0

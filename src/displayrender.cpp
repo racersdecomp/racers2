@@ -156,20 +156,20 @@ void cDisplay::SetLinearFiltering(int p_linear)
 	unsigned int i;
 	if (p_linear == 1) {
 		for (i = 0; i < 8; i++) {
-			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0) {
+			if ((m_pCurAdapter->m_Caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0) {
 				SetTextureStageState(i, D3DTSS_MAGFILTER, 2);
 			}
-			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFLINEAR) != 0) {
+			if ((m_pCurAdapter->m_Caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFLINEAR) != 0) {
 				SetTextureStageState(i, D3DTSS_MINFILTER, 2);
 			}
 		}
 	}
 	else {
 		for (i = 0; i < 8; i++) {
-			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFPOINT) != 0) {
+			if ((m_pCurAdapter->m_Caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFPOINT) != 0) {
 				SetTextureStageState(i, D3DTSS_MAGFILTER, 1);
 			}
-			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFPOINT) != 0) {
+			if ((m_pCurAdapter->m_Caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFPOINT) != 0) {
 				SetTextureStageState(i, D3DTSS_MINFILTER, 1);
 			}
 		}
@@ -190,7 +190,7 @@ void cDisplay::SetFog(int p_value)
 // FUNCTION: LEGORACERS2 0x4dc740
 void cDisplay::SetFogColour(sColour3 p_colour)
 {
-	SetRenderState(D3DRS_FOGCOLOR, (p_colour.m_r << 8 | p_colour.m_g) << 8 | p_colour.m_b);
+	SetRenderState(D3DRS_FOGCOLOR, (p_colour.m_R << 8 | p_colour.m_G) << 8 | p_colour.m_B);
 }
 
 // FUNCTION: LEGORACERS2 0x4dc790
@@ -234,27 +234,27 @@ void cDisplay::SetZBufferWriteOnly()
 void cDisplay::SetSkyBoxClearsZBuffer(int p_value)
 {
 	if (p_value) {
-		m_skyBoxClearsZBuffer++;
+		m_SkyBoxClearsZBuffer++;
 	}
 	else {
-		m_skyBoxClearsZBuffer--;
+		m_SkyBoxClearsZBuffer--;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4dc990
 int cDisplay::SkyBoxClearsZBuffer()
 {
-	if (m_fillMode != D3DFILL_SOLID) {
+	if (m_FillMode != D3DFILL_SOLID) {
 		return 0;
 	}
-	return m_skyBoxClearsZBuffer > 0;
+	return m_SkyBoxClearsZBuffer > 0;
 }
 
 // Vertex of a primitive (the original reaches the vertices through an inline accessor: these sites exhaust the
 // nested inline share of sPrimitive's constructor, so its vertex array is built by the vector constructor iterator).
 static inline sPrimVertex& PrimVertex(sPrimitive& p_prim, int p_index)
 {
-	return p_prim.m_vertices[p_index];
+	return p_prim.m_Vertices[p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4dc9b0
@@ -265,12 +265,12 @@ int cDisplay::EraseBackSurface(int p_flags)
 		// Clear by drawing a black screen-space quad over the whole render target.
 		sPrimitive prim;
 		D3DSURFACE_DESC desc;
-		m_device->GetRenderTarget(&target);
+		m_pDevice->GetRenderTarget(&target);
 		target->GetDesc(&desc);
 		SetRenderPipeline(tPolygonRendering);
 		SetZBuffer(0);
 		SetRenderState(D3DRS_ZWRITEENABLE, ((unsigned int) p_flags >> 1) & 1);
-		if ((p_flags & 4) && m_stencilBufferPresent == 1) {
+		if ((p_flags & 4) && m_StencilBufferPresent == 1) {
 			SetRenderState(D3DRS_STENCILENABLE, 1);
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 			SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_ZERO);
@@ -278,37 +278,37 @@ int cDisplay::EraseBackSurface(int p_flags)
 		else {
 			SetRenderState(D3DRS_STENCILENABLE, 0);
 		}
-		float z = m_transforms.m_far;
-		PrimVertex(prim, 0).m_z = z;
-		PrimVertex(prim, 1).m_z = z;
-		PrimVertex(prim, 2).m_z = z;
-		PrimVertex(prim, 3).m_z = z;
+		float z = m_Transforms.m_Far;
+		PrimVertex(prim, 0).m_Z = z;
+		PrimVertex(prim, 1).m_Z = z;
+		PrimVertex(prim, 2).m_Z = z;
+		PrimVertex(prim, 3).m_Z = z;
 		float size[2];
 		size[0] = (float) (int) desc.Width;
 		size[1] = (float) (int) desc.Height;
-		PrimVertex(prim, 0).m_colour = 0xff000000;
-		PrimVertex(prim, 1).m_colour = 0xff000000;
-		PrimVertex(prim, 2).m_colour = 0xff000000;
-		PrimVertex(prim, 3).m_colour = 0xff000000;
-		prim.m_type = tPrimScreenQuad;
-		PrimVertex(prim, 1).m_x = size[0];
-		PrimVertex(prim, 3).m_x = size[0];
-		PrimVertex(prim, 2).m_y = size[1];
-		PrimVertex(prim, 3).m_y = size[1];
-		prim.m_blend = tNotTransparent;
-		PrimVertex(prim, 0).m_x = 0.0f;
-		PrimVertex(prim, 2).m_x = 0.0f;
-		PrimVertex(prim, 0).m_y = 0.0f;
-		PrimVertex(prim, 1).m_y = 0.0f;
-		prim.m_texture = -1;
-		PrimVertex(prim, 0).m_u = 0.0f;
-		PrimVertex(prim, 1).m_u = 0.0f;
-		PrimVertex(prim, 2).m_u = 0.0f;
-		PrimVertex(prim, 3).m_u = 0.0f;
-		PrimVertex(prim, 0).m_v = 0.0f;
-		PrimVertex(prim, 1).m_v = 0.0f;
-		PrimVertex(prim, 2).m_v = 0.0f;
-		PrimVertex(prim, 3).m_v = 0.0f;
+		PrimVertex(prim, 0).m_Colour = 0xff000000;
+		PrimVertex(prim, 1).m_Colour = 0xff000000;
+		PrimVertex(prim, 2).m_Colour = 0xff000000;
+		PrimVertex(prim, 3).m_Colour = 0xff000000;
+		prim.m_Type = tPrimScreenQuad;
+		PrimVertex(prim, 1).m_X = size[0];
+		PrimVertex(prim, 3).m_X = size[0];
+		PrimVertex(prim, 2).m_Y = size[1];
+		PrimVertex(prim, 3).m_Y = size[1];
+		prim.m_Blend = tNotTransparent;
+		PrimVertex(prim, 0).m_X = 0.0f;
+		PrimVertex(prim, 2).m_X = 0.0f;
+		PrimVertex(prim, 0).m_Y = 0.0f;
+		PrimVertex(prim, 1).m_Y = 0.0f;
+		prim.m_Texture = -1;
+		PrimVertex(prim, 0).m_U = 0.0f;
+		PrimVertex(prim, 1).m_U = 0.0f;
+		PrimVertex(prim, 2).m_U = 0.0f;
+		PrimVertex(prim, 3).m_U = 0.0f;
+		PrimVertex(prim, 0).m_V = 0.0f;
+		PrimVertex(prim, 1).m_V = 0.0f;
+		PrimVertex(prim, 2).m_V = 0.0f;
+		PrimVertex(prim, 3).m_V = 0.0f;
 		RenderPolygon(&prim);
 		SetZBuffer(1);
 		SetRenderPipeline(tUndoPolygonRendering);
@@ -321,16 +321,16 @@ int cDisplay::EraseBackSurface(int p_flags)
 		if (p_flags & 2) {
 			flags |= D3DCLEAR_ZBUFFER;
 		}
-		if ((p_flags & 4) && m_stencilBufferPresent == 1) {
+		if ((p_flags & 4) && m_StencilBufferPresent == 1) {
 			flags |= D3DCLEAR_STENCIL;
 		}
 		if (flags) {
-			SetCurrentViewport(m_fullScreenViewport);
-			int b = FloatToInt(m_material.Ambient.b * 255.0f);
-			int g = FloatToInt(m_material.Ambient.g * 255.0f);
-			int r = FloatToInt(m_material.Ambient.r * 255.0f);
-			int a = FloatToInt(m_material.Ambient.a * 255.0f);
-			g_clearResult = m_device->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
+			SetCurrentViewport(m_FullScreenViewport);
+			int b = FloatToInt(m_Material.Ambient.b * 255.0f);
+			int g = FloatToInt(m_Material.Ambient.g * 255.0f);
+			int r = FloatToInt(m_Material.Ambient.r * 255.0f);
+			int a = FloatToInt(m_Material.Ambient.a * 255.0f);
+			g_clearResult = m_pDevice->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
 			if (g_clearResult != 0) {
 				return 0;
 			}
@@ -342,8 +342,8 @@ int cDisplay::EraseBackSurface(int p_flags)
 // FUNCTION: LEGORACERS2 0x4dccc0
 void cDisplay::SetTransparency(eTransparencyType p_mode)
 {
-	if (m_transparencyOverride == 1) {
-		p_mode = m_overrideTransparency;
+	if (m_TransparencyOverride == 1) {
+		p_mode = m_OverrideTransparency;
 	}
 	if (p_mode == tNotTransparent) {
 		SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
@@ -386,82 +386,82 @@ void cDisplay::SetTransparency(eTransparencyType p_mode)
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::SetGroupMaterial(cRenderGroup& p_group)
 {
-	cMaterial* material = GetMaterial(p_group.m_material);
-	if (m_mapTransformsSet == 1) {
-		sMatrixSlot* slot = m_mapTransforms;
+	cMaterial* material = GetMaterial(p_group.Material);
+	if (m_MapTransformsSet == 1) {
+		sMatrixSlot* slot = m_MapTransforms;
 		for (int i = 0; i < 9; i++, slot++) {
-			slot->m_valid = 0;
+			slot->m_Valid = 0;
 		}
-		m_mapTransformsSet = 0;
+		m_MapTransformsSet = 0;
 	}
 	if (material->m_pCallback != 0) {
 		material->m_pCallback(material, tMaterialCallbackDraw);
 	}
-	material->CopyToD3DMaterial(&m_drawMaterial);
-	if (m_materialColourOverride == 1) {
-		m_drawMaterial.Power = 0.0f;
-		m_drawMaterial.Ambient = m_overrideColour;
-		m_drawMaterial.Diffuse = m_overrideColour;
-		m_drawMaterial.Emissive = m_overrideColour;
+	material->CopyToD3DMaterial(&m_DrawMaterial);
+	if (m_MaterialColourOverride == 1) {
+		m_DrawMaterial.Power = 0.0f;
+		m_DrawMaterial.Ambient = m_OverrideColour;
+		m_DrawMaterial.Diffuse = m_OverrideColour;
+		m_DrawMaterial.Emissive = m_OverrideColour;
 		SetRenderState((D3DRENDERSTATETYPE) 0x94, 0);
 		SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 	}
-	m_device->SetMaterial(&m_drawMaterial);
+	m_pDevice->SetMaterial(&m_DrawMaterial);
 	int value;
-	if (FLOAT_BITS(m_drawMaterial.Power) == 0) {
+	if (FLOAT_BITS(m_DrawMaterial.Power) == 0) {
 		value = 0;
 	}
 	else {
-		value = m_specularEnabled;
+		value = m_SpecularEnabled;
 	}
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
-	SetTransparency(material->m_transparencyType);
+	SetTransparency(material->m_TransparencyType);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd0b0
 void cDisplay::ApplyMaterial(int p_index)
 {
 	cMaterial* material = GetMaterial(p_index);
-	material->CopyToD3DMaterial(&m_drawMaterial);
-	m_device->SetMaterial(&m_drawMaterial);
+	material->CopyToD3DMaterial(&m_DrawMaterial);
+	m_pDevice->SetMaterial(&m_DrawMaterial);
 	int value;
-	if (FLOAT_BITS(m_drawMaterial.Power) == 0) {
+	if (FLOAT_BITS(m_DrawMaterial.Power) == 0) {
 		value = 0;
 	}
 	else {
-		value = m_specularEnabled;
+		value = m_SpecularEnabled;
 	}
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
-	SetTransparency(material->m_transparencyType);
+	SetTransparency(material->m_TransparencyType);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd130
 int cDisplay::BeginRendering()
 {
-	if (m_resourcesLoaded != 0) {
+	if (m_ResourcesLoaded != 0) {
 		cApplication* app = cApplication::GetApp();
-		if (app->RenderInBackground() != 0 || (GetActiveWindow() == g_appState.m_hwnd && IsIconic(g_appState.m_hwnd) == 0)) {
-			HRESULT result = m_device->TestCooperativeLevel();
+		if (app->RenderInBackground() != 0 || (GetActiveWindow() == g_appState.m_Hwnd && IsIconic(g_appState.m_Hwnd) == 0)) {
+			HRESULT result = m_pDevice->TestCooperativeLevel();
 			if (result != D3DERR_DEVICELOST) {
 				if (result == D3DERR_DEVICENOTRESET) {
 					ReleaseDeviceResources();
-					if (m_device->Reset(&m_presentParams) == 0) {
+					if (m_pDevice->Reset(&m_PresentParams) == 0) {
 						UploadLights();
 						CreateVertexBuffers();
 						RestoreDeviceResources();
 					}
-					m_device->TestCooperativeLevel();
+					m_pDevice->TestCooperativeLevel();
 					ResetStates();
 				}
-				if (m_device->BeginScene() == 0) {
+				if (m_pDevice->BeginScene() == 0) {
 					int value;
-					if (m_detailLevel <= 3 && UsingHardwareTransformation() != 1) {
+					if (DetailLevel <= 3 && UsingHardwareTransformation() != 1) {
 						value = 0;
 					}
 					else {
 						value = 1;
 					}
-					m_specularEnabled = value;
+					m_SpecularEnabled = value;
 					SetUntexturedStages();
 					return 1;
 				}
@@ -474,7 +474,7 @@ int cDisplay::BeginRendering()
 // FUNCTION: LEGORACERS2 0x4dd230
 void cDisplay::FinishRendering()
 {
-	m_device->EndScene();
+	m_pDevice->EndScene();
 }
 
 // FUNCTION: LEGORACERS2 0x4dd240
@@ -486,28 +486,28 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 	}
 	if (now - g_lastStatsTime > 1000) {
 		if (g_lastStatsTime != 0) {
-			g_displayStats.m_rates[0] = (float) (m_unk0x04 - m_unk0x5b4);
+			g_displayStats.m_Rates[0] = (float) (m_unk0x04 - m_unk0x5b4);
 			float count = (float) (m_unk0x00 - m_unk0x5b0);
-			g_displayStats.m_rates[1] = count;
-			if (g_displayStats.m_rates[0] > 0.0f) {
-				count /= g_displayStats.m_rates[0];
+			g_displayStats.m_Rates[1] = count;
+			if (g_displayStats.m_Rates[0] > 0.0f) {
+				count /= g_displayStats.m_Rates[0];
 			}
-			g_displayStats.m_rates[2] = count;
+			g_displayStats.m_Rates[2] = count;
 			unsigned int sum = 0;
 			for (int i = 0; i < 8; i++) {
-				sum += m_unk0x568[i].m_count - m_unk0xb18[i].m_count;
+				sum += m_unk0x568[i].m_Count - m_unk0xb18[i].m_Count;
 			}
-			if (g_displayStats.m_rates[0] > 0.0f) {
-				g_displayStats.m_rates[3] = sum / g_displayStats.m_rates[0];
-			}
-			else {
-				g_displayStats.m_rates[3] = sum;
-			}
-			if (g_displayStats.m_rates[0] > 0.0f) {
-				g_displayStats.m_rates[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count) / g_displayStats.m_rates[0];
+			if (g_displayStats.m_Rates[0] > 0.0f) {
+				g_displayStats.m_Rates[3] = sum / g_displayStats.m_Rates[0];
 			}
 			else {
-				g_displayStats.m_rates[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count);
+				g_displayStats.m_Rates[3] = sum;
+			}
+			if (g_displayStats.m_Rates[0] > 0.0f) {
+				g_displayStats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count) / g_displayStats.m_Rates[0];
+			}
+			else {
+				g_displayStats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count);
 			}
 		}
 		m_unk0x5b0 = m_unk0x00;
@@ -523,26 +523,26 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 // Applies the draw call's render-state overrides. Must stay an inline helper.
 inline void cDisplay::SetDrawFlags(sRenderEffects effects)
 {
-	if (effects.m_noClipping) {
+	if (effects.NoClipping) {
 		SetRenderState(D3DRS_CLIPPING, 0);
 	}
 	if (*(unsigned short*) &effects & 0xfeff) { // any override but no-clipping, as one word
-		if (effects.m_noCulling) {
+		if (effects.NoCulling) {
 			SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		}
-		if (effects.m_noLighting) {
+		if (effects.NoLighting) {
 			SetRenderState(D3DRS_LIGHTING, 0);
 		}
-		if (effects.m_noZTesting) {
+		if (effects.NoZTesting) {
 			SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
 		}
-		if (effects.m_noZWriting) {
+		if (effects.NoZWriting) {
 			SetRenderState(D3DRS_ZWRITEENABLE, 0);
 		}
-		if (effects.m_zBiased) {
+		if (effects.ZBiased) {
 			SetRenderState(D3DRS_ZBIAS, 2);
 		}
-		if (effects.m_vertexColour) {
+		if (effects.VertexColour) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x94, 1);
 			SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 		}
@@ -553,10 +553,10 @@ inline void cDisplay::SetDrawFlags(sRenderEffects effects)
 // FUNCTION: LEGORACERS2 0x4dd8d0
 inline void cD3DVertexBuffer::GetStreamInfo(sSurfaceInfo* p_out)
 {
-	p_out->m_vertexBuffer = (int) m_entry->m_buffer;
-	p_out->m_baseVertexIndex = m_entryFirst;
-	p_out->m_stride = GetVertexSize();
-	p_out->m_fvf = m_entry->m_fvf;
+	p_out->m_VertexBuffer = (int) m_pEntry->m_pBuffer;
+	p_out->m_BaseVertexIndex = m_EntryFirst;
+	p_out->m_Stride = GetVertexSize();
+	p_out->m_Fvf = m_pEntry->m_Fvf;
 }
 
 // Binds a draw call's vertex stream (cached buffer and shader) and its index buffer; shared by
@@ -565,36 +565,36 @@ inline void cDisplay::SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* 
 {
 	sSurfaceInfo info;
 	p_source->GetStreamInfo(&info);
-	if (m_streamSource != info.m_vertexBuffer) {
-		m_streamSource = info.m_vertexBuffer;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_vertexBuffer, info.m_stride);
-		if (m_vertexShader != info.m_fvf) {
-			m_vertexShader = info.m_fvf;
-			m_device->SetVertexShader(info.m_fvf);
+	if (m_StreamSource != info.m_VertexBuffer) {
+		m_StreamSource = info.m_VertexBuffer;
+		m_pDevice->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_VertexBuffer, info.m_Stride);
+		if (m_VertexShader != info.m_Fvf) {
+			m_VertexShader = info.m_Fvf;
+			m_pDevice->SetVertexShader(info.m_Fvf);
 		}
 	}
-	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->GetHardwareBuffer(), info.m_baseVertexIndex);
+	IDirect3DDevice8* device = m_pDevice;
+	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->GetHardwareBuffer(), info.m_BaseVertexIndex);
 }
 
 // Draws a draw call's indexed primitives with the bound stream and indices (VTable0x4c's two
 // identical draws; 0x4dd900 writes its own and keeps the result).
 inline HRESULT cDisplay::DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices)
 {
-	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[p_indices->m_primitiveType], 0, p_call->m_numVertices, 0, p_call->m_numFaces);
+	return m_pDevice->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[p_indices->m_PrimitiveType], 0, p_call->NumVertices, 0, p_call->NumFaces);
 }
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
 // PS2 SetMaterialColourOverride(cRGBA)).
 static inline sColour4 EmissiveColour(cMaterial* p_material)
 {
-	sMaterialColourValue emissive = p_material->m_emissive;
+	sMaterialColourValue emissive = p_material->m_Emissive;
 	sColour4 colour;
-	colour.m_r = FloatToInt(emissive.m_r * 255.0f);
-	colour.m_g = FloatToInt(emissive.m_g * 255.0f);
-	colour.m_b = FloatToInt(emissive.m_b * 255.0f);
-	float alpha = p_material->m_transparency;
-	colour.m_a = FloatToInt((1.0f - alpha) * 255.0f);
+	colour.m_R = FloatToInt(emissive.m_R * 255.0f);
+	colour.m_G = FloatToInt(emissive.m_G * 255.0f);
+	colour.m_B = FloatToInt(emissive.m_B * 255.0f);
+	float alpha = p_material->m_Transparency;
+	colour.m_A = FloatToInt((1.0f - alpha) * 255.0f);
 	return colour;
 }
 
@@ -602,32 +602,32 @@ static inline sColour4 EmissiveColour(cMaterial* p_material)
 void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 {
 	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_pVertexBuffer;
-	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
+	cPrimitiveBuffer* indices = p_group.pPrimitiveBuffer;
 	sRenderEffects flags = p_group.GetEffects();
-	m_drawEffects = *(unsigned short*) &flags;
+	m_DrawEffects = *(unsigned short*) &flags;
 	SetDrawFlags(flags);
 	SetGroupMaterial(p_group);
 	SetGeometry(source, indices);
-	if (!p_group.GetEffects().m_noPolygons) {
-		if (p_group.m_layers.m_effects & 8) {
+	if (!p_group.GetEffects().NoPolygons) {
+		if (p_group.TextureBlends.Effects & 8) {
 			UpdateBumpMapVertices(&p_group);
 		}
-		unsigned int mask = p_group.m_layers.m_effects;
-		sMaterial* material = m_materialList.FindMaterial(mask);
+		unsigned int mask = p_group.TextureBlends.Effects;
+		sMaterial* material = m_MaterialList.FindMaterial(mask);
 		if (material->m_numPasses > 0) {
-			sRenderPass* pass = material->m_passes;
+			sRenderPass* pass = material->m_Passes;
 			int count = material->m_numPasses;
 			do {
-				if (pass->Apply(&p_group.m_layers) == 1) {
+				if (pass->Apply(&p_group.TextureBlends) == 1) {
 					DrawGroup(&p_group, indices);
 				}
 				pass++;
 			} while (--count);
 		}
 	}
-	if (p_group.GetEffects().m_wireframe) {
+	if (p_group.GetEffects().Wireframe) {
 		// Wireframe overlay in the material's emissive colour.
-		cMaterial* material = GetMaterial(p_group.m_material);
+		cMaterial* material = GetMaterial(p_group.Material);
 		SetMaterialColourOverride(EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		SetGroupMaterial(p_group);
@@ -635,25 +635,25 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 		DrawGroup(&p_group, indices);
 		RemoveMaterialColourOverride();
 		RemoveTransparencyOverride();
-		SetRenderState(D3DRS_FILLMODE, m_fillMode);
+		SetRenderState(D3DRS_FILLMODE, m_FillMode);
 	}
-	if (m_drawEffects != 0) {
-		if (m_drawEffects & 0x20) {
-			SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
+	if (m_DrawEffects != 0) {
+		if (m_DrawEffects & 0x20) {
+			SetRenderState(D3DRS_CULLMODE, m_Mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		}
-		if (m_drawEffects & 0x40) {
+		if (m_DrawEffects & 0x40) {
 			SetRenderState(D3DRS_LIGHTING, 1);
 		}
-		if (m_drawEffects & 8) {
+		if (m_DrawEffects & 8) {
 			SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
 		}
-		if (m_drawEffects & 0x10) {
+		if (m_DrawEffects & 0x10) {
 			SetRenderState(D3DRS_ZWRITEENABLE, 1);
 		}
-		if (m_drawEffects & 1) {
+		if (m_DrawEffects & 1) {
 			SetRenderState(D3DRS_ZBIAS, 0);
 		}
-		if (m_drawEffects & 0x200) {
+		if (m_DrawEffects & 0x200) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x94, 0);
 			SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 		}
@@ -665,17 +665,17 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 {
 	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_pVertexBuffer;
-	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
+	cPrimitiveBuffer* indices = p_group.pPrimitiveBuffer;
 	SetGeometry(source, indices);
-	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[indices->m_primitiveType];
-	g_clearResult = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
+	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[indices->m_PrimitiveType];
+	g_clearResult = m_pDevice->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
 int cDisplay::ProcessPoint(const float* p_in, float* p_out)
 {
-	m_transforms.FUN_inline_UpdateProducts();
-	if (TransformProjectAndScale(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
+	m_Transforms.FUN_inline_UpdateProducts();
+	if (TransformProjectAndScale(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_Width > p_out[0] && gpDisplayChars->m_Height > p_out[1]) {
 		return 1;
 	}
 	return 0;
@@ -697,11 +697,11 @@ void sDisplayTransforms::Multiply(float* p_dst, const float* p_lhs, const float*
 // FUNCTION: LEGORACERS2 0x4ddb30
 float cDisplay::GetProjectedSize(float p_size, float p_depth)
 {
-	if (p_depth < m_transforms.m_near) {
-		p_depth = m_transforms.m_near;
+	if (p_depth < m_Transforms.m_Near) {
+		p_depth = m_Transforms.m_Near;
 	}
-	float focal = m_transforms.m_matrices[3].m_m[0];
-	if (m_mirrored == 1) {
+	float focal = m_Transforms.m_Matrices[3].m_M[0];
+	if (m_Mirrored == 1) {
 		focal = -focal;
 	}
 	return focal / p_depth * p_size;
@@ -716,37 +716,37 @@ void cDisplay::TransformVector(const float* p_in, float* p_out)
 		mov edx, p_in
 		mov eax, p_out
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x00]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x00]
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x04]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x04]
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x08]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x08]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x10]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x10]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x14]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x14]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x18]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x18]
 		fxch st(2)
 		faddp st(5), st
 		faddp st(3), st
 		faddp st(1), st
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x20]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x20]
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x24]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x24]
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x28]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x28]
 		fxch st(2)
 		faddp st(5), st
 		faddp st(3), st
 		faddp st(1), st
 		fxch st(2)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x30]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x30]
 		fxch st(1)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x34]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x34]
 		fxch st(2)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x38]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x38]
 		fxch st(1)
 		fstp dword ptr [eax]
 		fstp dword ptr [eax + 8]
@@ -758,14 +758,14 @@ void cDisplay::TransformVector(const float* p_in, float* p_out)
 // FUNCTION: LEGORACERS2 0x4ddc00
 float cDisplay::TransformAndProject(const Vector* p_pos, float* p_out)
 {
-	p_out[0] = ((m_transforms.m_matrices[6].m_m[8] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[0] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[4] * p_pos->m_y);
-	p_out[1] = ((m_transforms.m_matrices[6].m_m[9] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[1] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[5] * p_pos->m_y);
-	p_out[2] = ((m_transforms.m_matrices[6].m_m[10] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[2] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[6] * p_pos->m_y);
-	float w = ((m_transforms.m_matrices[6].m_m[11] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[3] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[7] * p_pos->m_y);
-	p_out[0] += m_transforms.m_matrices[6].m_m[12];
-	p_out[1] += m_transforms.m_matrices[6].m_m[13];
-	p_out[2] += m_transforms.m_matrices[6].m_m[14];
-	w += m_transforms.m_matrices[6].m_m[15];
+	p_out[0] = ((m_Transforms.m_Matrices[6].m_M[8] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[0] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[4] * p_pos->m_y);
+	p_out[1] = ((m_Transforms.m_Matrices[6].m_M[9] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[1] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[5] * p_pos->m_y);
+	p_out[2] = ((m_Transforms.m_Matrices[6].m_M[10] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[2] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[6] * p_pos->m_y);
+	float w = ((m_Transforms.m_Matrices[6].m_M[11] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[3] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[7] * p_pos->m_y);
+	p_out[0] += m_Transforms.m_Matrices[6].m_M[12];
+	p_out[1] += m_Transforms.m_Matrices[6].m_M[13];
+	p_out[2] += m_Transforms.m_Matrices[6].m_M[14];
+	w += m_Transforms.m_Matrices[6].m_M[15];
 	if (w > 0.0f) {
 		w = 1.0f / w;
 		p_out[0] *= w;
@@ -778,14 +778,14 @@ float cDisplay::TransformAndProject(const Vector* p_pos, float* p_out)
 // FUNCTION: LEGORACERS2 0x4ddce0
 float cDisplay::TransformProjectAndScale(const float* p_in, float* p_out)
 {
-	p_out[0] = ((m_transforms.m_matrices[7].m_m[8] * p_in[2]) + (m_transforms.m_matrices[7].m_m[0] * p_in[0])) + (m_transforms.m_matrices[7].m_m[4] * p_in[1]);
-	p_out[1] = ((m_transforms.m_matrices[7].m_m[9] * p_in[2]) + (m_transforms.m_matrices[7].m_m[1] * p_in[0])) + (m_transforms.m_matrices[7].m_m[5] * p_in[1]);
-	p_out[2] = ((m_transforms.m_matrices[7].m_m[10] * p_in[2]) + (m_transforms.m_matrices[7].m_m[2] * p_in[0])) + (m_transforms.m_matrices[7].m_m[6] * p_in[1]);
-	float w = ((m_transforms.m_matrices[7].m_m[11] * p_in[2]) + (m_transforms.m_matrices[7].m_m[3] * p_in[0])) + (m_transforms.m_matrices[7].m_m[7] * p_in[1]);
-	p_out[0] += m_transforms.m_matrices[7].m_m[12];
-	p_out[1] += m_transforms.m_matrices[7].m_m[13];
-	p_out[2] += m_transforms.m_matrices[7].m_m[14];
-	w += m_transforms.m_matrices[7].m_m[15];
+	p_out[0] = ((m_Transforms.m_Matrices[7].m_M[8] * p_in[2]) + (m_Transforms.m_Matrices[7].m_M[0] * p_in[0])) + (m_Transforms.m_Matrices[7].m_M[4] * p_in[1]);
+	p_out[1] = ((m_Transforms.m_Matrices[7].m_M[9] * p_in[2]) + (m_Transforms.m_Matrices[7].m_M[1] * p_in[0])) + (m_Transforms.m_Matrices[7].m_M[5] * p_in[1]);
+	p_out[2] = ((m_Transforms.m_Matrices[7].m_M[10] * p_in[2]) + (m_Transforms.m_Matrices[7].m_M[2] * p_in[0])) + (m_Transforms.m_Matrices[7].m_M[6] * p_in[1]);
+	float w = ((m_Transforms.m_Matrices[7].m_M[11] * p_in[2]) + (m_Transforms.m_Matrices[7].m_M[3] * p_in[0])) + (m_Transforms.m_Matrices[7].m_M[7] * p_in[1]);
+	p_out[0] += m_Transforms.m_Matrices[7].m_M[12];
+	p_out[1] += m_Transforms.m_Matrices[7].m_M[13];
+	p_out[2] += m_Transforms.m_Matrices[7].m_M[14];
+	w += m_Transforms.m_Matrices[7].m_M[15];
 	if (w > 0.0f) {
 		w = 1.0f / w;
 		p_out[0] *= w;
@@ -868,39 +868,39 @@ void cDisplay::SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos)
 	float xy = (p_rot->V.m_x * p_rot->V.m_y) + (p_rot->V.m_x * p_rot->V.m_y);
 	float xz = (p_rot->V.m_z * p_rot->V.m_x) + (p_rot->V.m_z * p_rot->V.m_x);
 	float yz = (p_rot->V.m_z * p_rot->V.m_y) + (p_rot->V.m_z * p_rot->V.m_y);
-	m_transforms.m_matrices[1].m_m[0] = 1.0f - yy - zz;
-	m_transforms.m_matrices[1].m_m[4] = xy - wz;
-	m_transforms.m_matrices[1].m_m[8] = xz + wy;
-	m_transforms.m_matrices[1].m_m[1] = xy + wz;
-	m_transforms.m_matrices[1].m_m[5] = 1.0f - xx - zz;
-	m_transforms.m_matrices[1].m_m[9] = yz - wx;
-	m_transforms.m_matrices[1].m_m[2] = xz - wy;
-	m_transforms.m_matrices[1].m_m[6] = yz + wx;
-	m_transforms.m_matrices[1].m_m[10] = 1.0f - xx - yy;
-	m_transforms.m_matrices[1].m_m[12] = p_pos->m_x;
-	m_transforms.m_matrices[1].m_m[13] = p_pos->m_y;
-	m_transforms.m_matrices[1].m_m[14] = p_pos->m_z;
-	m_transforms.m_matrices[1].m_m[15] = 1.0f;
-	m_transforms.m_matrices[1].m_m[11] = 0.0f;
-	m_transforms.m_matrices[1].m_m[7] = 0.0f;
-	m_transforms.m_matrices[1].m_m[3] = 0.0f;
-	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_transforms.m_matrices[1].m_m);
-	m_transforms.m_productsValid = 0;
+	m_Transforms.m_Matrices[1].m_M[0] = 1.0f - yy - zz;
+	m_Transforms.m_Matrices[1].m_M[4] = xy - wz;
+	m_Transforms.m_Matrices[1].m_M[8] = xz + wy;
+	m_Transforms.m_Matrices[1].m_M[1] = xy + wz;
+	m_Transforms.m_Matrices[1].m_M[5] = 1.0f - xx - zz;
+	m_Transforms.m_Matrices[1].m_M[9] = yz - wx;
+	m_Transforms.m_Matrices[1].m_M[2] = xz - wy;
+	m_Transforms.m_Matrices[1].m_M[6] = yz + wx;
+	m_Transforms.m_Matrices[1].m_M[10] = 1.0f - xx - yy;
+	m_Transforms.m_Matrices[1].m_M[12] = p_pos->m_x;
+	m_Transforms.m_Matrices[1].m_M[13] = p_pos->m_y;
+	m_Transforms.m_Matrices[1].m_M[14] = p_pos->m_z;
+	m_Transforms.m_Matrices[1].m_M[15] = 1.0f;
+	m_Transforms.m_Matrices[1].m_M[11] = 0.0f;
+	m_Transforms.m_Matrices[1].m_M[7] = 0.0f;
+	m_Transforms.m_Matrices[1].m_M[3] = 0.0f;
+	m_pDevice->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_Transforms.m_Matrices[1].m_M);
+	m_Transforms.m_ProductsValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4de080
 void cDisplay::SetWorldMatrix(const Matrix* p_rot, const Vector* p_pos)
 {
-	float* world = m_transforms.m_matrices[1].m_m;
-	SetMatrixElement(&world[0], p_rot->m_m[0][0]);
-	SetMatrixElement(&world[1], p_rot->m_m[1][0]);
-	SetMatrixElement(&world[2], p_rot->m_m[2][0]);
-	SetMatrixElement(&world[4], p_rot->m_m[0][1]);
-	SetMatrixElement(&world[5], p_rot->m_m[1][1]);
-	SetMatrixElement(&world[6], p_rot->m_m[2][1]);
-	SetMatrixElement(&world[8], p_rot->m_m[0][2]);
-	SetMatrixElement(&world[9], p_rot->m_m[1][2]);
-	SetMatrixElement(&world[10], p_rot->m_m[2][2]);
+	float* world = m_Transforms.m_Matrices[1].m_M;
+	SetMatrixElement(&world[0], p_rot->m[0][0]);
+	SetMatrixElement(&world[1], p_rot->m[1][0]);
+	SetMatrixElement(&world[2], p_rot->m[2][0]);
+	SetMatrixElement(&world[4], p_rot->m[0][1]);
+	SetMatrixElement(&world[5], p_rot->m[1][1]);
+	SetMatrixElement(&world[6], p_rot->m[2][1]);
+	SetMatrixElement(&world[8], p_rot->m[0][2]);
+	SetMatrixElement(&world[9], p_rot->m[1][2]);
+	SetMatrixElement(&world[10], p_rot->m[2][2]);
 	world[12] = p_pos->m_x;
 	world[13] = p_pos->m_y;
 	world[14] = p_pos->m_z;
@@ -908,18 +908,18 @@ void cDisplay::SetWorldMatrix(const Matrix* p_rot, const Vector* p_pos)
 	world[7] = 0.0f;
 	world[3] = 0.0f;
 	world[15] = 1.0f;
-	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) world);
-	m_transforms.m_productsValid = 0;
+	m_pDevice->SetTransform(D3DTS_WORLD, (D3DMATRIX*) world);
+	m_Transforms.m_ProductsValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4de110
 void cDisplay::SetNoWorldMatrix()
 {
-	float* src = m_transforms.m_identity;
-	float* dst = m_transforms.m_matrices[1].m_m;
+	float* src = m_Transforms.m_Identity;
+	float* dst = m_Transforms.m_Matrices[1].m_M;
 	__asm mov ecx, 0x10 __asm mov edi, dst __asm mov esi, src __asm rep movsd
-	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_transforms.m_matrices[1].m_m);
-	m_transforms.m_productsValid = 0;
+	m_pDevice->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_Transforms.m_Matrices[1].m_M);
+	m_Transforms.m_ProductsValid = 0;
 }
 
 inline float Cotangent(float p_angle)
@@ -939,16 +939,16 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	position.m_y = -p_pos->m_y;
 	position.m_z = -p_pos->m_z;
 	position *= transposed;
-	float* view = m_transforms.m_matrices[2].m_m;
-	SetMatrixElement(&view[0], transposed.m_m[0][0]);
-	SetMatrixElement(&view[1], transposed.m_m[1][0]);
-	SetMatrixElement(&view[2], transposed.m_m[2][0]);
-	SetMatrixElement(&view[4], transposed.m_m[0][1]);
-	SetMatrixElement(&view[5], transposed.m_m[1][1]);
-	SetMatrixElement(&view[6], transposed.m_m[2][1]);
-	SetMatrixElement(&view[8], transposed.m_m[0][2]);
-	SetMatrixElement(&view[9], transposed.m_m[1][2]);
-	SetMatrixElement(&view[10], transposed.m_m[2][2]);
+	float* view = m_Transforms.m_Matrices[2].m_M;
+	SetMatrixElement(&view[0], transposed.m[0][0]);
+	SetMatrixElement(&view[1], transposed.m[1][0]);
+	SetMatrixElement(&view[2], transposed.m[2][0]);
+	SetMatrixElement(&view[4], transposed.m[0][1]);
+	SetMatrixElement(&view[5], transposed.m[1][1]);
+	SetMatrixElement(&view[6], transposed.m[2][1]);
+	SetMatrixElement(&view[8], transposed.m[0][2]);
+	SetMatrixElement(&view[9], transposed.m[1][2]);
+	SetMatrixElement(&view[10], transposed.m[2][2]);
 	view[12] = position.m_x;
 	view[13] = position.m_y;
 	view[14] = position.m_z;
@@ -956,19 +956,19 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	view[7] = 0.0f;
 	view[3] = 0.0f;
 	view[15] = 1.0f;
-	m_device->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
-	float* world = m_transforms.m_matrices[0].m_m;
+	m_pDevice->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
+	float* world = m_Transforms.m_Matrices[0].m_M;
 	Vector angles(0.0f, 0.0f, 0.0f);
 	position = angles; // the world matrix is built at the origin
-	SetMatrixElement(&world[0], p_rot->m_m[0][0]);
-	SetMatrixElement(&world[1], p_rot->m_m[1][0]);
-	SetMatrixElement(&world[2], p_rot->m_m[2][0]);
-	SetMatrixElement(&world[4], p_rot->m_m[0][1]);
-	SetMatrixElement(&world[5], p_rot->m_m[1][1]);
-	SetMatrixElement(&world[6], p_rot->m_m[2][1]);
-	SetMatrixElement(&world[8], p_rot->m_m[0][2]);
-	SetMatrixElement(&world[9], p_rot->m_m[1][2]);
-	SetMatrixElement(&world[10], p_rot->m_m[2][2]);
+	SetMatrixElement(&world[0], p_rot->m[0][0]);
+	SetMatrixElement(&world[1], p_rot->m[1][0]);
+	SetMatrixElement(&world[2], p_rot->m[2][0]);
+	SetMatrixElement(&world[4], p_rot->m[0][1]);
+	SetMatrixElement(&world[5], p_rot->m[1][1]);
+	SetMatrixElement(&world[6], p_rot->m[2][1]);
+	SetMatrixElement(&world[8], p_rot->m[0][2]);
+	SetMatrixElement(&world[9], p_rot->m[1][2]);
+	SetMatrixElement(&world[10], p_rot->m[2][2]);
 	world[12] = 0.0f;
 	world[13] = 0.0f;
 	world[14] = 0.0f;
@@ -989,31 +989,31 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 // FUNCTION: LEGORACERS2 0x4de2e0
 void cDisplay::SetProjectionMatrix(float p_scale, float p_fovX, float p_fovY, float p_near, float p_far, int p_perspective)
 {
-	float* projection = m_transforms.m_matrices[3].m_m;
+	float* projection = m_Transforms.m_Matrices[3].m_M;
 	FILL_MEMORY(projection, 0, 0x40, fill)
-	m_transforms.m_near = p_near;
-	m_transforms.m_far = p_far;
+	m_Transforms.m_Near = p_near;
+	m_Transforms.m_Far = p_far;
 	if (p_perspective != 0) {
-		m_transforms.m_matrices[3].m_m[11] = 1.0f;
+		m_Transforms.m_Matrices[3].m_M[11] = 1.0f;
 		float depthScale = p_far / (p_far - p_near);
 		projection[0] = Cotangent(p_fovX * 0.5f);
-		m_transforms.m_matrices[3].m_m[5] = Cotangent(p_fovY * 0.5f);
-		m_transforms.m_matrices[3].m_m[10] = depthScale;
-		m_transforms.m_matrices[3].m_m[14] = -(p_near * depthScale);
+		m_Transforms.m_Matrices[3].m_M[5] = Cotangent(p_fovY * 0.5f);
+		m_Transforms.m_Matrices[3].m_M[10] = depthScale;
+		m_Transforms.m_Matrices[3].m_M[14] = -(p_near * depthScale);
 	}
 	else {
-		float aspect = gpDisplayChars->m_aspect;
-		m_transforms.m_matrices[3].m_m[5] = p_scale;
-		m_transforms.m_matrices[3].m_m[10] = 0.0001f;
-		m_transforms.m_matrices[3].m_m[15] = 1.0f;
+		float aspect = gpDisplayChars->m_Aspect;
+		m_Transforms.m_Matrices[3].m_M[5] = p_scale;
+		m_Transforms.m_Matrices[3].m_M[10] = 0.0001f;
+		m_Transforms.m_Matrices[3].m_M[15] = 1.0f;
 		projection[0] = aspect * p_scale;
 	}
-	SetRenderState(D3DRS_CULLMODE, m_mirrored ? 2 : 3);
-	m_transforms.m_screenScale = (((float) (unsigned int) gpDisplayChars->m_width * 0.0015625f) * g_unk0x536bc4) * projection[0];
-	if (m_mirrored == 1) {
+	SetRenderState(D3DRS_CULLMODE, m_Mirrored ? 2 : 3);
+	m_Transforms.m_ScreenScale = (((float) (unsigned int) gpDisplayChars->m_Width * 0.0015625f) * g_unk0x536bc4) * projection[0];
+	if (m_Mirrored == 1) {
 		projection[0] = projection[0] * -1.0f;
 	}
-	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
+	m_pDevice->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
 // FUNCTION: LEGORACERS2 0x4de460
@@ -1029,33 +1029,33 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 	p_group.m_pVertexBuffer->GetVertexSize();
 	int set;
 	cTextureBlend* stage = 0;
-	for (short i = 0; i < p_group.m_layers.m_numEffects; i++) {
-		if (p_group.m_layers.m_blends[i].m_effect == 0) {
-			stage = &p_group.m_layers.m_blends[i];
+	for (short i = 0; i < p_group.TextureBlends.NumEffects; i++) {
+		if (p_group.TextureBlends.Blends[i].Effect == 0) {
+			stage = &p_group.TextureBlends.Blends[i];
 			break;
 		}
 	}
 	if (stage != 0) {
-		set = stage->m_coordIndex & 0xf;
+		set = stage->CoordIndex & 0xf;
 	}
 	else {
 		set = 0xf;
 	}
-	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
+	cPrimitiveBuffer* indices = p_group.pPrimitiveBuffer;
 	cVertexBuffer* source = p_group.m_pVertexBuffer;
-	if (indices->m_primitiveType != tTriangleListPrimitive || p_group.m_pBumpData != 0) {
+	if (indices->m_PrimitiveType != tTriangleListPrimitive || p_group.pBumpData != 0) {
 		return;
 	}
-	p_group.m_pBumpData = cMemorySystem::GetMemorySys()->GetMemory(p_group.FUN_inline_GetNumVertices() * 0x18, "Bump map vectors");
+	p_group.pBumpData = cMemorySystem::GetMemorySys()->GetMemory(p_group.FUN_inline_GetNumVertices() * 0x18, "Bump map vectors");
 	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(p_group.FUN_inline_GetNumPrims() * 0x18, "FaceDirections");
-	unsigned short* index = indices->m_vertexIndices;
+	unsigned short* index = indices->m_pVertexIndices;
 	Vector t;
 	Vector b;
 	Vector* tangent = (Vector*) faces;
-	Vector* binormal = (Vector*) faces + p_group.m_numFaces;
+	Vector* binormal = (Vector*) faces + p_group.NumFaces;
 	unsigned int n;
 	if (source->Open(0, p_group.FUN_inline_GetNumVertices(), 0, 0) == 1) {
-		for (n = 0; n < p_group.m_numFaces; n++) {
+		for (n = 0; n < p_group.NumFaces; n++) {
 			Vector* p0 = source->GetVector(*index);
 			cTextureUV* uv0 = source->GetTextureCoord(*index++, 0);
 			Vector* p1 = source->GetVector(*index);
@@ -1065,13 +1065,13 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 			float e1x = p0->m_x - p1->m_x;
 			float e1y = p0->m_y - p1->m_y;
 			float e1z = p0->m_z - p1->m_z;
-			float du1 = uv0[set].m_u - uv1[set].m_u;
-			float dv1 = uv0[set].m_v - uv1[set].m_v;
+			float du1 = uv0[set].U - uv1[set].U;
+			float dv1 = uv0[set].V - uv1[set].V;
 			float e2x = p1->m_x - p2->m_x;
 			float e2y = p1->m_y - p2->m_y;
 			float e2z = p1->m_z - p2->m_z;
-			float du2 = uv1[set].m_u - uv2[set].m_u;
-			float dv2 = uv1[set].m_v - uv2[set].m_v;
+			float du2 = uv1[set].U - uv2[set].U;
+			float dv2 = uv1[set].V - uv2[set].V;
 			t.m_x = dv2 * e1x - e2x * dv1;
 			t.m_y = dv2 * e1y - e2y * dv1;
 			t.m_z = dv2 * e1z - e2z * dv1;
@@ -1097,13 +1097,13 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 		p_group.m_pVertexBuffer->Close(0);
 	}
 	tangent = (Vector*) faces;
-	binormal = (Vector*) faces + p_group.m_numFaces;
-	Vector* out = (Vector*) p_group.m_pBumpData;
-	for (n = 0; n < p_group.m_numVertices; n++) {
+	binormal = (Vector*) faces + p_group.NumFaces;
+	Vector* out = (Vector*) p_group.pBumpData;
+	for (n = 0; n < p_group.NumVertices; n++) {
 		t = Vector(0.0f, 0.0f, 0.0f);
 		b = Vector(0.0f, 0.0f, 0.0f);
-		unsigned short* faceIndex = indices->m_vertexIndices;
-		for (unsigned int f = 0; f < p_group.m_numFaces; f++) {
+		unsigned short* faceIndex = indices->m_pVertexIndices;
+		for (unsigned int f = 0; f < p_group.NumFaces; f++) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == n) {
 					t.m_x += tangent[f].m_x;
@@ -1145,9 +1145,9 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		cBGRA colour;
 		int count = source->GetNumVertices();
 		Matrix world;
-		world.SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[2]);
-		world.SetColumn(1, m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[6]);
-		world.SetColumn(2, m_transforms.m_matrices[1].m_m[8], m_transforms.m_matrices[1].m_m[9], m_transforms.m_matrices[1].m_m[10]);
+		world.SetColumn(0, m_Transforms.m_Matrices[1].m_M[0], m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[2]);
+		world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[6]);
+		world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[8], m_Transforms.m_Matrices[1].m_M[9], m_Transforms.m_Matrices[1].m_M[10]);
 		Vector dir;
 		dir.m_x = (float) sin(g_normalColourAngle);
 		dir.m_y = 1.0f;
@@ -1165,9 +1165,9 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 			for (; count > 0; count--) {
 				Vector n = *source->GetNormal();
 				n *= m;
-				colour.m_red = FloatToInt(n.m_x * 127.0f + 128.0f);
-				colour.m_green = FloatToInt(n.m_z * 127.0f + 128.0f);
-				colour.m_blue = FloatToInt(n.m_y * 127.0f + 128.0f);
+				colour.Red = FloatToInt(n.m_x * 127.0f + 128.0f);
+				colour.Green = FloatToInt(n.m_z * 127.0f + 128.0f);
+				colour.Blue = FloatToInt(n.m_y * 127.0f + 128.0f);
 				source->SetColour(colour);
 				source->SetNextVertex();
 			}
@@ -1178,12 +1178,12 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 	else {
 		// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
 		// projected on the two per-vertex vectors in m_unk0x08.
-		Vector* vectors = (Vector*) p_call->m_pBumpData; // per vertex: tangent, binormal (0x4de460 writes them)
-		cTextureBlends* tex = &p_call->m_layers;
+		Vector* vectors = (Vector*) p_call->pBumpData; // per vertex: tangent, binormal (0x4de460 writes them)
+		cTextureBlends* tex = &p_call->TextureBlends;
 		cTextureBlend* stage = tex->FindEffect(0);
 		int baseSet;
 		if (stage != 0) {
-			baseSet = stage->m_coordIndex & 0xf;
+			baseSet = stage->CoordIndex & 0xf;
 		}
 		else {
 			baseSet = 0xf;
@@ -1192,32 +1192,32 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		stage = tex->FUN_inline_FindBlend(3);
 		Matrix world;
 		if (stage != 0) {
-			set = stage->m_coordIndex & 0xf;
-			world.SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
-			world.SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
-			world.SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
+			set = stage->CoordIndex & 0xf;
+			world.SetColumn(0, m_Transforms.m_Matrices[1].m_M[0], m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[8]);
+			world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[9]);
+			world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[2], m_Transforms.m_Matrices[1].m_M[6], m_Transforms.m_Matrices[1].m_M[10]);
 		}
 		else {
 			set = 0xf;
-			world.SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
-			world.SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
-			world.SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
+			world.SetColumn(0, m_Transforms.m_Matrices[1].m_M[0], m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[8]);
+			world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[9]);
+			world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[2], m_Transforms.m_Matrices[1].m_M[6], m_Transforms.m_Matrices[1].m_M[10]);
 		}
 		cVertexBuffer* source = p_call->m_pVertexBuffer;
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
-		stage = p_call->m_layers.FindEffect(3);
+		stage = p_call->TextureBlends.FindEffect(3);
 		int index;
 		if (stage != 0) {
-			index = stage->m_textureIndex;
+			index = stage->TextureIndex;
 		}
 		else {
 			index = -1;
 		}
-		cTexture* texture = &m_textures[m_textureRedirection[index]];
-		float scaleU = 1.0f / (float) texture->m_width;
-		float scaleV = 1.0f / (float) texture->m_height;
+		cTexture* texture = &m_Textures[m_TextureRedirection[index]];
+		float scaleU = 1.0f / (float) texture->Width;
+		float scaleV = 1.0f / (float) texture->Height;
 		Vector dir;
 		dir.m_x = (float) sin(g_textureScrollAngle);
 		dir.m_y = 1.0f;
@@ -1227,7 +1227,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		dir *= world;
 		if (source->Open(0, p_call->FUN_inline_GetNumVertices(), 0, 0) == 1) {
 			source->SetVertex(0);
-			for (unsigned int v = 0; v < p_call->m_numVertices; v++) {
+			for (unsigned int v = 0; v < p_call->NumVertices; v++) {
 				Vector* a = vectors;
 				vectors++;
 				float s = dir.Dot(*a);
@@ -1236,8 +1236,8 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 				float t = dir.Dot(*b);
 				cTextureUV uv = *source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
-				uv.m_u = du + uv.m_u;
-				uv.m_v = t * scaleV + uv.m_v;
+				uv.U = du + uv.U;
+				uv.V = t * scaleV + uv.V;
 				source->SetTextureCoord(set, uv);
 				source->SetNextVertex();
 			}
@@ -1249,9 +1249,9 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 // FUNCTION: LEGORACERS2 0x4dede0
 cTextureBlend* cTextureBlends::FindEffect(int p_id)
 {
-	for (short i = 0; i < m_numEffects; i++) {
-		if (m_blends[i].m_effect == p_id) {
-			return &m_blends[i];
+	for (short i = 0; i < NumEffects; i++) {
+		if (Blends[i].Effect == p_id) {
+			return &Blends[i];
 		}
 	}
 	return 0;
@@ -1260,7 +1260,7 @@ cTextureBlend* cTextureBlends::FindEffect(int p_id)
 // FUNCTION: LEGORACERS2 0x4dee20
 void cDisplay::SetStencilBuffer(int p_value)
 {
-	if (p_value == 1 && m_stencilBufferPresent == 1) {
+	if (p_value == 1 && m_StencilBufferPresent == 1) {
 		SetRenderState((D3DRENDERSTATETYPE) 0x34, 1);
 	}
 	else {
@@ -1271,7 +1271,7 @@ void cDisplay::SetStencilBuffer(int p_value)
 // FUNCTION: LEGORACERS2 0x4dee90
 void cDisplay::SetStencilWrites(int)
 {
-	if (m_stencilBufferPresent == 1) {
+	if (m_StencilBufferPresent == 1) {
 		SetStencilWriteOp(0, 0, 0);
 		SetStencilWriteOp(1, 0, 0);
 		SetStencilWriteOp(2, 0, 0);
@@ -1281,7 +1281,7 @@ void cDisplay::SetStencilWrites(int)
 // FUNCTION: LEGORACERS2 0x4deed0
 void cDisplay::SetStencilTestOp(unsigned int p_func)
 {
-	if (m_stencilBufferPresent == 1) {
+	if (m_StencilBufferPresent == 1) {
 		switch (p_func) {
 		case tStencilTestNever:
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_NEVER);
@@ -1314,7 +1314,7 @@ void cDisplay::SetStencilTestOp(unsigned int p_func)
 // FUNCTION: LEGORACERS2 0x4deff0
 void cDisplay::SetStencilWriteOp(int p_which, unsigned int p_op, int p_ref)
 {
-	if (m_stencilBufferPresent == 1) {
+	if (m_StencilBufferPresent == 1) {
 		// original: listing 0x4df029 reloads p_which because the switch has no default case and VC6
 		// coalesces unassigned `state` with the switch temporary (rule LS7, inventory verdict original).
 		int state;
@@ -1362,30 +1362,30 @@ void cDisplay::SetStencilWriteOp(int p_which, unsigned int p_op, int p_ref)
 // FUNCTION: LEGORACERS2 0x4df190
 void cDisplay::SetMaterialColourOverride(sColour4 p_colour)
 {
-	m_materialColourOverride = 1;
-	m_overrideColour.r = (int) p_colour.m_r * 0.003921569f; // 1 / 255 (0x5325a0)
-	m_overrideColour.g = (int) p_colour.m_g * 0.003921569f; // 1 / 255 (0x5325a0)
-	m_overrideColour.b = (int) p_colour.m_b * 0.003921569f; // 1 / 255 (0x5325a0)
-	m_overrideColour.a = (int) p_colour.m_a * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_MaterialColourOverride = 1;
+	m_OverrideColour.r = (int) p_colour.m_R * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_OverrideColour.g = (int) p_colour.m_G * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_OverrideColour.b = (int) p_colour.m_B * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_OverrideColour.a = (int) p_colour.m_A * 0.003921569f; // 1 / 255 (0x5325a0)
 }
 
 // FUNCTION: LEGORACERS2 0x4df220
 void cDisplay::RemoveMaterialColourOverride()
 {
-	m_materialColourOverride = 0;
+	m_MaterialColourOverride = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4df230
 void cDisplay::SetTransparencyOverride(eTransparencyType p_value)
 {
-	m_transparencyOverride = 1;
-	m_overrideTransparency = p_value;
+	m_TransparencyOverride = 1;
+	m_OverrideTransparency = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x4df250
 void cDisplay::RemoveTransparencyOverride()
 {
-	m_transparencyOverride = 0;
+	m_TransparencyOverride = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4df260
@@ -1403,75 +1403,75 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		}
 		sprite = &clipped;
 	}
-	eTransparencyType blend = sprite->m_transparency;
-	if (blend == tAdditiveAlphaOptimised && sprite->m_color.m_alpha == 0xff) {
+	eTransparencyType blend = sprite->Transparency;
+	if (blend == tAdditiveAlphaOptimised && sprite->Colour.Alpha == 0xff) {
 		blend = tNotTransparent;
 	}
 	SetTransparency(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
-	m_materialList.ApplyMaterialPass(&p_blends, 0);
+	m_MaterialList.ApplyMaterialPass(&p_blends, 0);
 	// original: listing 0x4df3db emits cmp dword ptr [esi+0x40], ebx (0) before fld [esi+0x40] (same bit-pattern float test as FLOAT_BITS in 0x4df7d0)
-	if (*(int*) &sprite->m_angle != 0) {
-		float angle = -sprite->m_angle;
+	if (*(int*) &sprite->Angle != 0) {
+		float angle = -sprite->Angle;
 		float sinA = sinf(angle);
 		float cosA = cosf(angle);
-		sPoint half = sprite->m_rect[1];
-		sPoint centre = sprite->m_rect[0];
-		half -= sprite->m_rect[0];
+		sPoint half = sprite->Positions[1];
+		sPoint centre = sprite->Positions[0];
+		half -= sprite->Positions[0];
 		half *= 0.5f;
-		centre.m_x = centre.m_x + half.m_x; centre.m_y += half.m_y;
-		centre *= m_view.m_size;
-		centre += m_view.m_pos;
-		half *= m_view.m_size;
-		float widthCos = half.m_x * cosA;
+		centre.m_X = centre.m_X + half.m_X; centre.m_Y += half.m_Y;
+		centre *= m_View.m_Size;
+		centre += m_View.m_Pos;
+		half *= m_View.m_Size;
+		float widthCos = half.m_X * cosA;
 		float negWidthCos = -widthCos;
-		float heightSin = half.m_y * sinA;
+		float heightSin = half.m_Y * sinA;
 		float negHeightSin = -heightSin;
-		vertices[0].m_x = (negWidthCos - negHeightSin) + centre.m_x;
-		float heightCos = half.m_y * cosA;
+		vertices[0].m_X = (negWidthCos - negHeightSin) + centre.m_X;
+		float heightCos = half.m_Y * cosA;
 		float negHeightCos = -heightCos;
-		float widthSin = half.m_x * sinA;
+		float widthSin = half.m_X * sinA;
 		float negWidthSin = -widthSin;
-		vertices[0].m_y = (negWidthSin + negHeightCos) + centre.m_y;
-		vertices[1].m_x = (widthCos - negHeightSin) + centre.m_x;
-		vertices[1].m_y = (widthSin + negHeightCos) + centre.m_y;
-		vertices[2].m_x = (negWidthCos - heightSin) + centre.m_x;
-		vertices[2].m_y = (negWidthSin + heightCos) + centre.m_y;
-		vertices[3].m_x = (widthCos - heightSin) + centre.m_x;
-		vertices[3].m_y = (widthSin + heightCos) + centre.m_y;
+		vertices[0].m_Y = (negWidthSin + negHeightCos) + centre.m_Y;
+		vertices[1].m_X = (widthCos - negHeightSin) + centre.m_X;
+		vertices[1].m_Y = (widthSin + negHeightCos) + centre.m_Y;
+		vertices[2].m_X = (negWidthCos - heightSin) + centre.m_X;
+		vertices[2].m_Y = (negWidthSin + heightCos) + centre.m_Y;
+		vertices[3].m_X = (widthCos - heightSin) + centre.m_X;
+		vertices[3].m_Y = (widthSin + heightCos) + centre.m_Y;
 	}
 	else {
-		float left = sprite->m_rect[0].m_x * m_view.m_size.m_x + m_view.m_pos.m_x;
-		vertices[0].m_x = left;
-		float top = sprite->m_rect[0].m_y * m_view.m_size.m_y + m_view.m_pos.m_y;
-		vertices[0].m_y = top;
-		float right = sprite->m_rect[1].m_x * m_view.m_size.m_x + m_view.m_pos.m_x;
-		vertices[1].m_x = right;
-		vertices[1].m_y = top;
-		vertices[3].m_x = right;
-		vertices[2].m_x = left;
-		float bottom = sprite->m_rect[1].m_y * m_view.m_size.m_y + m_view.m_pos.m_y;
-		vertices[2].m_y = bottom;
-		vertices[3].m_y = bottom;
+		float left = sprite->Positions[0].m_X * m_View.m_Size.m_X + m_View.m_Pos.m_X;
+		vertices[0].m_X = left;
+		float top = sprite->Positions[0].m_Y * m_View.m_Size.m_Y + m_View.m_Pos.m_Y;
+		vertices[0].m_Y = top;
+		float right = sprite->Positions[1].m_X * m_View.m_Size.m_X + m_View.m_Pos.m_X;
+		vertices[1].m_X = right;
+		vertices[1].m_Y = top;
+		vertices[3].m_X = right;
+		vertices[2].m_X = left;
+		float bottom = sprite->Positions[1].m_Y * m_View.m_Size.m_Y + m_View.m_Pos.m_Y;
+		vertices[2].m_Y = bottom;
+		vertices[3].m_Y = bottom;
 	}
-	vertices[0].m_u = sprite->m_texture.m_uv[0].m_u;
-	vertices[0].m_v = sprite->m_texture.m_uv[0].m_v;
-	vertices[1].m_u = sprite->m_texture.m_uv[1].m_u;
-	vertices[1].m_v = sprite->m_texture.m_uv[0].m_v;
-	vertices[2].m_u = sprite->m_texture.m_uv[0].m_u;
-	vertices[2].m_v = sprite->m_texture.m_uv[1].m_v;
-	vertices[3].m_u = sprite->m_texture.m_uv[1].m_u;
-	vertices[3].m_v = sprite->m_texture.m_uv[1].m_v;
-	cBGRA diffuse(sprite->m_color);
+	vertices[0].m_U = sprite->Texture.Uv[0].U;
+	vertices[0].m_V = sprite->Texture.Uv[0].V;
+	vertices[1].m_U = sprite->Texture.Uv[1].U;
+	vertices[1].m_V = sprite->Texture.Uv[0].V;
+	vertices[2].m_U = sprite->Texture.Uv[0].U;
+	vertices[2].m_V = sprite->Texture.Uv[1].V;
+	vertices[3].m_U = sprite->Texture.Uv[1].U;
+	vertices[3].m_V = sprite->Texture.Uv[1].V;
+	cBGRA diffuse(sprite->Colour);
 	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
-		vertices[i].m_z = 1.0f;
-		vertices[i].m_rhw = 1.0f;
-		vertices[i].m_diffuse = diffuse;
-		vertices[i].m_specular = specular;
+		vertices[i].m_Z = 1.0f;
+		vertices[i].m_Rhw = 1.0f;
+		vertices[i].m_Diffuse = diffuse;
+		vertices[i].m_Specular = specular;
 	}
 	SetVertexStream(0, sizeof(sSpriteVertex), 0x1c4);
-	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sSpriteVertex));
+	g_clearResult = m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sSpriteVertex));
 }
 
 // FUNCTION: LEGORACERS2 0x4df6b0
@@ -1485,7 +1485,7 @@ void cDisplay::SetupParticleRendering(int p_a, eTransparencyType p_b, float, flo
 // FUNCTION: LEGORACERS2 0x4df6e0
 void cDisplay::RenderParticleSetup(cParticle& p_particle)
 {
-	SetupParticleRendering(p_particle.m_texture.m_page, p_particle.m_transparency, p_particle.FUN_inline_GetXSize(), p_particle.FUN_inline_GetMaxSize());
+	SetupParticleRendering(p_particle.Texture.Page, p_particle.Transparency, p_particle.FUN_inline_GetXSize(), p_particle.FUN_inline_GetMaxSize());
 	RenderParticle(p_particle);
 }
 
@@ -1495,7 +1495,7 @@ unsigned char* cDisplay::AllocParticleVertices()
 	if (m_numParticleVertices + 4 > 0x800) {
 		FlushParticles();
 	}
-	unsigned char* entry = m_particleVertices + m_numParticleVertices * 0x20;
+	unsigned char* entry = m_pParticleVertices + m_numParticleVertices * 0x20;
 	m_numParticleVertices += 4;
 	return entry;
 }
@@ -1504,10 +1504,10 @@ unsigned char* cDisplay::AllocParticleVertices()
 void cDisplay::FlushParticles()
 {
 	if (m_numParticleVertices != 0) {
-		m_particleVertexBuffer->Unlock();
-		g_clearResult = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, m_numParticleVertices, 0, m_numParticleVertices >> 1);
+		m_pParticleVertexBuffer->Unlock();
+		g_clearResult = m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, m_numParticleVertices, 0, m_numParticleVertices >> 1);
 		m_numParticleVertices = 0;
-		m_particleVertexBuffer->Lock(0, 0x10000, &m_particleVertices, 0x2800);
+		m_pParticleVertexBuffer->Lock(0, 0x10000, &m_pParticleVertices, 0x2800);
 	}
 }
 
@@ -1524,14 +1524,14 @@ static inline int FloatBits(float p_f)
 // left, right, top, bottom are loaded in that order in the original). UNSURE: parameter order taken from the code.
 static inline void SetQuadCorners(sBatchVertex* p_v, float p_bottom, float p_top, float p_right, float p_left)
 {
-	p_v[0].m_x = p_left;
-	p_v[0].m_y = p_top;
-	p_v[1].m_x = p_right;
-	p_v[1].m_y = p_top;
-	p_v[2].m_x = p_left;
-	p_v[2].m_y = p_bottom;
-	p_v[3].m_x = p_right;
-	p_v[3].m_y = p_bottom;
+	p_v[0].m_X = p_left;
+	p_v[0].m_Y = p_top;
+	p_v[1].m_X = p_right;
+	p_v[1].m_Y = p_top;
+	p_v[2].m_X = p_left;
+	p_v[2].m_Y = p_bottom;
+	p_v[3].m_X = p_right;
+	p_v[3].m_Y = p_bottom;
 }
 
 // Projects a sprite (camera-facing quad) with the world * view * projection matrix
@@ -1547,13 +1547,13 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		mov edx, pos
 		mov ecx, p_particle
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x08]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x08]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x18]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x18]
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x28]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x28]
 		fxch st(2)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x38]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x38]
 		fxch st(2)
 		fadd dword ptr [ecx + 0x44]
 		fxch st(2)
@@ -1561,44 +1561,44 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		faddp st(1), st
 		fstp dword ptr [screen + 8]
 	}
-	if (FLOAT_BITS(screen.m_z) < FLOAT_BITS(m_transforms.m_near)) {
+	if (FLOAT_BITS(screen.m_z) < FLOAT_BITS(m_Transforms.m_Near)) {
 		return;
 	}
 	float w;
 	__asm {
 		mov edx, pos
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x00]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x00]
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x04]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x04]
 		fld dword ptr [edx]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x0c]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x0c]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x10]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x10]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x14]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x14]
 		fld dword ptr [edx + 4]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x1c]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x1c]
 		fxch st(2)
 		faddp st(5), st
 		faddp st(3), st
 		faddp st(1), st
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x20]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x20]
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x24]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x24]
 		fld dword ptr [edx + 8]
-		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x2c]
+		fmul dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x2c]
 		fxch st(2)
 		faddp st(5), st
 		faddp st(3), st
 		faddp st(1), st
 		fxch st(2)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x30]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x30]
 		fxch st(1)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x34]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x34]
 		fxch st(2)
-		fadd dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x3c]
+		fadd dword ptr [g_display.m_Transforms.m_Matrices + 7 * 0x40 + 0x3c]
 		fxch st(1)
 		fstp dword ptr [screen + 0]
 		fstp w
@@ -1609,16 +1609,16 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 	screen.m_x *= rw;
 	screen.m_y = sy * rw;
 	screen.m_z *= rw;
-	float scale = rw * m_transforms.m_screenScale;
+	float scale = rw * m_Transforms.m_ScreenScale;
 	float sw = p_particle.FUN_inline_GetXSize();
 	float halfW = sw * scale;
-	float sh = p_particle.m_ySize;
+	float sh = p_particle.YSize;
 	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
 	float size = p_particle.FUN_inline_GetMaxSize();
-	float maxW = size * m_view.m_halfSize.m_x;
+	float maxW = size * m_View.m_HalfSize.m_X;
 	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
 		float f = maxW / halfW;
@@ -1626,23 +1626,23 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		halfH = f * halfH;
 	}
 	t = halfW + screen.m_x;
-	if (FLOAT_BITS(t) <= FLOAT_BITS(m_view.m_pos.m_x)) {
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_View.m_Pos.m_X)) {
 		return;
 	}
 	t = halfH + screen.m_y;
-	if (FLOAT_BITS(t) <= FLOAT_BITS(m_view.m_pos.m_y)) {
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_View.m_Pos.m_Y)) {
 		return;
 	}
 	t = screen.m_x - halfW;
-	if (FLOAT_BITS(t) >= FLOAT_BITS(m_view.m_max.m_x)) {
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_View.m_Max.m_X)) {
 		return;
 	}
 	t = screen.m_y - halfH;
-	if (FLOAT_BITS(t) >= FLOAT_BITS(m_view.m_max.m_y)) {
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_View.m_Max.m_Y)) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) AllocParticleVertices();
-	int angle = p_particle.m_angle;
+	int angle = p_particle.Angle;
 	if (angle == 0) {
 		SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
 	}
@@ -1657,35 +1657,35 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		float b = sn * halfW;
 		float c = cs * halfH;
 		float d = sn * halfH;
-		v[0].m_x = (d - a) + screen.m_x;
-		v[0].m_y = (-b - c) + screen.m_y;
-		v[1].m_x = (d + a) + screen.m_x;
-		v[1].m_y = (b - c) + screen.m_y;
-		v[2].m_x = (-a - d) + screen.m_x;
-		v[2].m_y = (c - b) + screen.m_y;
-		v[3].m_x = (a - d) + screen.m_x;
-		v[3].m_y = (c + b) + screen.m_y;
+		v[0].m_X = (d - a) + screen.m_x;
+		v[0].m_Y = (-b - c) + screen.m_y;
+		v[1].m_X = (d + a) + screen.m_x;
+		v[1].m_Y = (b - c) + screen.m_y;
+		v[2].m_X = (-a - d) + screen.m_x;
+		v[2].m_Y = (c - b) + screen.m_y;
+		v[3].m_X = (a - d) + screen.m_x;
+		v[3].m_Y = (c + b) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
-	DWORD colour = *(const DWORD*) &p_particle.m_colour; // the cBGRA is the D3DCOLOR
+	DWORD colour = *(const DWORD*) &p_particle.Colour; // the cBGRA is the D3DCOLOR
 	// The texture coordinates must be copied as integers.
-	FLOAT_BITS(v[0].m_u) = FLOAT_BITS(v[2].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_u);
-	FLOAT_BITS(v[0].m_v) = FLOAT_BITS(v[1].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_v);
-	FLOAT_BITS(v[1].m_u) = FLOAT_BITS(v[3].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_u);
-	FLOAT_BITS(v[2].m_v) = FLOAT_BITS(v[3].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_v);
+	FLOAT_BITS(v[0].m_U) = FLOAT_BITS(v[2].m_U) = FLOAT_BITS(p_particle.Texture.Uv[0].U);
+	FLOAT_BITS(v[0].m_V) = FLOAT_BITS(v[1].m_V) = FLOAT_BITS(p_particle.Texture.Uv[0].V);
+	FLOAT_BITS(v[1].m_U) = FLOAT_BITS(v[3].m_U) = FLOAT_BITS(p_particle.Texture.Uv[1].U);
+	FLOAT_BITS(v[2].m_V) = FLOAT_BITS(v[3].m_V) = FLOAT_BITS(p_particle.Texture.Uv[1].V);
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
-		p->m_colour = colour;
-		p->m_z = screen.m_z;
-		p->m_rhw = rhw;
+		p->m_Colour = colour;
+		p->m_Z = screen.m_z;
+		p->m_Rhw = rhw;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4dfb20
 int cDisplay::DisplayBackSurface()
 {
-	m_device->Present(0, 0, 0, 0);
+	m_pDevice->Present(0, 0, 0, 0);
 	for (int i = 0; i < 8; i++) {
-		m_stageTextures[i] = 0x12345678;
+		m_StageTextures[i] = 0x12345678;
 	}
 	return 1;
 }
@@ -1695,31 +1695,31 @@ void cDisplay::SetStageTextureTransform(cTextureBlend* p_ref, int p_stage)
 {
 	float local[16];
 	sMatrixSlot* slot = 0;
-	if (m_mapTransformsSet == 1) {
-		slot = &m_mapTransforms[p_ref->m_effect];
-		slot->m_valid = 1;
+	if (m_MapTransformsSet == 1) {
+		slot = &m_MapTransforms[p_ref->Effect];
+		slot->m_Valid = 1;
 	}
-	if (p_ref->m_effect == tMapTypeSpecular || p_ref->m_effect == tMapTypeReflect) {
-		if (m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
+	if (p_ref->Effect == tMapTypeSpecular || p_ref->Effect == tMapTypeReflect) {
+		if (m_Textures[p_ref->TextureIndex].D3d.m_Cube == 1) {
 			if (slot != 0) {
-				COPY_MEMORY2(local, m_transforms.m_matrices, 0x40, copy1)
-				MultiplyMatrixInPlace(local, slot->m_m);
-				m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
+				COPY_MEMORY2(local, m_Transforms.m_Matrices, 0x40, copy1)
+				MultiplyMatrixInPlace(local, slot->m_M);
+				m_pDevice->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 				return;
 			}
-			m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) m_transforms.m_matrices);
+			m_pDevice->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) m_Transforms.m_Matrices);
 			return;
 		}
 		if (slot != 0) {
 			COPY_GLOBAL(local, g_unk0x54ae70, 0x40, copy2)
-			MultiplyMatrixInPlace(local, slot->m_m);
-			m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
+			MultiplyMatrixInPlace(local, slot->m_M);
+			m_pDevice->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 			return;
 		}
-		m_device->SetTransform(g_textureTransformStates[p_stage], &g_unk0x54ae30);
+		m_pDevice->SetTransform(g_textureTransformStates[p_stage], &g_unk0x54ae30);
 	}
 	else if (slot != 0) {
-		m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) slot->m_m);
+		m_pDevice->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) slot->m_M);
 	}
 }
 
@@ -1727,15 +1727,15 @@ void cDisplay::SetStageTextureTransform(cTextureBlend* p_ref, int p_stage)
 int cDisplay::SetTextureCoordModifier(cTextureBlend* p_ref, int p_flag)
 {
 	int bits = 0;
-	if (p_ref->m_effect == tMapTypeSpecular || p_ref->m_effect == tMapTypeReflect) {
-		if (p_ref->m_effect == tMapTypeReflect && m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
+	if (p_ref->Effect == tMapTypeSpecular || p_ref->Effect == tMapTypeReflect) {
+		if (p_ref->Effect == tMapTypeReflect && m_Textures[p_ref->TextureIndex].D3d.m_Cube == 1) {
 			bits = (p_flag == 1) ? 0x10 : 0x30;
 		}
 		else {
 			bits = 0x30;
 		}
 	}
-	p_ref->m_coordIndex = (p_ref->m_coordIndex & 0xf) | bits;
+	p_ref->CoordIndex = (p_ref->CoordIndex & 0xf) | bits;
 	return bits;
 }
 
@@ -1743,33 +1743,33 @@ int cDisplay::SetTextureCoordModifier(cTextureBlend* p_ref, int p_flag)
 void cDisplay::SetRenderTarget(cTexture* p_texture)
 {
 	IDirect3DSurface8* depth;
-	m_device->GetDepthStencilSurface(&depth);
+	m_pDevice->GetDepthStencilSurface(&depth);
 	cTexture* texture = p_texture;
 	if (texture == 0) {
-		m_device->SetRenderTarget(g_savedRenderTarget, depth);
-		m_device->SetViewport(g_savedViewport);
+		m_pDevice->SetRenderTarget(g_savedRenderTarget, depth);
+		m_pDevice->SetViewport(g_savedViewport);
 		SetViewRect(g_savedViewport);
 		g_savedRenderTarget = 0;
 		g_savedViewport = 0;
 	}
 	else {
 		if (g_savedRenderTarget == 0) {
-			m_device->GetRenderTarget(&g_savedRenderTarget);
+			m_pDevice->GetRenderTarget(&g_savedRenderTarget);
 		}
 		if (g_savedViewport == 0) {
-			g_savedViewport = &m_viewports[m_currentViewport].m_viewport;
+			g_savedViewport = &m_Viewports[m_CurrentViewport].m_Viewport;
 		}
 		IDirect3DSurface8* surface;
-		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, &surface);
-		m_device->SetRenderTarget(surface, depth);
+		((IDirect3DTexture8*) texture->D3dTextures[1])->GetSurfaceLevel(0, &surface);
+		m_pDevice->SetRenderTarget(surface, depth);
 		D3DVIEWPORT8 viewport;
-		viewport.Width = texture->m_width;
-		viewport.Height = texture->m_height;
+		viewport.Width = texture->Width;
+		viewport.Height = texture->Height;
 		viewport.X = 0;
 		viewport.Y = 0;
 		viewport.MinZ = 0.0f;
 		viewport.MaxZ = 1.0f;
-		m_device->SetViewport(&viewport);
+		m_pDevice->SetViewport(&viewport);
 		SetViewRect(&viewport);
 	}
 }
@@ -1777,13 +1777,13 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 // FUNCTION: LEGORACERS2 0x4dfec0
 void cDisplay::SetAmbientColour(float* p_colour)
 {
-	memcpy(&m_ambientValues, p_colour, 0x10);
-	unsigned char* bgra = (unsigned char*) &m_ambientColour;
+	memcpy(&m_AmbientValues, p_colour, 0x10);
+	unsigned char* bgra = (unsigned char*) &m_AmbientColour;
 	bgra[2] = (unsigned char) FloatToInt(p_colour[0] * 255.0f);
 	bgra[1] = (unsigned char) FloatToInt(p_colour[1] * 255.0f);
 	bgra[0] = (unsigned char) FloatToInt(p_colour[2] * 255.0f);
 	bgra[3] = (unsigned char) FloatToInt(p_colour[3] * 255.0f);
-	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_ambientColour);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_AmbientColour);
 }
 
 // FUNCTION: LEGORACERS2 0x4dff90
@@ -1801,15 +1801,15 @@ unsigned int cDisplay::FUN_004dffa0()
 // FUNCTION: LEGORACERS2 0x4dffb0
 void cDisplay::RenderShadowVolume(int p_count)
 {
-	if (m_stencilBufferPresent == 1) {
-		g_clearResult = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
-		SetRenderState(D3DRS_CULLMODE, (m_mirrored != 0) + 2);
-		if (m_stencilUsedByContours == 0) {
+	if (m_StencilBufferPresent == 1) {
+		g_clearResult = m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
+		SetRenderState(D3DRS_CULLMODE, (m_Mirrored != 0) + 2);
+		if (m_StencilUsedByContours == 0) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 8);
 		}
-		g_clearResult = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
-		SetRenderState(D3DRS_CULLMODE, m_mirrored ? 2 : 3);
-		if (m_stencilUsedByContours == 0) {
+		g_clearResult = m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
+		SetRenderState(D3DRS_CULLMODE, m_Mirrored ? 2 : 3);
+		if (m_StencilUsedByContours == 0) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 7);
 		}
 	}
@@ -1820,51 +1820,51 @@ void cDisplay::RenderShadow()
 {
 	// With a stencil buffer: shade the whole viewport with translucent white where the stencil
 	// value is at least 1 (the shadow volume pass).
-	if (m_stencilBufferPresent != 1) {
+	if (m_StencilBufferPresent != 1) {
 		return;
 	}
 	sShadeVertex verts[4];
-	float z = (1.0f - m_transforms.m_near * 10.0f) * m_transforms.m_matrices[3].m_m[10];
+	float z = (1.0f - m_Transforms.m_Near * 10.0f) * m_Transforms.m_Matrices[3].m_M[10];
 	cBGRA diffuse(0xff, 0xff, 0xff, 0x30);
 	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
-		verts[i].m_z = z;
-		verts[i].m_rhw = 10.0f;
-		verts[i].m_diffuse = diffuse;
-		verts[i].m_specular = specular;
-		verts[i].m_u = 0.0f;
-		verts[i].m_v = 0.0f;
+		verts[i].m_Z = z;
+		verts[i].m_Rhw = 10.0f;
+		verts[i].m_Diffuse = diffuse;
+		verts[i].m_Specular = specular;
+		verts[i].m_U = 0.0f;
+		verts[i].m_V = 0.0f;
 	}
-	verts[0].m_x = verts[2].m_x = m_view.m_pos.m_x;
-	verts[1].m_x = verts[3].m_x = m_view.m_size.m_x + m_view.m_pos.m_x;
-	verts[0].m_y = verts[1].m_y = m_view.m_pos.m_y;
-	verts[2].m_y = verts[3].m_y = m_view.m_size.m_y + m_view.m_pos.m_y;
+	verts[0].m_X = verts[2].m_X = m_View.m_Pos.m_X;
+	verts[1].m_X = verts[3].m_X = m_View.m_Size.m_X + m_View.m_Pos.m_X;
+	verts[0].m_Y = verts[1].m_Y = m_View.m_Pos.m_Y;
+	verts[2].m_Y = verts[3].m_Y = m_View.m_Size.m_Y + m_View.m_Pos.m_Y;
 	SetZBuffer(0);
-	if (m_stencilUsedByContours == 0) {
+	if (m_StencilUsedByContours == 0) {
 		SetRenderState(D3DRS_STENCILREF, 1);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
 		SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
 	}
 	SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 	SetVertexStream(0, sizeof(sShadeVertex), 0x1c4);
-	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
+	g_clearResult = m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
 	SetZBuffer(1);
 }
 
 // FUNCTION: LEGORACERS2 0x4e02d0
 void cDisplay::RenderLineList(const void* p_vertices, int p_count)
 {
-	int shader = m_vertexShader;
-	m_streamSource = 0;
+	int shader = m_VertexShader;
+	m_StreamSource = 0;
 	if (shader != D3DFVF_XYZ) {
-		m_vertexShader = D3DFVF_XYZ;
-		m_device->SetVertexShader(D3DFVF_XYZ);
+		m_VertexShader = D3DFVF_XYZ;
+		m_pDevice->SetVertexShader(D3DFVF_XYZ);
 	}
 	SetClampedTexture(-1);
 	SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 0);
 	SetZBufferBias(2);
-	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
+	g_clearResult = m_pDevice->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
 	SetZBufferBias(0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
 }
@@ -1872,33 +1872,33 @@ void cDisplay::RenderLineList(const void* p_vertices, int p_count)
 // FUNCTION: LEGORACERS2 0x4e03d0
 void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 {
-	int shader = m_vertexShader;
-	m_streamSource = 0;
+	int shader = m_VertexShader;
+	m_StreamSource = 0;
 	if (shader != (D3DFVF_XYZ | D3DFVF_NORMAL)) {
-		m_vertexShader = D3DFVF_XYZ | D3DFVF_NORMAL;
-		m_device->SetVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL);
+		m_VertexShader = D3DFVF_XYZ | D3DFVF_NORMAL;
+		m_pDevice->SetVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL);
 	}
 	SetClampedTexture(-1);
 	cMaterial* material = GetMaterial(0);
-	material->CopyToD3DMaterial(&m_drawMaterial);
+	material->CopyToD3DMaterial(&m_DrawMaterial);
 	D3DCOLORVALUE zero;
 	zero.r = 0.0f;
 	zero.g = 0.0f;
 	zero.b = 0.0f;
 	zero.a = 0.0f;
-	m_drawMaterial.Ambient = zero;
+	m_DrawMaterial.Ambient = zero;
 	D3DCOLORVALUE one;
 	one.r = 1.0f;
 	one.g = 1.0f;
 	one.b = 1.0f;
 	one.a = 1.0f;
-	m_drawMaterial.Diffuse = one;
-	m_drawMaterial.Emissive = zero;
-	m_device->SetMaterial(&m_drawMaterial);
+	m_DrawMaterial.Diffuse = one;
+	m_DrawMaterial.Emissive = zero;
+	m_pDevice->SetMaterial(&m_DrawMaterial);
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 	SetTransparency(tNotTransparent);
-	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
+	g_clearResult = m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x4e0560
@@ -1931,7 +1931,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 	switch (p_mode) {
 	case tShadowMapRendering:
 		SetZBuffer(0);
-		if (m_stencilUsedByContours == 0) {
+		if (m_StencilUsedByContours == 0) {
 			SetStencilWrites(0);
 		}
 		SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
@@ -1945,17 +1945,17 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		break;
 	case tShadowVolumeRendering: {
 		cD3DVertexBuffer* source = (cD3DVertexBuffer*) m_pShadowBuffer;
-		int fvf = source->m_entry->m_fvf;
+		int fvf = source->m_pEntry->m_Fvf;
 		int stride = source->GetVertexSize();
 		int buffer = (int) source->GetHardwareBuffer();
 		SetVertexStream(buffer, stride, fvf);
-		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_shadowIndexBuffer->GetHardwareBuffer(), 0);
+		IDirect3DDevice8* device = m_pDevice;
+		device->SetIndices((IDirect3DIndexBuffer8*) m_pShadowIndexBuffer->GetHardwareBuffer(), 0);
 		SetClampedTexture(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
 		SetRenderState(D3DRS_ZWRITEENABLE, 0);
-		if (m_stencilUsedByContours == 0) {
+		if (m_StencilUsedByContours == 0) {
 			SetRenderState(D3DRS_STENCILENABLE, 1);
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 			SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
@@ -1969,7 +1969,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		break;
 	}
 	case tUndoShadowVolumeRendering:
-		if (m_stencilUsedByContours == 0) {
+		if (m_StencilUsedByContours == 0) {
 			SetRenderState(D3DRS_STENCILENABLE, 0);
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 			SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
@@ -1983,18 +1983,18 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
-		SetVertexStream((int) m_particleVertexBuffer, 0x20, 0x1c4);
-		m_transforms.FUN_inline_UpdateProducts();
-		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_particleIndexBuffer->GetHardwareBuffer(), 0);
-		m_particleVertexBuffer->Lock(0, 0x10000, &m_particleVertices, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
+		SetVertexStream((int) m_pParticleVertexBuffer, 0x20, 0x1c4);
+		m_Transforms.FUN_inline_UpdateProducts();
+		IDirect3DDevice8* device = m_pDevice;
+		device->SetIndices((IDirect3DIndexBuffer8*) m_pParticleIndexBuffer->GetHardwareBuffer(), 0);
+		m_pParticleVertexBuffer->Lock(0, 0x10000, &m_pParticleVertices, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	}
 	case tUndoParticleRendering:
 		FlushParticles();
-		m_particleVertexBuffer->Unlock();
+		m_pParticleVertexBuffer->Unlock();
 		SetRenderState(D3DRS_LIGHTING, 1);
-		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_Mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		break;
 	case tPolygonRendering:
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
@@ -2004,20 +2004,20 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		SetClampedTexture(-1);
 		break;
 	case tUndoPolygonRendering:
-		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_Mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_LIGHTING, 1);
-		m_primVertexFormat = -1;
+		m_PrimVertexFormat = -1;
 		break;
 	case tOverlayRendering:
 		SetZBuffer(0);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case tUndoOverlayRendering:
-		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_Mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetZBuffer(1);
 		break;
 	case tContourRendering:
-		m_stencilUsedByContours = 1;
+		m_StencilUsedByContours = 1;
 		g_stencilRef = 0;
 		SetRenderState(D3DRS_STENCILENABLE, 1);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_EQUAL);
@@ -2031,7 +2031,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		SetRenderState(D3DRS_STENCILREF, ++g_stencilRef);
 		break;
 	case tUndoContourRendering:
-		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_Mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 		break;
 	}
@@ -2040,22 +2040,22 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 
 inline void cDisplay::SetVertexFormat(int p_format, DWORD p_fvf)
 {
-	if (m_primVertexFormat != p_format) {
-		m_primVertexFormat = p_format;
-		m_streamSource = 0;
-		if (m_vertexShader != (int) p_fvf) {
-			m_vertexShader = p_fvf;
-			m_device->SetVertexShader(p_fvf);
+	if (m_PrimVertexFormat != p_format) {
+		m_PrimVertexFormat = p_format;
+		m_StreamSource = 0;
+		if (m_VertexShader != (int) p_fvf) {
+			m_VertexShader = p_fvf;
+			m_pDevice->SetVertexShader(p_fvf);
 		}
 	}
 }
 
 inline void cDisplay::SetStageTexture(int p_stage, int p_index)
 {
-	int slot = m_textureRedirection[p_index];
-	if (m_stageTextures[p_stage] != slot) {
-		m_stageTextures[p_stage] = slot;
-		m_device->SetTexture(p_stage, m_textures[slot].m_d3dTextures[1]);
+	int slot = m_TextureRedirection[p_index];
+	if (m_StageTextures[p_stage] != slot) {
+		m_StageTextures[p_stage] = slot;
+		m_pDevice->SetTexture(p_stage, m_Textures[slot].D3dTextures[1]);
 	}
 }
 
@@ -2065,174 +2065,174 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	sPrimitive2* prim2 = (sPrimitive2*) p_prim;
 	int pass;
 	int i;
-	switch (p_prim->m_type) {
+	switch (p_prim->m_Type) {
 	case tPrimTriangle:
-		if (p_prim->m_flags & 0x80) {
-			SetStageTexture(0, p_prim->m_texture);
+		if (p_prim->m_Flags & 0x80) {
+			SetStageTexture(0, p_prim->m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_blend);
-			SetClampedTexture(p_prim->m_texture);
+			SetTransparency(p_prim->m_Blend);
+			SetClampedTexture(p_prim->m_Texture);
 		}
 		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_prim->m_vertices, sizeof(sPrimVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_prim->m_Vertices, sizeof(sPrimVertex));
 		return;
 	case tPrimTriangleTwoTextures:
 		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
-		if (prim2->m_flags & 0x80) {
-			SetStageTexture(0, prim2->m_texture0);
-			SetStageTexture(1, prim2->m_texture1);
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
+		if (prim2->m_Flags & 0x80) {
+			SetStageTexture(0, prim2->m_Texture0);
+			SetStageTexture(1, prim2->m_Texture1);
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_Vertices, sizeof(sPrimVertex2));
 			return;
 		}
-		SetTransparency(prim2->m_blend);
-		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
-		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
-		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
+		SetTransparency(prim2->m_Blend);
+		FUN_inline_TexSet()->Blends[0].TextureIndex = prim2->m_Texture0;
+		FUN_inline_TexSet()->Blends[1].TextureIndex = prim2->m_Texture1;
+		FUN_inline_TexSet()->Blends[1].Effect = prim2->m_Effect1;
 		pass = 1;
-		if (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
+		if (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
-				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
+				m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_Vertices, sizeof(sPrimVertex2));
+			} while (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	case tPrimQuad:
-		if (p_prim->m_flags & 0x80) {
-			SetStageTexture(0, p_prim->m_texture);
+		if (p_prim->m_Flags & 0x80) {
+			SetStageTexture(0, p_prim->m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_blend);
-			SetClampedTexture(p_prim->m_texture);
+			SetTransparency(p_prim->m_Blend);
+			SetClampedTexture(p_prim->m_Texture);
 		}
 		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_prim->m_vertices, sizeof(sPrimVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_prim->m_Vertices, sizeof(sPrimVertex));
 		return;
 	case tPrimQuadTwoTextures:
 		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
-		if (prim2->m_flags & 0x80) {
-			SetStageTexture(0, prim2->m_texture0);
-			SetStageTexture(1, prim2->m_texture1);
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
+		if (prim2->m_Flags & 0x80) {
+			SetStageTexture(0, prim2->m_Texture0);
+			SetStageTexture(1, prim2->m_Texture1);
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_Vertices, sizeof(sPrimVertex2));
 			return;
 		}
-		SetTransparency(prim2->m_blend);
-		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
-		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
-		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
+		SetTransparency(prim2->m_Blend);
+		FUN_inline_TexSet()->Blends[0].TextureIndex = prim2->m_Texture0;
+		FUN_inline_TexSet()->Blends[1].TextureIndex = prim2->m_Texture1;
+		FUN_inline_TexSet()->Blends[1].Effect = prim2->m_Effect1;
 		pass = 1;
-		if (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
+		if (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
-				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
+				m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_Vertices, sizeof(sPrimVertex2));
+			} while (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	case tPrimScreenTriangle: {
 		static sScreenVertex flatVerts[3];
-		if (p_prim->m_flags & 0x80) {
-			SetStageTexture(0, p_prim->m_texture);
+		if (p_prim->m_Flags & 0x80) {
+			SetStageTexture(0, p_prim->m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_blend);
-			SetClampedTexture(p_prim->m_texture);
+			SetTransparency(p_prim->m_Blend);
+			SetClampedTexture(p_prim->m_Texture);
 		}
 		SetVertexFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 3; i++) {
-			sPrimVertex* in = &p_prim->m_vertices[i];
-			flatVerts[i].m_x = in->m_x;
-			flatVerts[i].m_y = in->m_y;
-			flatVerts[i].m_z = (1.0f - m_transforms.m_near / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			flatVerts[i].m_rhw = 1.0f / in->m_z;
-			flatVerts[i].m_colour = in->m_colour;
-			flatVerts[i].m_u = in->m_u;
-			flatVerts[i].m_v = in->m_v;
+			sPrimVertex* in = &p_prim->m_Vertices[i];
+			flatVerts[i].m_X = in->m_X;
+			flatVerts[i].m_Y = in->m_Y;
+			flatVerts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			flatVerts[i].m_Rhw = 1.0f / in->m_Z;
+			flatVerts[i].m_Colour = in->m_Colour;
+			flatVerts[i].m_U = in->m_U;
+			flatVerts[i].m_V = in->m_V;
 		}
-		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, flatVerts, sizeof(sScreenVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, flatVerts, sizeof(sScreenVertex));
 		return;
 	}
 	case tPrimScreenTriangleTwoTextures: {
 		static sScreenVertex2 triVerts[3];
 		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 3; i++) {
-			sPrimVertex2* in = &prim2->m_vertices[i];
-			triVerts[i].m_x = in->m_x;
-			triVerts[i].m_y = in->m_y;
-			triVerts[i].m_z = (1.0f - m_transforms.m_near / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			triVerts[i].m_rhw = 1.0f / in->m_z;
-			triVerts[i].m_colour = in->m_colour;
-			triVerts[i].m_u0 = in->m_u0;
+			sPrimVertex2* in = &prim2->m_Vertices[i];
+			triVerts[i].m_X = in->m_X;
+			triVerts[i].m_Y = in->m_Y;
+			triVerts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			triVerts[i].m_Rhw = 1.0f / in->m_Z;
+			triVerts[i].m_Colour = in->m_Colour;
+			triVerts[i].m_U0 = in->m_U0;
 			triVerts[i].m_v0 = in->m_v0;
-			triVerts[i].m_u1 = in->m_u1;
+			triVerts[i].m_U1 = in->m_U1;
 			triVerts[i].m_v1 = in->m_v1;
 		}
-		if (prim2->m_flags & 0x80) {
-			SetStageTexture(0, prim2->m_texture0);
-			SetStageTexture(1, prim2->m_texture1);
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
+		if (prim2->m_Flags & 0x80) {
+			SetStageTexture(0, prim2->m_Texture0);
+			SetStageTexture(1, prim2->m_Texture1);
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
 			return;
 		}
-		SetTransparency(prim2->m_blend);
-		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
-		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
-		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
+		SetTransparency(prim2->m_Blend);
+		FUN_inline_TexSet()->Blends[0].TextureIndex = prim2->m_Texture0;
+		FUN_inline_TexSet()->Blends[1].TextureIndex = prim2->m_Texture1;
+		FUN_inline_TexSet()->Blends[1].Effect = prim2->m_Effect1;
 		pass = 1;
-		if (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
+		if (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
-				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
-			} while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
+				m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
+			} while (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	}
 	case tPrimScreenQuad: {
 		static sScreenVertex vertices[4];
-		if (p_prim->m_flags & 0x80) {
-			SetStageTexture(0, p_prim->m_texture);
+		if (p_prim->m_Flags & 0x80) {
+			SetStageTexture(0, p_prim->m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_blend);
-			SetClampedTexture(p_prim->m_texture);
+			SetTransparency(p_prim->m_Blend);
+			SetClampedTexture(p_prim->m_Texture);
 		}
 		SetVertexFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 4; i++) {
-			sPrimVertex* in = &p_prim->m_vertices[i];
-			vertices[i].m_x = in->m_x;
-			vertices[i].m_y = in->m_y;
-			vertices[i].m_z = (1.0f - m_transforms.m_near / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			vertices[i].m_rhw = 1.0f / in->m_z;
-			vertices[i].m_colour = in->m_colour;
-			vertices[i].m_u = in->m_u;
-			vertices[i].m_v = in->m_v;
+			sPrimVertex* in = &p_prim->m_Vertices[i];
+			vertices[i].m_X = in->m_X;
+			vertices[i].m_Y = in->m_Y;
+			vertices[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			vertices[i].m_Rhw = 1.0f / in->m_Z;
+			vertices[i].m_Colour = in->m_Colour;
+			vertices[i].m_U = in->m_U;
+			vertices[i].m_V = in->m_V;
 		}
-		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex));
 		return;
 	}
 	case tPrimScreenQuadTwoTextures: {
 		static sScreenVertex2 quadStrip[4];
 		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 4; i++) {
-			sPrimVertex2* in = &prim2->m_vertices[i];
-			quadStrip[i].m_x = in->m_x;
-			quadStrip[i].m_y = in->m_y;
-			quadStrip[i].m_z = (1.0f - m_transforms.m_near / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			quadStrip[i].m_rhw = 1.0f / in->m_z;
-			quadStrip[i].m_colour = in->m_colour;
-			quadStrip[i].m_u0 = in->m_u0;
+			sPrimVertex2* in = &prim2->m_Vertices[i];
+			quadStrip[i].m_X = in->m_X;
+			quadStrip[i].m_Y = in->m_Y;
+			quadStrip[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			quadStrip[i].m_Rhw = 1.0f / in->m_Z;
+			quadStrip[i].m_Colour = in->m_Colour;
+			quadStrip[i].m_U0 = in->m_U0;
 			quadStrip[i].m_v0 = in->m_v0;
-			quadStrip[i].m_u1 = in->m_u1;
+			quadStrip[i].m_U1 = in->m_U1;
 			quadStrip[i].m_v1 = in->m_v1;
 		}
-		if (prim2->m_flags & 0x80) {
-			SetStageTexture(0, prim2->m_texture0);
-			SetStageTexture(1, prim2->m_texture1);
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
+		if (prim2->m_Flags & 0x80) {
+			SetStageTexture(0, prim2->m_Texture0);
+			SetStageTexture(1, prim2->m_Texture1);
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
 			return;
 		}
-		SetTransparency(prim2->m_blend);
-		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
-		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
-		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
+		SetTransparency(prim2->m_Blend);
+		FUN_inline_TexSet()->Blends[0].TextureIndex = prim2->m_Texture0;
+		FUN_inline_TexSet()->Blends[1].TextureIndex = prim2->m_Texture1;
+		FUN_inline_TexSet()->Blends[1].Effect = prim2->m_Effect1;
 		pass = 0;
-		while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1) {
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
+		while (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1) {
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
 		}
 		break;
 	}
@@ -2242,23 +2242,23 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 // FUNCTION: LEGORACERS2 0x4e18a0
 void cDisplay::SetMapTypeTransform(int p_index, const Matrix* p_rot, const Vector* p_pos)
 {
-	sMatrixSlot* slot = &m_mapTransforms[p_index];
-	SetMatrixElement(&slot->m_m[0], p_rot->m_m[0][0]);
-	SetMatrixElement(&slot->m_m[1], p_rot->m_m[1][0]);
-	SetMatrixElement(&slot->m_m[2], p_rot->m_m[2][0]);
-	SetMatrixElement(&slot->m_m[4], p_rot->m_m[0][1]);
-	SetMatrixElement(&slot->m_m[5], p_rot->m_m[1][1]);
-	SetMatrixElement(&slot->m_m[6], p_rot->m_m[2][1]);
-	SetMatrixElement(&slot->m_m[8], p_rot->m_m[0][2]);
-	SetMatrixElement(&slot->m_m[9], p_rot->m_m[1][2]);
-	SetMatrixElement(&slot->m_m[10], p_rot->m_m[2][2]);
-	slot->m_m[12] = p_pos->m_x;
-	slot->m_m[13] = p_pos->m_y;
-	slot->m_m[14] = p_pos->m_z;
-	slot->m_m[11] = 0.0f;
-	slot->m_m[7] = 0.0f;
-	slot->m_m[3] = 0.0f;
-	slot->m_m[15] = 1.0f;
-	slot->m_valid = 1;
-	m_mapTransformsSet = 1;
+	sMatrixSlot* slot = &m_MapTransforms[p_index];
+	SetMatrixElement(&slot->m_M[0], p_rot->m[0][0]);
+	SetMatrixElement(&slot->m_M[1], p_rot->m[1][0]);
+	SetMatrixElement(&slot->m_M[2], p_rot->m[2][0]);
+	SetMatrixElement(&slot->m_M[4], p_rot->m[0][1]);
+	SetMatrixElement(&slot->m_M[5], p_rot->m[1][1]);
+	SetMatrixElement(&slot->m_M[6], p_rot->m[2][1]);
+	SetMatrixElement(&slot->m_M[8], p_rot->m[0][2]);
+	SetMatrixElement(&slot->m_M[9], p_rot->m[1][2]);
+	SetMatrixElement(&slot->m_M[10], p_rot->m[2][2]);
+	slot->m_M[12] = p_pos->m_x;
+	slot->m_M[13] = p_pos->m_y;
+	slot->m_M[14] = p_pos->m_z;
+	slot->m_M[11] = 0.0f;
+	slot->m_M[7] = 0.0f;
+	slot->m_M[3] = 0.0f;
+	slot->m_M[15] = 1.0f;
+	slot->m_Valid = 1;
+	m_MapTransformsSet = 1;
 }

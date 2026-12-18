@@ -80,7 +80,7 @@ float cWeaponBloodhound::m_FastAngleRemainder;
 // FUNCTION: LEGORACERS2 0x481910
 cWeaponBloodhound::cWeaponBloodhound(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_kind = tWeaponBloodhound;
+	m_Kind = tWeaponBloodhound;
 	float radian = g_pi * 0.0055555557f;
 	cWeaponBloodhound::m_BestAngleDot = cosf(radian * 4.0f);
 	cWeaponBloodhound::m_BestAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_BestAngleDot * cWeaponBloodhound::m_BestAngleDot);
@@ -98,7 +98,7 @@ void cWeaponBloodhound::InitialiseObject()
 		char texture[] = "game data\\common\\textures\\bh_engburst_01.tga";
 		for (i = 0; i < 3; i++) {
 			texture[39] = (char) ('1' + i);
-			m_exhaustTextures[i] = gpRenderer->LoadTexture(texture, tMapTypeBase, -1, 1, 1);
+			m_ExhaustTextures[i] = gpRenderer->LoadTexture(texture, tMapTypeBase, -1, 1, 1);
 		}
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 launchName("Launch");
@@ -107,33 +107,33 @@ void cWeaponBloodhound::InitialiseObject()
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName SFXFile2("Game Data\\sounds\\weapons\\loops\\bhfirelp.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\bhhit.vag");
-		static sInitSoundEffect SFXLaunch(launchName, SFXFile1, m_name);
-		static sInitSoundEffect SFXFire(flyName, SFXFile2, m_name);
-		static sInitSoundEffect SFXExplode(explodeName, SFXFile3, m_name);
+		static sInitSoundEffect SFXLaunch(launchName, SFXFile1, Name);
+		static sInitSoundEffect SFXFire(flyName, SFXFile2, Name);
+		static sInitSoundEffect SFXExplode(explodeName, SFXFile3, Name);
 		sm->SfxAddSound(&SFXLaunch, this, 0);
 		sm->SfxAddSound(&SFXFire, this, 0);
 		sm->SfxAddSound(&SFXExplode, this, 0);
-		m_launchSound = sm->SfxGetSound(this, &launchName);
-		m_launchSound->SetVol(1.0f, 1.0f);
-		m_launchSound->SetPitch(1.0f);
-		m_launchSound->SetFlags(0x1c0);
-		m_launchSound->StopSound();
-		m_flySound = sm->SfxGetSound(this, &flyName);
-		m_flySound->SetVol(1.0f, 1.0f);
-		m_flySound->SetPitch(1.0f);
-		m_flySound->SetFlags(0x5c0);
-		m_flySound->StopSound();
-		m_explodeSound = sm->SfxGetSound(this, &explodeName);
-		m_explodeSound->SetVol(1.0f, 1.0f);
-		m_explodeSound->SetPitch(1.0f);
-		m_explodeSound->SetFlags(0x1c0);
-		m_explodeSound->StopSound();
+		m_pLaunchSound = sm->SfxGetSound(this, &launchName);
+		m_pLaunchSound->SetVol(1.0f, 1.0f);
+		m_pLaunchSound->SetPitch(1.0f);
+		m_pLaunchSound->SetFlags(0x1c0);
+		m_pLaunchSound->StopSound();
+		m_pFlySound = sm->SfxGetSound(this, &flyName);
+		m_pFlySound->SetVol(1.0f, 1.0f);
+		m_pFlySound->SetPitch(1.0f);
+		m_pFlySound->SetFlags(0x5c0);
+		m_pFlySound->StopSound();
+		m_pExplodeSound = sm->SfxGetSound(this, &explodeName);
+		m_pExplodeSound->SetVol(1.0f, 1.0f);
+		m_pExplodeSound->SetPitch(1.0f);
+		m_pExplodeSound->SetFlags(0x1c0);
+		m_pExplodeSound->StopSound();
 	}
 	cWeapon::InitialiseObject();
 	if (fresh == 1) {
-		m_pRenderObject->SetShadowable(1, 0, 0);
-		cModel* model = m_pRenderObject->m_pModel;
-		model->m_shadow->SetDimensions(*model->m_bounds, 1.3f, 1.3f);
+		pRenderObject->SetShadowable(1, 0, 0);
+		cModel* model = pRenderObject->pModel;
+		model->pShadowFaceInfo->SetDimensions(*model->pBoundingBox, 1.3f, 1.3f);
 	}
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
@@ -143,41 +143,41 @@ void cWeaponBloodhound::InitialiseObject()
 	for (i = 0; i < 8; i++) {
 		float cosA = cosf(angle) * g_unk0x533648;
 		m_unk0x1b4[i] = cosA;
-		m_ringOffsets[i] = cosA;
+		m_RingOffsets[i] = cosA;
 		angle += step;
 	}
 	unsigned char byte = (unsigned char) FloatToInt(255.0f);
 	cBGRA colour;
-	colour.m_alpha = byte;
-	colour.m_blue = byte;
-	colour.m_green = byte;
-	colour.m_red = byte;
+	colour.Alpha = byte;
+	colour.Blue = byte;
+	colour.Green = byte;
+	colour.Red = byte;
 	sPoint uv0(0.0f, 1.0f);
 	sPoint uv1(1.0f, 1.0f);
 	sPoint uv2(1.0f, 0.0f);
 	for (i = 0; i < 8; i++) {
-		sBhQuad* quad = &m_exhaustQuads[i];
-		quad->m_v[0].m_uv = uv0;
-		quad->m_v[1].m_uv = uv1;
-		quad->m_v[2].m_uv = uv2;
-		quad->m_blend = 2;
-		quad->m_v[0].m_col = colour;
-		quad->m_v[1].m_col = colour;
-		quad->m_v[2].m_col = colour;
+		sBhQuad* quad = &m_ExhaustQuads[i];
+		quad->m_V[0].m_Uv = uv0;
+		quad->m_V[1].m_Uv = uv1;
+		quad->m_V[2].m_Uv = uv2;
+		quad->m_Blend = 2;
+		quad->m_V[0].m_Col = colour;
+		quad->m_V[1].m_Col = colour;
+		quad->m_V[2].m_Col = colour;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x482100
 void cWeaponBloodhound::ShutDownObject()
 {
-	m_pRenderObject->SetShadowable(0, 0, 1);
+	pRenderObject->SetShadowable(0, 0, 1);
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->SfxRemoveSound(m_explodeSound);
-	sm->SfxRemoveSound(m_flySound);
-	sm->SfxRemoveSound(m_launchSound);
+	sm->SfxRemoveSound(m_pExplodeSound);
+	sm->SfxRemoveSound(m_pFlySound);
+	sm->SfxRemoveSound(m_pLaunchSound);
 	for (int i = 2; i >= 0; i--) {
-		gpRenderer->UnloadTexture(m_exhaustTextures[i], 1);
+		gpRenderer->UnloadTexture(m_ExhaustTextures[i], 1);
 	}
 }
 
@@ -185,50 +185,50 @@ void cWeaponBloodhound::ShutDownObject()
 void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	m_physicsGroup = m_ownerRacer->m_physicsGroup;
-	m_target = 0;
-	m_subState = tBloodhoundLaunch;
+	PhysicsGroup = m_pOwnerRacer->m_PhysicsGroup;
+	m_pTarget = 0;
+	m_SubState = tBloodhoundLaunch;
 	CheckForTargettingChange(1);
-	m_flare = -1;
+	m_Flare = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4821d0
 void cWeaponBloodhound::UseWeapon()
 {
 	cLegoWeapon::UseWeapon();
-	m_state = tWeaponStateReleased;
+	m_State = tWeaponStateReleased;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
-	m_stateTime = 0;
-	m_launchVel = 0;
-	m_engineLevel = 0;
-	m_engineFlicker = 0;
-	m_newTextures = 0;
-	cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
-	m_vel = kart->GetVel();
+	m_StateTime = 0;
+	m_LaunchVel = 0;
+	m_EngineLevel = 0;
+	m_EngineFlicker = 0;
+	m_NewTextures = 0;
+	cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
+	Vel = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
-	m_up.m_x = matrix->Get(1);
-	m_up.m_y = matrix->Get(4);
-	m_up.m_z = matrix->Get(7);
-	float speed = sqrtf(m_vel.GetLengthSquared());
-	m_flySpeed = speed;
+	m_Up.m_x = matrix->Get(1);
+	m_Up.m_y = matrix->Get(4);
+	m_Up.m_z = matrix->Get(7);
+	float speed = sqrtf(Vel.GetLengthSquared());
+	m_FlySpeed = speed;
 	SetRot(*kart->GetRot());
-	m_matrix = m_rot;
-	SetPos(*m_ownerRacer->GetPosition());
+	m_matrix = Rot;
+	SetPos(*m_pOwnerRacer->GetPosition());
 	{
-		cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
+		cEffectFlares* list = gTheGameManager.pEffectsManager->m_pFXFlares;
 		sInitFlare flare;
-		flare.m_attach = this;
-		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
+		flare.m_pAttach = this;
+		flare.m_Pos = cWeaponBloodhound::m_FlareOffset;
 		int handle = list->StartFlare(flare);
-		m_flare = handle;
+		m_Flare = handle;
 		if (handle != -1) {
 			list->SetBrightness(handle, 0.0f);
 		}
 	}
-	m_launchSound->StartSound();
-	m_flySound->StartSound();
-	m_flySound->SetVol(1.0f, 1.0f);
+	m_pLaunchSound->StartSound();
+	m_pFlySound->StartSound();
+	m_pFlySound->SetVol(1.0f, 1.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x482380
@@ -236,12 +236,12 @@ void cWeaponBloodhound::DeactivateWeapon()
 {
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
-	m_flySound->StopSound();
-	if (m_flare != -1) {
-		gTheGameManager.m_pEffectsManager->m_pFXFlares->StopFlare(m_flare);
-		m_flare = -1;
+	m_pFlySound->StopSound();
+	if (m_Flare != -1) {
+		gTheGameManager.pEffectsManager->m_pFXFlares->StopFlare(m_Flare);
+		m_Flare = -1;
 	}
-	m_target = 0;
+	m_pTarget = 0;
 	cWeapon::DeactivateWeapon();
 }
 
@@ -249,102 +249,102 @@ void cWeaponBloodhound::DeactivateWeapon()
 int cWeaponBloodhound::UpdateObject(float p_time)
 {
 	int base = cWeapon::UpdateObject(p_time);
-	if (m_state < tWeaponStateReleased) {
-		cObject* old = m_target;
+	if (m_State < tWeaponStateReleased) {
+		cObject* old = m_pTarget;
 		CheckForTargettingChange(0);
-		if (base == 0 && m_target == old) {
+		if (base == 0 && m_pTarget == old) {
 			return 0;
 		}
 		return 1;
 	}
-	switch (m_subState) {
+	switch (m_SubState) {
 	case tBloodhoundLaunch: {
-		Vector pos = *m_ownerRacer->GetCurrentMobile()->GetPos();
-		Quaternion rot = *m_ownerRacer->GetCurrentMobile()->GetRot();
-		pos.m_x = pos.m_x + m_up.m_x;
-		pos.m_y = pos.m_y + m_up.m_y;
-		pos.m_z = pos.m_z + m_up.m_z;
+		Vector pos = *m_pOwnerRacer->GetCurrentMobile()->GetPos();
+		Quaternion rot = *m_pOwnerRacer->GetCurrentMobile()->GetRot();
+		pos.m_x = pos.m_x + m_Up.m_x;
+		pos.m_y = pos.m_y + m_Up.m_y;
+		pos.m_z = pos.m_z + m_Up.m_z;
 		SetPos(pos);
 		SetRot(rot);
-		m_matrix = m_rot;
-		m_launchVel = cWeaponBloodhound::m_LaunchStartVel;
-		cAIObject* entity = gTheGameManager.m_pRaceManager->m_aiSupervisor->GetAIObject(m_ownerRacer->GetCurrentMobile());
-		m_trackSection = entity->m_section;
-		m_trackQuad = entity->m_quad;
-		m_subState = tBloodhoundClimb;
+		m_matrix = Rot;
+		m_LaunchVel = cWeaponBloodhound::m_LaunchStartVel;
+		cAIObject* entity = gTheGameManager.pRaceManager->m_pAiSupervisor->GetAIObject(m_pOwnerRacer->GetCurrentMobile());
+		m_pTrackSection = entity->m_pSection;
+		m_TrackQuad = entity->m_Quad;
+		m_SubState = tBloodhoundClimb;
 	}
 	case tBloodhoundClimb:
-		if (m_stateTime > cWeaponBloodhound::m_FlareStartTime) {
-			m_engineLevel = p_time + m_engineLevel;
-			if (m_engineLevel > cWeaponBloodhound::m_MaxEngineFlare) {
-				m_engineLevel = cWeaponBloodhound::m_MaxEngineFlare;
+		if (m_StateTime > cWeaponBloodhound::m_FlareStartTime) {
+			m_EngineLevel = p_time + m_EngineLevel;
+			if (m_EngineLevel > cWeaponBloodhound::m_MaxEngineFlare) {
+				m_EngineLevel = cWeaponBloodhound::m_MaxEngineFlare;
 			}
 		}
 		{
-			float level = m_engineLevel;
-			m_flySound->SetVol(level, level);
+			float level = m_EngineLevel;
+			m_pFlySound->SetVol(level, level);
 		}
-		if (!(m_launchVel > 0.0f)) {
-			m_launchVel = 0;
+		if (!(m_LaunchVel > 0.0f)) {
+			m_LaunchVel = 0;
 		} else {
-			m_launchVel = cWeaponBloodhound::m_LaunchVelStep * p_time + m_launchVel;
+			m_LaunchVel = cWeaponBloodhound::m_LaunchVelStep * p_time + m_LaunchVel;
 		}
-		SetRot(*m_ownerRacer->GetCurrentMobile()->GetRot());
-		m_matrix = m_rot;
-		m_stateTime = p_time + m_stateTime;
-		if (m_stateTime > m_LaunchTime) {
+		SetRot(*m_pOwnerRacer->GetCurrentMobile()->GetRot());
+		m_matrix = Rot;
+		m_StateTime = p_time + m_StateTime;
+		if (m_StateTime > m_LaunchTime) {
 			cWeapon::WakeWeaponCollision();
 			Vector zero;
 			zero.m_x = 0;
 			zero.m_y = 0;
 			zero.m_z = 0;
-			m_vel = zero;
-			m_launchVel = 0;
-			m_stateTime = 0;
-			m_subState = tBloodhoundSeek;
+			Vel = zero;
+			m_LaunchVel = 0;
+			m_StateTime = 0;
+			m_SubState = tBloodhoundSeek;
 		}
 		break;
 	case tBloodhoundSeek: {
 		int closeEnough = TrackTarget();
-		if (m_stateTime > cWeaponBloodhound::m_MinFlyTime && closeEnough) {
-			m_subState = tBloodhoundApproach;
+		if (m_StateTime > cWeaponBloodhound::m_MinFlyTime && closeEnough) {
+			m_SubState = tBloodhoundApproach;
 		}
-		m_stateTime = p_time + m_stateTime;
-		if (m_stateTime > cWeaponBloodhound::m_MaxFlyTime) {
-			m_subState = tBloodhoundExplode;
+		m_StateTime = p_time + m_StateTime;
+		if (m_StateTime > cWeaponBloodhound::m_MaxFlyTime) {
+			m_SubState = tBloodhoundExplode;
 		}
 		break;
 	}
 	case tBloodhoundApproach:
 		if (AttackTarget()) {
-			m_subState = tBloodhoundExplode;
+			m_SubState = tBloodhoundExplode;
 		}
-		m_stateTime = p_time + m_stateTime;
-		if (m_stateTime > cWeaponBloodhound::m_MaxFlyTime) {
-			m_subState = tBloodhoundExplode;
+		m_StateTime = p_time + m_StateTime;
+		if (m_StateTime > cWeaponBloodhound::m_MaxFlyTime) {
+			m_SubState = tBloodhoundExplode;
 		}
 		break;
 	case tBloodhoundExplode:
-		((cBhEffects*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->Initiate(&m_pos, 1.5f, 3);
-		m_explodeSound->StartSound();
+		((cBhEffects*) gTheGameManager.pEffectsManager->m_pExplosionManager)->Initiate(&Pos, 1.5f, 3);
+		m_pExplodeSound->StartSound();
 		DeactivateWeapon();
 	}
 	cRandom* rnd = cRandom::GetRandomWrapper();
-	float rand = rnd->m_float1.FUN_inline_Next();
-	m_newTextures = 1;
-	m_engineFlicker = (((rand - 1.0f) * 0.3f) + 0.7f) * m_engineLevel;
+	float rand = rnd->m_Float1.FUN_inline_Next();
+	m_NewTextures = 1;
+	m_EngineFlicker = (((rand - 1.0f) * 0.3f) + 0.7f) * m_EngineLevel;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4827c0
 void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 {
-	if (m_target == 0) {
+	if (m_pTarget == 0) {
 		p_direction = 1;
-	} else if (p_direction == 0 && gpRaceData->m_numberOfRacers <= 2) {
+	} else if (p_direction == 0 && gpRaceData->NumberOfRacers <= 2) {
 		return;
 	}
-	unsigned int flags = m_ownerRacer->GetEdgeControlData(0)->m_pressed;
+	unsigned int flags = m_pOwnerRacer->GetEdgeControlData(0)->EdgeButtons;
 	if (p_direction == 0 && (flags & 0x80) == 0) {
 		if ((flags & 0x100) == 0) {
 			return;
@@ -354,28 +354,28 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		p_direction = -1;
 	}
 	int index;
-	if (m_target != 0) {
-		index = m_target->m_raceProgress->GetRacePosition();
+	if (m_pTarget != 0) {
+		index = m_pTarget->m_pRaceProgress->GetRacePosition();
 	} else {
-		index = m_ownerRacer->m_raceProgress->GetRacePosition();
+		index = m_pOwnerRacer->m_pRaceProgress->GetRacePosition();
 	}
 	sRaceData* state = gpRaceData;
-	int remaining = state->m_numberOfRacers;
+	int remaining = state->NumberOfRacers;
 	int steps = remaining;
 	do {
 		index += p_direction;
 		if (index < 1) {
-			index = state->m_numberOfRacers;
-		} else if (index > state->m_numberOfRacers) {
+			index = state->NumberOfRacers;
+		} else if (index > state->NumberOfRacers) {
 			index = 1;
 		}
 		steps--;
-		for (int i = 0; i < state->m_numberOfRacers; i++) {
+		for (int i = 0; i < state->NumberOfRacers; i++) {
 			cLegoRacer* racer = state->m_pRacer[i];
-			if (racer->m_raceProgress->GetRacePosition() == index) {
-				if (racer != m_ownerRacer && racer->m_mode == 1) {
+			if (racer->m_pRaceProgress->GetRacePosition() == index) {
+				if (racer != m_pOwnerRacer && racer->m_Mode == 1) {
 					if (racer->IsStealthy() == 0) {
-						m_target = racer;
+						m_pTarget = racer;
 						return;
 					}
 					state = gpRaceData;
@@ -390,38 +390,38 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 // FUNCTION: LEGORACERS2 0x4828f0
 int cWeaponBloodhound::PreparePhysics()
 {
-	if (m_subState < tBloodhoundSeek) {
-		m_f = Vector(0.0f, 0.0f, 0.0f);
+	if (m_SubState < tBloodhoundSeek) {
+		F = Vector(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float drag = cMobilePhysics::PhysicsDampingConst;
-	m_t.m_x = drag * m_l.m_x;
-	m_t.m_y = drag * m_l.m_y;
-	m_t.m_z = drag * m_l.m_z;
+	T.m_x = drag * L.m_x;
+	T.m_y = drag * L.m_y;
+	T.m_z = drag * L.m_z;
 	drag = cMobilePhysics::PhysicsDampingConst;
-	m_f.m_x = drag * m_p.m_x;
-	m_f.m_y = drag * m_p.m_y;
-	m_f.m_z = drag * m_p.m_z;
+	F.m_x = drag * P.m_x;
+	F.m_y = drag * P.m_y;
+	F.m_z = drag * P.m_z;
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4829a0
 int cWeaponBloodhound::UpdatePhysics()
 {
-	if (m_state >= tWeaponStateReleased) {
-		switch (m_subState) {
+	if (m_State >= tWeaponStateReleased) {
+		switch (m_SubState) {
 		case tBloodhoundClimb:
-			float step = m_launchVel;
-			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
-			Vector* pos = &m_vel;
+			float step = m_LaunchVel;
+			cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
+			Vector* pos = &Vel;
 			*pos = kart->GetVel();
-			pos->m_x += step * m_up.m_x;
-			pos->m_y += step * m_up.m_y;
-			pos->m_z += step * m_up.m_z;
-			m_f = Vector(0.0f, 0.0f, 0.0f);
-			m_t = Vector(0.0f, 0.0f, 0.0f);
-			m_l = Vector(0.0f, 0.0f, 0.0f);
-			m_w = Vector(0.0f, 0.0f, 0.0f);
+			pos->m_x += step * m_Up.m_x;
+			pos->m_y += step * m_Up.m_y;
+			pos->m_z += step * m_Up.m_z;
+			F = Vector(0.0f, 0.0f, 0.0f);
+			T = Vector(0.0f, 0.0f, 0.0f);
+			L = Vector(0.0f, 0.0f, 0.0f);
+			w = Vector(0.0f, 0.0f, 0.0f);
 			break;
 		}
 	}
@@ -431,22 +431,22 @@ int cWeaponBloodhound::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x482b00
 void cWeaponBloodhound::Render()
 {
-	if (m_state >= tWeaponStateReleased && m_subState > tBloodhoundLaunch) {
+	if (m_State >= tWeaponStateReleased && m_SubState > tBloodhoundLaunch) {
 		cObject::Render();
-		cRenderObject* placement = m_pRenderObject;
-		Vector pos = placement->m_pos;
-		Quaternion rot = placement->m_rot;
-		cBGRA colour = cWeaponBloodhound::m_EngineColour.m_c;
-		colour *= m_engineFlicker;
-		if (m_flare != -1) {
-			gTheGameManager.m_pEffectsManager->m_pFXFlares->SetBrightness(m_flare, m_engineFlicker);
+		cRenderObject* placement = pRenderObject;
+		Vector pos = placement->Pos;
+		Quaternion rot = placement->Rot;
+		cBGRA colour = cWeaponBloodhound::m_EngineColour.m_C;
+		colour *= m_EngineFlicker;
+		if (m_Flare != -1) {
+			gTheGameManager.pEffectsManager->m_pFXFlares->SetBrightness(m_Flare, m_EngineFlicker);
 		}
 
-		if (m_engineLevel > 0.0f) {
+		if (m_EngineLevel > 0.0f) {
 			int i;
-			sBhQuad* quad = m_exhaustQuads;
-			sBhQuad* prev = &m_exhaustQuads[7];
-			float* table = &m_ringOffsets[2];
+			sBhQuad* quad = m_ExhaustQuads;
+			sBhQuad* prev = &m_ExhaustQuads[7];
+			float* table = &m_RingOffsets[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
 				Vector top;
 				top.m_y = table[0];
@@ -456,7 +456,7 @@ void cWeaponBloodhound::Render()
 				Vector base = top;
 				base.m_x = 0.0f;
 				base.m_y = cWeaponBloodhound::m_FlareOffset.m_y;
-				base.m_z -= m_engineFlicker * 3.0f;
+				base.m_z -= m_EngineFlicker * 3.0f;
 				{
 					Matrix rotA;
 					rotA = rot;
@@ -468,23 +468,23 @@ void cWeaponBloodhound::Render()
 					base *= rotB;
 				}
 				top += pos;
-				quad->m_v[0].m_col = colour;
-				quad->m_v[1].m_col = colour;
-				quad->m_v[2].m_col = colour;
-				quad->m_v[0].m_pos = top;
+				quad->m_V[0].m_Col = colour;
+				quad->m_V[1].m_Col = colour;
+				quad->m_V[2].m_Col = colour;
+				quad->m_V[0].m_Pos = top;
 				base += pos;
-				quad->m_v[2].m_pos = base;
-				prev->m_v[1].m_pos = top;
-				if (m_newTextures != 0) {
+				quad->m_V[2].m_Pos = base;
+				prev->m_V[1].m_Pos = top;
+				if (m_NewTextures != 0) {
 					cRandom* rnd = cRandom::GetRandomWrapper();
-					float rand = rnd->m_float1.FUN_inline_Next();
+					float rand = rnd->m_Float1.FUN_inline_Next();
 					float scaledR = (rand - 1.0f) * 3.0f;
 					int pick = FloatToInt(scaledR);
 					if (pick > 2) {
 						pick = 0;
 					}
 
-					quad->m_texture = m_exhaustTextures[pick];
+					quad->m_Texture = m_ExhaustTextures[pick];
 				}
 
 				prev = quad;
@@ -492,41 +492,41 @@ void cWeaponBloodhound::Render()
 
 			for (i = 0; i < 8; i++) {
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(tPolygon, 0, &m_exhaustQuads[i], 100);
+				view->Caches[0]->Add(tPolygon, 0, &m_ExhaustQuads[i], 100);
 			}
 		}
 
-		m_newTextures = 0;
+		m_NewTextures = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
-	cAISupervisor* ai = gTheGameManager.m_pRaceManager->m_aiSupervisor;
+	cAISupervisor* ai = gTheGameManager.pRaceManager->m_pAiSupervisor;
 	cGeneralMobile* target = 0;
-	if (m_target != 0) {
-		if (m_target->m_racerFlags & 0x80) {
-			m_target = 0;
+	if (m_pTarget != 0) {
+		if (m_pTarget->m_RacerFlags & 0x80) {
+			m_pTarget = 0;
 		}
 		else {
-			target = (cGeneralMobile*) m_target->GetCurrentMobile();
+			target = (cGeneralMobile*) m_pTarget->GetCurrentMobile();
 		}
 	}
 
 	Vector dir;
 	dir.Set(m_matrix.Get(2), m_matrix.Get(5), m_matrix.Get(8));
 	Vector pos = *GetPos();
-	ai->FindNextPoint(&m_trackSection, &m_trackQuad, pos, dir, 1, 0, target);
-	sAIQuadRec* node = &m_trackSection->m_quads[m_trackQuad];
-	Vector aim = node->m_pos;
-	dir = node->m_dir;
+	ai->FindNextPoint(&m_pTrackSection, &m_TrackQuad, pos, dir, 1, 0, target);
+	sAIQuadRec* node = &m_pTrackSection->m_Quads[m_TrackQuad];
+	Vector aim = node->m_Pos;
+	dir = node->m_Dir;
 	Vector cross;
-	cross.Cross(m_up, dir);
+	cross.Cross(m_Up, dir);
 	cross.Normalise();
-	m_up.Cross(dir, cross);
-	m_up.Normalise();
-	aim.AddScaled(m_up, 2.0f);
+	m_Up.Cross(dir, cross);
+	m_Up.Normalise();
+	aim.AddScaled(m_Up, 2.0f);
 	aim.AddScaled(dir, 2.0f);
 	FlyTowardsPoint(aim, 0);
 	if (target != 0) {
@@ -544,18 +544,18 @@ int cWeaponBloodhound::TrackTarget()
 // FUNCTION: LEGORACERS2 0x483030
 int cWeaponBloodhound::AttackTarget()
 {
-	if (m_target == 0) {
+	if (m_pTarget == 0) {
 		return 1;
 	}
-	Vector aim = *((cGeneralMobile*) m_target->GetCurrentMobile())->GetPos();
+	Vector aim = *((cGeneralMobile*) m_pTarget->GetCurrentMobile())->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
 	FlyTowardsPoint(aim, 1);
 	Vector toAim = aim;
-	toAim -= m_pos;
+	toAim -= Pos;
 	float distSq = toAim.GetLengthSquared();
 	if (distSq < 3.0f) {
-		m_subState = tBloodhoundExplode;
-		m_target->ProcessMessage(LRMSG_HitByBloodhound, this);
+		m_SubState = tBloodhoundExplode;
+		m_pTarget->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
 	return 0;
 }
@@ -598,7 +598,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 	Vector up(0.0f, 1.0f, 0.0f);
 	ori.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(ori);
-	m_matrix = m_rot;
+	m_matrix = Rot;
 	float lowLimit = 0.7f;
 	float highLimit = 0.85f;
 	if (p_mode != 0) {
@@ -607,29 +607,29 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 	}
 	float step = cWeaponBloodhound::m_AccelVal * cMobilePhysics::DeltaTime;
 	if (dot < lowLimit) {
-		m_flySpeed = m_flySpeed - (step + step);
-		if (m_flySpeed < cWeaponBloodhound::m_MinSpeed) {
-			m_flySpeed = cWeaponBloodhound::m_MinSpeed;
+		m_FlySpeed = m_FlySpeed - (step + step);
+		if (m_FlySpeed < cWeaponBloodhound::m_MinSpeed) {
+			m_FlySpeed = cWeaponBloodhound::m_MinSpeed;
 		}
 	} else if (dot > highLimit) {
-		m_flySpeed = step + m_flySpeed;
-		if (m_flySpeed > cWeaponBloodhound::m_MaxSpeed) {
-			m_flySpeed = cWeaponBloodhound::m_MaxSpeed;
+		m_FlySpeed = step + m_FlySpeed;
+		if (m_FlySpeed > cWeaponBloodhound::m_MaxSpeed) {
+			m_FlySpeed = cWeaponBloodhound::m_MaxSpeed;
 		}
 	}
-	dir *= m_flySpeed;
-	m_vel = dir;
+	dir *= m_FlySpeed;
+	Vel = dir;
 }
 
 // FUNCTION: LEGORACERS2 0x483460
 void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCollInfo& p_phys)
 {
-	cObject* other = p_contact->m_objects[0]->m_owner;
+	cObject* other = p_contact->m_Objects[0]->pOwner;
 	if (this == other) {
-		other = p_contact->m_objects[1]->m_owner;
+		other = p_contact->m_Objects[1]->pOwner;
 	}
-	if (other == gpRaceData->m_pBaseTerrain || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
-		m_subState = tBloodhoundExplode;
+	if (other == gpRaceData->m_pBaseTerrain || other->pPhysicsObject->GetPhysicsGroup() == 0 || other->pPhysicsObject->GetPhysicsGroup() >= 0x400) {
+		m_SubState = tBloodhoundExplode;
 		other->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
 }
@@ -637,16 +637,16 @@ void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCol
 // FUNCTION: LEGORACERS2 0x4834c0
 int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 {
-	if (m_ownerRacer->m_mode != 1) {
+	if (m_pOwnerRacer->m_Mode != 1) {
 		return 0;
 	}
-	if (!(m_state > tWeaponStateSelecting)) {
+	if (!(m_State > tWeaponStateSelecting)) {
 		return 0;
 	}
-	if (m_target == 0) {
+	if (m_pTarget == 0) {
 		return 0;
 	}
-	p_target = m_target;
+	p_target = m_pTarget;
 	return 1;
 }
 

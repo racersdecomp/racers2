@@ -36,19 +36,19 @@ struct sInitAISupervisor : public sInitCObject { // PS2 name
 	int m_unk0x34;         // 0x34
 	int m_unk0x38;         // 0x38
 	int m_unk0x3c;         // 0x3c
-	int m_count;           // 0x40
+	int m_Count;           // 0x40
 };
 
 // Description of a cKillSphere (the common head, then the sphere at 0x34).
 struct sKillSphereDesc : public sInitCObject {
-	Vector m_pos;          // 0x34
-	float m_radius;       // 0x40
+	Vector m_Pos;          // 0x34
+	float m_Radius;       // 0x40
 };
 
 // Description of a cKillBox.
 struct sKillBoxDesc : public sInitCObject {
-	Vector m_pos;          // 0x34
-	Vector m_size;         // 0x40 full extents
+	Vector m_Pos;          // 0x34
+	Vector m_Size;         // 0x40 full extents
 };
 
 // Spherical kill volume. Registers with the supervisor unless the object is flagged 0x800000.
@@ -59,11 +59,11 @@ public:
 	cKillSphere(sKillSphereDesc* p_desc)
 		: cObject(tGeneral, p_desc, 0)
 	{
-		m_pos = p_desc->m_pos;
-		float r = p_desc->m_radius;
-		m_radius = r;
-		m_radiusSq = r * r;
-		m_group = p_desc->m_flags.LayerNumber;
+		m_Pos = p_desc->m_Pos;
+		float r = p_desc->m_Radius;
+		m_Radius = r;
+		m_RadiusSq = r * r;
+		m_Group = p_desc->State.LayerNumber;
 	}
 
 	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
@@ -73,10 +73,10 @@ public:
 	void ShutDownObject();      // unregister
 	int UpdateObject(float p_time); // development builds: draw the sphere
 
-	Vector m_pos;            // 0x58
-	float m_radius;         // 0x64
-	float m_radiusSq;       // 0x68
-	unsigned char m_group;  // 0x6c
+	Vector m_Pos;            // 0x58
+	float m_Radius;         // 0x64
+	float m_RadiusSq;       // 0x68
+	unsigned char m_Group;  // 0x6c
 };
 
 // Box-shaped kill volume (axis aligned). In development builds it builds a mesh of the box corners.
@@ -85,11 +85,11 @@ public:
 class cKillBox : public cObject {
 public:
 	cKillBox(sKillBoxDesc* p_desc)
-		: cObject(tGeneral, p_desc, 0), m_verts(0)
+		: cObject(tGeneral, p_desc, 0), m_pVerts(0)
 	{
-		m_pos = p_desc->m_pos;
-		m_size = p_desc->m_size;
-		m_group = p_desc->m_flags.LayerNumber;
+		m_Pos = p_desc->m_Pos;
+		m_Size = p_desc->m_Size;
+		m_Group = p_desc->State.LayerNumber;
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b6f30
@@ -101,11 +101,11 @@ public:
 
 	int PointInBox(const Vector& p_pos); // 1 if the point is inside the box
 
-	Vector m_pos;            // 0x58 centre
-	Vector m_size;           // 0x64 full extents
-	Vector m_halfSize;       // 0x70 half extents (set by InitialiseObject)
-	unsigned char m_group;  // 0x7c
-	Vector* m_verts;        // 0x80 8 corners, development builds only
+	Vector m_Pos;            // 0x58 centre
+	Vector m_Size;           // 0x64 full extents
+	Vector m_HalfSize;       // 0x70 half extents (set by InitialiseObject)
+	unsigned char m_Group;  // 0x7c
+	Vector* m_pVerts;        // 0x80 8 corners, development builds only
 };
 
 // Holds the kill volumes (64 of each). Found by name ("KillSphereSupervisor") by the volumes.
@@ -129,8 +129,8 @@ public:
 	void RemoveBox(cKillBox* p_box);        // remove
 	int TestPosition(const Vector& p_pos);            // 1 if the point is inside a sphere or a box
 
-	cKillSphere* m_spheres[64]; // 0x58
-	cKillBox* m_boxes[64];      // 0x158
+	cKillSphere* m_Spheres[64]; // 0x58
+	cKillBox* m_Boxes[64];      // 0x158
 };
 
 // VTABLE: LEGORACERS2 0x535e98
@@ -141,7 +141,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6df0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sKillSphereDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sKillSphereDesc*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cKillSphere((sKillSphereDesc*) p_desc);
 	}
@@ -155,7 +155,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6ea0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sKillBoxDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sKillBoxDesc*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cKillBox((sKillBoxDesc*) p_desc);
 	}
@@ -179,28 +179,28 @@ public:
 
 // One quad of a section's centre line, 0x24 bytes (9 floats).
 struct sAIQuadRec {
-	Vector m_pos;       // 0x00 centre of the quad
-	Vector m_dir;       // 0x0c direction along the track
-	float m_width0;    // 0x18
-	float m_width1;    // 0x1c
-	unsigned short m_slowDown; // 0x20 nonzero: lowers the AI speed limits in this quad (UNSURE-NAME)
+	Vector m_Pos;       // 0x00 centre of the quad
+	Vector m_Dir;       // 0x0c direction along the track
+	float m_Width0;    // 0x18
+	float m_Width1;    // 0x1c
+	unsigned short m_SlowDown; // 0x20 nonzero: lowers the AI speed limits in this quad (UNSURE-NAME)
 	unsigned short m_unk0x22;  // 0x22
 };
 
 // Description of a cAISection (common head, then these from 0x34).
 struct sInitAISection : public sInitCObject { // PS2 name
-	int m_index;          // 0x34 1-based index in the supervisor
-	int m_next[8];        // 0x38 successor section indices (0 = unused)
-	int m_prev[8];        // 0x58 predecessor section indices
-	short m_shortcut;     // 0x78 (cAISection::m_shortcut)
+	int m_Index;          // 0x34 1-based index in the supervisor
+	int m_Next[8];        // 0x38 successor section indices (0 = unused)
+	int m_Prev[8];        // 0x58 predecessor section indices
+	short m_Shortcut;     // 0x78 (cAISection::m_shortcut)
 	short m_unk0x7a;      // 0x7a
-	float m_speedLimit;   // 0x7c (cAISection::m_speedLimit)
-	sAIQuadRec m_quads[8]; // 0x80
+	float m_SpeedLimit;   // 0x7c (cAISection::m_speedLimit)
+	sAIQuadRec m_Quads[8]; // 0x80
 };
 
 // Description of a cAIQuad.
 struct sInitAIQuad : public sInitCObject { // PS2 name
-	Vector m_corners[4];   // 0x34
+	Vector m_Corners[4];   // 0x34
 	Vector m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
 	short m_unk0x96;      // 0x96 changed from 1 to 100 by cAIQuad::InitialiseObject
@@ -218,14 +218,14 @@ public:
 
 	void InitialiseObject();      // copy the description, register with the supervisor
 
-	cAISupervisor* m_supervisor; // 0x58
-	int m_index;                 // 0x5c 1-based
-	int m_next[8];               // 0x60 successor indices (compact: unused entries are 0)
-	int m_prev[8];               // 0x80 predecessor indices
-	short m_shortcut;            // 0xa0 nonzero: branch taken only by agents that ask for it, else avoided. UNSURE-NAME
+	cAISupervisor* m_pSupervisor; // 0x58
+	int m_Index;                 // 0x5c 1-based
+	int m_Next[8];               // 0x60 successor indices (compact: unused entries are 0)
+	int m_Prev[8];               // 0x80 predecessor indices
+	short m_Shortcut;            // 0xa0 nonzero: branch taken only by agents that ask for it, else avoided. UNSURE-NAME
 	short m_unk0xa2;             // 0xa2 copied from the description, never read
-	float m_speedLimit;          // 0xa4 speed limit of the section (cCarAIObject). UNSURE-NAME
-	sAIQuadRec m_quads[8];       // 0xa8
+	float m_SpeedLimit;          // 0xa4 speed limit of the section (cCarAIObject). UNSURE-NAME
+	sAIQuadRec m_Quads[8];       // 0xa8
 };
 
 // A cAIQuad corner: a Vector whose default constructor copies DefaultPosition. The type makes
@@ -251,8 +251,8 @@ public:
 	void ShutDownObject();      // development builds: release it
 	void MakeModel();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
 
-	cModel* m_model;          // 0x58
-	sAIQuadCorner m_corners[4]; // 0x5c each starts as DefaultPosition (member-array construction loop)
+	cModel* m_pModel;          // 0x58
+	sAIQuadCorner m_Corners[4]; // 0x5c each starts as DefaultPosition (member-array construction loop)
 	Vector m_unk0x8c;          // 0x8c copied from the description at 0x64, never read
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
@@ -298,15 +298,15 @@ public:
 	int RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int p_depth); // steps forwards from p_from to p_to, 9 = not found
 	int RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int p_depth); // steps backwards
 
-	int m_count;                      // 0x58 number of sections
-	cAISection* m_sections[256];      // 0x5c
+	int m_Count;                      // 0x58 number of sections
+	cAISection* m_Sections[256];      // 0x5c
 	int m_unk0x45c;                   // 0x45c description 0x3c, never read
 	int m_unk0x460;                   // 0x460 description 0x38, never read
 	char m_unk0x464[0x400];           // 0x464
 	int m_unk0x864;                   // 0x864 description 0x34, never read
-	float m_scratch[8];               // 0x868 AdvanceSection's per-neighbour scores
-	int m_agentCount;                 // 0x888
-	cAIObject* m_agents[32];           // 0x88c
+	float m_Scratch[8];               // 0x868 AdvanceSection's per-neighbour scores
+	int m_AgentCount;                 // 0x888
+	cAIObject* m_Agents[32];           // 0x88c
 	void ResetObject(cGeneralMobile* p_object); // PS2-DECL: no PC code
 };
 
@@ -327,7 +327,7 @@ public:
 	{
 		if (p_c < 2) {
 			sInitAISupervisor* desc = (sInitAISupervisor*) p_buffer;
-			sprintf(desc->m_name.m_name, "AI Supervisor Layer %i", desc->m_flags.LayerNumber);
+			sprintf(desc->ObjName.Name, "AI Supervisor Layer %i", desc->State.LayerNumber);
 			return 1;
 		}
 
@@ -343,7 +343,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6d20
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sInitAISection*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitAISection*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cAISection((sInitAISection*) p_desc);
 	}

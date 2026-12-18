@@ -56,64 +56,64 @@ const Vector g_carSelectDirection1 = Vector(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42b690
 cCarSelect::cCarSelect()
-	: cHudWidget(-1), m_cameraHandle(-1), m_unk0x48(0), m_count(0), m_current(0), m_camera(0),
-	  m_view(0), m_scene(0), m_sceneHandle(-1), m_size(0.0f, 0.0f), m_pos(0.0f, 0.0f)
+	: cHudWidget(-1), m_CameraHandle(-1), m_unk0x48(0), m_Count(0), m_Current(0), m_pCamera(0),
+	  m_pView(0), m_pScene(0), m_SceneHandle(-1), m_Size(0.0f, 0.0f), m_Pos(0.0f, 0.0f)
 {
 	for (int i = 0; i < 2; i++) {
-		m_lights[i] = 0;
-		m_lightHandles[i] = -1;
+		m_Lights[i] = 0;
+		m_LightHandles[i] = -1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42b710
 void cCarSelect::Initialise(cFont* p_font)
 {
-	m_font = p_font;
+	pFont = p_font;
 	cCarDisplay* view = new cCarDisplay;
-	m_view = view;
+	m_pView = view;
 	view->Initialise();
 }
 
 // FUNCTION: LEGORACERS2 0x42b770
 void cCarSelect::ShutDown()
 {
-	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
-		m_cameraHandle = -1;
+	if (m_CameraHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnCamera3D(m_pCamera, m_CameraHandle);
+		m_CameraHandle = -1;
 	}
 
 	RemoveLights();
-	m_view->ShutDown();
-	delete m_view;
+	m_pView->ShutDown();
+	delete m_pView;
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
 void cCarSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
+	Id = p_id;
+	Wrap = p_wrap;
 	m_unk0x48 = p_flag;
-	m_count = 0;
-	m_current = 0;
-	m_cameraHandle = gTheGameManager.m_pSecondaryManager->GetCamera3D(m_camera);
-	m_size = CarSelectViewPortSize;
-	m_size *= p_scale;
-	float halfHeight = m_size.m_y * 0.5f;
-	m_pos = p_pos;
-	m_pos.m_y = halfHeight + m_pos.m_y;
+	m_Count = 0;
+	m_Current = 0;
+	m_CameraHandle = gTheGameManager.pSecondaryManager->GetCamera3D(m_pCamera);
+	m_Size = CarSelectViewPortSize;
+	m_Size *= p_scale;
+	float halfHeight = m_Size.m_Y * 0.5f;
+	m_Pos = p_pos;
+	m_Pos.m_Y = halfHeight + m_Pos.m_Y;
 	if (p_build) {
 		SetUpLights();
 	}
 
-	m_view->m_unk0x04 = (char*) gTheGameManager.m_pSecondaryManager->m_pUniqueBlocksManager;
-	SetUpViewPort(m_pos, m_size);
+	m_pView->m_unk0x04 = (char*) gTheGameManager.pSecondaryManager->pUniqueBlocksManager;
+	SetUpViewPort(m_Pos, m_Size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sPoint centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
-		SetUpArrowOverlays(centre, centre.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays(centre, centre.m_X - HudMin().m_X, -1, 1.0f);
 	}
 
 	FindMenuItemBounds();
@@ -122,16 +122,16 @@ void cCarSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_flag,
 // FUNCTION: LEGORACERS2 0x42b900
 void cCarSelect::AddCar(sBrickCreationWrapper* p_model)
 {
-	m_models[m_count] = p_model;
-	m_count = m_count + 1;
+	m_Models[m_Count] = p_model;
+	m_Count = m_Count + 1;
 }
 
 // FUNCTION: LEGORACERS2 0x42b920
 void cCarSelect::SetCurrCar(int p_index)
 {
-	m_current = p_index;
+	m_Current = p_index;
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	m_view->SetNewCar(m_models[m_current], CarSelectPos, rot, 1);
+	m_pView->SetNewCar(m_Models[m_Current], CarSelectPos, rot, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
@@ -141,33 +141,33 @@ int cCarSelect::Update(int& p_out, const sEdgeControlData& p_input)
 	if (!m_unk0x48) {
 		int step = UpdateArrows(p_input, 1);
 		if (step) {
-			int cur = m_current;
+			int cur = m_Current;
 			int start = cur;
 			do {
-				m_current = cur + step;
-				cur = m_current;
+				m_Current = cur + step;
+				cur = m_Current;
 				if (cur < 0) {
-					if (m_wrap) {
-						cur = m_count - 1;
-						m_current = cur;
+					if (Wrap) {
+						cur = m_Count - 1;
+						m_Current = cur;
 					}
 					else {
-						m_current = 0;
+						m_Current = 0;
 					}
 				}
 				else {
-					int last = m_count - 1;
+					int last = m_Count - 1;
 					if (cur > last) {
-						cur = m_wrap ? 0 : last;
-						m_current = cur;
+						cur = Wrap ? 0 : last;
+						m_Current = cur;
 					}
 				}
-				cur = m_current;
-			} while (m_models[cur]->m_count == 0 && cur != start);
+				cur = m_Current;
+			} while (m_Models[cur]->ActiveBricks == 0 && cur != start);
 
-			if (m_current != start) {
+			if (m_Current != start) {
 				Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-				m_view->SetNewCar(m_models[m_current], CarSelectPos, rot, 1);
+				m_pView->SetNewCar(m_Models[m_Current], CarSelectPos, rot, 1);
 				p_out = 3;
 			}
 		}
@@ -184,13 +184,13 @@ void cCarSelect::End()
 	}
 
 	cMenuItem::End();
-	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
-		m_cameraHandle = -1;
+	if (m_CameraHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnCamera3D(m_pCamera, m_CameraHandle);
+		m_CameraHandle = -1;
 	}
 
 	RemoveLights();
-	m_view->DestroyCar();
+	m_pView->DestroyCar();
 }
 
 // FUNCTION: LEGORACERS2 0x42bb00
@@ -198,17 +198,17 @@ void cCarSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	sPoint size = p_max;
-	size.m_x = size.m_x - p_min.m_x;
-	size.m_y = size.m_y - p_min.m_y;
-	if (size.m_x > m_size.m_x) {
-		size.m_x = m_size.m_x;
+	size.m_X = size.m_X - p_min.m_X;
+	size.m_Y = size.m_Y - p_min.m_Y;
+	if (size.m_X > m_Size.m_X) {
+		size.m_X = m_Size.m_X;
 	}
 
-	if (size.m_y > m_size.m_y) {
-		size.m_y = m_size.m_y;
+	if (size.m_Y > m_Size.m_Y) {
+		size.m_Y = m_Size.m_Y;
 	}
 
-	SetUpViewPort(m_pos, size);
+	SetUpViewPort(m_Pos, size);
 }
 
 // FUNCTION: LEGORACERS2 0x42bb90
@@ -217,29 +217,29 @@ void cCarSelect::FindMenuItemBounds()
 	sPoint min;
 	sPoint max;
 	cMenuItem::FindMenuItemBounds();
-	min.m_x = (float) gpDisplayChars->m_width;
-	max.m_x = (float) gpDisplayChars->m_height;
-	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
-		float invW = 1.0f / min.m_x;
-		max.m_x = 1.0f / max.m_x;
-		min.m_x = m_camera->m_windowCoords.m_x * invW;
-		min.m_y = m_camera->m_windowCoords.m_y * max.m_x;
-		sPoint size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
+	min.m_X = (float) gpDisplayChars->m_Width;
+	max.m_X = (float) gpDisplayChars->m_Height;
+	if (min.m_X >= 0.001f && max.m_X >= 0.001f) {
+		float invW = 1.0f / min.m_X;
+		max.m_X = 1.0f / max.m_X;
+		min.m_X = m_pCamera->WindowCoords.X * invW;
+		min.m_Y = m_pCamera->WindowCoords.Y * max.m_X;
+		sPoint size(invW * m_pCamera->WindowCoords.Width, m_pCamera->WindowCoords.Height * max.m_X);
 		size += min;
-		if (min.m_x < HudMin().m_x) {
-			HudMin().m_x = min.m_x;
+		if (min.m_X < HudMin().m_X) {
+			HudMin().m_X = min.m_X;
 		}
 
-		if (min.m_y < HudMin().m_y) {
-			HudMin().m_y = min.m_y;
+		if (min.m_Y < HudMin().m_Y) {
+			HudMin().m_Y = min.m_Y;
 		}
 
-		if (size.m_x > HudMax().m_x) {
-			HudMax().m_x = size.m_x;
+		if (size.m_X > HudMax().m_X) {
+			HudMax().m_X = size.m_X;
 		}
 
-		if (size.m_y > HudMax().m_y) {
-			HudMax().m_y = size.m_y;
+		if (size.m_Y > HudMax().m_Y) {
+			HudMax().m_Y = size.m_Y;
 		}
 	}
 }
@@ -247,52 +247,52 @@ void cCarSelect::FindMenuItemBounds()
 // FUNCTION: LEGORACERS2 0x42bc90
 int cCarSelect::GetCCData(sBrickCreationWrapper*& p_out)
 {
-	p_out = m_models[m_current];
-	return m_current;
+	p_out = m_Models[m_Current];
+	return m_Current;
 }
 
 // FUNCTION: LEGORACERS2 0x42bcb0
 void cCarSelect::SetUpLights()
 {
-	if (m_sceneHandle == -1) {
-		m_sceneHandle = gTheGameManager.m_pSecondaryManager->GetAmbientLight(m_scene);
+	if (m_SceneHandle == -1) {
+		m_SceneHandle = gTheGameManager.pSecondaryManager->GetAmbientLight(m_pScene);
 	}
 
 	for (int i = 0; i < 2; i++) {
-		if (m_lightHandles[i] == -1) {
-			cSecondaryManager* res = gTheGameManager.m_pSecondaryManager;
-			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
+		if (m_LightHandles[i] == -1) {
+			cSecondaryManager* res = gTheGameManager.pSecondaryManager;
+			m_LightHandles[i] = res->GetDirectionalLight(m_Lights[i]);
 		}
 	}
 
-	m_scene->m_desc.m_colour = g_carSelectSceneColour;
-	m_scene->SetLightInfo();
-	m_lights[0]->m_ambient = g_carSelectAmbient0;
-	m_lights[0]->m_diffuse = g_carSelectDiffuse0;
-	m_lights[0]->m_specular = g_carSelectSpecular0;
-	m_lights[0]->m_direction = g_carSelectDirection0;
-	m_lights[0]->SwitchLight(1);
-	m_lights[0]->SetLightInfo();
-	m_lights[1]->m_ambient = g_carSelectAmbient1;
-	m_lights[1]->m_diffuse = g_carSelectDiffuse1;
-	m_lights[1]->m_specular = g_carSelectSpecular1;
-	m_lights[1]->m_direction = g_carSelectDirection1;
-	m_lights[1]->SwitchLight(1);
-	m_lights[1]->SetLightInfo();
+	m_pScene->Desc.Colour = g_carSelectSceneColour;
+	m_pScene->SetLightInfo();
+	m_Lights[0]->AmbientColour = g_carSelectAmbient0;
+	m_Lights[0]->DiffuseColour = g_carSelectDiffuse0;
+	m_Lights[0]->SpecularColour = g_carSelectSpecular0;
+	m_Lights[0]->Direction = g_carSelectDirection0;
+	m_Lights[0]->SwitchLight(1);
+	m_Lights[0]->SetLightInfo();
+	m_Lights[1]->AmbientColour = g_carSelectAmbient1;
+	m_Lights[1]->DiffuseColour = g_carSelectDiffuse1;
+	m_Lights[1]->SpecularColour = g_carSelectSpecular1;
+	m_Lights[1]->Direction = g_carSelectDirection1;
+	m_Lights[1]->SwitchLight(1);
+	m_Lights[1]->SetLightInfo();
 }
 
 // FUNCTION: LEGORACERS2 0x42bea0
 void cCarSelect::RemoveLights()
 {
-	if (m_sceneHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnAmbientLight(m_scene, m_sceneHandle);
-		m_sceneHandle = -1;
+	if (m_SceneHandle != -1) {
+		gTheGameManager.pSecondaryManager->ReturnAmbientLight(m_pScene, m_SceneHandle);
+		m_SceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
-		if (m_lightHandles[i] != -1) {
-			gTheGameManager.m_pSecondaryManager->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
-			m_lightHandles[i] = -1;
+		if (m_LightHandles[i] != -1) {
+			gTheGameManager.pSecondaryManager->ReturnDirectionalLight(m_Lights[i], m_LightHandles[i]);
+			m_LightHandles[i] = -1;
 		}
 	}
 }
@@ -302,20 +302,20 @@ void cCarSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 {
 	Vector target;
 	Vector eye;
-	if (m_camera) {
-		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
+	if (m_pCamera) {
+		if (p_size.m_X >= 0.01f && p_size.m_Y >= 0.01f) {
 			{
 				sPoint corner = p_size;
 				corner *= -0.5f;
 				corner += p_pos;
-				float screenWidth = (float) gpDisplayChars->m_width;
-				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(cRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
-					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
+				float screenWidth = (float) gpDisplayChars->m_Width;
+				float screenHeight = (float) gpDisplayChars->m_Height;
+				m_pCamera->SetDimensions(cRect(FloatToInt(corner.m_X * screenWidth), FloatToInt(corner.m_Y * screenHeight),
+					FloatToInt(screenWidth * p_size.m_X), FloatToInt(screenHeight * p_size.m_Y)));
 			}
 			float fov = g_unk0x53063c;
-			m_camera->m_fov = fov;
-			m_camera->SetCameraActive();
+			m_pCamera->Zoom = fov;
+			m_pCamera->SetCameraActive();
 			target = g_carSelectTarget;
 			target += g_carSelectTargetOffset;
 			eye = g_carSelectTarget;
@@ -324,11 +324,11 @@ void cCarSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
-				m_camera->PointAtThereFromHere(eye, target, up);
+				m_pCamera->PointAtThereFromHere(eye, target, up);
 			}
 		}
 		else {
-			m_camera->m_cameraIsActive = 0;
+			m_pCamera->CameraIsActive = 0;
 		}
 	}
 }

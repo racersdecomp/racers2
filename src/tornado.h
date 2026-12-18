@@ -18,19 +18,19 @@ struct sTornadoVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sTornadoVertex() {}
 
-	Vector m_pos;       // 0x00
-	cBGRA m_col;        // 0x0c
-	float m_u;          // 0x10
-	float m_v;          // 0x14
+	Vector m_Pos;       // 0x00
+	cBGRA m_Col;        // 0x0c
+	float m_U;          // 0x10
+	float m_V;          // 0x14
 };
 
 // The first two fields of a quad, in a base with its own constructor (two constructors write the quad, which fixes the
 // order of the vector-constructor pushes). Which two fields formed the original sub-object is a guess.
 struct sTornadoQuadHead {
-	sTornadoQuadHead(int p_type) : m_type(p_type) {}
+	sTornadoQuadHead(int p_type) : m_Type(p_type) {}
 
-	int m_type;           // 0x00 sPrimitive type (UNSURE-NAME)
-	int m_blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
+	int m_Type;           // 0x00 sPrimitive type (UNSURE-NAME)
+	int m_Blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
 };
 // One quad of the funnel / the whisps (0x70 bytes), queued to the renderer as a primitive.
 // SIZE 0x70
@@ -38,30 +38,30 @@ struct sTornadoQuad : public sTornadoQuadHead {
 	// Unit texture coordinates. UNSURE-NAME
 	void SetUnitUVs()
 	{
-		m_v[0].m_u = 0.0f;
-		m_v[1].m_u = 1.0f;
-		m_v[2].m_u = 0.0f;
-		m_v[3].m_u = 1.0f;
-		m_v[0].m_v = 0.0f;
-		m_v[1].m_v = 0.0f;
-		m_v[2].m_v = 1.0f;
-		m_v[3].m_v = 1.0f;
+		m_V[0].m_U = 0.0f;
+		m_V[1].m_U = 1.0f;
+		m_V[2].m_U = 0.0f;
+		m_V[3].m_U = 1.0f;
+		m_V[0].m_V = 0.0f;
+		m_V[1].m_V = 0.0f;
+		m_V[2].m_V = 1.0f;
+		m_V[3].m_V = 1.0f;
 	}
 	// All four vertex colours from one colour taken by value (PS2 copies it into a parameter temporary, then reads it
 	// back byte by byte for each vertex). UNSURE-NAME
 	void SetColour(cBGRA p_col)
 	{
-		m_v[0].m_col = p_col;
-		m_v[1].m_col = p_col;
-		m_v[2].m_col = p_col;
-		m_v[3].m_col = p_col;
+		m_V[0].m_Col = p_col;
+		m_V[1].m_Col = p_col;
+		m_V[2].m_Col = p_col;
+		m_V[3].m_Col = p_col;
 	}
-	sTornadoQuad() : sTornadoQuadHead(2), m_flags(0) {}
+	sTornadoQuad() : sTornadoQuadHead(2), m_Flags(0) {}
 
-	short m_flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
+	short m_Flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
 	short m_unk0x0a;         // 0x0a
-	int m_texture;           // 0x0c
-	sTornadoVertex m_v[4];   // 0x10
+	int m_Texture;           // 0x0c
+	sTornadoVertex m_V[4];   // 0x10
 };
 
 // UNSURE-NAME: the tornado's sub-state m_subState (the pickup base declares it int).
@@ -107,25 +107,25 @@ public:
 	static const float m_ReleaseTime; // 0x533838
 	static const float m_FadeTime;    // 0x53383c
 
-	float m_phaseTime;               // 0x194 seconds in the sub-state (UNSURE-NAME)
-	Vector m_centre;                 // 0x198 foot of the funnel: pulls racers and objects (UNSURE-NAME)
-	float m_whorlSize;               // 0x1a4 funnel size (UNSURE-NAME)
-	float m_whorlSizeRate;           // 0x1a8 size change per second (UNSURE-NAME)
-	float m_frameTime;               // 0x1ac fraction of the next texture frame (UNSURE-NAME)
-	int m_frame;                     // 0x1b0 funnel texture frame, 0 - 15 (UNSURE-NAME)
-	float m_swayAngle;               // 0x1b4 sway of the ring centres (UNSURE-NAME)
-	float m_ringAngle;               // 0x1b8 spin of the funnel rings (UNSURE-NAME)
-	float m_bobAngle;                // 0x1bc vertical wobble of ring and whisp points (UNSURE-NAME)
-	float m_whispAngles[7];          // 0x1c0 start angle of each level's whisps (UNSURE-NAME)
-	sTornadoQuad m_whorlQuads[112];  // 0x1dc funnel: 7 rings of 16 (UNSURE-NAME)
-	int m_whorlTextures[16];         // 0x32dc (UNSURE-NAME)
-	sTornadoQuad m_whispQuads[42];   // 0x331c 7 levels of 6 (UNSURE-NAME)
-	int m_whispTextures[6];          // 0x457c (UNSURE-NAME)
-	unsigned int m_attachFlags;      // 0x4594 bit 0: the funnel follows the kart (UNSURE-NAME)
-	cSoundVoice* m_growSound;        // 0x4598 "Grow" (UNSURE-NAME)
-	cSoundVoice* m_loopSound;        // 0x459c "Loop" (UNSURE-NAME)
-	cSoundVoice* m_fadeSound;        // 0x45a0 "Fade" (UNSURE-NAME)
-	cSoundVoice* m_dropSound;        // 0x45a4 "Drop" (UNSURE-NAME)
+	float m_PhaseTime;               // 0x194 seconds in the sub-state (UNSURE-NAME)
+	Vector m_Centre;                 // 0x198 foot of the funnel: pulls racers and objects (UNSURE-NAME)
+	float m_WhorlSize;               // 0x1a4 funnel size (UNSURE-NAME)
+	float m_WhorlSizeRate;           // 0x1a8 size change per second (UNSURE-NAME)
+	float m_FrameTime;               // 0x1ac fraction of the next texture frame (UNSURE-NAME)
+	int m_Frame;                     // 0x1b0 funnel texture frame, 0 - 15 (UNSURE-NAME)
+	float m_SwayAngle;               // 0x1b4 sway of the ring centres (UNSURE-NAME)
+	float m_RingAngle;               // 0x1b8 spin of the funnel rings (UNSURE-NAME)
+	float m_BobAngle;                // 0x1bc vertical wobble of ring and whisp points (UNSURE-NAME)
+	float m_WhispAngles[7];          // 0x1c0 start angle of each level's whisps (UNSURE-NAME)
+	sTornadoQuad m_WhorlQuads[112];  // 0x1dc funnel: 7 rings of 16 (UNSURE-NAME)
+	int m_WhorlTextures[16];         // 0x32dc (UNSURE-NAME)
+	sTornadoQuad m_WhispQuads[42];   // 0x331c 7 levels of 6 (UNSURE-NAME)
+	int m_WhispTextures[6];          // 0x457c (UNSURE-NAME)
+	unsigned int m_AttachFlags;      // 0x4594 bit 0: the funnel follows the kart (UNSURE-NAME)
+	cSoundVoice* m_pGrowSound;        // 0x4598 "Grow" (UNSURE-NAME)
+	cSoundVoice* m_pLoopSound;        // 0x459c "Loop" (UNSURE-NAME)
+	cSoundVoice* m_pFadeSound;        // 0x45a0 "Fade" (UNSURE-NAME)
+	cSoundVoice* m_pDropSound;        // 0x45a4 "Drop" (UNSURE-NAME)
 };
 
 #endif // TORNADO_H

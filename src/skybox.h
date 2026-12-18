@@ -7,7 +7,7 @@
 // The sky box's object description (UNSURE-NAME, no PS2 ctor symbol): the sInitCObject head, then the model file name at 0x34 (the
 // original passes that address as the sFileName& of CreateRenderObject).
 struct sInitSkyBox : public sInitCObject {
-	sFileName m_model; // 0x34
+	sFileName m_Model; // 0x34
 };
 
 // Sky box object ("cSkyBox"), 0x5c bytes. Unit 0x4e8e80 - 0x4e9400.

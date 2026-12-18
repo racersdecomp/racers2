@@ -99,26 +99,26 @@ void cLegoCheatDetector::Initialise()
 	// Both bounds strength-reduce to &cLegoCheatDetector::m_pLegoCheatInits[16], i.e. the address of g_cheatSwitch.
 	for (int i = 0; i < 16; i++) {
 		if (i >= (int) (sizeof(cLegoCheatDetector::m_pLegoCheatInits) / sizeof(cLegoCheatDetector::m_pLegoCheatInits[0]))) {
-			m_LegoCheats[i].m_begin = 0;
-			m_LegoCheats[i].m_last = 0;
+			m_LegoCheats[i].m_pBegin = 0;
+			m_LegoCheats[i].m_pLast = 0;
 		}
 		else {
 			const sComboStep* step = cLegoCheatDetector::m_pLegoCheatInits[i];
-			m_LegoCheats[i].m_begin = step;
-			while (step->m_key >= 0) {
+			m_LegoCheats[i].m_pBegin = step;
+			while (step->m_Key >= 0) {
 				step++;
 			}
-			m_LegoCheats[i].m_last = step;
+			m_LegoCheats[i].m_pLast = step;
 		}
 	}
-	m_active = 0;
+	m_CheatsActivated = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x417630
 void cLegoCheatDetector::Clear()
 {
-	m_head = -1;
-	m_tail = -1;
+	m_FirstButtonPressIndex = -1;
+	m_LastButtonPressIndex = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x417640
@@ -127,8 +127,8 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 	sEdgeControlData rec;
 	rec.EdgeAxesBits = 0;
 	rec.AxesBits = 0;
-	rec.m_pressed = 0;
-	rec.m_buttons = 0;
+	rec.EdgeButtons = 0;
+	rec.Buttons = 0;
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
 			if (p_input->IsControllerActive(i)) {
@@ -143,9 +143,9 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 				}
 			}
 		}
-		else if (rec.m_pressed != 0) {
+		else if (rec.EdgeButtons != 0) {
 			for (int i = 0; i < 16; i++) {
-				if (rec.m_pressed & (1 << i)) {
+				if (rec.EdgeButtons & (1 << i)) {
 					StoreButtonPress(i, 0);
 					return;
 				}
@@ -157,47 +157,47 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 // FUNCTION: LEGORACERS2 0x417700
 void cLegoCheatDetector::StoreButtonPress(int p_key, int p_stick)
 {
-	if (m_head == -1) {
-		m_head = 0;
-		m_tail = 0;
+	if (m_FirstButtonPressIndex == -1) {
+		m_FirstButtonPressIndex = 0;
+		m_LastButtonPressIndex = 0;
 	}
 	else {
-		m_tail++;
-		if (m_tail >= 20) {
-			m_tail = 0;
+		m_LastButtonPressIndex++;
+		if (m_LastButtonPressIndex >= 20) {
+			m_LastButtonPressIndex = 0;
 		}
-		if (m_tail == m_head) {
-			m_head++;
+		if (m_LastButtonPressIndex == m_FirstButtonPressIndex) {
+			m_FirstButtonPressIndex++;
 		}
-		if (m_head >= 20) {
-			m_head = 0;
+		if (m_FirstButtonPressIndex >= 20) {
+			m_FirstButtonPressIndex = 0;
 		}
 	}
-	sInputHistoryEntry* entry = &m_history[m_tail];
-	entry->m_key = p_key;
+	sInputHistoryEntry* entry = &m_ButtonPresses[m_LastButtonPressIndex];
+	entry->m_Key = p_key;
 	entry->m_unk0x04 = p_stick;
-	entry->m_time = GetCurrentTimeInSeconds();
+	entry->m_Time = GetCurrentTimeInSeconds();
 	CheckForCheatsActivated();
 }
 
 // FUNCTION: LEGORACERS2 0x417790
 void cLegoCheatDetector::CheckForCheatsActivated()
 {
-	if (m_tail != -1) {
+	if (m_LastButtonPressIndex != -1) {
 		float now = GetCurrentTimeInSeconds();
-		const sComboStep** last = &m_LegoCheats[0].m_last;
+		const sComboStep** last = &m_LegoCheats[0].m_pLast;
 		int i = 0;
 		do {
 			if (last[-1] != 0) {
-				int index = m_tail;
+				int index = m_LastButtonPressIndex;
 				const sComboStep* step = *last - 1;
 				int repeat = 0;
-				int count = step->m_count;
+				int count = step->m_Count;
 				float previous = now;
 				float time;
 				while (1) {
-					if (m_history[index].m_key == step->m_key && m_history[index].m_unk0x04 == step->m_unk0x08
-						&& (time = m_history[index].m_time, now - time <= 10.0f)) {
+					if (m_ButtonPresses[index].m_Key == step->m_Key && m_ButtonPresses[index].m_unk0x04 == step->m_unk0x08
+						&& (time = m_ButtonPresses[index].m_Time, now - time <= 10.0f)) {
 						float limit;
 						if (repeat) {
 							limit = 0.3f;
@@ -216,13 +216,13 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 								ActivateCheat((eLegoCheats) i);
 								return;
 							}
-							count = step->m_count;
+							count = step->m_Count;
 							repeat = 0;
 						}
 						else {
 							repeat = 1;
 						}
-						if (index == m_head) {
+						if (index == m_FirstButtonPressIndex) {
 							break;
 						}
 						index--;
@@ -244,34 +244,34 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 // FUNCTION: LEGORACERS2 0x4178a0
 void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 {
-	if (gpRaceData->m_adventureMode != 0 && gTheGameManager.m_pStoryManager->ActivateCheat(p_cheat) != 0) {
+	if (gpRaceData->AdventureMode != 0 && gTheGameManager.pStoryManager->ActivateCheat(p_cheat) != 0) {
 		goto notify;
 	}
 	switch (p_cheat) {
 	case tLegoCheatAwardEverything:
 	case tLegoCheatUnlockAllTracks:
-		gpGameData->m_trackLockData.UnlockAll();
+		gpGameData->m_TrackLockData.UnlockAll();
 		if (p_cheat == tLegoCheatAwardEverything) {
-			gpGameData->m_carLockData.UnlockAll();
+			gpGameData->m_CarLockData.UnlockAll();
 		}
-		m_active |= 1 << p_cheat;
+		m_CheatsActivated |= 1 << p_cheat;
 		break;
 	case tLegoCheatUnlockBonusGames:
-		gpGameData->m_trackLockData.UnlockAllBonuses();
-		m_active |= 1 << tLegoCheatUnlockBonusGames;
+		gpGameData->m_TrackLockData.UnlockAllBonuses();
+		m_CheatsActivated |= 1 << tLegoCheatUnlockBonusGames;
 		break;
 	case tLegoCheatUnlockArctic:
 	case tLegoCheatUnlockDino:
 	case tLegoCheatUnlockMars:
 	case tLegoCheatUnlockXalax: {
-		cTrackLockData* manager = &gpGameData->m_trackLockData;
+		cTrackLockData* manager = &gpGameData->m_TrackLockData;
 		int device = p_cheat - 4;
 		if (manager->IsControllerActive(device)) {
 			return;
 		}
 		manager->UnlockWorld(device);
 		manager->UnlockAllTracksForUnlockedWorlds(1, 0);
-		m_active |= 1 << p_cheat;
+		m_CheatsActivated |= 1 << p_cheat;
 		break;
 	}
 	case tLegoCheatBeMartian:
@@ -283,12 +283,12 @@ void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 			return;
 		}
 		unsigned int bit = 1 << p_cheat;
-		unsigned int active = m_active;
+		unsigned int active = m_CheatsActivated;
 		if (bit & active) {
-			m_active = ~bit & active;
+			m_CheatsActivated = ~bit & active;
 		}
 		else {
-			m_active = active | bit;
+			m_CheatsActivated = active | bit;
 		}
 		break;
 	}
@@ -296,7 +296,7 @@ void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 		return;
 	}
 notify:
-	cSoundVoice* ui = gTheGameManager.m_pSecondaryManager->m_pSounds[4]; // 0x164: a sound voice of the game flow
+	cSoundVoice* ui = gTheGameManager.pSecondaryManager->pSounds[4]; // 0x164: a sound voice of the game flow
 	ui->StopSound();
 	ui->StartSound();
 }

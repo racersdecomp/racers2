@@ -20,32 +20,32 @@ scList16 scAABBtree::TriList;
 // (0x508e10), so neither is annotated.
 inline scList16::scList16()
 {
-	m_capacity = 500;
+	m_Capacity = 500;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_pool = (unsigned int*) mm->GetMemory(m_capacity * 4, "New list of UINT16s.");
-	m_end = (unsigned short*) (m_pool + 0xffff); // 0x3fffc bytes past m_pool
-	m_unique = 1;
-	m_count = 0;
-	m_first = 0xffff;
+	m_pPool = (unsigned int*) mm->GetMemory(m_Capacity * 4, "New list of UINT16s.");
+	m_pEnd = (unsigned short*) (m_pPool + 0xffff); // 0x3fffc bytes past m_pool
+	m_Unique = 1;
+	m_Count = 0;
+	m_First = 0xffff;
 }
 
 inline scList16::~scList16()
 {
-	if (m_pool) {
+	if (m_pPool) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_pool);
+		mm->FreeMemory(m_pPool);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x508e50
 void scAABBtree::Delete()
 {
-	if (m_nodes) {
+	if (m_pNodes) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_nodes);
+		mm->FreeMemory(m_pNodes);
 	}
 
-	m_mesh.Delete();
+	m_Mesh.Delete();
 	Reset();
 }
 
@@ -59,101 +59,101 @@ scAABBtree::~scAABBtree()
 // FUNCTION: LEGORACERS2 0x508ee0
 void scAABBtree::GetSubdivisionInfo()
 {
-	m_min.m_x = m_center.m_x - m_halfExtents.m_x;
-	m_min.m_y = m_center.m_y - m_halfExtents.m_y;
-	m_min.m_z = m_center.m_z - m_halfExtents.m_z;
-	m_max.m_x = m_halfExtents.m_x + m_center.m_x;
-	m_max.m_y = m_halfExtents.m_y + m_center.m_y;
-	m_max.m_z = m_halfExtents.m_z + m_center.m_z;
+	m_Min.m_x = m_Center.m_x - m_HalfExtents.m_x;
+	m_Min.m_y = m_Center.m_y - m_HalfExtents.m_y;
+	m_Min.m_z = m_Center.m_z - m_HalfExtents.m_z;
+	m_Max.m_x = m_HalfExtents.m_x + m_Center.m_x;
+	m_Max.m_y = m_HalfExtents.m_y + m_Center.m_y;
+	m_Max.m_z = m_HalfExtents.m_z + m_Center.m_z;
 
 	float largest;
 
-	if (m_halfExtents.m_x > m_halfExtents.m_y) {
-		largest = m_halfExtents.m_x;
+	if (m_HalfExtents.m_x > m_HalfExtents.m_y) {
+		largest = m_HalfExtents.m_x;
 	} else {
-		largest = m_halfExtents.m_y;
+		largest = m_HalfExtents.m_y;
 	}
 
-	if (largest < m_halfExtents.m_z) {
-		largest = m_halfExtents.m_z;
+	if (largest < m_HalfExtents.m_z) {
+		largest = m_HalfExtents.m_z;
 	}
 
-	int longX = largest / m_halfExtents.m_x < 6.0f;
-	int longY = largest / m_halfExtents.m_y < 6.0f;
-	int longZ = largest / m_halfExtents.m_z < 6.0f;
+	int longX = largest / m_HalfExtents.m_x < 6.0f;
+	int longY = largest / m_HalfExtents.m_y < 6.0f;
+	int longZ = largest / m_HalfExtents.m_z < 6.0f;
 
-	m_longAxisMask = 0;
+	m_LongAxisMask = 0;
 	m_unk0x98 = 0;
 
 	if (longX) {
-		m_longAxisMask = eLongAxisX;
+		m_LongAxisMask = eLongAxisX;
 		m_unk0x98 = 1;
 	}
 
 	if (longY) {
-		m_longAxisMask |= eLongAxisY;
+		m_LongAxisMask |= eLongAxisY;
 		m_unk0x98++;
 	}
 
 	if (longZ) {
-		m_longAxisMask |= eLongAxisZ;
+		m_LongAxisMask |= eLongAxisZ;
 		m_unk0x98++;
 	}
 
 	// Each corner is assigned from a vector temporary (stack stores, then int moves). The half extents
 	// are read through a reference: the original reloads them for every component (no CSE).
-	const Vector& h = m_halfExtents; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	const Vector& h = m_HalfExtents; // UNSURE-REF: reference local reproduces original order; author intent unverified
 
-	switch (m_longAxisMask) {
+	switch (m_LongAxisMask) {
 	case 0:
 		return; // orig: case 0 is in the jump table (no `dec eax`)
 	case eLongAxisX | eLongAxisY:
 		m_numCorners = 4;
-		m_corners[0] = Vector(-h.m_x, -h.m_y, 0.0f);
-		m_corners[1] = Vector(h.m_x, -h.m_y, 0.0f);
-		m_corners[2] = Vector(-h.m_x, h.m_y, 0.0f);
-		m_corners[3] = Vector(h.m_x, h.m_y, 0.0f);
-		m_flatCorners[0] = sPoint(-h.m_x, -h.m_y);
-		m_flatCorners[1] = sPoint(h.m_x, -h.m_y);
-		m_flatCorners[2] = sPoint(-h.m_x, h.m_y);
-		m_flatCorners[3] = sPoint(h.m_x, h.m_y);
+		m_Corners[0] = Vector(-h.m_x, -h.m_y, 0.0f);
+		m_Corners[1] = Vector(h.m_x, -h.m_y, 0.0f);
+		m_Corners[2] = Vector(-h.m_x, h.m_y, 0.0f);
+		m_Corners[3] = Vector(h.m_x, h.m_y, 0.0f);
+		m_FlatCorners[0] = sPoint(-h.m_x, -h.m_y);
+		m_FlatCorners[1] = sPoint(h.m_x, -h.m_y);
+		m_FlatCorners[2] = sPoint(-h.m_x, h.m_y);
+		m_FlatCorners[3] = sPoint(h.m_x, h.m_y);
 		break;
 	case eLongAxisX | eLongAxisZ:
 		m_numCorners = 4;
-		m_corners[0] = Vector(-h.m_x, 0.0f, -h.m_z);
-		m_corners[1] = Vector(h.m_x, 0.0f, -h.m_z);
-		m_corners[2] = Vector(-h.m_x, 0.0f, h.m_z);
-		m_corners[3] = Vector(h.m_x, 0.0f, h.m_z);
-		m_flatCorners[0] = sPoint(-h.m_x, -h.m_z);
-		m_flatCorners[1] = sPoint(h.m_x, -h.m_z);
-		m_flatCorners[2] = sPoint(-h.m_x, h.m_z);
-		m_flatCorners[3] = sPoint(h.m_x, h.m_z);
+		m_Corners[0] = Vector(-h.m_x, 0.0f, -h.m_z);
+		m_Corners[1] = Vector(h.m_x, 0.0f, -h.m_z);
+		m_Corners[2] = Vector(-h.m_x, 0.0f, h.m_z);
+		m_Corners[3] = Vector(h.m_x, 0.0f, h.m_z);
+		m_FlatCorners[0] = sPoint(-h.m_x, -h.m_z);
+		m_FlatCorners[1] = sPoint(h.m_x, -h.m_z);
+		m_FlatCorners[2] = sPoint(-h.m_x, h.m_z);
+		m_FlatCorners[3] = sPoint(h.m_x, h.m_z);
 		break;
 	case eLongAxisY | eLongAxisZ:
 		m_numCorners = 4;
-		m_corners[0] = Vector(0.0f, -h.m_y, -h.m_z);
-		m_corners[1] = Vector(0.0f, h.m_y, -h.m_z);
-		m_corners[2] = Vector(0.0f, -h.m_y, h.m_z);
-		m_corners[3] = Vector(0.0f, h.m_y, h.m_z);
-		m_flatCorners[0] = sPoint(-h.m_y, -h.m_z);
-		m_flatCorners[1] = sPoint(h.m_y, -h.m_z);
-		m_flatCorners[2] = sPoint(-h.m_y, h.m_z);
-		m_flatCorners[3] = sPoint(h.m_y, h.m_z);
+		m_Corners[0] = Vector(0.0f, -h.m_y, -h.m_z);
+		m_Corners[1] = Vector(0.0f, h.m_y, -h.m_z);
+		m_Corners[2] = Vector(0.0f, -h.m_y, h.m_z);
+		m_Corners[3] = Vector(0.0f, h.m_y, h.m_z);
+		m_FlatCorners[0] = sPoint(-h.m_y, -h.m_z);
+		m_FlatCorners[1] = sPoint(h.m_y, -h.m_z);
+		m_FlatCorners[2] = sPoint(-h.m_y, h.m_z);
+		m_FlatCorners[3] = sPoint(h.m_y, h.m_z);
 		break;
 	case eLongAxisZ:
 	case eLongAxisY:
 	case eLongAxisX:
 	case eLongAxisX | eLongAxisY | eLongAxisZ:
-		m_longAxisMask = eLongAxisX | eLongAxisY | eLongAxisZ;
+		m_LongAxisMask = eLongAxisX | eLongAxisY | eLongAxisZ;
 		m_numCorners = 8;
-		m_corners[0] = Vector(-h.m_x, -h.m_y, -h.m_z);
-		m_corners[1] = Vector(h.m_x, -h.m_y, -h.m_z);
-		m_corners[2] = Vector(-h.m_x, h.m_y, -h.m_z);
-		m_corners[3] = Vector(h.m_x, h.m_y, -h.m_z);
-		m_corners[4] = Vector(-h.m_x, -h.m_y, h.m_z);
-		m_corners[5] = Vector(h.m_x, -h.m_y, h.m_z);
-		m_corners[6] = Vector(-h.m_x, h.m_y, h.m_z);
-		m_corners[7] = Vector(h.m_x, h.m_y, h.m_z);
+		m_Corners[0] = Vector(-h.m_x, -h.m_y, -h.m_z);
+		m_Corners[1] = Vector(h.m_x, -h.m_y, -h.m_z);
+		m_Corners[2] = Vector(-h.m_x, h.m_y, -h.m_z);
+		m_Corners[3] = Vector(h.m_x, h.m_y, -h.m_z);
+		m_Corners[4] = Vector(-h.m_x, -h.m_y, h.m_z);
+		m_Corners[5] = Vector(h.m_x, -h.m_y, h.m_z);
+		m_Corners[6] = Vector(-h.m_x, h.m_y, h.m_z);
+		m_Corners[7] = Vector(h.m_x, h.m_y, h.m_z);
 		break;
 	}
 }

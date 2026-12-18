@@ -8,33 +8,33 @@
 // cAtomPhysics::GetSurfacePropsAtPos fills in. Every contact handler starts from the same defaults: the inline
 // default constructor.
 struct sPhysicalSurfaceProps {
-	sPhysicalSurfaceProps() : m_grip(1.0f), m_unk0x04(0.0f), m_effectScale(0.0f), m_colour(0, 0, 0, 0), m_type(0)
+	sPhysicalSurfaceProps() : m_Grip(1.0f), m_unk0x04(0.0f), m_EffectScale(0.0f), m_Colour(0, 0, 0, 0), m_Type(0)
 	{
-		m_flags.m_bit0 = 0;
-		m_flags.m_bit1 = 1;
-		m_flags.m_rest = 0;
+		m_flags.m_Bit0 = 0;
+		m_flags.m_Bit1 = 1;
+		m_flags.m_Rest = 0;
 	}
 
 	// Reset of the racer's surface record (cLegoRacer +0xe4) at the start of each physics step and by the
 	// minifig's sAISurface.
 	void FUN_inline_ResetGrip()
 	{
-		m_type = 0;
+		m_Type = 0;
 		m_unk0x04 = 1.0f;
-		m_grip = 1.0f;
+		m_Grip = 1.0f;
 	}
 
-	float m_grip;             // 0x00 UNSURE-NAME: grip factor, 1.0 = full grip
+	float m_Grip;             // 0x00 UNSURE-NAME: grip factor, 1.0 = full grip
 	float m_unk0x04;          // 0x04
-	float m_effectScale;      // 0x08 UNSURE-NAME: scales the spark effect colour; below 0.1 no sparks
-	cRGBA m_colour;           // 0x0c
-	short m_type;              // 0x10 priority; 100 = the surface that sets the wheel's m_specialSurfaceFrames to 5
+	float m_EffectScale;      // 0x08 UNSURE-NAME: scales the spark effect colour; below 0.1 no sparks
+	cRGBA m_Colour;           // 0x0c
+	short m_Type;              // 0x10 priority; 100 = the surface that sets the wheel's m_specialSurfaceFrames to 5
 	union {
-		unsigned short m_flagsWord;  // 0x12 UNSURE-NAME: bit 0: ice cracks, bit 1: skid marks
+		unsigned short m_FlagsWord;  // 0x12 UNSURE-NAME: bit 0: ice cracks, bit 1: skid marks
 		struct {
-			unsigned short m_bit0 : 1;
-			unsigned short m_bit1 : 1;
-			unsigned short m_rest : 14;
+			unsigned short m_Bit0 : 1;
+			unsigned short m_Bit1 : 1;
+			unsigned short m_Rest : 14;
 		} m_flags;
 	};
 };
@@ -42,13 +42,13 @@ struct sPhysicalSurfaceProps {
 // The surface table of the object description (PS2 sSurfaceManagerData), copied wholesale by cSurfaceManager's
 // init list, so the sPhysicalSurfaceProps elements run no default constructor.
 struct sSurfaceTable {
-	sPhysicalSurfaceProps m_surfaces[0x40];     // 0x00
+	sPhysicalSurfaceProps m_Surfaces[0x40];     // 0x00
 	char m_unk0x500[0x600];    // 0x500
 };
 
 // Description passed to the surface manager's factory: the generic header, then the table.
 struct sSurfaceManagerDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
-	sSurfaceTable m_table;  // 0x34
+	sSurfaceTable m_Table;  // 0x34
 };
 
 class cSurfaceManagerBase;
@@ -77,7 +77,7 @@ public:
 class cSurfaceManager : public cSurfaceManagerBase {
 public:
 	cSurfaceManager(int p_type, sSurfaceManagerDesc* p_desc)
-		: cSurfaceManagerBase(p_type, p_desc), m_table(p_desc->m_table)
+		: cSurfaceManagerBase(p_type, p_desc), m_Table(p_desc->m_Table)
 	{
 	}
 	virtual sPhysicalSurfaceProps* GetpSurface(int p_index); // vtable+0x50
@@ -85,7 +85,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4e7e80
 	virtual int GetObjectSize() { return 0xb58; }
 
-	sSurfaceTable m_table; // 0x58
+	sSurfaceTable m_Table; // 0x58
 };
 
 class cObjectFactory;

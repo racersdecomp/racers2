@@ -23,13 +23,13 @@ cCinematicGameInterfaceLR2::cCinematicGameInterfaceLR2()
 // FUNCTION: LEGORACERS2 0x45c360
 int cCinematicGameInterfaceLR2::GetNumViewports()
 {
-	return gpRaceData->m_gameType == tGameTypeSplitScreen ? 2 : 1;
+	return gpRaceData->GameType == tGameTypeSplitScreen ? 2 : 1;
 }
 
 // FUNCTION: LEGORACERS2 0x45c370
 cCamera* cCinematicGameInterfaceLR2::GetViewportCamera(int p_slot)
 {
-	return gTheGameManager.m_pCameras[p_slot];
+	return gTheGameManager.pCameras[p_slot];
 }
 
 // Fill p_entries with one candidate shot per player: the player's car is the followed object, the
@@ -37,17 +37,17 @@ cCamera* cCinematicGameInterfaceLR2::GetViewportCamera(int p_slot)
 // FUNCTION: LEGORACERS2 0x45c380
 int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, sCinematicShot* p_entries)
 {
-	float extra = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
+	float extra = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 3.0f;
 	sCinematicShot* entry = p_entries;
-	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 		entry[i] = cCinematicOperator::m_ClearShot;
 		int priority = player->GetCinematicInterestRating();
-		if (p_slot == player->m_racerID && priority < 8) {
+		if (p_slot == player->m_RacerID && priority < 8) {
 			priority = 8;
 		}
-		entry[i].m_followTarget = player->GetCurrentMobile() ? player->GetCurrentMobile() : 0;
-		entry[i].m_priority = priority;
+		entry[i].m_pFollowTarget = player->GetCurrentMobile() ? player->GetCurrentMobile() : 0;
+		entry[i].m_Priority = priority;
 		entry[i].m_maxDuration = 7.5f;
 		if (priority == 9) {
 			entry[i].m_minDuration = 1.5f;
@@ -57,7 +57,7 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, sCinemati
 		}
 	}
 
-	return gpRaceData->m_numberOfRacers;
+	return gpRaceData->NumberOfRacers;
 }
 
 // SYNTHETIC: LEGORACERS2 0x45c340

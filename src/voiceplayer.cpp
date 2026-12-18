@@ -140,7 +140,7 @@ int NumSecondaryNPCs = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sInitNPCTextManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
+	: cObject(tGeneral, p_desc, 0), m_pManager(0), m_Id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
 {
 }
 
@@ -157,16 +157,16 @@ cNPCTextManager::~cNPCTextManager()
 void cNPCTextManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_manager = gTheGameManager.m_pTextBoxManager;
+	m_pManager = gTheGameManager.pTextBoxManager;
 }
 
 // FUNCTION: LEGORACERS2 0x45fa80
 int cNPCTextManager::UpdateObject(float p_time)
 {
-	if (m_id != -1 && m_time >= 0.0f) {
-		m_time = m_time - p_time * m_speed;
-		if (m_time <= 0.0f) {
-			RemoveNPCText((eNPCType) m_id);
+	if (m_Id != -1 && m_Time >= 0.0f) {
+		m_Time = m_Time - p_time * m_Speed;
+		if (m_Time <= 0.0f) {
+			RemoveNPCText((eNPCType) m_Id);
 		}
 		return 1;
 	}
@@ -176,8 +176,8 @@ int cNPCTextManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x45fad0
 void cNPCTextManager::SetTimerSpeed(float p_speed)
 {
-	m_speed = p_speed;
-	m_manager->SetTextSpeed(p_speed);
+	m_Speed = p_speed;
+	m_pManager->SetTextSpeed(p_speed);
 }
 
 // Bubble position / size for the car builder prompts.
@@ -197,10 +197,10 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 	int textId;
 	sPoint bubblePos;
 	sPoint bubbleSize;
-	bubblePos.m_x = 0.0f;
-	bubblePos.m_y = 0.0f;
-	bubbleSize.m_x = 0.0f;
-	bubbleSize.m_y = 0.0f;
+	bubblePos.m_X = 0.0f;
+	bubblePos.m_Y = 0.0f;
+	bubbleSize.m_X = 0.0f;
+	bubbleSize.m_Y = 0.0f;
 	eTextBoxJibberFlags flag = tTextBoxJibberFlagNormal;
 
 	if (p_type != tNPCTypeSparky) {
@@ -220,13 +220,13 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		textId = 0x8a;
 	position:
 		{
-			cHUDManager* mgr = gTheGameManager.m_pHUDManager;
-			bubblePos = *mgr->m_positions.GetHUDPosition(10);
-			bubbleSize = *mgr->m_positions.GetHUDPosition(11);
+			cHUDManager* mgr = gTheGameManager.pHUDManager;
+			bubblePos = *mgr->HUDPositions.GetHUDPosition(10);
+			bubbleSize = *mgr->HUDPositions.GetHUDPosition(11);
 		}
 		break;
 	case tNPCTextCharacterBuilder:
-		switch (gTheGameManager.m_pSecondaryManager->m_pCharacterBuilder->m_step) {
+		switch (gTheGameManager.pSecondaryManager->m_pCharacterBuilder->m_Step) {
 		case cCharacterBuilderManager::eBuilderHead:
 			textId = 0x36;
 			break;
@@ -253,12 +253,12 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	case tNPCTextCarBuilder: {
-		cCarBuilderManager* screen = gTheGameManager.m_pSecondaryManager->m_pCarBuilder;
+		cCarBuilderManager* screen = gTheGameManager.pSecondaryManager->pCarBuilder;
 		int flags; // the screen's flag bits
 		switch (screen->GetState(flags))  {
 		case CBP_Intro:
-			if (gpRaceData->m_adventureMode != 0) {
-				switch (gpRaceData->m_worldID) {
+			if (gpRaceData->AdventureMode != 0) {
+				switch (gpRaceData->WorldID) {
 				case tWorldArctic:
 					textId = 0x214;
 					break;
@@ -324,10 +324,10 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 
 	RemoveNPCText();
 	wchar_t* text = 0;
-	gTheGameManager.m_pLocalisationStringsManager->GetString(textId, text);
-	m_time = p_time;
-	m_id = 0;
-	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, tNPCTypeSparky, flag, 2, p_arg);
+	gTheGameManager.pLocalisationStringsManager->GetString(textId, text);
+	m_Time = p_time;
+	m_Id = 0;
+	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, tNPCTypeSparky, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
@@ -343,40 +343,40 @@ int mywcslen(wchar_t* p_text)
 // FUNCTION: LEGORACERS2 0x45feb0
 void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg)
 {
-	cHUDPositions* list = &gTheGameManager.m_pHUDManager->m_positions;
+	cHUDPositions* list = &gTheGameManager.pHUDManager->HUDPositions;
 	sPoint bubblePos = *list->GetHUDPosition(10);
 	sPoint bubbleSize = *list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
-	gTheGameManager.m_pLocalisationStringsManager->GetString(p_key, text);
-	m_time = p_time;
-	m_id = p_id;
-	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
-	float speed = m_manager->ResetTextBoxCharTime();
+	gTheGameManager.pLocalisationStringsManager->GetString(p_key, text);
+	m_Time = p_time;
+	m_Id = p_id;
+	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
+	float speed = m_pManager->ResetTextBoxCharTime();
 	int length = mywcslen(text);
 	if ((float) length * speed > p_time - 0.5f) {
-		m_manager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
+		m_pManager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x45ffb0
 void cNPCTextManager::StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg)
 {
-	cHUDPositions* list = &gTheGameManager.m_pHUDManager->m_positions;
+	cHUDPositions* list = &gTheGameManager.pHUDManager->HUDPositions;
 	sPoint bubblePos = *list->GetHUDPosition(10);
 	sPoint bubbleSize = *list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
-	gTheGameManager.m_pLocalisationStringsManager->GetString(p_textId, text);
-	m_time = p_time;
-	m_id = p_id;
-	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
+	gTheGameManager.pLocalisationStringsManager->GetString(p_textId, text);
+	m_Time = p_time;
+	m_Id = p_id;
+	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x460050
 void cNPCTextManager::RemoveNPCText(eNPCType p_id)
 {
-	if (m_id == p_id) {
+	if (m_Id == p_id) {
 		RemoveNPCText();
 	}
 }
@@ -384,12 +384,12 @@ void cNPCTextManager::RemoveNPCText(eNPCType p_id)
 // FUNCTION: LEGORACERS2 0x460070
 void cNPCTextManager::RemoveNPCText()
 {
-	if (m_id != -1) {
-		if (m_bubble && m_bubble->m_active) {
-			m_bubble->End();
-			m_bubble = 0;
+	if (m_Id != -1) {
+		if (m_pBubble && m_pBubble->Active) {
+			m_pBubble->End();
+			m_pBubble = 0;
 		}
-		m_id = -1;
+		m_Id = -1;
 	}
 }
 
@@ -434,7 +434,7 @@ unsigned int cNPCTextManager::GetJibberMask(int p_speaker)
 	int* list = GetNPCList(p_speaker, count);
 	unsigned int mask = 0;
 	for (int i = 0; i < count; i++, list++) {
-		int bit = g_textBoxSpeakers[*list].m_voiceSet;
+		int bit = g_textBoxSpeakers[*list].m_VoiceSet;
 		if (bit != -1) {
 			mask |= 1 << bit;
 		}
@@ -445,23 +445,23 @@ unsigned int cNPCTextManager::GetJibberMask(int p_speaker)
 // FUNCTION: LEGORACERS2 0x460190
 void cNPCTextManager::LoadNPCs(int p_speaker)
 {
-	gTheGameManager.m_pOverlayTextureManager->LoadCharacterFaceTextures(p_speaker);
+	gTheGameManager.pOverlayTextureManager->LoadCharacterFaceTextures(p_speaker);
 	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24 sample;
 	sFileName file;
 	for (int bit = 0; bit < 6; bit++) {
 		int count;
-		if ((mask & (1 << bit)) && (count = g_textBoxVoices[bit].m_count) > 0) {
+		if ((mask & (1 << bit)) && (count = g_textBoxVoices[bit].m_Count) > 0) {
 			int i = 1;
 			do {
-				sprintf(sample.m_name, "%s%d", g_textBoxVoices[bit].m_key, i);
+				sprintf(sample.Name, "%s%d", g_textBoxVoices[bit].m_pKey, i);
 				if (i < 10) {
-					sprintf(file.m_name, g_voiceFileFormatPadded, g_textBoxVoices[bit].m_stem, i);
+					sprintf(file.Name, g_voiceFileFormatPadded, g_textBoxVoices[bit].m_pStem, i);
 				} else {
-					sprintf(file.m_name, g_voiceFileFormat, g_textBoxVoices[bit].m_stem, i);
+					sprintf(file.Name, g_voiceFileFormat, g_textBoxVoices[bit].m_pStem, i);
 				}
-				sInitSoundEffect desc(sample, file, m_name, 0);
+				sInitSoundEffect desc(sample, file, Name, 0);
 				sound->SfxAddSound(&desc, this, 0);
 				i++;
 			} while (i - 1 < count);
@@ -477,8 +477,8 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 	String24 name;
 	for (int i = 5; i >= 0; i--) {
 		if ((mask & (1 << i))) {
-			for (int j = g_textBoxVoices[i].m_count - 1; j >= 0; j--) {
-				sprintf(name.m_name, "%s%d", g_textBoxVoices[i].m_key, j + 1);
+			for (int j = g_textBoxVoices[i].m_Count - 1; j >= 0; j--) {
+				sprintf(name.Name, "%s%d", g_textBoxVoices[i].m_pKey, j + 1);
 				cSoundVoice* voice = sound->SfxGetSound(this, &name);
 				if (voice) {
 					sound->SfxRemoveSound(voice);
@@ -486,5 +486,5 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 			}
 		}
 	}
-	gTheGameManager.m_pOverlayTextureManager->RemoveCharacterFaceTextures(p_speaker);
+	gTheGameManager.pOverlayTextureManager->RemoveCharacterFaceTextures(p_speaker);
 }

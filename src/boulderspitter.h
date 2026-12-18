@@ -13,11 +13,11 @@ class cModel;
 // CoF, CoR and surface index. Offsets below are on the object's copy.
 struct sBoulderSpitterParams {
 	float m_unk0x00;  // 0x98 (unused)
-	Vector m_center;   // 0x9c
-	float m_radius;   // 0xa8
-	float m_speed;    // 0xac launch speed of the boulders. UNSURE-NAME
-	float m_spread;   // 0xb0 half-angle of the random launch cone. UNSURE-NAME
-	float m_rate;     // 0xb4 scales the spawn interval (seconds)
+	Vector m_Center;   // 0x9c
+	float m_Radius;   // 0xa8
+	float m_Speed;    // 0xac launch speed of the boulders. UNSURE-NAME
+	float m_Spread;   // 0xb0 half-angle of the random launch cone. UNSURE-NAME
+	float m_Rate;     // 0xb4 scales the spawn interval (seconds)
 };
 
 // Description of a cBoulderSpitter; the object also keeps a copy of it (m_desc2). The constructor takes
@@ -30,8 +30,8 @@ struct sInitBoulderSpitter : public sInitCObject {
 	{
 	}
 
-	Vector m_pos;                   // 0x34 the placement position (sInitAtomPhysics::m_pos)
-	sBoulderSpitterParams m_params; // 0x40
+	Vector m_Pos;                   // 0x34 the placement position (sInitAtomPhysics::m_pos)
+	sBoulderSpitterParams m_Params; // 0x40
 };
 
 // SIZE 0xc4
@@ -45,10 +45,10 @@ public:
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 
-	sInitBoulderSpitter m_desc2; // 0x58 copy of the description (its last field is the spawn rate)
-	float m_timer;             // 0xb8
-	float m_interval;          // 0xbc
-	cModel* m_model;           // 0xc0
+	sInitBoulderSpitter m_Desc2; // 0x58 copy of the description (its last field is the spawn rate)
+	float m_Timer;             // 0xb8
+	float m_Interval;          // 0xbc
+	cModel* m_pModel;           // 0xc0
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

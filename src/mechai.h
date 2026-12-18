@@ -31,16 +31,16 @@ public:
 	void Recovering();                  // state 7 handling (cAIController's identical copy is folded into it)
 
 	// The same members as cAIController's (aicontroller.h).
-	float m_stateTimer;          // 0x2a8 times the start delay, manoeuvres and time off line. UNSURE-NAME
+	float m_StateTimer;          // 0x2a8 times the start delay, manoeuvres and time off line. UNSURE-NAME
 	int m_unk0x2ac;              // 0x2ac
-	int m_state;                 // 0x2b0 1 = following the track, 2/5/6 = timed manoeuvre, 7 = recovering
-	float m_speed;               // 0x2b4 length of the car's velocity
-	float m_wrongWayTime;        // 0x2b8 time the next checkpoint has been behind the car. UNSURE-NAME
-	float m_checkpointTestTime;  // 0x2bc time since the last CheckpointTest. UNSURE-NAME
-	float m_sameQuadTime;        // 0x2c0 time spent in the same quad. UNSURE-NAME
+	int m_State;                 // 0x2b0 1 = following the track, 2/5/6 = timed manoeuvre, 7 = recovering
+	float m_Speed;               // 0x2b4 length of the car's velocity
+	float m_WrongWayTime;        // 0x2b8 time the next checkpoint has been behind the car. UNSURE-NAME
+	float m_CheckpointTestTime;  // 0x2bc time since the last CheckpointTest. UNSURE-NAME
+	float m_SameQuadTime;        // 0x2c0 time spent in the same quad. UNSURE-NAME
 	int m_unk0x2c4;              // 0x2c4
-	Vector m_vel;                // 0x2c8 the car's velocity, normalised
-	int m_forward;               // 0x2d4 nonzero: driving along the track direction
+	Vector m_Vel;                // 0x2c8 the car's velocity, normalised
+	int m_Forward;               // 0x2d4 nonzero: driving along the track direction
 	float m_unk0x2d8;            // 0x2d8
 	float m_unk0x2dc;            // 0x2dc
 };

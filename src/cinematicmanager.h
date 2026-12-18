@@ -93,28 +93,28 @@ public:
 // Set the camera's field of view. The float parameter makes the copy go through the FPU. UNSURE-NAME
 inline void SetCameraFov(cCamera* p_camera, float p_value)
 {
-	p_camera->m_fov = p_value;
+	p_camera->Zoom = p_value;
 }
 
 // A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value.
 struct sCinematicShot {
 	sCinematicShot();
 
-	int m_kind;                  // 0x00 eShotKind
-	int m_priority;              // 0x04
-	int m_zoomMode;              // 0x08 eShotZoom
-	float m_zoomValue;             // 0x0c
+	int m_Kind;                  // 0x00 eShotKind
+	int m_Priority;              // 0x04
+	int m_ZoomMode;              // 0x08 eShotZoom
+	float m_ZoomValue;             // 0x0c
 	int m_unk0x10;               // 0x10
-	cAtomPhysics* m_lookAtTarget; // 0x14
-	int m_startMode;             // 0x18 eShotStart
-	Vector m_startOffset;             // 0x1c
-	Vector m_endOffset;             // 0x28
-	cAtomPhysics* m_followTarget; // 0x34
-	float m_trackingRate;             // 0x38
-	Vector m_offset;             // 0x3c
-	cCinematicSpline* m_spline;       // 0x48 camera path
-	cCinematicSpline* m_lookAtSpline; // 0x4c look-at path
-	cCinematicCamera* m_camera;  // 0x50
+	cAtomPhysics* m_pLookAtTarget; // 0x14
+	int m_StartMode;             // 0x18 eShotStart
+	Vector m_StartOffset;             // 0x1c
+	Vector m_EndOffset;             // 0x28
+	cAtomPhysics* m_pFollowTarget; // 0x34
+	float m_TrackingRate;             // 0x38
+	Vector m_Offset;             // 0x3c
+	cCinematicSpline* m_pSpline;       // 0x48 camera path
+	cCinematicSpline* m_pLookAtSpline; // 0x4c look-at path
+	cCinematicCamera* m_pCamera;  // 0x50
 	float m_minDuration;         // 0x54
 	float m_maxDuration;         // 0x58
 };
@@ -170,34 +170,34 @@ struct cCinematicOperator {
 	int ObjectStaticRayCast(Vector& p_pos);
 	void InitShotNULL(); // empty
 
-	int m_state;                  // 0x00 eViewportState
-	cCamera* m_camera;            // 0x04
+	int m_State;                  // 0x00 eViewportState
+	cCamera* m_pCamera;            // 0x04
 	int m_unk0x08;                // 0x08
-	float m_baseFov;              // 0x0c restored when the director lets go of the camera
-	float m_fov;                  // 0x10 current field of view
-	float m_followRadius;              // 0x14
-	float m_lookAtRadius;              // 0x18
-	sCinematicShot m_entry;           // 0x1c
-	float m_time;                 // 0x78
+	float m_BaseFov;              // 0x0c restored when the director lets go of the camera
+	float m_Fov;                  // 0x10 current field of view
+	float m_FollowRadius;              // 0x14
+	float m_LookAtRadius;              // 0x18
+	sCinematicShot m_Entry;           // 0x1c
+	float m_Time;                 // 0x78
 	float m_invMinDuration;              // 0x7c
 	float m_invMaxDuration;              // 0x80
-	float m_halfMinDuration;              // 0x84
+	float m_HalfMinDuration;              // 0x84
 	float m_invHalfMinDuration;              // 0x88
-	float m_replaySpeed;              // 0x8c
-	int m_firstUpdate;            // 0x90
-	Vector m_followPos;              // 0x94
-	Vector m_smoothPos;              // 0xa0
-	Vector m_lookAtPos;              // 0xac
-	float m_smoothRate;              // 0xb8
-	int m_hasOffset;                // 0xbc
-	Vector m_camOffset;              // 0xc0
-	Vector m_camEndOffset;              // 0xcc
-	float m_camOffsetRate;              // 0xd8
-	Vector m_forward;              // 0xdc
-	Vector m_targetForward;              // 0xe8
-	float m_pathTargetDist;              // 0xf4
-	float m_pathDist;              // 0xf8
-	float m_pathLength;              // 0xfc
+	float m_ReplaySpeed;              // 0x8c
+	int m_FirstUpdate;            // 0x90
+	Vector m_FollowPos;              // 0x94
+	Vector m_SmoothPos;              // 0xa0
+	Vector m_LookAtPos;              // 0xac
+	float m_SmoothRate;              // 0xb8
+	int m_HasOffset;                // 0xbc
+	Vector m_CamOffset;              // 0xc0
+	Vector m_CamEndOffset;              // 0xcc
+	float m_CamOffsetRate;              // 0xd8
+	Vector m_Forward;              // 0xdc
+	Vector m_TargetForward;              // 0xe8
+	float m_PathTargetDist;              // 0xf4
+	float m_PathDist;              // 0xf8
+	float m_PathLength;              // 0xfc
 };
 
 // State of the manager (0xc20 bytes).
@@ -213,17 +213,17 @@ struct cCinematicDirectorImp {
 	int RangeForDistanceSquared(float p_value);
 
 	cCinematicGameInterfaceLR2* m_pGame;       // 0x000
-	cCinematicOperator m_slots[4];              // 0x004
-	int m_slotCount;                   // 0x404
-	cCinematicCamera* m_cameras[0x40]; // 0x408
-	int m_cameraCount;                 // 0x508
+	cCinematicOperator m_Slots[4];              // 0x004
+	int m_SlotCount;                   // 0x404
+	cCinematicCamera* m_Cameras[0x40]; // 0x408
+	int m_CameraCount;                 // 0x508
 	char m_unk0x50c[0x610 - 0x50c];    // 0x50c
-	sCinematicShot m_entries[16];          // 0x610
-	sCinematicShot* m_sorted[16];          // 0xbd0
-	int m_sortedCount;                 // 0xc10
-	int m_onlyHigherPriority;          // 0xc14 the current shot may only give way to a higher priority one
-	int m_targetRange;                 // 0xc18 RangeForDistanceSquared of the camera to the followed object
-	int m_aheadRange;                  // 0xc1c ... and to the look-ahead point
+	sCinematicShot m_Entries[16];          // 0x610
+	sCinematicShot* m_Sorted[16];          // 0xbd0
+	int m_SortedCount;                 // 0xc10
+	int m_OnlyHigherPriority;          // 0xc14 the current shot may only give way to a higher priority one
+	int m_TargetRange;                 // 0xc18 RangeForDistanceSquared of the camera to the followed object
+	int m_AheadRange;                  // 0xc1c ... and to the look-ahead point
 };
 
 // Manager of the race cinematics, 0x5c bytes.
@@ -247,7 +247,7 @@ public:
 	virtual int UpdateObject(float p_time); // VTable0x18
 	int GetViewportState(int p_slot) const;
 
-	cCinematicDirectorImp* m_viewportState; // 0x58
+	cCinematicDirectorImp* m_pViewportState; // 0x58
 };
 
 

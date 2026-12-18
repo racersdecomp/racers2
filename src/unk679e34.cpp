@@ -52,16 +52,16 @@ void cCollisionInfo::SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysi
 		offset = *p_offset;
 	}
 
-	float depth = m_depth;
-	m_pointA.m_x = depth * m_depthDir.m_x + m_pointA.m_x;
-	m_pointA.m_y = depth * m_depthDir.m_y + m_pointA.m_y;
-	m_pointA.m_z = depth * m_depthDir.m_z + m_pointA.m_z;
-	m_depthDir *= -1.0f;
-	m_normal *= -1.0f;
-	m_pointA += offset;
-	cAtomPhysics* t = m_objects[0];
-	m_objects[0] = m_objects[1];
-	m_objects[1] = t;
+	float depth = m_Depth;
+	m_PointA.m_x = depth * m_DepthDir.m_x + m_PointA.m_x;
+	m_PointA.m_y = depth * m_DepthDir.m_y + m_PointA.m_y;
+	m_PointA.m_z = depth * m_DepthDir.m_z + m_PointA.m_z;
+	m_DepthDir *= -1.0f;
+	m_Normal *= -1.0f;
+	m_PointA += offset;
+	cAtomPhysics* t = m_Objects[0];
+	m_Objects[0] = m_Objects[1];
+	m_Objects[1] = t;
 }
 
 // FUNCTION: LEGORACERS2 0x4b97f0
@@ -128,6 +128,6 @@ cCollisionObject* ciCollisionSystem::ChangeShell(cCollisionObject* p_out, cColli
 	if (!p_out) {
 		return 0;
 	}
-	p_out->m_model = p_value;
+	p_out->m_pModel = p_value;
 	return p_out;
 }

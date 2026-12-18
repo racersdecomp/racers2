@@ -31,23 +31,23 @@ sInitMobilePhysics CamPhysInit = sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sInitCamera* p_desc)
 	: cObject(tCamera, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &CamPhysInit),
-	  m_pTarget(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_viewOverlaysType(0), m_bViewObjects(1), m_variableAspect(1),
-	  m_hasListenerAttached(0)
+	  pTarget(0), RenderPos(p_desc->m_Pos), RenderOri(p_desc->m_Rot), ViewOverlaysType(0), bViewObjects(1), VariableAspect(1),
+	  m_HasListenerAttached(0)
 {
-	m_fov = 90.0f;
-	m_near = 0.1f;
-	m_far = 8192.0f;
-	m_windowCoords = p_desc->m_viewport;
-	SetPos(p_desc->m_pos);
-	SetRot(p_desc->m_rot);
+	Zoom = 90.0f;
+	ZClip = 0.1f;
+	ZBackClip = 8192.0f;
+	WindowCoords = p_desc->m_Viewport;
+	SetPos(p_desc->m_Pos);
+	SetRot(p_desc->m_Rot);
 	StoreOldPQ();
-	m_cameraIsActive = 1;
-	m_perspective = p_desc->m_bits.m_b7;
-	m_orthogonalZoom = p_desc->m_unk0x64;
-	m_shakeDelta = Vector(0.0f, 0.0f, 0.0f);
-	m_hostOffset = Vector(0.0f, 0.0f, 0.0f);
-	m_rotAngles = Vector(0.0f, -1.0f, 0.0f);
-	m_motionSpeed = 0.0f;
+	CameraIsActive = 1;
+	Perspective = p_desc->m_Bits.m_b7;
+	OrthogonalZoom = p_desc->m_unk0x64;
+	m_ShakeDelta = Vector(0.0f, 0.0f, 0.0f);
+	HostOffset = Vector(0.0f, 0.0f, 0.0f);
+	RotAngles = Vector(0.0f, -1.0f, 0.0f);
+	MotionSpeed = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba100
@@ -59,7 +59,7 @@ int cCamera::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x4ba120
 int cCamera::GetTargetCameraMode()
 {
-	return m_pTarget->GetCameraMode();
+	return pTarget->GetCameraMode();
 }
 
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
@@ -77,7 +77,7 @@ float cCamera::GetTargetInterpolant() const
 cCamera::~cCamera()
 {
 	if (!(GetControl().GetNeedsIniting())) {
-		cRenderer::Instance()->DeleteViewport(m_viewport);
+		cRenderer::Instance()->DeleteViewport(Viewport);
 	}
 
 	if (gpCurrentCamera == this) {
@@ -89,20 +89,20 @@ cCamera::~cCamera()
 void cCamera::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		if (!m_windowCoords.m_width) {
-			m_windowCoords.m_y = 0;
-			m_windowCoords.m_x = 0;
-			m_windowCoords.m_width = gpDisplayChars->m_width;
-			m_windowCoords.m_height = gpDisplayChars->m_height;
+		if (!WindowCoords.Width) {
+			WindowCoords.Y = 0;
+			WindowCoords.X = 0;
+			WindowCoords.Width = gpDisplayChars->m_Width;
+			WindowCoords.Height = gpDisplayChars->m_Height;
 		}
 
-		m_viewport = cRenderer::Instance()->CreateViewport(m_windowCoords);
+		Viewport = cRenderer::Instance()->CreateViewport(WindowCoords);
 	}
 
 	cObject::InitialiseObject();
-	m_justTeleported = 0;
+	JustTeleported = 0;
 
-	if (m_cameraIsActive) {
+	if (CameraIsActive) {
 		SetCameraActive();
 	}
 }
@@ -120,30 +120,30 @@ void cCamera::Use()
 	SetCameraActive();
 
 	Matrix matrix;
-	matrix = m_rot;
-	Vector pos = m_pos;
+	matrix = RenderOri;
+	Vector pos = RenderPos;
 	cRenderer::Instance()->SetViewMatrix(&matrix, &pos);
 
 	float fov;
-	if (m_perspective) {
-		fov = m_fov;
+	if (Perspective) {
+		fov = Zoom;
 	}
 	else {
-		fov = m_orthogonalZoom;
+		fov = OrthogonalZoom;
 	}
 
-	cRenderer::Instance()->SetProjectionMatrix(fov, m_horizFOV, m_vertFOV, m_near, m_far, m_perspective);
+	cRenderer::Instance()->SetProjectionMatrix(fov, HorizFOV, VertFOV, ZClip, ZBackClip, Perspective);
 
-	if (m_bViewObjects) {
+	if (bViewObjects) {
 		if (cOcclusionDeterminer::pOcclusionDeter) {
 			cOcclusionDeterminer::pOcclusionDeter->SetViewpoint(*this);
 		}
 
-		if (m_perspective == 1) {
+		if (Perspective == 1) {
 			fov = 90.0f;
 		}
 		else {
-			fov = m_fov;
+			fov = Zoom;
 		}
 
 		cRenderObject::SetDistanceScalar(fov, 90.0f);
@@ -154,86 +154,86 @@ void cCamera::Use()
 float cCamera::GetZOrder(const Vector* p_point)
 {
 	const Vector* pos = GetPos();
-	return (p_point->m_z - pos->m_z) * m_zDirection.m_z + (p_point->m_y - pos->m_y) * m_zDirection.m_y +
-		   (p_point->m_x - pos->m_x) * m_zDirection.m_x;
+	return (p_point->m_z - pos->m_z) * ZDirection.m_z + (p_point->m_y - pos->m_y) * ZDirection.m_y +
+		   (p_point->m_x - pos->m_x) * ZDirection.m_x;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba3b0
 void cCamera::SetCameraActive()
 {
-	m_cameraIsActive = 1;
-	int height = m_windowCoords.m_height;
-	int width = m_windowCoords.m_width;
+	CameraIsActive = 1;
+	int height = WindowCoords.Height;
+	int width = WindowCoords.Width;
 
-	if (height >= width && m_variableAspect) {
-		m_vertFOV = g_pi * m_fov * (1.0f / 180.0f);
-		m_horizFOV = atanf(tanf(m_vertFOV * 0.5f) * ((float) width / height)) * 2.0f;
+	if (height >= width && VariableAspect) {
+		VertFOV = g_pi * Zoom * (1.0f / 180.0f);
+		HorizFOV = atanf(tanf(VertFOV * 0.5f) * ((float) width / height)) * 2.0f;
 	}
 	else {
-		m_horizFOV = g_pi * m_fov * (1.0f / 180.0f);
-		m_vertFOV = atanf(tanf(m_horizFOV * 0.5f) * ((float) height / width)) * 2.0f;
+		HorizFOV = g_pi * Zoom * (1.0f / 180.0f);
+		VertFOV = atanf(tanf(HorizFOV * 0.5f) * ((float) height / width)) * 2.0f;
 	}
 
-	float halfX = m_horizFOV * 0.5f;
-	float halfY = m_vertFOV * 0.5f;
-	cRenderer::Instance()->SetCurrentViewport(m_viewport);
+	float halfX = HorizFOV * 0.5f;
+	float halfY = VertFOV * 0.5f;
+	cRenderer::Instance()->SetCurrentViewport(Viewport);
 
 	Matrix unused;
-	unused = m_rot;
+	unused = RenderOri;
 
 	int i;
-	if (m_perspective) {
+	if (Perspective) {
 		float c = cosf(halfX);
-		m_cullingPlanes.m_normals[1] = Vector(c, 0.0f, sinf(halfX));
-		m_cullingPlanes.m_normals[2] = Vector(-c, 0.0f, sinf(halfX));
+		CullingPlanes.Normals[1] = Vector(c, 0.0f, sinf(halfX));
+		CullingPlanes.Normals[2] = Vector(-c, 0.0f, sinf(halfX));
 		c = cosf(halfY);
-		m_cullingPlanes.m_normals[3] = Vector(0.0f, c, sinf(halfY));
-		m_cullingPlanes.m_normals[4] = Vector(0.0f, -c, sinf(halfY));
+		CullingPlanes.Normals[3] = Vector(0.0f, c, sinf(halfY));
+		CullingPlanes.Normals[4] = Vector(0.0f, -c, sinf(halfY));
 
 		for (i = 1; i < 5; i++) {
-			m_cullingPlanes.m_points[i] = Vector(0.0f, 0.0f, 0.0f);
+			CullingPlanes.Positions[i] = Vector(0.0f, 0.0f, 0.0f);
 		}
 	}
 	else {
 		for (i = 1; i < 5; i++) {
-			m_cullingPlanes.m_normals[i] = Vector(0.0f, 0.0f, 1.0f);
-			m_cullingPlanes.m_points[i] = Vector(0.0f, 0.0f, m_near);
+			CullingPlanes.Normals[i] = Vector(0.0f, 0.0f, 1.0f);
+			CullingPlanes.Positions[i] = Vector(0.0f, 0.0f, ZClip);
 		}
 	}
 
-	cCullingPlanes* local = &m_cullingPlanes;
-	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
-	m_cullingPlanes.m_points[0] = Vector(0.0f, 0.0f, m_near);
-	Vector& farNormal = m_cullingPlanes.m_normals[5]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	Vector& farPoint = m_cullingPlanes.m_points[5]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cCullingPlanes* local = &CullingPlanes;
+	local->Normals[0] = Vector(0.0f, 0.0f, 1.0f);
+	CullingPlanes.Positions[0] = Vector(0.0f, 0.0f, ZClip);
+	Vector& farNormal = CullingPlanes.Normals[5]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Vector& farPoint = CullingPlanes.Positions[5]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	farNormal = Vector(0.0f, 0.0f, -1.0f);
-	farPoint = Vector(0.0f, 0.0f, m_far);
+	farPoint = Vector(0.0f, 0.0f, ZBackClip);
 
-	cCullingPlanes* world = &m_transCullingPlanes;
-	world->m_normalsEnd = &world->m_normals[5];
-	world->m_count = 5;
+	cCullingPlanes* world = &TransCullingPlanes;
+	world->pEndNormal = &world->Normals[5];
+	world->NumPlanes = 5;
 
 	Matrix matrix;
-	matrix = m_rot;
+	matrix = RenderOri;
 
-	for (i = 0; i < world->m_count; i++) {
-		Vector normal = local->m_normals[i];
-		Vector point = local->m_points[i];
+	for (i = 0; i < world->NumPlanes; i++) {
+		Vector normal = local->Normals[i];
+		Vector point = local->Positions[i];
 		normal *= matrix;
 		point *= matrix;
-		point.m_x += m_pos.m_x;
-		point.m_y += m_pos.m_y;
-		point.m_z += m_pos.m_z;
-		world->m_normals[i] = normal;
-		world->m_points[i] = point;
+		point.m_x += RenderPos.m_x;
+		point.m_y += RenderPos.m_y;
+		point.m_z += RenderPos.m_z;
+		world->Normals[i] = normal;
+		world->Positions[i] = point;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ba810
 void cCamera::SetDimensions(cRect p_viewport)
 {
-	cRenderer::Instance()->SetViewport(m_viewport, p_viewport);
-	m_windowCoords = p_viewport;
+	cRenderer::Instance()->SetViewport(Viewport, p_viewport);
+	WindowCoords = p_viewport;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba870
@@ -241,27 +241,27 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	const Quaternion* rot = &p_rot;
 	Vector pos = p_pos;
-	pos.m_x += m_shakeDelta.m_x;
-	pos.m_y += m_shakeDelta.m_y;
-	pos.m_z += m_shakeDelta.m_z;
+	pos.m_x += m_ShakeDelta.m_x;
+	pos.m_y += m_ShakeDelta.m_y;
+	pos.m_z += m_ShakeDelta.m_z;
 
 	Matrix matrix;
 	matrix = *rot;
-	m_rot = *rot;
-	m_pos = pos;
-	m_zDirection.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+	RenderOri = *rot;
+	RenderPos = pos;
+	ZDirection.Set(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]);
 }
 
 // FUNCTION: LEGORACERS2 0x4ba930
 int cCamera::UpdatePhysics()
 {
-	if (m_pTarget) {
+	if (pTarget) {
 		int result = 0;
-		if (m_pTarget->SpecialCameraControl(this, result)) {
+		if (pTarget->SpecialCameraControl(this, result)) {
 			return result;
 		}
 
-		cAtomPhysics* target = m_pTarget->m_pPhysicsObject;
+		cAtomPhysics* target = pTarget->pPhysicsObject;
 		if (target) {
 			switch (GetTargetCameraMode()) {
 			case tCameraModeObjectCentre:
@@ -273,7 +273,7 @@ int cCamera::UpdatePhysics()
 			case tCameraModeBackAbove:
 				return CameraBackAbove(target);
 			case tCameraModeFromHost: {
-				cAtomPhysics* other = m_pHost->m_pPhysicsObject;
+				cAtomPhysics* other = pHost->pPhysicsObject;
 				return PointAtObjectFromHost(other, target);
 			}
 			}
@@ -286,15 +286,15 @@ int cCamera::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x4ba9f0
 void cCamera::StoreCamVel()
 {
-	if (m_justTeleported) {
-		m_justTeleported--;
+	if (JustTeleported) {
+		JustTeleported--;
 		return;
 	}
 
-	Vector delta = cMobilePhysics::m_pos;
-	delta -= m_oldPosition;
+	Vector delta = cMobilePhysics::Pos;
+	delta -= OldPosition;
 	delta *= 1.0f / cMobilePhysics::DeltaTime;
-	m_vel = delta;
+	Vel = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90
@@ -327,8 +327,8 @@ void cCamera::GetPoleParams(float* p_back, float* p_up)
 int cCamera::CameraOnPole(cAtomPhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
-	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-	Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+	Vector dir(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
+	Vector up(matrix->m[0][1], matrix->m[1][1], matrix->m[2][1]);
 
 	float back;
 	float height;
@@ -361,7 +361,7 @@ void cCamera::GetBackAndAboveParams(float* p_back, float* p_up)
 int cCamera::CameraBackAbove(cAtomPhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
-	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	Vector dir(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 
 	float back;
 	float height;
@@ -407,23 +407,23 @@ int cCamera::FlyCamera()
 	}
 
 	if (speed != 0.0f) {
-		m_motionSpeed += 0.002f;
+		MotionSpeed += 0.002f;
 	}
 	else {
-		m_motionSpeed = 0.0f;
+		MotionSpeed = 0.0f;
 	}
 
-	speed *= m_motionSpeed;
+	speed *= MotionSpeed;
 
 	Vector pos = *GetPos();
 	pos.AddScaled(dir, speed);
 	SetPos(pos);
 
-	m_rotAngles.m_y -= yaw;
-	m_rotAngles.m_x += pitch;
+	RotAngles.m_y -= yaw;
+	RotAngles.m_x += pitch;
 
 	Matrix euler;
-	euler.RotAnglesToMatrix(m_rotAngles);
+	euler.RotAnglesToMatrix(RotAngles);
 	Matrix transposed;
 	transposed.Transpose(euler);
 	Quaternion rot;
@@ -436,10 +436,10 @@ int cCamera::FlyCamera()
 int cCamera::PointAtObjectFromHost(cAtomPhysics* p_other, cAtomPhysics* p_target)
 {
 	Vector pos = *p_other->GetPos();
-	((cMobilePhysics*) m_pHost->m_pPhysicsObject)->GetPos();
+	((cMobilePhysics*) pHost->pPhysicsObject)->GetPos();
 
 	if (p_other != (cMobilePhysics*) this) {
-		Vector offset = m_hostOffset;
+		Vector offset = HostOffset;
 		Matrix matrix;
 		matrix = *p_other->GetRot();
 		offset *= matrix;

@@ -20,14 +20,14 @@ int ObjectHasPhysics(cObject* p_object)
 		return 0;
 	}
 
-	return p_object->m_pPhysicsObject != 0;
+	return p_object->pPhysicsObject != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f11e0
 void ObjectGetPositionVector(cObject* p_object, Vector* p_out)
 {
 	if (ObjectHasPhysics(p_object)) {
-		Vector pos = *p_object->m_pPhysicsObject->GetPos();
+		Vector pos = *p_object->pPhysicsObject->GetPos();
 		p_out->m_x = pos.m_x;
 		p_out->m_y = pos.m_y;
 		p_out->m_z = pos.m_z;
@@ -43,7 +43,7 @@ void ObjectGetPositionVector(cObject* p_object, Vector* p_out)
 void ObjectGetVelocityVector(cObject* p_object, Vector* p_out)
 {
 	if (p_object) {
-		*p_out = ((cMobilePhysics*) p_object->m_pPhysicsObject)->GetVel();
+		*p_out = ((cMobilePhysics*) p_object->pPhysicsObject)->GetVel();
 	}
 }
 
@@ -51,7 +51,7 @@ void ObjectGetVelocityVector(cObject* p_object, Vector* p_out)
 void ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
 {
 	if (p_object) {
-		Matrix m = *p_object->m_pPhysicsObject->GetMatrix();
+		Matrix m = *p_object->pPhysicsObject->GetMatrix();
 		p_x->m_x = m.Get(0);
 		p_x->m_y = m.Get(3);
 		p_x->m_z = m.Get(6);

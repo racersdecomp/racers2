@@ -6,9 +6,9 @@
 // for 32-bit images).
 struct sTgaImageFlags {
 	unsigned short m_unk0 : 9; // palette size
-	unsigned short m_bit9 : 1;
-	unsigned short m_bit10 : 1;
-	unsigned short m_bit11 : 1;
+	unsigned short m_Bit9 : 1;
+	unsigned short m_Bit10 : 1;
+	unsigned short m_Bit11 : 1;
 };
 
 #endif // TGAFLAGS_H

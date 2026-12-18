@@ -19,12 +19,12 @@ public:
 	static int UserFunc_GetFileSysMode(); // 0x49ada0 (PS2 cFile::UserFunc_GetFileSysMode)
 	cFile()
 	{
-		m_handle = 0;
-		m_size = -1;
-		m_offset = 0;
-		m_pos = 0;
+		m_Handle = 0;
+		m_Size = -1;
+		m_Offset = 0;
+		m_Pos = 0;
 		m_unk0x10 = -1;
-		m_compressed = 0;
+		m_Compressed = 0;
 	}
 
 	// 0x4a21b0 - 0x4a2300 (filecat.cpp)
@@ -55,12 +55,12 @@ public:
 
 	static int FindFileExists(const char* p_name); // FindFirstFileA test, outside the file cat. UNSURE-NAME
 
-	HANDLE m_handle;   // 0x00
-	int m_size;        // 0x04 size inside the archive, -1 for a loose file
-	int m_offset;      // 0x08 offset of the file inside the archive
-	int m_pos;         // 0x0c read position relative to m_offset
+	HANDLE m_Handle;   // 0x00
+	int m_Size;        // 0x04 size inside the archive, -1 for a loose file
+	int m_Offset;      // 0x08 offset of the file inside the archive
+	int m_Pos;         // 0x0c read position relative to m_offset
 	int m_unk0x10;     // 0x10
-	BOOL m_compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
+	BOOL m_Compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
 	void ChangeFileExtension(const char*, const char*); // PS2 (no PC body; return type assumed)
 	int GetToEndOfFile(); // PS2 (no PC body; return type assumed)
 	int IsCatFile(); // PS2 (no PC body; return type assumed)
@@ -69,9 +69,9 @@ public:
 // One record of Compress.Inf
 // SIZE 0x14
 struct sCompressedChunkInfo {
-	int m_offset;     // 0x00 offset of the chunk in GameData.gtc
-	int m_compSize;   // 0x04 compressed size
-	int m_paddedSize; // 0x08 size on disk; >= 0x20000 means stored uncompressed
+	int m_Offset;     // 0x00 offset of the chunk in GameData.gtc
+	int m_CompSize;   // 0x04 compressed size
+	int m_PaddedSize; // 0x08 size on disk; >= 0x20000 means stored uncompressed
 	int m_unk0x0c;    // 0x0c
 	int m_unk0x10;    // 0x10
 };
@@ -85,11 +85,11 @@ public:
 
 	void LoadChunk(int p_index); // 0x4a4930
 
-	int m_currentChunk;             // 0x00
+	int m_CurrentChunk;             // 0x00
 	int m_numChunks;                // 0x04
-	int m_filePos;                  // 0x08
-	sCompressedChunkInfo* m_chunks; // 0x0c
-	unsigned char* m_buffer;        // 0x10 0x20080 bytes
+	int m_FilePos;                  // 0x08
+	sCompressedChunkInfo* m_pChunks; // 0x0c
+	unsigned char* m_pBuffer;        // 0x10 0x20080 bytes
 };
 
 #endif // FILE_H

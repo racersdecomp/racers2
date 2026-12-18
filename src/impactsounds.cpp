@@ -16,7 +16,7 @@ const float g_minImpactSpeed = 5.0f;
 const float g_maxImpactSpeed = 40.0f;
 
 // FUNCTION: LEGORACERS2 0x43c9d0
-cCollisionSFXManager::cCollisionSFXManager(sInitCObject* p_desc) : cObject(tGeneral, p_desc, 0), m_count(0)
+cCollisionSFXManager::cCollisionSFXManager(sInitCObject* p_desc) : cObject(tGeneral, p_desc, 0), m_Count(0)
 {
 }
 
@@ -24,10 +24,10 @@ cCollisionSFXManager::cCollisionSFXManager(sInitCObject* p_desc) : cObject(tGene
 void cCollisionSFXManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_count = 14;
+		m_Count = 14;
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 
-		for (int i = 0; i < m_count; i++) {
+		for (int i = 0; i < m_Count; i++) {
 			char name[16] = "Colxx";
 			char path[0x80];
 			name[3] = '0' + (i + 1) / 10;
@@ -36,14 +36,14 @@ void cCollisionSFXManager::InitialiseObject()
 
 			sFileName file(path);
 			String24 sample(name);
-			sInitSoundEffect desc(sample, file, m_name);
+			sInitSoundEffect desc(sample, file, Name);
 			sound->SfxAddSound(&desc, this, 0);
 
 			String24 voiceName(name);
-			m_voices[i] = sound->SfxGetSound(this, &voiceName);
-			m_voices[i]->SetVol(0.9f, 0.9f);
-			m_voices[i]->SetPitch(1.0f);
-			m_voices[i]->SetFlags(0x1c0);
+			m_Voices[i] = sound->SfxGetSound(this, &voiceName);
+			m_Voices[i]->SetVol(0.9f, 0.9f);
+			m_Voices[i]->SetPitch(1.0f);
+			m_Voices[i]->SetFlags(0x1c0);
 		}
 	}
 
@@ -56,22 +56,22 @@ void cCollisionSFXManager::ShutDownObject()
 	cObject::ShutDownObject();
 
 	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	for (int i = m_count - 1; i >= 0; i--) {
-		sound->SfxRemoveSound(m_voices[i]);
+	for (int i = m_Count - 1; i >= 0; i--) {
+		sound->SfxRemoveSound(m_Voices[i]);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43ccc0
 void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_speed)
 {
-	if (p_index > 0 && p_index <= m_count) {
+	if (p_index > 0 && p_index <= m_Count) {
 		float volume = CalculateImpactVolume(p_speed);
 		if (volume >= 0.001f) {
 			p_index--;
 			cSoundInterface::GetSoundSystem(1);
-			m_voices[p_index]->SetPosition(p_pos->m_x, p_pos->m_y, p_pos->m_z);
-			m_voices[p_index]->SetVol(volume, volume);
-			m_voices[p_index]->StartSound();
+			m_Voices[p_index]->SetPosition(p_pos->m_x, p_pos->m_y, p_pos->m_z);
+			m_Voices[p_index]->SetVol(volume, volume);
+			m_Voices[p_index]->StartSound();
 		}
 	}
 }

@@ -18,34 +18,34 @@ struct sInitWaterSheet : public sInitCObject {
 	{
 	}
 
-	sFileName m_textureName;       // 0x34 first texture layer. UNSURE-NAME
-	sFileName m_secondTextureName; // 0xb4 second layer, empty = none. UNSURE-NAME
-	Vector m_pos;      // 0x134
-	Quaternion m_rot;      // 0x140
-	int m_gridW;   // 0x150 loaded as log2(width) - 3; the constructor turns it into the width
-	int m_gridH;   // 0x154 likewise; the constructor stores height + 1
-	float m_sizeX; // 0x158
-	float m_sizeZ; // 0x15c
-	float m_uScale; // 0x160
+	sFileName m_TextureName;       // 0x34 first texture layer. UNSURE-NAME
+	sFileName m_SecondTextureName; // 0xb4 second layer, empty = none. UNSURE-NAME
+	Vector m_Pos;      // 0x134
+	Quaternion m_Rot;      // 0x140
+	int m_GridW;   // 0x150 loaded as log2(width) - 3; the constructor turns it into the width
+	int m_GridH;   // 0x154 likewise; the constructor stores height + 1
+	float m_SizeX; // 0x158
+	float m_SizeZ; // 0x15c
+	float m_UScale; // 0x160
 	float m_vScale; // 0x164
-	float m_dropStrength; // 0x168 strength of a drop
-	int m_dropInterval;   // 0x16c interval of the drops, 0 = none
-	float m_damping; // 0x170 damping
-	cMaterialProps m_material; // 0x174 (ambient 0x184 - 0x18c, opacity 0x1b8, blend flag 0x1bc)
-	float m_reflectStrength; // 0x1cc
-	float m_waveSpeed; // 0x1d0
+	float m_DropStrength; // 0x168 strength of a drop
+	int m_DropInterval;   // 0x16c interval of the drops, 0 = none
+	float m_Damping; // 0x170 damping
+	cMaterialProps m_Material; // 0x174 (ambient 0x184 - 0x18c, opacity 0x1b8, blend flag 0x1bc)
+	float m_ReflectStrength; // 0x1cc
+	float m_WaveSpeed; // 0x1d0
 };
 
 // Plain 0x194-byte block, the size of the editor record.
 // SIZE 0x194
 struct sWaterSheetFileRec {
-	int m_w[0x65];
+	int m_W[0x65];
 };
 
 // Height and velocity of one grid point.
 struct sWaterSheetSample {
-	float m_height;   // 0x00 UNSURE-NAME
-	float m_velocity; // 0x04 UNSURE-NAME
+	float m_Height;   // 0x00 UNSURE-NAME
+	float m_Velocity; // 0x04 UNSURE-NAME
 };
 
 // SIZE 0x3a8
@@ -69,57 +69,57 @@ public:
 	// FUNCTION: LEGORACERS2 0x4f7c90
 	void StepCell(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 	{
-		int row = p_b << m_rowShift;
-		float t = m_samples[(p_e << m_rowShift) + p_a].m_height + m_samples[(p_f << m_rowShift) + p_a].m_height +
-				  m_samples[row + p_c].m_height + m_samples[row + p_d].m_height;
-		sWaterSheetSample* cell = &m_samples[row + p_a];
-		t = (t * 0.25f - cell->m_height) * m_desc.m_waveSpeed + cell->m_velocity;
-		cell->m_velocity = t;
-		t *= m_desc.m_damping;
-		cell->m_velocity = t;
-		t += cell->m_height;
-		m_averageHeight += t;
+		int row = p_b << m_RowShift;
+		float t = m_pSamples[(p_e << m_RowShift) + p_a].m_Height + m_pSamples[(p_f << m_RowShift) + p_a].m_Height +
+				  m_pSamples[row + p_c].m_Height + m_pSamples[row + p_d].m_Height;
+		sWaterSheetSample* cell = &m_pSamples[row + p_a];
+		t = (t * 0.25f - cell->m_Height) * m_Desc.m_WaveSpeed + cell->m_Velocity;
+		cell->m_Velocity = t;
+		t *= m_Desc.m_Damping;
+		cell->m_Velocity = t;
+		t += cell->m_Height;
+		m_AverageHeight += t;
 	}
 	// The same step for an interior cell, through a pointer (neighbours one row up / down).
 	void FUN_inline_Step(sWaterSheetSample*& p_cell)
 	{
-		float t = p_cell[m_desc.m_gridW].m_height + p_cell[-m_desc.m_gridW].m_height + p_cell[-1].m_height +
-				  p_cell[1].m_height;
-		t = (t * 0.25f - p_cell->m_height) * m_desc.m_waveSpeed + p_cell->m_velocity;
-		p_cell->m_velocity = t;
-		t *= m_desc.m_damping;
-		p_cell->m_velocity = t;
-		t += p_cell->m_height;
-		m_averageHeight += t;
+		float t = p_cell[m_Desc.m_GridW].m_Height + p_cell[-m_Desc.m_GridW].m_Height + p_cell[-1].m_Height +
+				  p_cell[1].m_Height;
+		t = (t * 0.25f - p_cell->m_Height) * m_Desc.m_WaveSpeed + p_cell->m_Velocity;
+		p_cell->m_Velocity = t;
+		t *= m_Desc.m_Damping;
+		p_cell->m_Velocity = t;
+		t += p_cell->m_Height;
+		m_AverageHeight += t;
 		p_cell++;
 	}
 	void UpdateVertexBuffer(); // rebuilds positions, normals, alpha and UVs for m_lod
 	int GetZOrder();
 
-	float m_sheetSizeX;                // 0x58 UNSURE-NAME
-	float m_sheetSizeZ;                // 0x5c UNSURE-NAME
+	float m_SheetSizeX;                // 0x58 UNSURE-NAME
+	float m_SheetSizeZ;                // 0x5c UNSURE-NAME
 	float m_unk0x60;                   // 0x60 U scale over X size, never read
 	float m_unk0x64;                   // 0x64 V scale over Z size, never read
-	float m_radius;                    // 0x68 bounding sphere. UNSURE-NAME
-	float m_gridAspect;                // 0x6c width / height, picks the edge for drops. UNSURE-NAME
-	float m_averageHeight;             // 0x70 subtracted from every sample after a step. UNSURE-NAME
+	float m_Radius;                    // 0x68 bounding sphere. UNSURE-NAME
+	float m_GridAspect;                // 0x6c width / height, picks the edge for drops. UNSURE-NAME
+	float m_AverageHeight;             // 0x70 subtracted from every sample after a step. UNSURE-NAME
 	int m_numSamples;                  // 0x74 UNSURE-NAME
-	int m_columnMask;                  // 0x78 width - 1, wraps the column index. UNSURE-NAME
-	int m_rowShift;                    // 0x7c log2 of the width. UNSURE-NAME
-	int m_dropCounter;                 // 0x80 steps since the last drop. UNSURE-NAME
+	int m_ColumnMask;                  // 0x78 width - 1, wraps the column index. UNSURE-NAME
+	int m_RowShift;                    // 0x7c log2 of the width. UNSURE-NAME
+	int m_DropCounter;                 // 0x80 steps since the last drop. UNSURE-NAME
 	int m_numIndices[4];               // 0x84 per level of detail. UNSURE-NAME
 	int m_numVertices[4];              // 0x94 per level of detail. UNSURE-NAME
-	int m_lod;                         // 0xa4 level the vertices are built for, -1 = rebuild. UNSURE-NAME
-	int m_materialId;                  // 0xa8 UNSURE-NAME
-	int m_textureId;                   // 0xac UNSURE-NAME
-	int m_secondTextureId;             // 0xb0 UNSURE-NAME
-	int m_needsUpdate;                 // 0xb4 set when drawn; only then is the next step run. UNSURE-NAME
-	sWaterSheetSample* m_samples;      // 0xb8 UNSURE-NAME
-	cPrimitiveBuffer* m_indexBuffers[4]; // 0xbc one per level of detail. UNSURE-NAME
-	cVertexBuffer* m_vertexBuffer;     // 0xcc UNSURE-NAME
-	cRenderGroup* m_renderGroup;       // 0xd0 UNSURE-NAME
-	sInitWaterSheet m_desc;            // 0xd4
-	unsigned char m_alphaTable[0x100]; // 0x2a8 vertex alpha, indexed by the normal's Y * 255. UNSURE-NAME
+	int m_Lod;                         // 0xa4 level the vertices are built for, -1 = rebuild. UNSURE-NAME
+	int m_MaterialId;                  // 0xa8 UNSURE-NAME
+	int m_TextureId;                   // 0xac UNSURE-NAME
+	int m_SecondTextureId;             // 0xb0 UNSURE-NAME
+	int m_NeedsUpdate;                 // 0xb4 set when drawn; only then is the next step run. UNSURE-NAME
+	sWaterSheetSample* m_pSamples;      // 0xb8 UNSURE-NAME
+	cPrimitiveBuffer* m_IndexBuffers[4]; // 0xbc one per level of detail. UNSURE-NAME
+	cVertexBuffer* m_pVertexBuffer;     // 0xcc UNSURE-NAME
+	cRenderGroup* m_pRenderGroup;       // 0xd0 UNSURE-NAME
+	sInitWaterSheet m_Desc;            // 0xd4
+	unsigned char m_AlphaTable[0x100]; // 0x2a8 vertex alpha, indexed by the normal's Y * 255. UNSURE-NAME
 	int GetObjectSize(); // no PC body; absent from PS2 function list (cWaterSheet has no GetObjectSize there); unreferenced, kept as the slot-20 placeholder
 };
 
@@ -128,22 +128,22 @@ public:
 // (UNSURE-NAME).
 // SIZE 0x194
 struct sWaterSheetFile {
-	char m_head[0x34];        // 0x00
-	sFileName m_textureName;      // 0x34
-	sFileName m_secondTextureName;      // 0xb4
-	Vector m_pos;              // 0x134
-	int m_gridW;           // 0x140
-	float m_sizeX;         // 0x144
-	float m_dropStrength;         // 0x148
-	int m_dropInterval;           // 0x14c
-	float m_damping;         // 0x150
-	cShadeProps m_params; // 0x154
-	float m_reflectStrength;         // 0x170
-	float m_waveSpeed;         // 0x174
-	Quaternion m_rot;              // 0x178
-	float m_uvScale;         // 0x188
-	int m_gridH;           // 0x18c
-	float m_sizeZ;         // 0x190
+	char m_Head[0x34];        // 0x00
+	sFileName m_TextureName;      // 0x34
+	sFileName m_SecondTextureName;      // 0xb4
+	Vector m_Pos;              // 0x134
+	int m_GridW;           // 0x140
+	float m_SizeX;         // 0x144
+	float m_DropStrength;         // 0x148
+	int m_DropInterval;           // 0x14c
+	float m_Damping;         // 0x150
+	cShadeProps m_Params; // 0x154
+	float m_ReflectStrength;         // 0x170
+	float m_WaveSpeed;         // 0x174
+	Quaternion m_Rot;              // 0x178
+	float m_UvScale;         // 0x188
+	int m_GridH;           // 0x18c
+	float m_SizeZ;         // 0x190
 };
 
 // VTABLE: LEGORACERS2 0x537148
@@ -165,22 +165,22 @@ public:
 
 		p_size = 0x1d4;
 		sWaterSheetFile rec = *(sWaterSheetFile*) p_desc;
-		p_desc->m_dropInterval = rec.m_dropInterval;
-		p_desc->m_textureName = rec.m_textureName;
-		p_desc->m_uScale = rec.m_uvScale;
-		p_desc->m_vScale = rec.m_uvScale;
-		p_desc->m_gridW = rec.m_gridW;
-		p_desc->m_gridH = rec.m_gridH;
-		p_desc->m_material.Convert(rec.m_params);
-		p_desc->m_rot = rec.m_rot;
-		p_desc->m_pos = rec.m_pos;
-		p_desc->m_waveSpeed = rec.m_waveSpeed;
-		p_desc->m_reflectStrength = rec.m_reflectStrength;
-		p_desc->m_secondTextureName = rec.m_secondTextureName;
-		p_desc->m_damping = rec.m_damping;
-		p_desc->m_dropStrength = rec.m_dropStrength;
-		p_desc->m_sizeX = rec.m_sizeX;
-		p_desc->m_sizeZ = rec.m_sizeZ;
+		p_desc->m_DropInterval = rec.m_DropInterval;
+		p_desc->m_TextureName = rec.m_TextureName;
+		p_desc->m_UScale = rec.m_UvScale;
+		p_desc->m_vScale = rec.m_UvScale;
+		p_desc->m_GridW = rec.m_GridW;
+		p_desc->m_GridH = rec.m_GridH;
+		p_desc->m_Material.Convert(rec.m_Params);
+		p_desc->m_Rot = rec.m_Rot;
+		p_desc->m_Pos = rec.m_Pos;
+		p_desc->m_WaveSpeed = rec.m_WaveSpeed;
+		p_desc->m_ReflectStrength = rec.m_ReflectStrength;
+		p_desc->m_SecondTextureName = rec.m_SecondTextureName;
+		p_desc->m_Damping = rec.m_Damping;
+		p_desc->m_DropStrength = rec.m_DropStrength;
+		p_desc->m_SizeX = rec.m_SizeX;
+		p_desc->m_SizeZ = rec.m_SizeZ;
 		return 1;
 	}
 };

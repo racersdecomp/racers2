@@ -12,32 +12,32 @@
 // FUNCTION: LEGORACERS2 0x4f6840
 cAnimPlayer::cAnimPlayer(int p_numBones)
 {
-	m_anim = 0;
+	m_Anim = 0;
 	m_numBones = p_numBones;
-	m_entry = 0;
-	m_speed = 0.0f;
-	m_pose.m_frame = 0.0f;
-	m_pose.m_velocity = Vector(0.0f, 0.0f, 0.0f);
+	m_pEntry = 0;
+	m_Speed = 0.0f;
+	m_Pose.m_Frame = 0.0f;
+	m_Pose.m_Velocity = Vector(0.0f, 0.0f, 0.0f);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_pose.m_rots = (Quaternion*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
+	m_Pose.m_pRots = (Quaternion*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
 }
 
 // FUNCTION: LEGORACERS2 0x4f68a0
 cAnimPlayer::~cAnimPlayer()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_pose.m_rots);
+	mm->FreeMemory(m_Pose.m_pRots);
 }
 
 // Starts playing an animation at its first frame.
 // FUNCTION: LEGORACERS2 0x4f68c0
 void cAnimPlayer::Activate(sAnimLoaderEntry* p_anim, float p_speed, float p_weight)
 {
-	m_entry = p_anim;
-	m_speed = p_speed;
-	m_weight = p_weight;
-	m_pose.m_frame = 0.0f;
-	m_anim = 1;
+	m_pEntry = p_anim;
+	m_Speed = p_speed;
+	m_Weight = p_weight;
+	m_Pose.m_Frame = 0.0f;
+	m_Anim = 1;
 }
 
 // Advances the track by p_dt seconds (wrapping around the animation) and computes the pose at the
@@ -55,10 +55,10 @@ static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s) // HELPE
 // FUNCTION: LEGORACERS2 0x4f68f0
 void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 {
-	float frames = m_entry->m_length;
-	float step = m_entry->m_frameRate * m_speed * p_dt;
+	float frames = m_pEntry->m_Length;
+	float step = m_pEntry->m_FrameRate * m_Speed * p_dt;
 	if (step != 0.0f) {
-		float pos = m_pose.m_frame;
+		float pos = m_Pose.m_Frame;
 		pos += step;
 		if (pos < 0.0f) {
 			do {
@@ -72,39 +72,39 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			} while (pos >= frames);
 		}
 
-		m_pose.m_frame = pos;
-		if (m_weight != 0.0f) {
+		m_Pose.m_Frame = pos;
+		if (m_Weight != 0.0f) {
 			int frame = FloatToInt(pos);
 			if ((float) frame > pos) {
 				frame--;
 			}
 
-			sAnimLoaderEntry* entry = m_entry;
+			sAnimLoaderEntry* entry = m_pEntry;
 			int next = frame + 1;
 			float w = 1.0f - (pos - (float) frame);
 			if (next >= entry->m_numFrames) {
 				next = 0;
 			}
 
-			char* base = (char*) entry->m_data;
-			int stride = entry->m_frameSize;
+			char* base = (char*) entry->m_pData;
+			int stride = entry->m_FrameSize;
 			if (next == frame) {
 				Vector* a = (Vector*) (base + stride * frame);
-				if (entry->m_flags & 1) {
-					m_pose.m_pos = Vector(0.0f, 0.0f, 0.0f);
+				if (entry->m_Flags & 1) {
+					m_Pose.m_Pos = Vector(0.0f, 0.0f, 0.0f);
 					a++;
-					m_pose.m_velocity = *a;
-					m_pose.m_velocity *= m_speed;
+					m_Pose.m_Velocity = *a;
+					m_Pose.m_Velocity *= m_Speed;
 				}
 				else {
-					m_pose.m_pos = *a;
+					m_Pose.m_Pos = *a;
 					a++;
-					m_pose.m_velocity = Vector(0.0f, 0.0f, 0.0f);
+					m_Pose.m_Velocity = Vector(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
 					Quaternion* src = (Quaternion*) (a + 1);
-					Quaternion* dst = m_pose.m_rots;
+					Quaternion* dst = m_Pose.m_pRots;
 					for (int n = m_numBones; n > 0; n--) {
 						*dst = *src;
 						dst++;
@@ -115,9 +115,9 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			else {
 				Vector* a = (Vector*) (base + stride * frame);
 				Vector* b = (Vector*) (base + stride * next);
-				if (entry->m_flags & 1) {
+				if (entry->m_Flags & 1) {
 					float end = pos + step;
-					m_pose.m_pos = Vector(0.0f, 0.0f, 0.0f);
+					m_Pose.m_Pos = Vector(0.0f, 0.0f, 0.0f);
 					a++;
 					b++;
 					Vector sum(0.0f, 0.0f, 0.0f);
@@ -150,8 +150,8 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 						} while (t < end);
 					}
 
-					sum *= m_speed / step;
-					m_pose.m_velocity = sum;
+					sum *= m_Speed / step;
+					m_Pose.m_Velocity = sum;
 				}
 				else {
 					Vector p;
@@ -163,15 +163,15 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					p.m_y = w2 * b->m_y + p.m_y;
 					p.m_z = w2 * b->m_z + p.m_z;
 					a++;
-					m_pose.m_pos = p;
-					m_pose.m_velocity = Vector(0.0f, 0.0f, 0.0f);
+					m_Pose.m_Pos = p;
+					m_Pose.m_Velocity = Vector(0.0f, 0.0f, 0.0f);
 					b++;
 				}
 
 				if (p_flag) {
 					Quaternion* qa = (Quaternion*) (a + 1);
 					Quaternion* qb = (Quaternion*) (b + 1);
-					Quaternion* dst = m_pose.m_rots;
+					Quaternion* dst = m_Pose.m_pRots;
 					if (w == 1.0f) {
 						for (int n = m_numBones; n > 0; n--) {
 							*dst = *qa;
@@ -204,5 +204,5 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 // FUNCTION: LEGORACERS2 0x4f6dc0
 void cAnimPlayer::ResetAnim()
 {
-	m_pose.m_frame = 0.0f;
+	m_Pose.m_Frame = 0.0f;
 }

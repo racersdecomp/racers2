@@ -41,29 +41,29 @@ static inline cTextString* ProfCreateText(sTextStringProps* p_desc)
 // Set the bar scale and position the marker lines for it.
 inline void cTimeBar::SetScale(float p_scale)
 {
-	m_scale = p_scale;
+	m_Scale = p_scale;
 
 	int i;
 	int j;
 	float offset;
 
 	for (i = 0; i < 4; i++) {
-		sPoint pos((c_profileRight - c_profileLeft) * ((float) i * c_profile60Hz / m_scale) + c_profileLeft, c_profileTop);
-		m_markers[i]->SetPosition(pos);
+		sPoint pos((c_profileRight - c_profileLeft) * ((float) i * c_profile60Hz / m_Scale) + c_profileLeft, c_profileTop);
+		m_Markers[i]->SetPosition(pos);
 
 		sPoint size(0.01f, 0.02f);
-		m_markers[i]->SetSize(size);
+		m_Markers[i]->SetSize(size);
 	}
 
 	for (i = 0; i < 4; i++) {
 		sPoint pos(
-			(c_profileRight - c_profileLeft) * (((float) i * c_profile60Hz + c_profile120Hz) / m_scale) + c_profileLeft,
+			(c_profileRight - c_profileLeft) * (((float) i * c_profile60Hz + c_profile120Hz) / m_Scale) + c_profileLeft,
 			c_profileTop
 		);
-		m_markers[4 + i]->SetPosition(pos);
+		m_Markers[4 + i]->SetPosition(pos);
 
 		sPoint size(0.005f, 0.02f);
-		m_markers[4 + i]->SetSize(size);
+		m_Markers[4 + i]->SetSize(size);
 	}
 
 	for (i = 0; i < 4; i++) {
@@ -71,14 +71,14 @@ inline void cTimeBar::SetScale(float p_scale)
 
 		for (j = 0; j < 2; j++) {
 			sPoint pos(
-				(c_profileRight - c_profileLeft) * ((((float) j * c_profile120Hz + offset) + c_profile240Hz) / m_scale) +
+				(c_profileRight - c_profileLeft) * ((((float) j * c_profile120Hz + offset) + c_profile240Hz) / m_Scale) +
 					c_profileLeft,
 				c_profileTop
 			);
-			m_markers[8 + i * 2 + j]->SetPosition(pos);
+			m_Markers[8 + i * 2 + j]->SetPosition(pos);
 
 			sPoint size(0.005f, 0.01f);
-			m_markers[8 + i * 2 + j]->SetSize(size);
+			m_Markers[8 + i * 2 + j]->SetSize(size);
 		}
 	}
 }
@@ -117,29 +117,29 @@ sTimeBarHandle* TimeBar_Start(const String24& p_name)
 		int i;
 
 		for (i = 0; i < 10; i++) {
-			if (profiler->m_timers[i].m_used && profiler->m_timers[i].m_name == p_name) {
-				timer = &profiler->m_timers[i];
+			if (profiler->m_Timers[i].m_Used && profiler->m_Timers[i].m_Name == p_name) {
+				timer = &profiler->m_Timers[i];
 				break;
 			}
 		}
 
 		if (!timer) {
 			for (i = 0; i < 10; i++) {
-				if (!profiler->m_timers[i].m_used) {
-					timer = &profiler->m_timers[i];
-					timer->m_used = 1;
-					timer->m_name = p_name;
+				if (!profiler->m_Timers[i].m_Used) {
+					timer = &profiler->m_Timers[i];
+					timer->m_Used = 1;
+					timer->m_Name = p_name;
 					break;
 				}
 			}
 		}
 
-		if (timer->m_label) {
-			timer->m_label->SetText((unsigned char*) timer->m_name.m_name, 0, 0);
+		if (timer->m_pLabel) {
+			timer->m_pLabel->SetText((unsigned char*) timer->m_Name.Name, 0, 0);
 		}
 
-		gpTimer()->GetTimeInMicroSeconds(&timer->m_sec, &timer->m_usec);
-		timer->m_running = 1;
+		gpTimer()->GetTimeInMicroSeconds(&timer->m_Sec, &timer->m_Usec);
+		timer->m_Running = 1;
 		return timer;
 	}
 
@@ -154,37 +154,37 @@ inline cTimeBar::cTimeBar()
 
 	TimeBar_UserFunc_SetParams(scale, enabled, fontName);
 
-	cFont* font = new cFont(0x62, fontName.m_name, 0, 0x2e, 0);
-	m_font = font;
-	font->m_xScale = 0.3f / 640.0f;
-	font->m_yScale = 0.3f / 480.0f;
+	cFont* font = new cFont(0x62, fontName.Name, 0, 0x2e, 0);
+	m_pFont = font;
+	font->XScale = 0.3f / 640.0f;
+	font->YScale = 0.3f / 480.0f;
 
 	sOverlayProps spriteDesc;
-	spriteDesc.m_color = cBGRA(0xff, 0x80, 0x80, 0x10);
-	spriteDesc.m_texture.m_page = -1;
-	spriteDesc.m_transparency = tAdditiveColour;
+	spriteDesc.Colour = cBGRA(0xff, 0x80, 0x80, 0x10);
+	spriteDesc.Texture.Page = -1;
+	spriteDesc.Transparency = tAdditiveColour;
 
 	sTextStringProps textDesc;
-	textDesc.m_font = m_font;
+	textDesc.m_font = m_pFont;
 
 	float y = c_profileTop + 0.05f;
 	int i;
 	sPoint labelPos;
-	labelPos.m_x = 0.05f;
+	labelPos.m_X = 0.05f;
 
 	for (i = 0; i < 10; i++) {
-		m_timers[i].m_bar = CreateOverlay(&spriteDesc);
-		m_timers[i].m_bar->SetVisibility(0);
+		m_Timers[i].m_pBar = CreateOverlay(&spriteDesc);
+		m_Timers[i].m_pBar->SetVisibility(0);
 
 		sPoint pos(c_profileLeft, y);
-		m_timers[i].m_bar->SetPosition(pos);
+		m_Timers[i].m_pBar->SetPosition(pos);
 
 		sPoint size(0.0f, c_profileRowHeight * 0.5f);
-		m_timers[i].m_bar->SetSize(size);
+		m_Timers[i].m_pBar->SetSize(size);
 
-		labelPos.m_y = y - c_profileRowHeight * 0.5f;
-		textDesc.m_pos = labelPos;
-		m_timers[i].m_label = ProfCreateText(&textDesc);
+		labelPos.m_Y = y - c_profileRowHeight * 0.5f;
+		textDesc.Position = labelPos;
+		m_Timers[i].m_pLabel = ProfCreateText(&textDesc);
 
 		y += c_profileRowHeight;
 	}
@@ -192,14 +192,14 @@ inline cTimeBar::cTimeBar()
 	scale = 1000.0f / 30.0f;
 
 	for (i = 0; i < 0x14; i++) {
-		m_markers[i] = CreateOverlay(&spriteDesc);
-		m_markers[i]->SetVisibility(1);
+		m_Markers[i] = CreateOverlay(&spriteDesc);
+		m_Markers[i]->SetVisibility(1);
 
 		sPoint pos(0.0f, c_profileTop);
-		m_markers[i]->SetPosition(pos);
+		m_Markers[i]->SetPosition(pos);
 
 		sPoint size(0.01f, 0.01f);
-		m_markers[i]->SetSize(size);
+		m_Markers[i]->SetSize(size);
 	}
 }
 
@@ -215,13 +215,13 @@ void TimeBar_Stop(sTimeBarHandle* p_handle)
 
 		gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
 
-		int elapsed = (sec - timer->m_sec) * 1000000 - timer->m_usec + usec;
-		timer->m_time = (float) elapsed / (profiler->m_scale * 1000.0f);
-		timer->m_time = (c_profileRight - c_profileLeft) * timer->m_time;
-		timer->m_running = 0;
+		int elapsed = (sec - timer->m_Sec) * 1000000 - timer->m_Usec + usec;
+		timer->m_Time = (float) elapsed / (profiler->m_Scale * 1000.0f);
+		timer->m_Time = (c_profileRight - c_profileLeft) * timer->m_Time;
+		timer->m_Running = 0;
 
-		sPoint size(timer->m_time, c_profileRowHeight * 0.5f);
-		timer->m_bar->SetSize(size);
-		timer->m_bar->SetVisibility(1);
+		sPoint size(timer->m_Time, c_profileRowHeight * 0.5f);
+		timer->m_pBar->SetSize(size);
+		timer->m_pBar->SetVisibility(1);
 	}
 }

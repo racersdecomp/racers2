@@ -13,16 +13,16 @@
 
 // SIZE 0x3c
 struct sSpecialCharIcon {
-	wchar_t m_code[16];      // 0x00 the text that selects this glyph
-	cTextureRect m_texture; // 0x20
-	float m_aspectRatio;     // 0x34 width relative to the height
-	float m_scale;           // 0x38 height relative to the font height
+	wchar_t Code[16];      // 0x00 the text that selects this glyph
+	cTextureRect Texture; // 0x20
+	float AspectRatio;     // 0x34 width relative to the height
+	float Scale;           // 0x38 height relative to the font height
 };
 
 // SIZE 0x40
 struct sSpecialCharString {
-	wchar_t m_code[16];   // 0x00 the text that is replaced
-	wchar_t m_string[16]; // 0x20 the replacement
+	wchar_t Code[16];   // 0x00 the text that is replaced
+	wchar_t String[16]; // 0x20 the replacement
 };
 
 struct sPlayerName;
@@ -31,7 +31,7 @@ struct sPlayerName;
 // SIZE 0x9c
 class cSpecialCharManager {
 public:
-	cSpecialCharManager() : m_numSpecialCharIcons(0), m_numSpecialCharStrings(0) {}
+	cSpecialCharManager() : NumSpecialCharIcons(0), NumSpecialCharStrings(0) {}
 
 	virtual void Initialise() = 0;
 	virtual void ShutDown() = 0;
@@ -51,14 +51,14 @@ public:
 
 	float FUN_inline_GlyphWidth(sSpecialCharIcon* p_glyph, cFont* p_font)
 	{
-		return ((p_font->m_maxHeight * p_font->m_yScale) * p_glyph->m_scale) * p_glyph->m_aspectRatio;
+		return ((p_font->MaxHeight * p_font->YScale) * p_glyph->Scale) * p_glyph->AspectRatio;
 	}
 
 	// 0x00 vtable pointer
-	sSpecialCharIcon* m_pSpecialCharIcons[20];    // 0x04
-	int m_numSpecialCharIcons;                // 0x54
-	sSpecialCharString* m_pSpecialCharStrings[16];  // 0x58
-	int m_numSpecialCharStrings;               // 0x98
+	sSpecialCharIcon* pSpecialCharIcons[20];    // 0x04
+	int NumSpecialCharIcons;                // 0x54
+	sSpecialCharString* pSpecialCharStrings[16];  // 0x58
+	int NumSpecialCharStrings;               // 0x98
 	int IsCharASpecialCharIcon(unsigned short*, int&, cTextString*, sOverlayProps&, float&); // PS2 (no PC body; return type assumed)
 };
 

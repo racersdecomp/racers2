@@ -50,17 +50,17 @@ public:
 	// next load interleave as in the original (rule Q10; 0x437430). Name ours.
 	void SetTextureUVs(int p_idx, float p_u0, float p_v0, float p_u1, float p_v1)
 	{
-		TextureInfo[p_idx].m_uv[0].m_u = p_u0;
-		TextureInfo[p_idx].m_uv[0].m_v = p_v0;
-		TextureInfo[p_idx].m_uv[1].m_u = p_u1;
-		TextureInfo[p_idx].m_uv[1].m_v = p_v1;
+		TextureInfo[p_idx].Uv[0].U = p_u0;
+		TextureInfo[p_idx].Uv[0].V = p_v0;
+		TextureInfo[p_idx].Uv[1].U = p_u1;
+		TextureInfo[p_idx].Uv[1].V = p_v1;
 	}
 
 	cTextureRect* FUN_inline_Entry(int p_index) { return &TextureInfo[p_index]; }
 
-	unsigned int m_flags; // 0x00
+	unsigned int State; // 0x00
 	cTextureRect TextureInfo[280];  // 0x04
-	int m_slot[2];        // 0x15e4
+	int m_LoadedPlayerFaces[2];        // 0x15e4
 };
 
 #endif // HUDGRAPHICS_H

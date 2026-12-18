@@ -21,56 +21,56 @@ void cEffectScreenFades::Shutdown()
 // FUNCTION: LEGORACERS2 0x478bf0
 void cEffectScreenFades::GetOverlay()
 {
-	if (!m_sprite) {
+	if (!m_pOverlay) {
 		sOverlayProps desc;
-		desc.m_color = cBGRA(0, 0, 0, 0xff);
-		desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] = sPoint(1.0f, 1.0f);
-		desc.m_texture.m_page = -1;
-		desc.m_texture.m_uv[0].m_u = 0.0f;
-		desc.m_texture.m_uv[0].m_v = 1.0f;
-		desc.m_texture.m_uv[1].m_u = 1.0f;
-		desc.m_texture.m_uv[1].m_v = 0.0f;
-		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_layer = 10;
-		m_sprite = g_overlayManager.GetOverlay(desc);
-		m_sprite->SetVisibility(0);
+		desc.Colour = cBGRA(0, 0, 0, 0xff);
+		desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] = sPoint(1.0f, 1.0f);
+		desc.Texture.Page = -1;
+		desc.Texture.Uv[0].U = 0.0f;
+		desc.Texture.Uv[0].V = 1.0f;
+		desc.Texture.Uv[1].U = 1.0f;
+		desc.Texture.Uv[1].V = 0.0f;
+		desc.Transparency = tAdditiveAlphaOptimised;
+		desc.Layer = 10;
+		m_pOverlay = g_overlayManager.GetOverlay(desc);
+		m_pOverlay->SetVisibility(0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x478d00
 void cEffectScreenFades::ReturnOverlay()
 {
-	if (m_sprite) {
-		m_sprite->Free();
-		m_sprite = 0;
+	if (m_pOverlay) {
+		m_pOverlay->Free();
+		m_pOverlay = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x478d20
 void cEffectScreenFades::Update(float p_dt)
 {
-	float step = p_dt * m_speed;
+	float step = p_dt * m_Speed;
 
-	switch (m_mode) {
+	switch (m_State) {
 	case tScreenFadeIn:
-		m_elapsed = step + m_elapsed;
-		if (m_elapsed > m_duration) {
-			m_mode = tScreenFadeOff;
-			m_sprite->SetVisibility(0);
+		m_Timer = step + m_Timer;
+		if (m_Timer > m_MaxTime) {
+			m_State = tScreenFadeOff;
+			m_pOverlay->SetVisibility(0);
 			return;
 		}
-		m_sprite->SetAlpha(-1 - (unsigned char) (int) (m_elapsed * m_rate * 255.0f));
+		m_pOverlay->SetAlpha(-1 - (unsigned char) (int) (m_Timer * m_invMaxTime * 255.0f));
 		return;
 
 	case tScreenFadeOut:
-		m_elapsed = step + m_elapsed;
-		if (m_elapsed > m_duration) {
-			m_mode = tScreenFadeOff;
-			m_sprite->SetAlpha(0xff);
+		m_Timer = step + m_Timer;
+		if (m_Timer > m_MaxTime) {
+			m_State = tScreenFadeOff;
+			m_pOverlay->SetAlpha(0xff);
 			return;
 		}
-		m_sprite->SetAlpha((int) (m_elapsed * m_rate * 255.0f));
+		m_pOverlay->SetAlpha((int) (m_Timer * m_invMaxTime * 255.0f));
 	}
 }
 
@@ -80,39 +80,39 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 	switch (p_mode) {
 	case tScreenFadeOff:
 		ReturnOverlay();
-		m_mode = tScreenFadeOff;
+		m_State = tScreenFadeOff;
 		return;
 	case tScreenFadeBlack:
 		GetOverlay();
-		m_sprite->SetVisibility(1);
-		m_sprite->SetAlpha(0xff);
-		m_mode = tScreenFadeOff;
+		m_pOverlay->SetVisibility(1);
+		m_pOverlay->SetAlpha(0xff);
+		m_State = tScreenFadeOff;
 		return;
 	case tScreenFadeIn:
 		GetOverlay();
-		m_sprite->SetVisibility(1);
-		m_sprite->SetAlpha(0xff);
-		m_mode = tScreenFadeIn;
-		m_elapsed = 0.0f;
+		m_pOverlay->SetVisibility(1);
+		m_pOverlay->SetAlpha(0xff);
+		m_State = tScreenFadeIn;
+		m_Timer = 0.0f;
 		if (p_time == 0.0f) {
-			m_duration = c_fadeDefaultTime;
+			m_MaxTime = c_fadeDefaultTime;
 		} else {
-			m_duration = p_time;
+			m_MaxTime = p_time;
 		}
-		m_rate = 1.0f / m_duration;
+		m_invMaxTime = 1.0f / m_MaxTime;
 		return;
 	case tScreenFadeOut:
 		GetOverlay();
-		m_sprite->SetVisibility(1);
-		m_sprite->SetAlpha(0);
-		m_mode = tScreenFadeOut;
-		m_elapsed = 0.0f;
+		m_pOverlay->SetVisibility(1);
+		m_pOverlay->SetAlpha(0);
+		m_State = tScreenFadeOut;
+		m_Timer = 0.0f;
 		if (p_time == 0.0f) {
-			m_duration = c_fadeDefaultTime;
+			m_MaxTime = c_fadeDefaultTime;
 		} else {
-			m_duration = p_time;
+			m_MaxTime = p_time;
 		}
-		m_rate = 1.0f / m_duration;
+		m_invMaxTime = 1.0f / m_MaxTime;
 		return;
 	}
 }
@@ -121,5 +121,5 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 // FUNCTION: LEGORACERS2 0x40b340 FOLDED
 void cEffectScreenFades::Initialise()
 {
-	m_mode = tScreenFadeOff;
+	m_State = tScreenFadeOff;
 }

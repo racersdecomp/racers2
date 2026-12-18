@@ -362,12 +362,12 @@ float g_ccLineGap = g_ccTextScale * 0.05f;
 const wchar_t* cControllerConfig::GetButtonText(sLegoControllerMappings* p_config, int p_index)
 {
 	sMapping* pairs;
-	if (p_config->m_chosenDevice == tJoystick) {
-		pairs = p_config->m_joystickButtonMappings;
+	if (p_config->m_ChosenDevice == tJoystick) {
+		pairs = p_config->m_JoystickButtonMappings;
 	} else {
-		pairs = p_config->m_keyboardButtonMappings;
+		pairs = p_config->m_KeyboardButtonMappings;
 	}
-	return cControllerConfig::GetUnicodeStringFromMapping(p_config->m_chosenDevice, *(pairs + p_index));
+	return cControllerConfig::GetUnicodeStringFromMapping(p_config->m_ChosenDevice, *(pairs + p_index));
 }
 
 // The text of entry p_index of a key-name table: the entry's own text, or its localised string;
@@ -382,12 +382,12 @@ inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type
 	static wchar_t s_keyName[0x80];
 
 	wchar_t* text = 0;
-	if (p_entry->m_id == -1) {
-		text = p_entry->m_text;
+	if (p_entry->m_Id == -1) {
+		text = p_entry->m_Text;
 	}
 	else {
-		g_overlayManager.m_pLocalisationManager->GetString(p_entry->m_id, text);
-		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == tJoystick && p_index != -1) {
+		g_overlayManager.pLocalisationManager->GetString(p_entry->m_Id, text);
+		if ((p_entry->m_Id == 0x23c || p_entry->m_Id == 0x390) && p_type == tJoystick && p_index != -1) {
 			int number = p_index + 1;
 			wchar_t* dest = s_keyName;
 			const wchar_t* src = text;
@@ -416,8 +416,8 @@ wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, cons
 {
 	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
-	int index = p_binding.m_value;
-	int kind = p_binding.m_kind;
+	int index = p_binding.Value;
+	int kind = p_binding.Kind;
 	wchar_t* result = 0;
 	if (kind != tMappingButton) {
 		result = GetKeyName(&g_axisLookupNames[kind - 1], kind - 1, tUnknownDevice);
@@ -430,11 +430,11 @@ wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, cons
 		return result;
 	}
 
-	int language = gTheGameManager.m_pSecondaryManager->m_keyboardLayoutLanguage;
+	int language = gTheGameManager.pSecondaryManager->m_KeyboardLayoutLanguage;
 	sKeyMap* map = g_keyMapsTable;
 	for (int i = 0; (int) map < (int) &g_keyMapsTable[28]; i++, map++) {
-		if (map->m_key == index) {
-			return &g_keyMapsTable[i].m_chars[language].m_ch;
+		if (map->m_Key == index) {
+			return &g_keyMapsTable[i].m_Chars[language].m_Ch;
 		}
 	}
 
@@ -443,40 +443,40 @@ wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, cons
 
 // FUNCTION: LEGORACERS2 0x415760
 cControllerConfig::cControllerConfig()
-	: cHudWidget(-1), m_index(0), m_list1(0), m_list2(0)
+	: cHudWidget(-1), m_Index(0), m_pList1(0), m_pList2(0)
 {
 	for (int i = 0; i < 15; i++) {
-		m_texts[i] = 0;
+		m_Texts[i] = 0;
 	}
 
 	for (int j = 0; j < 11; j++) {
-		m_binds[j] = 0;
+		m_Binds[j] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4157f0
 void cControllerConfig::Initialise(cFont* p_font)
 {
-	m_font = p_font;
-	m_list1 = new cHudChoiceList;
-	m_list1->Initialise(p_font);
-	m_list2 = new cHudChoiceList;
-	m_list2->Initialise(p_font);
+	pFont = p_font;
+	m_pList1 = new cHudChoiceList;
+	m_pList1->Initialise(p_font);
+	m_pList2 = new cHudChoiceList;
+	m_pList2->Initialise(p_font);
 }
 
 // FUNCTION: LEGORACERS2 0x4158b0
 void cControllerConfig::ShutDown()
 {
-	if (m_list2 != 0) {
-		m_list2->ShutDown();
-		delete m_list2;
-		m_list2 = 0;
+	if (m_pList2 != 0) {
+		m_pList2->ShutDown();
+		delete m_pList2;
+		m_pList2 = 0;
 	}
 
-	if (m_list1 != 0) {
-		m_list1->ShutDown();
-		delete m_list1;
-		m_list1 = 0;
+	if (m_pList1 != 0) {
+		m_pList1->ShutDown();
+		delete m_pList1;
+		m_pList1 = 0;
 	}
 }
 
@@ -485,31 +485,31 @@ void cControllerConfig::Begin(int p_id, const sPoint& p_pos, int p_index, const 
                                   const sLegoControllerMappings* p_other, int p_wrap)
 {
 	cMenuItem::Begin();
-	m_id = p_id;
-	m_wrap = p_wrap;
-	m_pos.m_x = p_pos.m_x;
-	m_pos.m_y = p_pos.m_y;
-	m_config = p_config;
-	m_editing = -1;
-	m_index = p_index;
-	m_other = p_other;
-	m_waiting = 0;
-	m_selected = 0;
+	Id = p_id;
+	Wrap = p_wrap;
+	m_Pos.m_X = p_pos.m_X;
+	m_Pos.m_Y = p_pos.m_Y;
+	m_Config = p_config;
+	m_Editing = -1;
+	m_Index = p_index;
+	m_pOther = p_other;
+	m_Waiting = 0;
+	m_Selected = 0;
 
 	sTextStringProps desc;
-	desc.m_font = m_font;
-	desc.m_layer = 9;
-	desc.m_scale = g_ccTextScale;
+	desc.m_font = pFont;
+	desc.Layer = 9;
+	desc.Scale = g_ccTextScale;
 
 	for (int i = 0; i < 15; i++) {
-		if (m_texts[i] == 0) {
-			m_texts[i] = g_overlayManager.GetTextString(desc, -1);
+		if (m_Texts[i] == 0) {
+			m_Texts[i] = g_overlayManager.GetTextString(desc, -1);
 		}
 	}
 
 	for (int j = 0; j < 11; j++) {
-		if (m_binds[j] == 0) {
-			m_binds[j] = g_overlayManager.GetTextString(desc, -1);
+		if (m_Binds[j] == 0) {
+			m_Binds[j] = g_overlayManager.GetTextString(desc, -1);
 		}
 	}
 
@@ -520,15 +520,15 @@ void cControllerConfig::Begin(int p_id, const sPoint& p_pos, int p_index, const 
 // FUNCTION: LEGORACERS2 0x415a60
 void cControllerConfig::End()
 {
-	if (m_list2 != 0) {
-		m_list2->End();
+	if (m_pList2 != 0) {
+		m_pList2->End();
 	}
 
-	if (m_list1 != 0) {
-		m_list1->End();
+	if (m_pList1 != 0) {
+		m_pList1->End();
 	}
 
-	cTextString** bind = &m_binds[10];
+	cTextString** bind = &m_Binds[10];
 	for (int i = 0; i < 11; i++, bind--) {
 		if (*bind != 0) {
 			(*bind)->Free();
@@ -536,7 +536,7 @@ void cControllerConfig::End()
 		}
 	}
 
-	cTextString** text = &m_texts[14];
+	cTextString** text = &m_Texts[14];
 	for (int j = 0; j < 15; j++, text--) {
 		if (*text != 0) {
 			(*text)->Free();
@@ -550,7 +550,7 @@ void cControllerConfig::End()
 // Two mappings are the same binding when both the input and its kind agree.
 static inline int SamePair(const sMapping& p_a, const sMapping& p_b)
 {
-	return p_a.m_value == p_b.m_value && p_a.m_kind == p_b.m_kind;
+	return p_a.Value == p_b.Value && p_a.Kind == p_b.Kind;
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
@@ -558,16 +558,16 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 {
 	int device = 0;
 	p_out = -1;
-	if (m_waiting != 0) {
-		if (p_input.m_buttons & 1) {
+	if (m_Waiting != 0) {
+		if (p_input.Buttons & 1) {
 			return 0;
 		}
 
-		m_waiting = 0;
+		m_Waiting = 0;
 	}
 
-	if (m_editing > -1) {
-		eDeviceType type = m_config.m_chosenDevice;
+	if (m_Editing > -1) {
+		eDeviceType type = m_Config.m_ChosenDevice;
 		int count;
 		sMenuString* table;
 		if (type == tKeyboard) {
@@ -575,19 +575,19 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			table = KeyboardLookupTable;
 		}
 		else {
-			device = m_config.m_joystickDeviceIndex;
+			device = m_Config.m_JoystickDeviceIndex;
 			count = 0x10;
 			table = JoypadLookupTable;
 		}
 
 		if (table == 0) {
-			m_editing = -1;
+			m_Editing = -1;
 			return 0;
 		}
 
 		cInputDevice* pad = gpInputSystem->GetNextDevice(device, type);
 		if (pad == 0) {
-			m_editing = -1;
+			m_Editing = -1;
 			return 0;
 		}
 
@@ -625,8 +625,8 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 
 		if (HasOtherPlayerAlreadyMappedThisButton(pressed, kind, type) != 0 || pressed >= count ||
-		    pressed == gTheGameManager.m_pSecondaryManager->m_pControls->GetPauseButton(type)) {
-			if (p_input.m_pressed == 0 && p_input.EdgeAxesBits == 0) {
+		    pressed == gTheGameManager.pSecondaryManager->pControls->GetPauseButton(type)) {
+			if (p_input.EdgeButtons == 0 && p_input.EdgeAxesBits == 0) {
 				return 0;
 			}
 
@@ -635,28 +635,28 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 
 		{
-			int slot = m_editing;
+			int slot = m_Editing;
 			sMapping* base;
 			int row;
 			if (type == tKeyboard) {
 				row = 0;
 				if (slot < 2) {
-					base = m_config.m_keyboardAxisMappings;
+					base = m_Config.m_KeyboardAxisMappings;
 				}
 				else {
-					base = m_config.m_keyboardButtonMappings;
+					base = m_Config.m_KeyboardButtonMappings;
 					slot -= 2;
 				}
 			}
 			else {
-				base = m_config.m_joystickButtonMappings;
+				base = m_Config.m_JoystickButtonMappings;
 				row = 2;
 				slot -= 2;
 			}
 
 			sMapping replacement;
-			replacement.m_kind = kind;
-			replacement.m_value = pressed;
+			replacement.Kind = kind;
+			replacement.Value = pressed;
 			sMapping old = base[slot];
 			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
 			if (name == 0 || *name == 0) {
@@ -664,7 +664,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			}
 
 			for (; row < 0xb; row++) {
-				if (row != m_editing) {
+				if (row != m_Editing) {
 					// op34 (SR-WALKER-BASE): y = the pairs1/pairs2 row, the pairs0 slot written as y + 2 (= row). c2's IV
 					// merge keeps the walker with more copy uses, ties go to row*8; a y-family default gives the
 					// original's (row-2)*8 walker with y still eliminated. UNSURE-IVMERGE: author form unverified.
@@ -672,10 +672,10 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 					int y = row - 2;
 					int other_slot = y + 2;
 					if (type == tKeyboard && row < 2) {
-						other = m_config.m_keyboardAxisMappings;
+						other = m_Config.m_KeyboardAxisMappings;
 					}
 					else {
-						other = type == tKeyboard ? m_config.m_keyboardButtonMappings : m_config.m_joystickButtonMappings;
+						other = type == tKeyboard ? m_Config.m_KeyboardButtonMappings : m_Config.m_JoystickButtonMappings;
 						other_slot = y;
 					}
 
@@ -683,7 +683,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 						other[other_slot] = old;
 						wchar_t* oldName = cControllerConfig::GetUnicodeStringFromMapping(type, old);
 						if (oldName != 0) {
-							m_binds[row]->SetText(oldName, 0xd, 0);
+							m_Binds[row]->SetText(oldName, 0xd, 0);
 						}
 
 						break;
@@ -694,37 +694,37 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			base[slot] = replacement;
 			wchar_t* newName = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
 			if (newName != 0) {
-				m_binds[m_editing]->SetText(newName, 0xd, 0);
+				m_Binds[m_Editing]->SetText(newName, 0xd, 0);
 			}
 
-			m_editing = -1;
+			m_Editing = -1;
 			p_out = 0;
 			return 0;
 		}
 	}
 
-	if (m_selected == tControllerConfigRowDevice) {
-		m_list1->Update(p_out, p_input);
+	if (m_Selected == tControllerConfigRowDevice) {
+		m_pList1->Update(p_out, p_input);
 		if (p_out != -1) {
-			int selected = m_list1->m_selected;
+			int selected = m_pList1->m_Selected;
 			int j = 0;
 			for (int k = 0; k < tDeviceChoiceCount; k++) {
 				switch (k) {
 				case tDeviceChoiceJoystick1:
-					if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 0) {
+					if (m_pOther->m_ChosenDevice != tJoystick || m_pOther->m_JoystickDeviceIndex != 0) {
 						if (selected == j) {
-							m_config.m_chosenDevice = tJoystick;
-							m_config.m_joystickDeviceIndex = 0;
+							m_Config.m_ChosenDevice = tJoystick;
+							m_Config.m_JoystickDeviceIndex = 0;
 						}
 
 						j++;
 					}
 					break;
 				case tDeviceChoiceJoystick2:
-					if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 1) {
+					if (m_pOther->m_ChosenDevice != tJoystick || m_pOther->m_JoystickDeviceIndex != 1) {
 						if (selected == j) {
-							m_config.m_chosenDevice = tJoystick;
-							m_config.m_joystickDeviceIndex = 1;
+							m_Config.m_ChosenDevice = tJoystick;
+							m_Config.m_JoystickDeviceIndex = 1;
 						}
 
 						j++;
@@ -732,8 +732,8 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 					break;
 				case tDeviceChoiceKeyboard:
 					if (selected == j) {
-						m_config.m_chosenDevice = tKeyboard;
-						m_config.m_joystickDeviceIndex = 0;
+						m_Config.m_ChosenDevice = tKeyboard;
+						m_Config.m_JoystickDeviceIndex = 0;
 					}
 
 					j++;
@@ -746,10 +746,10 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 	}
 
-	if (m_selected == tControllerConfigRowAnalog) {
-		m_list2->Update(p_out, p_input);
+	if (m_Selected == tControllerConfigRowAnalog) {
+		m_pList2->Update(p_out, p_input);
 		if (p_out != -1) {
-			m_config.m_analog = m_list2->m_selected == 0;
+			m_Config.m_Analog = m_pList2->m_Selected == 0;
 		}
 	}
 
@@ -761,7 +761,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		step = 1;
 	}
 
-	int current = m_selected;
+	int current = m_Selected;
 	int next = current;
 	do {
 		next += step;
@@ -771,30 +771,30 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		else if (next >= 0xf) {
 			next = 0;
 		}
-	} while (m_texts[next]->m_text[0] == 0);
+	} while (m_Texts[next]->Text[0] == 0);
 
 	if (next != current) {
 		HighlightOption(current, 0);
 		HighlightOption(next, 1);
-		m_selected = next;
+		m_Selected = next;
 		p_out = 3;
 	}
 
-	if (p_input.m_pressed & 1) {
-		switch (m_selected) {
+	if (p_input.EdgeButtons & 1) {
+		switch (m_Selected) {
 		case tControllerConfigRowDevice:
 		case tControllerConfigRowAnalog:
 			break;
 		case tControllerConfigRowDefaults: {
 			int dev;
-			if (m_config.m_chosenDevice == tJoystick) {
-				dev = m_config.m_joystickDeviceIndex;
+			if (m_Config.m_ChosenDevice == tJoystick) {
+				dev = m_Config.m_JoystickDeviceIndex;
 			}
 			else {
-				dev = m_index;
+				dev = m_Index;
 			}
 
-			gTheGameManager.SetDefaultControllerMappings(&m_config, m_config.m_chosenDevice, dev);
+			gTheGameManager.SetDefaultControllerMappings(&m_Config, m_Config.m_ChosenDevice, dev);
 			SetUpOptions();
 			p_out = 0;
 			break;
@@ -803,28 +803,28 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			p_out = 0;
 			return eMenuItemResultSelect;
 		default:
-			if (m_selected >= tControllerConfigRowFirstBinding && m_selected <= tControllerConfigRowLastBinding) {
+			if (m_Selected >= tControllerConfigRowFirstBinding && m_Selected <= tControllerConfigRowLastBinding) {
 				int dev = 0;
-				if (m_config.m_chosenDevice == tJoystick) {
-					dev = m_config.m_joystickDeviceIndex;
+				if (m_Config.m_ChosenDevice == tJoystick) {
+					dev = m_Config.m_JoystickDeviceIndex;
 				}
 
-				if (gpInputSystem->GetNextDevice(dev, m_config.m_chosenDevice)) {
-					m_editing = m_selected - tControllerConfigRowFirstBinding;
-					m_binds[m_editing]->SetText(-1, 0, 0);
-					m_waiting = 1;
+				if (gpInputSystem->GetNextDevice(dev, m_Config.m_ChosenDevice)) {
+					m_Editing = m_Selected - tControllerConfigRowFirstBinding;
+					m_Binds[m_Editing]->SetText(-1, 0, 0);
+					m_Waiting = 1;
 					p_out = 0;
 				}
 			}
 		}
 	}
 
-	if ((p_input.m_pressed & 0x202) && m_editing == -1) {
+	if ((p_input.EdgeButtons & 0x202) && m_Editing == -1) {
 		p_out = 1;
 		return eMenuItemResultBack;
 	}
 
-	if (p_out == -1 && (p_input.m_pressed != 0 || p_input.EdgeAxesBits != 0)) {
+	if (p_out == -1 && (p_input.EdgeButtons != 0 || p_input.EdgeAxesBits != 0)) {
 		p_out = 2;
 	}
 
@@ -835,72 +835,72 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 void cControllerConfig::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	cTextString** text = m_texts;
+	cTextString** text = m_Texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
 			(*text)->SetClipWindow(p_min, p_max);
 		}
 	}
 
-	cTextString** bind = m_binds;
+	cTextString** bind = m_Binds;
 	for (int j = 0; j < 11; j++, bind++) {
 		if (*bind != 0) {
 			(*bind)->SetClipWindow(p_min, p_max);
 		}
 	}
 
-	if (m_list1 != 0 && m_list1->m_active != 0) {
-		m_list1->SetClipWindow(p_min, p_max);
+	if (m_pList1 != 0 && m_pList1->Active != 0) {
+		m_pList1->SetClipWindow(p_min, p_max);
 	}
 
-	if (m_list2 != 0 && m_list2->m_active != 0) {
-		m_list2->SetClipWindow(p_min, p_max);
+	if (m_pList2 != 0 && m_pList2->Active != 0) {
+		m_pList2->SetClipWindow(p_min, p_max);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x416130
 void cControllerConfig::FindMenuItemBounds()
 {
-	m_menuItemTabBoundMin = sPoint(1.0f, 1.0f);
-	m_menuItemTabBoundMax = sPoint(0.0f, 0.0f);
+	MenuItemTabBoundMin = sPoint(1.0f, 1.0f);
+	MenuItemTabBoundMax = sPoint(0.0f, 0.0f);
 	float width = GetMaxOptionStringWidth();
 	float height = GetMaxButtonStringWidth();
 	float diff = (width - height) * 0.5f;
 	float margin = g_unk0x52fa88 * 0.5f;
-	m_boundsMin = m_pos;
-	m_boundsMax = m_pos;
-	m_extentL = (width * 0.5f + margin) - diff;
-	m_extentR = height * 0.5f + margin + diff;
-	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
-	m_boundsMax.m_x = ((margin + diff) + height) + m_boundsMax.m_x;
-	m_boundsMax.m_y = g_ccLineGap * 15.0f + m_boundsMax.m_y;
-	m_boundsMax.m_y = m_boundsMax.m_y + g_ccTitleGap;
+	BoundsMin = m_Pos;
+	BoundsMax = m_Pos;
+	m_ExtentL = (width * 0.5f + margin) - diff;
+	m_ExtentR = height * 0.5f + margin + diff;
+	BoundsMin.m_X = BoundsMin.m_X - ((margin + width) - diff);
+	BoundsMax.m_X = ((margin + diff) + height) + BoundsMax.m_X;
+	BoundsMax.m_Y = g_ccLineGap * 15.0f + BoundsMax.m_Y;
+	BoundsMax.m_Y = BoundsMax.m_Y + g_ccTitleGap;
 }
 
 // FUNCTION: LEGORACERS2 0x416210
 void cControllerConfig::SetUpOptions()
 {
-	eDeviceType type = m_config.m_chosenDevice;
+	eDeviceType type = m_Config.m_ChosenDevice;
 	for (int i = 0; i < 15; i++) {
-		m_texts[i]->SetText(-1, 0, 0);
+		m_Texts[i]->SetText(-1, 0, 0);
 	}
 
 	for (int j = 0; j < 11; j++) {
-		m_binds[j]->SetText(-1, 0, 0);
+		m_Binds[j]->SetText(-1, 0, 0);
 	}
 
-	float left = m_pos.m_x - m_extentL;
-	float right = m_extentR + m_pos.m_x;
+	float left = m_Pos.m_X - m_ExtentL;
+	float right = m_ExtentR + m_Pos.m_X;
 	wchar_t number[2];
-	number[0] = m_index + 0x31;
+	number[0] = m_Index + 0x31;
 	number[1] = 0;
-	cTextString* title = m_texts[0];
-	sPoint pos(left, m_pos.m_y);
-	pos.m_y = (g_ccTitleGap + pos.m_y) + g_ccLineGap;
+	cTextString* title = m_Texts[0];
+	sPoint pos(left, m_Pos.m_Y);
+	pos.m_Y = (g_ccTitleGap + pos.m_Y) + g_ccLineGap;
 	title->SetText(0xa9, 0xd, 0);
 	title->CatText(number, 1);
 	title->SetPosition(pos, -1);
-	pos.m_x = right;
+	pos.m_X = right;
 
 	int vals[3];
 	int ids[3];
@@ -909,8 +909,8 @@ void cControllerConfig::SetUpOptions()
 	for (int list = 0; list < tDeviceChoiceCount; list++) {
 		switch (list) {
 		case tDeviceChoiceJoystick1:
-			if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 0) {
-				if (m_config.m_chosenDevice == tJoystick && m_config.m_joystickDeviceIndex == 0) {
+			if (m_pOther->m_ChosenDevice != tJoystick || m_pOther->m_JoystickDeviceIndex != 0) {
+				if (m_Config.m_ChosenDevice == tJoystick && m_Config.m_JoystickDeviceIndex == 0) {
 					selected = count;
 				}
 
@@ -920,8 +920,8 @@ void cControllerConfig::SetUpOptions()
 			}
 			break;
 		case tDeviceChoiceJoystick2:
-			if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 1) {
-				if (m_config.m_chosenDevice == tJoystick && m_config.m_joystickDeviceIndex == 1) {
+			if (m_pOther->m_ChosenDevice != tJoystick || m_pOther->m_JoystickDeviceIndex != 1) {
+				if (m_Config.m_ChosenDevice == tJoystick && m_Config.m_JoystickDeviceIndex == 1) {
 					selected = count;
 				}
 
@@ -931,7 +931,7 @@ void cControllerConfig::SetUpOptions()
 			}
 			break;
 		case tDeviceChoiceKeyboard:
-			if (m_config.m_chosenDevice == tKeyboard) {
+			if (m_Config.m_ChosenDevice == tKeyboard) {
 				selected = count;
 			}
 
@@ -942,28 +942,28 @@ void cControllerConfig::SetUpOptions()
 		}
 	}
 
-	if (m_list1->m_active != 0) {
-		m_list1->End();
+	if (m_pList1->Active != 0) {
+		m_pList1->End();
 	}
 
-	m_list1->Begin(-1, pos, ids, count, selected, vals, 1, g_ccTextScale, m_unk0x184, 1);
-	if (m_list2->m_active != 0) {
-		m_list2->End();
+	m_pList1->Begin(-1, pos, ids, count, selected, vals, 1, g_ccTextScale, m_unk0x184, 1);
+	if (m_pList2->Active != 0) {
+		m_pList2->End();
 	}
 
 	sMapping* pairs;
 	int row;
 	if (type == tJoystick) {
-		cTextString* text = m_texts[1];
-		pos.m_y = g_ccLineGap + pos.m_y;
-		pos.m_x = left;
+		cTextString* text = m_Texts[1];
+		pos.m_Y = g_ccLineGap + pos.m_Y;
+		pos.m_X = left;
 		text->SetText(0x33d, 9, 0);
 		text->SetPosition(pos, -1);
 		int ids2[2];
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
-		pos.m_x = right;
-		m_list2->Begin(-1, pos, ids2, 2, m_config.m_analog == 0, 0, 1, g_ccTextScale, m_unk0x184, 1);
+		pos.m_X = right;
+		m_pList2->Begin(-1, pos, ids2, 2, m_Config.m_Analog == 0, 0, 1, g_ccTextScale, m_unk0x184, 1);
 	}
 	else if (type == tKeyboard) {
 		for (row = 0; row < 2; row++) {
@@ -981,28 +981,28 @@ void cControllerConfig::SetUpOptions()
 				label = 0xe9;
 			}
 
-			cTextString* text = m_texts[textIndex];
+			cTextString* text = m_Texts[textIndex];
 			text->SetText(label, 9, 0);
-			pos.m_y = g_ccLineGap + pos.m_y;
-			pos.m_x = left;
+			pos.m_Y = g_ccLineGap + pos.m_Y;
+			pos.m_X = left;
 			text->SetPosition(pos, -1);
-			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_config.m_keyboardAxisMappings[row]);
-			cTextString* bind = m_binds[bindIndex];
+			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_Config.m_KeyboardAxisMappings[row]);
+			cTextString* bind = m_Binds[bindIndex];
 			if (name != 0) {
 				bind->SetText(name, 9, 0);
 			}
 
-			pos.m_x = right;
+			pos.m_X = right;
 			bind->SetPosition(pos, -1);
 		}
 
 	}
 
 	if (type == tKeyboard) {
-		pairs = m_config.m_keyboardButtonMappings;
+		pairs = m_Config.m_KeyboardButtonMappings;
 	}
 	else {
-		pairs = m_config.m_joystickButtonMappings;
+		pairs = m_Config.m_JoystickButtonMappings;
 	}
 
 	for (row = 0; row < 9; row++) {
@@ -1040,42 +1040,42 @@ void cControllerConfig::SetUpOptions()
 			label = -1;
 		}
 
-		cTextString* text = m_texts[row + 4];
+		cTextString* text = m_Texts[row + 4];
 		text->SetText(label, 9, 0);
-		pos.m_y = g_ccLineGap + pos.m_y;
-		pos.m_x = left;
+		pos.m_Y = g_ccLineGap + pos.m_Y;
+		pos.m_X = left;
 		text->SetPosition(pos, -1);
 		wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, *pair);
-		cTextString* bind = m_binds[row + 2];
+		cTextString* bind = m_Binds[row + 2];
 		if (name != 0) {
 			bind->SetText(name, 0xd, 0);
 		}
 
-		pos.m_x = right;
+		pos.m_X = right;
 		bind->SetPosition(pos, -1);
 	}
 
-	cTextString* text = m_texts[13];
+	cTextString* text = m_Texts[13];
 	text->SetText(0x39c, 9, 0);
-	pos.m_y = g_ccLineGap + pos.m_y;
-	pos.m_x = left;
+	pos.m_Y = g_ccLineGap + pos.m_Y;
+	pos.m_X = left;
 	text->SetPosition(pos, -1);
-	text = m_texts[14];
+	text = m_Texts[14];
 	text->SetText(6, 9, 0);
-	pos.m_y = g_ccLineGap + pos.m_y;
-	pos.m_x = left;
+	pos.m_Y = g_ccLineGap + pos.m_Y;
+	pos.m_X = left;
 	text->SetPosition(pos, -1);
 
-	while (m_texts[m_selected]->m_text[0] == 0) {
-		m_selected = m_selected + 1;
-		if (m_selected >= 0xf) {
-			m_selected = 0;
+	while (m_Texts[m_Selected]->Text[0] == 0) {
+		m_Selected = m_Selected + 1;
+		if (m_Selected >= 0xf) {
+			m_Selected = 0;
 		}
 	}
 
 	for (int n = 0; n < 15; n++) {
-		if (m_texts[n]->m_text[0] != 0) {
-			if (n == m_selected) {
+		if (m_Texts[n]->Text[0] != 0) {
+			if (n == m_Selected) {
 				HighlightOption(n, 1);
 			}
 			else {
@@ -1088,10 +1088,10 @@ void cControllerConfig::SetUpOptions()
 // FUNCTION: LEGORACERS2 0x416700
 void cControllerConfig::HighlightOption(int p_index, int p_on)
 {
-	cTextString* text = m_texts[p_index];
+	cTextString* text = m_Texts[p_index];
 	cBGRA colour;
 	if (p_on != 0) {
-		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
+		if ((~gTheGameManager.pMenuManager->ActivePlayers & 1) == 0) {
 			colour = NiceRedColour;
 		}
 		else {
@@ -1099,19 +1099,19 @@ void cControllerConfig::HighlightOption(int p_index, int p_on)
 		}
 
 		text->SetColour(colour);
-		text->m_desc.m_flags |= 0x40;
+		text->Desc.TextFlags |= 0x40;
 		return;
 	}
 
 	colour = cBGRA(0xffffffffu);
 	text->SetColour(colour);
-	text->m_desc.m_flags &= 0xffffffbf;
+	text->Desc.TextFlags &= 0xffffffbf;
 }
 
 // FUNCTION: LEGORACERS2 0x416780
 float cControllerConfig::GetMaxOptionStringWidth()
 {
-	cTextString* text = m_texts[14];
+	cTextString* text = m_Texts[14];
 	float width = 0.0f;
 	for (int i = 0; i < 15; i++) {
 		text->SetText(OptionTextIDs[i], 0xc, 0);
@@ -1131,11 +1131,11 @@ float cControllerConfig::GetMaxOptionStringWidth()
 // FUNCTION: LEGORACERS2 0x4167e0
 float cControllerConfig::GetMaxButtonStringWidth()
 {
-	cTextString* measure = m_binds[10];
+	cTextString* measure = m_Binds[10];
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
-		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_config.m_chosenDevice);
+		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_Config.m_ChosenDevice);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->StringWidth;
@@ -1194,7 +1194,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 // FUNCTION: LEGORACERS2 0x416a80
 void cControllerConfig::GetMapping(sLegoControllerMappings& p_out)
 {
-	p_out = m_config;
+	p_out = m_Config;
 }
 
 // FUNCTION: LEGORACERS2 0x416aa0
@@ -1203,12 +1203,12 @@ int cControllerConfig::HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_
 	if (p_type != tJoystick) {
 		int i;
 		for (i = 0; i < 2; i++) {
-			if (m_other->m_keyboardAxisMappings[i].m_value == p_value && m_other->m_keyboardAxisMappings[i].m_kind == p_kind) {
+			if (m_pOther->m_KeyboardAxisMappings[i].Value == p_value && m_pOther->m_KeyboardAxisMappings[i].Kind == p_kind) {
 				return 1;
 			}
 		}
 		for (i = 0; i < 9; i++) {
-			if (m_other->m_keyboardAxisMappings[i + 2].m_value == p_value && m_other->m_keyboardAxisMappings[i].m_kind == p_kind) {
+			if (m_pOther->m_KeyboardAxisMappings[i + 2].Value == p_value && m_pOther->m_KeyboardAxisMappings[i].Kind == p_kind) {
 				return 1;
 			}
 		}

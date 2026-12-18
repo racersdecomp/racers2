@@ -25,11 +25,11 @@
 // FUNCTION: LEGORACERS2 0x40b4e0
 int cPauseDetector::UpdateObject(float p_dt)
 {
-	if (gpRaceData->m_gameType == tGameTypeNetwork) {
+	if (gpRaceData->GameType == tGameTypeNetwork) {
 		return 0;
 	}
 
-	if (gPauseMode.m_paused != 0) {
+	if (gPauseMode.m_Paused != 0) {
 		return 0;
 	}
 
@@ -39,25 +39,25 @@ int cPauseDetector::UpdateObject(float p_dt)
 
 	int pause = 0;
 	int result = 0;
-	switch (gTheGameManager.m_gameState) {
+	switch (gTheGameManager.GameState) {
 	case tGSRace:
-		if (gTheGameManager.m_pRaceManager->m_isReplay == 0 && gTheGameManager.m_pRaceManager->m_state >= tRaceManagerStateCountdown && gTheGameManager.m_pRaceManager->m_state <= tRaceManagerStateRacing &&
-			gpRaceData->m_raceType != tRaceTypeDemo) {
+		if (gTheGameManager.pRaceManager->m_IsReplay == 0 && gTheGameManager.pRaceManager->m_State >= tRaceManagerStateCountdown && gTheGameManager.pRaceManager->m_State <= tRaceManagerStateRacing &&
+			gpRaceData->RaceType != tRaceTypeDemo) {
 			pause = 1;
 		}
 		break;
 	case tGSBattle:
-		if (gTheGameManager.m_pBattleManager->m_state == tBattleStatePlaying) {
+		if (gTheGameManager.pBattleManager->m_State == tBattleStatePlaying) {
 			pause = 1;
 		}
 		break;
 	case tGSBonus:
-		if (gTheGameManager.m_pBonusGameManager->m_state == tBonusStateActive) {
+		if (gTheGameManager.pBonusGameManager->m_State == tBonusStateActive) {
 			pause = 1;
 		}
 		break;
 	case tGSFoyer:
-		if (gTheGameManager.m_pFoyerManager->m_state == tFoyerStateIdle && gTheGameManager.m_pSecondaryManager->m_secState != tSSMenu) {
+		if (gTheGameManager.pFoyerManager->m_State == tFoyerStateIdle && gTheGameManager.pSecondaryManager->SecState != tSSMenu) {
 			pause = 1;
 		}
 		break;
@@ -66,19 +66,19 @@ int cPauseDetector::UpdateObject(float p_dt)
 		pause = 0;
 	}
 
-	if (gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->m_mode != 0) {
+	if (gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->m_State != 0) {
 		pause = 0;
 	}
 
-	if (gTheGameManager.m_pSecondaryManager->m_secState == tSSSleep && pause) {
+	if (gTheGameManager.pSecondaryManager->SecState == tSSSleep && pause) {
 		int found = 0;
 		cLegoRacer* player = 0;
 		pause = 0;
 		int i;
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			cLegoRacer* candidate = gpRaceData->m_pRacer[i];
-			if (candidate != 0 && candidate->m_controlType == 1) {
-				if ((candidate->GetEdgeControlData(0)->m_pressed & 0x200) != 0) {
+			if (candidate != 0 && candidate->m_ControlType == 1) {
+				if ((candidate->GetEdgeControlData(0)->EdgeButtons & 0x200) != 0) {
 					found = 1;
 					player = candidate;
 					break;
@@ -86,8 +86,8 @@ int cPauseDetector::UpdateObject(float p_dt)
 			}
 		}
 
-		cLegoRacer* local = (cLegoRacer*) gTheGameManager.m_pSecondaryManager;
-		if (gTheGameManager.m_pSecondaryManager->m_pControls->KeyboardPauseButtonPressed() != 0) {
+		cLegoRacer* local = (cLegoRacer*) gTheGameManager.pSecondaryManager;
+		if (gTheGameManager.pSecondaryManager->pControls->KeyboardPauseButtonPressed() != 0) {
 			player = local;
 		}
 		else if (!found) {
@@ -110,9 +110,9 @@ void cLegoPauseController::Initialise()
 // FUNCTION: LEGORACERS2 0x40b680
 void cLegoPauseController::ShutDown()
 {
-	if (m_sprite != 0) {
-		m_sprite->Free();
-		m_sprite = 0;
+	if (m_pSprite != 0) {
+		m_pSprite->Free();
+		m_pSprite = 0;
 	}
 	cPauseModeController::ShutDown();
 }
@@ -120,23 +120,23 @@ void cLegoPauseController::ShutDown()
 // The secondary manager is in one of the load / save states.
 static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
 {
-	return p_mgr->m_secState == tSSLoad || p_mgr->m_secState == tSSSave;
+	return p_mgr->SecState == tSSLoad || p_mgr->SecState == tSSSave;
 }
 
 // FUNCTION: LEGORACERS2 0x40b6a0
 void cLegoPauseController::UpdatePauseMode(float p_dt)
 {
 	cPauseModeController::UpdatePauseMode(p_dt);
-	if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
-		gTheGameManager.m_pNetControl->UpdateObject(p_dt);
+	if (gTheGameManager.pNetControl->m_Mode != eNetControlModeNone) {
+		gTheGameManager.pNetControl->UpdateObject(p_dt);
 		return;
 	}
 
-	if (IsLoadSaveState(gTheGameManager.m_pSecondaryManager)) {
-		gTheGameManager.m_pSecondaryManager->UpdateLoadSave(p_dt);
+	if (IsLoadSaveState(gTheGameManager.pSecondaryManager)) {
+		gTheGameManager.pSecondaryManager->UpdateLoadSave(p_dt);
 	}
 	else {
-		gTheGameManager.m_pSecondaryManager->UpdateMenu(0, p_dt);
+		gTheGameManager.pSecondaryManager->UpdateMenu(0, p_dt);
 	}
 }
 
@@ -148,21 +148,21 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 	m_unk0x10 = 0;
 	m_unk0x0c = 0;
 	m_unk0x08 = 0;
-	gTheGameManager.m_pSecondaryManager->StartMenu(gTheGameManager.m_gameState == tGSFoyer ? tMenuFoyerPause : tMenuRacePause);
-	if (m_sprite == 0) {
+	gTheGameManager.pSecondaryManager->StartMenu(gTheGameManager.GameState == tGSFoyer ? tMenuFoyerPause : tMenuRacePause);
+	if (m_pSprite == 0) {
 		sOverlayProps desc;
-		desc.m_rect[0] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] = sPoint(1.0f, 1.0f);
-		desc.m_texture.m_page = -1;
-		desc.m_texture.m_uv[0].Set(0.0f, 1.0f);
-		desc.m_texture.m_uv[1].Set(1.0f, 0.0f);
-		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x80);
-		desc.m_transparency = tSubtractiveAlpha;
-		m_sprite = g_overlayManager.GetOverlay(desc);
-		m_sprite->SetLayer(0);
+		desc.Positions[0] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] = sPoint(1.0f, 1.0f);
+		desc.Texture.Page = -1;
+		desc.Texture.Uv[0].Set(0.0f, 1.0f);
+		desc.Texture.Uv[1].Set(1.0f, 0.0f);
+		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0x80);
+		desc.Transparency = tSubtractiveAlpha;
+		m_pSprite = g_overlayManager.GetOverlay(desc);
+		m_pSprite->SetLayer(0);
 	}
-	gTheGameManager.m_pReverbAreaManager->EnterPauseMode();
-	gpControlInterface->m_mirrorSteering = 0;
+	gTheGameManager.pReverbAreaManager->EnterPauseMode();
+	gpControlInterface->m_MirrorSteering = 0;
 }
 
 // cTextureRect's constructor (overlay.h) has its out-of-line COMDAT copy here, 0x40b840.
@@ -170,14 +170,14 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 // FUNCTION: LEGORACERS2 0x40b850
 void cLegoPauseController::EndPauseMode()
 {
-	gTheGameManager.m_pReverbAreaManager->ExitPauseMode();
-	if (m_sprite != 0) {
-		m_sprite->Free();
-		m_sprite = 0;
+	gTheGameManager.pReverbAreaManager->ExitPauseMode();
+	if (m_pSprite != 0) {
+		m_pSprite->Free();
+		m_pSprite = 0;
 	}
 	gPauseMode.SetTimeBlock(0.3f);
-	unsigned int bit = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
+	unsigned int bit = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated >> tLegoCheatMirrorMode) & 1;
 	cRenderer::Instance()->SetMirrored(bit);
-	gpControlInterface->m_mirrorSteering = bit;
+	gpControlInterface->m_MirrorSteering = bit;
 	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init
 }

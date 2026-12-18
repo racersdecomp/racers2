@@ -16,24 +16,24 @@
 
 // FUNCTION: LEGORACERS2 0x4d73f0
 cSpinner::cSpinner(sInitSpinner* p_desc)
-	: cObject(tGeneralP4, p_desc, 0), m_axis(p_desc->m_axis), m_speed(p_desc->m_speed),
-	  m_direction(1), m_offset(0), m_basePos(0, 0, 0)
+	: cObject(tGeneralP4, p_desc, 0), m_Axis(p_desc->m_Axis), m_Speed(p_desc->m_Speed),
+	  m_Direction(1), m_Offset(0), m_BasePos(0, 0, 0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4d7460
 void cSpinner::CalculateRotationQuat()
 {
-	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
-	m_axis.Normalise();
+	m_Angle = ((g_pi * m_Speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
+	m_Axis.Normalise();
 
 	// Axis-angle -> quaternion through the PS2 Quaternion(const Vector&, float) constructor: the temporary's
 	// copy into m_rot is what keeps &m_rot (esi) and one element (edi) in callee-saved registers.
-	float half = m_angle * 0.5f;
-	Vector axis = m_axis;
+	float half = m_Angle * 0.5f;
+	Vector axis = m_Axis;
 	axis *= sinf(half);
-	m_rot = Quaternion(axis, cosf(half));
-	m_rot.Normalise();
+	m_Rot = Quaternion(axis, cosf(half));
+	m_Rot.Normalise();
 }
 
 // FUNCTION: LEGORACERS2 0x4d7510
@@ -41,42 +41,42 @@ void cSpinner::InitialiseObject()
 {
 	cObject::InitialiseObject();
 
-	if (m_parent) {
+	if (pParent) {
 		cAtomPhysics* body = FUN_inline_Body();
 		int on = 1;
 		if (!body->IsMobile(0)) {
 			on = 0;
 		}
-		body->m_pathedMobile = on;
+		body->PathedMobile = on;
 	}
 
-	m_speed = FUN_inline_Desc()->m_speed;
-	m_axis = FUN_inline_Desc()->m_axis;
+	m_Speed = FUN_inline_Desc()->m_Speed;
+	m_Axis = FUN_inline_Desc()->m_Axis;
 	CalculateRotationQuat();
 
-	if (FUN_inline_Desc()->m_range < 1e-6f || FUN_inline_Desc()->m_moveSpeed < 1e-6f ||
-		FUN_inline_Desc()->m_direction.GetLengthSquared() < 1e-7f) {
-		m_direction = 0;
+	if (FUN_inline_Desc()->m_Range < 1e-6f || FUN_inline_Desc()->m_MoveSpeed < 1e-6f ||
+		FUN_inline_Desc()->m_Direction.GetLengthSquared() < 1e-7f) {
+		m_Direction = 0;
 	}
 	else {
-		m_direction = 1;
+		m_Direction = 1;
 	}
 
-	if (m_direction) {
-		m_offset = FUN_inline_Desc()->m_start;
-		if (m_offset > FUN_inline_Desc()->m_range) {
-			m_offset = FUN_inline_Desc()->m_range;
+	if (m_Direction) {
+		m_Offset = FUN_inline_Desc()->m_Start;
+		if (m_Offset > FUN_inline_Desc()->m_Range) {
+			m_Offset = FUN_inline_Desc()->m_Range;
 		}
 
-		if (m_parent) {
+		if (pParent) {
 			Vector p;
 			cAtomPhysics* body = FUN_inline_Body();
 			if (body) {
 				Vector* pos = body->GetPos();
-				m_basePos = *pos;
+				m_BasePos = *pos;
 				p = *pos;
-				Vector& dir = FUN_inline_Desc()->m_direction; // UNSURE-REF: reference local reproduces original order; author intent unverified
-				p.AddScaled(dir, m_offset);
+				Vector& dir = FUN_inline_Desc()->m_Direction; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				p.AddScaled(dir, m_Offset);
 				body->SetPos(p);
 			}
 		}
@@ -86,41 +86,41 @@ void cSpinner::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4d7680
 int cSpinner::UpdateObject(float p_dt)
 {
-	if (m_parent) {
+	if (pParent) {
 		cAtomPhysics* body = FUN_inline_Body();
 		if (body) {
 			{
 				Quaternion rot = *body->GetRot();
-				rot *= m_rot;
+				rot *= m_Rot;
 				rot.Normalise();
 				body->SetRot(rot);
 			}
 
 			sInitSpinner* desc = FUN_inline_Desc();
-			int direction = m_direction;
+			int direction = m_Direction;
 			if (direction) {
-				float step = direction * desc->m_moveSpeed * p_dt;
-				m_offset += step;
-				if (m_offset < 0.0f || m_offset > desc->m_range) {
-					m_offset -= step;
-					m_direction = -direction;
+				float step = direction * desc->m_MoveSpeed * p_dt;
+				m_Offset += step;
+				if (m_Offset < 0.0f || m_Offset > desc->m_Range) {
+					m_Offset -= step;
+					m_Direction = -direction;
 				}
 
-				Vector p = m_basePos;
-				float offset = m_offset;
-				p.m_x = offset * desc->m_direction.m_x + p.m_x;
-				p.m_y = offset * desc->m_direction.m_y + p.m_y;
-				p.m_z = offset * desc->m_direction.m_z + p.m_z;
+				Vector p = m_BasePos;
+				float offset = m_Offset;
+				p.m_x = offset * desc->m_Direction.m_x + p.m_x;
+				p.m_y = offset * desc->m_Direction.m_y + p.m_y;
+				p.m_z = offset * desc->m_Direction.m_z + p.m_z;
 				body->SetPos(p);
 			}
 
 			if (FUN_inline_Body()->IsMobile(0)) {
-				Vector& spin = ((cMobilePhysics*) body)->m_w; // UNSURE-REF: reference local reproduces original order; author intent unverified
-				Vector& move = ((cMobilePhysics*) body)->m_vel; // UNSURE-REF: reference local reproduces original order; author intent unverified
-				spin = desc->m_axis;
-				spin *= ((g_pi * 2.0f) * (1.0f / 60.0f)) * desc->m_speed;
-				move = desc->m_direction;
-				move *= m_direction * desc->m_moveSpeed;
+				Vector& spin = ((cMobilePhysics*) body)->w; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				Vector& move = ((cMobilePhysics*) body)->Vel; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				spin = desc->m_Axis;
+				spin *= ((g_pi * 2.0f) * (1.0f / 60.0f)) * desc->m_Speed;
+				move = desc->m_Direction;
+				move *= m_Direction * desc->m_MoveSpeed;
 			}
 			// Own exit for the main path: the early exits then share an epilogue without ebx and the
 			// push of ebx is placed after them (shrink-wrapping, notes/vc6_layout.md B).

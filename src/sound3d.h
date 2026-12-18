@@ -26,7 +26,7 @@ public:
 	void Create3DBuffer(cSoundInstance* p_sound); // a voice's 3D buffer with its min/max distance. UNSURE-NAME
 
 	IUnknown* m_unk0x10;                   // 0x10 (never set)
-	IDirectSound3DListener* m_listener;    // 0x14
+	IDirectSound3DListener* m_pListener;    // 0x14
 	IUnknown* m_unk0x18;                   // 0x18
 	IUnknown* m_unk0x1c;                   // 0x1c
 	IUnknown* m_unk0x20;                   // 0x20

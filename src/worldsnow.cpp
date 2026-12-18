@@ -22,8 +22,8 @@
 inline cBGRA FlakeColour(unsigned char p_value)
 {
 	cBGRA colour;
-	colour.m_alpha = p_value;
-	colour.m_red = colour.m_green = colour.m_blue = p_value;
+	colour.Alpha = p_value;
+	colour.Red = colour.Green = colour.Blue = p_value;
 	return colour;
 }
 
@@ -33,50 +33,50 @@ inline cBGRA FlakeColour(unsigned char p_value)
 int cWorldSnowManager::UpdateObject(float p_time)
 {
 	int i;
-	for (i = 0; i < m_count; i++) {
-		m_snow[i]->Update();
+	for (i = 0; i < m_Count; i++) {
+		m_Snow[i]->Update();
 	}
 	return 0;
 }
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::GetRandomPos()
 {
-	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+	float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.1f) * 1.2f;
 }
 
 // FUNCTION: LEGORACERS2 0x46d830
-cWorldSnow::cWorldSnow(sInitSnow* p_desc, cCamera* p_owner) : m_flakes(0), m_numFlakes(0)
+cWorldSnow::cWorldSnow(sInitSnow* p_desc, cCamera* p_owner) : m_ppFlakes(0), m_numFlakes(0)
 {
 	m_numFlakes = p_desc->m_numFlakes & ~1;
-	m_mode = p_desc->m_mode;
-	m_owner = p_owner;
+	m_Mode = p_desc->m_Mode;
+	m_pOwner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x46d880
 void sSnowSlot::Regenerate(float p_aspect)
 {
-	float rnd = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
+	float rnd = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 	float size = (rnd - 1.0f) * 0.03f + 0.05f;
 	float y = GetRandomPos();
 	float x = GetRandomPos();
-	m_sprite->SetPosition(sPoint(x, y));
-	m_sprite->SetSize(sPoint(size, size * p_aspect));
+	m_pSprite->SetPosition(sPoint(x, y));
+	m_pSprite->SetSize(sPoint(size, size * p_aspect));
 
-	m_sprite->SetAngle(FUN_inline_NonCriticalScaled(g_pi + g_pi));
+	m_pSprite->SetAngle(FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
-	m_life = FloatToInt(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(150.0f, 250.0f));
-	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
-	m_cur = 0;
-	m_age = 0;
-	m_target = 0;
-	m_spin = (r + r) - 1.0f;
+	m_Life = FloatToInt(cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Range(150.0f, 250.0f));
+	float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
+	m_Cur = 0;
+	m_Age = 0;
+	m_Target = 0;
+	m_Spin = (r + r) - 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x46d9e0
 float cWorldSnow::GetRandomPos()
 {
-	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+	float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.5f) * 50.0f;
 }
 
@@ -86,20 +86,20 @@ void cWorldSnow::Initialise()
 	int i;
 	sOverlayProps desc;
 
-	m_pos = Vector(0.0f, 0.0f, 0.0f);
-	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
-	m_gustTimer = -300;
-	m_mode = 0;
-	m_outside = 1;
-	m_intensity = 1.0f;
-	m_vel = Vector(0.0f, -0.1f, 0.0f);
-	m_aspect = (float) m_owner->m_windowCoords.m_width / (float) m_owner->m_windowCoords.m_height;
+	m_Pos = Vector(0.0f, 0.0f, 0.0f);
+	m_PrevPos = Vector(0.0f, 0.0f, 0.0f);
+	m_GustTimer = -300;
+	m_Mode = 0;
+	m_Outside = 1;
+	m_Intensity = 1.0f;
+	m_Vel = Vector(0.0f, -0.1f, 0.0f);
+	m_Aspect = (float) m_pOwner->WindowCoords.Width / (float) m_pOwner->WindowCoords.Height;
 
-	m_tex1 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", tMapTypeBase, -1, 1, 1);
-	m_tex2 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
+	m_Tex1 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", tMapTypeBase, -1, 1, 1);
+	m_Tex2 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_flakes = (cParticle**) mm->GetMemory(m_numFlakes * 4, "Snow particles");
+	m_ppFlakes = (cParticle**) mm->GetMemory(m_numFlakes * 4, "Snow particles");
 
 	// Take the flakes from the pool; an odd number is trimmed so that both halves are equal.
 	int got;
@@ -108,28 +108,28 @@ void cWorldSnow::Initialise()
 		if (node == 0) {
 			break;
 		}
-		m_flakes[got] = node;
+		m_ppFlakes[got] = node;
 	}
 	if (got & 1) {
 		got--;
-		gParticleManager.FreeParticle(m_flakes[got]);
+		gParticleManager.FreeParticle(m_ppFlakes[got]);
 	}
 	m_numFlakes = got;
 	SetupParticles();
 
 	// The lens sprites, hidden until a flake lands.
-	desc.m_color = 0xffffffff;
-	desc.m_mode = 0;
-	desc.m_transparency = tAdditiveColour;
-	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_texture = cTextureRect(m_tex1, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
+	desc.Colour = 0xffffffff;
+	desc.OverlayFlags = 0;
+	desc.Transparency = tAdditiveColour;
+	desc.OverlayCamera = tOverlayCameraWorldView;
+	desc.Texture = cTextureRect(m_Tex1, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
-		desc.m_rect[0] = desc.m_rect[1] = sPoint(0.0f, 0.0f);
-		desc.m_rect[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
-		desc.m_angle = 0.0f;
-		m_slots[i].m_sprite = g_overlayManager.GetOverlay(desc);
-		m_slots[i].m_sprite->SetVisibility(0);
-		m_slots[i].m_active = 0;
+		desc.Positions[0] = desc.Positions[1] = sPoint(0.0f, 0.0f);
+		desc.Positions[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
+		desc.Angle = 0.0f;
+		m_Slots[i].m_pSprite = g_overlayManager.GetOverlay(desc);
+		m_Slots[i].m_pSprite->SetVisibility(0);
+		m_Slots[i].m_Active = 0;
 	}
 }
 
@@ -145,39 +145,39 @@ int cWorldSnow::Update()
 {
 	int i;
 	int spawn = 0;
-	Vector hi = m_pos;
-	Vector lo = m_pos;
-	Vector oldVel = m_vel;
+	Vector hi = m_Pos;
+	Vector lo = m_Pos;
+	Vector oldVel = m_Vel;
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
-		m_outside = cOcclusionDeterminer::pOcclusionDeter->m_hidden != 1;
+		m_Outside = cOcclusionDeterminer::pOcclusionDeter->m_Hidden != 1;
 	}
 
 	int fade = 0;
-	if (m_outside != 1) {
+	if (m_Outside != 1) {
 		fade = 1;
 	}
 	else {
-		m_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);
-		if (m_outside != 1) {
+		m_Outside = gTheGameManager.pReverbAreaManager->IsOutsideAllAreas(m_pOwner);
+		if (m_Outside != 1) {
 			fade = 1;
 		}
 		else {
-			m_intensity = cAtomPhysics::Physics30FPSRatio * 0.008333334f + m_intensity;
-			if (m_intensity > 1.0f) {
-				m_intensity = 1.0f;
+			m_Intensity = cAtomPhysics::Physics30FPSRatio * 0.008333334f + m_Intensity;
+			if (m_Intensity > 1.0f) {
+				m_Intensity = 1.0f;
 			}
 		}
 	}
 
 	if (fade) {
-		m_intensity = m_intensity - cAtomPhysics::Physics30FPSRatio * 0.06666667f;
-		if (m_intensity < 0.0f) {
-			m_intensity = 0.0f;
+		m_Intensity = m_Intensity - cAtomPhysics::Physics30FPSRatio * 0.06666667f;
+		if (m_Intensity < 0.0f) {
+			m_Intensity = 0.0f;
 		}
 	}
 
-	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
+	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_Intensity * 255.0f));
 
 	hi.m_x += 25.0f;
 	hi.m_y += 25.0f;
@@ -186,29 +186,29 @@ int cWorldSnow::Update()
 	lo.m_y -= 25.0f;
 	lo.m_z -= 25.0f;
 
-	if (m_gustTimer == -300) {
+	if (m_GustTimer == -300) {
 		if (cRandom::GetRandomWrapper()->FUN_inline_Rand() > 0.995f) {
-			if (m_mode == 1) {
-				m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.15f, ((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
+			if (m_Mode == 1) {
+				m_Gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.15f, ((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
 			}
 			else {
-				m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.1f, ((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
+				m_Gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.1f, ((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
 			}
-			m_gust -= m_vel;
-			m_gustTimer = 200;
-			m_gust *= 0.005f;
+			m_Gust -= m_Vel;
+			m_GustTimer = 200;
+			m_Gust *= 0.005f;
 		}
 	}
 	else {
-		m_gustTimer--;
-		if (0 < m_gustTimer) {
-			m_vel += m_gust;
+		m_GustTimer--;
+		if (0 < m_GustTimer) {
+			m_Vel += m_Gust;
 		}
 	}
 
 	// Keep the flakes in the box around the camera and move them.
-	if (m_intensity > 0.0f) {
-		cParticle** flake = m_flakes;
+	if (m_Intensity > 0.0f) {
+		cParticle** flake = m_ppFlakes;
 		for (i = 0; i < m_numFlakes; i++, flake++) {
 			// (*flake)-> at every use (the original reloads the pointer after each store); the velocity
 			// update goes through a local because the original does not reload between -= and +=.
@@ -234,17 +234,17 @@ int cWorldSnow::Update()
 			// Replace the old wind in the flake's velocity with the new one, then move it.
 			cParticle* node = *flake;
 			node->GetVelocity() -= oldVel;
-			node->GetVelocity() += m_vel;
+			node->GetVelocity() += m_Vel;
 			Vector& vel = (*flake)->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			(*flake)->GetPosition() += vel;
-			(*flake)->m_colour = color;
+			(*flake)->Colour = color;
 		}
 	}
 
-	if (m_owner != 0) {
-		Vector delta = *m_owner->GetPos();
-		delta -= m_prevPos;
-		m_prevPos = *m_owner->GetPos();
+	if (m_pOwner != 0) {
+		Vector delta = *m_pOwner->GetPos();
+		delta -= m_PrevPos;
+		m_PrevPos = *m_pOwner->GetPos();
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
@@ -253,19 +253,19 @@ int cWorldSnow::Update()
 		// (*flake)-> spellings above they put the function at the original's temp-pool count, which is what
 		// orders the length's square terms (x from memory first: SUM-POOL-WRAP, op55).
 		float speed = ((delta.GetLength()));
-		Matrix m = *m_owner->GetMatrix();
+		Matrix m = *m_pOwner->GetMatrix();
 		Vector fwd = m.GetColumn(2);
 
 		if (speed > 0.005f) {
 			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
-				float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+				float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f) {
-			if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f > 0.95f) {
+		else if ((fwd.m_z * m_Vel.m_z + fwd.m_y * m_Vel.m_y) + fwd.m_x * m_Vel.m_x < 0.0f) {
+			if (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f > 0.95f) {
 				spawn = 1;
 			}
 		}
@@ -273,41 +273,41 @@ int cWorldSnow::Update()
 
 slots:
 	for (i = 0; i < 15; i++) {
-		sSnowSlot* s = &m_slots[i];
-		if (s->m_active == 1) {
-			int age = s->m_age;
-			s->m_age = age + 1;
+		sSnowSlot* s = &m_Slots[i];
+		if (s->m_Active == 1) {
+			int age = s->m_Age;
+			s->m_Age = age + 1;
 			if (age >= 0x1e) {
-				float v = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.8f;
-				s->m_target = FloatToInt(v) + 2;
-				m_slots[i].m_age = 0;
+				float v = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.8f;
+				s->m_Target = FloatToInt(v) + 2;
+				m_Slots[i].m_Age = 0;
 			}
-			if (s->m_cur < s->m_target) {
-				s->m_cur++;
+			if (s->m_Cur < s->m_Target) {
+				s->m_Cur++;
 			}
-			else if (s->m_cur > s->m_target) {
-				s->m_cur--;
+			else if (s->m_Cur > s->m_Target) {
+				s->m_Cur--;
 			}
 
-			sPoint move(0.0f, (float) s->m_cur * 0.000125f);
-			s->m_sprite->MovePosition(move);
-			SetSpriteSpin(s->m_sprite, (0.00390625f * (float) s->m_cur) * s->m_spin + s->m_sprite->GetAngle());
+			sPoint move(0.0f, (float) s->m_Cur * 0.000125f);
+			s->m_pSprite->MovePosition(move);
+			SetSpriteSpin(s->m_pSprite, (0.00390625f * (float) s->m_Cur) * s->m_Spin + s->m_pSprite->GetAngle());
 
-			s->m_life--;
-			if (s->m_life <= 0) {
-				s->m_active = 0;
+			s->m_Life--;
+			if (s->m_Life <= 0) {
+				s->m_Active = 0;
 			}
 		}
 		else if (spawn == 1) {
 			spawn = 0;
-			if (m_outside == 1) {
-				s->Regenerate(m_aspect);
-				s->m_active = 1;
+			if (m_Outside == 1) {
+				s->Regenerate(m_Aspect);
+				s->m_Active = 1;
 			}
 		}
 
-		int life = s->m_life; // the grey of the fade (the original loads the int once)
-		s->m_sprite->SetColour(cBGRA(life, life, life, life));
+		int life = s->m_Life; // the grey of the fade (the original loads the int once)
+		s->m_pSprite->SetColour(cBGRA(life, life, life, life));
 	}
 
 	return 1;
@@ -317,17 +317,17 @@ slots:
 void cWorldSnow::Render()
 {
 	int i;
-	if (m_owner != gpCurrentCamera) {
+	if (m_pOwner != gpCurrentCamera) {
 		for (i = 0; i < 15; i++) {
-			m_slots[i].m_sprite->SetVisibility(0);
+			m_Slots[i].m_pSprite->SetVisibility(0);
 		}
 	}
 	else {
 		for (i = 0; i < 15; i++) {
-			m_slots[i].m_sprite->SetVisibility(m_slots[i].m_active);
+			m_Slots[i].m_pSprite->SetVisibility(m_Slots[i].m_Active);
 		}
 		cRenderer* view2 = cRenderer::Instance();
-		view2->m_caches[0]->Add(tEffectRenderer, 0, this, 1);
+		view2->Caches[0]->Add(tEffectRenderer, 0, this, 1);
 	}
 }
 
@@ -336,35 +336,35 @@ void cWorldSnow::RenderDirectly(void* p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
-		Matrix* matrix = m_owner->GetMatrix();
-		Vector ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		Matrix* matrix = m_pOwner->GetMatrix();
+		Vector ahead(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 		ahead *= 25.0f;
-		Vector center = *m_owner->GetPos();
+		Vector center = *m_pOwner->GetPos();
 		center += ahead;
-		Vector moved = m_pos;
-		m_pos = center;
+		Vector moved = m_Pos;
+		m_Pos = center;
 		moved -= center;
 		if (moved.GetLength() > 12.5f) {
 			SetupParticles();
 		}
 
-		if (m_intensity > 0.0f) {
+		if (m_Intensity > 0.0f) {
 			Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			gpRenderer->SetWorldMatrix(&identity, &Vector(0.0f, 0.0f, 0.0f));
 
-			cParticle** flake = m_flakes;
+			cParticle** flake = m_ppFlakes;
 			cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 			for (i = 0; i < 2; i++) {
 				int tex;
 				if (i == 0) {
-					tex = m_tex1;
+					tex = m_Tex1;
 				}
 				else {
-					tex = m_tex2;
+					tex = m_Tex2;
 				}
 				cParticle** end = flake + (m_numFlakes >> 1);
-				cParticle* first = *m_flakes;
-				cRenderer::Instance()->SetupParticleRendering(tex, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+				cParticle* first = *m_ppFlakes;
+				cRenderer::Instance()->SetupParticleRendering(tex, first->Transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 				for (; flake < end; flake++) {
 					cRenderer::Instance()->RenderParticle(**flake);
 				}
@@ -379,35 +379,35 @@ void cWorldSnow::Shutdown()
 {
 	int i;
 	for (i = 0; i < 15; i++) {
-		m_slots[i].m_sprite->Free();
+		m_Slots[i].m_pSprite->Free();
 	}
 
-	cParticle** flake = m_flakes;
+	cParticle** flake = m_ppFlakes;
 	for (i = 0; i < m_numFlakes; i++, flake++) {
 		gParticleManager.FreeParticle(*flake);
 	}
 	m_numFlakes = 0;
 
-	if (m_flakes != 0) {
+	if (m_ppFlakes != 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_flakes);
+		mm->FreeMemory(m_ppFlakes);
 	}
-	m_flakes = 0;
+	m_ppFlakes = 0;
 
-	cRenderer::Instance()->UnloadTexture(m_tex2, 1);
-	cRenderer::Instance()->UnloadTexture(m_tex1, 1);
+	cRenderer::Instance()->UnloadTexture(m_Tex2, 1);
+	cRenderer::Instance()->UnloadTexture(m_Tex1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x46e650
 void cWorldSnow::GetRandomVelocity(Vector* p_out)
 {
-	if (m_mode == 1) {
+	if (m_Mode == 1) {
 		*p_out = Vector(0.0f, -0.1f, 0.0f);
 		return;
 	}
-	float z = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
-	float y = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.05f - 0.1f;
-	float x = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
+	float z = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
+	float y = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.05f - 0.1f;
+	float x = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
 	*p_out = Vector(x, y, z);
 }
 
@@ -415,44 +415,44 @@ void cWorldSnow::GetRandomVelocity(Vector* p_out)
 void cWorldSnow::SetupParticles()
 {
 	int pass;
-	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
+	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_Intensity * 255.0f));
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
-		m_outside = cOcclusionDeterminer::pOcclusionDeter->m_hidden != 1;
+		m_Outside = cOcclusionDeterminer::pOcclusionDeter->m_Hidden != 1;
 	}
-	if (m_outside == 1) {
-		m_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);
+	if (m_Outside == 1) {
+		m_Outside = gTheGameManager.pReverbAreaManager->IsOutsideAllAreas(m_pOwner);
 	}
-	m_intensity = m_outside == 0 ? 0.0f : 1.0f;
+	m_Intensity = m_Outside == 0 ? 0.0f : 1.0f;
 
-	cParticle** flake = m_flakes;
+	cParticle** flake = m_ppFlakes;
 	for (pass = 0; pass < 2; pass++) {
 		int tex;
 		if (pass == 0) {
-			tex = m_tex1;
+			tex = m_Tex1;
 		}
 		else {
-			tex = m_tex2;
+			tex = m_Tex2;
 		}
 		int i = 0;
 		if ((m_numFlakes & ~1) > 0) {
 			do {
 				cParticle* node = *flake;
 				GetRandomVelocity(&node->GetVelocity());
-				(*flake)->m_colour = color;
-				(*flake)->m_transparency = tAdditiveColour;
+				(*flake)->Colour = color;
+				(*flake)->Transparency = tAdditiveColour;
 				float z = GetRandomPos();
 				float y = GetRandomPos();
 				float x = GetRandomPos();
 				node = *flake;
-				node->GetPosition() = m_pos;
+				node->GetPosition() = m_Pos;
 				flake++;
 				node = flake[-1];
-				node->m_xSize = 0.5f;
-				node->m_ySize = 0.5f;
-				flake[-1]->m_maxSize = 0.04f;
+				node->XSize = 0.5f;
+				node->YSize = 0.5f;
+				flake[-1]->MaxSize = 0.04f;
 				flake[-1]->GetPosition() += Vector(x, y, z);
-				flake[-1]->m_texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+				flake[-1]->Texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}
@@ -461,39 +461,39 @@ void cWorldSnow::SetupParticles()
 
 // FUNCTION: LEGORACERS2 0x46e920
 cWorldSnowManager::cWorldSnowManager(sInitSnow* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_count(0)
+	: cObject(tGeneral, p_desc, 0), m_Count(0)
 {
-	m_desc = *p_desc;
+	m_Desc = *p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46e9b0
 void cWorldSnowManager::InitialiseObject()
 {
 	int i;
-	int detail = cRenderer::Instance()->m_detailLevel;
+	int detail = cRenderer::Instance()->DetailLevel;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();
 
-	m_count = list->GetNumWorldCameras();
-	if (m_count > 4) {
-		m_count = 4;
+	m_Count = list->GetNumWorldCameras();
+	if (m_Count > 4) {
+		m_Count = 4;
 	}
 
-	if (m_count != 0) {
-		int perCamera = m_desc.m_numFlakes / m_count;
-		m_desc.m_numFlakes = perCamera;
+	if (m_Count != 0) {
+		int perCamera = m_Desc.m_numFlakes / m_Count;
+		m_Desc.m_numFlakes = perCamera;
 		if (detail <= 6) {
 			scale = 1.0f - (float) (6 - detail) * 0.15f;
 		}
 		else if (detail >= 8) {
 			scale = (float) (detail - 8) * 0.2f + 1.0f;
 		}
-		m_desc.m_numFlakes = FloatToInt((float) perCamera * scale);
+		m_Desc.m_numFlakes = FloatToInt((float) perCamera * scale);
 
-		for (i = 0; i < m_count; i++) {
-			cWorldSnow* snow = new cWorldSnow(&m_desc, list->GetWorldCamera(i));
-			m_snow[i] = snow;
+		for (i = 0; i < m_Count; i++) {
+			cWorldSnow* snow = new cWorldSnow(&m_Desc, list->GetWorldCamera(i));
+			m_Snow[i] = snow;
 			snow->Initialise();
 		}
 	}
@@ -503,8 +503,8 @@ void cWorldSnowManager::InitialiseObject()
 void cWorldSnowManager::Render()
 {
 	int i;
-	for (i = 0; i < m_count; i++) {
-		m_snow[i]->Render();
+	for (i = 0; i < m_Count; i++) {
+		m_Snow[i]->Render();
 	}
 }
 
@@ -512,10 +512,10 @@ void cWorldSnowManager::Render()
 void cWorldSnowManager::ShutDownObject()
 {
 	int i;
-	for (i = m_count - 1; i >= 0; i--) {
-		m_snow[i]->Shutdown();
-		if (m_snow[i] != 0) {
-			delete m_snow[i];
+	for (i = m_Count - 1; i >= 0; i--) {
+		m_Snow[i]->Shutdown();
+		if (m_Snow[i] != 0) {
+			delete m_Snow[i];
 		}
 	}
 	cObject::ShutDownObject();

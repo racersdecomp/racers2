@@ -63,20 +63,20 @@ public:
 	int GetMenuBoxPosAndSize(int p_style, sPoint& p_pos, sPoint& p_size, sPoint& p_extraPos,
 		sPoint& p_extraSize, int& p_dim);            // geometry of the source
 
-	int m_type;                       // 0x00 layer of the frame sprites (6, 7 or 10)
+	int m_OverlayLayer;                       // 0x00 layer of the frame sprites (6, 7 or 10)
 	cOverlay* m_pOverlays[9];        // 0x04
-	cOverlay* m_shadow[9];      // 0x28
-	eMenuBoxMode m_kind;              // 0x4c PS2 m_Mode: what the box frames (m_source's kind)
-	void* m_source;                   // 0x50
-	eMenuBoxFadeMode m_phase;         // 0x54 PS2 m_FadeMode (tab = the "extra" frame)
-	sPoint m_velocity;               // 0x58
-	float m_timer;                    // 0x60
-	eMenuType m_currMenuType;         // 0x64
-	int m_style;                      // 0x68 frame style (corner size / sprites)
+	cOverlay* m_pShadowOverlays[9];      // 0x28
+	eMenuBoxMode m_Mode;              // 0x4c PS2 m_Mode: what the box frames (m_source's kind)
+	void* m_pBoxedThing;                   // 0x50
+	eMenuBoxFadeMode m_FadeMode;         // 0x54 PS2 m_FadeMode (tab = the "extra" frame)
+	sPoint m_FadeRate;               // 0x58
+	float m_Timer;                    // 0x60
+	eMenuType m_CurrMenuType;         // 0x64
+	int m_CurrMenuBoxType;                      // 0x68 frame style (corner size / sprites)
 	int m_NextMenuBoxType;                   // 0x6c
-	sPoint m_pos;                    // 0x70 centre
+	sPoint m_CurrMenuBoxPos;                    // 0x70 centre
 	sPoint m_NextMenuBoxPos;                 // 0x78
-	sPoint m_size;                   // 0x80
+	sPoint m_CurrMenuBoxSize;                   // 0x80
 	sPoint m_NextMenuBoxSize;                // 0x88
 	int m_CurrMenuTrans;                        // 0x90
 	int m_NextMenuTrans;                     // 0x94
@@ -103,8 +103,8 @@ public:
 	void Update(float p_time);   // update
 	void SwitchOnOff(int p_enable);
 
-	cMenuBox* m_boxes[6]; // 0x00
-	int m_enabled;         // 0x18
+	cMenuBox* pMenuBoxes[6]; // 0x00
+	int m_Active;         // 0x18
 	eMBMMode m_Mode;        // 0x1c
 	eMenuType m_CurrMenuType;  // 0x20
 	eMenuType m_NextMenuType; // 0x24

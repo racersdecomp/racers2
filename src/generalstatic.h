@@ -12,18 +12,18 @@
 // SIZE 0xdc
 struct sInitGeneralStatic : public sInitCObject {
 	sInitGeneralStatic(const sInitCObject& p_head, const sPlacementDesc& p_placement)
-		: sInitCObject(p_head), m_placement(p_placement)
+		: sInitCObject(p_head), m_Placement(p_placement)
 	{
 	}
 	// FUNCTION: LEGORACERS2 0x404260
 	sInitGeneralStatic(const sInitCObject& p_head, const sPlacementDesc& p_placement, sFileName p_model)
-		: sInitCObject(p_head), m_placement(p_placement)
+		: sInitCObject(p_head), m_Placement(p_placement)
 	{
-		AsFileName(m_model) = p_model;
+		AsFileName(m_Model) = p_model;
 	}
 
-	sPlacementDesc m_placement; // 0x34
-	char m_model[0x80];         // 0x5c sFileName
+	sPlacementDesc m_Placement; // 0x34
+	char m_Model[0x80];         // 0x5c sFileName
 };
 
 // Static scenery object, 0xb4 bytes.

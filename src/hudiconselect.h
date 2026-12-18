@@ -34,19 +34,19 @@ public:
 	void SetUpViewPort(const sPoint& p_pos, const sPoint& p_size);
 
 	int m_unk0x48;                    // 0x48
-	sCharacterInfo m_entries[10];      // 0x4c
-	int m_count;                      // 0xec
-	int m_current;                    // 0xf0
-	cCamera* m_camera;      // 0xf4
-	int m_cameraHandle;               // 0xf8
-	cLegoMiniFig* m_sprite;  // 0xfc
-	int m_spriteHandle;               // 0x100
-	cAmbientLight* m_scene;  // 0x104
-	int m_sceneHandle;                // 0x108
-	cDirectionalLight* m_lights[2]; // 0x10c
-	int m_lightHandles[2];            // 0x114
-	sPoint m_size;                  // 0x11c
-	sPoint m_pos;                   // 0x124
+	sCharacterInfo m_Entries[10];      // 0x4c
+	int m_Count;                      // 0xec
+	int m_Current;                    // 0xf0
+	cCamera* m_pCamera;      // 0xf4
+	int m_CameraHandle;               // 0xf8
+	cLegoMiniFig* m_pSprite;  // 0xfc
+	int m_SpriteHandle;               // 0x100
+	cAmbientLight* m_pScene;  // 0x104
+	int m_SceneHandle;                // 0x108
+	cDirectionalLight* m_Lights[2]; // 0x10c
+	int m_LightHandles[2];            // 0x114
+	sPoint m_Size;                  // 0x11c
+	sPoint m_Pos;                   // 0x124
 };
 
 #endif // HUDICONSELECT_H

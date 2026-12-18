@@ -27,26 +27,26 @@ enum eGeometryDetail {
 struct sModelGroup {
 	// Header inline; PS2 cDetailLevel's constructor is a multidef, so there is no single original address.
 	// FUNCTION: LEGORACERS2 0x4a8ec0
-	sModelGroup() : m_numMeshes(0), m_pPositions(0), m_meshes(0) {}
+	sModelGroup() : NumRenderGroups(0), pPositions(0), pRenderGroups(0) {}
 	void Delete();
 
-	eGeometryDetail m_type; // 0x00 PS2 cDetailLevel::Type
-	float m_maxEdgeLength;        // 0x04
-	int m_numMeshes;      // 0x08
-	Vector* m_pPositions;     // 0x0c per-mesh offsets
-	cRenderGroup* m_meshes; // 0x10
+	eGeometryDetail Type; // 0x00 PS2 cDetailLevel::Type
+	float MaxEdgeLength;        // 0x04
+	int NumRenderGroups;      // 0x08
+	Vector* pPositions;     // 0x0c per-mesh offsets
+	cRenderGroup* pRenderGroups; // 0x10
 
 	// PS2 cDetailLevel::GetRenderGroups().
-	cRenderGroup* GetRenderGroups() { return m_meshes; }
+	cRenderGroup* GetRenderGroups() { return pRenderGroups; }
 };
 
 // Bounding box: the 8 corners, their centre and radius. Name and layout: PS2 DWARF cBoundingBox.
 // SIZE 0x74
 struct cBoundingBox {
-	cBoundingBox() : m_circular(1), m_radius(0) {}
+	cBoundingBox() : Circular(1), Radius(0) {}
 	// No PS2 symbol (a one-line getter is inlined everywhere); the radius is copied box to box through the FPU.
-	float GetRadius() const { return m_radius; }
-	int IsCircular() const { return m_circular; }
+	float GetRadius() const { return Radius; }
+	int IsCircular() const { return Circular; }
 	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // UNSURE-NAME, defined in model.cpp
 	// The smallest and largest corner coordinates of the box (the loop of CalculateCircular; also used by
 	// cCarBrickManager::InitialiseBody). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
@@ -59,14 +59,14 @@ struct cBoundingBox {
 		p_max.m_y = -2147483648.0f;
 		p_max.m_z = -2147483648.0f;
 		for (int i = 0; i < 8; i++) {
-			p_min.Min(m_corners[i]);
-			p_max.Max(m_corners[i]);
+			p_min.Min(Corners[i]);
+			p_max.Max(Corners[i]);
 		}
 	}
 	// FUNCTION: LEGORACERS2 0x4a8ed0
 	void CalculateCircular()
 	{
-		m_circular = 1;
+		Circular = 1;
 
 		Vector min;
 		Vector max;
@@ -77,18 +77,18 @@ struct cBoundingBox {
 
 		if (dx < dz) {
 			if (dz > 0.0f && dx / dz > 0.5f) {
-				m_circular = 0;
+				Circular = 0;
 			}
 		}
 		else if (dx > 0.0f && dz / dx > 0.5f) {
-			m_circular = 0;
+			Circular = 0;
 		}
 	}
 
-	Vector m_corners[8]; // 0x00
-	int m_circular;      // 0x60 PS2 cBoundingBox::Circular; cleared when the box is flat (x/z extents differ by more than 2x)
-	Vector m_centre;     // 0x64
-	float m_radius;     // 0x70
+	Vector Corners[8]; // 0x00
+	int Circular;      // 0x60 PS2 cBoundingBox::Circular; cleared when the box is flat (x/z extents differ by more than 2x)
+	Vector Centre;     // 0x64
+	float Radius;     // 0x70
 };
 
 // Shadow data of a model, see 0x4c5bb0 (which builds one with the same inline constructor).
@@ -96,8 +96,8 @@ struct cBoundingBox {
 class sShadowInfo {
 public:
 	sShadowInfo()
-		: m_pEdges(0), m_pNormals(0), m_numEdges(0), m_numNormals(0), m_visible(1), m_width(1.0f), m_length(1.0f),
-		  m_offset(0.0f, 0.0f, 0.0f), m_textureIndex(-1), m_projected(0), m_volumes(0), m_instance(0)
+		: pEdges(0), pNormals(0), NumEdges(0), NumNormals(0), Visible(1), Width(1.0f), Length(1.0f),
+		  Offset(0.0f, 0.0f, 0.0f), TextureIndex(-1), Projected(0), Volumes(0), Instance(0)
 	{
 	}
 
@@ -106,45 +106,45 @@ public:
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
 
-	char* m_pEdges; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
-	char* m_pNormals; // 0x04 face normals (Vector each), "Shadow face info"
-	int m_numEdges;   // 0x08 edge count
-	int m_numNormals;   // 0x0c face count
-	int m_visible;   // 0x10 shadow enabled
-	float m_width; // 0x14 half width of the projected shadow
-	float m_length; // 0x18 half depth of the projected shadow
-	Vector m_offset; // 0x1c centre of the projected shadow (PS2 Offset)
-	int m_textureIndex;   // 0x28 texture id, -1 = the renderer's default
-	unsigned int m_projected; // 0x2c bit per user: the texture was loaded for that user
-	unsigned int m_volumes; // 0x30 bit per user: that user owns the edge / face data
-	int m_instance;   // 0x34 number of users
+	char* pEdges; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
+	char* pNormals; // 0x04 face normals (Vector each), "Shadow face info"
+	int NumEdges;   // 0x08 edge count
+	int NumNormals;   // 0x0c face count
+	int Visible;   // 0x10 shadow enabled
+	float Width; // 0x14 half width of the projected shadow
+	float Length; // 0x18 half depth of the projected shadow
+	Vector Offset; // 0x1c centre of the projected shadow (PS2 Offset)
+	int TextureIndex;   // 0x28 texture id, -1 = the renderer's default
+	unsigned int Projected; // 0x2c bit per user: the texture was loaded for that user
+	unsigned int Volumes; // 0x30 bit per user: that user owns the edge / face data
+	int Instance;   // 0x34 number of users
 };
 
 // One entry of a skin's blend vertex table: the lookup array (one 16-bit index per blend) and
 // the vector positions. Names after the allocation tags.
 // SIZE 0x0c
 struct sBlendVertex {
-	int m_count;              // 0x00
-	short* m_lookup;          // 0x04 "BlendVertex lookup array"
-	Vector* m_positions;       // 0x08 "Vector positions"
+	int m_Count;              // 0x00
+	short* m_pLookup;          // 0x04 "BlendVertex lookup array"
+	Vector* m_pPositions;       // 0x08 "Vector positions"
 };
 
 // One bone influence: a position in the bone's space and its weight (1/256 units).
 // SIZE 0x10
 struct sSkinInfluence {
-	float m_x;      // 0x00
-	float m_y;      // 0x04
-	float m_z;      // 0x08
-	short m_weight; // 0x0c
-	short m_bone;   // 0x0e
+	float m_X;      // 0x00
+	float m_Y;      // 0x04
+	float m_Z;      // 0x08
+	short m_Weight; // 0x0c
+	short m_Bone;   // 0x0e
 };
 
 // One vertex of the skin ("blend vertices" data).
 // SIZE 0x30
 struct sSkinVertex {
-	sSkinInfluence m_inf[2]; // 0x00
-	Vector m_out;            // 0x20 the skinned position
-	short m_count;           // 0x2c number of influences
+	sSkinInfluence m_Inf[2]; // 0x00
+	Vector m_Out;            // 0x20 the skinned position
+	short m_Count;           // 0x2c number of influences
 	short m_unk0x2e;         // 0x2e cleared
 };
 
@@ -159,19 +159,19 @@ public:
 	void UpdateModel();
 
 	cSkeleton* m_pSkeleton;       // 0x00 owner skeleton, set when its render object links the skin (UNSURE-NAME)
-	cModel* m_model;              // 0x04
+	cModel* m_pModel;              // 0x04
 	int m_unk0x08;                // 0x08
 	int m_numBlendVertices;       // 0x0c number of sSkinVertex in m_blend (UNSURE-NAME)
 	int m_numVertices;            // 0x10 number of meshes (entries of m_vertices)
-	int m_blendDirty;             // 0x14 set when the skeleton moved; the blend output is rebuilt then (UNSURE-NAME)
-	void* m_blend;                // 0x18 "blend vertices"
-	sBlendVertex* m_vertices;      // 0x1c
+	int m_BlendDirty;             // 0x14 set when the skeleton moved; the blend output is rebuilt then (UNSURE-NAME)
+	void* m_pBlend;                // 0x18 "blend vertices"
+	sBlendVertex* m_pVertices;      // 0x1c
 };
 
 // Two lists of resource ids sharing one allocation ("Model resources").
 // SIZE 0x08
 struct cModelResources {
-	cModelResources() : m_indices(0), NumTextureIndices(0), m_numMaterialIndices(0) {}
+	cModelResources() : pIndices(0), NumTextureIndices(0), NumMaterialIndices(0) {}
 
 	void Initialise(int p_count0, int p_count1);
 	void Shutdown();
@@ -182,9 +182,9 @@ struct cModelResources {
 	void SetTexture(int p_index, int p_id);
 	void SetMaterial(int p_index, int p_id);
 
-	short* m_indices;   // 0x00
+	short* pIndices;   // 0x00
 	short NumTextureIndices; // 0x04
-	short m_numMaterialIndices; // 0x06
+	short NumMaterialIndices; // 0x06
 };
 
 // The lights chosen for a placed object by the renderer's SetupLights (slot 0x3c): a mask of the lights
@@ -193,18 +193,18 @@ struct cModelResources {
 // SIZE 0x10
 struct cActiveLights {
 	// FUNCTION: LEGORACERS2 0x43b880
-	cActiveLights() : m_lightMask(-1), m_globalDirection(0.0f, 0.0f, 0.0f) {}
+	cActiveLights() : LightMask(-1), GlobalDirection(0.0f, 0.0f, 0.0f) {}
 
-	unsigned int m_lightMask;  // 0x00
-	Vector m_globalDirection; // 0x04
+	unsigned int LightMask;  // 0x00
+	Vector GlobalDirection; // 0x04
 };
 
 // SIZE 0x48
 class cModel {
 public:
 	cModel()
-		: m_magic(0x324c444d), m_globalLight(0), m_radius(0), m_groups(0), m_pSortedDetail(0), m_bounds(0), m_pRenderSkin(0),
-		  m_pPlatformSpecificGeometry(0), m_numGroups(0), m_allowFading(1), m_shadow(0), m_pCollData(0), m_collDataLen(0)
+		: ModelID(0x324c444d), GlobalLight(0), Radius(0), pDetailLevels(0), pSortedDetail(0), pBoundingBox(0), pRenderSkin(0),
+		  pPlatformSpecificGeometry(0), NumDetailLevels(0), AllowFading(1), pShadowFaceInfo(0), pCollData(0), CollDataLen(0)
 	{
 	}
 	~cModel();
@@ -234,9 +234,9 @@ public:
 	void RenderShadowVolume(cRenderObject& p_instance) const;
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
-		for (int i = 0; i < m_numGroups; i++) {
-			if (m_groups[i].m_type == p_type) {
-				return &m_groups[i];
+		for (int i = 0; i < NumDetailLevels; i++) {
+			if (pDetailLevels[i].Type == p_type) {
+				return &pDetailLevels[i];
 			}
 		}
 
@@ -248,41 +248,41 @@ public:
 	void ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size); // "SHA0" chunk, shadow unit
 	// Bounding radius setter. Not in the PS2 symbols (always inlined); one site copies the constant through
 	// the FPU (rule X58), so the original stored it through a float parameter.
-	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }
-	float GetRadius() const { return m_radius; } // UNSURE-NAME: no PS2 symbol (MW inlines it)
+	void FUN_inline_SetRadius(float p_radius) { Radius = p_radius; }
+	float GetRadius() const { return Radius; } // UNSURE-NAME: no PS2 symbol (MW inlines it)
 	// Allocates p_count groups, the first one of type 1. UNSURE-NAME: no PS2 symbol (MW inlines it).
 	void SetNumGroups(int p_count)
 	{
-		m_numGroups = p_count;
-		m_groups = new sModelGroup[p_count];
-		m_groups[0].m_type = tGeometryNormalDetail;
+		NumDetailLevels = p_count;
+		pDetailLevels = new sModelGroup[p_count];
+		pDetailLevels[0].Type = tGeometryNormalDetail;
 	}
 	// Allocates p_count groups numbered 1..p_count; m_numGroups is not stored. Shared by ReadModel and
 	// operator=. UNSURE-NAME: no PS2 symbol (always inlined; PS2-SILENT).
 	void FUN_inline_AllocGroups(int p_count)
 	{
-		m_groups = new sModelGroup[p_count];
+		pDetailLevels = new sModelGroup[p_count];
 		for (int i = 0; i < p_count; i++) {
-			m_groups[i].m_type = (eGeometryDetail) (i + 1);
+			pDetailLevels[i].Type = (eGeometryDetail) (i + 1);
 		}
 	}
-	sModelGroup* GetGroups() const { return m_groups; } // UNSURE-NAME: no PS2 symbol; const because operator= reads p_other through it
+	sModelGroup* GetGroups() const { return pDetailLevels; } // UNSURE-NAME: no PS2 symbol; const because operator= reads p_other through it
 
-	unsigned int m_magic;                // 0x00 "MDL2"
-	int m_globalLight;               // 0x04
-	float m_radius;              // 0x08
-	sModelGroup* m_groups;       // 0x0c
-	sModelGroup* m_pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
-	cBoundingBox* m_bounds;      // 0x14
-	cRenderSkin* m_pRenderSkin;     // 0x18
-	void* m_pPlatformSpecificGeometry;               // 0x1c
-	int m_numGroups;             // 0x20
-	int m_allowFading;               // 0x24
-	sShadowInfo* m_shadow;          // 0x28
-	cModelResources m_resources; // 0x2c
-	MatDiag m_unitInertiaTensor; // 0x34 PS2 UnitInertiaTensor
-	cCollisionShell* m_pCollData;     // 0x40 collision data
-	unsigned int m_collDataLen;      // 0x44 collision data size
+	unsigned int ModelID;                // 0x00 "MDL2"
+	int GlobalLight;               // 0x04
+	float Radius;              // 0x08
+	sModelGroup* pDetailLevels;       // 0x0c
+	sModelGroup* pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
+	cBoundingBox* pBoundingBox;      // 0x14
+	cRenderSkin* pRenderSkin;     // 0x18
+	void* pPlatformSpecificGeometry;               // 0x1c
+	int NumDetailLevels;             // 0x20
+	int AllowFading;               // 0x24
+	sShadowInfo* pShadowFaceInfo;          // 0x28
+	cModelResources Resources; // 0x2c
+	MatDiag UnitInertiaTensor; // 0x34 PS2 UnitInertiaTensor
+	cCollisionShell* pCollData;     // 0x40 collision data
+	unsigned int CollDataLen;      // 0x44 collision data size
 	void CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius); // PS2-only declaration: no PC code
 	void FindSupportVertex(const Vector& p_dir, Vector& p_out) const; // PS2-only declaration: no PC code
 	void ReplaceTexture(const char* p_old, const char* p_new); // PS2-only declaration: no PC code
@@ -297,13 +297,13 @@ struct sModelCacheEntry {
 
 	void FUN_inline_Clear()
 	{
-		m_model = 0;
-		m_refCount = 0;
+		m_pModel = 0;
+		m_RefCount = 0;
 	}
 
-	cModel* m_model;         // 0x00
-	char m_name[0x80];       // 0x04
-	unsigned int m_refCount; // 0x84
+	cModel* m_pModel;         // 0x00
+	char m_Name[0x80];       // 0x04
+	unsigned int m_RefCount; // 0x84
 };
 
 // Cache of loaded models, shared by name and reference counted. The name is a guess.
@@ -311,10 +311,10 @@ class cModelCache {
 public:
 	cModelCache()
 	{
-		m_count = 0;
+		m_Count = 0;
 		for (int i = 0; i < 0x200; i++) {
-			m_entries[i].m_model = 0;
-			m_entries[i].m_refCount = 0;
+			m_Entries[i].m_pModel = 0;
+			m_Entries[i].m_RefCount = 0;
 		}
 	}
 
@@ -323,8 +323,8 @@ public:
 	int DeleteModel(cModel* p_model);
 	void AddNewReference(cModel* p_model);
 
-	unsigned int m_count;              // 0x00
-	sModelCacheEntry m_entries[0x200]; // 0x04
+	unsigned int m_Count;              // 0x00
+	sModelCacheEntry m_Entries[0x200]; // 0x04
 };
 
 extern cModelCache ModelTracker;

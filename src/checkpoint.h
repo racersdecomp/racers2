@@ -24,58 +24,58 @@ struct cCheckPointObjectInfo {
 	cCheckPointObjectInfo(cGeneralMobile* p_racer = 0, int p_checkPoint = 0);
 	~cCheckPointObjectInfo(); // 0x479030, the shared empty function
 
-	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->GetPos(); }
-	const Vector& GetLastPos() const { return m_lastPos; }
+	void FUN_inline_UpdatePos() { ObjWorldPos = *pObject->GetPos(); }
+	const Vector& GetLastPos() const { return ObjWorldPos; }
 
 	Vector* GetCPDir();
 	// Progress fields read by other units.
-	int GetLap() const { return m_lap; }
-	float GetTotal() { return (float) GetLap() + m_progress; } // laps + lap fraction. UNSURE-NAME
-	void FUN_inline_ResetFlags() { m_flags = 0; }
-	int GetNumLaps() const { return m_laps; }
-	int GetRacePosition() const { return m_place; }
-	unsigned int GetStateFlags() const { return m_flags; }
+	int GetLap() const { return Lap; }
+	float GetTotal() { return (float) GetLap() + LapLinePos; } // laps + lap fraction. UNSURE-NAME
+	void FUN_inline_ResetFlags() { StateFlags = 0; }
+	int GetNumLaps() const { return NumLaps; }
+	int GetRacePosition() const { return RacePosition; }
+	unsigned int GetStateFlags() const { return StateFlags; }
 	void ResetInfo();
 	void IncrementLap(int p_laps, int p_loop);
 
-	cGeneralMobile* m_racer; // 0x00
-	Vector m_lastPos;         // 0x04
+	cGeneralMobile* pObject; // 0x00
+	Vector ObjWorldPos;         // 0x04
 	int CurrentCPIndex;        // 0x10 last checkpoint passed
 	int NearestCPIndex;    // 0x14 nearest next checkpoint
-	float m_distance;        // 0x18 to the next checkpoint
-	Vector m_direction;   // 0x1c to the next checkpoint
+	float NearestCPDist;        // 0x18 to the next checkpoint
+	Vector NearestCPDir;   // 0x1c to the next checkpoint
 	int NearestCPDirNormalised;    // 0x28
-	int m_lap;               // 0x2c
-	int m_laps;              // 0x30
-	float m_progress;        // 0x34
-	unsigned int m_flags;    // 0x38
-	int m_place;             // 0x3c
-	cLapTimer* m_timer;      // 0x40
+	int Lap;               // 0x2c
+	int NumLaps;              // 0x30
+	float LapLinePos;        // 0x34
+	unsigned int StateFlags;    // 0x38
+	int RacePosition;             // 0x3c
+	cLapTimer* pTimer;      // 0x40
 };
 
 // Gate polygon of a checkpoint (0x94 bytes, copied whole from the description).
 struct sCheckPointGate {
-	int m_count;          // 0x00
-	Vector m_verts[8];     // 0x04
+	int m_Count;          // 0x00
+	Vector m_Verts[8];     // 0x04
 	Vector m_unk0x64[2];   // 0x64
-	Vector m_normal;       // 0x7c
-	Vector m_centre;       // 0x88
+	Vector m_Normal;       // 0x7c
+	Vector m_Centre;       // 0x88
 };
 
 // Description of a cCheckPoint: a cGeneralStatic description (model name at 0x5c) plus these.
 struct sInitCheckPoint : public sInitGeneralStatic {
-	int m_index;                 // 0xdc
-	int m_next[4];               // 0xe0
-	float m_weight[4];           // 0xf0
-	float m_progress;            // 0x100
-	sCheckPointGate m_gate;      // 0x104
-	float m_radius;              // 0x198
+	int m_Index;                 // 0xdc
+	int m_Next[4];               // 0xe0
+	float m_Weight[4];           // 0xf0
+	float m_Progress;            // 0x100
+	sCheckPointGate m_Gate;      // 0x104
+	float m_Radius;              // 0x198
 };
 
 // The grown (0xfc) init data of ConvertInitDataToNewFormat: the 0x3c-byte old form followed by 8 names.
 struct sCheckPointGrownDesc : public sInitCObject {
 	char m_unk0x34[8];    // 0x34 UNSURE-LAYOUT: the rest of the 0x3c-byte old form
-	String24 m_names[8]; // 0x3c
+	String24 m_Names[8]; // 0x3c
 };
 
 // One checkpoint gate. Its parent object is the supervisor, which it registers with.
@@ -86,9 +86,9 @@ class cCheckPoint : public cGeneralStatic {
 public:
 	cCheckPoint(sInitCheckPoint& p_desc);
 
-	Vector& GetGateCentre() { return m_gate.m_centre; }
-	Vector& GetGateNormal() { return m_gate.m_normal; }
-	float GetRadius() const { return m_radius; }
+	Vector& GetGateCentre() { return m_Gate.m_Centre; }
+	Vector& GetGateNormal() { return m_Gate.m_Normal; }
+	float GetRadius() const { return m_Radius; }
 
 	virtual int GetObjectSize();
 
@@ -97,21 +97,21 @@ public:
 
 	int DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float& p_distSq);
 
-	cCheckPointSupervisor* m_supervisor; // 0xb4
-	int m_index;                         // 0xb8 1-based
-	int m_next[4];                       // 0xbc next checkpoints (0 = none)
-	float m_weight[4];                   // 0xcc
-	float m_progress;                    // 0xdc
-	sCheckPointGate m_gate;              // 0xe0
-	float m_radius;                      // 0x174
-	cModel* m_model;                     // 0x178
-	cModel* m_activeModel;               // 0x17c
+	cCheckPointSupervisor* m_pSupervisor; // 0xb4
+	int m_Index;                         // 0xb8 1-based
+	int m_Next[4];                       // 0xbc next checkpoints (0 = none)
+	float m_Weight[4];                   // 0xcc
+	float m_Progress;                    // 0xdc
+	sCheckPointGate m_Gate;              // 0xe0
+	float m_Radius;                      // 0x174
+	cModel* m_pModel;                     // 0x178
+	cModel* m_pActiveModel;               // 0x17c
 };
 
 // Description of the supervisor: the start checkpoint and the checkpoint count. UNSURE-NAME
 struct sInitCheckPointSupervisor : public sInitCObject {
-	int m_start; // 0x34
-	int m_count; // 0x38
+	int m_Start; // 0x34
+	int m_Count; // 0x38
 };
 
 // Tracks up to 8 racers through the checkpoints; parent of the checkpoints.
@@ -134,9 +134,9 @@ public:
 
 	cCheckPointObjectInfo* FUN_inline_Find(cGeneralMobile* p_racer)
 	{
-		for (int i = 0; i < m_racerCount; i++) {
-			if (m_racers[i].m_racer == p_racer) {
-				return &m_racers[i];
+		for (int i = 0; i < m_RacerCount; i++) {
+			if (m_Racers[i].pObject == p_racer) {
+				return &m_Racers[i];
 			}
 		}
 
@@ -152,17 +152,17 @@ public:
 	float CalculateLapLinePos(int p_from, int p_to, float p_dist, int p_crossed);
 	void VisualiseCPLinks();
 
-	cLapTimerManager* m_lapTimer;    // 0x58
-	int m_reset;                     // 0x5c
-	int m_laps;                      // 0x60
-	int m_loop;                      // 0x64
-	int m_count;                     // 0x68
-	cCheckPoint* m_checkPoints[50];  // 0x6c, indexed by checkpoint index - 1
-	int m_start;                     // 0x134
-	int m_racerCount;                // 0x138
-	int m_humanCount;                // 0x13c
-	cCheckPointObjectInfo m_racers[8];      // 0x140
-	int m_finished;                  // 0x360
+	cLapTimerManager* m_pLapTimer;    // 0x58
+	int m_Reset;                     // 0x5c
+	int m_Laps;                      // 0x60
+	int m_Loop;                      // 0x64
+	int m_Count;                     // 0x68
+	cCheckPoint* m_CheckPoints[50];  // 0x6c, indexed by checkpoint index - 1
+	int m_Start;                     // 0x134
+	int m_RacerCount;                // 0x138
+	int m_HumanCount;                // 0x13c
+	cCheckPointObjectInfo m_Racers[8];      // 0x140
+	int m_Finished;                  // 0x360
 	int m_unk0x364;                  // 0x364
 	void UnRegisterObject(cGeneralMobile*); // PS2 (no PC body; return type assumed)
 };
@@ -184,7 +184,7 @@ public:
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;
-			sprintf(desc->m_name.m_name, "CP Supervisor %i", desc->m_flags.LayerNumber);
+			sprintf(desc->ObjName.Name, "CP Supervisor %i", desc->State.LayerNumber);
 			return 1;
 		}
 
@@ -209,7 +209,7 @@ public:
 			return 0;
 		}
 
-		String24* names = ((sCheckPointGrownDesc*) p_buffer)->m_names;
+		String24* names = ((sCheckPointGrownDesc*) p_buffer)->m_Names;
 		for (int i = 0; i < 8; i++) {
 			names[i] = String24();
 		}

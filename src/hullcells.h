@@ -15,32 +15,32 @@
 // FUNCTION: LEGORACERS2 0x50a710
 inline int scList16::InsertSortedId(int p_id, sTriNode** p_cursor)
 {
-	if (m_count == 0) {
-		if (m_capacity <= 0) {
+	if (m_Count == 0) {
+		if (m_Capacity <= 0) {
 			return 0;
 		}
-		unsigned int oldFirst = m_first;
-		m_first = (unsigned short) m_count;
-		((sTriNode*) m_pool)->m_next = (unsigned short) oldFirst;
-		((sTriNode*) m_pool)[m_count].m_id = (unsigned short) p_id;
-		m_count++;
+		unsigned int oldFirst = m_First;
+		m_First = (unsigned short) m_Count;
+		((sTriNode*) m_pPool)->m_Next = (unsigned short) oldFirst;
+		((sTriNode*) m_pPool)[m_Count].m_Id = (unsigned short) p_id;
+		m_Count++;
 		return 1;
 	}
 
 	// m_pool is read at every step: the out-of-line copy reloads it after the cursor store (which may alias it),
 	// the copies expanded with a local cursor do not (0x50a110)
-	sTriNode* node = &((sTriNode*) m_pool)[(*p_cursor)->m_next];
+	sTriNode* node = &((sTriNode*) m_pPool)[(*p_cursor)->m_Next];
 	int last;
-	if (node != (sTriNode*) m_end) {
+	if (node != (sTriNode*) m_pEnd) {
 		while (1) {
-			last = node->m_id;
+			last = node->m_Id;
 			if (last >= p_id) {
 				break;
 			}
 
-			*p_cursor = &((sTriNode*) m_pool)[(*p_cursor)->m_next];
-			node = &((sTriNode*) m_pool)[node->m_next];
-			if (node == (sTriNode*) m_end) {
+			*p_cursor = &((sTriNode*) m_pPool)[(*p_cursor)->m_Next];
+			node = &((sTriNode*) m_pPool)[node->m_Next];
+			if (node == (sTriNode*) m_pEnd) {
 				break;
 			}
 		}
@@ -48,20 +48,20 @@ inline int scList16::InsertSortedId(int p_id, sTriNode** p_cursor)
 
 	// `last` is left unset when the list walk does not start (as in the original: an assignment there
 	// would let c2 thread that edge past this compare, rule UNINIT-JOIN)
-	if (last == p_id && m_unique) {
+	if (last == p_id && m_Unique) {
 		return 0;
 	}
 
-	if (m_count >= m_capacity) {
+	if (m_Count >= m_Capacity) {
 		return 0;
 	}
 
 	sTriNode* cur = *p_cursor;
-	unsigned int oldNext = cur->m_next;
-	cur->m_next = (unsigned short) m_count;
-	((sTriNode*) m_pool)[m_count].m_next = (unsigned short) oldNext;
-	((sTriNode*) m_pool)[m_count].m_id = (unsigned short) p_id;
-	m_count++;
+	unsigned int oldNext = cur->m_Next;
+	cur->m_Next = (unsigned short) m_Count;
+	((sTriNode*) m_pPool)[m_Count].m_Next = (unsigned short) oldNext;
+	((sTriNode*) m_pPool)[m_Count].m_Id = (unsigned short) p_id;
+	m_Count++;
 	return 1;
 }
 
@@ -69,24 +69,24 @@ inline int scList16::InsertSortedId(int p_id, sTriNode** p_cursor)
 // FUNCTION: LEGORACERS2 0x50a810
 inline void scList16::AppendToEmpty(const unsigned short* p_src, int p_count, sTriNode** p_cursor)
 {
-	unsigned int oldNext = (*p_cursor)->m_next;
-	(*p_cursor)->m_next = (unsigned short) m_count;
-	*p_cursor = &((sTriNode*) m_pool)[m_count];
+	unsigned int oldNext = (*p_cursor)->m_Next;
+	(*p_cursor)->m_Next = (unsigned short) m_Count;
+	*p_cursor = &((sTriNode*) m_pPool)[m_Count];
 	const unsigned short* src = p_src;
 	if (p_count > 1) {
 		int remaining = p_count - 1;
 		do {
-			m_count++;
-			(*p_cursor)->m_id = *src;
-			(*p_cursor)->m_next = (unsigned short) m_count;
+			m_Count++;
+			(*p_cursor)->m_Id = *src;
+			(*p_cursor)->m_Next = (unsigned short) m_Count;
 			(*p_cursor)++;
 			src++;
 			remaining--;
 		} while (remaining != 0);
 	}
-	(*p_cursor)->m_id = *src;
-	(*p_cursor)->m_next = (unsigned short) oldNext;
-	m_count++;
+	(*p_cursor)->m_Id = *src;
+	(*p_cursor)->m_Next = (unsigned short) oldNext;
+	m_Count++;
 }
 
 // Adds a leaf's triangle ids (count first, then the ids) to the list. It repeats the body of
@@ -98,8 +98,8 @@ inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell)
 	// items is read before count: the other order changes the register allocation.
 	const unsigned short* items = p_items + 1;
 	int count = *p_items;
-	if (p_cell->m_count + count > p_cell->m_capacity) {
-		count = p_cell->m_capacity - p_cell->m_count;
+	if (p_cell->m_Count + count > p_cell->m_Capacity) {
+		count = p_cell->m_Capacity - p_cell->m_Count;
 		if (count <= 0) {
 			return;
 		}
@@ -111,7 +111,7 @@ inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell)
 
 	// The empty-list branch has a cursor of its own (separate stack slot from the other one).
 	sTriNode* cursor;
-	if (p_cell->m_count == 0) {
+	if (p_cell->m_Count == 0) {
 		sTriNode* first = (sTriNode*) p_cell;
 		p_cell->AppendToEmpty(items, count, &first);
 	}
@@ -130,33 +130,33 @@ inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell)
 // FUNCTION: LEGORACERS2 0x50a2e0
 inline sNodeEntry* sNodeQueue::Pop()
 {
-	m_head++;
-	return m_cur = &m_ring[m_head & 0xff];
+	m_Head++;
+	return m_pCur = &m_Ring[m_Head & 0xff];
 }
 
 // The entry just written is complete: advance (returns the next entry to write).
 // FUNCTION: LEGORACERS2 0x50a890
 inline sNodeEntry* sNodeQueue::Advance()
 {
-	m_tail++;
-	return m_next = &m_ring[m_tail & 0xff];
+	m_Tail++;
+	return m_pNext = &m_Ring[m_Tail & 0xff];
 }
 
 // Resets the queue and pushes the root node (node 0, scale 1) at p_x, p_y, p_z.
 // FUNCTION: LEGORACERS2 0x50a280
 inline void sNodeQueue::Reset(float p_x, float p_y, float p_z)
 {
-	m_tail = 0;
-	m_head = 0;
+	m_Tail = 0;
+	m_Head = 0;
 	m_unk0x1010 = 0;
-	m_next = m_ring;
-	m_cur = m_ring;
-	sNodeEntry* entry = m_next;
-	entry->m_node = 0;
-	entry->m_pos.m_x = p_x;
-	entry->m_pos.m_y = p_y;
-	entry->m_pos.m_z = p_z;
-	entry->m_scale = 1;
+	m_pNext = m_Ring;
+	m_pCur = m_Ring;
+	sNodeEntry* entry = m_pNext;
+	entry->m_Node = 0;
+	entry->m_Pos.m_X = p_x;
+	entry->m_Pos.m_Y = p_y;
+	entry->m_Pos.m_Z = p_z;
+	entry->m_Scale = 1;
 	Advance();
 }
 
@@ -167,37 +167,37 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 	// PS2 order: the mask first, then the node's child bits and `mask &= hit`; the tree is read directly, without
 	// node locals.
 	int mask = 0x1f;
-	if (p_entry->m_pos.m_x < p_min1) {
+	if (p_entry->m_Pos.m_X < p_min1) {
 		mask = 0x1a;
 	}
-	else if (p_entry->m_pos.m_x > p_max1) {
+	else if (p_entry->m_Pos.m_X > p_max1) {
 		mask = 0x15;
 	}
 
-	if (p_entry->m_pos.m_y < p_min2) {
+	if (p_entry->m_Pos.m_Y < p_min2) {
 		mask &= 0x1c;
 	}
-	else if (p_entry->m_pos.m_y > p_max2) {
+	else if (p_entry->m_Pos.m_Y > p_max2) {
 		mask &= 0x13;
 	}
 
-	unsigned int hit = m_nodes[p_entry->m_node];
+	unsigned int hit = m_pNodes[p_entry->m_Node];
 	mask &= hit;
 	if (mask != 0) {
-		const sPoint* off = m_flatCorners;
-		int scale = p_entry->m_scale << 1;
-		sNodeEntry* out = p_queue->m_next;
-		unsigned short* child = &m_nodes[p_entry->m_node + 1];
+		const sPoint* off = m_FlatCorners;
+		int scale = p_entry->m_Scale << 1;
+		sNodeEntry* out = p_queue->m_pNext;
+		unsigned short* child = &m_pNodes[p_entry->m_Node + 1];
 		int bit = 1;
 		float factor = 1.0f / (float) scale;
 		for (int k = 4; k != 0; k--) {
 			if (hit & bit) {
 				if (mask & bit) {
-					sVec3* pos = &out->m_pos;
-					pos->m_x = factor * off->m_x + p_entry->m_pos.m_x;
-					pos->m_y = factor * off->m_y + p_entry->m_pos.m_y;
-					out->m_scale = (unsigned short) scale;
-					out->m_node = *child + p_entry->m_node;
+					sVec3* pos = &out->m_Pos;
+					pos->m_X = factor * off->m_X + p_entry->m_Pos.m_X;
+					pos->m_Y = factor * off->m_Y + p_entry->m_Pos.m_Y;
+					out->m_Scale = (unsigned short) scale;
+					out->m_Node = *child + p_entry->m_Node;
 					out = p_queue->Advance();
 				}
 

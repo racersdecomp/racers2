@@ -27,7 +27,7 @@ static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info);
 // FUNCTION: LEGORACERS2 0x4c3020
 int ShutDownApp()
 {
-	g_appState.m_active = 0;
+	g_appState.m_Active = 0;
 	ShutDownEngine();
 	return 0;
 }
@@ -83,7 +83,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	GetAsyncKeyState(VK_F10);
 	PeekMessageA(&msg, NULL, 0, 0, PM_NOREMOVE);
-	g_appState.m_active = 1;
+	g_appState.m_Active = 1;
 
 	while (msg.message != WM_QUIT) {
 		BOOL got;
@@ -102,7 +102,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		}
 
 		if (!got || cApplication::GetApp()->ForceMainLoop()) {
-			if (g_appState.m_active) {
+			if (g_appState.m_Active) {
 				if (GetAsyncKeyState(VK_F10) & 1) {
 					TakeScreenShot();
 				}
@@ -110,10 +110,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 			}
 		}
 
-		if (g_appState.m_destroyRequested == 1) {
+		if (g_appState.m_DestroyRequested == 1) {
 			ShutDownApp();
-			DestroyWindow(g_appState.m_hwnd);
-			g_appState.m_destroyRequested = 0;
+			DestroyWindow(g_appState.m_Hwnd);
+			g_appState.m_DestroyRequested = 0;
 		}
 	}
 
@@ -140,7 +140,7 @@ LRESULT CALLBACK WindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_l
 		return 0;
 	case WM_CLOSE:
 		ShutDownApp();
-		DestroyWindow(g_appState.m_hwnd);
+		DestroyWindow(g_appState.m_Hwnd);
 		return 0;
 	case WM_GETMINMAXINFO:
 		OnGetMinMaxInfo(p_hwnd, (MINMAXINFO*) p_lParam);
@@ -163,10 +163,10 @@ LRESULT CALLBACK WindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_l
 // FUNCTION: LEGORACERS2 0x4c33b0
 int OnGetMinMaxInfo(HWND p_hwnd, MINMAXINFO* p_info)
 {
-	p_info->ptMinTrackSize.x = gpDisplayChars->m_width;
-	p_info->ptMinTrackSize.y = gpDisplayChars->m_height;
-	p_info->ptMaxTrackSize.x = gpDisplayChars->m_width;
-	p_info->ptMaxTrackSize.y = gpDisplayChars->m_height;
+	p_info->ptMinTrackSize.x = gpDisplayChars->m_Width;
+	p_info->ptMinTrackSize.y = gpDisplayChars->m_Height;
+	p_info->ptMaxTrackSize.x = gpDisplayChars->m_Width;
+	p_info->ptMaxTrackSize.y = gpDisplayChars->m_Height;
 	return 0;
 }
 

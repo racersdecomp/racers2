@@ -32,16 +32,16 @@ public:
 	virtual void SetAnimationFrame(unsigned int p_pos);    // 0x14: 0x4c04a0
 
 
-	short m_frames[0x40];    // 0x88
+	short TextureIndices[0x40];    // 0x88
 	short Intervals[0x40];     // 0x108 frame end times
 	int NumFrames;        // 0x188
-	unsigned int m_pos;      // 0x18c
-	unsigned int m_length;   // 0x190
+	unsigned int Time;      // 0x18c
+	unsigned int TimeFrames;   // 0x190
 };
 
 // The original expands this body in 0x4be0a0 but calls the base constructor (0x4be2f0) there: an inline-budget cut
 // (op66: the inline_depth(0) device that forced it is gone, plan 12-13 decision 3).
-inline cMultiFrameTexture::cMultiFrameTexture() : cBaseTexture(1), NumFrames(0), m_pos(0), m_length(0)
+inline cMultiFrameTexture::cMultiFrameTexture() : cBaseTexture(1), NumFrames(0), Time(0), TimeFrames(0)
 {
 }
 

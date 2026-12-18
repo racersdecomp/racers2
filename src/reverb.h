@@ -22,7 +22,7 @@ enum eReverbGatewayMode {
 struct sInitReverbArea : public sInitCObject {
 	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
 	float m_unk0x38;     // 0x38 reverb parameter
-	int m_effect;      // 0x3c reverb effect
+	int m_Effect;      // 0x3c reverb effect
 	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::GetReverbArea)
 };
 
@@ -31,7 +31,7 @@ struct sInitReverbArea : public sInitCObject {
 // SIZE 0x58
 struct sInitReverbInit : public sInitCObject {
 	char m_unk0x34[0x18]; // 0x34
-	int m_effect;        // 0x4c default reverb effect
+	int m_Effect;        // 0x4c default reverb effect
 	float m_unk0x50;       // 0x50 default reverb parameter
 	float m_unk0x54;       // 0x54 default reverb parameter
 };
@@ -54,11 +54,11 @@ public:
 	int IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t); // PS2 name
 	int Contains(const Vector* p_pos);
 
-	Vector m_pos;         // 0x58 centre
-	Vector m_corners[4];  // 0x64
-	Vector m_normal;      // 0x94
-	int m_mode;          // 0xa0 eReverbGatewayMode: 1 = never crossed, 2 = always inside
-	float m_radiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
+	Vector m_Pos;         // 0x58 centre
+	Vector m_Corners[4];  // 0x64
+	Vector m_Normal;      // 0x94
+	int m_Mode;          // 0xa0 eReverbGatewayMode: 1 = never crossed, 2 = always inside
+	float m_RadiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
 };
 
 // A reverb region with the gateways that bound it (0x8c bytes).
@@ -72,12 +72,12 @@ public:
 	int Contains(const Vector* p_pos, int p_flag);
 	int IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 
-	float m_reverbParam0;         // 0x58 first MasterSetReverb argument
-	float m_reverbParam1;         // 0x5c second MasterSetReverb argument
-	int m_effect;                 // 0x60
-	int m_belowGroundFlag;        // 0x64 area applies when the listener is on this side of the terrain
+	float m_ReverbParam0;         // 0x58 first MasterSetReverb argument
+	float m_ReverbParam1;         // 0x5c second MasterSetReverb argument
+	int m_Effect;                 // 0x60
+	int m_BelowGroundFlag;        // 0x64 area applies when the listener is on this side of the terrain
 	int m_numGateways;            // 0x68
-	cReverbGateway* m_gateways[8]; // 0x6c
+	cReverbGateway* m_Gateways[8]; // 0x6c
 };
 
 // The position source embedded at +0x58 of the objects in the object list (its vtable slot 5 returns the position).
@@ -113,16 +113,16 @@ public:
 	cReverbArea* GetReverbArea(const Vector& p_pos);
 
 	int m_numAreas;               // 0x58
-	cReverbArea* m_areas[8];      // 0x5c
-	float m_defaultReverbParam0;  // 0x7c default reverb parameter, first MasterSetReverb argument
-	float m_defaultReverbParam1;  // 0x80 default reverb parameter, second MasterSetReverb argument
-	int m_defaultEffect;          // 0x84
-	int m_currentEffect;          // 0x88
-	cReverbArea* m_current[2];    // 0x8c area each listener is in
-	Vector m_lastPos[2];           // 0x94
-	cObject* m_listeners[2];      // 0xac
-	int m_listenerCut;            // 0xb4 a listener jumped: skip the crossing test this update
-	int m_graceFrames;            // 0xb8 updates left before the crossing tests resume
+	cReverbArea* m_Areas[8];      // 0x5c
+	float m_DefaultReverbParam0;  // 0x7c default reverb parameter, first MasterSetReverb argument
+	float m_DefaultReverbParam1;  // 0x80 default reverb parameter, second MasterSetReverb argument
+	int m_DefaultEffect;          // 0x84
+	int m_CurrentEffect;          // 0x88
+	cReverbArea* m_Current[2];    // 0x8c area each listener is in
+	Vector m_LastPos[2];           // 0x94
+	cObject* m_Listeners[2];      // 0xac
+	int m_ListenerCut;            // 0xb4 a listener jumped: skip the crossing test this update
+	int m_GraceFrames;            // 0xb8 updates left before the crossing tests resume
 };
 
 
@@ -139,16 +139,16 @@ public:
 	void InitialiseObject()
 	{
 		cObject::InitialiseObject();
-		sInitReverbInit* desc = (sInitReverbInit*) m_desc;
-		gTheGameManager.m_pReverbAreaManager->SetDefaultsAndInitialise(desc->m_effect, desc->m_unk0x50, desc->m_unk0x54);
-		gTheGameManager.m_pReverbAreaManager->LeaveArea(0, 1);
+		sInitReverbInit* desc = (sInitReverbInit*) pDesc;
+		gTheGameManager.pReverbAreaManager->SetDefaultsAndInitialise(desc->m_Effect, desc->m_unk0x50, desc->m_unk0x54);
+		gTheGameManager.pReverbAreaManager->LeaveArea(0, 1);
 	}
 	// FUNCTION: LEGORACERS2 0x43dda0
 	void ShutDownObject()
 	{
 		cObject::ShutDownObject();
-		if (gTheGameManager.m_pReverbAreaManager) {
-			gTheGameManager.m_pReverbAreaManager->m_currentEffect = gDefaultReverb;
+		if (gTheGameManager.pReverbAreaManager) {
+			gTheGameManager.pReverbAreaManager->m_CurrentEffect = gDefaultReverb;
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
@@ -157,12 +157,12 @@ public:
 
 inline cReverbArea::~cReverbArea()
 {
-	gTheGameManager.m_pReverbAreaManager->Reset();
+	gTheGameManager.pReverbAreaManager->Reset();
 }
 
 inline cReverbGateway::~cReverbGateway()
 {
-	gTheGameManager.m_pReverbAreaManager->Reset();
+	gTheGameManager.pReverbAreaManager->Reset();
 }
 
 
@@ -174,7 +174,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43ced0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sInitReverbArea*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitReverbArea*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cReverbArea((sInitReverbArea*) p_desc);
 	}

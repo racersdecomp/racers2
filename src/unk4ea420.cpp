@@ -14,7 +14,7 @@
 // FUNCTION: LEGORACERS2 0x4ea440
 void cDisplayMovieTexture::Remove()
 {
-	gpRenderer->UnloadTexture(m_id, 0);
+	gpRenderer->UnloadTexture(m_Id, 0);
 }
 
 // Find the texture of this name among the 4 slots at 0xc7a30 (0x124 bytes each), or set up a free
@@ -24,14 +24,14 @@ cBaseTexture* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 {
 	int i;
 	for (i = 0; i < 4; i++) {
-		if (m_movieTextures[i].m_inUse != 0 && strcmp(p_name, m_movieTextures[i].m_name) == 0) {
-			return &m_movieTextures[i];
+		if (m_MovieTextures[i].m_inUse != 0 && strcmp(p_name, m_MovieTextures[i].m_Name) == 0) {
+			return &m_MovieTextures[i];
 		}
 	}
 
 	for (i = 0; i < 4; i++) {
-		if (m_movieTextures[i].m_inUse == 0) {
-			cDisplayMovieTexture* movie = &m_movieTextures[i];
+		if (m_MovieTextures[i].m_inUse == 0) {
+			cDisplayMovieTexture* movie = &m_MovieTextures[i];
 			movie->m_inUse = 1;
 			movie->m_delayed = 1;
 			movie->cBaseTexture::Initialise(p_name);

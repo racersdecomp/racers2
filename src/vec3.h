@@ -8,9 +8,9 @@
 // UNSURE-NAME UNSURE-TYPE
 // SIZE 0xc
 struct sVec3 {
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
+	float m_X; // 0x00
+	float m_Y; // 0x04
+	float m_Z; // 0x08
 };
 
 #endif // VEC3_H

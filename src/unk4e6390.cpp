@@ -21,7 +21,7 @@ void cWorld::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	cFile file(m_fileName.m_name, tFileRead, 0);
+	cFile file(FileName.Name, tFileRead, 0);
 
 	file.Read(&unk1, 4, 1);
 	file.Read(&unk2, 4, 1);
@@ -37,8 +37,8 @@ void cWorld::InitialiseObject()
 
 		file.Read(pTempBuffer, size, 1);
 
-		if ((unsigned char) pTempBuffer->m_flags.LayerNumber != 0xff) {
-			g_objectFactoryList.ObjectFactory(header.m_name, size, pTempBuffer, 1);
+		if ((unsigned char) pTempBuffer->State.LayerNumber != 0xff) {
+			g_objectFactoryList.ObjectFactory(header.m_Name, size, pTempBuffer, 1);
 		}
 	}
 }

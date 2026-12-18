@@ -97,18 +97,18 @@ float g_tileOffsetZ;
 void MarkCoarserNeighbours(cTerrain2* p_terrain)
 {
 	int x = 0;
-	int rows = p_terrain->m_tilesY;
-	sTerrainTile* tile = p_terrain->m_tiles;
+	int rows = p_terrain->m_TilesY;
+	sTerrainTile* tile = p_terrain->m_pTiles;
 	int tilesY = rows;
 	sTerrainEdgeFlags flags;
 
-	if (0 < p_terrain->m_tilesX) {
+	if (0 < p_terrain->m_TilesX) {
 		do {
 			int y = 0;
 
 			if (0 < rows) {
 				do {
-					int lod = tile->m_lod;
+					int lod = tile->m_Lod;
 
 					if (lod != -1 && lod < p_terrain->m_numLodLevels - 1) {
 						int other;
@@ -116,15 +116,15 @@ void MarkCoarserNeighbours(cTerrain2* p_terrain)
 						memset(&flags, 0, sizeof(flags));
 
 						if (0 < x) {
-							other = tile[-tilesY].m_lod;
+							other = tile[-tilesY].m_Lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_minX = 1;
 							}
 						}
 
-						if (x < p_terrain->m_tilesX - 1) {
-							other = tile[tilesY].m_lod;
+						if (x < p_terrain->m_TilesX - 1) {
+							other = tile[tilesY].m_Lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_maxX = 1;
@@ -132,7 +132,7 @@ void MarkCoarserNeighbours(cTerrain2* p_terrain)
 						}
 
 						if (0 < y) {
-							other = tile[-1].m_lod;
+							other = tile[-1].m_Lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_minZ = 1;
@@ -140,34 +140,34 @@ void MarkCoarserNeighbours(cTerrain2* p_terrain)
 						}
 
 						if (y < rows - 1) {
-							other = tile[1].m_lod;
+							other = tile[1].m_Lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_maxZ = 1;
 							}
 						}
 
-						tile->m_mip[lod].SetMipEdges((signed char*) &flags);
+						tile->m_Mip[lod].SetMipEdges((signed char*) &flags);
 					}
 
-					rows = p_terrain->m_tilesY;
+					rows = p_terrain->m_TilesY;
 					y++;
 					tile++;
 				} while (y < rows);
 			}
 
 			x++;
-		} while (x < p_terrain->m_tilesX);
+		} while (x < p_terrain->m_TilesX);
 	}
 }
 
 // Binds the Direct3D texture of the cDisplay texture slot p_index to stage 0, unless it is already bound.
 inline void cDisplay::BindTexture(int p_slot)
 {
-	int* stage = &m_stageTextures[0];
+	int* stage = &m_StageTextures[0];
 	if (*stage != p_slot) {
 		*stage = p_slot;
-		m_device->SetTexture(0, m_textures[p_slot].m_d3dTextures[1]);
+		m_pDevice->SetTexture(0, m_Textures[p_slot].D3dTextures[1]);
 	}
 }
 
@@ -184,7 +184,7 @@ inline void SetVertexScale(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x4ea690
 void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 {
-	sFloat4 saved = m_ambientValues;
+	sFloat4 saved = m_AmbientValues;
 	cActiveLights light;
 	float diffuse[4];
 	int layerIds[16];
@@ -192,24 +192,24 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	int i;
 
 	diffuse[3] = 1.0f;
-	diffuse[0] = (float) p_terrain->m_material.m_diffuse.m_r * 0.003921569f;
-	diffuse[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
-	diffuse[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
+	diffuse[0] = (float) p_terrain->m_Material.m_Diffuse.Red * 0.003921569f;
+	diffuse[1] = (float) p_terrain->m_Material.m_Diffuse.Green * 0.003921569f;
+	diffuse[2] = (float) p_terrain->m_Material.m_Diffuse.Blue * 0.003921569f;
 
-	Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
-	Matrix* rot = p_terrain->cObject::m_pPhysicsObject->GetMatrix();
+	Vector* pos = p_terrain->cObject::pPhysicsObject->GetPos();
+	Matrix* rot = p_terrain->cObject::pPhysicsObject->GetMatrix();
 	SetWorldMatrix(rot, pos);
 	CalculateMatrices();
-	ApplyMaterial(m_terrainMaterial);
+	ApplyMaterial(m_TerrainMaterial);
 	SetAmbientColour(diffuse);
 	SetZBuffer(1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
-	SetVertexStream((int) m_terrainVertexBuffer, 0x24, 0x152);
+	SetVertexStream((int) m_pTerrainVertexBuffer, 0x24, 0x152);
 
-	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) m_terrainIndexBuffer->GetHardwareBuffer(), 0);
+	IDirect3DDevice8* device = m_pDevice;
+	device->SetIndices((IDirect3DIndexBuffer8*) m_pTerrainIndexBuffer->GetHardwareBuffer(), 0);
 	SetClampedTexture(-1);
 
 	for (i = 0; i < 8; i++) {
@@ -225,34 +225,34 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		float intensity = GetDirectionalLightIntensity();
 		sMaterialColourValue material;
 
-		material.m_r = 1.0f;
-		material.m_g = 1.0f;
-		material.m_b = 1.0f;
-		material.m_a = 1.0f;
-		cMaterial* mat = GetMaterial(m_terrainMaterial);
+		material.m_R = 1.0f;
+		material.m_G = 1.0f;
+		material.m_B = 1.0f;
+		material.m_A = 1.0f;
+		cMaterial* mat = GetMaterial(m_TerrainMaterial);
 
 		if (intensity > 1.0f) {
 			// The white material is scaled by the intensity: c2 folds 1.0 * intensity but keeps it an FPU
 			// value (fld; fst x3; fstp). Plain assignments copy with integer moves.
-			material.m_r *= intensity;
-			material.m_g *= intensity;
-			material.m_b *= intensity;
-			material.m_a *= intensity;
+			material.m_R *= intensity;
+			material.m_G *= intensity;
+			material.m_B *= intensity;
+			material.m_A *= intensity;
 		}
 
-		mat->m_ambient = material;
+		mat->m_Ambient = material;
 	}
 
-	SetVertexScale(p_terrain->m_scale.m_x, p_terrain->m_scale.m_y, p_terrain->m_scale.m_z);
+	SetVertexScale(p_terrain->m_Scale.m_x, p_terrain->m_Scale.m_y, p_terrain->m_Scale.m_z);
 	g_vertexOffsetZ = 0;
-	int width = p_terrain->m_tileW;
-	int height = p_terrain->m_tileH;
+	int width = p_terrain->m_TileW;
+	int height = p_terrain->m_TileH;
 	g_texScaleU = 1.0f / (float) (width - 1);
 	g_texScaleV = 1.0f / (float) (height - 1);
 	g_texOffsetU = 0;
 	g_texOffsetV = 0;
-	g_texScaleU = (p_terrain->m_textureRect[2] - p_terrain->m_textureRect[0]) * g_texScaleU;
-	g_texScaleV = (p_terrain->m_textureRect[3] - p_terrain->m_textureRect[1]) * g_texScaleV;
+	g_texScaleU = (p_terrain->m_TextureRect[2] - p_terrain->m_TextureRect[0]) * g_texScaleU;
+	g_texScaleV = (p_terrain->m_TextureRect[3] - p_terrain->m_TextureRect[1]) * g_texScaleV;
 	g_normalScaleX = 0.007874016f;
 	g_normalScaleY = 0.007874016f;
 	g_normalScaleZ = 0.007874016f;
@@ -260,17 +260,17 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 	int visible = 0;
 	int lodBias = 0;
-	int indexLimit = m_terrainIndexBuffer->m_maxIndices;
-	sTerrainTile* cursor = p_terrain->m_tiles;
-	float bias = p_terrain->m_negTileRadius; // X3: the original loads the terrain bias first
-	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
+	int indexLimit = m_pTerrainIndexBuffer->m_maxIndices;
+	sTerrainTile* cursor = p_terrain->m_pTiles;
+	float bias = p_terrain->m_NegTileRadius; // X3: the original loads the terrain bias first
+	float depthBias = m_Transforms.m_Matrices[5].m_M[14] - bias;
 	int maxLod = p_terrain->m_numLodLevels - 1;
-	float* thresholds = &p_terrain->m_mipDistsSq[maxLod - 1];
-	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_occlusion;
+	float* thresholds = &p_terrain->m_MipDistsSq[maxLod - 1];
+	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_pOcclusion;
 
 	p_terrain->SetupDynamicMipDists();
 
-	if (m_detailLevel <= 3) {
+	if (DetailLevel <= 3) {
 		maxLod--;
 		thresholds--;
 		lodBias = 1;
@@ -278,18 +278,18 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	}
 
 	i = 0;
-	if (0 < p_terrain->m_tileCount) {
+	if (0 < p_terrain->m_TileCount) {
 		do {
 			float depth;
 			// original hand-written asm: view-space Z dot product + depthBias (same g_display matrix 5 idiom as cDisplay::TransformVector)
 			__asm {
 				mov edx, cursor
 				fld dword ptr [edx]
-				fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x08]
+				fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x08]
 				fld dword ptr [edx + 4]
-				fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x18]
+				fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x18]
 				fld dword ptr [edx + 8]
-				fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x28]
+				fmul dword ptr [g_display.m_Transforms.m_Matrices + 5 * 0x40 + 0x28]
 				fxch st(1)
 				faddp st(2), st
 				faddp st(1), st
@@ -298,12 +298,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			}
 
 			if ((*(unsigned int*) &depth & 0x80000000) == 0) {
-				if ((grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
+				if ((grid->GetTerrainGridVisibility(i >> grid->m_Log2Height, grid->m_unk0xec & i) & 7) == 0) {
 					float distance[3];
 					int lod = maxLod;
 					float* f = thresholds;
 
-					TransformVector(&cursor->m_centre.m_x, distance);
+					TransformVector(&cursor->m_Centre.m_x, distance);
 					float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
 					while (distSq < *f) {
@@ -316,43 +316,43 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					}
 
 					signed char level = (signed char) (lodBias + lod);
-					signed char maxLevel = cursor->m_level;
+					signed char maxLevel = cursor->m_Level;
 
 					if (level >= maxLevel) {
 						level = maxLevel;
 					}
 
-					cursor->m_lod = level;
+					cursor->m_Lod = level;
 					visible++;
 				}
 				else {
-					cursor->m_lod = -1;
+					cursor->m_Lod = -1;
 				}
 			}
 			else {
-				cursor->m_lod = -1;
+				cursor->m_Lod = -1;
 			}
 
 			i++;
 			cursor++;
-		} while (i < p_terrain->m_tileCount);
+		} while (i < p_terrain->m_TileCount);
 
 		if (0 < visible) {
 			MarkCoarserNeighbours(p_terrain);
 
-			int halfWidth = p_terrain->m_width >> 1;
-			int halfHeight = p_terrain->m_height >> 1;
+			int halfWidth = p_terrain->m_Width >> 1;
+			int halfHeight = p_terrain->m_Height >> 1;
 			int mode = -1;
 			int count = 0;
 			int indexPos = 0;
 			int vertexBase = 0;
 			int vertexCount = 0;
-			int tileCount = p_terrain->m_tileCount;
+			int tileCount = p_terrain->m_TileCount;
 			int maxVertices = m_numVertices - 0x121;
-			sTerrainTile** list = p_terrain->m_textureOrder;
+			sTerrainTile** list = p_terrain->m_ppTextureOrder;
 
 			if (0 < p_terrain->m_numTexLayers) {
-				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_numTexLayers * 4);
+				memcpy(layerIds, p_terrain->m_LayerIds, p_terrain->m_numTexLayers * 4);
 			}
 
 			i = 0;
@@ -361,13 +361,13 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					if (i < tileCount) {
 						cursor = list[i];
 
-						if (cursor->m_lod < 0) {
-							mode = mode & cursor->m_same;
+						if (cursor->m_Lod < 0) {
+							mode = mode & cursor->m_Same;
 							goto next;
 						}
 
 						if (mode == -1) {
-							mode = cursor->m_same;
+							mode = cursor->m_Same;
 						}
 
 						if (mode == 0 || count == 0x20 || vertexCount > maxVertices) {
@@ -379,31 +379,31 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 				flush:
 					if (0 < count) {
-						int layerCount = (signed char) batch[0]->m_layerCount;
+						int layerCount = (signed char) batch[0]->m_LayerCount;
 						sTerrainTile** batchEnd = batch + count;
 						sTerrainTile** it;
 
-						if (m_terrainIndexBuffer->Open(0, indexLimit, 1) == 1) {
-							BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[0]]]);
+						if (m_pTerrainIndexBuffer->Open(0, indexLimit, 1) == 1) {
+							BindTexture(m_TextureRedirection[layerIds[batch[0]->m_Layers[0]]]);
 							char* data;
 							char* write;
 
-							if (m_terrainVertexBuffer->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x2800) == 0) {
+							if (m_pTerrainVertexBuffer->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x2800) == 0) {
 								write = data;
 
 								for (it = batch; it < batchEnd; it++) {
 									sTerrainTile* t = *it;
 
-									g_tileOffsetX = (float) (t->m_originX - halfWidth);
-									g_tileOffsetZ = (float) (t->m_originY - halfHeight);
-									WriteTerrainTile(&write, &t->m_mip[t->m_lod], t->m_lod, &indexPos, &vertexBase,
-												 t->m_level);
+									g_tileOffsetX = (float) (t->m_OriginX - halfWidth);
+									g_tileOffsetZ = (float) (t->m_OriginY - halfHeight);
+									WriteTerrainTile(&write, &t->m_Mip[t->m_Lod], t->m_Lod, &indexPos, &vertexBase,
+												 t->m_Level);
 								}
 
-								m_terrainVertexBuffer->Unlock();
+								m_pTerrainVertexBuffer->Unlock();
 							}
 
-							m_terrainIndexBuffer->Close(1, 1);
+							m_pTerrainIndexBuffer->Close(1, 1);
 							int primitives = indexPos - 3;
 
 							if (0 < primitives) {
@@ -414,21 +414,21 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 								if (UsingHardwareTransformation() == 1) {
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
-									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+									m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 1);
 
 									for (k = 1; k < layerCount; k++) {
 										// The nibble shift of this layer, read by the asm shade loop.
 										shift = k * 4;
-										BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[k]]]);
+										BindTexture(m_TextureRedirection[layerIds[batch[0]->m_Layers[k]]]);
 
-										if (m_terrainVertexBuffer->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
+										if (m_pTerrainVertexBuffer->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
 											write = data;
 
 											for (it = batch; it < batchEnd; it++) {
-												sMapGrid* mip = &(*it)->m_mip[(*it)->m_lod];
-												point = mip->m_data;
-												char* end = write + mip->m_height * mip->m_width * 0x24;
+												sMapGrid* mip = &(*it)->m_Mip[(*it)->m_Lod];
+												point = mip->m_pData;
+												char* end = write + mip->m_Height * mip->m_Width * 0x24;
 
 												while (write < end) {
 													char* vertex = write;
@@ -448,29 +448,29 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 												}
 											}
 
-											m_terrainVertexBuffer->Unlock();
-											m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+											m_pTerrainVertexBuffer->Unlock();
+											m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 										}
 									}
 								}
 								else {
-									m_device->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_terrainProcessedBuffer, 0);
-									SetVertexStream((int) m_terrainProcessedBuffer, 0x1c, 0x144);
+									m_pDevice->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_pTerrainProcessedBuffer, 0);
+									SetVertexStream((int) m_pTerrainProcessedBuffer, 0x1c, 0x144);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 1);
-									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+									m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 2);
 
 									for (k = 1; k < layerCount; k++) {
 										shift = k * 4;
-										BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[k]]]);
+										BindTexture(m_TextureRedirection[layerIds[batch[0]->m_Layers[k]]]);
 
-										if (m_terrainProcessedBuffer->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
+										if (m_pTerrainProcessedBuffer->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
 											char* vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
-												sMapGrid* mip = &(*it)->m_mip[(*it)->m_lod];
-												point = mip->m_data;
-												char* end = vertex + mip->m_height * mip->m_width * 0x1c;
+												sMapGrid* mip = &(*it)->m_Mip[(*it)->m_Lod];
+												point = mip->m_pData;
+												char* end = vertex + mip->m_Height * mip->m_Width * 0x1c;
 
 												while (vertex < end) {
 													// original hand-written asm: specular alpha byte = (nibbles >> shift) << 4
@@ -488,12 +488,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 												}
 											}
 
-											m_terrainProcessedBuffer->Unlock();
-											m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+											m_pTerrainProcessedBuffer->Unlock();
+											m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 										}
 									}
 
-									SetVertexStream((int) m_terrainVertexBuffer, 0x24, 0x152);
+									SetVertexStream((int) m_pTerrainVertexBuffer, 0x24, 0x152);
 								}
 
 								if (cApplication::GetApp()->DrawLines() != 0) {
@@ -502,17 +502,17 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 									// sColour4 local costs a frame slot it does not have).
 									unsigned int wire = 0xff00ffff;
 									SetMaterialColourOverride(*(sColour4*) &wire);
-									ApplyMaterial(m_terrainMaterial);
+									ApplyMaterial(m_TerrainMaterial);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
-									BindTexture(m_whiteTexture);
+									BindTexture(m_WhiteTexture);
 									SetZBufferBias(2);
-									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+									m_pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetZBufferBias(0);
 									RemoveMaterialColourOverride();
-									ApplyMaterial(m_terrainMaterial);
+									ApplyMaterial(m_TerrainMaterial);
 									SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 									SetZBuffer(1);
-									SetRenderState((D3DRENDERSTATETYPE) 8, m_fillMode);
+									SetRenderState((D3DRENDERSTATETYPE) 8, m_FillMode);
 								}
 							}
 						}
@@ -528,7 +528,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 				add:
 					batch[count] = cursor;
 					count++;
-					vertexCount += cursor->m_mip[cursor->m_lod].GetNumPoints();
+					vertexCount += cursor->m_Mip[cursor->m_Lod].GetNumPoints();
 
 				next:
 					i++;
@@ -541,7 +541,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
-	SetAmbientColour(saved.m_v);
+	SetAmbientColour(saved.m_V);
 }
 
 // One vertex from one height-field point: u and x from the column, y from the height, the normal from
@@ -663,14 +663,14 @@ inline void TerrainRow(sTerrainVertex* p_v, int p_row)
 // FUNCTION: LEGORACERS2 0x4eb530
 void cDisplay::WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode)
 {
-	int width = p_mip->m_width;
-	int height = p_mip->m_height;
+	int width = p_mip->m_Width;
+	int height = p_mip->m_Height;
 	int count = height * width;
 	int lastRow = height - 1;
 	unsigned short base = (unsigned short) *p_vertexBase;
 	unsigned short next = width + base;
-	unsigned short* indices = m_terrainIndexBuffer->m_vertexIndices + *p_indexPos;
-	sHMapPoint* point = p_mip->m_data;
+	unsigned short* indices = m_pTerrainIndexBuffer->m_pVertexIndices + *p_indexPos;
+	sHMapPoint* point = p_mip->m_pData;
 	int step = 1 << p_level;
 	int rows = height << p_level;
 	int cols = width << p_level;
@@ -742,14 +742,14 @@ void cDisplay::WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, i
 		}
 
 		unsigned short* start = indices;
-		sHMapPoint* cell = p_mip->m_data + width + 1;
-		unsigned int prev = cell->m_flags >> 7;
+		sHMapPoint* cell = p_mip->m_pData + width + 1;
+		unsigned int prev = cell->m_Flags >> 7;
 
 		for (int y = 0; y < lastRow; y++) {
 			for (int x = 0; x < width - 1; x++) {
-				unsigned int flag = cell->m_flags >> 7;
+				unsigned int flag = cell->m_Flags >> 7;
 
-				if (prev != (cell->m_flags >> 7)) {
+				if (prev != (cell->m_Flags >> 7)) {
 					prev = flag;
 
 					if (prev == 0) {
@@ -850,14 +850,14 @@ void cDisplay::WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, i
 // Moves a world-space point into the terrain's own space (the name is unknown).
 static inline void TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 {
-	if (p_terrain->m_rotated == 1) {
-		Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
+	if (p_terrain->m_Rotated == 1) {
+		Vector* pos = p_terrain->cObject::pPhysicsObject->GetPos();
 
 		p_v -= *pos;
-		p_v *= p_terrain->m_matrix;
+		p_v *= p_terrain->m_Matrix;
 	}
 
-	p_v -= p_terrain->m_origin;
+	p_v -= p_terrain->m_Origin;
 }
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
@@ -895,8 +895,8 @@ static inline void SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vector* p_points, int p_count, cRenderGroup& p_group, int p_mode)
 {
 	int vertexCount = 0;
-	int halfWidth = p_terrain->m_width >> 1;
-	int halfHeight = p_terrain->m_height >> 1;
+	int halfWidth = p_terrain->m_Width >> 1;
+	int halfHeight = p_terrain->m_Height >> 1;
 	Vector min;
 	Vector max;
 
@@ -907,20 +907,20 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
 
-	Vector scale = p_terrain->m_scale;
+	Vector scale = p_terrain->m_Scale;
 	cVertexBuffer* source = p_group.m_pVertexBuffer;
-	cPrimitiveBuffer* indexObject = p_group.m_pPrimitiveBuffer;
+	cPrimitiveBuffer* indexObject = p_group.pPrimitiveBuffer;
 	int capacity = source->GetNumVertices();
 	int stride = source->GetVertexSize();
 
-	p_group.m_numFaces = 0;
-	p_group.m_numVertices = 0;
+	p_group.NumFaces = 0;
+	p_group.NumVertices = 0;
 
-	unsigned short* out = indexObject->m_vertexIndices;
+	unsigned short* out = indexObject->m_pVertexIndices;
 	unsigned short* indices = out;
 	sTerrainTile* origin = p_terrain->GetGridInfo(0, 0);
-	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_corner[0].m_pos.m_x);
-	float invZ = 1.0f / (origin->m_corner[4].m_pos.m_z - origin->m_corner[0].m_pos.m_z);
+	float invX = 1.0f / (origin->m_Corner[2].m_Pos.m_X - origin->m_Corner[0].m_Pos.m_X);
+	float invZ = 1.0f / (origin->m_Corner[4].m_Pos.m_Z - origin->m_Corner[0].m_Pos.m_Z);
 
 	Vector v;
 
@@ -951,8 +951,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		x0 = 0;
 		lowInside = 0;
 	}
-	else if (x0 >= p_terrain->m_tilesX) {
-		x0 = p_terrain->m_tilesX - 1;
+	else if (x0 >= p_terrain->m_TilesX) {
+		x0 = p_terrain->m_TilesX - 1;
 		lowInside = 0;
 	}
 
@@ -960,8 +960,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		z0 = 0;
 		lowInside = 0;
 	}
-	else if (z0 >= p_terrain->m_tilesY) {
-		z0 = p_terrain->m_tilesY - 1;
+	else if (z0 >= p_terrain->m_TilesY) {
+		z0 = p_terrain->m_TilesY - 1;
 		lowInside = 0;
 	}
 
@@ -976,8 +976,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		x1 = 0;
 		highInside = 0;
 	}
-	else if (x1 >= p_terrain->m_tilesX) {
-		x1 = p_terrain->m_tilesX - 1;
+	else if (x1 >= p_terrain->m_TilesX) {
+		x1 = p_terrain->m_TilesX - 1;
 		highInside = 0;
 	}
 
@@ -985,8 +985,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		z1 = 0;
 		highInside = 0;
 	}
-	else if (z1 >= p_terrain->m_tilesY) {
-		z1 = p_terrain->m_tilesY - 1;
+	else if (z1 >= p_terrain->m_TilesY) {
+		z1 = p_terrain->m_TilesY - 1;
 		highInside = 0;
 	}
 
@@ -1006,8 +1006,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		centre.m_z += max.m_z;
 		centre.m_x *= 0.5f;
 		centre.m_z *= 0.5f;
-		SubOffsetXZ(min, p_terrain->m_offset);
-		SubOffsetXZ(max, p_terrain->m_offset);
+		SubOffsetXZ(min, p_terrain->m_Offset);
+		SubOffsetXZ(max, p_terrain->m_Offset);
 
 		for (int tz = z0; tz <= z1; tz++) {
 			for (int tx = x0; tx <= x1; tx++) {
@@ -1018,25 +1018,25 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 					level = 0;
 				}
 				else {
-					level = tile->m_lod;
+					level = tile->m_Lod;
 
 					if (level <= -1) {
 						continue;
 					}
 				}
 
-				sMapGrid* mip = &tile->m_mip[level];
-				lastX = mip->m_width - 1;
-				lastZ = mip->m_height - 1;
-				cx0 = FloatToInt((((min.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) - 0.5f);
-				cz0 = FloatToInt((((min.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) - 0.5f);
-				int cx1 = FloatToInt((((max.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) + 0.5f);
-				int cz1 = FloatToInt((((max.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) + 0.5f);
+				sMapGrid* mip = &tile->m_Mip[level];
+				lastX = mip->m_Width - 1;
+				lastZ = mip->m_Height - 1;
+				cx0 = FloatToInt((((min.m_x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX) - 0.5f);
+				cz0 = FloatToInt((((min.m_z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ) - 0.5f);
+				int cx1 = FloatToInt((((max.m_x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX) + 0.5f);
+				int cz1 = FloatToInt((((max.m_z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ) + 0.5f);
 
 				lift = 0.01f;
 
-				ox = (float) (tile->m_originX - halfWidth);
-				oy = (float) (tile->m_originY - halfHeight);
+				ox = (float) (tile->m_OriginX - halfWidth);
+				oy = (float) (tile->m_OriginY - halfHeight);
 
 				if (cx0 < 0) {
 					cx0 = 0;
@@ -1105,7 +1105,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 						}
 					}
 
-					if ((tile->m_flags & 0xfe) != 0xe) {
+					if ((tile->m_Flags & 0xfe) != 0xe) {
 						for (z = cz0; z < cz1; ) {
 							int w = dx + 1;
 							int a = (z - cz0) * w + vertexCount;
@@ -1118,7 +1118,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 								int a1 = a + 1;
 
 								for (int x = cx0; x < cx1; x++) {
-									if ((next->m_flags & 0x80) == 0) {
+									if ((next->m_Flags & 0x80) == 0) {
 										AppendIndex(out, a);
 										AppendIndex(out, b);
 										AppendIndex(out, a1);
@@ -1177,8 +1177,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 			}
 		}
 
-		p_group.m_numFaces = (unsigned short) ((out - indices) / 3);
-		p_group.m_numVertices = (unsigned short) vertexCount;
+		p_group.NumFaces = (unsigned short) ((out - indices) / 3);
+		p_group.NumVertices = (unsigned short) vertexCount;
 
 		int cx = FloatToInt(centre.m_x * p_terrain->m_invTileSizeX - 0.5f);
 		int cz = FloatToInt(centre.m_z * p_terrain->m_invTileSizeZ - 0.5f);
@@ -1186,25 +1186,25 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		if (cx < 0) {
 			cx = 0;
 		}
-		else if (cx >= p_terrain->m_tilesX) {
-			cx = p_terrain->m_tilesX - 1;
+		else if (cx >= p_terrain->m_TilesX) {
+			cx = p_terrain->m_TilesX - 1;
 		}
 
 		if (cz < 0) {
 			cz = 0;
 		}
-		else if (cz >= p_terrain->m_tilesY) {
-			cz = p_terrain->m_tilesY - 1;
+		else if (cz >= p_terrain->m_TilesY) {
+			cz = p_terrain->m_TilesY - 1;
 		}
 
 		tile = p_terrain->GetGridInfo(cx, cz);
-		SubOffsetXZ(centre, p_terrain->m_offset);
-		lastX = tile->m_mip[0].m_width - 1;
-		lastZ = tile->m_mip[0].m_height - 1;
-		cx0 = FloatToInt(((centre.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX);
-		cz0 = FloatToInt(((centre.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ);
-		ox = (float) (tile->m_originX - halfWidth);
-		oy = (float) (tile->m_originY - halfHeight);
+		SubOffsetXZ(centre, p_terrain->m_Offset);
+		lastX = tile->m_Mip[0].m_Width - 1;
+		lastZ = tile->m_Mip[0].m_Height - 1;
+		cx0 = FloatToInt(((centre.m_x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX);
+		cz0 = FloatToInt(((centre.m_z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ);
+		ox = (float) (tile->m_OriginX - halfWidth);
+		oy = (float) (tile->m_OriginY - halfHeight);
 
 		if (cx0 < 0) {
 			cx0 = 0;
@@ -1222,7 +1222,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 			cz0 = lastZ;
 		}
 
-		point = tile->m_mip[0].GetPoint(cx0, cz0);
+		point = tile->m_Mip[0].GetPoint(cx0, cz0);
 
 		// original hand-written asm: the same vertex code for the one centre point.
 		__asm {
@@ -1254,28 +1254,28 @@ void cDisplay::SetupTerrainResources(int p_value)
 		cShadeProps params;
 
 		unsigned char black = FloatToInt(0.0f);
-		params.m_diffuse.m_a = black;
-		params.m_diffuse.m_b = black;
-		params.m_diffuse.m_g = black;
-		params.m_diffuse.m_r = black;
-		*(int*) &params.m_ambient = -1;
-		params.m_emissive = 0.0f;
-		params.m_power = 0.0f;
+		params.m_Diffuse.Alpha = black;
+		params.m_Diffuse.Blue = black;
+		params.m_Diffuse.Green = black;
+		params.m_Diffuse.Red = black;
+		*(int*) &params.m_Ambient = -1;
+		params.m_Emissive = 0.0f;
+		params.m_Power = 0.0f;
 		black = FloatToInt(0.0f);
-		params.m_specular.m_a = black;
-		params.m_specular.m_b = black;
-		params.m_specular.m_g = black;
-		params.m_specular.m_r = black;
-		params.m_opacity = 0.0f;
-		params.m_blend = (UsingHardwareTransformation() == 1) ? tSaturativeColour : tSaturativeAlpha;
+		params.m_Specular.Alpha = black;
+		params.m_Specular.Blue = black;
+		params.m_Specular.Green = black;
+		params.m_Specular.Red = black;
+		params.m_Opacity = 0.0f;
+		params.m_Blend = (UsingHardwareTransformation() == 1) ? tSaturativeColour : tSaturativeAlpha;
 		material.Convert(params);
-		m_terrainMaterial = LoadMaterial(material, 0);
+		m_TerrainMaterial = LoadMaterial(material, 0);
 		m_numVertices = 0x2420;
-		m_terrainIndexBuffer = CreatePrimitiveBuffer(tTriangleStripPrimitive, 0x4a60);
-		m_terrainIndexBuffer->SetDirectAccess(1);
+		m_pTerrainIndexBuffer = CreatePrimitiveBuffer(tTriangleStripPrimitive, 0x4a60);
+		m_pTerrainIndexBuffer->SetDirectAccess(1);
 	}
 	else {
-		m_terrainIndexBuffer->SetDirectAccess(0);
-		m_terrainIndexBuffer->Delete();
+		m_pTerrainIndexBuffer->SetDirectAccess(0);
+		m_pTerrainIndexBuffer->Delete();
 	}
 }

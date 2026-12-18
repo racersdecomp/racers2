@@ -22,16 +22,16 @@
 struct sHudColor {
 	sHudColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
+		m_R = p_r;
+		m_G = p_g;
+		m_B = p_b;
+		m_A = p_a;
 	}
 
-	unsigned char m_r; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_b; // 0x02
-	unsigned char m_a; // 0x03
+	unsigned char m_R; // 0x00
+	unsigned char m_G; // 0x01
+	unsigned char m_B; // 0x02
+	unsigned char m_A; // 0x03
 };
 
 typedef cFont sHudFont;

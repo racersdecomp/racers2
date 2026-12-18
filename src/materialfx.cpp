@@ -159,18 +159,18 @@ int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 		float wave = sinf(g_crystalPhase);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
-		diffuse.m_r = dark;
-		diffuse.m_g = dark;
-		diffuse.m_b = dark;
-		diffuse.m_a = dark;
-		p_material->m_diffuse = diffuse;
+		diffuse.m_R = dark;
+		diffuse.m_G = dark;
+		diffuse.m_B = dark;
+		diffuse.m_A = dark;
+		p_material->m_Diffuse = diffuse;
 		float bright = (0.5f * wave) + 0.5f;
 		sMaterialColourValue ambient;
-		ambient.m_r = bright;
-		ambient.m_g = bright;
-		ambient.m_b = bright;
-		ambient.m_a = bright;
-		p_material->m_ambient = ambient;
+		ambient.m_R = bright;
+		ambient.m_G = bright;
+		ambient.m_B = bright;
+		ambient.m_A = bright;
+		p_material->m_Ambient = ambient;
 	}
 	return 1;
 }
@@ -204,18 +204,18 @@ int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 		float wave = sinf(g_crystalPhase2);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
-		diffuse.m_r = dark;
-		diffuse.m_g = dark;
-		diffuse.m_b = dark;
-		diffuse.m_a = dark;
-		p_material->m_diffuse = diffuse;
+		diffuse.m_R = dark;
+		diffuse.m_G = dark;
+		diffuse.m_B = dark;
+		diffuse.m_A = dark;
+		p_material->m_Diffuse = diffuse;
 		float bright = (0.3f * wave) + 0.7f;
 		sMaterialColourValue ambient;
-		ambient.m_r = bright;
-		ambient.m_g = bright;
-		ambient.m_b = bright;
-		ambient.m_a = bright;
-		p_material->m_ambient = ambient;
+		ambient.m_R = bright;
+		ambient.m_G = bright;
+		ambient.m_B = bright;
+		ambient.m_A = bright;
+		p_material->m_Ambient = ambient;
 	}
 	return 1;
 }
@@ -233,10 +233,10 @@ struct sFxRgba {
 
 static inline void FxSetRgba(sFxRgba* p_out, const cBGRA& p_c)
 {
-	p_out->m_r = p_c.m_red;
-	p_out->m_g = p_c.m_green;
-	p_out->m_b = p_c.m_blue;
-	p_out->m_a = p_c.m_alpha;
+	p_out->m_r = p_c.Red;
+	p_out->m_g = p_c.Green;
+	p_out->m_b = p_c.Blue;
+	p_out->m_a = p_c.Alpha;
 }
 
 static inline float FxFadeValue(const sFxFade* p_e)
@@ -254,13 +254,13 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 
 	if (p_mode == tMaterialCallbackDraw) {
 		cRenderer* renderer = gpRenderer;
-		cRenderObject* instance = renderer->m_pLastRenderObject;
+		cRenderObject* instance = renderer->pLastRenderObject;
 		renderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
 		int i;
 		sFxFade* fade = ShieldLinks;
 		for (i = 0; i < NumShieldLinks; i++, fade++) {
 			if (fade->m_key == instance) {
-				p_material->m_transparency = FxFadeValue(fade);
+				p_material->m_Transparency = FxFadeValue(fade);
 				return 1;
 			}
 		}
@@ -273,11 +273,11 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 		g_shieldHue = g_shieldHue + ShieldColourDelta;
 		sFxRgba colour;
 		FxSetRgba(&colour, gpRenderer->ConvertHSVToBGR((int) (g_shieldHue >> 16) % 360, 0x3ff, 0x3ff));
-		sMaterialColourValue* em = &p_material->m_emissive;
-		em->m_r = (float) colour.m_r * 0.003921569f;
-		em->m_g = (float) colour.m_g * 0.003921569f;
-		em->m_b = (float) colour.m_b * 0.003921569f;
-		em->m_a = (float) colour.m_a * 0.003921569f;
+		sMaterialColourValue* em = &p_material->m_Emissive;
+		em->m_R = (float) colour.m_r * 0.003921569f;
+		em->m_G = (float) colour.m_g * 0.003921569f;
+		em->m_B = (float) colour.m_b * 0.003921569f;
+		em->m_A = (float) colour.m_a * 0.003921569f;
 	}
 	return 1;
 }
@@ -292,12 +292,12 @@ int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 
 	if (p_mode == tMaterialCallbackDraw) {
 		cRenderer* renderer = gpRenderer;
-		cRenderObject* instance = renderer->m_pLastRenderObject;
+		cRenderObject* instance = renderer->pLastRenderObject;
 		renderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
 		sFxFade* fade = ShieldLinks;
 		for (int i = 0; i < NumShieldLinks; i++, fade++) {
 			if (fade->m_key == instance) {
-				p_material->m_transparency = fade->FUN_inline_Value();
+				p_material->m_Transparency = fade->FUN_inline_Value();
 				return 1;
 			}
 		}
@@ -358,9 +358,9 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sMatFxColour Emissive;
 
 	if (p_mode == tMaterialCallbackDraw) {
-		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_emissive = Emissive;
+		p_material->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Emissive = Emissive;
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackUpdate) {
@@ -369,12 +369,12 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 		if (g_shaftsPhase > g_pi + g_pi) {
 			g_shaftsPhase = g_shaftsPhase - (g_pi + g_pi);
 			cRandom* rnd = cRandom::GetRandomWrapper();
-			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
+			if (rnd->m_Float1.FUN_inline_Next01() > 0.8f) {
 				g_shaftsScale = 0.4f;
 			}
 			else {
 				rnd = cRandom::GetRandomWrapper();
-				g_shaftsScale = rnd->m_float1.FUN_inline_Next01() * 0.25f;
+				g_shaftsScale = rnd->m_Float1.FUN_inline_Next01() * 0.25f;
 			}
 		}
 		float level = sinf(g_shaftsPhase) * g_shaftsScale + 0.5f;
@@ -396,7 +396,7 @@ static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	if (p_mode == tMaterialCallbackDraw) {
-		cRenderObject* instance = gpRenderer->m_pLastRenderObject;
+		cRenderObject* instance = gpRenderer->pLastRenderObject;
 		if (g_tankTrackPass == 1) {
 			int i;
 			for (i = 0; i < NumTankTrackLinks; i++) {
@@ -407,7 +407,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 				if (len2 > 0.001f) {
 					Matrix* matrix = body->GetMatrix();
 					Vector axis;
-					axis.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+					axis.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 					float len = sqrtf(len2);
 					v *= 1.0f / len;
 					speed = TrackDot(v, axis) * len * 0.02f;
@@ -432,7 +432,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 				int param = track->m_param;
 				sModelTextureEntry* entry = gpRenderer->GetTextureBind(param, 1);
 				if (entry != 0) {
-					entry->m_object->SetAnimationFrame(track->m_acc);
+					entry->m_pObject->SetAnimationFrame(track->m_acc);
 					return 1;
 				}
 				return 1;
@@ -491,17 +491,17 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	cTextureUV uv;
 
 	if (p_mode == tMaterialCallbackDraw) {
-		cModel* model = gpRenderer->m_pLastRenderObject->m_pModel;
-		int groups = model->m_numGroups;
+		cModel* model = gpRenderer->pLastRenderObject->pModel;
+		int groups = model->NumDetailLevels;
 		char name[] = "PORTAL";
 		for (int i = 0; i < groups; i++) {
-			cRenderGroup* mesh = model->m_groups[i].m_meshes;
-			int count = model->m_groups[i].m_numMeshes;
+			cRenderGroup* mesh = model->pDetailLevels[i].pRenderGroups;
+			int count = model->pDetailLevels[i].NumRenderGroups;
 			for (int j = 0; j < count; j++) {
-						cMaterial* material = gpRenderer->GetMaterial(mesh->m_material);
-						if (material != 0 && strcmp(material->m_animName, name) == 0) {
+						cMaterial* material = gpRenderer->GetMaterial(mesh->Material);
+						if (material != 0 && strcmp(material->m_AnimName, name) == 0) {
 							cVertexBuffer* vb = mesh->m_pVertexBuffer;
-							mesh->m_flags.m_word |= 0x20;
+							mesh->Effects.m_Word |= 0x20;
 							if (vb->Open(0, 0, 0, 0) == 1) {
 								vb->SetVertex(0);
 								Vector min;
@@ -542,8 +542,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 										float t[2];
 										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_portalOffsetU) * g_portalScale;
 										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_portalOffsetV) * g_portalScale;
-										uv.m_u = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
-										uv.m_v = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
+										uv.U = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
+										uv.V = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
 										vb->SetTextureCoord(0, uv);
 										vb->SetNextVertex();
 								}
@@ -562,8 +562,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 		float spin = Rotation.m_z;
 		RotationMatrix2.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
-		Up.Set(RotationMatrix2.m_m[0][0], RotationMatrix2.m_m[1][0], RotationMatrix2.m_m[2][0]);
-		Right.Set(RotationMatrix2.m_m[0][1], RotationMatrix2.m_m[1][1], RotationMatrix2.m_m[2][1]);
+		Up.Set(RotationMatrix2.m[0][0], RotationMatrix2.m[1][0], RotationMatrix2.m[2][0]);
+		Right.Set(RotationMatrix2.m[0][1], RotationMatrix2.m[1][1], RotationMatrix2.m[2][1]);
 		float twoPi = g_pi + g_pi;
 		g_portalScalePhase = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_portalScalePhase;
 		g_portalScrollPhaseX = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_portalScrollPhaseX;
@@ -571,16 +571,16 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		g_portalScale = (((0.5f * sinf(g_portalScalePhase * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
 		g_portalOffsetU = (0.5f * sinf(g_portalScrollPhaseX)) * (1.0f - g_portalScale);
 		g_portalOffsetV = (0.5f * sinf(g_portalScrollPhaseY)) * (1.0f - g_portalScale);
-		p_material->m_transparency = (sinf(g_portalScalePhase) * 0.2f) + 0.4f;
+		p_material->m_Transparency = (sinf(g_portalScalePhase) * 0.2f) + 0.4f;
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackCreate) {
-		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_emissive = sMaterialColourValue(0.7f, 0.7f, 0.7f, 0.7f);
-		p_material->m_transparency = 0.4f;
-		p_material->m_transparencyType = tAdditiveAlpha;
+		p_material->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Emissive = sMaterialColourValue(0.7f, 0.7f, 0.7f, 0.7f);
+		p_material->m_Transparency = 0.4f;
+		p_material->m_TransparencyType = tAdditiveAlpha;
 	}
 	return 1;
 }

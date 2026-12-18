@@ -36,24 +36,24 @@ int ScreenRectToClient(HWND p_wnd, RECT* p_rect);
 struct sAppState {
 	sAppState()
 	{
-		m_hwnd = 0;
-		m_hInstance = 0;
+		m_Hwnd = 0;
+		m_HInstance = 0;
 		m_unk0x58 = 1;
-		m_active = 1;
-		m_destroyRequested = 0;
-		m_title[0] = 0;
+		m_Active = 1;
+		m_DestroyRequested = 0;
+		m_Title[0] = 0;
 	}
 
-	HWND m_hwnd;            // 0x00 main window
-	HWND m_view;            // 0x04 view window (a child "static" in the editor, else the main window)
-	HINSTANCE m_hInstance;  // 0x08 application instance
-	char m_title[0x40];     // 0x0c window title
-	WNDPROC m_wndProc;      // 0x4c
-	char* m_cmdLine;        // 0x50 command line (lower-cased)
-	HACCEL m_accel;         // 0x54
+	HWND m_Hwnd;            // 0x00 main window
+	HWND m_View;            // 0x04 view window (a child "static" in the editor, else the main window)
+	HINSTANCE m_HInstance;  // 0x08 application instance
+	char m_Title[0x40];     // 0x0c window title
+	WNDPROC m_WndProc;      // 0x4c
+	char* m_pCmdLine;        // 0x50 command line (lower-cased)
+	HACCEL m_Accel;         // 0x54
 	int m_unk0x58;          // 0x58 set to 1 by the constructor; no reader found
-	int m_active;           // 0x5c frames run only while set
-	int m_destroyRequested; // 0x60 set by game code: WinMain destroys the window
+	int m_Active;           // 0x5c frames run only while set
+	int m_DestroyRequested; // 0x60 set by game code: WinMain destroys the window
 };
 
 extern sAppState g_appState;

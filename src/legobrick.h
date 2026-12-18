@@ -20,39 +20,39 @@ class cLegoUniqueBlocks;
 // SIZE 0x3c
 struct sInitCarBrickManager : public sInitCObject {
 	sInitCarBrickManager(const sInitCObject& p_unused, sBrickCreationWrapper* p_layout, cLegoCar* p_car)
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
-		  m_car(p_car)
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_pLayout(p_layout),
+		  m_pCar(p_car)
 	{
 	}
 
-	sBrickCreationWrapper* m_layout; // 0x34 the racer's brick set
-	cLegoCar* m_car;        // 0x38
+	sBrickCreationWrapper* m_pLayout; // 0x34 the racer's brick set
+	cLegoCar* m_pCar;        // 0x38
 };
 
 // The four rotations a brick can have: quarter turns about y (index 0..3).
 struct sBrickRotations {
 	sBrickRotations()
 	{
-		m_q[0].V.m_x = 0.0f;
-		m_q[0].V.m_y = 0.0f;
-		m_q[0].V.m_z = 0.0f;
-		m_q[0].R = 1.0f;
-		m_q[1].V.m_x = 0.0f;
-		m_q[1].V.m_y = 0.70711f;
-		m_q[1].V.m_z = 0.0f;
-		m_q[1].R = 0.70711f;
-		m_q[2].V.m_x = 0.0f;
-		m_q[2].V.m_y = 1.0f;
-		m_q[2].V.m_z = 0.0f;
-		m_q[2].R = 0.0f;
-		m_q[3].V.m_x = 0.0f;
-		m_q[3].V.m_y = 0.70711f;
-		m_q[3].V.m_z = 0.0f;
-		m_q[3].R = -0.70711f;
+		m_Q[0].V.m_x = 0.0f;
+		m_Q[0].V.m_y = 0.0f;
+		m_Q[0].V.m_z = 0.0f;
+		m_Q[0].R = 1.0f;
+		m_Q[1].V.m_x = 0.0f;
+		m_Q[1].V.m_y = 0.70711f;
+		m_Q[1].V.m_z = 0.0f;
+		m_Q[1].R = 0.70711f;
+		m_Q[2].V.m_x = 0.0f;
+		m_Q[2].V.m_y = 1.0f;
+		m_Q[2].V.m_z = 0.0f;
+		m_Q[2].R = 0.0f;
+		m_Q[3].V.m_x = 0.0f;
+		m_Q[3].V.m_y = 0.70711f;
+		m_Q[3].V.m_z = 0.0f;
+		m_Q[3].R = -0.70711f;
 	}
 	~sBrickRotations() {}
 
-	Quaternion m_q[4];
+	Quaternion m_Q[4];
 };
 
 // A brick of a car: a cGeneralMobileFadable with a force / velocity override and a state word.
@@ -81,14 +81,14 @@ public:
 	Vector* GetInitPosition() const;                // the layout entry's position
 	Quaternion* GetInitOrientation() const; // rotation of the brick placement
 
-	cCarBrickManager* m_manager; // 0x18c UNSURE-NAME
-	sBrickCreationInfo* m_initPosition; // 0x190 the layout entry
-	Vector m_overrideForce; // 0x194 UNSURE-NAME: force to apply at the next physics update
-	Vector m_overrideVelocity; // 0x1a0 UNSURE-NAME: velocity to apply at the next physics update
-	unsigned int m_overrideFlags; // 0x1ac UNSURE-NAME: bit 0 force, bit 1 velocity
-	unsigned int m_state; // 0x1b0 UNSURE-NAME: bits above
-	float m_looseTime; // 0x1b4 UNSURE-NAME: time since it came loose
-	float m_returnTime; // 0x1b8 UNSURE-NAME: time left until it is back on the car
+	cCarBrickManager* m_pManager; // 0x18c UNSURE-NAME
+	sBrickCreationInfo* m_pInitPosition; // 0x190 the layout entry
+	Vector m_OverrideForce; // 0x194 UNSURE-NAME: force to apply at the next physics update
+	Vector m_OverrideVelocity; // 0x1a0 UNSURE-NAME: velocity to apply at the next physics update
+	unsigned int m_OverrideFlags; // 0x1ac UNSURE-NAME: bit 0 force, bit 1 velocity
+	unsigned int m_State; // 0x1b0 UNSURE-NAME: bits above
+	float m_LooseTime; // 0x1b4 UNSURE-NAME: time since it came loose
+	float m_ReturnTime; // 0x1b8 UNSURE-NAME: time left until it is back on the car
 	int m_unk0x1bc;               // 0x1bc
 };
 
@@ -104,8 +104,8 @@ public:
 	void AddBrick(cLegoCarBrick* p_brick);    // 0x43eae0 the brick it replaces fades at once
 	void RemoveBrick(cLegoCarBrick* p_brick); // 0x43eb10
 
-	cLegoCarBrick* m_items[16]; // 0x00
-	unsigned int m_head;     // 0x40
+	cLegoCarBrick* m_Items[16]; // 0x00
+	unsigned int m_Head;     // 0x40
 };
 
 // The brick manager of a car.
@@ -128,11 +128,11 @@ public:
 	void DetatchBrickFromCar(int p_index, float p_unused); // take brick p_index off the car
 	void AttatchBrickToCar(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
 
-	cLegoCar* m_car; // 0x58 UNSURE-NAME
-	sBrickCreationWrapper* m_layout; // 0x5c UNSURE-NAME: the last brick is the car body
+	cLegoCar* m_pCar; // 0x58 UNSURE-NAME
+	sBrickCreationWrapper* m_pLayout; // 0x5c UNSURE-NAME: the last brick is the car body
 	int m_numBricks; // 0x60 UNSURE-NAME: the car body is not counted
-	cLegoCarBrick** m_bricks; // 0x64 UNSURE-NAME: one slot per layout entry
-	int m_carModel; // 0x68 UNSURE-NAME: the car's own model while the shell model is in use
+	cLegoCarBrick** m_ppBricks; // 0x64 UNSURE-NAME: one slot per layout entry
+	int m_CarModel; // 0x68 UNSURE-NAME: the car's own model while the shell model is in use
 	int m_unk0x6c;              // 0x6c
 	int m_numBricksOnCar; // 0x70 UNSURE-NAME
 	int m_unk0x74;              // 0x74

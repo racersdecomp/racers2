@@ -23,12 +23,12 @@ sNodeQueue StackSpace1D;
 // FUNCTION: LEGORACERS2 0x509a90
 int scAABBtree::Intersect(scOBox& p_box, scColl& p_coll)
 {
-	float ex = AbsBits(p_box.m_axis[0].m_x) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
-	float ey = AbsBits(p_box.m_axis[0].m_y) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
-	float ez = AbsBits(p_box.m_axis[0].m_z) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
+	float ex = AbsBits(p_box.m_Axis[0].m_x) * p_box.m_Half.m_x + AbsBits(p_box.m_Axis[1].m_x) * p_box.m_Half.m_y + AbsBits(p_box.m_Axis[2].m_x) * p_box.m_Half.m_z;
+	float ey = AbsBits(p_box.m_Axis[0].m_y) * p_box.m_Half.m_x + AbsBits(p_box.m_Axis[1].m_y) * p_box.m_Half.m_y + AbsBits(p_box.m_Axis[2].m_y) * p_box.m_Half.m_z;
+	float ez = AbsBits(p_box.m_Axis[0].m_z) * p_box.m_Half.m_x + AbsBits(p_box.m_Axis[1].m_z) * p_box.m_Half.m_y + AbsBits(p_box.m_Axis[2].m_z) * p_box.m_Half.m_z;
 
-	Vector hi = p_box.m_centre;
-	Vector lo = p_box.m_centre;
+	Vector hi = p_box.m_Centre;
+	Vector lo = p_box.m_Centre;
 	lo.m_x -= ex;
 	lo.m_y -= ey;
 	lo.m_z -= ez;
@@ -40,26 +40,26 @@ int scAABBtree::Intersect(scOBox& p_box, scColl& p_coll)
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_box, TriList, p_coll);
+	return m_Mesh.Intersect(p_box, TriList, p_coll);
 }
 
 // FUNCTION: LEGORACERS2 0x509c40
 int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 {
-	Vector hi = p_sphere.m_centre;
-	Vector lo = p_sphere.m_centre;
-	lo.m_x -= p_sphere.m_radius;
-	lo.m_y -= p_sphere.m_radius;
-	lo.m_z -= p_sphere.m_radius;
-	hi.m_x += p_sphere.m_radius;
-	hi.m_y += p_sphere.m_radius;
-	hi.m_z += p_sphere.m_radius;
+	Vector hi = p_sphere.m_Centre;
+	Vector lo = p_sphere.m_Centre;
+	lo.m_x -= p_sphere.m_Radius;
+	lo.m_y -= p_sphere.m_Radius;
+	lo.m_z -= p_sphere.m_Radius;
+	hi.m_x += p_sphere.m_Radius;
+	hi.m_y += p_sphere.m_Radius;
+	hi.m_z += p_sphere.m_Radius;
 
 	if (!Intersect(lo, hi)) {
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_sphere, TriList, p_coll);
+	return m_Mesh.Intersect(p_sphere, TriList, p_coll);
 }
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
@@ -69,50 +69,50 @@ int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
-	TriList.m_count = 0;
-	TriList.m_first = 0xffff;
+	TriList.m_Count = 0;
+	TriList.m_First = 0xffff;
 
 	float minX = p_min.m_x;
-	if (minX > m_max.m_x) {
+	if (minX > m_Max.m_x) {
 		return 0;
 	}
 	float maxX = p_max.m_x;
-	if (m_min.m_x > maxX) {
+	if (m_Min.m_x > maxX) {
 		return 0;
 	}
 	float minY = p_min.m_y;
-	if (minY > m_max.m_y) {
+	if (minY > m_Max.m_y) {
 		return 0;
 	}
 	float maxY = p_max.m_y;
-	if (m_min.m_y > maxY) {
+	if (m_Min.m_y > maxY) {
 		return 0;
 	}
 	float minZ = p_min.m_z;
-	if (minZ > m_max.m_z) {
+	if (minZ > m_Max.m_z) {
 		return 0;
 	}
 	float maxZ = p_max.m_z;
-	if (m_min.m_z > maxZ) {
+	if (m_Min.m_z > maxZ) {
 		return 0;
 	}
 
-	switch (m_longAxisMask) {
+	switch (m_LongAxisMask) {
 	case eLongAxisX: {
-		float c = m_center.m_x;
+		float c = m_Center.m_x;
 		float hi = p_max.m_x;
 		float lo = p_min.m_x;
-		if (*m_nodes == 0) {
-			TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
+		if (*m_pNodes == 0) {
+			TriList.InsertSortedArray(m_pNodes + 2, m_pNodes[1]);
 			return 1;
 		}
 		StackSpace1D.Reset(c, 0, 0);
-		sNodeEntry* e = StackSpace1D.m_cur;
-		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
-			if (m_nodes[e->m_node] == 0) {
-				TriList.InsertSortedArray(&m_nodes[e->m_node + 2], m_nodes[e->m_node + 1]);
+		sNodeEntry* e = StackSpace1D.m_pCur;
+		while (StackSpace1D.m_Head != StackSpace1D.m_Tail) {
+			if (m_pNodes[e->m_Node] == 0) {
+				TriList.InsertSortedArray(&m_pNodes[e->m_Node + 2], m_pNodes[e->m_Node + 1]);
 			} else {
-				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
+				if ((StackSpace1D.m_Tail - StackSpace1D.m_Head) + 8 > 0x100) {
 					return 1;
 				}
 				Subdivide1D(lo, hi, e, &StackSpace1D);
@@ -122,20 +122,20 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		return 1;
 	}
 	case eLongAxisY: {
-		float c = m_center.m_y;
+		float c = m_Center.m_y;
 		float hi = p_max.m_y;
 		float lo = p_min.m_y;
-		if (*m_nodes == 0) {
-			TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
+		if (*m_pNodes == 0) {
+			TriList.InsertSortedArray(m_pNodes + 2, m_pNodes[1]);
 			return 1;
 		}
 		StackSpace1D.Reset(c, 0, 0);
-		sNodeEntry* e = StackSpace1D.m_cur;
-		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
-			if (m_nodes[e->m_node] == 0) {
-				InsertSortedLeaf(&m_nodes[e->m_node + 1], &TriList);
+		sNodeEntry* e = StackSpace1D.m_pCur;
+		while (StackSpace1D.m_Head != StackSpace1D.m_Tail) {
+			if (m_pNodes[e->m_Node] == 0) {
+				InsertSortedLeaf(&m_pNodes[e->m_Node + 1], &TriList);
 			} else {
-				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
+				if ((StackSpace1D.m_Tail - StackSpace1D.m_Head) + 8 > 0x100) {
 					return 1;
 				}
 				Subdivide1D(lo, hi, e, &StackSpace1D);
@@ -145,21 +145,21 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		return 1;
 	}
 	case eLongAxisZ: {
-		float c = m_center.m_y;
+		float c = m_Center.m_y;
 		// UNSURE-INIT (KILLED-DEF-KEY)
 		float lo = 0.0f, hi = p_max.m_z;
 		lo = p_min.m_z;
-		if (*m_nodes == 0) {
-			InsertSortedLeaf(m_nodes + 1, &TriList);
+		if (*m_pNodes == 0) {
+			InsertSortedLeaf(m_pNodes + 1, &TriList);
 			return 1;
 		}
 		StackSpace1D.Reset(c, 0, 0);
-		sNodeEntry* e = StackSpace1D.m_cur;
-		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
-			if (m_nodes[e->m_node] == 0) {
-				InsertSortedLeaf(&m_nodes[e->m_node + 1], &TriList);
+		sNodeEntry* e = StackSpace1D.m_pCur;
+		while (StackSpace1D.m_Head != StackSpace1D.m_Tail) {
+			if (m_pNodes[e->m_Node] == 0) {
+				InsertSortedLeaf(&m_pNodes[e->m_Node + 1], &TriList);
 			} else {
-				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
+				if ((StackSpace1D.m_Tail - StackSpace1D.m_Head) + 8 > 0x100) {
 					return 1;
 				}
 				Subdivide1D(lo, hi, e, &StackSpace1D);
@@ -169,17 +169,17 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		return 1;
 	}
 	case eLongAxisX | eLongAxisY:
-		if (CollectTriangles2D(minX, minY, maxX, maxY, m_center.m_x, m_center.m_y)) {
+		if (CollectTriangles2D(minX, minY, maxX, maxY, m_Center.m_x, m_Center.m_y)) {
 			break;
 		}
 		return 0;
 	case eLongAxisX | eLongAxisZ:
-		if (CollectTriangles2D(minX, minZ, maxX, maxZ, m_center.m_x, m_center.m_z)) {
+		if (CollectTriangles2D(minX, minZ, maxX, maxZ, m_Center.m_x, m_Center.m_z)) {
 			break;
 		}
 		return 0;
 	case eLongAxisY | eLongAxisZ:
-		if (CollectTriangles2D(minY, minZ, maxY, maxZ, m_center.m_y, m_center.m_z)) {
+		if (CollectTriangles2D(minY, minZ, maxY, maxZ, m_Center.m_y, m_Center.m_z)) {
 			break;
 		}
 		return 0;
@@ -201,8 +201,8 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 // FUNCTION: LEGORACERS2 0x50a110
 void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 {
-	if (m_count + p_count > m_capacity) {
-		p_count = m_capacity - m_count;
+	if (m_Count + p_count > m_Capacity) {
+		p_count = m_Capacity - m_Count;
 		if (p_count <= 0) {
 			return;
 		}
@@ -213,7 +213,7 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 	}
 
 	sTriNode* cursor;
-	if (m_count == 0) {
+	if (m_Count == 0) {
 		sTriNode* first = (sTriNode*) this;
 		AppendToEmpty(p_items, p_count, &first);
 	}
@@ -232,20 +232,20 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 // FUNCTION: LEGORACERS2 0x50a470
 int scAABBtree::CollectTriangles2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const
 {
-	if (*m_nodes == 0) {
-		TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
+	if (*m_pNodes == 0) {
+		TriList.InsertSortedArray(m_pNodes + 2, m_pNodes[1]);
 		return 1;
 	}
 
 	StackSpace2D.Reset(p_c1, p_c2, 0.0f);
 
-	sNodeEntry* e = StackSpace2D.m_cur;
-	while (StackSpace2D.m_head != StackSpace2D.m_tail) {
-		if (m_nodes[e->m_node] == 0) {
-			InsertSortedLeaf(&m_nodes[e->m_node + 1], &TriList);
+	sNodeEntry* e = StackSpace2D.m_pCur;
+	while (StackSpace2D.m_Head != StackSpace2D.m_Tail) {
+		if (m_pNodes[e->m_Node] == 0) {
+			InsertSortedLeaf(&m_pNodes[e->m_Node + 1], &TriList);
 		}
 		else {
-			if ((StackSpace2D.m_tail - StackSpace2D.m_head) + 8 > 0x100) {
+			if ((StackSpace2D.m_Tail - StackSpace2D.m_Head) + 8 > 0x100) {
 				return 1;
 			}
 
@@ -263,45 +263,45 @@ int scAABBtree::CollectTriangles2D(float p_min1, float p_min2, float p_max1, flo
 // FUNCTION: LEGORACERS2 0x50a8b0
 int scAABBtree::CollectTriangles3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const
 {
-	unsigned short* root = m_nodes;
+	unsigned short* root = m_pNodes;
 	if (*root == 0) {
-		TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
+		TriList.InsertSortedArray(m_pNodes + 2, m_pNodes[1]);
 		return 1;
 	}
 
-	StackSpace3D.Reset(m_center.m_x, m_center.m_y, m_center.m_z);
+	StackSpace3D.Reset(m_Center.m_x, m_Center.m_y, m_Center.m_z);
 
 	sNodeEntry* e8;
-	e8 = StackSpace3D.m_cur;
-	while (StackSpace3D.m_head != StackSpace3D.m_tail) {
-		if (m_nodes[e8->m_node] == 0) {
-			InsertSortedLeaf(&m_nodes[e8->m_node + 1], &TriList);
+	e8 = StackSpace3D.m_pCur;
+	while (StackSpace3D.m_Head != StackSpace3D.m_Tail) {
+		if (m_pNodes[e8->m_Node] == 0) {
+			InsertSortedLeaf(&m_pNodes[e8->m_Node + 1], &TriList);
 		}
 		else {
-			if ((StackSpace3D.m_tail - StackSpace3D.m_head) + 8 > 0x100) {
+			if ((StackSpace3D.m_Tail - StackSpace3D.m_Head) + 8 > 0x100) {
 				return 1;
 			}
 
-			float* pos = &e8->m_pos.m_x;
+			float* pos = &e8->m_Pos.m_X;
 			unsigned int mask = GetOctantMask(pos, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
-			unsigned int hit = m_nodes[e8->m_node];
+			unsigned int hit = m_pNodes[e8->m_Node];
 			unsigned int both = hit & mask;
 			if (both != 0) {
 				int bit = 1;
-				const Vector* off = m_corners;
-				unsigned short* child = &m_nodes[e8->m_node + 1];
-				sNodeEntry* out = StackSpace3D.m_next;
-				int scale = e8->m_scale << 1;
+				const Vector* off = m_Corners;
+				unsigned short* child = &m_pNodes[e8->m_Node + 1];
+				sNodeEntry* out = StackSpace3D.m_pNext;
+				int scale = e8->m_Scale << 1;
 				float factor = 1.0f / (float) scale;
 				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {
 						if (both & bit) {
 							// child cell origin: base + k * offset
-							out->m_pos.m_x = factor * off->m_x + pos[0];
-							out->m_pos.m_y = factor * off->m_y + pos[1];
-							out->m_pos.m_z = factor * off->m_z + pos[2];
-							out->m_scale = (unsigned short) scale;
-							out->m_node = *child + e8->m_node;
+							out->m_Pos.m_X = factor * off->m_x + pos[0];
+							out->m_Pos.m_Y = factor * off->m_y + pos[1];
+							out->m_Pos.m_Z = factor * off->m_z + pos[2];
+							out->m_Scale = (unsigned short) scale;
+							out->m_Node = *child + e8->m_Node;
 							out = StackSpace3D.Advance();
 						}
 
@@ -349,35 +349,35 @@ unsigned int scAABBtree::GetOctantMask(float* p_pos, float p_x0, float p_x1, flo
 void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
 	unsigned int mask = 7;
-	float x = p_entry->m_pos.m_x;
+	float x = p_entry->m_Pos.m_X;
 	if (x < p_lo) {
 		mask = 6;
 	} else if (x > p_hi) {
 		mask = 5;
 	}
 
-	unsigned short* tree = m_nodes;
-	unsigned int hit = tree[p_entry->m_node];
+	unsigned short* tree = m_pNodes;
+	unsigned int hit = tree[p_entry->m_Node];
 	mask &= hit;
 	if (mask != 0) {
 		// child is computed before scale (register order).
-		unsigned short* child = &tree[p_entry->m_node + 1];
-		int scale = p_entry->m_scale << 1;
+		unsigned short* child = &tree[p_entry->m_Node + 1];
+		int scale = p_entry->m_Scale << 1;
 		const float* off = m_unk0xd4;
 		float factor = 1.0f / (float) scale;
 		int bit = 1;
 		int k = 2;
-		sNodeEntry* out = p_queue->m_next;
+		sNodeEntry* out = p_queue->m_pNext;
 		do {
 			if (hit & bit) {
 				if (mask & bit) {
-					sVec3* pos = &out->m_pos;
-					pos->m_x = off[0] * factor + p_entry->m_pos.m_x;
-					out->m_scale = (unsigned short) scale;
-					out->m_node = p_entry->m_node + *child;
-					p_queue->m_tail++;
-					p_queue->m_next = &p_queue->m_ring[p_queue->m_tail & 0xff];
-					out = p_queue->m_next;
+					sVec3* pos = &out->m_Pos;
+					pos->m_X = off[0] * factor + p_entry->m_Pos.m_X;
+					out->m_Scale = (unsigned short) scale;
+					out->m_Node = p_entry->m_Node + *child;
+					p_queue->m_Tail++;
+					p_queue->m_pNext = &p_queue->m_Ring[p_queue->m_Tail & 0xff];
+					out = p_queue->m_pNext;
 				}
 				child++;
 			}

@@ -14,9 +14,9 @@ struct scSphere {
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const;                    // nearest ray hit distance
 	void Transform(scPhysics* p_placement);                               // centre to world space
 
-	Vector m_centre;      // 0x00
-	float m_radius;      // 0x0c
-	float m_radiusSq;    // 0x10
+	Vector m_Centre;      // 0x00
+	float m_Radius;      // 0x0c
+	float m_RadiusSq;    // 0x10
 };
 
 #endif // SPHERE_H

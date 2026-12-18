@@ -27,26 +27,26 @@ const sPoint CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()
 {
-	m_enabled = gTheGameManager.m_pSecondaryManager->m_pControls->IsControllerActive(tSecControllerMouse) != 0;
+	m_Active = gTheGameManager.pSecondaryManager->pControls->IsControllerActive(tSecControllerMouse) != 0;
 
-	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
+	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 	sOverlayProps desc;
-	desc.m_rect[1] = desc.m_rect[0] = g_cursorStart;
-	desc.m_rect[1] += g_cursorSize;
-	desc.m_texture = *table->FUN_inline_Entry(0x10d);
-	desc.m_layer = 0xf;
-	m_sprite = g_overlayManager.GetOverlay(desc);
-	m_sprite->SetVisibility(m_enabled);
+	desc.Positions[1] = desc.Positions[0] = g_cursorStart;
+	desc.Positions[1] += g_cursorSize;
+	desc.Texture = *table->FUN_inline_Entry(0x10d);
+	desc.Layer = 0xf;
+	m_pCursorOverlay = g_overlayManager.GetOverlay(desc);
+	m_pCursorOverlay->SetVisibility(m_Active);
 }
 
 // FUNCTION: LEGORACERS2 0x423fd0
 void cMouseControl::End()
 {
-	if (m_sprite) {
-		m_sprite->Free();
-		m_sprite = 0;
+	if (m_pCursorOverlay) {
+		m_pCursorOverlay->Free();
+		m_pCursorOverlay = 0;
 	}
-	m_enabled = 0;
+	m_Active = 0;
 }
 
 // Scale of the pointer movement: a byte of the raw input is a fraction of 127 of a quarter of the screen.
@@ -57,29 +57,29 @@ const float g_cursorSpeed = 0.25f;
 // FUNCTION: LEGORACERS2 0x423ff0
 void cMouseControl::Update(const cControlData& p_input)
 {
-	if (m_enabled) {
+	if (m_Active) {
 		sPoint pos;
 		GetCursorPosition(pos);
 
-		pos.m_x += p_input.GetAxis(0) * g_cursorSpeed;
-		if (pos.m_x < 0.0f) {
-			pos.m_x = 0.0f;
+		pos.m_X += p_input.GetAxis(0) * g_cursorSpeed;
+		if (pos.m_X < 0.0f) {
+			pos.m_X = 0.0f;
 		}
-		else if (pos.m_x > 1.0f) {
-			pos.m_x = 1.0f;
+		else if (pos.m_X > 1.0f) {
+			pos.m_X = 1.0f;
 		}
-		pos.m_y += p_input.GetAxis(1) * g_cursorSpeed;
-		if (pos.m_y < 0.0f) {
-			pos.m_y = 0.0f;
+		pos.m_Y += p_input.GetAxis(1) * g_cursorSpeed;
+		if (pos.m_Y < 0.0f) {
+			pos.m_Y = 0.0f;
 		}
-		else if (pos.m_y > 1.0f) {
-			pos.m_y = 1.0f;
+		else if (pos.m_Y > 1.0f) {
+			pos.m_Y = 1.0f;
 		}
 		SetCursorPosition(pos);
 
-		unsigned int prev = m_buttons;
-		m_buttons = (p_input.m_buttons[0] << 8) | p_input.m_buttons[1];
-		m_pressed = ~prev & m_buttons;
+		unsigned int prev = Buttons;
+		Buttons = (p_input.m_Buttons[0] << 8) | p_input.m_Buttons[1];
+		EdgeButtons = ~prev & Buttons;
 	}
 }
 
@@ -88,21 +88,21 @@ void cMouseControl::SetCursorPosition(const sPoint& p_pos)
 {
 	sPoint pos = p_pos;
 	pos -= CursorActivePointOffset;
-	m_sprite->SetPosition(pos);
+	m_pCursorOverlay->SetPosition(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x424130
 void cMouseControl::GetCursorPosition(sPoint& p_pos) const
 {
-	p_pos = m_sprite->GetPosition();
+	p_pos = m_pCursorOverlay->GetPosition();
 	p_pos += CursorActivePointOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x424160
 void cMouseControl::SetCursorActive(int p_pressed)
 {
-	if (m_enabled) {
-		m_sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(p_pressed ? 0x10c : 0x10d));
+	if (m_Active) {
+		m_pCursorOverlay->SetTextureRect(*gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(p_pressed ? 0x10c : 0x10d));
 	}
 }
 
@@ -114,7 +114,7 @@ int cMouseControl::IsCursorWithinStringBounds(const cTextString* p_text) const
 	sPoint pos;
 	p_text->GetStringBounds(min, max);
 	GetCursorPosition(pos);
-	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
+	return min.m_X <= pos.m_X && max.m_X >= pos.m_X && min.m_Y <= pos.m_Y && max.m_Y >= pos.m_Y;
 }
 
 // FUNCTION: LEGORACERS2 0x424220
@@ -125,5 +125,5 @@ int cMouseControl::IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const
 	sPoint pos;
 	p_sprite->GetOverlayBounds(min, max);
 	GetCursorPosition(pos);
-	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
+	return min.m_X <= pos.m_X && max.m_X >= pos.m_X && min.m_Y <= pos.m_Y && max.m_Y >= pos.m_Y;
 }

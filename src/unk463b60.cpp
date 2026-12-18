@@ -41,10 +41,10 @@ static sLightInit s_characterLights[2] = {
 
 // FUNCTION: LEGORACERS2 0x463ec0
 cCharacterBuilderManager::cCharacterBuilderManager()
-	: m_step(eBuilderInactive), m_menu(0x28), m_miniFigSlot(-1), m_cameraSlot(-1), m_ambientLightSlot(-1)
+	: m_Step(eBuilderInactive), m_Menu(0x28), m_MiniFigSlot(-1), m_CameraSlot(-1), m_AmbientLightSlot(-1)
 {
 		for (int i = 0; i < 2; i++) {
-		m_directionalLightSlots[i] = -1;
+		m_DirectionalLightSlots[i] = -1;
 	}
 }
 
@@ -61,42 +61,42 @@ cCharacterBuilderManager::~cCharacterBuilderManager()
 // FUNCTION: LEGORACERS2 0x463f40
 void cCharacterBuilderManager::Initialise(cFont* p_font)
 {
-	m_font = p_font;
-	m_overlays.Build(CharBuilderProps, NumCharBuilderProps);
+	m_pFont = p_font;
+	m_Overlays.Build(CharBuilderProps, NumCharBuilderProps);
 	BuildScrollingMenu();
-	m_unk0x2770 = m_font;
+	m_unk0x2770 = m_pFont;
 	sTextStringProps textDesc;
-	textDesc.m_font = m_font;
-	textDesc.m_scale = 0.71428573f;
-	m_firstPromptText = g_overlayManager.GetTextString(textDesc, -1);
-	m_firstPromptText->SetLayer(6);
-	m_firstPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
-	m_firstPromptShadow->SetLayer(5);
-	m_firstPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
-	m_secondPromptText = g_overlayManager.GetTextString(textDesc, -1);
-	m_secondPromptText->SetLayer(6);
-	m_secondPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
-	m_secondPromptShadow->SetLayer(5);
-	m_secondPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
-	textDesc.m_scale = 0.6857143f;
-	m_playerNameText = g_overlayManager.GetTextString(textDesc, -1);
-	m_playerNameText->SetPosition(sPoint(0.225f, 0.9f), -1);
-	m_playerNameText->SetLayer(6);
-	m_playerNameText->SetScale(0.6857143f);
+	textDesc.m_font = m_pFont;
+	textDesc.Scale = 0.71428573f;
+	m_pFirstPromptText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pFirstPromptText->SetLayer(6);
+	m_pFirstPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
+	m_pFirstPromptShadow->SetLayer(5);
+	m_pFirstPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
+	m_pSecondPromptText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pSecondPromptText->SetLayer(6);
+	m_pSecondPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
+	m_pSecondPromptShadow->SetLayer(5);
+	m_pSecondPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
+	textDesc.Scale = 0.6857143f;
+	m_pPlayerNameText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pPlayerNameText->SetPosition(sPoint(0.225f, 0.9f), -1);
+	m_pPlayerNameText->SetLayer(6);
+	m_pPlayerNameText->SetScale(0.6857143f);
 	sOverlayProps spriteDesc;
-	spriteDesc.m_color = cBGRA(0xff, 0xff, 0xff, 0xff);
-	spriteDesc.m_rect[0] = sPoint(0.0f, 0.0f);
+	spriteDesc.Colour = cBGRA(0xff, 0xff, 0xff, 0xff);
+	spriteDesc.Positions[0] = sPoint(0.0f, 0.0f);
 	// Set again although the constructor zeroes them (the compiler drops the constructor's stores).
-	spriteDesc.m_mode = 0;
-	spriteDesc.m_transparency = tNotTransparent;
-	spriteDesc.m_texture.m_page = -1;
-	spriteDesc.m_rect[1] = sPoint(0.25f, CB_TILE_HEIGHT);
+	spriteDesc.OverlayFlags = 0;
+	spriteDesc.Transparency = tNotTransparent;
+	spriteDesc.Texture.Page = -1;
+	spriteDesc.Positions[1] = sPoint(0.25f, CB_TILE_HEIGHT);
 	// GetOverlay is called directly and gpRenderer read directly, as on PS2; wrappers change what gets inlined.
-	m_partOverlay = g_overlayManager.GetOverlay(spriteDesc);
-	m_previousPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
-	m_partOverlay->SetLayer(6);
-	m_previousPartOverlay->SetLayer(6);
-	m_pegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", tMapTypeBase, -1, 1, 1);
+	m_pPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
+	m_pPreviousPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
+	m_pPartOverlay->SetLayer(6);
+	m_pPreviousPartOverlay->SetLayer(6);
+	m_PegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", tMapTypeBase, -1, 1, 1);
 	End();
 }
 
@@ -110,8 +110,8 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	sEdgeControlData input;
 	input.EdgeAxesBits = 0;
 	input.AxesBits = 0;
-	input.m_pressed = 0;
-	input.m_buttons = 0;
+	input.EdgeButtons = 0;
+	input.Buttons = 0;
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
 			if (p_input->IsControllerActive(i)) {
@@ -120,23 +120,23 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		}
 	}
 
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
+	cMouseControl* cursor = gTheGameManager.pSecondaryManager->pMouseControl;
 	if (cursor) {
 		cursor->SetCursorActive(0);
 	}
 
 	DrawPartOverlays(p_time);
-	if (m_step != eBuilderFinished) {
-		cScrollingMenu* menu = &m_menu;
+	if (m_Step != eBuilderFinished) {
+		cScrollingMenu* menu = &m_Menu;
 		if (menu->Update(p_time)) {
 			sScrollingMenuItem selection;
 			menu->GetCurrentSelection(selection);
-			if (m_applyPending) {
-				m_applyPending = 0;
+			if (m_ApplyPending) {
+				m_ApplyPending = 0;
 				ApplyBodyPart(selection);
 			}
 
-			int select = input.m_pressed & 1;
+			int select = input.EdgeButtons & 1;
 			int nav = 0;
 			if (select == 0) {
 				if (input.AxesBits & 1) {
@@ -145,7 +145,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				else if (input.AxesBits & 2) {
 					nav = eSlideRight;
 				}
-				else if (cursor && cursor->m_enabled) {
+				else if (cursor && cursor->m_Active) {
 					switch (menu->CheckMouseActivation(cursor)) {
 					case eMouseLeftArrow:
 						nav = eSlideLeft;
@@ -175,13 +175,13 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else if (select) {
 				idx = SelectBodyPart(selection);
 			}
-			else if (input.m_pressed & 0x202) {
+			else if (input.EdgeButtons & 0x202) {
 				idx = 2;
-				if (selection.m_row != 0) {
+				if (selection.m_Row != 0) {
 					menu->MoveUp();
 					InitScrollingState(eSlideUp, cScrollingMenu::UP_DOWN_TIME);
-					m_step--;
-					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, (eNPCTextType) idx, -1.0f, m_player);
+					m_Step--;
+					gTheGameManager.pNPCTextManager->StartNPCText(tNPCTypeSparky, (eNPCTextType) idx, -1.0f, m_Player);
 				}
 				else {
 					result = -1;
@@ -190,20 +190,20 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		}
 	}
 	else {
-		m_finishedTime = p_time + m_finishedTime;
-		if (m_finishedTime > 5.0f || (input.m_pressed & 1)) {
+		m_FinishedTime = p_time + m_FinishedTime;
+		if (m_FinishedTime > 5.0f || (input.EdgeButtons & 1)) {
 			result = 1;
-			sInitRacerData* player = &gpRaceData->m_racerData[m_player];
-			player->m_character = m_character;
-			player->m_male = m_male;
-			int who = m_player;
-			gpGameData->m_storedCharacters[who] = m_character;
-			gpGameData->m_lastSelectedCharacter[m_player] = who + 8;
+			sInitRacerData* player = &gpRaceData->RacerData[m_Player];
+			player->Character = m_Character;
+			player->bMale = m_Male;
+			int who = m_Player;
+			gpGameData->m_StoredCharacters[who] = m_Character;
+			gpGameData->m_LastSelectedCharacter[m_Player] = who + 8;
 		}
 	}
 
 	if (idx != -1) {
-		cSoundVoice* sound = gTheGameManager.m_pSecondaryManager->m_pSounds[idx];
+		cSoundVoice* sound = gTheGameManager.pSecondaryManager->pSounds[idx];
 		if (sound) {
 			sound->StartSound();
 		}
@@ -229,28 +229,28 @@ static const float k_unk0x532738 = 0.005f;
 // FUNCTION: LEGORACERS2 0x4644d0
 void cCharacterBuilderManager::Begin(int p_player)
 {
-	m_step = eBuilderHead;
-	m_player = p_player;
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCharacterBuilder, -1.0f, p_player);
-	m_overlays.Show();
+	m_Step = eBuilderHead;
+	m_Player = p_player;
+	gTheGameManager.pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCharacterBuilder, -1.0f, p_player);
+	m_Overlays.Show();
 	SetUpCamera();
 	SetUpLights();
 	SetUpMiniFig();
-	m_menu.Show(m_pegTexture, 0);
-	m_partOverlay->SetVisibility(1);
-	m_slideTimeLeft = 0;
+	m_Menu.Show(m_PegTexture, 0);
+	m_pPartOverlay->SetVisibility(1);
+	m_SlideTimeLeft = 0;
 	sScrollingMenuItem selection;
-	m_menu.GetCurrentSelection(selection);
-	m_partPage = selection.m_texture;
-	m_previousPartPage = -1;
-	m_partOverlay->SetTexturePage(selection.m_texture);
+	m_Menu.GetCurrentSelection(selection);
+	m_PartPage = selection.m_Texture;
+	m_PreviousPartPage = -1;
+	m_pPartOverlay->SetTexturePage(selection.m_Texture);
 	DrawPartOverlays(0);
-	m_firstPromptText->SetText(0x396, 10, 0);
-	m_firstPromptShadow->SetText(0x396, 10, 0);
-	m_secondPromptText->SetText(0x397, 10, 0);
-	m_secondPromptShadow->SetText(0x397, 10, 0);
-	float firstWidth = m_firstPromptText->StringWidth;
-	float secondWidth = m_secondPromptText->StringWidth;
+	m_pFirstPromptText->SetText(0x396, 10, 0);
+	m_pFirstPromptShadow->SetText(0x396, 10, 0);
+	m_pSecondPromptText->SetText(0x397, 10, 0);
+	m_pSecondPromptShadow->SetText(0x397, 10, 0);
+	float firstWidth = m_pFirstPromptText->StringWidth;
+	float secondWidth = m_pSecondPromptText->StringWidth;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
 	if (x > g_scrollLimitX) {
 		x = g_scrollLimitX;
@@ -260,23 +260,23 @@ void cCharacterBuilderManager::Begin(int p_player)
 		x = minX;
 	}
 	sPoint pos;
-	pos.m_x = x;
+	pos.m_X = x;
 	float y = k_unk0x532728;
-	pos.m_y = y;
-	m_firstPromptText->SetPosition(pos, -1);
-	pos.m_x = k_unk0x532738 + x;
-	pos.m_y = k_unk0x532738 + k_unk0x532728;
-	m_firstPromptShadow->SetPosition(pos, -1);
+	pos.m_Y = y;
+	m_pFirstPromptText->SetPosition(pos, -1);
+	pos.m_X = k_unk0x532738 + x;
+	pos.m_Y = k_unk0x532738 + k_unk0x532728;
+	m_pFirstPromptShadow->SetPosition(pos, -1);
 	float posX = k_unk0x532730;
-	pos.m_x = posX;
+	pos.m_X = posX;
 	float posY = k_unk0x53272c;
-	pos.m_y = posY;
-	m_secondPromptText->SetPosition(pos, -1);
-	pos.m_x = k_unk0x532738 + k_unk0x532730;
-	pos.m_y = k_unk0x53272c + k_unk0x532738;
-	m_secondPromptShadow->SetPosition(pos, -1);
-	m_playerNameText->SetText(gpGameData->m_playerName[m_player].m_chars, 9, 0);
-	m_applyPending = 1;
+	pos.m_Y = posY;
+	m_pSecondPromptText->SetPosition(pos, -1);
+	pos.m_X = k_unk0x532738 + k_unk0x532730;
+	pos.m_Y = k_unk0x53272c + k_unk0x532738;
+	m_pSecondPromptShadow->SetPosition(pos, -1);
+	m_pPlayerNameText->SetText(gpGameData->m_PlayerName[m_Player].Chars, 9, 0);
+	m_ApplyPending = 1;
 }
 
 // GLOBAL: LEGORACERS2 0x532750
@@ -299,50 +299,50 @@ static const float k_unk0x532760 = 0.585f;
 // FUNCTION: LEGORACERS2 0x464700
 void cCharacterBuilderManager::End()
 {
-	m_step = eBuilderInactive;
-	cNPCTextManager* mgr = gTheGameManager.m_pNPCTextManager;
-	if (!mgr->m_id) {
+	m_Step = eBuilderInactive;
+	cNPCTextManager* mgr = gTheGameManager.pNPCTextManager;
+	if (!mgr->m_Id) {
 		mgr->RemoveNPCText(tNPCTypeSparky);
 	}
-	m_overlays.Hide();
-	m_menu.Hide();
+	m_Overlays.Hide();
+	m_Menu.Hide();
 	ReturnMiniFig();
 	ReturnLights();
 	ReturnCamera();
-	m_partOverlay->SetVisibility(0);
-	m_previousPartOverlay->SetVisibility(0);
-	m_firstPromptText->SetText(-1, 0, 0);
-	m_firstPromptShadow->SetText(-1, 0, 0);
-	m_secondPromptText->SetText(-1, 0, 0);
-	m_secondPromptShadow->SetText(-1, 0, 0);
-	m_playerNameText->SetText(-1, 0, 0);
-	m_step = eBuilderInactive;
+	m_pPartOverlay->SetVisibility(0);
+	m_pPreviousPartOverlay->SetVisibility(0);
+	m_pFirstPromptText->SetText(-1, 0, 0);
+	m_pFirstPromptShadow->SetText(-1, 0, 0);
+	m_pSecondPromptText->SetText(-1, 0, 0);
+	m_pSecondPromptShadow->SetText(-1, 0, 0);
+	m_pPlayerNameText->SetText(-1, 0, 0);
+	m_Step = eBuilderInactive;
 }
 
 // FUNCTION: LEGORACERS2 0x4647c0
 void cCharacterBuilderManager::Destroy()
 {
-	m_playerNameText->Free();
-	m_secondPromptShadow->Free();
-	m_secondPromptText->Free();
-	m_firstPromptShadow->Free();
-	m_firstPromptText->Free();
-	m_overlays.Destroy();
-	m_menu.Destroy();
-	m_partOverlay->Free();
-	m_previousPartOverlay->Free();
-	gpRenderer->UnloadTexture(m_pegTexture, 1);
+	m_pPlayerNameText->Free();
+	m_pSecondPromptShadow->Free();
+	m_pSecondPromptText->Free();
+	m_pFirstPromptShadow->Free();
+	m_pFirstPromptText->Free();
+	m_Overlays.Destroy();
+	m_Menu.Destroy();
+	m_pPartOverlay->Free();
+	m_pPreviousPartOverlay->Free();
+	gpRenderer->UnloadTexture(m_PegTexture, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x464840
 void cCharacterBuilderManager::BuildScrollingMenu()
 {
-	m_menu.BeginBuild();
+	m_Menu.BeginBuild();
 	int i = 0;
 	if (0 < NumCharacterBuilderMenuTiers) {
 		sInitScrollingMenuTier* tier = CharacterBuilderMenuTiers;
 		do {
-			m_menu.AddTier(*tier);
+			m_Menu.AddTier(*tier);
 			i++;
 			tier++;
 		} while (i < NumCharacterBuilderMenuTiers);
@@ -351,32 +351,32 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	if (0 < NumCharacterBuilderMenuItems) {
 		cScrollingMenu::sInitScrollingMenuItem* item = CharacterBuilderMenuItems;
 		do {
-			m_menu.AddItem(*item, 1);
+			m_Menu.AddItem(*item, 1);
 			i++;
 			item++;
 		} while (i < NumCharacterBuilderMenuItems);
 	}
-	m_menu.SetFont(m_font);
-	m_menu.EndBuild();
+	m_Menu.SetFont(m_pFont);
+	m_Menu.EndBuild();
 }
 
 // FUNCTION: LEGORACERS2 0x4648c0
 void cCharacterBuilderManager::SetUpMiniFig()
 {
-	if (m_miniFigSlot == -1) {
-		m_miniFigSlot = FUN_inline_SecondaryManager()->GetMiniFig(m_miniFig);
+	if (m_MiniFigSlot == -1) {
+		m_MiniFigSlot = FUN_inline_SecondaryManager()->GetMiniFig(m_pMiniFig);
 	}
-	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
-	m_firstTorsoID = db->m_torsoCount - 8;
-	m_firstLegsID = db->m_legCount - 8;
-	m_firstHeadID = db->m_headCount - 8;
-	m_firstFaceID = db->m_faceGroupCount - 8;
-	sCharacterInfo* sel = &gpGameData->m_storedCharacters[m_player];
+	cBodypartManager* db = gTheGameManager.pBodypartManager;
+	m_FirstTorsoID = db->m_TorsoCount - 8;
+	m_FirstLegsID = db->m_LegCount - 8;
+	m_FirstHeadID = db->m_HeadCount - 8;
+	m_FirstFaceID = db->m_FaceGroupCount - 8;
+	sCharacterInfo* sel = &gpGameData->m_StoredCharacters[m_Player];
 	sCharacterInfo entry = *sel;
-	int head = entry.m_headID - m_firstHeadID;
-	int face = entry.m_faceID - m_firstFaceID;
-	int selection2 = entry.m_torsoID - m_firstTorsoID;
-	int selection3 = entry.m_legsID - m_firstLegsID;
+	int head = entry.HeadID - m_FirstHeadID;
+	int face = entry.FaceID - m_FirstFaceID;
+	int selection2 = entry.TorsoID - m_FirstTorsoID;
+	int selection3 = entry.LegsID - m_FirstLegsID;
 	if (head < 0 || head >= 8) {
 		head = 0;
 	}
@@ -389,46 +389,46 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	if (selection3 < 0 || selection3 >= 8) {
 		selection3 = 0;
 	}
-	m_miniFig->PickHead(m_firstHeadID - 1);
-	m_miniFig->PickFace(m_firstFaceID + face);
-	m_miniFig->PickExpression(0);
-	m_miniFig->PickTorso(m_firstTorsoID - 1, 0);
-	m_miniFig->PickLegs(m_firstLegsID - 1);
-	m_menu.SetDefaultSelection(0, face, 0);
-	m_menu.SetDefaultSelection(1, head, 0);
-	m_menu.SetDefaultSelection(2, selection2, 0);
-	m_menu.SetDefaultSelection(3, selection3, 0);
-	m_miniFig->ChangeMiniFigMode(3);
+	m_pMiniFig->PickHead(m_FirstHeadID - 1);
+	m_pMiniFig->PickFace(m_FirstFaceID + face);
+	m_pMiniFig->PickExpression(0);
+	m_pMiniFig->PickTorso(m_FirstTorsoID - 1, 0);
+	m_pMiniFig->PickLegs(m_FirstLegsID - 1);
+	m_Menu.SetDefaultSelection(0, face, 0);
+	m_Menu.SetDefaultSelection(1, head, 0);
+	m_Menu.SetDefaultSelection(2, selection2, 0);
+	m_Menu.SetDefaultSelection(3, selection3, 0);
+	m_pMiniFig->ChangeMiniFigMode(3);
 }
 
 // FUNCTION: LEGORACERS2 0x464a60
 void cCharacterBuilderManager::ReturnMiniFig()
 {
-	if (m_miniFigSlot != -1) {
-		FUN_inline_SecondaryManager()->ReturnMiniFig(m_miniFig, m_miniFigSlot);
-		m_miniFig = 0;
-		m_miniFigSlot = -1;
+	if (m_MiniFigSlot != -1) {
+		FUN_inline_SecondaryManager()->ReturnMiniFig(m_pMiniFig, m_MiniFigSlot);
+		m_pMiniFig = 0;
+		m_MiniFigSlot = -1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x464aa0
 void cCharacterBuilderManager::SetUpLights()
 {
-	if (m_ambientLightSlot == -1) {
-		m_ambientLightSlot = FUN_inline_SecondaryManager()->GetAmbientLight(m_ambientLight);
+	if (m_AmbientLightSlot == -1) {
+		m_AmbientLightSlot = FUN_inline_SecondaryManager()->GetAmbientLight(m_pAmbientLight);
 	}
-	m_ambientLight->m_desc.m_colour = CharacterBuilderAmbLightCol;
-	m_ambientLight->SetLightInfo();
+	m_pAmbientLight->Desc.Colour = CharacterBuilderAmbLightCol;
+	m_pAmbientLight->SetLightInfo();
 	for (int i = 0; i < 2; i++) {
 		sLightInit* def = &s_characterLights[i];
-		if (m_directionalLightSlots[i] == -1) {
-			m_directionalLightSlots[i] = FUN_inline_SecondaryManager()->GetDirectionalLight(m_directionalLights[i]);
-			def->m_direction.Normalise();
-			cDirectionalLight* light = m_directionalLights[i];
-			light->m_ambient = def->m_ambient;
-			light->m_diffuse = def->m_diffuse;
-			light->m_specular = def->m_specular;
-			light->m_direction = def->m_direction;
+		if (m_DirectionalLightSlots[i] == -1) {
+			m_DirectionalLightSlots[i] = FUN_inline_SecondaryManager()->GetDirectionalLight(m_DirectionalLights[i]);
+			def->m_Direction.Normalise();
+			cDirectionalLight* light = m_DirectionalLights[i];
+			light->AmbientColour = def->m_Ambient;
+			light->DiffuseColour = def->m_Diffuse;
+			light->SpecularColour = def->m_Specular;
+			light->Direction = def->m_Direction;
 			light->SwitchLight(1);
 			light->SetLightInfo();
 		}
@@ -439,47 +439,47 @@ void cCharacterBuilderManager::SetUpLights()
 void cCharacterBuilderManager::ReturnLights()
 {
 	for (int i = 1; i >= 0; i--) {
-		if (m_directionalLightSlots[i] != -1) {
-			FUN_inline_SecondaryManager()->ReturnDirectionalLight(m_directionalLights[i], m_directionalLightSlots[i]);
-			m_directionalLightSlots[i] = -1;
-			m_directionalLights[i] = 0;
+		if (m_DirectionalLightSlots[i] != -1) {
+			FUN_inline_SecondaryManager()->ReturnDirectionalLight(m_DirectionalLights[i], m_DirectionalLightSlots[i]);
+			m_DirectionalLightSlots[i] = -1;
+			m_DirectionalLights[i] = 0;
 		}
 	}
-	if (m_ambientLightSlot != -1) {
-		FUN_inline_SecondaryManager()->ReturnAmbientLight(m_ambientLight, m_ambientLightSlot);
-		m_ambientLightSlot = -1;
-		m_ambientLight = 0;
+	if (m_AmbientLightSlot != -1) {
+		FUN_inline_SecondaryManager()->ReturnAmbientLight(m_pAmbientLight, m_AmbientLightSlot);
+		m_AmbientLightSlot = -1;
+		m_pAmbientLight = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x464c20
 void cCharacterBuilderManager::SetUpCamera()
 {
-	m_cameraSlot = FUN_inline_SecondaryManager()->GetCamera3D(m_camera);
+	m_CameraSlot = FUN_inline_SecondaryManager()->GetCamera3D(m_pCamera);
 	sDisplayOptions* display = gpDisplayChars;
 	// The four factors must stay literals: a named constant would change the load order.
-	float fw = (float) display->m_width;
-	float fh = (float) display->m_height;
+	float fw = (float) display->m_Width;
+	float fh = (float) display->m_Height;
 	int h = FloatToInt(fh * 0.634f);
 	int w = FloatToInt(fw * 0.34f);
 	int y = FloatToInt(fh * 0.338f);
 	int x = FloatToInt(fw * 0.055f);
-	m_camera->SetDimensions(cRect(x, y, w, h));
-	m_camera->m_fov = 47.5f;
-	m_camera->SetCameraActive();
+	m_pCamera->SetDimensions(cRect(x, y, w, h));
+	m_pCamera->Zoom = 47.5f;
+	m_pCamera->SetCameraActive();
 	Vector up(0.0f, 1.0f, 0.0f);
 	Vector target(0.0f, 0.5f, 0.0f);
 	Vector eye(-0.8f, 1.3f, 2.4f);
-	m_camera->PointAtThereFromHere(eye, target, up);
+	m_pCamera->PointAtThereFromHere(eye, target, up);
 }
 
 // FUNCTION: LEGORACERS2 0x464d30
 void cCharacterBuilderManager::ReturnCamera()
 {
-	if (m_cameraSlot != -1) {
-		FUN_inline_SecondaryManager()->ReturnCamera3D(m_camera, m_cameraSlot);
-		m_camera = 0;
-		m_cameraSlot = -1;
+	if (m_CameraSlot != -1) {
+		FUN_inline_SecondaryManager()->ReturnCamera3D(m_pCamera, m_CameraSlot);
+		m_pCamera = 0;
+		m_CameraSlot = -1;
 	}
 }
 
@@ -489,56 +489,56 @@ void cCharacterBuilderManager::ReturnCamera()
 void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 {
 	sPoint posA;
-	posA.m_x = 0.58f;
-	posA.m_y = k_unk0x532758 - CB_TILE_HEIGHT * 0.5f;
+	posA.m_X = 0.58f;
+	posA.m_Y = k_unk0x532758 - CB_TILE_HEIGHT * 0.5f;
 	sPoint posB = posA;
-	if (m_slideTimeLeft > p_time) {
-		m_slideTimeLeft = m_slideTimeLeft - p_time;
-		float slide = m_slideTimeLeft * m_slideRate;
-		switch (m_slideDirection) {
+	if (m_SlideTimeLeft > p_time) {
+		m_SlideTimeLeft = m_SlideTimeLeft - p_time;
+		float slide = m_SlideTimeLeft * m_SlideRate;
+		switch (m_SlideDirection) {
 		case eSlideLeft:
-			posA.m_x = k_unk0x532750 - slide * 0.245f;
-			posB.m_x = (1.0f - slide) * 0.245f + posB.m_x;
+			posA.m_X = k_unk0x532750 - slide * 0.245f;
+			posB.m_X = (1.0f - slide) * 0.245f + posB.m_X;
 			break;
 		case eSlideRight:
-			posA.m_x = slide * 0.245f + k_unk0x532750;
-			posB.m_x = posB.m_x - (1.0f - slide) * 0.245f;
+			posA.m_X = slide * 0.245f + k_unk0x532750;
+			posB.m_X = posB.m_X - (1.0f - slide) * 0.245f;
 			break;
 		case eSlideDown: {
 			float gap = CB_TILE_HEIGHT;
 			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
-			posA.m_y = step * slide + posA.m_y;
-			posB.m_y = posB.m_y - (1.0f - slide) * step;
+			posA.m_Y = step * slide + posA.m_Y;
+			posB.m_Y = posB.m_Y - (1.0f - slide) * step;
 			break;
 		}
 		case eSlideUp: {
 			float gap = CB_TILE_HEIGHT;
 			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
-			posA.m_y = posA.m_y - step * slide;
-			posB.m_y = (1.0f - slide) * step + posB.m_y;
+			posA.m_Y = posA.m_Y - step * slide;
+			posB.m_Y = (1.0f - slide) * step + posB.m_Y;
 			break;
 		}
 		}
 	}
 	else {
-		posB.m_x = 0.825f;
+		posB.m_X = 0.825f;
 	}
-	m_partOverlay->SetPosition(posA);
-	m_previousPartOverlay->SetPosition(posB);
-	m_partOverlay->SetTexturePage(m_partPage);
-	m_previousPartOverlay->SetTexturePage(m_previousPartPage);
-	ClipOverlayToViewport(m_partOverlay);
-	ClipOverlayToViewport(m_previousPartOverlay);
-	if (m_slideDelayLeft > p_time) {
-		m_slideDelayLeft = m_slideDelayLeft - p_time;
-		if (m_slideDelayLeft < p_time) {
-			m_slideDirection = m_nextSlideDirection;
-			m_slideTimeLeft = m_slideDuration;
-			m_previousPartPage = m_partPage;
-			m_slideRate = 1.0f / m_slideDuration;
+	m_pPartOverlay->SetPosition(posA);
+	m_pPreviousPartOverlay->SetPosition(posB);
+	m_pPartOverlay->SetTexturePage(m_PartPage);
+	m_pPreviousPartOverlay->SetTexturePage(m_PreviousPartPage);
+	ClipOverlayToViewport(m_pPartOverlay);
+	ClipOverlayToViewport(m_pPreviousPartOverlay);
+	if (m_SlideDelayLeft > p_time) {
+		m_SlideDelayLeft = m_SlideDelayLeft - p_time;
+		if (m_SlideDelayLeft < p_time) {
+			m_SlideDirection = m_NextSlideDirection;
+			m_SlideTimeLeft = m_SlideDuration;
+			m_PreviousPartPage = m_PartPage;
+			m_SlideRate = 1.0f / m_SlideDuration;
 			sScrollingMenuItem selection;
-			m_menu.GetCurrentSelection(selection);
-			m_partPage = selection.m_texture;
+			m_Menu.GetCurrentSelection(selection);
+			m_PartPage = selection.m_Texture;
 		}
 	}
 }
@@ -550,51 +550,51 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 {
 	cTextureUV uv0, uv1;
 	sPoint pos, size;
-	uv0.m_u = 0.0f;
-	uv0.m_v = 1.0f;
-	uv1.m_u = 1.0f;
-	uv1.m_v = 0.0f;
+	uv0.U = 0.0f;
+	uv0.V = 1.0f;
+	uv1.U = 1.0f;
+	uv1.V = 0.0f;
 	pos = p_sprite->GetPosition();
-	size.m_x = 0.25f;
-	size.m_y = CB_TILE_HEIGHT;
+	size.m_X = 0.25f;
+	size.m_Y = CB_TILE_HEIGHT;
 	float d;
-	if (pos.m_x < k_unk0x532760) {
-		d = k_unk0x532760 - pos.m_x;
+	if (pos.m_X < k_unk0x532760) {
+		d = k_unk0x532760 - pos.m_X;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0.m_u = d * 4.0f;
-		size.m_x = (1.0f - uv0.m_u) * 0.25f;
-		pos.m_x = pos.m_x + d;
-	} else if (pos.m_x > k_unk0x53275c) {
-		d = pos.m_x - k_unk0x53275c;
+		uv0.U = d * 4.0f;
+		size.m_X = (1.0f - uv0.U) * 0.25f;
+		pos.m_X = pos.m_X + d;
+	} else if (pos.m_X > k_unk0x53275c) {
+		d = pos.m_X - k_unk0x53275c;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv1.m_u = 1.0f - d * 4.0f;
-		size.m_x = uv1.m_u * 0.25f;
+		uv1.U = 1.0f - d * 4.0f;
+		size.m_X = uv1.U * 0.25f;
 	}
-	if (pos.m_y < 0.338f) {
-		d = 0.338f - pos.m_y;
+	if (pos.m_Y < 0.338f) {
+		d = 0.338f - pos.m_Y;
 		if (d > CB_TILE_HEIGHT) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0.m_v = 1.0f - (1.0f / CB_TILE_HEIGHT) * d;
-		size.m_y = size.m_y * uv0.m_v;
-		pos.m_y = pos.m_y + d;
+		uv0.V = 1.0f - (1.0f / CB_TILE_HEIGHT) * d;
+		size.m_Y = size.m_Y * uv0.V;
+		pos.m_Y = pos.m_Y + d;
 	} else {
 		float limit = k_unk0x53274c - CB_TILE_HEIGHT;
-		if (pos.m_y > limit) {
-			d = pos.m_y - limit;
+		if (pos.m_Y > limit) {
+			d = pos.m_Y - limit;
 			if (d > CB_TILE_HEIGHT) {
 				p_sprite->SetVisibility(0);
 				return;
 			}
-			uv1.m_v = (1.0f / CB_TILE_HEIGHT) * d;
-			size.m_y = (1.0f - uv1.m_v) * size.m_y;
+			uv1.V = (1.0f / CB_TILE_HEIGHT) * d;
+			size.m_Y = (1.0f - uv1.V) * size.m_Y;
 		}
 	}
 	p_sprite->SetPosition(pos);
@@ -608,10 +608,10 @@ static const float k_unk0x532724 = 0.1f;
 // FUNCTION: LEGORACERS2 0x465210
 void cCharacterBuilderManager::InitScrollingState(int p_direction, float p_duration)
 {
-	m_slideDelayLeft = k_unk0x532724;
-	m_nextSlideDirection = p_direction;
-	m_slideDuration = p_duration;
-	m_applyPending = 1;
+	m_SlideDelayLeft = k_unk0x532724;
+	m_NextSlideDirection = p_direction;
+	m_SlideDuration = p_duration;
+	m_ApplyPending = 1;
 }
 
 
@@ -619,40 +619,40 @@ void cCharacterBuilderManager::InitScrollingState(int p_direction, float p_durat
 int cCharacterBuilderManager::SelectBodyPart(sScrollingMenuItem& p_item)
 {
 	int result = 5;
-	switch (p_item.m_row) {
+	switch (p_item.m_Row) {
 	case eBuilderHead:
-		m_miniFig->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
-		m_menu.MoveDown(-1);
+		m_pMiniFig->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
+		m_Menu.MoveDown(-1);
 		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case eBuilderHat:
-		m_miniFig->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
-		m_menu.MoveDown(-1);
+		m_pMiniFig->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
+		m_Menu.MoveDown(-1);
 		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case eBuilderTorso:
-		m_miniFig->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
-		m_menu.MoveDown(-1);
+		m_pMiniFig->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
+		m_Menu.MoveDown(-1);
 		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case eBuilderLegs:
-		m_miniFig->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
-		m_menu.MoveDown(-1);
+		m_pMiniFig->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
+		m_Menu.MoveDown(-1);
 		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case eBuilderConfirm:
-		switch (p_item.m_id) {
+		switch (p_item.m_Id) {
 		case eConfirmAccept:
 			result = 0;
-			m_miniFig->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
-			m_finishedTime = 0;
+			m_pMiniFig->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
+			m_FinishedTime = 0;
 			break;
 		case eConfirmRedo:
 			result = 2;
-			m_menu.MoveDown(-1);
+			m_Menu.MoveDown(-1);
 			InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
-			m_menu.SetDefaultSelection(4, 0, 0);
-			m_step = eBuilderHead;
+			m_Menu.SetDefaultSelection(4, 0, 0);
+			m_Step = eBuilderHead;
 			goto done;
 		default:
 			goto done;
@@ -661,9 +661,9 @@ int cCharacterBuilderManager::SelectBodyPart(sScrollingMenuItem& p_item)
 	default:
 		goto done;
 	}
-	m_step++;
+	m_Step++;
 done:
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCharacterBuilder, -1.0f, m_player);
+	gTheGameManager.pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCharacterBuilder, -1.0f, m_Player);
 	return result;
 }
 
@@ -671,29 +671,29 @@ done:
 void cCharacterBuilderManager::ApplyBodyPart(sScrollingMenuItem& p_item)
 {
 	int part;
-	switch (p_item.m_row) {
+	switch (p_item.m_Row) {
 	case eBuilderHead:
-		part = m_firstFaceID + p_item.m_id;
-		m_miniFig->PickFace(part);
-		m_miniFig->PickExpression(0);
-		m_character.m_faceID = part;
-		m_male = p_item.m_id < 5;
+		part = m_FirstFaceID + p_item.m_Id;
+		m_pMiniFig->PickFace(part);
+		m_pMiniFig->PickExpression(0);
+		m_Character.FaceID = part;
+		m_Male = p_item.m_Id < 5;
 		return;
 	case eBuilderHat:
-		part = m_firstHeadID + p_item.m_id;
-		m_miniFig->PickHead(part);
-		m_miniFig->PickFace(m_character.m_faceID);
-		m_miniFig->PickExpression(0);
-		m_character.m_headID = part;
+		part = m_FirstHeadID + p_item.m_Id;
+		m_pMiniFig->PickHead(part);
+		m_pMiniFig->PickFace(m_Character.FaceID);
+		m_pMiniFig->PickExpression(0);
+		m_Character.HeadID = part;
 		return;
 	case eBuilderTorso:
-		part = m_firstTorsoID + p_item.m_id;
-		m_miniFig->PickTorso(part, 0);
-		m_character.m_torsoID = part;
+		part = m_FirstTorsoID + p_item.m_Id;
+		m_pMiniFig->PickTorso(part, 0);
+		m_Character.TorsoID = part;
 		return;
 	case eBuilderLegs:
-		part = m_firstLegsID + p_item.m_id;
-		m_miniFig->PickLegs(part);
-		m_character.m_legsID = part;
+		part = m_FirstLegsID + p_item.m_Id;
+		m_pMiniFig->PickLegs(part);
+		m_Character.LegsID = part;
 	}
 }

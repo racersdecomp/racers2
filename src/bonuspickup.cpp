@@ -46,8 +46,8 @@ static float g_spinRate = 1.0f / k_unk0x534488;
 cBonusPickup::cBonusPickup(sInitGeneralMobile* p_desc)
 	: cGeneralMobile(10, p_desc)
 {
-	m_pickupState = tBonusPickupStateHidden;
-	m_pickupModel = 0;
+	m_PickupState = tBonusPickupStateHidden;
+	m_pPickupModel = 0;
 }
 
 // The deleting destructor 0x495b50 is compiler-generated.
@@ -69,11 +69,11 @@ sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl
 void cBonusPickup::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		sFileName name(gTheGameManager.m_pBonusGameManager->m_pickupModel);
-		myGenMobInit.m_model = name;
+		sFileName name(gTheGameManager.pBonusGameManager->m_PickupModel);
+		myGenMobInit.m_Model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, &myGenMobInit);
-		m_pickupModel = child;
+		m_pPickupModel = child;
 		child->GetControl().SetNoAutoDelete(1);
 
 		Vector tmp = *GetPos();
@@ -81,31 +81,31 @@ void cBonusPickup::InitialiseObject()
 		SetPos(tmp);
 	}
 
-	m_pickupModel->InitialiseObject();
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_pickupModel->GetCollisionObject());
-	m_flightTime = 0;
-	m_ignoreRacerTime = 0;
-	m_bobTime = 0;
-	m_pickupState = tBonusPickupStateHidden;
+	m_pPickupModel->InitialiseObject();
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_pPickupModel->GetCollisionObject());
+	m_FlightTime = 0;
+	m_IgnoreRacerTime = 0;
+	m_BobTime = 0;
+	m_PickupState = tBonusPickupStateHidden;
 	cGeneralMobile::InitialiseObject();
 
 	cTerrain2* bounds = gpRaceData->m_pBaseTerrain;
-	m_boundsMin = bounds->GetPmin();
-	m_boundsMax = bounds->GetPmax();
+	m_BoundsMin = bounds->GetPmin();
+	m_BoundsMax = bounds->GetPmax();
 }
 
 // FUNCTION: LEGORACERS2 0x495e80
 void cBonusPickup::ShutDownObject()
 {
 	cGeneralMobile::ShutDownObject();
-	m_pickupModel->ShutDownObject();
-	delete m_pickupModel;
+	m_pPickupModel->ShutDownObject();
+	delete m_pPickupModel;
 }
 
 // FUNCTION: LEGORACERS2 0x495eb0
 int cBonusPickup::UpdateObject(float p_time)
 {
-	switch (m_pickupState) {
+	switch (m_PickupState) {
 	case tBonusPickupStateActive:
 	case tBonusPickupStateDropped:
 		StateActive(p_time);
@@ -121,49 +121,49 @@ int cBonusPickup::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x495ef0
 void cBonusPickup::StateActive(float p_time)
 {
-	if (m_ignoreRacerTime > 0.0f) {
-		m_ignoreRacerTime -= p_time;
-		if (m_ignoreRacerTime < 0.0f) {
-			m_ignoreRacerTime = 0;
+	if (m_IgnoreRacerTime > 0.0f) {
+		m_IgnoreRacerTime -= p_time;
+		if (m_IgnoreRacerTime < 0.0f) {
+			m_IgnoreRacerTime = 0;
 			SetState(tBonusPickupStateActive, 0, 0);
 		}
 	}
 
-	m_flightTime += p_time;
-	if (m_flightTime > 0.05f) {
-		m_flightTime -= 0.05f;
+	m_FlightTime += p_time;
+	if (m_FlightTime > 0.05f) {
+		m_FlightTime -= 0.05f;
 	}
 
-	m_bobTime += p_time;
-	if (m_bobTime > k_unk0x534480) {
-		m_bobTime -= k_unk0x534480;
+	m_BobTime += p_time;
+	if (m_BobTime > k_unk0x534480) {
+		m_BobTime -= k_unk0x534480;
 	}
 
-	Vector pos = m_pos;
-	pos.m_y = sinf(((g_bobRate * g_pi) * m_bobTime) * 2.0f) * k_unk0x534484 + pos.m_y;
-	m_pickupModel->SetPos(pos);
+	Vector pos = Pos;
+	pos.m_y = sinf(((g_bobRate * g_pi) * m_BobTime) * 2.0f) * k_unk0x534484 + pos.m_y;
+	m_pPickupModel->SetPos(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x495ff0
 void cBonusPickup::StateInAir(float p_time)
 {
-	m_flightTime = p_time + m_flightTime;
+	m_FlightTime = p_time + m_FlightTime;
 
-	if (m_flightTime > k_unk0x534488) {
+	if (m_FlightTime > k_unk0x534488) {
 		SetState(tBonusPickupStateHidden, 0, 0);
-		gTheGameManager.GetEffectsManager()->GetExplosionManager()->InitiateHotFragments(*m_pickupModel->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
+		gTheGameManager.GetEffectsManager()->GetExplosionManager()->InitiateHotFragments(*m_pPickupModel->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 
-	float t = m_flightTime * g_spinRate;
-	Vector pos = m_flightStart;
-	Vector vel = m_flightDelta;
+	float t = m_FlightTime * g_spinRate;
+	Vector pos = m_FlightStart;
+	Vector vel = m_FlightDelta;
 	vel.m_x = vel.m_x * t;
 	vel.m_y = vel.m_y * t;
 	vel.m_z = vel.m_z * t;
 	vel.m_y = sinf(t * g_pi) * k_unk0x53448c + vel.m_y;
 	pos += vel;
-	m_pickupModel->SetPos(pos);
+	m_pPickupModel->SetPos(pos);
 }
 
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
@@ -171,7 +171,7 @@ void cBonusPickup::StateInAir(float p_time)
 // FUNCTION: LEGORACERS2 0x496120 FOLDED
 inline cEffectsManager* cGameManager::GetEffectsManager()
 {
-	return m_pEffectsManager; // the "Effects Manager"
+	return pEffectsManager; // the "Effects Manager"
 }
 
 // FUNCTION: LEGORACERS2 0x496130
@@ -184,19 +184,19 @@ cExplosionManager* cEffectsManager::GetExplosionManager()
 void cBonusPickup::Render()
 {
 	if (IsVisible()) {
-		gTheGameManager.m_pWeaponsManager->RenderBonusPickup(this);
+		gTheGameManager.pWeaponsManager->RenderBonusPickup(this);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x496160
 int cBonusPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	cObject* other = p_contact->m_objects[0]->m_owner;
+	cObject* other = p_contact->m_Objects[0]->pOwner;
 	if (this == other) {
-		other = p_contact->m_objects[1]->m_owner;
+		other = p_contact->m_Objects[1]->pOwner;
 	}
 
-	if (other->m_pPhysicsObject->IsMobile(0)) {
+	if (other->pPhysicsObject->IsMobile(0)) {
 		other->ProcessMessage(g_hitABonusPickup, this);
 		return 1;
 	}
@@ -209,25 +209,25 @@ int cBonusPickup::UpdatePhysics()
 {
 	int result = cMobilePhysics::StandardUpdatePhysics();
 
-	float lo = m_boundsMin.m_x + 3.0f;
-	if (lo > m_pos.m_x) {
-		m_pos.m_x = lo;
+	float lo = m_BoundsMin.m_x + 3.0f;
+	if (lo > Pos.m_x) {
+		Pos.m_x = lo;
 	}
 	else {
-		float hi = m_boundsMax.m_x - 3.0f;
-		if (hi < m_pos.m_x) {
-			m_pos.m_x = hi;
+		float hi = m_BoundsMax.m_x - 3.0f;
+		if (hi < Pos.m_x) {
+			Pos.m_x = hi;
 		}
 	}
 
-	lo = m_boundsMin.m_z + 3.0f;
-	if (lo > m_pos.m_z) {
-		m_pos.m_z = lo;
+	lo = m_BoundsMin.m_z + 3.0f;
+	if (lo > Pos.m_z) {
+		Pos.m_z = lo;
 	}
 	else {
-		float hi = m_boundsMax.m_z - 3.0f;
-		if (hi < m_pos.m_z) {
-			m_pos.m_z = hi;
+		float hi = m_BoundsMax.m_z - 3.0f;
+		if (hi < Pos.m_z) {
+			Pos.m_z = hi;
 		}
 	}
 
@@ -243,39 +243,39 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 		GetControl().SetRenderSleep(1);
 		GetControl().SetPhysicsSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-		m_pickupModel->GetControl().SetRenderSleep(1);
+		m_pPickupModel->GetControl().SetRenderSleep(1);
 		break;
 	case tBonusPickupStateActive:
 		GetControl().SetRenderSleep(0);
 		GetControl().SetPhysicsSleep(0);
 		cCollisionSystem::EnableCollisions(GetCollisionObject());
-		m_pickupModel->GetControl().SetRenderSleep(0);
+		m_pPickupModel->GetControl().SetRenderSleep(0);
 		break;
 	case tBonusPickupStateInAir:
-		m_flightStart = *p_a;
-		m_flightDelta = *p_b;
-		m_flightDelta -= m_flightStart;
+		m_FlightStart = *p_a;
+		m_FlightDelta = *p_b;
+		m_FlightDelta -= m_FlightStart;
 		GetControl().SetRenderSleep(1);
 		GetControl().SetPhysicsSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-		m_pickupModel->GetControl().SetRenderSleep(0);
+		m_pPickupModel->GetControl().SetRenderSleep(0);
 		break;
 	case tBonusPickupStateDropped:
 		GetControl().SetRenderSleep(1);
 		GetControl().SetPhysicsSleep(0);
 		cCollisionSystem::EnableCollisions(GetCollisionObject());
-		m_pickupModel->GetControl().SetRenderSleep(0);
-		m_ignoreRacerTime = 2.0f;
+		m_pPickupModel->GetControl().SetRenderSleep(0);
+		m_IgnoreRacerTime = 2.0f;
 		break;
 	}
 
-	m_pickupState = p_mode;
+	m_PickupState = p_mode;
 }
 
 // FUNCTION: LEGORACERS2 0x496430
 int cBonusPickup::IgnoreRacerCollision()
 {
-	return m_ignoreRacerTime > 0.0f;
+	return m_IgnoreRacerTime > 0.0f;
 }
 
 // Object factory registered under the class name; the compiler-generated dynamic initialiser

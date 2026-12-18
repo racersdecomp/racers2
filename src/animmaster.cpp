@@ -12,9 +12,9 @@
 // FUNCTION: LEGORACERS2 0x4c51b0
 cAnimMaster::cAnimMaster(cSkeleton* p_owner, unsigned char* p_animList) : cObject(tGeneralM2, 0, 0)
 {
-	m_owner = (sAnimOwner*) p_owner;
-	((sAnimOwner*) p_owner)->m_animMaster = this;
-	m_animList = p_animList;
+	m_pOwner = (sAnimOwner*) p_owner;
+	((sAnimOwner*) p_owner)->m_pAnimMaster = this;
+	m_pAnimList = p_animList;
 }
 
 // 0x4c5200: scalar deleting destructor (compiler-generated).
@@ -31,20 +31,20 @@ cAnimMaster::~cAnimMaster()
 void cAnimMaster::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_numBones = m_owner->m_numBones;
+	m_numBones = m_pOwner->m_numBones;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_pose.m_rots = (Quaternion*) mm->GetMemory(m_numBones << 4, "QSpace for anim master");
+	m_Pose.m_pRots = (Quaternion*) mm->GetMemory(m_numBones << 4, "QSpace for anim master");
 
 	for (int i = 0; i < 4; i++) {
-		m_tracks[i] = new cAnimPlayer(m_numBones);
+		m_Tracks[i] = new cAnimPlayer(m_numBones);
 	}
 
-	m_cache = cAnimHandler::GetHandler();
+	m_pCache = cAnimHandler::GetHandler();
 	SetupAllAnimsInSkeleton();
 	ActivateAllAnims();
-	m_mode = tAnimMasterModeAuto;
-	m_runState = 0;
-	m_runSpeed = 1.0f;
+	m_Mode = tAnimMasterModeAuto;
+	m_RunState = 0;
+	m_RunSpeed = 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4c52e0
@@ -54,11 +54,11 @@ void cAnimMaster::ShutDownObject()
 	cAnimHandler::FreeHandler();
 
 	for (int i = 3; i >= 0; i--) {
-		delete m_tracks[i];
+		delete m_Tracks[i];
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_pose.m_rots);
+	mm->FreeMemory(m_Pose.m_pRots);
 	cObject::ShutDownObject();
 }
 
@@ -74,7 +74,7 @@ int cAnimMaster::UpdateObject(float p_dt)
 {
 	int snap;
 
-	switch (m_mode) {
+	switch (m_Mode) {
 	case tAnimMasterModeAuto:
 		ProcessAutoAnimation(p_dt);
 	case tAnimMasterModeManual:
@@ -84,8 +84,8 @@ int cAnimMaster::UpdateObject(float p_dt)
 	}
 
 	snap = 0;
-	if (m_owner->m_flags & 0x4000) {
-		ClearFlagBits(&m_owner->m_flags, 0x4000);
+	if (m_pOwner->m_Flags & 0x4000) {
+		ClearFlagBits(&m_pOwner->m_Flags, 0x4000);
 		snap = 1;
 	}
 
@@ -98,24 +98,24 @@ int cAnimMaster::UpdateObject(float p_dt)
 void cAnimMaster::SetupAllAnimsInSkeleton()
 {
 	char* list;
-	if (!m_animList) {
-		cFile file(m_owner->m_animFile, tFileRead, 0);
+	if (!m_pAnimList) {
+		cFile file(m_pOwner->m_AnimFile, tFileRead, 0);
 		int size = file.Size();
 		list = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "ANIMMASTER buffer");
 		file.Read(list, size, 1);
 	}
 	else {
-		list = (char*) m_animList;
+		list = (char*) m_pAnimList;
 	}
 
 	sAnimListHead* head = (sAnimListHead*) list;
 	m_numAnims = head->m_numAnims;
-	char* name = list + head->m_nameOffset;
-	int length = strlen(m_owner->m_animFile);
+	char* name = list + head->m_NameOffset;
+	int length = strlen(m_pOwner->m_AnimFile);
 	int slash = 0;
 	int i;
 	for (i = 0; i < length; i++) {
-		if (m_owner->m_animFile[i] == '\\') {
+		if (m_pOwner->m_AnimFile[i] == '\\') {
 			slash = i;
 		}
 	}
@@ -123,27 +123,27 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 	slash = slash > 0 ? slash + 1 : 0;
 
 	char dir[256];
-	strcpy(dir, m_owner->m_animFile);
+	strcpy(dir, m_pOwner->m_AnimFile);
 	dir[slash] = 0;
 
 	for (i = 0; i < m_numAnims; i++) {
 		String24 animName(name);
-		m_anims[i] = m_cache->SetupAnimation(dir, &animName, 0);
+		m_Anims[i] = m_pCache->SetupAnimation(dir, &animName, 0);
 		name += 0x20;
 	}
 
-	if (!m_animList) {
+	if (!m_pAnimList) {
 		cMemorySystem::GetMemorySys()->FreeMemory(list);
 	}
 
-	m_animList = 0;
+	m_pAnimList = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c54f0
 void cAnimMaster::ActivateAllAnims()
 {
 	for (int i = 0; i < m_numAnims; i++) {
-		m_cache->ActivateAnim(m_anims[i]);
+		m_pCache->ActivateAnim(m_Anims[i]);
 	}
 }
 
@@ -151,7 +151,7 @@ void cAnimMaster::ActivateAllAnims()
 void cAnimMaster::FreeAllAnims()
 {
 	for (int i = m_numAnims - 1; i >= 0; i--) {
-		m_cache->FreeAnim(m_anims[i]);
+		m_pCache->FreeAnim(m_Anims[i]);
 	}
 }
 
@@ -161,8 +161,8 @@ int cAnimMaster::FindAnimationID(char* p_name, int p_unused)
 	String24 name(p_name);
 
 	for (int i = 0; i < m_numAnims; i++) {
-		if (name == m_cache->m_entries[m_anims[i]].m_name) {
-			return m_anims[i];
+		if (name == m_pCache->m_Entries[m_Anims[i]].m_Name) {
+			return m_Anims[i];
 		}
 	}
 
@@ -172,62 +172,62 @@ int cAnimMaster::FindAnimationID(char* p_name, int p_unused)
 // FUNCTION: LEGORACERS2 0x4c55f0
 void cAnimMaster::InitAnimIntoSlot(char* p_name, int p_track)
 {
-	cAnimPlayer* track = m_tracks[p_track];
+	cAnimPlayer* track = m_Tracks[p_track];
 	int anim = FindAnimationID(p_name, 1);
-	track->Activate(&m_cache->m_entries[anim], 1.0f, 1.0f);
+	track->Activate(&m_pCache->m_Entries[anim], 1.0f, 1.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4c5640
 void cAnimMaster::InitAnimIDIntoSlot(int p_anim, int p_track)
 {
-	m_tracks[p_track]->Activate(&m_cache->m_entries[p_anim], 1.0f, 1.0f);
+	m_Tracks[p_track]->Activate(&m_pCache->m_Entries[p_anim], 1.0f, 1.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4c5680
 void cAnimMaster::StopAnim(int p_track)
 {
-	m_tracks[p_track]->m_anim = 0;
+	m_Tracks[p_track]->m_Anim = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c56a0
 void cAnimMaster::SetManualParameters(int p_track, float p_speed, float p_weight, float p_unused)
 {
-	cAnimPlayer* track = m_tracks[p_track];
-	track->m_speed = p_speed;
-	track->m_weight = p_weight;
+	cAnimPlayer* track = m_Tracks[p_track];
+	track->m_Speed = p_speed;
+	track->m_Weight = p_weight;
 }
 
 // FUNCTION: LEGORACERS2 0x4c56c0
 void cAnimMaster::SetManualSpeed(int p_track, float p_speed)
 {
-	m_tracks[p_track]->m_speed = p_speed;
+	m_Tracks[p_track]->m_Speed = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4c56e0
 void cAnimMaster::SetAnimBlend(float p_weight, int p_track)
 {
-	m_tracks[p_track]->m_weight = p_weight;
+	m_Tracks[p_track]->m_Weight = p_weight;
 }
 
 // FUNCTION: LEGORACERS2 0x4c5700
 float cAnimMaster::GetAnimBlend(int p_track)
 {
-	return m_tracks[p_track]->m_weight;
+	return m_Tracks[p_track]->m_Weight;
 }
 
 // FUNCTION: LEGORACERS2 0x4c5720
 void cAnimMaster::SetManualBlend(float p_weight)
 {
-	m_tracks[0]->m_weight = p_weight;
-	m_tracks[1]->m_weight = 1.0f - p_weight;
+	m_Tracks[0]->m_Weight = p_weight;
+	m_Tracks[1]->m_Weight = 1.0f - p_weight;
 }
 
 // FUNCTION: LEGORACERS2 0x4c5750
 void cAnimMaster::ProcessActiveAnims(float p_dt, int p_flag)
 {
 	for (int i = 0; i < 4; i++) {
-		if (m_tracks[i]->m_anim) {
-			m_tracks[i]->UpdateAnim(p_dt, p_flag);
+		if (m_Tracks[i]->m_Anim) {
+			m_Tracks[i]->UpdateAnim(p_dt, p_flag);
 		}
 	}
 }
@@ -236,13 +236,13 @@ void cAnimMaster::ProcessActiveAnims(float p_dt, int p_flag)
 void cAnimMaster::ResetAnimations()
 {
 	for (int i = 0; i < 4; i++) {
-		if (m_tracks[i]->m_anim) {
-			m_tracks[i]->ResetAnim();
+		if (m_Tracks[i]->m_Anim) {
+			m_Tracks[i]->ResetAnim();
 		}
 	}
 
-	if (m_mode == tAnimMasterModeAuto) {
-		m_runState = 0;
+	if (m_Mode == tAnimMasterModeAuto) {
+		m_RunState = 0;
 	}
 }
 
@@ -254,9 +254,9 @@ void cAnimMaster::BlendActiveAnims(int p_flag)
 	int count = 0;
 
 	for (int i = 0; i < 4; i++) {
-		cAnimPlayer* track = m_tracks[i];
-		if (track->m_anim) {
-			float weight = track->m_weight;
+		cAnimPlayer* track = m_Tracks[i];
+		if (track->m_Anim) {
+			float weight = track->m_Weight;
 			if (weight > 0.0f) {
 				weights[count] = weight;
 				active[count] = track;
@@ -279,10 +279,10 @@ void cAnimMaster::BlendActiveAnims(int p_flag)
 		total += weights[j];
 		float t = 1.0f - (1.0f / total) * weights[j];
 		if (j == 1) {
-			BlendTwoFrames(active[0]->m_pose, active[1]->m_pose, t, p_flag);
+			BlendTwoFrames(active[0]->m_Pose, active[1]->m_Pose, t, p_flag);
 		}
 		else {
-			BlendTwoFrames(m_pose, active[j]->m_pose, t, p_flag);
+			BlendTwoFrames(m_Pose, active[j]->m_Pose, t, p_flag);
 		}
 	}
 
@@ -292,29 +292,29 @@ void cAnimMaster::BlendActiveAnims(int p_flag)
 // FUNCTION: LEGORACERS2 0x4c58c0
 void cAnimMaster::ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track)
 {
-	m_owner->m_flags |= 1;
-	sAnimBone* bones = m_owner->m_bones;
+	m_pOwner->m_Flags |= 1;
+	sAnimBone* bones = m_pOwner->m_pBones;
 
 	Vector pos;
 	Vector velocity;
 	Quaternion* rots;
 	if (p_track == 0) {
-		pos = m_pose.m_pos;
-		velocity = m_pose.m_velocity;
-		rots = m_pose.m_rots;
+		pos = m_Pose.m_Pos;
+		velocity = m_Pose.m_Velocity;
+		rots = m_Pose.m_pRots;
 	}
 	else {
-		pos = p_track->m_pose.m_pos;
-		velocity = p_track->m_pose.m_velocity;
-		rots = p_track->m_pose.m_rots;
+		pos = p_track->m_Pose.m_Pos;
+		velocity = p_track->m_Pose.m_Velocity;
+		rots = p_track->m_Pose.m_pRots;
 	}
 
-	m_owner->m_pos = pos;
-	m_owner->m_velocity = velocity;
+	m_pOwner->m_Pos = pos;
+	m_pOwner->m_Velocity = velocity;
 
 	if (p_flag) {
 		for (int i = m_numBones; i > 0; i--) {
-			bones->m_rot = *rots;
+			bones->m_Rot = *rots;
 			bones++;
 			rots++;
 		}
@@ -327,29 +327,29 @@ void cAnimMaster::BlendTwoFrames(sAnimFrame& p_a, sAnimFrame& p_b, float p_t, in
 	float u = 1.0f - p_t;
 
 	Vector pos;
-	pos.m_x = p_t * p_a.m_pos.m_x;
-	pos.m_y = p_t * p_a.m_pos.m_y;
-	pos.m_z = p_t * p_a.m_pos.m_z;
-	pos.m_x += u * p_b.m_pos.m_x;
-	pos.m_y += u * p_b.m_pos.m_y;
-	pos.m_z += u * p_b.m_pos.m_z;
+	pos.m_x = p_t * p_a.m_Pos.m_x;
+	pos.m_y = p_t * p_a.m_Pos.m_y;
+	pos.m_z = p_t * p_a.m_Pos.m_z;
+	pos.m_x += u * p_b.m_Pos.m_x;
+	pos.m_y += u * p_b.m_Pos.m_y;
+	pos.m_z += u * p_b.m_Pos.m_z;
 
 	Vector velocity;
-	velocity.m_x = p_t * p_a.m_velocity.m_x;
-	velocity.m_y = p_t * p_a.m_velocity.m_y;
-	velocity.m_z = p_t * p_a.m_velocity.m_z;
-	velocity.m_x += u * p_b.m_velocity.m_x;
-	velocity.m_y += u * p_b.m_velocity.m_y;
-	velocity.m_z += u * p_b.m_velocity.m_z;
+	velocity.m_x = p_t * p_a.m_Velocity.m_x;
+	velocity.m_y = p_t * p_a.m_Velocity.m_y;
+	velocity.m_z = p_t * p_a.m_Velocity.m_z;
+	velocity.m_x += u * p_b.m_Velocity.m_x;
+	velocity.m_y += u * p_b.m_Velocity.m_y;
+	velocity.m_z += u * p_b.m_Velocity.m_z;
 
-	m_pose.m_pos = pos;
-	m_pose.m_velocity = velocity;
+	m_Pose.m_Pos = pos;
+	m_Pose.m_Velocity = velocity;
 
 	if (p_flag) {
-		Quaternion* a = p_a.m_rots;
+		Quaternion* a = p_a.m_pRots;
 		int n = m_numBones;
-		Quaternion* dst = m_pose.m_rots;
-		Quaternion* b = p_b.m_rots;
+		Quaternion* dst = m_Pose.m_pRots;
+		Quaternion* b = p_b.m_pRots;
 		if (p_t == 1.0f) {
 			for (; n > 0; n--) {
 				*dst = *a;
@@ -378,12 +378,12 @@ void cAnimMaster::BlendTwoFrames(sAnimFrame& p_a, sAnimFrame& p_b, float p_t, in
 // FUNCTION: LEGORACERS2 0x4c5b50
 void cAnimMaster::ProcessAutoAnimation(float p_dt)
 {
-	switch (m_runState) {
+	switch (m_RunState) {
 	case 1:
 		break;
 	default:
 		InitAnimIntoSlot("RUN_LOOP", 0);
-		SetManualSpeed(0, m_runSpeed);
-		m_runState = 1;
+		SetManualSpeed(0, m_RunSpeed);
+		m_RunState = 1;
 	}
 }

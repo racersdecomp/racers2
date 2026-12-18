@@ -21,7 +21,7 @@
 const float g_brickMoveTime = 0.3f; // time a builder brick takes to slide to its goal. UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x403890
-cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStatic(9, &p_desc), m_origModel(0)
+cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStatic(9, &p_desc), m_pOrigModel(0)
 {
 }
 
@@ -37,19 +37,19 @@ cLegoBrickObject::~cLegoBrickObject()
 void cLegoBrickObject::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	m_state = 1;
+	m_State = 1;
 	m_unk0xc8 = 0;
-	m_coverCount = 0;
-	m_offset = Vector(0.0f, 0.0f, 0.0f);
-	m_origModel = m_model = GetModelPointer();
+	m_CoverCount = 0;
+	m_Offset = Vector(0.0f, 0.0f, 0.0f);
+	m_pOrigModel = m_pModel = GetModelPointer();
 	Deactivate();
 }
 
 // FUNCTION: LEGORACERS2 0x403a30
 void cLegoBrickObject::ShutDownObject()
 {
-	if (m_origModel) {
-		m_pRenderObject->m_pModel = m_origModel;
+	if (m_pOrigModel) {
+		pRenderObject->pModel = m_pOrigModel;
 	}
 
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
@@ -58,51 +58,51 @@ void cLegoBrickObject::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x403a50
 int cLegoBrickObject::UpdateObject(float p_time)
 {
-	if (m_state & 0x80) {
+	if (m_State & 0x80) {
 		GetControl().SetRenderSleep(1);
 	}
 	else {
 		GetControl().SetRenderSleep(0);
 	}
 
-	if (m_state & 0x100) {
-		if (m_newWireframeEffectPos && fabs(m_curY - m_destY) < 0.01f) {
-			m_phase = 1;
-			m_timer = g_brickMoveTime;
+	if (m_State & 0x100) {
+		if (m_NewWireframeEffectPos && fabs(m_CurY - m_DestY) < 0.01f) {
+			m_Phase = 1;
+			m_Timer = g_brickMoveTime;
 		}
 		else {
 			float step = p_time;
-			if (p_time > m_timer) {
-				step = m_timer;
+			if (p_time > m_Timer) {
+				step = m_Timer;
 			}
 
-			m_timer -= step;
+			m_Timer -= step;
 
-			if (m_phase) {
-				float y = step * m_speed + m_curY;
-				m_curY = y;
+			if (m_Phase) {
+				float y = step * m_Speed + m_CurY;
+				m_CurY = y;
 				float goal = FUN_inline_GoalY();
-				if ((goal - y) * m_speed < 0.0f) {
-					m_curY = goal;
+				if ((goal - y) * m_Speed < 0.0f) {
+					m_CurY = goal;
 				}
 			}
 
-			if (m_timer < 0.01f) {
-				m_phase--;
-				if (m_phase < -1) {
-					m_phase = 1;
+			if (m_Timer < 0.01f) {
+				m_Phase--;
+				if (m_Phase < -1) {
+					m_Phase = 1;
 				}
 
-				m_timer = g_brickMoveTime;
-				if (m_phase && !m_newWireframeEffectPos) {
-					m_speed = (FUN_inline_GoalY() - m_curY) * (1.0f / g_brickMoveTime);
+				m_Timer = g_brickMoveTime;
+				if (m_Phase && !m_NewWireframeEffectPos) {
+					m_Speed = (FUN_inline_GoalY() - m_CurY) * (1.0f / g_brickMoveTime);
 				}
 			}
 		}
 	}
 
-	if (m_pRenderObject->m_pModel != m_model) {
-		m_pRenderObject->m_pModel = m_model;
+	if (pRenderObject->pModel != m_pModel) {
+		pRenderObject->pModel = m_pModel;
 	}
 
 	return 1;
@@ -111,35 +111,35 @@ int cLegoBrickObject::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x403bf0
 void cLegoBrickObject::Render()
 {
-	if (m_pRenderObject && IsVisible()) {
-		cRenderObject* inst = m_pRenderObject;
+	if (pRenderObject && IsVisible()) {
+		cRenderObject* inst = pRenderObject;
 
-		if (m_state & 0x100) {
-			cModel* model = inst->m_pModel;
+		if (m_State & 0x100) {
+			cModel* model = inst->pModel;
 			int i, j;
 
-			for (i = 0; i < model->m_numGroups; i++) {
-				int count = model->m_groups[i].m_numMeshes;
-				cRenderGroup* mesh = model->m_groups[i].m_meshes;
+			for (i = 0; i < model->NumDetailLevels; i++) {
+				int count = model->pDetailLevels[i].NumRenderGroups;
+				cRenderGroup* mesh = model->pDetailLevels[i].pRenderGroups;
 				for (j = 0; j < count; j++) {
-					mesh[j].m_flags.m_effects.m_wireframe = 1;
-					mesh[j].m_flags.m_effects.m_noPolygons = 1;
+					mesh[j].Effects.m_Effects.Wireframe = 1;
+					mesh[j].Effects.m_Effects.NoPolygons = 1;
 				}
 			}
 
 			inst->SetFade(0.0f);
-			inst->SetPosition(m_target);
+			inst->SetPosition(m_Target);
 			model->RenderDirectly(*inst);
 
-			Vector pos = m_target;
-			pos.m_y = m_curY;
+			Vector pos = m_Target;
+			pos.m_y = m_CurY;
 
-			for (i = 0; i < model->m_numGroups; i++) {
-				int count = model->m_groups[i].m_numMeshes;
-				cRenderGroup* mesh = model->m_groups[i].m_meshes;
+			for (i = 0; i < model->NumDetailLevels; i++) {
+				int count = model->pDetailLevels[i].NumRenderGroups;
+				cRenderGroup* mesh = model->pDetailLevels[i].pRenderGroups;
 				for (j = 0; j < count; j++) {
-					mesh[j].m_flags.m_effects.m_wireframe = 0;
-					mesh[j].m_flags.m_effects.m_noPolygons = 0;
+					mesh[j].Effects.m_Effects.Wireframe = 0;
+					mesh[j].Effects.m_Effects.NoPolygons = 0;
 				}
 			}
 
@@ -157,8 +157,8 @@ void cLegoBrickObject::Render()
 // FUNCTION: LEGORACERS2 0x403d10
 void cLegoBrickObject::Activate()
 {
-	m_coverCount = 0;
-	m_state |= 0x30;
+	m_CoverCount = 0;
+	m_State |= 0x30;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetUpdateSleep(0);
 }
@@ -166,7 +166,7 @@ void cLegoBrickObject::Activate()
 // FUNCTION: LEGORACERS2 0x403d50
 void cLegoBrickObject::Deactivate()
 {
-	m_state &= ~0x10;
+	m_State &= ~0x10;
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	DeselectBrick();
@@ -175,14 +175,14 @@ void cLegoBrickObject::Deactivate()
 // FUNCTION: LEGORACERS2 0x403da0
 void cLegoBrickObject::SelectBrick()
 {
-	m_state |= 0x20;
+	m_State |= 0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x403db0
 void cLegoBrickObject::DeselectBrick()
 {
-	m_state &= ~0x20;
-	if (m_state & 0x10) {
+	m_State &= ~0x20;
+	if (m_State & 0x10) {
 		GetControl().SetRenderSleep(0);
 	}
 	else {
@@ -193,45 +193,45 @@ void cLegoBrickObject::DeselectBrick()
 // FUNCTION: LEGORACERS2 0x403e00
 void cLegoBrickObject::StartFadingWireframeEffect(const Vector& p_target, const Vector& p_from, int p_unk)
 {
-	m_state |= 0x100;
-	m_target = p_target;
-	m_target.m_y = m_offset.m_y + m_target.m_y;
-	m_curY = m_target.m_y;
-	m_destY = p_from.m_y + m_offset.m_y;
-	m_newWireframeEffectPos = p_unk;
-	m_phase = -1;
-	m_timer = g_brickMoveTime;
-	m_speed = (m_destY - m_curY) * (1.0f / g_brickMoveTime);
+	m_State |= 0x100;
+	m_Target = p_target;
+	m_Target.m_y = m_Offset.m_y + m_Target.m_y;
+	m_CurY = m_Target.m_y;
+	m_DestY = p_from.m_y + m_Offset.m_y;
+	m_NewWireframeEffectPos = p_unk;
+	m_Phase = -1;
+	m_Timer = g_brickMoveTime;
+	m_Speed = (m_DestY - m_CurY) * (1.0f / g_brickMoveTime);
 }
 
 // FUNCTION: LEGORACERS2 0x403ea0
 void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Vector& p_from, int p_unk)
 {
-	m_target = p_target;
-	m_target.m_y = m_offset.m_y + m_target.m_y;
-	m_destY = p_from.m_y + m_offset.m_y;
-	m_newWireframeEffectPos = p_unk;
+	m_Target = p_target;
+	m_Target.m_y = m_Offset.m_y + m_Target.m_y;
+	m_DestY = p_from.m_y + m_Offset.m_y;
+	m_NewWireframeEffectPos = p_unk;
 
 	float scale;
-	if (m_timer > g_brickMoveTime * 0.1f) {
-		scale = 1.0f / m_timer;
+	if (m_Timer > g_brickMoveTime * 0.1f) {
+		scale = 1.0f / m_Timer;
 	}
 	else {
-		m_timer = g_brickMoveTime;
+		m_Timer = g_brickMoveTime;
 		scale = 1.0f / g_brickMoveTime;
-		m_phase--;
-		if (m_phase < -1) {
-			m_phase = 1;
+		m_Phase--;
+		if (m_Phase < -1) {
+			m_Phase = 1;
 		}
 	}
 
-	m_speed = (FUN_inline_GoalY() - m_curY) * scale;
+	m_Speed = (FUN_inline_GoalY() - m_CurY) * scale;
 }
 
 // FUNCTION: LEGORACERS2 0x403f90
 void cLegoBrickObject::EndFadingWireframeEffect()
 {
-	m_state &= ~0x100;
+	m_State &= ~0x100;
 }
 
 // SYNTHETIC: LEGORACERS2 0x403fa0 SYMBOL

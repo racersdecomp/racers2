@@ -22,7 +22,7 @@ enum ePrimitiveType {
 // VTABLE: LEGORACERS2 0x53551c
 class cPrimitiveBuffer {
 public:
-	cPrimitiveBuffer() : m_managedIndices(0) {}
+	cPrimitiveBuffer() : m_ManagedIndices(0) {}
 	~cPrimitiveBuffer(); // inline in display.cpp
 
 	virtual void Delete();                                              // 0x00 0x4ab560: free owned indices
@@ -45,17 +45,17 @@ public:
 	// Points the buffer at caller memory (op63: d3dbuffer.cpp's file-local copy; no PS2 symbol). UNSURE-NAME
 	void SetIndexData(ePrimitiveType p_type, int p_count, unsigned short* p_data)
 	{
-		m_primitiveType = p_type;
+		m_PrimitiveType = p_type;
 		m_maxIndices = p_count;
-		m_currentIndices = p_data;
-		m_vertexIndices = p_data;
+		m_pCurrentIndices = p_data;
+		m_pVertexIndices = p_data;
 	}
 
 	int m_maxIndices;                  // 0x04 PS2 MaxIndices
-	int m_managedIndices;              // 0x08 PS2 ManagedIndices: 1 = m_vertexIndices is heap memory owned here
-	ePrimitiveType m_primitiveType;    // 0x0c PS2 PrimitiveType
-	unsigned short* m_vertexIndices;   // 0x10 PS2 pVertexIndices: first index
-	unsigned short* m_currentIndices;  // 0x14 PS2 pCurrentIndices: end of the indices written / write cursor
+	int m_ManagedIndices;              // 0x08 PS2 ManagedIndices: 1 = m_vertexIndices is heap memory owned here
+	ePrimitiveType m_PrimitiveType;    // 0x0c PS2 PrimitiveType
+	unsigned short* m_pVertexIndices;   // 0x10 PS2 pVertexIndices: first index
+	unsigned short* m_pCurrentIndices;  // 0x14 PS2 pCurrentIndices: end of the indices written / write cursor
 	void SetSquareStripIndices(int p_count); // PS2, unreferenced (no PC code) (hdr28)
 };
 

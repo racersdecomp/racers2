@@ -21,10 +21,10 @@ enum eRenderType {
 
 // SIZE 0x10
 struct cRenderLink {
-	eRenderType m_type;        // 0x00 render type (PS2 cRenderLink::Type)
-	cRenderLink* m_next; // 0x04
-	void* m_data;              // 0x08 PS2 pRenderData
-	void* m_transform;         // 0x0c PS2 pTransformData
+	eRenderType m_Type;        // 0x00 render type (PS2 cRenderLink::Type)
+	cRenderLink* m_pNext; // 0x04
+	void* m_pData;              // 0x08 PS2 pRenderData
+	void* m_pTransform;         // 0x0c PS2 pTransformData
 };
 
 // Zero p_size bytes at p_dst: dwords with rep stosd, then the tail bytes (PS2 fmemclear, inline; hand-written).
@@ -56,7 +56,7 @@ public:
 	// Inline: called for the first two caches of the display and expanded for the third (nested inline share).
 	// Init list: the original stores the members before the vptr (K1); its vtable 0x5358dc is two _purecall slots.
 	// FUNCTION: LEGORACERS2 0x4abdb0
-	cRenderCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
+	cRenderCache() : m_ppLookup(0), m_ppOrder(0), m_pEntries(0), m_Capacity(0), m_TableSize(0) {}
 
 	virtual void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key) = 0; // add
 	virtual void Render() = 0;                                         // flush
@@ -65,15 +65,15 @@ public:
 	void Shutdown();
 	void Clear();
 
-	cRenderLink** m_lookup;  // 0x04 "lookup table", m_tableSize + 1 entries
-	cRenderLink** m_order;   // 0x08 "order table", m_tableSize + 1 entries
-	cRenderLink* m_entries;  // 0x0c m_capacity entries
-	int m_selfFlushing;            // 0x10 PS2 cRenderCache::SelfFlushing
-	int m_shift;                   // 0x14
-	int m_capacity;                // 0x18
-	int m_tableSize;               // 0x1c
-	int m_count;                   // 0x20 entries used
-	int m_orderCount;              // 0x24 order table entries used
+	cRenderLink** m_ppLookup;  // 0x04 "lookup table", m_tableSize + 1 entries
+	cRenderLink** m_ppOrder;   // 0x08 "order table", m_tableSize + 1 entries
+	cRenderLink* m_pEntries;  // 0x0c m_capacity entries
+	int m_SelfFlushing;            // 0x10 PS2 cRenderCache::SelfFlushing
+	int m_Shift;                   // 0x14
+	int m_Capacity;                // 0x18
+	int m_TableSize;               // 0x1c
+	int m_Count;                   // 0x20 entries used
+	int m_OrderCount;              // 0x24 order table entries used
 };
 
 // Hashes the key (key >> m_shift) into the lookup table; flushes buckets from the last down.

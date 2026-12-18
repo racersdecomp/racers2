@@ -50,29 +50,29 @@ void cStartLights::Initialise()
 	int i;
 
 	for (i = 0; i < 6; i++) {
-		if (m_nodes[i] == 0) {
-			if ((m_nodes[i] = gParticleManager.GetParticle()) == 0) {
+		if (m_Nodes[i] == 0) {
+			if ((m_Nodes[i] = gParticleManager.GetParticle()) == 0) {
 				break;
 			}
 		}
 	}
 
-	m_count = i;
+	m_Count = i;
 	for (; i < 6; i++) {
-		m_nodes[i] = 0;
+		m_Nodes[i] = 0;
 	}
 
-	m_flag = 0;
+	m_Flag = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40edb0
 int cStartLights::Update()
 {
-	if (m_count >= 6) {
+	if (m_Count >= 6) {
 		cBGRA red(0xffff0000);
 		cBGRA green(0xff00ff00);
 
-		unsigned int intensity = (unsigned int) FloatToInt(m_brightness * 255.0f);
+		unsigned int intensity = (unsigned int) FloatToInt(m_Brightness * 255.0f);
 		if (intensity & 0x80000000) {
 			intensity = 0;
 		}
@@ -81,7 +81,7 @@ int cStartLights::Update()
 		}
 		red.FUN_inline_Scale(intensity);
 
-		float level = m_brightness;
+		float level = m_Brightness;
 		intensity = (unsigned int) FloatToInt(level * 255.0f);
 		if (intensity & 0x80000000) {
 			intensity = 0;
@@ -91,28 +91,28 @@ int cStartLights::Update()
 		}
 		green.FUN_inline_Scale(intensity);
 
-		switch (m_owner->m_state) {
+		switch (m_pOwner->m_State) {
 		case tStartLightsStateLight1:
-			m_nodes[0]->m_colour = red;
-			m_nodes[1]->m_colour = red;
+			m_Nodes[0]->Colour = red;
+			m_Nodes[1]->Colour = red;
 			return 1;
 		case tStartLightsStateLight2:
-			m_nodes[2]->m_colour = red;
-			m_nodes[3]->m_colour = red;
+			m_Nodes[2]->Colour = red;
+			m_Nodes[3]->Colour = red;
 			return 1;
 		case tStartLightsStateLight3:
-			m_nodes[4]->m_colour = red;
-			m_nodes[5]->m_colour = red;
+			m_Nodes[4]->Colour = red;
+			m_Nodes[5]->Colour = red;
 			return 1;
 		case tStartLightsStateGo:
 		case tStartLightsStateGoFade:
 		case tStartLightsStateFinished:
-			m_nodes[0]->m_colour = green;
-			m_nodes[1]->m_colour = green;
-			m_nodes[2]->m_colour = green;
-			m_nodes[3]->m_colour = green;
-			m_nodes[4]->m_colour = green;
-			m_nodes[5]->m_colour = green;
+			m_Nodes[0]->Colour = green;
+			m_Nodes[1]->Colour = green;
+			m_Nodes[2]->Colour = green;
+			m_Nodes[3]->Colour = green;
+			m_Nodes[4]->Colour = green;
+			m_Nodes[5]->Colour = green;
 		}
 	}
 
@@ -122,14 +122,14 @@ int cStartLights::Update()
 // FUNCTION: LEGORACERS2 0x40ef50
 void cStartLights::Render()
 {
-	if (m_flag == 1 && m_nodes[0]) {
-		int dist = gpRenderer->GetZOrder(&m_nodes[0]->GetPosition());
+	if (m_Flag == 1 && m_Nodes[0]) {
+		int dist = gpRenderer->GetZOrder(&m_Nodes[0]->GetPosition());
 
-		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
-			cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes;
-			const Vector* pos = &m_nodes[0]->GetPosition();
-			Vector* normal = frustum->m_normals;
-			Vector* end = frustum->m_normalsEnd;
+		if (m_Count == 6 && (float) dist + 10.0f > 0.1f) {
+			cCullingPlanes* frustum = &gpCurrentCamera->TransCullingPlanes;
+			const Vector* pos = &m_Nodes[0]->GetPosition();
+			Vector* normal = frustum->Normals;
+			Vector* end = frustum->pEndNormal;
 
 			for (; normal < end; normal++) {
 				Vector* point = normal + 6;
@@ -142,7 +142,7 @@ void cStartLights::Render()
 			}
 
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[0]->Add(tEffectRenderer, 0, this, dist);
+			renderer->Caches[0]->Add(tEffectRenderer, 0, this, dist);
 		}
 	}
 }
@@ -150,13 +150,13 @@ void cStartLights::Render()
 // FUNCTION: LEGORACERS2 0x40f010
 void cStartLights::RenderDirectly(void* p_unused)
 {
-	cParticle** node = m_nodes;
+	cParticle** node = m_Nodes;
 
 	if (*node) {
 		gpRenderer->SetRenderPipeline(tParticleRendering);
-		gpRenderer->SetupParticleRendering((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->SetupParticleRendering((*node)->Texture.Page, (*node)->Transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
-		for (int i = 0; i < m_count; i++, node++) {
+		for (int i = 0; i < m_Count; i++, node++) {
 			if (*node) {
 				gpRenderer->RenderParticle(**node);
 			}
@@ -169,14 +169,14 @@ void cStartLights::RenderDirectly(void* p_unused)
 // FUNCTION: LEGORACERS2 0x40f0a0
 void cStartLights::Shutdown()
 {
-	cParticle** node = m_nodes;
+	cParticle** node = m_Nodes;
 
-	for (int i = 0; i < m_count; i++, node++) {
+	for (int i = 0; i < m_Count; i++, node++) {
 		gParticleManager.FreeParticle(*node);
 		*node = 0;
 	}
 
-	m_count = 0;
+	m_Count = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40f0e0
@@ -187,18 +187,18 @@ void cStartLights::SetupLights()
 	ofs.m_y = 0.3f;
 	ofs.m_z = -2.6f;
 
-	int tex = m_owner->m_flareTexture;
+	int tex = m_pOwner->m_FlareTexture;
 	sRaceData* game = gpRaceData;
-	if (game->m_worldID == tWorldMars && game->m_trackID == 5) {
+	if (game->WorldID == tWorldMars && game->TrackID == 5) {
 		ofs = Vector(0.0f, 2.4f, -1.3f);
 	}
 
-	cCheckPoint* checkPoint = m_owner->m_startCheckPoint;
+	cCheckPoint* checkPoint = m_pOwner->m_pStartCheckPoint;
 	Vector gateCentre = checkPoint->GetGateCentre();
-	Matrix matrix = *checkPoint->cObject::m_pPhysicsObject->GetMatrix();
+	Matrix matrix = *checkPoint->cObject::pPhysicsObject->GetMatrix();
 	int i;
 	cParticle** node;
-	for (i = 0, node = m_nodes; i < m_count; i++, node++) {
+	for (i = 0, node = m_Nodes; i < m_Count; i++, node++) {
 		Vector pos = ofs;
 		if (i & 1) {
 			pos.m_y = ofs.m_y - 0.6f;
@@ -221,22 +221,22 @@ void cStartLights::SetupLights()
 		pos.m_z = gateCentre.m_z + pos.m_z;
 
 		if (*node) {
-			(*node)->m_colour = cBGRA(0, 0, 0, 0);
-			(*node)->m_position = pos;
+			(*node)->Colour = cBGRA(0, 0, 0, 0);
+			(*node)->Position = pos;
 			(*node)->FUN_inline_SetSize(1.2f, 1.2f);
-			(*node)->m_texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
-			(*node)->m_transparency = tSaturativeColour;
-			(*node)->m_zBias = -0.001f;
+			(*node)->Texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+			(*node)->Transparency = tSaturativeColour;
+			(*node)->ZBias = -0.001f;
 		}
 	}
 
-	m_flag = 1;
+	m_Flag = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40f320
 cStartLightsManager::cStartLightsManager(sInitCObject* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_startCheckPoint(0), m_lights(this), m_state(tStartLightsStateIdle), m_countSound(0), m_goSound(0),
-	  m_isSetUp(0)
+	: cObject(tGeneral, p_desc, 0), m_pStartCheckPoint(0), m_Lights(this), m_State(tStartLightsStateIdle), m_pCountSound(0), m_pGoSound(0),
+	  m_IsSetUp(0)
 {
 }
 
@@ -251,10 +251,10 @@ cStartLightsManager::~cStartLightsManager()
 struct sSlVec4 : public sColour {
 	sSlVec4(float p_x, float p_y, float p_z, float p_w)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-		m_w = p_w;
+		Red = p_x;
+		Green = p_y;
+		Blue = p_z;
+		Alpha = p_w;
 	}
 };
 
@@ -262,7 +262,7 @@ struct sSlVec4 : public sColour {
 void cStartLightsManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_flareTexture = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", tMapTypeBase, -1, 1, 1);
+		m_FlareTexture = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", tMapTypeBase, -1, 1, 1);
 
 		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_emptyName));
 		sInitPointLight desc(
@@ -273,16 +273,16 @@ void cStartLightsManager::InitialiseObject()
 			Vector(0.0f, 0.0f, 0.0f),
 			sSlVec4(30.0f, 0.0f, 1.0f, 0.0f)
 		);
-		m_lightSource = new cPointLight(&desc);
-		m_lightSource->InitialiseObject();
+		m_pLightSource = new cPointLight(&desc);
+		m_pLightSource->InitialiseObject();
 	}
 
 	cObject::InitialiseObject();
-	m_lightSource->SwitchLight(0);
+	m_pLightSource->SwitchLight(0);
 	for (int i = 0; i < 3; i++) {
-		m_lightMaterials[i] = 0;
+		m_LightMaterials[i] = 0;
 	}
-	m_brightness = 1.0f;
+	m_Brightness = 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x40f740
@@ -302,32 +302,32 @@ void cStartLightsManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
 
-	if (m_lightSource) {
-		m_lightSource->ShutDownObject();
-		if (m_lightSource) {
-			delete m_lightSource;
+	if (m_pLightSource) {
+		m_pLightSource->ShutDownObject();
+		if (m_pLightSource) {
+			delete m_pLightSource;
 		}
-		m_lightSource = 0;
+		m_pLightSource = 0;
 	}
 
-	gpRenderer->UnloadTexture(m_flareTexture, 1);
+	gpRenderer->UnloadTexture(m_FlareTexture, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40f7e0
 void cStartLightsManager::LoadStartSounds()
 {
-	if (m_countSound == 0 && m_goSound == 0) {
+	if (m_pCountSound == 0 && m_pGoSound == 0) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 name321("321");
 		String24 nameGo("Go");
 		static sFileName Filename321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		static sInitSoundEffect Effect321(name321, Filename321, m_name, 0);
-		static sInitSoundEffect EffectGo(nameGo, FilenameGo, m_name, 0);
+		static sInitSoundEffect Effect321(name321, Filename321, Name, 0);
+		static sInitSoundEffect EffectGo(nameGo, FilenameGo, Name, 0);
 		sound->SfxAddSound(&Effect321, this, 0);
 		sound->SfxAddSound(&EffectGo, this, 0);
-		m_countSound = sound->SfxGetSound(this, &name321);
-		m_goSound = sound->SfxGetSound(this, &nameGo);
+		m_pCountSound = sound->SfxGetSound(this, &name321);
+		m_pGoSound = sound->SfxGetSound(this, &nameGo);
 	}
 }
 
@@ -336,14 +336,14 @@ void cStartLightsManager::RemoveStartSounds()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 
-	if (m_goSound) {
-		sound->SfxRemoveSound(m_goSound);
-		m_goSound = 0;
+	if (m_pGoSound) {
+		sound->SfxRemoveSound(m_pGoSound);
+		m_pGoSound = 0;
 	}
 
-	if (m_countSound) {
-		sound->SfxRemoveSound(m_countSound);
-		m_countSound = 0;
+	if (m_pCountSound) {
+		sound->SfxRemoveSound(m_pCountSound);
+		m_pCountSound = 0;
 	}
 }
 
@@ -351,42 +351,42 @@ void cStartLightsManager::RemoveStartSounds()
 void cStartLightsManager::Begin(int p_a)
 {
 	if (p_a == 0) {
-		m_lightMaterials[0] = gpRenderer->GetMaterial((unsigned char*) "LIGHT1");
-		m_lightMaterials[1] = gpRenderer->GetMaterial((unsigned char*) "LIGHT2");
-		m_lightMaterials[2] = gpRenderer->GetMaterial((unsigned char*) "LIGHT3");
+		m_LightMaterials[0] = gpRenderer->GetMaterial((unsigned char*) "LIGHT1");
+		m_LightMaterials[1] = gpRenderer->GetMaterial((unsigned char*) "LIGHT2");
+		m_LightMaterials[2] = gpRenderer->GetMaterial((unsigned char*) "LIGHT3");
 
-		cMaterial** slot = m_lightMaterials;
+		cMaterial** slot = m_LightMaterials;
 		for (int i = 0; i < 3; i++, slot++) {
 			cMaterial* material = *slot;
 			if (material) {
-				(*slot)->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-				(*slot)->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-				(*slot)->m_emissive = sMaterialColourValue(0.1f, 0.1f, 0.1f, 0.0f);
+				(*slot)->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+				(*slot)->m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+				(*slot)->m_Emissive = sMaterialColourValue(0.1f, 0.1f, 0.1f, 0.0f);
 			}
 		}
 	}
 	else {
-			cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
-			m_startCheckPoint = supervisor->m_checkPoints[supervisor->m_start - 1];
+			cCheckPointSupervisor* supervisor = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
+			m_pStartCheckPoint = supervisor->m_CheckPoints[supervisor->m_Start - 1];
 
-			Matrix matrix = *m_startCheckPoint->cObject::m_pPhysicsObject->GetMatrix();
+			Matrix matrix = *m_pStartCheckPoint->cObject::pPhysicsObject->GetMatrix();
 			Vector offset;
 			offset.m_x = 0.0f;
 			offset.m_y = 0.1f;
 			offset.m_z = -2.0f;
 			offset *= matrix;
 
-			Vector* gateCentre = &m_startCheckPoint->GetGateCentre();
+			Vector* gateCentre = &m_pStartCheckPoint->GetGateCentre();
 			offset.m_x = offset.m_x + gateCentre->m_x;
 			offset.m_y = offset.m_y + gateCentre->m_y;
 			offset.m_z = offset.m_z + gateCentre->m_z;
-			m_lightSource->m_position = offset;
-			m_lightSource->SetLightInfo();
+			m_pLightSource->m_Position = offset;
+			m_pLightSource->SetLightInfo();
 
-			m_state = tStartLightsStateReady;
-			m_stageTimeLeft = RS_PowerWindowTime;
-			m_lights.Initialise();
-			m_lights.SetupLights();
+			m_State = tStartLightsStateReady;
+			m_StageTimeLeft = RS_PowerWindowTime;
+			m_Lights.Initialise();
+			m_Lights.SetupLights();
 	}
 }
 
@@ -394,77 +394,77 @@ void cStartLightsManager::Begin(int p_a)
 struct sStartLightsColour : public sColour {
 	sStartLightsColour(float p_x, float p_y, float p_z, float p_w)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-		m_w = p_w;
+		Red = p_x;
+		Green = p_y;
+		Blue = p_z;
+		Alpha = p_w;
 	}
 };
 
 // Sets the brightness of the light set and updates its colour.
 inline void SetLightLevel(cStartLightsManager* p_this, float p_level)
 {
-	p_this->m_lights.m_brightness = p_level;
-	cStartLights* lights = &p_this->m_lights;
+	p_this->m_Lights.m_Brightness = p_level;
+	cStartLights* lights = &p_this->m_Lights;
 	lights->Update();
 }
 
 // FUNCTION: LEGORACERS2 0x40fdd0
 int cStartLightsManager::UpdateObject(float p_time)
 {
-	m_brightness = 1.0f;
-	if (m_isSetUp == 0) {
-		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
+	m_Brightness = 1.0f;
+	if (m_IsSetUp == 0) {
+		cCheckPointSupervisor* supervisor = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
 		if (supervisor == 0) {
 			return 0;
 		}
 
-		m_startCheckPoint = supervisor->m_checkPoints[supervisor->m_start - 1];
+		m_pStartCheckPoint = supervisor->m_CheckPoints[supervisor->m_Start - 1];
 		SetLightColour(0, tStartLightsColourOff);
 		SetLightColour(1, tStartLightsColourOff);
 		SetLightColour(2, tStartLightsColourOff);
-		m_isSetUp = 1;
+		m_IsSetUp = 1;
 	}
 
-	int state = m_state;
+	int state = m_State;
 	if (state == tStartLightsStateIdle || state == tStartLightsStateFinished) {
-		m_brightness = 0.0f;
+		m_Brightness = 0.0f;
 		SetLightLevel(this, 0.0f);
 		return 0;
 	}
 
-	p_time = m_stageTimeLeft - p_time;
-	m_stageTimeLeft = p_time;
+	p_time = m_StageTimeLeft - p_time;
+	m_StageTimeLeft = p_time;
 	if (p_time <= 0.0f) {
-		m_state = state + 1;
-		m_stageTimeLeft = RS_PowerWindowTime;
+		m_State = state + 1;
+		m_StageTimeLeft = RS_PowerWindowTime;
 		cStartLightsVoice* voice = 0;
-		switch (m_state) {
+		switch (m_State) {
 		case tStartLightsStateLight1:
-			voice = m_countSound;
+			voice = m_pCountSound;
 			SetLightColour(0, tStartLightsColourRed);
 			break;
 		case tStartLightsStateLight2:
-			voice = m_countSound;
+			voice = m_pCountSound;
 			SetLightColour(1, tStartLightsColourRed);
 			break;
 		case tStartLightsStateLight3:
-			voice = m_countSound;
+			voice = m_pCountSound;
 			SetLightColour(2, tStartLightsColourRed);
 			break;
 		case tStartLightsStateGo:
-			voice = m_goSound;
+			voice = m_pGoSound;
 			SetLightColour(0, tStartLightsColourGreen);
 			SetLightColour(1, tStartLightsColourGreen);
 			SetLightColour(2, tStartLightsColourGreen);
-			m_stageTimeLeft = g_k0x52f7c4;
+			m_StageTimeLeft = g_k0x52f7c4;
 			break;
 		case tStartLightsStateGoFade:
-			m_stageTimeLeft = g_k0x52f7c8;
+			m_StageTimeLeft = g_k0x52f7c8;
 			break;
 		case tStartLightsStateFinished:
-			m_brightness = 0.0f;
-			m_lightSource->SwitchLight(0);
+			m_Brightness = 0.0f;
+			m_pLightSource->SwitchLight(0);
 			break;
 		}
 		if (voice) {
@@ -474,29 +474,29 @@ int cStartLightsManager::UpdateObject(float p_time)
 	else if (state == tStartLightsStateGoFade) {
 		float glow = (1.0f / g_k0x52f7c8) * p_time;
 		glow *= g_k0x52f7e0;
-		m_brightness = glow;
-		m_lightSource->m_diffuse = sStartLightsColour(0.0f, glow, 0.0f, 0.0f);
-		m_lightSource->SetLightInfo();
-		m_brightness = m_brightness / g_k0x52f7e0;
+		m_Brightness = glow;
+		m_pLightSource->DiffuseColour = sStartLightsColour(0.0f, glow, 0.0f, 0.0f);
+		m_pLightSource->SetLightInfo();
+		m_Brightness = m_Brightness / g_k0x52f7e0;
 		SetLightColour(0, tStartLightsColourGreen);
 		SetLightColour(1, tStartLightsColourGreen);
 		SetLightColour(2, tStartLightsColourGreen);
 	}
 
-	SetLightLevel(this, m_brightness);
+	SetLightLevel(this, m_Brightness);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x410040
 void cStartLightsManager::End()
 {
-	m_state = tStartLightsStateIdle;
+	m_State = tStartLightsStateIdle;
 	SetLightColour(0, tStartLightsColourOff);
 	SetLightColour(1, tStartLightsColourOff);
 	SetLightColour(2, tStartLightsColourOff);
-	m_lights.Shutdown();
-	m_countSound->StopSound();
-	m_goSound->StopSound();
+	m_Lights.Shutdown();
+	m_pCountSound->StopSound();
+	m_pGoSound->StopSound();
 }
 
 
@@ -507,49 +507,49 @@ void cStartLightsManager::SetLightColour(int p_which, eStartLightsColour p_colou
 
 	if (p_colour == tStartLightsColourOff) {
 		col = sMaterialColourValue(0.1f, 0.1f, 0.1f, 0.0f);
-		m_lightSource->SwitchLight(0);
+		m_pLightSource->SwitchLight(0);
 	}
 	else {
 		if (p_colour == tStartLightsColourGreen) {
 			col = sMaterialColourValue(0.0f, 1.0f, 0.0f, 0.0f);
-			m_lightSource->m_diffuse = sColour(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
+			m_pLightSource->DiffuseColour = sColour(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
 		}
 		else {
 			col = sMaterialColourValue(1.0f, 0.0f, 0.0f, 0.0f);
-			m_lightSource->m_diffuse = sColour(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
+			m_pLightSource->DiffuseColour = sColour(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
 		}
 
-		m_lightSource->SetLightInfo();
-		m_lightSource->SwitchLight(1);
+		m_pLightSource->SetLightInfo();
+		m_pLightSource->SwitchLight(1);
 	}
 
-	cMaterial* material = m_lightMaterials[p_which];
+	cMaterial* material = m_LightMaterials[p_which];
 	if (material) {
 		float scale;
-		col.m_r = col.m_r * (scale = m_brightness);
-		col.m_g = col.m_g * scale;
-		col.m_b = col.m_b * scale;
-		col.m_a = col.m_a * scale;
-		material->m_emissive = col;
+		col.m_R = col.m_R * (scale = m_Brightness);
+		col.m_G = col.m_G * scale;
+		col.m_B = col.m_B * scale;
+		col.m_A = col.m_A * scale;
+		material->m_Emissive = col;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x410280
 float cStartLightsManager::CalcCurrPossStartLinePower()
 {
-	if (m_state == tStartLightsStateIdle) {
+	if (m_State == tStartLightsStateIdle) {
 		return -1.0f;
 	}
 
-	if (m_state >= tStartLightsStateGo) {
+	if (m_State >= tStartLightsStateGo) {
 		return 0.0f;
 	}
 
-	if (m_state == tStartLightsStateReady) {
+	if (m_State == tStartLightsStateReady) {
 		return -1.0f;
 	}
 
-	float timeOffset = (RS_PowerWindowTime - m_stageTimeLeft) + (float) (m_state - 1) * RS_PowerWindowTime;
+	float timeOffset = (RS_PowerWindowTime - m_StageTimeLeft) + (float) (m_State - 1) * RS_PowerWindowTime;
 	timeOffset -= RS_PowerBias;
 
 	if (timeOffset < -RS_PowerStepTime) {
@@ -566,13 +566,13 @@ float cStartLightsManager::CalcCurrPossStartLinePower()
 // FUNCTION: LEGORACERS2 0x410330
 void cStartLightsManager::Render()
 {
-	m_lights.Render();
+	m_Lights.Render();
 }
 
 
 // FUNCTION: LEGORACERS2 0x410340
 cStartOfRace::cStartOfRace(sInitStartOfRace* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_state(tStartOfRaceStateDone), m_time(0), m_lights(0)
+	: cObject(tGeneral, p_desc, 0), m_State(tStartOfRaceStateDone), m_Time(0), m_pLights(0)
 {
 }
 
@@ -590,21 +590,21 @@ void cStartOfRace::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Lights Manager"), &String24(g_emptyName));
 		sInitCObject desc = head;
-		m_lights = new cStartLightsManager(&desc);
+		m_pLights = new cStartLightsManager(&desc);
 	}
 
 	cObject::InitialiseObject();
-	m_lights->InitialiseObject();
-	cObjectControl& flags = m_lights->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	m_pLights->InitialiseObject();
+	cObjectControl& flags = m_pLights->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetNoAutoDelete(1);
 }
 
 // FUNCTION: LEGORACERS2 0x410470
 void cStartOfRace::ShutDownObject()
 {
-	m_lights->ShutDownObject();
-	if (m_lights) {
-		delete m_lights;
+	m_pLights->ShutDownObject();
+	if (m_pLights) {
+		delete m_pLights;
 	}
 
 	cObject::ShutDownObject();
@@ -616,35 +616,35 @@ int cStartOfRace::UpdateObject(float p_time)
 	int result = 1;
 	int i;
 
-	switch (m_state) {
+	switch (m_State) {
 	case tStartOfRaceStateBegin:
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 			player->SetIgnorePlayerInputs(0);
 			player->StopPlayerMoving(1);
 		}
 
-		m_lights->Begin(0);
-		m_state = tStartOfRaceStateFlyover;
-		m_time = 0.0f;
+		m_pLights->Begin(0);
+		m_State = tStartOfRaceStateFlyover;
+		m_Time = 0.0f;
 		break;
 	case tStartOfRaceStateFlyover:
-		m_time = p_time + m_time;
-		if (m_time >= g_k0x52f7b8) {
+		m_Time = p_time + m_Time;
+		if (m_Time >= g_k0x52f7b8) {
 			gTheGameManager.SetCamerasActive();
-			m_time = 0.0f;
-			if (gTheGameManager.m_pRaceManager->m_isReplay != 0) {
-				m_state = tStartOfRaceStateDelay;
+			m_Time = 0.0f;
+			if (gTheGameManager.pRaceManager->m_IsReplay != 0) {
+				m_State = tStartOfRaceStateDelay;
 				RestartTimersAndObjects();
 			}
 			else {
-				m_script = GetStartOfRaceScript();
-				if (m_script != 0) {
-					m_script->Activate((cLegoRacer*) gpRaceData->m_pRacer[0], 1);
-					m_state = tStartOfRaceStateScript;
+				m_pScript = GetStartOfRaceScript();
+				if (m_pScript != 0) {
+					m_pScript->Activate((cLegoRacer*) gpRaceData->m_pRacer[0], 1);
+					m_State = tStartOfRaceStateScript;
 				}
 				else {
-					m_state = tStartOfRaceStateDelay;
+					m_State = tStartOfRaceStateDelay;
 					RestartTimersAndObjects();
 				}
 			}
@@ -653,26 +653,26 @@ int cStartOfRace::UpdateObject(float p_time)
 		}
 		break;
 	case tStartOfRaceStateScript:
-		if (m_script->IsRunning() == 0) {
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (m_pScript->IsRunning() == 0) {
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
-				if (player->m_camera) {
-					player->m_snapCamera = 1;
+				if (player->m_pCamera) {
+					player->m_SnapCamera = 1;
 				}
 			}
 
-			m_state = tStartOfRaceStateDelay;
+			m_State = tStartOfRaceStateDelay;
 			RestartTimersAndObjects();
 			break;
 		}
 		break;
 	case tStartOfRaceStateDelay:
-		m_time = p_time + m_time;
-		if (m_time >= g_k0x52f7bc) {
-			m_lights->Begin(1);
-			m_state = tStartOfRaceStateCountdown;
-			m_time = 0.0f;
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		m_Time = p_time + m_Time;
+		if (m_Time >= g_k0x52f7bc) {
+			m_pLights->Begin(1);
+			m_State = tStartOfRaceStateCountdown;
+			m_Time = 0.0f;
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				((cLegoRacer*) gpRaceData->m_pRacer[i])->StartSequenceInitiated();
 			}
 
@@ -680,40 +680,40 @@ int cStartOfRace::UpdateObject(float p_time)
 		}
 		break;
 	case tStartOfRaceStateCountdown:
-		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
-			float* boostTime = &player->m_startBoost;
+			float* boostTime = &player->m_StartBoost;
 			if (*boostTime == 0.0f) {
-				if (player->GetControlData(0)->m_buttons[1] & 1) {
-					*boostTime = m_lights->CalcCurrPossStartLinePower();
+				if (player->GetControlData(0)->m_Buttons[1] & 1) {
+					*boostTime = m_pLights->CalcCurrPossStartLinePower();
 				}
 			}
 			else {
-				if (!(player->GetControlData(0)->m_buttons[1] & 1)) {
+				if (!(player->GetControlData(0)->m_Buttons[1] & 1)) {
 					*boostTime = 0.0f;
 				}
 			}
 		}
 
-		if (m_lights->m_state >= tStartLightsStateGo) {
-			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (m_pLights->m_State >= tStartLightsStateGo) {
+			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
 				((cLegoRacer*) gpRaceData->m_pRacer[i])->FreezePlayer(0);
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
-				float boostTime = player->m_startBoost;
+				float boostTime = player->m_StartBoost;
 				if (boostTime > 0.0f) {
 					player->TurboBoost(boostTime);
 				}
 			}
 
-			m_time = 0.0f;
-			m_state = tStartOfRaceStateGo;
+			m_Time = 0.0f;
+			m_State = tStartOfRaceStateGo;
 			break;
 		}
 		break;
 	case tStartOfRaceStateGo:
-		m_time = p_time + m_time;
-		if (m_time > g_k0x52f7cc) {
-			m_state = tStartOfRaceStateDone;
+		m_Time = p_time + m_Time;
+		if (m_Time > g_k0x52f7cc) {
+			m_State = tStartOfRaceStateDone;
 			break;
 		}
 		break;
@@ -727,15 +727,15 @@ int cStartOfRace::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4107b0
 void cStartOfRace::End()
 {
-	m_state = tStartOfRaceStateDone;
-	m_lights->End();
+	m_State = tStartOfRaceStateDone;
+	m_pLights->End();
 }
 
 // FUNCTION: LEGORACERS2 0x4107c0
 void cStartOfRace::RestartTimersAndObjects()
 {
 	gTheGameManager.ReinitialiseObjectsAndManagers();
-	int v = gTheGameManager.m_pRaceManager->m_isReplay;
+	int v = gTheGameManager.pRaceManager->m_IsReplay;
 	FUN_inline_GetLoopTimeController()->ResetTimer(v);
 }
 
@@ -749,12 +749,12 @@ cEventList* cStartOfRace::GetStartOfRaceScript()
 		return cEventList::GetEventList(buf);
 	}
 
-	switch (gpRaceData->m_raceType) {
+	switch (gpRaceData->RaceType) {
 	case tRaceTypeAdventureRace:
-		if (gpRaceData->m_trackID == 5) {
+		if (gpRaceData->TrackID == 5) {
 			// The save game is held in a local so it is fetched before the argument.
-			cStoryManager* save = gTheGameManager.m_pStoryManager;
-			if (save->HasBossBeenDefeated(gpRaceData->m_worldID) == 0) {
+			cStoryManager* save = gTheGameManager.pStoryManager;
+			if (save->HasBossBeenDefeated(gpRaceData->WorldID) == 0) {
 				return cEventList::GetEventList("boss_intro");
 			}
 		}

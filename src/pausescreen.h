@@ -16,14 +16,14 @@ struct sPauseScreenData {
 		m_unk0x10 = 0;
 		m_unk0x0c = 0;
 		m_unk0x08 = 0;
-		m_sprite = 0;
+		m_pSprite = 0;
 	}
 
 	int m_unk0x08;        // 0x08 role unknown
 	int m_unk0x0c;        // 0x0c role unknown
 	int m_unk0x10;        // 0x10 role unknown
 	int m_unk0x14;        // 0x14 role unknown
-	cOverlay* m_sprite; // 0x18 the pause screen overlay
+	cOverlay* m_pSprite; // 0x18 the pause screen overlay
 };
 
 // The listener that shows the pause screen: a half-transparent white full-screen sprite on overlay layer 5,

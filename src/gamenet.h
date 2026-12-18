@@ -19,67 +19,67 @@
 struct sNetPlayer {
 	sNetPlayer() {}
 
-	int m_id;                // 0x00
-	sPlayerName m_name;         // 0x04
-	float m_missingTime;     // 0x18 UNSURE-NAME: seconds absent from the sync's player list
-	int m_hasReported;       // 0x1c UNSURE-NAME: counted against m_numPlayers before the next step
-	unsigned int m_flags;    // 0x20 bits 0, 1, 2: ready flags
-	float m_responseTime;    // 0x24 UNSURE-NAME: seconds since the pre-race message; sets the start delay
-	int m_isAwaitingResponse; // 0x28 UNSURE-NAME
-	unsigned int m_dropFrame; // 0x2c UNSURE-NAME: frame at which a dead player's car goes to the computer
-	sCharacterInfo m_character;     // 0x30
-	sBrickCreationWrapper m_bricks; // 0x40
+	int m_Id;                // 0x00
+	sPlayerName m_Name;         // 0x04
+	float m_MissingTime;     // 0x18 UNSURE-NAME: seconds absent from the sync's player list
+	int m_HasReported;       // 0x1c UNSURE-NAME: counted against m_numPlayers before the next step
+	unsigned int m_Flags;    // 0x20 bits 0, 1, 2: ready flags
+	float m_ResponseTime;    // 0x24 UNSURE-NAME: seconds since the pre-race message; sets the start delay
+	int m_IsAwaitingResponse; // 0x28 UNSURE-NAME
+	unsigned int m_DropFrame; // 0x2c UNSURE-NAME: frame at which a dead player's car goes to the computer
+	sCharacterInfo m_Character;     // 0x30
+	sBrickCreationWrapper m_Bricks; // 0x40
 };
 
 
 // Network messages built by the session.
 struct sNetMessage19 {
-	int m_type;  // 0x00 0x19
-	int m_id;    // 0x04
-	int m_frame; // 0x08
+	int m_Type;  // 0x00 0x19
+	int m_Id;    // 0x04
+	int m_Frame; // 0x08
 };
 
 struct sNetMessage29 {
-	int m_type;  // 0x00
-	int m_value; // 0x04
+	int m_Type;  // 0x00
+	int m_Value; // 0x04
 };
 
 struct sNetMessage4 {
-	sNetMessage4() : m_type(4) {}
-	int m_type;      // 0x00 4
-	sPlayerName m_name; // 0x04
-	int m_flag;      // 0x18
+	sNetMessage4() : m_Type(4) {}
+	int m_Type;      // 0x00 4
+	sPlayerName m_Name; // 0x04
+	int m_Flag;      // 0x18
 };
 
 struct sNetMessage3 {
-	sNetMessage3() : m_type(3) {}
+	sNetMessage3() : m_Type(3) {}
 
-	int m_type;      // 0x00 3
-	sCharacterInfo m_vec;  // 0x04
-	int m_flag;      // 0x14
+	int m_Type;      // 0x00 3
+	sCharacterInfo m_Vec;  // 0x04
+	int m_Flag;      // 0x14
 };
 
 struct sNetMessage2 {
-	int m_type;      // 0x00 2
-	sBrickCreationWrapper m_blob; // 0x04
-	int m_flag;      // 0x2f8
+	int m_Type;      // 0x00 2
+	sBrickCreationWrapper m_Blob; // 0x04
+	int m_Flag;      // 0x2f8
 };
 
 // Sent by ServerStartingRace (0xbc bytes).
 struct sNetMessage16 {
-	int m_type;        // 0x00 0x16
-	eRaceType m_raceType; // 0x04
-	int m_worldID;     // 0x08
-	int m_trackID;     // 0x0c
-	int m_laps;        // 0x10
-	int m_count;       // 0x14
-	int m_ids[8];      // 0x18
+	int m_Type;        // 0x00 0x16
+	eRaceType m_RaceType; // 0x04
+	int m_WorldID;     // 0x08
+	int m_TrackID;     // 0x0c
+	int m_Laps;        // 0x10
+	int m_Count;       // 0x14
+	int m_Ids[8];      // 0x18
 	int m_numRecs;     // 0x38
-	int m_recsA[10];   // 0x3c
-	int m_recsB[10];   // 0x64
-	int m_recsC[10];   // 0x8c
-	int m_frames;      // 0xb4
-	int m_timer;       // 0xb8
+	int m_RecsA[10];   // 0x3c
+	int m_RecsB[10];   // 0x64
+	int m_RecsC[10];   // 0x8c
+	int m_Frames;      // 0xb4
+	int m_Timer;       // 0xb8
 };
 
 // The sound / event object at +0x8c of the global at 0x554470.
@@ -181,7 +181,7 @@ public:
 	int FUN_inline_FindPlayer(int p_id)
 	{
 		for (int i = 0; i < 8; i++) {
-			if (m_players[i].m_id == p_id) {
+			if (m_Players[i].m_Id == p_id) {
 				return i;
 			}
 		}
@@ -197,34 +197,34 @@ public:
 			return 0;
 		}
 
-		return &m_players[p_index].m_name;
+		return &m_Players[p_index].m_Name;
 	}
 
-	int m_state;                  // 0x58
-	int m_mode;                   // 0x5c eNetControlMode
-	int m_serverState;            // 0x60 eNetServerState
-	int m_clientState;            // 0x64 eNetClientState
-	float m_timer;                // 0x68
+	int m_State;                  // 0x58
+	int m_Mode;                   // 0x5c eNetControlMode
+	int m_ServerState;            // 0x60 eNetServerState
+	int m_ClientState;            // 0x64 eNetClientState
+	float m_Timer;                // 0x68
 	char m_unk0x6c[0x830];        // 0x6c
-	sNetSessionInfo m_sessions[5]; // 0x89c session list (PS2 GetSessions takes cNetworkSessionDescription*)
+	sNetSessionInfo m_Sessions[5]; // 0x89c session list (PS2 GetSessions takes cNetworkSessionDescription*)
 	int m_maxSessions;            // 0xb58
-	String24 m_gameName;           // 0xb5c
-	cChatHandler m_chat;              // 0xb74
-	float m_countdown;            // 0xe4c
-	sNetPlayer m_players[8];      // 0xe50
-	eRaceType m_raceType;         // 0x27f0 UNSURE-NAME
-	int m_worldID;                // 0x27f4 UNSURE-NAME
-	int m_trackID;                // 0x27f8 UNSURE-NAME
-	int m_laps;                   // 0x27fc
+	String24 m_GameName;           // 0xb5c
+	cChatHandler m_Chat;              // 0xb74
+	float m_Countdown;            // 0xe4c
+	sNetPlayer m_Players[8];      // 0xe50
+	eRaceType m_RaceType;         // 0x27f0 UNSURE-NAME
+	int m_WorldID;                // 0x27f4 UNSURE-NAME
+	int m_TrackID;                // 0x27f8 UNSURE-NAME
+	int m_Laps;                   // 0x27fc
 	int m_numPlayers;             // 0x2800
-	cPacketTracker m_pool;             // 0x2804
-	int m_isChatEntryOpen; // 0x2a84 UNSURE-NAME
-	int m_isHostLost; // 0x2a88 UNSURE-NAME
+	cPacketTracker m_Pool;             // 0x2804
+	int m_IsChatEntryOpen; // 0x2a84 UNSURE-NAME
+	int m_IsHostLost; // 0x2a88 UNSURE-NAME
 	int m_numRecs;                // 0x2a8c
-	int m_leagueWorldIDs[10]; // 0x2a90 UNSURE-NAME
-	int m_leagueTrackIDs[10]; // 0x2ab8 UNSURE-NAME
-	int m_leagueNumLaps[10]; // 0x2ae0 UNSURE-NAME
-	int m_randomSeed; // 0x2b08 UNSURE-NAME
+	int m_LeagueWorldIDs[10]; // 0x2a90 UNSURE-NAME
+	int m_LeagueTrackIDs[10]; // 0x2ab8 UNSURE-NAME
+	int m_LeagueNumLaps[10]; // 0x2ae0 UNSURE-NAME
+	int m_RandomSeed; // 0x2b08 UNSURE-NAME
 	static void MessageHandler(void* p_data, int p_type, int p_from); // PS2, unreferenced (no PC code) (hdr28)
 	void ReceiveCarData(int p_from, sPacket_CarData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
 	void ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
@@ -234,6 +234,6 @@ public:
 };
 
 // The Game Manager member at 0x5544b0 (pNetControl) is this session.
-inline cNetworkControl* FUN_inline_Session() { return gTheGameManager.m_pNetControl; }
+inline cNetworkControl* FUN_inline_Session() { return gTheGameManager.pNetControl; }
 
 #endif // GAMENET_H

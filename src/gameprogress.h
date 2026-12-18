@@ -23,7 +23,7 @@ struct cGoldenBrickAwards {
 	void AwardGoldenBrickHidden(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B
 	int HasGoldenBrickHidden(int p_a, int p_b) const;  // test it
 
-	int m_sets[2]; // 0x00 set A, 0x04 set B
+	int m_Sets[2]; // 0x00 set A, 0x04 set B
 };
 
 // PS2 names the type; UNSURE-NAME: the enumerators are ours, from the car members SetupRacers fills from each.
@@ -44,7 +44,7 @@ struct cCarUpgradeAwards {
 	int GetNumCarBonuses(eCarUpgradeType p_i) const;    // count i
 	float GetUpgradeValue(eCarUpgradeType p_i) const;  // count * 0.08 plus 0.2 when the flag is set
 
-	int m_bits; // 0x00
+	int m_Bits; // 0x00
 };
 
 
@@ -60,25 +60,25 @@ typedef sBrickCreationWrapper sSaveRecord;
 // The block copied to and from the backup. SIZE 0x1e34
 template <class R>
 struct sSaveDataT {
-	int m_valid;              // 0x0000
+	int m_Valid;              // 0x0000
 	int m_numPlayers;         // 0x0004
-	sSaveName m_names[2];   // 0x0008
-	sCharacterInfo m_colours[2]; // 0x0030 PS2 StoredCharacters
-	int m_values[2];          // 0x0050
-	R m_records[10];          // 0x0058
-	int m_worldID;              // 0x1de0 world to resume in (UNSURE-NAME)
-	int m_storyScript;          // 0x1de4 eStoryScript reached (UNSURE-NAME)
-	int m_finishAction;         // 0x1de8 eStoryFinishAction (UNSURE-NAME)
-	int m_targetJumpPoint;      // 0x1dec foyer target after SetTargetJumpPoint (UNSURE-NAME)
-	int m_foyerStartSlot;       // 0x1df0 foyer start position to return to (UNSURE-NAME)
-	cGoldenBrickAwards m_unlocks;       // 0x1df4
-	cCarUpgradeAwards m_medals;         // 0x1dfc
-	int m_xalaxBossBeaten;      // 0x1e00 (UNSURE-NAME)
-	cTrackLockData m_raceBits; // 0x1e04
-	cCarLockData m_wonCars;     // 0x1e24 cars won from bosses (UNSURE-NAME)
-	float m_difficultyOffset;   // 0x1e28 adjusted from lap times (UNSURE-NAME)
-	int m_magic;              // 0x1e2c 0xb00bface
-	int m_checkSum;             // 0x1e30 of the first 0x1e30 bytes, for the save file (UNSURE-NAME)
+	sSaveName m_Names[2];   // 0x0008
+	sCharacterInfo m_Colours[2]; // 0x0030 PS2 StoredCharacters
+	int m_Values[2];          // 0x0050
+	R m_Records[10];          // 0x0058
+	int m_WorldID;              // 0x1de0 world to resume in (UNSURE-NAME)
+	int m_StoryScript;          // 0x1de4 eStoryScript reached (UNSURE-NAME)
+	int m_FinishAction;         // 0x1de8 eStoryFinishAction (UNSURE-NAME)
+	int m_TargetJumpPoint;      // 0x1dec foyer target after SetTargetJumpPoint (UNSURE-NAME)
+	int m_FoyerStartSlot;       // 0x1df0 foyer start position to return to (UNSURE-NAME)
+	cGoldenBrickAwards m_Unlocks;       // 0x1df4
+	cCarUpgradeAwards m_Medals;         // 0x1dfc
+	int m_XalaxBossBeaten;      // 0x1e00 (UNSURE-NAME)
+	cTrackLockData m_RaceBits; // 0x1e04
+	cCarLockData m_WonCars;     // 0x1e24 cars won from bosses (UNSURE-NAME)
+	float m_DifficultyOffset;   // 0x1e28 adjusted from lap times (UNSURE-NAME)
+	int m_Magic;              // 0x1e2c 0xb00bface
+	int m_CheckSum;             // 0x1e30 of the first 0x1e30 bytes, for the save file (UNSURE-NAME)
 };
 typedef sSaveDataT<sSaveRecord> sSaveData;
 
@@ -159,8 +159,8 @@ public:
 	void SetTargetJumpPoint(int p_i);
 	int ActivateCheat(int p_i);
 
-	sSaveDataT<sBrickCreationWrapper> m_backup; // 0x1e34
-	cGoldenBrick* m_tracked[3];       // 0x3c68
+	sSaveDataT<sBrickCreationWrapper> m_Backup; // 0x1e34
+	cGoldenBrick* m_Tracked[3];       // 0x3c68
 };
 
 // 0x53eb08: the five movies of the career.

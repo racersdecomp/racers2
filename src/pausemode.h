@@ -36,14 +36,14 @@ public:
 
 	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)
 
-	int m_paused;                 // 0x58
-	int m_pauseRequested;         // 0x5c
-	int m_unpauseRequested;       // 0x60
-	cObject* m_pauseArg;          // 0x64 passed to the listener's pause slot
-	int m_unpauseArg;             // 0x68 nonzero: also resume sound
-	float m_time;                 // 0x6c time of the last update
-	float m_timerEnd;             // 0x70 -1 when no timer is running
-	cPauseModeController* m_listener;   // 0x74
+	int m_Paused;                 // 0x58
+	int m_PauseRequested;         // 0x5c
+	int m_UnpauseRequested;       // 0x60
+	cObject* m_pPauseArg;          // 0x64 passed to the listener's pause slot
+	int m_UnpauseArg;             // 0x68 nonzero: also resume sound
+	float m_Time;                 // 0x6c time of the last update
+	float m_TimerEnd;             // 0x70 -1 when no timer is running
+	cPauseModeController* m_pListener;   // 0x74
 };
 
 // Base of the objects that are told about pausing (vtable 0x52f5d8 is a subclass's; no vtable

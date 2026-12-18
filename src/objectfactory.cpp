@@ -11,39 +11,39 @@
 cObjectFactoryList g_objectFactoryList;
 
 // GLOBAL: LEGORACERS2 0x67a1d0
-cObjectFactory* cObjectFactoryList::s_factories[80];
+cObjectFactory* cObjectFactoryList::S_factories[80];
 
 // GLOBAL: LEGORACERS2 0x67a314
-unsigned int cObjectFactoryList::s_count;
+unsigned int cObjectFactoryList::S_count;
 
 // FUNCTION: LEGORACERS2 0x4bd0d0
 void cObjectFactoryList::Register(cObjectFactory* p_factory)
 {
 	unsigned int i;
 
-	for (i = 0; i < s_count; i++) {
-		if (stricmp(p_factory->GetName(), s_factories[i]->GetName()) < 0) {
+	for (i = 0; i < S_count; i++) {
+		if (stricmp(p_factory->GetName(), S_factories[i]->GetName()) < 0) {
 			break;
 		}
 	}
 
-	for (unsigned int j = s_count; j > i; j--) {
-		s_factories[j] = s_factories[j - 1];
+	for (unsigned int j = S_count; j > i; j--) {
+		S_factories[j] = S_factories[j - 1];
 	}
 
-	s_factories[i] = p_factory;
-	s_count++;
+	S_factories[i] = p_factory;
+	S_count++;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd150
 cObjectFactory* cObjectFactoryList::GetClassRegistration(const char* p_name)
 {
 	unsigned int lo = 0;
-	unsigned int hi = s_count - 1;
+	unsigned int hi = S_count - 1;
 
 	do {
 		unsigned int mid = (lo + hi) >> 1;
-		int cmp = stricmp(p_name, s_factories[mid]->GetName());
+		int cmp = stricmp(p_name, S_factories[mid]->GetName());
 		if (cmp < 0) {
 			hi = mid - 1;
 		}
@@ -51,7 +51,7 @@ cObjectFactory* cObjectFactoryList::GetClassRegistration(const char* p_name)
 			lo = mid + 1;
 		}
 		else {
-			return s_factories[mid];
+			return S_factories[mid];
 		}
 	} while (lo <= hi);
 
@@ -61,13 +61,13 @@ cObjectFactory* cObjectFactoryList::GetClassRegistration(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4bd1b0
 cObject* cObjectFactoryList::ObjectFactory(const String24& p_name, int p_a, void* p_desc, int p_fatal)
 {
-	cObjectFactory* factory = g_objectFactoryList.GetClassRegistration(p_name.m_name);
+	cObjectFactory* factory = g_objectFactoryList.GetClassRegistration(p_name.Name);
 	if (factory) {
 		return factory->MakeGameObj(p_a, p_desc);
 	}
 
 	if (p_fatal) {
-		Fatal("Unknown object class name '%s'", p_name.m_name);
+		Fatal("Unknown object class name '%s'", p_name.Name);
 	}
 
 	return 0;
@@ -76,6 +76,6 @@ cObject* cObjectFactoryList::ObjectFactory(const String24& p_name, int p_a, void
 // FUNCTION: LEGORACERS2 0x4bd200
 cObjectFactory::cObjectFactory(const char* p_name)
 {
-	m_name = String24(p_name);
+	m_Name = String24(p_name);
 	g_objectFactoryList.Register(this);
 }

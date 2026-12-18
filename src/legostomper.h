@@ -11,9 +11,9 @@ class cSoundVoice;
 
 // One footstep: dust amount (0 = none), the sound played and the animation time that triggers it.
 struct sStomperStep {
-	float m_dust;           // 0x00
-	cSoundVoice* m_sound;   // 0x04
-	float m_time;           // 0x08
+	float m_Dust;           // 0x00
+	cSoundVoice* m_pSound;   // 0x04
+	float m_Time;           // 0x08
 };
 
 // UNSURE-NAME: cLegoStomperMech::m_type, named after the model-name prefixes InitialiseObject tests.
@@ -38,13 +38,13 @@ public:
 	void ShutDownObject();
 	int GetObjectSize(); // VTable0x50
 
-	int m_type;               // 0x2a4 1 BLUE, 2 HOPPER, 3 BEAST, 4 TREX, 5 STEG, 0 unknown
-	int m_stepCount;          // 0x2a8
-	int m_stepIndex;          // 0x2ac
+	int m_Type;               // 0x2a4 1 BLUE, 2 HOPPER, 3 BEAST, 4 TREX, 5 STEG, 0 unknown
+	int m_StepCount;          // 0x2a8
+	int m_StepIndex;          // 0x2ac
 	int m_unk0x2b0;           // 0x2b0
-	sStomperStep m_steps[8];  // 0x2b4
-	int m_wrapped;            // 0x314
-	float m_wrapTime;         // 0x318
+	sStomperStep m_Steps[8];  // 0x2b4
+	int m_Wrapped;            // 0x314
+	float m_WrapTime;         // 0x318
 };
 
 // VTABLE: LEGORACERS2 0x534290

@@ -10,16 +10,16 @@ struct String24 {
 	String24();                   // 0x4a2170: clear
 	String24(const char* p_name); // 0x4a2130: clear and copy
 
-	char* GetString() { return m_name; } // op63: was effectspawner.cpp's file-local accessor. UNSURE-NAME
+	char* GetString() { return Name; } // op63: was effectspawner.cpp's file-local accessor. UNSURE-NAME
 	// Case-sensitive compare up to the terminator; 1 when equal (PS2 String24::operator==, Object Control.cpp).
 	int operator==(const String24& p_other) const
 	{
 		for (int i = 0; i < 0x18; i++) {
-			if (p_other.m_name[i] != m_name[i]) {
+			if (p_other.Name[i] != Name[i]) {
 				return 0;
 			}
 
-			if (!m_name[i]) {
+			if (!Name[i]) {
 				break;
 			}
 		}
@@ -27,7 +27,7 @@ struct String24 {
 		return 1;
 	}
 
-	char m_name[0x18]; // 0x00
+	char Name[0x18]; // 0x00
 };
 
 // 0x80-byte file name, compared as 32 dwords.
@@ -45,9 +45,9 @@ struct sFileName {
 
 	int operator==(const sFileName& p_other) const
 	{
-		const int* a = (const int*) m_name;
-		const int* b = (const int*) p_other.m_name;
-		for (; a < (const int*) (m_name + sizeof(m_name)); a++, b++) {
+		const int* a = (const int*) Name;
+		const int* b = (const int*) p_other.Name;
+		for (; a < (const int*) (Name + sizeof(Name)); a++, b++) {
 			if (*a != *b) {
 				return 0;
 			}
@@ -58,8 +58,8 @@ struct sFileName {
 	int FUN_inline_EqualsNoCase(const sFileName& p_other) const
 	{
 		for (int i = 0;;) {
-			char a = m_name[i];
-			char b = p_other.m_name[i];
+			char a = Name[i];
+			char b = p_other.Name[i];
 			if (a >= 'a' && a <= 'z') {
 				a &= 0xdf;
 			}
@@ -69,7 +69,7 @@ struct sFileName {
 			if (a != b) {
 				return 0;
 			}
-			if (!m_name[i]) {
+			if (!Name[i]) {
 				return 1;
 			}
 			if (++i >= 0x80) {
@@ -78,7 +78,7 @@ struct sFileName {
 		}
 	}
 
-	char m_name[0x80]; // 0x00
+	char Name[0x80]; // 0x00
 	int IsTemporary() const; // PS2, unreferenced (no PC code) (hdr28)
 	void MakeNamePermanent(); // PS2, unreferenced (no PC code) (hdr28)
 };

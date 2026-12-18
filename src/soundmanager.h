@@ -29,13 +29,13 @@ public:
 	int LoadFile(sFileName p_name); // read the file into m_data (the name is passed by value)
 	void FreeFileData(); // free the loaded file
 
-	int m_refCount;      // 0x00
-	sFileName m_name;    // 0x04
-	int m_inUse; // 0x84 the slot holds a loaded sample
-	int m_dataSize; // 0x88 size of the file data
-	void* m_data; // 0x8c file data, freed once the DirectSound buffer has a copy
-	IDirectSoundBuffer* m_buffer; // 0x90 the sample's DirectSound buffer; voices play duplicates
-	int m_frequency;     // 0x94
+	int m_RefCount;      // 0x00
+	sFileName m_Name;    // 0x04
+	int m_InUse; // 0x84 the slot holds a loaded sample
+	int m_DataSize; // 0x88 size of the file data
+	void* m_pData; // 0x8c file data, freed once the DirectSound buffer has a copy
+	IDirectSoundBuffer* m_pBuffer; // 0x90 the sample's DirectSound buffer; voices play duplicates
+	int m_Frequency;     // 0x94
 };
 
 // SIZE 0x34 (methods at 0x4b0fa0 - 0x4b1010)
@@ -47,14 +47,14 @@ public:
 	void Reset(); // reset
 	void Clear(); // calls Reset (the destructor's body)
 
-	int m_active;     // 0x00
-	int m_paused;     // 0x04
-	int m_index;     // 0x08
-	String24 m_name;    // 0x0c
-	cObject* m_object; // 0x24 the object the listener follows
+	int m_Active;     // 0x00
+	int m_Paused;     // 0x04
+	int m_Index;     // 0x08
+	String24 m_Name;    // 0x0c
+	cObject* m_pObject; // 0x24 the object the listener follows
 	float m_unk0x28;   // 0x28
 	float m_unk0x2c;   // 0x2c
-	int m_reverb;     // 0x30
+	int m_Reverb;     // 0x30
 };
 
 // cSoundVoice::m_unk0xb0, the phase of the on / off cycle. UNSURE-NAME.
@@ -110,43 +110,43 @@ public:
 	void Release(); // release and reset
 	void ReleaseBuffer(); // release the DirectSound buffers and drop the sample reference
 
-	Vector m_velocity; // 0x04 IDirectSound3DBuffer::SetVelocity
-	Vector m_position; // 0x10 IDirectSound3DBuffer::SetPosition
-	Vector m_direction;             // 0x1c
-	int m_index;                 // 0x28
-	int m_active;                // 0x2c
-	int m_playPending; // 0x30 Play() on the next update
-	int m_finished; // 0x34 a one-shot that was cut off; not mixed again until StartSound
-	int m_audible; // 0x38 among the m_maxVoices chosen this frame
-	int m_rewindPending; // 0x3c SetCurrentPosition(0) on the next update (not for loops)
-	int m_justAdded; // 0x40 first update: mute, then look up the owner by name
-	cObject* m_owner;            // 0x44
-	int m_hasOwnerObject; // 0x48 0 for the owner name "NON C OBJECT"
-	String24 m_ownerName;         // 0x4c
-	String24 m_name;              // 0x64
-	float m_pitch;               // 0x7c
-	float m_volume;              // 0x80
-	float m_pan;                 // 0x84
+	Vector m_Velocity; // 0x04 IDirectSound3DBuffer::SetVelocity
+	Vector m_Position; // 0x10 IDirectSound3DBuffer::SetPosition
+	Vector m_Direction;             // 0x1c
+	int m_Index;                 // 0x28
+	int m_Active;                // 0x2c
+	int m_PlayPending; // 0x30 Play() on the next update
+	int m_Finished; // 0x34 a one-shot that was cut off; not mixed again until StartSound
+	int m_Audible; // 0x38 among the m_maxVoices chosen this frame
+	int m_RewindPending; // 0x3c SetCurrentPosition(0) on the next update (not for loops)
+	int m_JustAdded; // 0x40 first update: mute, then look up the owner by name
+	cObject* m_pOwner;            // 0x44
+	int m_HasOwnerObject; // 0x48 0 for the owner name "NON C OBJECT"
+	String24 m_OwnerName;         // 0x4c
+	String24 m_Name;              // 0x64
+	float m_Pitch;               // 0x7c
+	float m_Volume;              // 0x80
+	float m_Pan;                 // 0x84
 	float m_maxDistance; // 0x88 IDirectSound3DBuffer::SetMaxDistance
 	float m_minDistance; // 0x8c IDirectSound3DBuffer::SetMinDistance
-	float m_offTimeMin; // 0x90 SetOffTimes
-	float m_offTimeMax; // 0x94
-	float m_onTimeMin; // 0x98 SetOnTimes
-	float m_onTimeMax; // 0x9c
-	float m_fadeInTime; // 0xa0 SetFadeTimes
-	float m_fadeOutTime; // 0xa4
-	float m_phaseDuration; // 0xa8 length of the current on / off / fade phase
-	float m_phaseTime; // 0xac time spent in the phase
-	int m_fadePhase; // 0xb0 eVoiceFade
-	float m_gain; // 0xb4 fade and distance attenuation, multiplied into the volume
-	unsigned int m_flags;        // 0xb8
-	cSoundSample* m_sample;      // 0xbc
-	LPDIRECTSOUNDBUFFER m_buffer; // 0xc0
-	IDirectSound3DBuffer* m_buffer3D; // 0xc4 QueryInterface of m_buffer
+	float m_OffTimeMin; // 0x90 SetOffTimes
+	float m_OffTimeMax; // 0x94
+	float m_OnTimeMin; // 0x98 SetOnTimes
+	float m_OnTimeMax; // 0x9c
+	float m_FadeInTime; // 0xa0 SetFadeTimes
+	float m_FadeOutTime; // 0xa4
+	float m_PhaseDuration; // 0xa8 length of the current on / off / fade phase
+	float m_PhaseTime; // 0xac time spent in the phase
+	int m_FadePhase; // 0xb0 eVoiceFade
+	float m_Gain; // 0xb4 fade and distance attenuation, multiplied into the volume
+	unsigned int m_Flags;        // 0xb8
+	cSoundSample* m_pSample;      // 0xbc
+	LPDIRECTSOUNDBUFFER m_Buffer; // 0xc0
+	IDirectSound3DBuffer* m_pBuffer3D; // 0xc4 QueryInterface of m_buffer
 	int m_unk0xc8;               // 0xc8
-	int m_frequency;             // 0xcc
-	cSoundVoice* m_next;         // 0xd0
-	float m_distance;            // 0xd4
+	int m_Frequency;             // 0xcc
+	cSoundVoice* m_pNext;         // 0xd0
+	float m_Distance;            // 0xd4
 };
 
 // Description of a sound effect, the argument of cPS2SoundInterface::SfxAddSound (PS2 sInitSoundEffect).
@@ -155,39 +155,39 @@ public:
 struct sInitSoundEffect {
 	// p_positional is 0 for sounds with no place in the world (start lights, the HUD's "Power spin").
 	sInitSoundEffect(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_positional = 1)
-		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
-		  m_useOwnerVelocity(0), m_positional(p_positional), m_reverb(1), m_priority(5), m_minDistance(30.0f), m_maxDistance(150.0f), m_autoStart(0),
-		  m_looped(0), m_timedCycle(0), m_unk0xf8(0)
+		: m_OwnerName(p_ownerName), m_Name(p_name), m_File(p_file), m_Volume(1.0f), m_Pan(1.0f), m_Pitch(1.0f),
+		  m_UseOwnerVelocity(0), m_Positional(p_positional), m_Reverb(1), m_Priority(5), m_minDistance(30.0f), m_maxDistance(150.0f), m_AutoStart(0),
+		  m_Looped(0), m_TimedCycle(0), m_unk0xf8(0)
 	{
-		m_cycleTimes[0] = 0;
-		m_cycleTimes[1] = 0;
-		m_cycleTimes[2] = 0;
-		m_cycleTimes[3] = 0;
-		m_cycleTimes[4] = 0;
-		m_cycleTimes[5] = 0;
-		m_playWhenPaused = 0;
+		m_CycleTimes[0] = 0;
+		m_CycleTimes[1] = 0;
+		m_CycleTimes[2] = 0;
+		m_CycleTimes[3] = 0;
+		m_CycleTimes[4] = 0;
+		m_CycleTimes[5] = 0;
+		m_PlayWhenPaused = 0;
 		m_unk0xb0 = String24("Empty");
 	}
 
-	String24 m_ownerName;     // 0x00
-	String24 m_name;          // 0x18
-	sFileName m_file;        // 0x30
+	String24 m_OwnerName;     // 0x00
+	String24 m_Name;          // 0x18
+	sFileName m_File;        // 0x30
 	String24 m_unk0xb0;       // 0xb0
-	float m_volume;          // 0xc8
-	float m_pan;             // 0xcc
-	float m_pitch;           // 0xd0
-	int m_useOwnerVelocity; // 0xd4 flag 0x40: Doppler from the owner, not the listener
-	int m_positional; // 0xd8 flag 0x80: 3D position and distance culling
-	int m_reverb;            // 0xdc flag 0x100: AllowReverb
-	unsigned int m_priority; // 0xe0
+	float m_Volume;          // 0xc8
+	float m_Pan;             // 0xcc
+	float m_Pitch;           // 0xd0
+	int m_UseOwnerVelocity; // 0xd4 flag 0x40: Doppler from the owner, not the listener
+	int m_Positional; // 0xd8 flag 0x80: 3D position and distance culling
+	int m_Reverb;            // 0xdc flag 0x100: AllowReverb
+	unsigned int m_Priority; // 0xe0
 	float m_minDistance;     // 0xe4
 	float m_maxDistance;     // 0xe8
-	int m_autoStart; // 0xec flag 0x10: playing from the start
-	int m_looped; // 0xf0 flag 0x400: DSBPLAY_LOOPING
-	int m_timedCycle; // 0xf4 flags 0x210: switch on and off using m_cycleTimes
+	int m_AutoStart; // 0xec flag 0x10: playing from the start
+	int m_Looped; // 0xf0 flag 0x400: DSBPLAY_LOOPING
+	int m_TimedCycle; // 0xf4 flags 0x210: switch on and off using m_cycleTimes
 	int m_unk0xf8;           // 0xf8
-	float m_cycleTimes[6]; // 0xfc off min / max, on min / max, fade in, fade out
-	int m_playWhenPaused; // 0x114 flag 0x4000: not silenced by MasterPauseSounds
+	float m_CycleTimes[6]; // 0xfc off min / max, on min / max, fade in, fade out
+	int m_PlayWhenPaused; // 0x114 flag 0x4000: not silenced by MasterPauseSounds
 };
 
 class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wavstream.h
@@ -343,47 +343,47 @@ public:
 	int CheckResult(HRESULT p_result); // reports a failed DirectSound / COM result
 
 	int m_unk0x04;                    // 0x04
-	int m_suspended;                    // 0x08
-	int m_mode;                       // 0x0c SoundQuality
-	int m_disabled;                   // 0x10
-	float m_dt;                       // 0x14
+	int m_Suspended;                    // 0x08
+	int m_Mode;                       // 0x0c SoundQuality
+	int m_Disabled;                   // 0x10
+	float m_Dt;                       // 0x14
 	int m_unk0x18;                    // 0x18
 	int m_maxVoices;                  // 0x1c
-	cSoundVoice* m_list;              // 0x20 audible voices, by priority and distance
-	float m_volume;                   // 0x24
-	float m_sfxVolume; // 0x28 scales every voice's IDirectSoundBuffer::SetVolume
+	cSoundVoice* m_pList;              // 0x20 audible voices, by priority and distance
+	float m_Volume;                   // 0x24
+	float m_SfxVolume; // 0x28 scales every voice's IDirectSoundBuffer::SetVolume
 	float m_unk0x2c;                  // 0x2c
 	float m_unk0x30;                  // 0x30
 	int m_unk0x34;                    // 0x34
-	int m_paused;                    // 0x38
-	cSoundVoice m_voices[0x200];      // 0x3c
-	cSoundSample m_samples[0x100]; // 0x1b03c
+	int m_Paused;                    // 0x38
+	cSoundVoice m_Voices[0x200];      // 0x3c
+	cSoundSample m_Samples[0x100]; // 0x1b03c
 	char m_unk0x2483c[0x10];          // 0x2483c
-	MCI_OPEN_PARMS m_mciOpen;         // 0x2484c
-	int m_cdTrack; // 0x24860
-	int m_cdOpen; // 0x24864 MCI device open
-	int m_musicPlaying; // 0x24868
-	int m_useMusicFiles; // 0x2486c play music files instead of the CD
-	int m_musicStreamCreated; // 0x24870
-	char m_musicPath[0x80]; // 0x24874 path the track number is appended to
-	WCHAR m_musicFile[0x80]; // 0x248f4 the current file name, wide
-	cWavStream* m_musicStream; // 0x249f4
-	float m_musicVolume; // 0x249f8
-	cSoundUnk0x34 m_listeners[8];    // 0x249fc
-	int m_listenerCount; // 0x24b9c
-	int m_commentaryRunning; // 0x24ba0
-	cCommentaryPlayer* m_commentaryPlayer;       // 0x24ba4 commentary player
-	int m_queueHead; // 0x24ba8 commentary queue: first entry
-	int m_queueCount; // 0x24bac entries queued
-	int m_queueLength[8]; // 0x24bb0 bytes to play, -1 = to the end of the file
-	int m_queueOffset[8]; // 0x24bd0 file offset to start at
-	int m_queueUsed[8]; // 0x24bf0 set while the entry is queued
-	LPDIRECTSOUNDBUFFER m_streamBuffer; // 0x24c10 movie / media stream buffer
-	int m_streamPlaying; // 0x24c14
+	MCI_OPEN_PARMS m_MciOpen;         // 0x2484c
+	int m_CdTrack; // 0x24860
+	int m_CdOpen; // 0x24864 MCI device open
+	int m_MusicPlaying; // 0x24868
+	int m_UseMusicFiles; // 0x2486c play music files instead of the CD
+	int m_MusicStreamCreated; // 0x24870
+	char m_MusicPath[0x80]; // 0x24874 path the track number is appended to
+	WCHAR m_MusicFile[0x80]; // 0x248f4 the current file name, wide
+	cWavStream* m_pMusicStream; // 0x249f4
+	float m_MusicVolume; // 0x249f8
+	cSoundUnk0x34 m_Listeners[8];    // 0x249fc
+	int m_ListenerCount; // 0x24b9c
+	int m_CommentaryRunning; // 0x24ba0
+	cCommentaryPlayer* m_pCommentaryPlayer;       // 0x24ba4 commentary player
+	int m_QueueHead; // 0x24ba8 commentary queue: first entry
+	int m_QueueCount; // 0x24bac entries queued
+	int m_QueueLength[8]; // 0x24bb0 bytes to play, -1 = to the end of the file
+	int m_QueueOffset[8]; // 0x24bd0 file offset to start at
+	int m_QueueUsed[8]; // 0x24bf0 set while the entry is queued
+	LPDIRECTSOUNDBUFFER m_StreamBuffer; // 0x24c10 movie / media stream buffer
+	int m_StreamPlaying; // 0x24c14
 	int m_unk0x24c18;                 // 0x24c18
-	int m_streamBufferSize; // 0x24c1c DSBUFFERDESC::dwBufferBytes
-	int m_streamWritePos; // 0x24c20
-	char m_streamData[0x2a624 - 0x24c24]; // 0x24c24 data staged for the Lock / copy
+	int m_StreamBufferSize; // 0x24c1c DSBUFFERDESC::dwBufferBytes
+	int m_StreamWritePos; // 0x24c20
+	char m_StreamData[0x2a624 - 0x24c24]; // 0x24c24 data staged for the Lock / copy
 };
 
 

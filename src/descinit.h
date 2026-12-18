@@ -37,12 +37,12 @@ struct sDescQuat : public Quaternion {
 // SIZE 0x1f0
 struct sInitSkeleton : public sInitGeneralMobile {
 	sInitSkeleton(const sInitGeneralMobile& p_desc, const sFileName& p_bsb, const sFileName& p_skn)
-		: sInitGeneralMobile(p_desc), m_bsb(p_bsb), m_skn(p_skn)
+		: sInitGeneralMobile(p_desc), m_Bsb(p_bsb), m_Skn(p_skn)
 	{
 	}
 
-	sFileName m_bsb; // 0xf0 skeleton file
-	sFileName m_skn; // 0x170 skin file
+	sFileName m_Bsb; // 0xf0 skeleton file
+	sFileName m_Skn; // 0x170 skin file
 };
 
 // sInitLegoWeapon (the weapon / pickup description) lives in pickup.h, sInitWeaponSlizer in slizerdisk.h (op144, D3).

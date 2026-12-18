@@ -10,22 +10,22 @@
 Vector* cCinematicSpline::GetPoint(float p_t)
 {
 	int unused;
-	if (m_isLastCPAttached != 0) {
+	if (m_IsLastCPAttached != 0) {
 		SetLastCPPosition();
 	}
-	sCineSpline* spline = m_spline;
-	float sxl = spline->m_length;
-	spline->GetPointAtDistance(m_point, sxl * p_t, unused);
-	return &m_point;
+	sCineSpline* spline = m_pSpline;
+	float sxl = spline->m_Length;
+	spline->GetPointAtDistance(m_Point, sxl * p_t, unused);
+	return &m_Point;
 }
 
 // FUNCTION: LEGORACERS2 0x45db50
 void cCinematicSpline::SetLastCPPosition()
 {
-	int n = m_spline->m_count;
-	Matrix m = *m_lastCPPhysics->GetMatrix();
-	Vector pos = *m_lastCPPhysics->GetPos();
-	sCineSpline* spline = m_spline;
+	int n = m_pSpline->m_Count;
+	Matrix m = *m_pLastCPPhysics->GetMatrix();
+	Vector pos = *m_pLastCPPhysics->GetPos();
+	sCineSpline* spline = m_pSpline;
 	int last = n - 1;
 	pos.m_y += 2.0f;
 	Vector dir;
@@ -36,7 +36,7 @@ void cCinematicSpline::SetLastCPPosition()
 	Vector off;
 	off.Set(ox, oy, oz);
 	pos += off;
-	spline->m_points[last].m_pos = pos;
+	spline->m_pPoints[last].m_Pos = pos;
 	spline->CalculateCurveLength(last - 1, 1.0f, 0, 1);
 	spline->ReCalculateSplineLength();
 }
@@ -45,18 +45,18 @@ void cCinematicSpline::SetLastCPPosition()
 void cCinematicSpline::SetSpline(cSpline* p_spline)
 {
 	sCineSpline* spline = p_spline;
-	m_spline = spline;
+	m_pSpline = spline;
 	spline->CalculateSplineLength();
 }
 
 // FUNCTION: LEGORACERS2 0x45dc60
 float cCinematicSpline::GetLength()
 {
-	return m_spline->m_length;
+	return m_pSpline->m_Length;
 }
 
 // FUNCTION: LEGORACERS2 0x45dc70
 void cCinematicSpline::GetDirection(Vector* p_out, float p_t, int* p_cp)
 {
-	m_spline->GetPointAtDistance(*p_out, p_t, *p_cp);
+	m_pSpline->GetPointAtDistance(*p_out, p_t, *p_cp);
 }

@@ -36,17 +36,17 @@ public:
 	void SetNewPosition(const sPoint& p_pos);                      // move
 
 	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.
-	int m_active;                // 0x48
-	int m_selected;              // 0x4c
-	sPoint m_pos;               // 0x50
-	int m_controlsActive;               // 0x58
-	cTextString* m_labels[10];  // 0x5c
-	cTextString* m_values[10];  // 0x84
-	cTextString* m_title;       // 0xac
+	int m_Active;                // 0x48
+	int m_Selected;              // 0x4c
+	sPoint m_Pos;               // 0x50
+	int m_ControlsActive;               // 0x58
+	cTextString* m_Labels[10];  // 0x5c
+	cTextString* m_Values[10];  // 0x84
+	cTextString* m_pTitle;       // 0xac
 	float m_unk0xb0;             // 0xb0 width of a value
 	float m_unk0xb4;             // 0xb4
-	sPoint m_mouse;          // 0xb8 last pointer position
-	int m_hover;                 // 0xc0 row under the pointer
+	sPoint m_Mouse;          // 0xb8 last pointer position
+	int m_Hover;                 // 0xc0 row under the pointer
 };
 
 #endif // MENULIST_H

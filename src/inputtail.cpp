@@ -70,45 +70,45 @@ int CheckDirectInputResult(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, cons
 // FUNCTION: LEGORACERS2 0x4aed30
 int cInputManager::Initialise()
 {
-	SetActiveWindow(g_appState.m_hwnd);
-	g_directInputResult = DirectInput8Create(g_appState.m_hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**) &m_directInput, NULL);
+	SetActiveWindow(g_appState.m_Hwnd);
+	g_directInputResult = DirectInput8Create(g_appState.m_HInstance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**) &m_DirectInput, NULL);
 	if (g_directInputResult != 0) {
 		return 0;
 	}
 
-	m_keyboard = new cKeyboardDevice;
+	m_pKeyboard = new cKeyboardDevice;
 	LPDIRECTINPUTDEVICE8 device;
-	g_directInputResult = m_directInput->CreateDevice(GUID_SysKeyboard, &device, NULL);
-	m_keyboard->m_device = device;
+	g_directInputResult = m_DirectInput->CreateDevice(GUID_SysKeyboard, &device, NULL);
+	m_pKeyboard->Device = device;
 	CheckDirectInputResult(device, g_directInputResult, "CreateDevice");
-	g_directInputResult = m_keyboard->m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+	g_directInputResult = m_pKeyboard->Device->SetCooperativeLevel(g_appState.m_Hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
-	g_directInputResult = m_keyboard->m_device->SetDataFormat(&c_dfDIKeyboard);
+	g_directInputResult = m_pKeyboard->Device->SetDataFormat(&c_dfDIKeyboard);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
-	AddDevice(m_keyboard);
+	AddDevice(m_pKeyboard);
 
-	m_mouse = new cMouseDevice;
-	g_directInputResult = m_directInput->CreateDevice(GUID_SysMouse, &device, NULL);
-	m_mouse->m_device = device;
+	m_pMouse = new cMouseDevice;
+	g_directInputResult = m_DirectInput->CreateDevice(GUID_SysMouse, &device, NULL);
+	m_pMouse->Device = device;
 	CheckDirectInputResult(device, g_directInputResult, "SetDeviceObject");
-	g_directInputResult = m_mouse->m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+	g_directInputResult = m_pMouse->Device->SetCooperativeLevel(g_appState.m_Hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
-	g_directInputResult = m_mouse->m_device->SetDataFormat(&c_dfDIMouse);
+	g_directInputResult = m_pMouse->Device->SetDataFormat(&c_dfDIMouse);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
-	AddDevice(m_mouse);
+	AddDevice(m_pMouse);
 
-	g_directInputResult = m_mouse->m_device->EnumObjects(EnumMouseObjectsCallback, m_mouse, DIDFT_ALL);
+	g_directInputResult = m_pMouse->Device->EnumObjects(EnumMouseObjectsCallback, m_pMouse, DIDFT_ALL);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_EnumObjects");
-	g_directInputResult = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticksCallback, NULL, DIEDFL_ATTACHEDONLY);
+	g_directInputResult = m_DirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticksCallback, NULL, DIEDFL_ATTACHEDONLY);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInput_EnumDevices");
 
-	m_keyboard->m_used = 1;
-	m_mouse->m_used = 1;
+	m_pKeyboard->Used = 1;
+	m_pMouse->Used = 1;
 
 	int i = 0;
 	cInputDevice* pad = gpInputSystem->GetNextDevice(0, tJoystick);
 	while (pad != 0) {
-		pad->m_used = 1;
+		pad->Used = 1;
 		i++;
 		pad = gpInputSystem->GetNextDevice(i, tJoystick);
 	}
@@ -121,8 +121,8 @@ int cInputManager::Initialise()
 int cInputManager::SwitchAllForceFeedback(int p_time)
 {
 	for (int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->IsAForceFeedbackDevice()) {
-			m_devices[i]->SwitchForceFeedBack(p_time);
+		if (m_Devices[i]->IsAForceFeedbackDevice()) {
+			m_Devices[i]->SwitchForceFeedBack(p_time);
 		}
 	}
 
@@ -133,17 +133,17 @@ int cInputManager::SwitchAllForceFeedback(int p_time)
 void cInputManager::Shutdown()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		m_devices[i]->Shutdown();
-		delete m_devices[i];
+		m_Devices[i]->Shutdown();
+		delete m_Devices[i];
 	}
 
-	m_directInput->Release();
+	m_DirectInput->Release();
 }
 
 // FUNCTION: LEGORACERS2 0x4af090
 void cInputManager::AddDevice(cInputDevice* p_device)
 {
-	DIDEVCAPS* caps = &p_device->m_caps;
+	DIDEVCAPS* caps = &p_device->Caps;
 	__asm {
 		mov edx, 0x2c
 		mov ecx, 0
@@ -169,11 +169,11 @@ void cInputManager::AddDevice(cInputDevice* p_device)
 	}
 	caps->dwSize = sizeof(DIDEVCAPS);
 
-	g_directInputResult = p_device->m_device->GetCapabilities(caps);
-	CheckDirectInputResult(p_device->m_device, g_directInputResult, "IDirectInputDevice8_GetCapabilities");
+	g_directInputResult = p_device->Device->GetCapabilities(caps);
+	CheckDirectInputResult(p_device->Device, g_directInputResult, "IDirectInputDevice8_GetCapabilities");
 	p_device->ReadProductName();
 
-	m_devices[m_numDevices] = p_device;
+	m_Devices[m_numDevices] = p_device;
 	m_numDevices++;
 }
 
@@ -181,8 +181,8 @@ void cInputManager::AddDevice(cInputDevice* p_device)
 void cInputManager::AcquireDevices()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->m_used) {
-			g_directInputResult = m_devices[i]->m_device->Acquire();
+		if (m_Devices[i]->Used) {
+			g_directInputResult = m_Devices[i]->Device->Acquire();
 		}
 	}
 }
@@ -191,8 +191,8 @@ void cInputManager::AcquireDevices()
 void cInputManager::Update()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->m_used) {
-			m_devices[i]->UpdateFromHardware(1);
+		if (m_Devices[i]->Used) {
+			m_Devices[i]->UpdateFromHardware(1);
 		}
 	}
 }
@@ -202,9 +202,9 @@ cInputDevice* cInputManager::GetNextDevice(int p_index, eDeviceType p_type)
 {
 	int n = 0;
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->m_type == p_type) {
+		if (m_Devices[i]->Type == p_type) {
 			if (n == p_index) {
-				return m_devices[i];
+				return m_Devices[i];
 			}
 			n++;
 		}
@@ -243,11 +243,11 @@ void cInputDevice::ReadProductName()
 	}
 	info.dwSize = sizeof(DIDEVICEINSTANCE);
 
-	if (m_device->GetDeviceInfo(&info) == DI_OK) {
-		strcpy(m_name, info.tszProductName);
+	if (Device->GetDeviceInfo(&info) == DI_OK) {
+		strcpy(Name, info.tszProductName);
 	}
 	else {
-		m_name[0] = '\0';
+		Name[0] = '\0';
 	}
 }
 

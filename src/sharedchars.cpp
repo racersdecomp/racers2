@@ -11,8 +11,8 @@
 
 inline void SetPlacement(cCharacter* p_c, const Vector& p_pos, const Quaternion& p_rot)
 {
-	p_c->m_startPos.Vector::operator=(p_pos);
-	p_c->m_startRot.Quaternion::operator=(p_rot);
+	p_c->m_StartPos.Vector::operator=(p_pos);
+	p_c->m_StartRot.Quaternion::operator=(p_rot);
 }
 
 // Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (NoName),
@@ -30,18 +30,18 @@ cActorFactory* cActorFactory::Instance()
 // FUNCTION: LEGORACERS2 0x47b5e0
 cActorFactory::cActorFactory()
 {
-	m_sparky = 0;
-	m_sparkyCount = 0;
-	m_bossMech = 0;
-	m_bossMechCount = 0;
-	m_alienQueen = 0;
-	m_alienQueenCount = 0;
-	m_rocketRacer = 0;
-	m_rocketRacerCount = 0;
-	m_berg = 0;
-	m_bergCount = 0;
-	m_sanister = 0;
-	m_sanisterCount = 0;
+	m_pSparky = 0;
+	m_SparkyCount = 0;
+	m_pBossMech = 0;
+	m_BossMechCount = 0;
+	m_pAlienQueen = 0;
+	m_AlienQueenCount = 0;
+	m_pRocketRacer = 0;
+	m_RocketRacerCount = 0;
+	m_pBerg = 0;
+	m_BergCount = 0;
+	m_pSanister = 0;
+	m_SanisterCount = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47b610
@@ -70,45 +70,45 @@ void cActorFactory::DeleteActor(int p_which)
 {
 	switch (p_which) {
 	case tActorSparky:
-		if (--m_sparkyCount == 0) {
-			m_sparky->ShutDownObject();
-			delete m_sparky;
-			m_sparky = 0;
+		if (--m_SparkyCount == 0) {
+			m_pSparky->ShutDownObject();
+			delete m_pSparky;
+			m_pSparky = 0;
 		}
 		break;
 	case tActorRocketRacer:
-		if (--m_rocketRacerCount == 0) {
-			m_rocketRacer->ShutDownObject();
-			delete m_rocketRacer;
-			m_rocketRacer = 0;
+		if (--m_RocketRacerCount == 0) {
+			m_pRocketRacer->ShutDownObject();
+			delete m_pRocketRacer;
+			m_pRocketRacer = 0;
 		}
 		break;
 	case tActorAlienQueen:
-		if (--m_alienQueenCount == 0) {
-			m_alienQueen->ShutDownObject();
-			delete m_alienQueen;
-			m_alienQueen = 0;
+		if (--m_AlienQueenCount == 0) {
+			m_pAlienQueen->ShutDownObject();
+			delete m_pAlienQueen;
+			m_pAlienQueen = 0;
 		}
 		break;
 	case tActorBossMech:
-		if (--m_bossMechCount == 0) {
-			m_bossMech->ShutDownObject();
-			delete m_bossMech;
-			m_bossMech = 0;
+		if (--m_BossMechCount == 0) {
+			m_pBossMech->ShutDownObject();
+			delete m_pBossMech;
+			m_pBossMech = 0;
 		}
 		break;
 	case tActorBerg:
-		if (--m_bergCount == 0) {
-			m_berg->ShutDownObject();
-			delete m_berg;
-			m_berg = 0;
+		if (--m_BergCount == 0) {
+			m_pBerg->ShutDownObject();
+			delete m_pBerg;
+			m_pBerg = 0;
 		}
 		break;
 	case tActorSanister:
-		if (--m_sanisterCount == 0) {
-			m_sanister->ShutDownObject();
-			delete m_sanister;
-			m_sanister = 0;
+		if (--m_SanisterCount == 0) {
+			m_pSanister->ShutDownObject();
+			delete m_pSanister;
+			m_pSanister = 0;
 		}
 		break;
 	}
@@ -120,36 +120,36 @@ sCharDesc InitSparky(0, 6, 0, 0, 0, NoName);
 // FUNCTION: LEGORACERS2 0x47b7d0
 cSkeleton* cActorFactory::NewSparky()
 {
-	if (!m_sparky) {
-		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
+	if (!m_pSparky) {
+		cBodypartManager* table = gTheGameManager.pBodypartManager;
 		int local;
-		InitSparky.m_headID = table->GetHeadID("sparky", local);
-		InitSparky.m_faceID = InitSparky.m_headID;
-		InitSparky.m_torsoID = table->GetTorsoID("sparky", local);
-		InitSparky.m_legsID = table->GetLegsID("sparky");
-		m_sparky = new cCharacter(InitSparky);
-		m_sparky->GetControl().SetNoAutoDelete(1);
-		SetPlacement(m_sparky, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
-		m_sparky->InitialiseObject();
+		InitSparky.m_HeadID = table->GetHeadID("sparky", local);
+		InitSparky.m_FaceID = InitSparky.m_HeadID;
+		InitSparky.m_TorsoID = table->GetTorsoID("sparky", local);
+		InitSparky.m_LegsID = table->GetLegsID("sparky");
+		m_pSparky = new cCharacter(InitSparky);
+		m_pSparky->GetControl().SetNoAutoDelete(1);
+		SetPlacement(m_pSparky, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+		m_pSparky->InitialiseObject();
 	}
 
-	m_sparkyCount++;
-	return m_sparky->m_body;
+	m_SparkyCount++;
+	return m_pSparky->m_pBody;
 }
 
 // FUNCTION: LEGORACERS2 0x47b8f0
 cStaticChar* cActorFactory::NewBossMech()
 {
-	if (!m_bossMech) {
-		m_bossMech = new cStaticChar(MechInit);
-		m_bossMech->GetControl().SetNoAutoDelete(1);
-		m_bossMech->InitialiseObject();
-		cObjectControl& flags = m_bossMech->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	if (!m_pBossMech) {
+		m_pBossMech = new cStaticChar(MechInit);
+		m_pBossMech->GetControl().SetNoAutoDelete(1);
+		m_pBossMech->InitialiseObject();
+		cObjectControl& flags = m_pBossMech->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetPhysicsSleep(1);
 	}
 
-	m_bossMechCount++;
-	return m_bossMech;
+	m_BossMechCount++;
+	return m_pBossMech;
 }
 
 // GLOBAL: LEGORACERS2 0x572ac8
@@ -158,20 +158,20 @@ sCharDesc InitAlienQueen(0, 6, 0, 0, 0, NoName);
 // FUNCTION: LEGORACERS2 0x47b990
 cSkeleton* cActorFactory::NewAlienQueen()
 {
-	if (!m_alienQueen) {
-		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
+	if (!m_pAlienQueen) {
+		cBodypartManager* table = gTheGameManager.pBodypartManager;
 		int local;
-		InitAlienQueen.m_headID = table->GetHeadID("rigel", local);
-		InitAlienQueen.m_torsoID = table->GetTorsoID("rigel", local);
-		InitAlienQueen.m_faceID = -1;
-		m_alienQueen = new cCharacter(InitAlienQueen);
-		m_alienQueen->GetControl().SetNoAutoDelete(1);
-		SetPlacement(m_alienQueen, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
-		m_alienQueen->InitialiseObject();
+		InitAlienQueen.m_HeadID = table->GetHeadID("rigel", local);
+		InitAlienQueen.m_TorsoID = table->GetTorsoID("rigel", local);
+		InitAlienQueen.m_FaceID = -1;
+		m_pAlienQueen = new cCharacter(InitAlienQueen);
+		m_pAlienQueen->GetControl().SetNoAutoDelete(1);
+		SetPlacement(m_pAlienQueen, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+		m_pAlienQueen->InitialiseObject();
 	}
 
-	m_alienQueenCount++;
-	return m_alienQueen->m_body;
+	m_AlienQueenCount++;
+	return m_pAlienQueen->m_pBody;
 }
 
 // GLOBAL: LEGORACERS2 0x572a60
@@ -180,21 +180,21 @@ sCharDesc InitRocketRacer(0, 6, 0, 0, 0, NoName);
 // FUNCTION: LEGORACERS2 0x47bae0
 cSkeleton* cActorFactory::NewRocketRacer()
 {
-	if (!m_rocketRacer) {
-		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
+	if (!m_pRocketRacer) {
+		cBodypartManager* table = gTheGameManager.pBodypartManager;
 		int local;
-		InitRocketRacer.m_headID = table->GetHeadID("rocket racer", local);
-		InitRocketRacer.m_faceID = InitRocketRacer.m_headID;
-		InitRocketRacer.m_torsoID = table->GetTorsoID("rocket racer", local);
-		InitRocketRacer.m_legsID = table->GetLegsID("rocket racer");
-		m_rocketRacer = new cCharacter(InitRocketRacer);
-		m_rocketRacer->GetControl().SetNoAutoDelete(1);
-		SetPlacement(m_rocketRacer, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
-		m_rocketRacer->InitialiseObject();
+		InitRocketRacer.m_HeadID = table->GetHeadID("rocket racer", local);
+		InitRocketRacer.m_FaceID = InitRocketRacer.m_HeadID;
+		InitRocketRacer.m_TorsoID = table->GetTorsoID("rocket racer", local);
+		InitRocketRacer.m_LegsID = table->GetLegsID("rocket racer");
+		m_pRocketRacer = new cCharacter(InitRocketRacer);
+		m_pRocketRacer->GetControl().SetNoAutoDelete(1);
+		SetPlacement(m_pRocketRacer, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+		m_pRocketRacer->InitialiseObject();
 	}
 
-	m_rocketRacerCount++;
-	return m_rocketRacer->m_body;
+	m_RocketRacerCount++;
+	return m_pRocketRacer->m_pBody;
 }
 
 // The description of the static character in slot 5 (filled by the static initialiser 0x47bc10): a
@@ -211,15 +211,15 @@ sInitSkeleton InitBerg = sInitSkeleton(
 // FUNCTION: LEGORACERS2 0x47bdf0
 cStaticChar* cActorFactory::NewBerg()
 {
-	if (!m_berg) {
-		m_berg = new cStaticChar(InitBerg);
-		m_berg->InitialiseObject();
-		cObjectControl& flags = m_berg->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	if (!m_pBerg) {
+		m_pBerg = new cStaticChar(InitBerg);
+		m_pBerg->InitialiseObject();
+		cObjectControl& flags = m_pBerg->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetNoAutoDelete(1);
 	}
 
-	m_bergCount++;
-	return m_berg;
+	m_BergCount++;
+	return m_pBerg;
 }
 
 // GLOBAL: LEGORACERS2 0x5727e8
@@ -228,19 +228,19 @@ sCharDesc InitSanister(0, 6, 0, 0, 0, NoName);
 // FUNCTION: LEGORACERS2 0x47be70
 cSkeleton* cActorFactory::NewSanister()
 {
-	if (!m_sanister) {
-		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
+	if (!m_pSanister) {
+		cBodypartManager* table = gTheGameManager.pBodypartManager;
 		int local;
-		InitSanister.m_headID = table->GetHeadID("sam sanister", local);
-		InitSanister.m_faceID = InitSanister.m_headID;
-		InitSanister.m_torsoID = table->GetTorsoID("sam sanister", local);
-		InitSanister.m_legsID = table->GetLegsID("sam sanister");
-		m_sanister = new cCharacter(InitSanister);
-		m_sanister->GetControl().SetNoAutoDelete(1);
-		SetPlacement(m_sanister, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
-		m_sanister->InitialiseObject();
+		InitSanister.m_HeadID = table->GetHeadID("sam sanister", local);
+		InitSanister.m_FaceID = InitSanister.m_HeadID;
+		InitSanister.m_TorsoID = table->GetTorsoID("sam sanister", local);
+		InitSanister.m_LegsID = table->GetLegsID("sam sanister");
+		m_pSanister = new cCharacter(InitSanister);
+		m_pSanister->GetControl().SetNoAutoDelete(1);
+		SetPlacement(m_pSanister, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+		m_pSanister->InitialiseObject();
 	}
 
-	m_sanisterCount++;
-	return m_sanister->m_body;
+	m_SanisterCount++;
+	return m_pSanister->m_pBody;
 }

@@ -10,26 +10,26 @@ class cObject;
 struct sInitFlare {
 	sInitFlare()
 	{
-		m_attach = 0;
-		m_color = cBGRA(0xffffffffu);
-		m_size = 0.5f;
-		m_texture = 0;
+		m_pAttach = 0;
+		m_Color = cBGRA(0xffffffffu);
+		m_Size = 0.5f;
+		m_Texture = 0;
 	}
 
-	Vector m_pos;            // 0x00 position, or offset from m_attach
-	cObject* m_attach;      // 0x0c object the flare follows (0: fixed position)
-	cBGRA m_color;          // 0x10
-	float m_size;           // 0x14
-	int m_texture;          // 0x18 index into cEffectFlares::m_textures
+	Vector m_Pos;            // 0x00 position, or offset from m_attach
+	cObject* m_pAttach;      // 0x0c object the flare follows (0: fixed position)
+	cBGRA m_Color;          // 0x10
+	float m_Size;           // 0x14
+	int m_Texture;          // 0x18 index into cEffectFlares::m_textures
 };
 
 // One flare. PS2 sFlareContainer (DWARF: pFlare, pParent, Position, Colour cBGRA).
 // SIZE 0x18
 struct sFlareContainer {
-	cParticle* m_node; // 0x00
-	cObject* m_attach;        // 0x04
-	Vector m_offset;           // 0x08
-	cBGRA m_color;     // 0x14
+	cParticle* m_pNode; // 0x00
+	cObject* m_pAttach;        // 0x04
+	Vector m_Offset;           // 0x08
+	cBGRA m_Color;     // 0x14
 };
 
 // PS2 names the type; the enumerators are ours.
@@ -42,7 +42,7 @@ enum FlareEnum { tFlareBH = 0, tFlareLight = 1, tFlareFloaty = 2 }; // count: PS
 // VTABLE: LEGORACERS2 0x532cd8
 class cEffectFlares : public cEffectRenderer {
 public:
-	cEffectFlares() : m_count(0) {}
+	cEffectFlares() : m_Active(0) {}
 
 	void Initialise();        // init
 	int Update();         // VTable0x04: update
@@ -57,9 +57,9 @@ public:
 	void SetBrightness(int p_handle, float p_alpha); // fade a flare
 	void PositionFlareAtParent(sFlareContainer* p_entry);     // follow the attached object
 
-	sFlareContainer m_entries[0x100]; // 0x0004
-	int m_count;                  // 0x1804
-	int m_textures[3];            // 0x1808
+	sFlareContainer m_Flares[0x100]; // 0x0004
+	int m_Active;                  // 0x1804
+	int m_Texture[3];            // 0x1808
 	int m_Checking;              // 0x1814
 };
 

@@ -62,7 +62,7 @@ public:
 
 // FUNCTION: LEGORACERS2 0x4395b0
 cBonusVortex::cBonusVortex(sInitBonusVortex* p_desc)
-	: cGeneralStatic(9, p_desc), m_vortexIndex(p_desc->m_vortexIndex), m_bonusGame(-2), m_active(0)
+	: cGeneralStatic(9, p_desc), m_VortexIndex(p_desc->m_VortexIndex), m_BonusGame(-2), m_Active(0)
 {
 }
 
@@ -81,22 +81,22 @@ void cBonusVortex::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			nameA[53] = (char) ((i + 1) / 10) + '0';
 			nameA[54] = (char) ((i + 1) % 10) + '0';
-			m_funnelTex[i] = gpRenderer->LoadTexture(nameA, tMapTypeBase, -1, 1, 1);
+			m_FunnelTex[i] = gpRenderer->LoadTexture(nameA, tMapTypeBase, -1, 1, 1);
 		}
 
 		char nameB[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			nameB[54] = (char) ((i + 1) / 10) + '0';
 			nameB[55] = (char) ((i + 1) % 10) + '0';
-			m_coneTex[i] = gpRenderer->LoadTexture(nameB, tMapTypeBase, -1, 1, 1);
+			m_ConeTex[i] = gpRenderer->LoadTexture(nameB, tMapTypeBase, -1, 1, 1);
 		}
 	}
 
 	cGeneralStatic::InitialiseObject();
 
-	int r = ((cStoryManager*) gTheGameManager.m_pStoryManager)->IsBonusVortexActive(this);
+	int r = ((cStoryManager*) gTheGameManager.pStoryManager)->IsBonusVortexActive(this);
 	int active = r != -2;
-	m_bonusGame = r;
+	m_BonusGame = r;
 
 	sOilColour colA;
 	sOilColour colB;
@@ -117,87 +117,87 @@ void cBonusVortex::InitialiseObject()
 
 	// The same colour with alpha 0 (the outer edge of the funnel).
 	sOilColour colAClear = colA;
-	colAClear.m_a = 0;
+	colAClear.m_A = 0;
 
 	int ring;
 	int n;
 	for (ring = 0; ring < 5; ring++) {
 		for (n = 0; n < 16; n++) {
-			m_funnel[ring * 16 + n].m_texture = m_funnelTex[0];
-			m_funnel[ring * 16 + n].m_v[0].m_uv[0].m_x = 0.0f;
-			m_funnel[ring * 16 + n].m_v[1].m_uv[0].m_x = 1.0f;
-			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_x = 0.0f;
-			m_funnel[ring * 16 + n].m_v[3].m_uv[0].m_x = 1.0f;
-			m_funnel[ring * 16 + n].m_v[0].m_uv[0].m_y = 0.0f;
-			m_funnel[ring * 16 + n].m_v[1].m_uv[0].m_y = 0.0f;
-			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_y = 1.0f;
-			m_funnel[ring * 16 + n].m_v[3].m_uv[0].m_y = 1.0f;
-			m_funnel[ring * 16 + n].m_blend = 1;
-			m_funnel[ring * 16 + n].m_v[0].m_colour = colA;
-			m_funnel[ring * 16 + n].m_v[1].m_colour = colA;
-			m_funnel[ring * 16 + n].m_v[2].m_colour = colA;
-			m_funnel[ring * 16 + n].m_v[3].m_colour = colA;
+			m_Funnel[ring * 16 + n].m_Texture = m_FunnelTex[0];
+			m_Funnel[ring * 16 + n].m_V[0].m_Uv[0].m_X = 0.0f;
+			m_Funnel[ring * 16 + n].m_V[1].m_Uv[0].m_X = 1.0f;
+			m_Funnel[ring * 16 + n].m_V[2].m_Uv[0].m_X = 0.0f;
+			m_Funnel[ring * 16 + n].m_V[3].m_Uv[0].m_X = 1.0f;
+			m_Funnel[ring * 16 + n].m_V[0].m_Uv[0].m_Y = 0.0f;
+			m_Funnel[ring * 16 + n].m_V[1].m_Uv[0].m_Y = 0.0f;
+			m_Funnel[ring * 16 + n].m_V[2].m_Uv[0].m_Y = 1.0f;
+			m_Funnel[ring * 16 + n].m_V[3].m_Uv[0].m_Y = 1.0f;
+			m_Funnel[ring * 16 + n].m_Blend = 1;
+			m_Funnel[ring * 16 + n].m_V[0].m_Colour = colA;
+			m_Funnel[ring * 16 + n].m_V[1].m_Colour = colA;
+			m_Funnel[ring * 16 + n].m_V[2].m_Colour = colA;
+			m_Funnel[ring * 16 + n].m_V[3].m_Colour = colA;
 		}
 	}
 
 	// The outermost ring fades out.
 	for (i = 64; i < 80; i++) {
-		m_funnel[i].m_v[3].m_colour = colAClear;
-		m_funnel[i].m_v[2].m_colour = colAClear;
+		m_Funnel[i].m_V[3].m_Colour = colAClear;
+		m_Funnel[i].m_V[2].m_Colour = colAClear;
 	}
 
 	sOilColour clear;
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
-	clear.m_r = clear.m_g = clear.m_b = clear.m_a = zero;
+	clear.m_R = clear.m_G = clear.m_B = clear.m_A = zero;
 
 	for (ring = 0; ring < 5; ring++) {
-		sOilQuad* q = &m_cone[ring * 6];
+		sOilQuad* q = &m_Cone[ring * 6];
 		for (i = 0; i < 6; i++, q++) {
-			q->m_texture = m_coneTex[i];
-			memset(&q->m_v[0].m_uv[0], 0, 8);
-			q->m_v[1].m_uv[0].m_x = 1.0f;
-			q->m_v[2].m_uv[0].m_x = 0.0f;
-			q->m_v[3].m_uv[0].m_x = 1.0f;
-			q->m_v[1].m_uv[0].m_y = 0.0f;
-			q->m_v[2].m_uv[0].m_y = 1.0f;
-			q->m_v[3].m_uv[0].m_y = 1.0f;
-			q->m_blend = 2;
-			q->m_v[0].m_colour = colB;
-			q->m_v[1].m_colour = colB;
-			q->m_v[2].m_colour = colB;
-			q->m_v[3].m_colour = colB;
+			q->m_Texture = m_ConeTex[i];
+			memset(&q->m_V[0].m_Uv[0], 0, 8);
+			q->m_V[1].m_Uv[0].m_X = 1.0f;
+			q->m_V[2].m_Uv[0].m_X = 0.0f;
+			q->m_V[3].m_Uv[0].m_X = 1.0f;
+			q->m_V[1].m_Uv[0].m_Y = 0.0f;
+			q->m_V[2].m_Uv[0].m_Y = 1.0f;
+			q->m_V[3].m_Uv[0].m_Y = 1.0f;
+			q->m_Blend = 2;
+			q->m_V[0].m_Colour = colB;
+			q->m_V[1].m_Colour = colB;
+			q->m_V[2].m_Colour = colB;
+			q->m_V[3].m_Colour = colB;
 			if (i == 0) {
-				q->m_v[2].m_colour = clear;
-				q->m_v[0].m_colour = clear;
+				q->m_V[2].m_Colour = clear;
+				q->m_V[0].m_Colour = clear;
 			}
 			else if (i == 5) {
-				q->m_v[3].m_colour = clear;
-				q->m_v[1].m_colour = clear;
+				q->m_V[3].m_Colour = clear;
+				q->m_V[1].m_Colour = clear;
 			}
 		}
 	}
 
 	Vector* pos = GetPos();
-	m_pos = *pos;
-	m_pos.m_y = m_pos.m_y - 3.5f;
-	m_scale = c_unk0x530b98;
-	m_phase = 0.0f;
-	m_frame = 0;
-	m_angleA = 0.0f;
-	m_angleB = 0.0f;
-	m_angleC = 0.0f;
+	m_Pos = *pos;
+	m_Pos.m_y = m_Pos.m_y - 3.5f;
+	m_Scale = c_unk0x530b98;
+	m_Phase = 0.0f;
+	m_Frame = 0;
+	m_AngleA = 0.0f;
+	m_AngleB = 0.0f;
+	m_AngleC = 0.0f;
 
 	for (i = 4; i >= 0; i--) {
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		m_whisp[i] = rnd->m_float1.GetScaledRand(g_pi + g_pi);
+		m_Whisp[i] = rnd->m_Float1.GetScaledRand(g_pi + g_pi);
 	}
 
 	SwitchVisOnOff(active);
 	if (active != 0) {
-		m_active = 1;
+		m_Active = 1;
 	}
 	else {
-		m_active = 0;
+		m_Active = 0;
 	}
 }
 
@@ -206,7 +206,7 @@ void cBonusVortex::ShutDownObject()
 {
 	cGeneralStatic::ShutDownObject();
 
-	int* tex = &m_coneTex[5];
+	int* tex = &m_ConeTex[5];
 	int i = 6;
 	do {
 		gpRenderer->UnloadTexture(*tex, 1);
@@ -214,7 +214,7 @@ void cBonusVortex::ShutDownObject()
 		i--;
 	} while (i != 0);
 
-	tex = &m_funnelTex[15];
+	tex = &m_FunnelTex[15];
 	i = 16;
 	do {
 		gpRenderer->UnloadTexture(*tex, 1);
@@ -226,21 +226,21 @@ void cBonusVortex::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x439a20
 int cBonusVortex::UpdateObject(float p_time)
 {
-	if (m_active) {
-		m_angleB = p_time + p_time + m_angleB;
-		m_angleA = p_time * 0.5f + m_angleA;
-		m_angleC = p_time * 2.6f + m_angleC;
-		m_phase = p_time * 60.0f + m_phase;
-		if (m_phase > 1.0f) {
-			m_phase = m_phase - 1.0f;
-			m_frame++;
-			if (m_frame >= 16) {
-				m_frame = 0;
+	if (m_Active) {
+		m_AngleB = p_time + p_time + m_AngleB;
+		m_AngleA = p_time * 0.5f + m_AngleA;
+		m_AngleC = p_time * 2.6f + m_AngleC;
+		m_Phase = p_time * 60.0f + m_Phase;
+		if (m_Phase > 1.0f) {
+			m_Phase = m_Phase - 1.0f;
+			m_Frame++;
+			if (m_Frame >= 16) {
+				m_Frame = 0;
 			}
 		}
 
 		int i = 4;
-		float* w = &m_whisp[4];
+		float* w = &m_Whisp[4];
 		do {
 			float sign;
 			if (i & 1) {
@@ -263,10 +263,10 @@ int cBonusVortex::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x439b10
 int cBonusVortex::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	if (m_active == 1) {
-		cObject* other = p_contact->m_objects[0]->m_owner;
+	if (m_Active == 1) {
+		cObject* other = p_contact->m_Objects[0]->pOwner;
 		if (this == other) {
-			other = p_contact->m_objects[1]->m_owner;
+			other = p_contact->m_Objects[1]->pOwner;
 		}
 
 		other->ProcessMessage(g_hitABonusVortex, this);
@@ -288,8 +288,8 @@ void cObject::SwitchVisOnOff(int p_param)
 // FUNCTION: LEGORACERS2 0x439bd0
 void cBonusVortex::Render()
 {
-	if (m_active && (m_pRenderObject == 0 || IsVisible())) {
-		Vector centre = m_pos;
+	if (m_Active && (pRenderObject == 0 || IsVisible())) {
+		Vector centre = m_Pos;
 
 		static cVortexVector WhorlCentreLevels[6];
 		static cVortexVector WhorlPoints[6][16];
@@ -300,22 +300,22 @@ void cBonusVortex::Render()
 		for (i = 0; i < 6; i++) {
 			float fi = (float) i;
 			float r = (float) (i + 1) * 0.2f;
-			float a = fi * 0.6f + m_angleA;
+			float a = fi * 0.6f + m_AngleA;
 			WhorlCentreLevels[i].m_x = cosf(a) * r;
 			WhorlCentreLevels[i].m_z = sinf(a) * r;
-			WhorlCentreLevels[i].m_y = fi * m_scale * 0.8f;
+			WhorlCentreLevels[i].m_y = fi * m_Scale * 0.8f;
 			WhorlCentreLevels[i] += centre;
 		}
 
 		// Around each point a ring of 16 points; around the first five also a cone.
-		float scale = m_scale;
+		float scale = m_Scale;
 		for (i = 0; i < 6; i++) {
 			Vector* c = &WhorlCentreLevels[i];
-			float* w = &m_whisp[i];
+			float* w = &m_Whisp[i];
 			float radius = scale * 1.5f;
 			scale = scale * 1.2f;
-			float aB = m_angleB;
-			float aC = m_angleC;
+			float aB = m_AngleB;
+			float aC = m_AngleC;
 			Vector* p = WhorlPoints[i];
 			int n;
 			for (n = 0; n < 16; n++) {
@@ -331,7 +331,7 @@ void cBonusVortex::Render()
 				Vector* p = CirclePoints[i * 7];
 				float r2 = radius * 1.1f + 0.2f;
 				float aW = *w;
-				float aY = m_angleC;
+				float aY = m_AngleC;
 				float lift = r2 * 0.2f;
 				float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
 				for (n = 0; n < 7; n++) {
@@ -351,33 +351,33 @@ void cBonusVortex::Render()
 		// The funnel: five bands of 16 quads between neighbouring rings.
 		int r;
 		for (r = 0; r < 5; r++) {
-			sOilQuad* quad = &m_funnel[r * 16];
+			sOilQuad* quad = &m_Funnel[r * 16];
 			for (int j = 0; j < 16; j++, quad++) {
 				int next = j + 1;
 				if (next >= 16) {
 					next = 0;
 				}
-				quad->m_v[0].m_pos = WhorlPoints[r][j];
-				quad->m_v[2].m_pos = WhorlPoints[r + 1][j];
-				quad->m_v[1].m_pos = WhorlPoints[r][next];
-				quad->m_v[3].m_pos = WhorlPoints[r + 1][next];
-				quad->m_texture = m_funnelTex[(m_frame + r) % 16];
+				quad->m_V[0].m_Pos = WhorlPoints[r][j];
+				quad->m_V[2].m_Pos = WhorlPoints[r + 1][j];
+				quad->m_V[1].m_Pos = WhorlPoints[r][next];
+				quad->m_V[3].m_Pos = WhorlPoints[r + 1][next];
+				quad->m_Texture = m_FunnelTex[(m_Frame + r) % 16];
 				cRenderer* renderer = gpRenderer;
-				renderer->m_caches[0]->Add(tPolygon, 0, quad, 100);
+				renderer->Caches[0]->Add(tPolygon, 0, quad, 100);
 			}
 		}
 
 		// The whisps: five cones of six quads.
 		for (r = 0; r < 5; r++) {
 			Vector* p = CirclePoints[r * 7];
-			sOilQuad* quad = &m_cone[r * 6];
+			sOilQuad* quad = &m_Cone[r * 6];
 			for (int j = 0; j < 6; j++) {
-				quad->m_v[0].m_pos = p[0];
-				quad->m_v[1].m_pos = p[2];
-				quad->m_v[2].m_pos = p[1];
-				quad->m_v[3].m_pos = p[3];
+				quad->m_V[0].m_Pos = p[0];
+				quad->m_V[1].m_Pos = p[2];
+				quad->m_V[2].m_Pos = p[1];
+				quad->m_V[3].m_Pos = p[3];
 				cRenderer* renderer = gpRenderer;
-				renderer->m_caches[0]->Add(tPolygon, 0, quad, 100);
+				renderer->Caches[0]->Add(tPolygon, 0, quad, 100);
 				quad++;
 				p += 2;
 			}

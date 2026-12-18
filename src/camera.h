@@ -40,7 +40,7 @@ struct sQuatC : public Quaternion {
 
 // Bits of sInitCamera +0x60.
 struct sCameraBits {
-	unsigned int m_camera : 3;
+	unsigned int m_Camera : 3;
 	unsigned int m_b3 : 1;
 	unsigned int m_b4 : 1;
 	unsigned int m_b56 : 2;
@@ -53,22 +53,22 @@ struct sCameraBits {
 struct sInitCamera : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	sInitCamera(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
 		int p_b3, int p_b4, unsigned char p_b56, int p_b7, float p_f)
-		: sInitCObject(p_head), m_viewport(p_view)
+		: sInitCObject(p_head), m_Viewport(p_view)
 	{
-		m_rot = p_rot;
-		m_pos = p_pos;
-		m_bits.m_camera = p_camera;
-		m_bits.m_b3 = p_b3;
-		m_bits.m_b4 = p_b4;
-		m_bits.m_b56 = p_b56;
-		m_bits.m_b7 = p_b7;
+		m_Rot = p_rot;
+		m_Pos = p_pos;
+		m_Bits.m_Camera = p_camera;
+		m_Bits.m_b3 = p_b3;
+		m_Bits.m_b4 = p_b4;
+		m_Bits.m_b56 = p_b56;
+		m_Bits.m_b7 = p_b7;
 		m_unk0x64 = p_f;
 	}
 
-	cRect m_viewport;       // 0x34
-	Quaternion m_rot;       // 0x44
-	Vector m_pos;           // 0x54
-	sCameraBits m_bits;     // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_perspective
+	cRect m_Viewport;       // 0x34
+	Quaternion m_Rot;       // 0x44
+	Vector m_Pos;           // 0x54
+	sCameraBits m_Bits;     // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_perspective
 	float m_unk0x64;        // 0x64
 };
 
@@ -87,7 +87,7 @@ public:
 	// Sphere test against the world-space culling planes.
 	int FUN_inline_SphereVisible(const Vector* p_pos, float p_radius)
 	{
-		return m_transCullingPlanes.IsSphereInside(p_pos, p_radius);
+		return TransCullingPlanes.IsSphereInside(p_pos, p_radius);
 	}
 
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04: set position and rotation
@@ -120,34 +120,34 @@ public:
 	int PointAtObjectFromHost(cAtomPhysics* p_other, cAtomPhysics* p_target);
 	int PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c);
 
-	cObject* m_pTarget;        // 0x180 controller / target
-	cObject* m_pHost;        // 0x184
-	Vector m_pos;                // 0x188
-	Quaternion m_rot;                // 0x194
-	float m_fov;                // 0x1a4 degrees
-	float m_near;               // 0x1a8
-	float m_far;                // 0x1ac
-	cRect m_windowCoords;       // 0x1b0
-	int m_cameraIsActive;             // 0x1c0 frustum needs updating
-	int m_viewport;             // 0x1c4 viewport handle
-	int m_viewOverlaysType;             // 0x1c8
-	int m_bViewObjects;             // 0x1cc
-	float m_horizFOV;           // 0x1d0 horizontal field of view, radians
-	float m_vertFOV;           // 0x1d4 vertical field of view, radians
+	cObject* pTarget;        // 0x180 controller / target
+	cObject* pHost;        // 0x184
+	Vector RenderPos;                // 0x188
+	Quaternion RenderOri;                // 0x194
+	float Zoom;                // 0x1a4 degrees
+	float ZClip;               // 0x1a8
+	float ZBackClip;                // 0x1ac
+	cRect WindowCoords;       // 0x1b0
+	int CameraIsActive;             // 0x1c0 frustum needs updating
+	int Viewport;             // 0x1c4 viewport handle
+	int ViewOverlaysType;             // 0x1c8
+	int bViewObjects;             // 0x1cc
+	float HorizFOV;           // 0x1d0 horizontal field of view, radians
+	float VertFOV;           // 0x1d4 vertical field of view, radians
 	// Arrays of one: the original builds each frustum with the vector constructor iterator for its
 	// points (a plain member is expanded to nothing).
-	cCullingPlanes m_cullingPlanes; // 0x1d8 camera space
-	cCullingPlanes m_transCullingPlanes; // 0x270 world space
-	Vector m_zDirection;           // 0x308 view direction
-	int m_perspective;             // 0x314
-	int m_variableAspect;             // 0x318
-	float m_orthogonalZoom;           // 0x31c
-	float m_motionSpeed;           // 0x320 free-fly speed
-	Vector m_rotAngles;           // 0x324 free-fly angles
-	Vector m_shakeDelta;           // 0x330 position offset
-	Vector m_hostOffset;           // 0x33c offset for mode 4
-	int m_justTeleported;             // 0x348
-	int m_hasListenerAttached;             // 0x34c
+	cCullingPlanes CullingPlanes; // 0x1d8 camera space
+	cCullingPlanes TransCullingPlanes; // 0x270 world space
+	Vector ZDirection;           // 0x308 view direction
+	int Perspective;             // 0x314
+	int VariableAspect;             // 0x318
+	float OrthogonalZoom;           // 0x31c
+	float MotionSpeed;           // 0x320 free-fly speed
+	Vector RotAngles;           // 0x324 free-fly angles
+	Vector m_ShakeDelta;           // 0x330 position offset
+	Vector HostOffset;           // 0x33c offset for mode 4
+	int JustTeleported;             // 0x348
+	int m_HasListenerAttached;             // 0x34c
 };
 
 // SIZE 0x1c
@@ -171,10 +171,10 @@ public:
 			}
 
 			CamInited = 1;
-			desc->m_viewport = cRect(0, 0, 0, 0);
-			desc->m_bits.m_camera = 0;
-			desc->m_bits.m_b3 = 0;
-			desc->m_bits.m_b4 = 0;
+			desc->m_Viewport = cRect(0, 0, 0, 0);
+			desc->m_Bits.m_Camera = 0;
+			desc->m_Bits.m_b3 = 0;
+			desc->m_Bits.m_b4 = 0;
 		}
 
 		return new cCamera(desc);
@@ -189,34 +189,34 @@ public:
 			return 0;
 		}
 
-		String24* name = &((sInitCamera*) p_desc)->m_name;
+		String24* name = &((sInitCamera*) p_desc)->ObjName;
 
-		if (!strcmp(name->m_name, "Camera")) {
+		if (!strcmp(name->Name, "Camera")) {
 			*name = String24("Camera 1");
 			return 1;
 		}
 
-		if (!strcmp(name->m_name, "Camera (2)")) {
+		if (!strcmp(name->Name, "Camera (2)")) {
 			*name = String24("Camera 2");
 			return 1;
 		}
 
-		if (!strcmp(name->m_name, "Camera (3)")) {
+		if (!strcmp(name->Name, "Camera (3)")) {
 			*name = String24("Camera 3");
 			return 1;
 		}
 
-		if (!strcmp(name->m_name, "Camera (4)")) {
+		if (!strcmp(name->Name, "Camera (4)")) {
 			*name = String24("Camera 4");
 			return 1;
 		}
 
-		if (!strcmp(name->m_name, "Camera 1") || !strcmp(name->m_name, "Camera 2") ||
-			!strcmp(name->m_name, "Camera 3")) {
+		if (!strcmp(name->Name, "Camera 1") || !strcmp(name->Name, "Camera 2") ||
+			!strcmp(name->Name, "Camera 3")) {
 			return 1;
 		}
 
-		return strcmp(name->m_name, "Camera 4") == 0;
+		return strcmp(name->Name, "Camera 4") == 0;
 	}
 };
 

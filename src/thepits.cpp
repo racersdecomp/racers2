@@ -42,9 +42,9 @@ void cThePits::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x451bf0
 int cThePits::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	cObject* other = p_contact->m_objects[0]->m_owner;
+	cObject* other = p_contact->m_Objects[0]->pOwner;
 	if (this == other) {
-		other = p_contact->m_objects[1]->m_owner;
+		other = p_contact->m_Objects[1]->pOwner;
 	}
 
 	float value = 0.3f;
@@ -59,7 +59,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x451c60
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sInitGeneralStatic*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitGeneralStatic*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cThePits((sInitGeneralStatic*) p_desc);
 	}

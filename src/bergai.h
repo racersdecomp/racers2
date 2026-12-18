@@ -46,9 +46,9 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
 	int SpecialCameraControl(cCamera* p_camera, int& p_result);                         // VTable0x44: 0x43e450
 
-	sSkelFootsteps* FUN_inline_Voice() { return &m_footsteps; } // UNSURE-NAME
+	sSkelFootsteps* FUN_inline_Voice() { return &m_Footsteps; } // UNSURE-NAME
 
-	cLegoBergRacer* m_ai; // 0x39c
+	cLegoBergRacer* m_pAi; // 0x39c
 };
 
 // SIZE 0x228
@@ -68,9 +68,9 @@ public:
 	// PS2 cLegoBergRacer::GetPosition / GetOrientation (Lego Berg Racer.cpp): the Berg overrides them
 	// with cLegoRacer's bodies; the copies fold into cLegoRacer's.
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
-	Vector* GetPosition() { return &m_position; }
+	Vector* GetPosition() { return &m_Position; }
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
-	Quaternion* GetOrientation() { return &m_orientation; }
+	Quaternion* GetOrientation() { return &m_Orientation; }
 	void SetOrientation(const Quaternion& p_rot, int p_update);   // slot 24 (0x43e710)
 	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 
@@ -96,15 +96,15 @@ public:
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void HitRacerWithWeapon(int p_a, float p_b, void* p_c) {}
 
-	cBergBody* m_body;    // 0x1f4
-	cAnimMaster* m_anim; // 0x1f8
-	int m_idleAnimID;    // 0x1fc IDLE_LOOP animation. UNSURE-NAME
+	cBergBody* m_pBody;    // 0x1f4
+	cAnimMaster* m_pAnim; // 0x1f8
+	int m_IdleAnimID;    // 0x1fc IDLE_LOOP animation. UNSURE-NAME
 	int m_unk0x200;      // 0x200
-	int m_runAnimID;     // 0x204 RUN_LOOP animation. UNSURE-NAME
+	int m_RunAnimID;     // 0x204 RUN_LOOP animation. UNSURE-NAME
 	char m_unk0x208[0x214 - 0x208];
 	Vector m_unk0x214;    // 0x214
-	float m_runScale;    // 0x220 playback speed of the run animation. UNSURE-NAME
-	float m_runBlend;    // 0x224 idle to run blend, 0 - 1. UNSURE-NAME
+	float m_RunScale;    // 0x220 playback speed of the run animation. UNSURE-NAME
+	float m_RunBlend;    // 0x224 idle to run blend, 0 - 1. UNSURE-NAME
 };
 
 #endif // BERGAI_H

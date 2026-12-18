@@ -33,7 +33,7 @@ scPartitionerInfo* scInfoList::GetInfo(int p_index)
 // FUNCTION: LEGORACERS2 0x4f51a0
 cCollisionObject* scInfoList::GetCollisionObject(int p_index)
 {
-	return GetInfo(p_index)->m_body;
+	return GetInfo(p_index)->m_pBody;
 }
 
 // FUNCTION: LEGORACERS2 0x4f51b0
@@ -62,8 +62,8 @@ int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 	int handle = m_pInfoList->AddInfo(p_item);
 	if (handle != -1) {
 		scPartitionerMobile* other = m_pMobile;
-		other->m_x.Add(p_item);
-		other->m_z.Add(p_item);
+		other->m_X.Add(p_item);
+		other->m_Z.Add(p_item);
 	}
 
 	return handle;
@@ -81,12 +81,12 @@ int scPartitioner::RemoveMobile(scPartitionerInfo* p_item)
 {
 	scPartitionerMobile* other = m_pMobile;
 
-	if (p_item->m_nodeX) {
-		other->m_x.Remove(p_item->m_nodeX);
+	if (p_item->m_pNodeX) {
+		other->m_X.Remove(p_item->m_pNodeX);
 	}
 
-	if (p_item->m_nodeZ) {
-		other->m_z.Remove(p_item->m_nodeZ);
+	if (p_item->m_pNodeZ) {
+		other->m_Z.Remove(p_item->m_pNodeZ);
 	}
 
 	return m_pInfoList->Remove(p_item);
@@ -102,14 +102,14 @@ void scPartitioner::UpdateStatic(scPartitionerInfo* p_item)
 void scPartitioner::UpdateMobile(scPartitionerInfo* p_item)
 {
 	scPartitionerMobile* other = m_pMobile;
-	other->m_x.Update(p_item->m_nodeX);
-	other->m_z.Update(p_item->m_nodeZ);
+	other->m_X.Update(p_item->m_pNodeX);
+	other->m_Z.Update(p_item->m_pNodeZ);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5370
 void scPartitioner::Intersect()
 {
-	pCollisionManager->m_count = 0;
+	pCollisionManager->m_Count = 0;
 	m_pStatic->Intersect(m_pMobile);
 	m_pMobile->Update();
 }
@@ -130,7 +130,7 @@ int scPartitioner::RayIntersect(const Vector& p_start, const Vector& p_end, cCol
 	dir.m_x -= p_start.m_x;
 	dir.m_y -= p_start.m_y;
 	dir.m_z -= p_start.m_z;
-	p_result.m_depth = 1.0f;
+	p_result.m_Depth = 1.0f;
 	int hitMobile = m_pMobile->RayIntersect(&volume, p_start, dir, p_result);
 	int hitStatic = m_pStatic->RayIntersect(&volume, &p_start, &dir, p_result);
 	return hitMobile | hitStatic;

@@ -41,19 +41,19 @@ public:
 	void RemoveMinifigAndUpdateScore();
 	void PingThePassengerOutOfTheTaxi();
 
-	cBonusPerson* m_targets[16]; // 0x15c drop-off targets, one per passenger. UNSURE-NAME
+	cBonusPerson* m_Targets[16]; // 0x15c drop-off targets, one per passenger. UNSURE-NAME
 	char m_unk0x19c[0x1a0 - 0x19c]; // 0x19c
 	int m_unk0x1a0;                 // 0x1a0 only ever cleared
-	float m_stateTime;              // 0x1a4 time in the pick-up / drop-off state. UNSURE-NAME
-	float m_ejectedTime;            // 0x1a8 countdown after the passenger is knocked out. UNSURE-NAME
-	cBonusSound* m_pickupEvents;    // 0x1ac "pickup%i" event list. UNSURE-NAME
-	cBonusSound* m_dropoffEvents;   // 0x1b0 "dropoff%i" event list. UNSURE-NAME
-	int m_stateStep;                // 0x1b4 0: start the event, 1: wait for it to end. UNSURE-NAME
-	int m_personState[16];          // 0x1b8 0 waiting, 1 knocked out, 2 picked up, 3 being dropped off. UNSURE-NAME
-	int m_passenger;                // 0x1f8 current person, -1 for none. UNSURE-NAME
-	float m_blinkTime;              // 0x1fc blink timer of the target dot. UNSURE-NAME
-	int m_taxiState;                // 0x200 eTaxiState. UNSURE-NAME
-	int m_nearestPerson;            // 0x204 waiting person in reach, -1 for none. UNSURE-NAME
+	float m_StateTime;              // 0x1a4 time in the pick-up / drop-off state. UNSURE-NAME
+	float m_EjectedTime;            // 0x1a8 countdown after the passenger is knocked out. UNSURE-NAME
+	cBonusSound* m_pPickupEvents;    // 0x1ac "pickup%i" event list. UNSURE-NAME
+	cBonusSound* m_pDropoffEvents;   // 0x1b0 "dropoff%i" event list. UNSURE-NAME
+	int m_StateStep;                // 0x1b4 0: start the event, 1: wait for it to end. UNSURE-NAME
+	int m_PersonState[16];          // 0x1b8 0 waiting, 1 knocked out, 2 picked up, 3 being dropped off. UNSURE-NAME
+	int m_Passenger;                // 0x1f8 current person, -1 for none. UNSURE-NAME
+	float m_BlinkTime;              // 0x1fc blink timer of the target dot. UNSURE-NAME
+	int m_TaxiState;                // 0x200 eTaxiState. UNSURE-NAME
+	int m_NearestPerson;            // 0x204 waiting person in reach, -1 for none. UNSURE-NAME
 };
 
 #endif // BONUSPEOPLE_H

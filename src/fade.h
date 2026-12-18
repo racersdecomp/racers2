@@ -17,7 +17,7 @@ enum eScreenFadeMode {
 class cEffectScreenFades {
 public:
 	// Constructed inline by cSecondaryEffectsManager (its m_unk0x58).
-	cEffectScreenFades() : m_mode(0), m_sprite(0), m_speed(1.0f) {}
+	cEffectScreenFades() : m_State(0), m_pOverlay(0), m_Speed(1.0f) {}
 	~cEffectScreenFades() {}
 
 	void Initialise();                        // m_mode = 0 (PS2 name; FOLDED 0x40b340)
@@ -27,12 +27,12 @@ public:
 	void Update(float p_dt);                 // advance the fade
 	void ScreenFade(int p_mode, float p_time);   // 0 off, 1 black, 2 fade in, 3 fade out
 
-	int m_mode;            // 0x00 0 idle, 2 fading in, 3 fading out
-	cOverlay* m_sprite; // 0x04
-	float m_elapsed;       // 0x08
-	float m_duration;      // 0x0c
-	float m_rate;          // 0x10 1 / m_duration
-	float m_speed;         // 0x14 time scale
+	int m_State;            // 0x00 0 idle, 2 fading in, 3 fading out
+	cOverlay* m_pOverlay; // 0x04
+	float m_Timer;       // 0x08
+	float m_MaxTime;      // 0x0c
+	float m_invMaxTime;          // 0x10 1 / m_duration
+	float m_Speed;         // 0x14 time scale
 public: // PS2 method names
 };
 

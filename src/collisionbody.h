@@ -40,9 +40,9 @@ public:
 	// dead call sites still count toward the caller's inline budget.
 	void Draw(const scPhysics* p_physics) const {}
 
-	Vector m_centre;  // 0x00
-	Vector m_axis[3]; // 0x0c
-	Vector m_half;    // 0x30
+	Vector m_Centre;  // 0x00
+	Vector m_Axis[3]; // 0x0c
+	Vector m_Half;    // 0x30
 };
 
 // Position and orientation.
@@ -57,36 +57,36 @@ public:
 
 	void FUN_inline_Set(const Vector& p_pos, const Matrix& p_rot)
 	{
-		m_pos = p_pos;
-		m_rot = p_rot;
+		m_Pos = p_pos;
+		m_Rot = p_rot;
 	}
 
 	// this = inverse(p_other)
 	void FUN_inline_Invert(const scPhysics& p_other)
 	{
-		m_rot.Transpose(p_other.m_rot);
-		m_pos = p_other.m_pos;
-		m_pos *= m_rot;
-		m_pos *= -1.0f;
+		m_Rot.Transpose(p_other.m_Rot);
+		m_Pos = p_other.m_Pos;
+		m_Pos *= m_Rot;
+		m_Pos *= -1.0f;
 	}
 
 	void FUN_inline_Transform(Vector& p_v) const
 	{
-		p_v *= m_rot;
-		p_v += m_pos;
+		p_v *= m_Rot;
+		p_v += m_Pos;
 	}
 
 	// this = parent * local
 	void FUN_inline_Combine(const scPhysics& p_parent, const scPhysics& p_local)
 	{
-		m_pos = p_local.m_pos;
-		m_pos *= p_parent.m_rot;
-		m_rot.GetMatMul(p_parent.m_rot, p_local.m_rot);
-		m_pos += p_parent.m_pos;
+		m_Pos = p_local.m_Pos;
+		m_Pos *= p_parent.m_Rot;
+		m_Rot.GetMatMul(p_parent.m_Rot, p_local.m_Rot);
+		m_Pos += p_parent.m_Pos;
 	}
 
-	Vector m_pos;     // 0x00
-	Matrix m_rot; // 0x0c
+	Vector m_Pos;     // 0x00
+	Matrix m_Rot; // 0x0c
 };
 
 // Debug-draw hooks (PS2 scDebug Output.cpp .sbss, in this order): the pair scCollisionManager::Intersect is testing
@@ -120,10 +120,10 @@ public:
 	int ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out);           // contacts with a box
 
 	// UNSURE-NAME
-	scAABBtree* m_tree;    // 0x00 the hull (Allocate p_tree)
-	scTerrain* m_terrain;  // 0x04 the terrain hull instance (Allocate p_terrain; scShape(cTerrain2*) builds it)
-	scSphere* m_spheres;   // 0x08 m_numSpheres spheres (PS2: scShape.cpp constructs scSphere[])
-	scOBox* m_boxes;       // 0x0c m_numBoxes boxes
+	scAABBtree* m_pTree;    // 0x00 the hull (Allocate p_tree)
+	scTerrain* m_pTerrain;  // 0x04 the terrain hull instance (Allocate p_terrain; scShape(cTerrain2*) builds it)
+	scSphere* m_pSpheres;   // 0x08 m_numSpheres spheres (PS2: scShape.cpp constructs scSphere[])
+	scOBox* m_pBoxes;       // 0x0c m_numBoxes boxes
 	int m_numSpheres;      // 0x10
 	int m_numBoxes;        // 0x14
 };
@@ -148,39 +148,39 @@ public:
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int& p_count); // create the sub-bodies
 	scPhysics* GetPhysics(int p_index) const;                   // placement of a sub-body
 
-	scPhysics* m_physics;    // 0x00 placements PS2? Physics
-	int* m_shellIndices;        // 0x04 index into m_shells of each sub-body UNSURE-NAME
+	scPhysics* m_pPhysics;    // 0x00 placements PS2? Physics
+	int* m_pShellIndices;        // 0x04 index into m_shells of each sub-body UNSURE-NAME
 	int m_numChildren;          // 0x08 number of sub-bodies UNSURE-NAME
-	cCollisionShell** m_shells;    // 0x0c the models of the sub-bodies UNSURE-NAME
+	cCollisionShell** m_ppShells;    // 0x0c the models of the sub-bodies UNSURE-NAME
 	int m_numShells;            // 0x10 UNSURE-NAME
 };
 
 // Bounding sphere radius and box corners of a model: the data of scBoundingVolume. It must be a separate
 // base, not flat members. UNSURE-NAME
 struct sBoundingVolumeData {
-	float m_radius; // 0x00
-	Vector m_min;    // 0x04
-	Vector m_max;    // 0x10
+	float m_Radius; // 0x00
+	Vector m_Min;    // 0x04
+	Vector m_Max;    // 0x10
 };
 
 // Bounds of a collision shell, built from the box's min and max corners.
 struct scBoundingVolume : public sBoundingVolumeData {
 	scBoundingVolume()
 	{
-		m_radius = 0;
-		m_min.m_x = m_max.m_x = m_min.m_y = m_max.m_y = m_min.m_z = m_max.m_z = 0;
+		m_Radius = 0;
+		m_Min.m_x = m_Max.m_x = m_Min.m_y = m_Max.m_y = m_Min.m_z = m_Max.m_z = 0;
 	}
 	scBoundingVolume(const Vector& p_min, const Vector& p_max)
 	{
-		m_max = p_max;
-		m_min = p_min;
+		m_Max = p_max;
+		m_Min = p_min;
 
-		Vector centre = m_max;
-		centre += m_min;
+		Vector centre = m_Max;
+		centre += m_Min;
 		centre *= 0.5f;
 
-		Vector half = m_max;
-		half -= m_min;
+		Vector half = m_Max;
+		half -= m_Min;
 		half *= 0.5f;
 
 		float maxSq = -1e6f;
@@ -205,7 +205,7 @@ struct scBoundingVolume : public sBoundingVolumeData {
 			}
 		}
 
-		m_radius = sqrtf(maxSq);
+		m_Radius = sqrtf(maxSq);
 	}
 };
 
@@ -227,10 +227,10 @@ public:
 	char* Write(char* p_dst, int& p_size, int p_arg);  // pack (hullpack.cpp)
 	int RayIntersect(Vector* p_start, Vector* p_dir, cCollisionInfo* p_out);
 
-	int m_type;                   // 0x00 0x82 UNSURE-NAME
-	scShape m_shape;         // 0x04 UNSURE-NAME
-	scBoundingVolume m_bounds;  // 0x1c
-	scChilds m_childs;        // 0x38 UNSURE-NAME
+	int m_Type;                   // 0x00 0x82 UNSURE-NAME
+	scShape m_Shape;         // 0x04 UNSURE-NAME
+	scBoundingVolume m_Bounds;  // 0x1c
+	scChilds m_Childs;        // 0x38 UNSURE-NAME
 	int m_unk0x4c;                // 0x4c
 };
 
@@ -276,53 +276,53 @@ public:
 	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)
 
 	// Bounding-sphere radius of the shell.
-	float GetRadius() const { return m_model->m_bounds.m_radius; }
+	float GetRadius() const { return m_pModel->m_Bounds.m_Radius; }
 
 	void FUN_inline_UpdatePriority()
 	{
-		m_priority = 0;
-		if (m_model) {
-			if (m_indexAndFlags & 0x80000000) {
-				m_priority = 0;
+		m_Priority = 0;
+		if (m_pModel) {
+			if (m_IndexAndFlags & 0x80000000) {
+				m_Priority = 0;
 			}
 			else {
-				if (m_model->m_shape.m_terrain) {
-					m_priority = 100000000;
+				if (m_pModel->m_Shape.m_pTerrain) {
+					m_Priority = 100000000;
 				}
-				if (m_model->m_shape.m_tree) {
-					m_priority += 100000;
+				if (m_pModel->m_Shape.m_pTree) {
+					m_Priority += 100000;
 				}
-				m_priority += m_model->m_shape.m_numSpheres;
-				m_priority += m_model->m_shape.m_numBoxes * 8;
+				m_Priority += m_pModel->m_Shape.m_numSpheres;
+				m_Priority += m_pModel->m_Shape.m_numBoxes * 8;
 			}
 		}
 	}
 
-	cCollisionShell* m_model;          // 0x00
-	scPhysics m_placement;       // 0x04
-	cAtomPhysics* m_owner;              // 0x34
+	cCollisionShell* m_pModel;          // 0x00
+	scPhysics m_Placement;       // 0x04
+	cAtomPhysics* m_pOwner;              // 0x34
 	int m_unk0x38;                  // 0x38
-	int IsLinked() const { return m_partitionerInfo.m_index != -1; } // UNSURE-NAME
-	void SetFixed() { m_indexAndFlags |= 0x80000000; }
-	scPartitionerInfo m_partitionerInfo; // 0x3c UNSURE-NAME
+	int IsLinked() const { return m_PartitionerInfo.m_Index != -1; } // UNSURE-NAME
+	void SetFixed() { m_IndexAndFlags |= 0x80000000; }
+	scPartitionerInfo m_PartitionerInfo; // 0x3c UNSURE-NAME
 	sUnk0x70 m_unk0x70;             // 0x70
-	cCollisionObject* m_parent;         // 0x84
+	cCollisionObject* m_pParent;         // 0x84
 	union {
 		union {
-			unsigned int m_indexAndFlags; // 0x88 bit 31: priority fixed; low bits: index in the parent UNSURE-NAME
+			unsigned int m_IndexAndFlags; // 0x88 bit 31: priority fixed; low bits: index in the parent UNSURE-NAME
 			struct {                    // the same word as bit fields (scChilds::AddCollisionObjects writes the index so)
-				unsigned int m_index : 31;
-				unsigned int m_fixed : 1;
+				unsigned int m_Index : 31;
+				unsigned int m_Fixed : 1;
 			};
 		};
 		struct {                    // the same word as the constructor writes it
-			unsigned int m_index : 31;
-			unsigned int m_fixed : 1;
+			unsigned int m_Index : 31;
+			unsigned int m_Fixed : 1;
 		};
 	};
-	cCollisionObject** m_children;      // 0x8c
+	cCollisionObject** m_ppChildren;      // 0x8c
 	int m_numChildren;              // 0x90
-	int m_priority;                 // 0x94
+	int m_Priority;                 // 0x94
 };
 
 // The packed / unpacked model block that the model resource keeps (model.h) and the collision

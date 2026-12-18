@@ -11,29 +11,29 @@
 #pragma pack(push, 1)
 // SIZE 0x12
 struct sTgaHeader {
-	unsigned char m_idLength;      // 0x00
-	unsigned char m_colourMapType; // 0x01
-	unsigned char m_imageType;     // 0x02 1 palettised, 2 true colour, 3 grey
-	unsigned short m_mapFirst;     // 0x03
-	unsigned short m_mapLength;    // 0x05
-	unsigned char m_mapEntrySize;  // 0x07 bits
-	unsigned short m_xOrigin;      // 0x08
-	unsigned short m_yOrigin;      // 0x0a
-	short m_width;                 // 0x0c
-	short m_height;                // 0x0e
-	unsigned char m_bpp;           // 0x10
-	unsigned char m_descriptor;    // 0x11
+	unsigned char m_IdLength;      // 0x00
+	unsigned char m_ColourMapType; // 0x01
+	unsigned char m_ImageType;     // 0x02 1 palettised, 2 true colour, 3 grey
+	unsigned short m_MapFirst;     // 0x03
+	unsigned short m_MapLength;    // 0x05
+	unsigned char m_MapEntrySize;  // 0x07 bits
+	unsigned short m_XOrigin;      // 0x08
+	unsigned short m_YOrigin;      // 0x0a
+	short m_Width;                 // 0x0c
+	short m_Height;                // 0x0e
+	unsigned char m_Bpp;           // 0x10
+	unsigned char m_Descriptor;    // 0x11
 };
 #pragma pack(pop)
 
 // The extension block in the image-ID field ("AIF1").
 // SIZE 0x14
 struct sTgaMipInfo {
-	int m_magic;  // 0x00 'AIF1'
-	int m_levels; // 0x04 mip levels
-	int m_flag9;  // 0x08
-	int m_flag10; // 0x0c
-	int m_flag11; // 0x10
+	int m_Magic;  // 0x00 'AIF1'
+	int m_Levels; // 0x04 mip levels
+	int m_Flag9;  // 0x08
+	int m_Flag10; // 0x0c
+	int m_Flag11; // 0x10
 };
 
 // RGBA pixel, defined in tgargba.h (kept out of this widely included header: rule G10).
@@ -53,16 +53,16 @@ struct cBitmap {
 	// FUNCTION: LEGORACERS2 0x4c3d70
 	cBitmap()
 	{
-		m_palette = 0;
-		m_data = 0;
-		m_width = 0;
-		m_height = 0;
-		m_bpp = 0;
-		m_levels = 1;
-		m_flags.m_unk0 = 0x100;
-		m_flags.m_bit9 = 0;
-		m_flags.m_bit10 = 1;
-		m_kind = -1;
+		m_pPalette = 0;
+		m_pData = 0;
+		m_Width = 0;
+		m_Height = 0;
+		m_Bpp = 0;
+		m_Levels = 1;
+		m_Flags.m_unk0 = 0x100;
+		m_Flags.m_Bit9 = 0;
+		m_Flags.m_Bit10 = 1;
+		m_Kind = -1;
 	}
 
 	// Bytes of pixel data over all mip levels at p_bytes per pixel, 0 = from m_bpp (PS2 cBitmap::GetRequiredMemory(int),
@@ -70,12 +70,12 @@ struct cBitmap {
 	int GetRequiredMemory(int p_bytes)
 	{
 		int size = 0;
-		int levels = m_levels;
+		int levels = m_Levels;
 		if (p_bytes == 0) {
-			p_bytes = m_bpp >> 3;
+			p_bytes = m_Bpp >> 3;
 		}
 		for (int i = 0; i < levels; i++) {
-			size += (m_width >> (short) i) * (m_height >> (short) i) * p_bytes;
+			size += (m_Width >> (short) i) * (m_Height >> (short) i) * p_bytes;
 		}
 		return size;
 	}
@@ -85,50 +85,50 @@ struct cBitmap {
 	unsigned char* GetMipMapData(int p_level, int p_bytes = 0) const
 	{
 		if (p_bytes == 0) {
-			p_bytes = m_bpp >> 3;
+			p_bytes = m_Bpp >> 3;
 		}
-		if (m_levels > 1) {
+		if (m_Levels > 1) {
 			int offset = 0;
 			for (int i = 0; i < p_level; i++) {
-				offset += (m_height >> (short) i) * (m_width >> (short) i) * p_bytes;
+				offset += (m_Height >> (short) i) * (m_Width >> (short) i) * p_bytes;
 			}
-			return m_data + offset;
+			return m_pData + offset;
 		}
-		return m_data;
+		return m_pData;
 	}
 
 	// Field accessors (names not attested; inline, used by the font loader and the mip builder: inl3/fnt1 - their call
 	// sites are what makes the original call 0x4c3d70 in cFont::Load and cDisplay::CreateMipMaps, TGA-CTOR-SHARE).
-	unsigned char* GetPalette() const { return m_palette; }
-	unsigned char* GetData() const { return m_data; }
-	int GetWidth() const { return m_width; }
-	int GetHeight() const { return m_height; }
-	int GetBitsPerPixel() const { return m_bpp; }
-	int GetLevels() const { return m_levels; }
-	int GetKind() const { return m_kind; }
-	void SetPalette(unsigned char* p) { m_palette = p; }
-	void SetData(unsigned char* p) { m_data = p; }
-	void SetWidth(short p) { m_width = p; }
-	void SetHeight(short p) { m_height = p; }
-	void SetBitsPerPixel(unsigned char p) { m_bpp = p; }
-	void SetLevels(unsigned char p) { m_levels = p; }
-	void SetKind(int p) { m_kind = p; }
-	void SetPaletteSize(int p) { m_flags.m_unk0 = p; }
-	void SetFlag9(int p) { m_flags.m_bit9 = p; }
-	void SetFlag10(int p) { m_flags.m_bit10 = p; }
-	void SetFlag11(int p) { m_flags.m_bit11 = p; }
+	unsigned char* GetPalette() const { return m_pPalette; }
+	unsigned char* GetData() const { return m_pData; }
+	int GetWidth() const { return m_Width; }
+	int GetHeight() const { return m_Height; }
+	int GetBitsPerPixel() const { return m_Bpp; }
+	int GetLevels() const { return m_Levels; }
+	int GetKind() const { return m_Kind; }
+	void SetPalette(unsigned char* p) { m_pPalette = p; }
+	void SetData(unsigned char* p) { m_pData = p; }
+	void SetWidth(short p) { m_Width = p; }
+	void SetHeight(short p) { m_Height = p; }
+	void SetBitsPerPixel(unsigned char p) { m_Bpp = p; }
+	void SetLevels(unsigned char p) { m_Levels = p; }
+	void SetKind(int p) { m_Kind = p; }
+	void SetPaletteSize(int p) { m_Flags.m_unk0 = p; }
+	void SetFlag9(int p) { m_Flags.m_Bit9 = p; }
+	void SetFlag10(int p) { m_Flags.m_Bit10 = p; }
+	void SetFlag11(int p) { m_Flags.m_Bit11 = p; }
 
-	unsigned char* m_palette; // 0x00 256 RGBA entries (b, g, r, a) for m_kind 2
-	unsigned char* m_data;    // 0x04 pixels
-	short m_width;            // 0x08
-	short m_height;           // 0x0a
-	unsigned char m_bpp;      // 0x0c bits per pixel: 8, 16, 24 or 32
-	unsigned char m_levels;   // 0x0d mip levels
+	unsigned char* m_pPalette; // 0x00 256 RGBA entries (b, g, r, a) for m_kind 2
+	unsigned char* m_pData;    // 0x04 pixels
+	short m_Width;            // 0x08
+	short m_Height;           // 0x0a
+	unsigned char m_Bpp;      // 0x0c bits per pixel: 8, 16, 24 or 32
+	unsigned char m_Levels;   // 0x0d mip levels
 	union {
-		sTgaImageFlags m_flags;    // 0x0e
-		unsigned short m_flagBits; // 0x0e bit 11 (0x800; byte 0x0f bit 3): has alpha
+		sTgaImageFlags m_Flags;    // 0x0e
+		unsigned short m_FlagBits; // 0x0e bit 11 (0x800; byte 0x0f bit 3): has alpha
 	};
-	int m_kind; // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes / true colour, 2 palettised
+	int m_Kind; // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes / true colour, 2 palettised
 	void ChangeTo4BitIfPossible(); // PS2 (no PC body; return type assumed)
 };
 

@@ -17,9 +17,9 @@
 // over a one-element 8-byte array at 0x10, size 0x18): position, colour and one texture coordinate pair.
 // SIZE 0x18
 struct cPolygonVertex {
-	Vector m_pos;       // 0x00
-	cBGRA m_color;     // 0x0c
-	sPoint m_uv[1];     // 0x10
+	Vector m_Pos;       // 0x00
+	cBGRA m_Color;     // 0x0c
+	sPoint m_Uv[1];     // 0x10
 };
 
 // A quad handed to the renderer's RenderPolygon (PS2 cPS2Renderer::RenderPolygon(cPolygon&); the clouds and the
@@ -29,11 +29,11 @@ struct cPolygonVertex {
 struct cPolygon {
 	cPolygon(); // 0x46ae60
 
-	int m_type;              // 0x00 2 (as sPrimitive). UNSURE-NAME
-	int m_blend;             // 0x04 transparency mode: 6 when the description's flag is set, else 2. UNSURE-NAME
-	short m_flags;           // 0x08 0 (as sPrimitive). UNSURE-NAME
-	int m_texture;           // 0x0c
-	cPolygonVertex m_verts[4]; // 0x10
+	int m_Type;              // 0x00 2 (as sPrimitive). UNSURE-NAME
+	int m_Blend;             // 0x04 transparency mode: 6 when the description's flag is set, else 2. UNSURE-NAME
+	short m_Flags;           // 0x08 0 (as sPrimitive). UNSURE-NAME
+	int m_Texture;           // 0x0c
+	cPolygonVertex m_Verts[4]; // 0x10
 };
 
 // The camera position (the camera pointer goes through a local: the global is reloaded at every
@@ -47,12 +47,12 @@ inline Vector* FUN_inline_CameraPos()
 // One cloud.
 // SIZE 0x94
 struct sCloud {
-	float m_halfWidth;  // 0x00
-	float m_halfHeight; // 0x04
-	float m_alpha;      // 0x08
-	Vector m_pos;        // 0x0c
-	Vector m_vel;        // 0x18
-	cPolygon m_mesh;  // 0x24
+	float m_HalfWidth;  // 0x00
+	float m_HalfHeight; // 0x04
+	float m_Alpha;      // 0x08
+	Vector m_Pos;        // 0x0c
+	Vector m_Vel;        // 0x18
+	cPolygon m_Mesh;  // 0x24
 };
 
 // The description of a cClouds object. It is longer than sObjectDesc: the object keeps a copy of
@@ -64,18 +64,18 @@ struct sInitClouds : public sInitCObject {
 	{
 	}
 
-	int m_counts[3];       // 0x34 clouds per layer
+	int m_Counts[3];       // 0x34 clouds per layer
 	float m_unk0x40[3];    // 0x40 per layer
-	float m_heights[3];    // 0x4c per layer
-	float m_halfWidth;     // 0x58 largest cloud half width. UNSURE-NAME
-	float m_halfHeight;    // 0x5c largest cloud half height. UNSURE-NAME
-	float m_extent;        // 0x60
+	float m_Heights[3];    // 0x4c per layer
+	float m_HalfWidth;     // 0x58 largest cloud half width. UNSURE-NAME
+	float m_HalfHeight;    // 0x5c largest cloud half height. UNSURE-NAME
+	float m_Extent;        // 0x60
 	float m_unk0x64;       // 0x64
 	float m_unk0x68;       // 0x68
 	float m_unk0x6c;       // 0x6c
-	sFileName m_tex[2];    // 0x70
+	sFileName m_Tex[2];    // 0x70
 	int m_unk0x170;        // 0x170
-	float m_alphas[3];     // 0x174 per layer
+	float m_Alphas[3];     // 0x174 per layer
 };
 
 // SIZE 0x1e8
@@ -91,11 +91,11 @@ public:
 	void ShutDownObject();
 	void Render();
 
-	sInitClouds m_desc; // 0x58
-	sCloud* m_clouds;   // 0x1d8
-	int m_total;        // 0x1dc
-	int m_tex0;         // 0x1e0
-	int m_tex1;         // 0x1e4
+	sInitClouds m_Desc; // 0x58
+	sCloud* m_pClouds;   // 0x1d8
+	int m_Total;        // 0x1dc
+	int m_Tex0;         // 0x1e0
+	int m_Tex1;         // 0x1e4
 };
 
 // VTABLE: LEGORACERS2 0x532a08

@@ -6,9 +6,9 @@
 // Header of a heap block. Sizes are counted in 16-byte units and include the header.
 // The free list is kept sorted by address.
 struct sMemBlock {
-	sMemBlock* m_next;    // 0x00
-	sMemBlock* m_prev;    // 0x04
-	unsigned int m_size;  // 0x08
+	sMemBlock* m_pNext;    // 0x00
+	sMemBlock* m_pPrev;    // 0x04
+	unsigned int m_Size;  // 0x08
 	int m_unk0x0c;        // 0x0c
 };
 
@@ -36,15 +36,15 @@ public:
 	// Set by the constructor when the whole heap could be allocated in one block.
 	static int MemorySystemOK;
 
-	sMemBlock* m_heap;          // 0x00
-	char* m_heapEnd;            // 0x04
-	sMemBlock* m_heapStart;     // 0x08
-	int m_engineShutDown;              // 0x0c
-	unsigned int m_heapSize;    // 0x10
-	unsigned int m_freeUnits;   // 0x14
+	sMemBlock* m_pHeap;          // 0x00
+	char* m_pHeapEnd;            // 0x04
+	sMemBlock* m_pHeapStart;     // 0x08
+	int m_EngineShutDown;              // 0x0c
+	unsigned int m_HeapSize;    // 0x10
+	unsigned int m_FreeUnits;   // 0x14
 	int m_numFreeBlocks;        // 0x18
-	volatile int m_busy;        // 0x1c
-	int m_useCrt;               // 0x20
+	volatile int m_Busy;        // 0x1c
+	int m_UseCrt;               // 0x20
 	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
 	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, unreferenced (no PC code) (hdr29)
 	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)

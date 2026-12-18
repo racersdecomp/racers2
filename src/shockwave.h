@@ -26,11 +26,11 @@ enum eShockwavePhase {
 // One of the six shockwave rings queued for drawing by the ring effect (0x1c bytes).
 // SIZE 0x1c
 struct sShockRingEntry { // member names: UNSURE-NAME
-	Vector m_position;     // 0x00 position
-	unsigned int m_noisePhase; // 0x0c noise phase
-	float m_halfSize;     // 0x10 half size
-	float m_radius;     // 0x14 radius
-	float m_height;     // 0x18 height
+	Vector m_Position;     // 0x00 position
+	unsigned int m_NoisePhase; // 0x0c noise phase
+	float m_HalfSize;     // 0x10 half size
+	float m_Radius;     // 0x14 radius
+	float m_Height;     // 0x18 height
 };
 
 // The effect spawner at gTheGameManager.m_pEffectsManager->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
@@ -40,7 +40,7 @@ struct sShockRingEntry { // member names: UNSURE-NAME
 // VTABLE: LEGORACERS2 0x533b70
 class cShockwaveRing : public cEffectRenderer {
 public:
-	cShockwaveRing() : m_mesh(0), m_count(0) {}
+	cShockwaveRing() : m_pMesh(0), m_Count(0) {}
 
 	void Initialise();         // 0x48a7a0 init
 	int Update();          // VTable0x04: 0x48aa00 update
@@ -53,11 +53,11 @@ public:
 	void FillRingVertexBuffer(cVertexBuffer* p_vb, float p_a, float p_b, int p_c, int p_d);
 	void Render(float p_a, float p_b, float p_c, int p_d, const Vector& p_pos);
 
-	cRenderGroup* m_mesh;             // 0x04
-	int m_tex;                      // 0x08
-	int m_material;                 // 0x0c
-	int m_count;                    // 0x10 rings queued this frame
-	sShockRingEntry m_entries[6];   // 0x14
+	cRenderGroup* m_pMesh;             // 0x04
+	int m_Tex;                      // 0x08
+	int m_Material;                 // 0x0c
+	int m_Count;                    // 0x10 rings queued this frame
+	sShockRingEntry m_Entries[6];   // 0x14
 };
 
 // The 250 sparks flying out from the weapon's owner.
@@ -65,8 +65,8 @@ public:
 // VTABLE: LEGORACERS2 0x533b84
 class cShockwaveParticles : public cEffectRenderer {
 public:
-	void SetTexture(const int& p_tex) { m_tex = p_tex; } // by reference (REF-1 / CRP-1); op63: was a file-local copy in shockwave.cpp. UNSURE-NAME
-	cShockwaveParticles() : m_tex(-1), m_count(0) {}
+	void SetTexture(const int& p_tex) { m_Tex = p_tex; } // by reference (REF-1 / CRP-1); op63: was a file-local copy in shockwave.cpp. UNSURE-NAME
+	cShockwaveParticles() : m_Tex(-1), m_Count(0) {}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Initialise() {}       // init (empty)
@@ -82,13 +82,13 @@ public:
 	void Render(Vector& p_pos);
 
 	// members from 0x3f4: UNSURE-NAME
-	cParticle* m_nodes[250];  // 0x004
-	int m_count;               // 0x3ec
-	int m_tex;                 // 0x3f0
-	Vector m_rotation;          // 0x3f4 rotation angles
-	Vector m_position;          // 0x400 current position
-	Vector m_positionDelta;          // 0x40c last position delta
-	float m_spinRate;          // 0x418 spin rate
+	cParticle* m_Nodes[250];  // 0x004
+	int m_Count;               // 0x3ec
+	int m_Tex;                 // 0x3f0
+	Vector m_Rotation;          // 0x3f4 rotation angles
+	Vector m_Position;          // 0x400 current position
+	Vector m_PositionDelta;          // 0x40c last position delta
+	float m_SpinRate;          // 0x418 spin rate
 };
 
 // SIZE 0x6bc
@@ -127,15 +127,15 @@ public:
 	static float m_NextShockTime;        // 0x575cec (dynamic init)
 
 	// members below: UNSURE-NAME
-	cShockwaveParticles m_sparks;      // 0x194
-	int m_texture;             // 0x5b0 texture
-	cShockwaveRing m_ring;          // 0x5b4
-	float m_ringRadius[6];        // 0x670 ring radii
-	int m_ringNoisePhase[6];          // 0x688 ring noise phases
-	float m_ringSpeed;           // 0x6a0 ring speed
-	float m_phaseTimer;           // 0x6a4 timer
-	float m_shockTimer;           // 0x6a8 rumble timer
-	int m_shockCount;             // 0x6ac rumble count
+	cShockwaveParticles m_Sparks;      // 0x194
+	int m_Texture;             // 0x5b0 texture
+	cShockwaveRing m_Ring;          // 0x5b4
+	float m_RingRadius[6];        // 0x670 ring radii
+	int m_RingNoisePhase[6];          // 0x688 ring noise phases
+	float m_RingSpeed;           // 0x6a0 ring speed
+	float m_PhaseTimer;           // 0x6a4 timer
+	float m_ShockTimer;           // 0x6a8 rumble timer
+	int m_ShockCount;             // 0x6ac rumble count
 	cSoundVoice* m_pChargeSound;    // 0x6b0 "SWCharge"
 	cSoundVoice* m_pFireSound;    // 0x6b4 "SWFire"
 	cSoundVoice* m_pRumbleSound;    // 0x6b8 "SWRumble"

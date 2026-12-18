@@ -49,9 +49,9 @@
 #include "gamemanager.h"
 
 
-inline void IQuiteEnjoyedThatSoLetsDoItAgain() { gTheGameManager.m_pNetControl->IQuiteEnjoyedThatSoLetsDoItAgain(); }
-inline void LetsGoNextRaceDriverTypePeople() { gTheGameManager.m_pNetControl->LetsGoNextRaceDriverTypePeople(); }
-inline void ThatsItManGameOverManGameOver() { gTheGameManager.m_pNetControl->ThatsItManGameOverManGameOver(); }
+inline void IQuiteEnjoyedThatSoLetsDoItAgain() { gTheGameManager.pNetControl->IQuiteEnjoyedThatSoLetsDoItAgain(); }
+inline void LetsGoNextRaceDriverTypePeople() { gTheGameManager.pNetControl->LetsGoNextRaceDriverTypePeople(); }
+inline void ThatsItManGameOverManGameOver() { gTheGameManager.pNetControl->ThatsItManGameOverManGameOver(); }
 
 
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
@@ -173,31 +173,31 @@ int pNVRResource;
 
 // FUNCTION: LEGORACERS2 0x426f20
 cSecondaryManager::cSecondaryManager(sInitSecondaryManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
-	  m_pControls(0), m_pMouseControl(0), m_miniFigKey(-1), m_ambLightKey(-1), m_pMiniFig(0), m_pAmbLight(0),
-	  m_pCheatDetector(0), m_loadSaveAborted(0), m_memoryCardSlot(1), m_formatAskCounter(0), m_interrogateCounter(0), m_newFileCreated(0),
-	  m_memCard1NotPresent(0), m_numAvailableScreenReses(0), m_cdCheckActive(0), m_keyboardLayoutLanguage(tLanguageEnglish), m_pLanguageStringsBuffer(0)
+	: cObject(tGeneral, p_desc, 0), SecState(tSSSleep), LoadSaveState(tSecLSInactive), BootState(tSecBSInactive), m_FrontEndStarted(0), pUniqueBlocksManager(0),
+	  pControls(0), pMouseControl(0), MiniFigKey(-1), AmbLightKey(-1), pMiniFig(0), pAmbLight(0),
+	  m_pCheatDetector(0), m_LoadSaveAborted(0), m_MemoryCardSlot(1), m_FormatAskCounter(0), m_InterrogateCounter(0), m_NewFileCreated(0),
+	  m_MemCard1NotPresent(0), m_NumAvailableScreenReses(0), m_CDCheckActive(0), m_KeyboardLayoutLanguage(tLanguageEnglish), m_pLanguageStringsBuffer(0)
 {
 	int i;
 	for (i = 0; i < 0x2e; i++) {
-		m_pCarCreationData[i] = 0;
+		pCarCreationData[i] = 0;
 	}
 
 	for (i = 0; i < 3; i++) {
-		m_pCamera3D[i] = 0;
-		m_camera3DKey[i] = -1;
+		pCamera3D[i] = 0;
+		Camera3DKey[i] = -1;
 	}
 
 	for (i = 0; i < 3; i++) {
-		m_pDirLight[i] = 0;
-		m_dirLightKey[i] = -1;
+		pDirLight[i] = 0;
+		DirLightKey[i] = -1;
 	}
 
 	for (i = 0; i < 10; i++) {
-		m_pSounds[i] = 0;
+		pSounds[i] = 0;
 	}
 
-	m_videoName.m_name[0] = 0;
+	m_VideoName.Name[0] = 0;
 	for (i = 0; i < 3; i++) {
 		m_MCWarnString[i] = 0;
 	}
@@ -235,39 +235,39 @@ void cSecondaryManager::InitialiseObject()
 		pNVRResource = cNVRInterface::GetNVRSystem()->CreateResource("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 	}
 
-	m_pControls = new cSecondaryControls;
-	m_pControls->Initialise();
+	pControls = new cSecondaryControls;
+	pControls->Initialise();
 
-	m_pMouseControl = new cMouseControl;
-	m_pMouseControl->Initialise();
+	pMouseControl = new cMouseControl;
+	pMouseControl->Initialise();
 
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sInitCamera desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
-	m_pCamera = new cCamera(&desc);
-	m_pCamera->InitialiseObject();
-	cObjectControl* flags = &m_pCamera->GetControl();
+	pCamera = new cCamera(&desc);
+	pCamera->InitialiseObject();
+	cObjectControl* flags = &pCamera->GetControl();
 	flags->NoAutoDelete = 1; // direct bitfield write (PS2 byte RMW); the SetNoAutoDelete setter adds the one site too many (op77)
-	m_pCamera->m_bViewObjects = 0;
+	pCamera->bViewObjects = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
-		m_pCarCreationData[i] = (sBrickCreationWrapper*) cMemorySystem::GetMemorySys()->GetMemory(sizeof(sBrickCreationWrapper), "Secondaries CCD Store");
-		cBrickManager::LoadInCarCreationData(sFileName(g_frontEndSoundFiles[i + 10]), m_pCarCreationData[i]);
+		pCarCreationData[i] = (sBrickCreationWrapper*) cMemorySystem::GetMemorySys()->GetMemory(sizeof(sBrickCreationWrapper), "Secondaries CCD Store");
+		cBrickManager::LoadInCarCreationData(sFileName(g_frontEndSoundFiles[i + 10]), pCarCreationData[i]);
 	}
 
 	m_pCharacterBuilder = new cCharacterBuilderManager;
-	m_pCarBuilder = new cCarBuilderManager;
+	pCarBuilder = new cCarBuilderManager;
 
-	m_pBackGroundManager = new cSecondaryBackGroundManager;
-	m_pBackGroundManager->Initialise();
+	pBackGroundManager = new cSecondaryBackGroundManager;
+	pBackGroundManager->Initialise();
 
-	m_pMenuBoxManager = new cMenuBoxManager;
-	m_pMenuBoxManager->Initialise();
+	pMenuBoxManager = new cMenuBoxManager;
+	pMenuBoxManager->Initialise();
 
-	m_pCircularThing = new cCircularThing;
-	m_pCircularThing->Initialise();
+	pCircularThing = new cCircularThing;
+	pCircularThing->Initialise();
 
-	m_pMessageBox = new cMessageBox;
-	m_pMessageBox->Initialise();
+	pMessageBox = new cMessageBox;
+	pMessageBox->Initialise();
 
 	m_pCheatDetector = new cLegoCheatDetector;
 	m_pCheatDetector->Initialise();
@@ -279,37 +279,37 @@ void cSecondaryManager::ShutDownObject()
 {
 	int i;
 
-	if (m_pUniqueBlocksManager) {
-		m_pUniqueBlocksManager->ShutDownObject();
-		delete m_pUniqueBlocksManager;
-		m_pUniqueBlocksManager = 0;
+	if (pUniqueBlocksManager) {
+		pUniqueBlocksManager->ShutDownObject();
+		delete pUniqueBlocksManager;
+		pUniqueBlocksManager = 0;
 	}
 
 	for (i = 2; i >= 0; i--) {
-		if (m_pDirLight[i]) {
-			m_pDirLight[i]->ShutDownObject();
-			delete m_pDirLight[i];
-			m_pDirLight[i] = 0;
+		if (pDirLight[i]) {
+			pDirLight[i]->ShutDownObject();
+			delete pDirLight[i];
+			pDirLight[i] = 0;
 		}
 	}
 
-	if (m_pAmbLight) {
-		m_pAmbLight->ShutDownObject();
-		delete m_pAmbLight;
-		m_pAmbLight = 0;
+	if (pAmbLight) {
+		pAmbLight->ShutDownObject();
+		delete pAmbLight;
+		pAmbLight = 0;
 	}
 
-	if (m_pMiniFig) {
-		m_pMiniFig->ShutDownObject();
-		delete m_pMiniFig;
-		m_pMiniFig = 0;
+	if (pMiniFig) {
+		pMiniFig->ShutDownObject();
+		delete pMiniFig;
+		pMiniFig = 0;
 	}
 
 	for (i = 2; i >= 0; i--) {
-		if (m_pCamera3D[i]) {
-			m_pCamera3D[i]->ShutDownObject();
-			delete m_pCamera3D[i];
-			m_pCamera3D[i] = 0;
+		if (pCamera3D[i]) {
+			pCamera3D[i]->ShutDownObject();
+			delete pCamera3D[i];
+			pCamera3D[i] = 0;
 		}
 	}
 
@@ -318,26 +318,26 @@ void cSecondaryManager::ShutDownObject()
 		m_pCheatDetector = 0;
 	}
 
-	m_pMessageBox->End();
-	delete m_pMessageBox;
-	m_pMessageBox = 0;
+	pMessageBox->End();
+	delete pMessageBox;
+	pMessageBox = 0;
 
-	m_pCircularThing->ShutDown();
-	if (m_pCircularThing) {
-		delete m_pCircularThing;
+	pCircularThing->ShutDown();
+	if (pCircularThing) {
+		delete pCircularThing;
 	}
-	m_pCircularThing = 0;
+	pCircularThing = 0;
 
-	m_pMenuBoxManager->ShutDown();
-	delete m_pMenuBoxManager;
-	m_pMenuBoxManager = 0;
+	pMenuBoxManager->ShutDown();
+	delete pMenuBoxManager;
+	pMenuBoxManager = 0;
 
-	m_pBackGroundManager->ShutDown();
-	if (m_pBackGroundManager) {
-		delete m_pBackGroundManager;
+	pBackGroundManager->ShutDown();
+	if (pBackGroundManager) {
+		delete pBackGroundManager;
 	}
-	cCarBuilderManager* screen6c = m_pCarBuilder;
-	m_pBackGroundManager = 0;
+	cCarBuilderManager* screen6c = pCarBuilder;
+	pBackGroundManager = 0;
 	if (screen6c) {
 		delete screen6c; // ~cCarBuilderManager (0x467b80)
 	}
@@ -345,32 +345,32 @@ void cSecondaryManager::ShutDownObject()
 	delete m_pCharacterBuilder;
 
 	for (i = 0x2d; i >= 0; i--) {
-		if (m_pCarCreationData[i]) {
+		if (pCarCreationData[i]) {
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(m_pCarCreationData[i]);
-			m_pCarCreationData[i] = 0;
+			mm->FreeMemory(pCarCreationData[i]);
+			pCarCreationData[i] = 0;
 		}
 	}
 
-	m_pCamera->ShutDownObject();
-	if (m_pCamera) {
-		delete m_pCamera;
+	pCamera->ShutDownObject();
+	if (pCamera) {
+		delete pCamera;
 	}
 
-	if (m_pMouseControl) {
-		m_pMouseControl->ShutDown();
-		if (m_pMouseControl) {
-			delete m_pMouseControl;
+	if (pMouseControl) {
+		pMouseControl->ShutDown();
+		if (pMouseControl) {
+			delete pMouseControl;
 		}
-		m_pMouseControl = 0;
+		pMouseControl = 0;
 	}
 
-	if (m_pControls) {
-		m_pControls->ShutDown();
-		if (m_pControls) {
-			delete m_pControls;
+	if (pControls) {
+		pControls->ShutDown();
+		if (pControls) {
+			delete pControls;
 		}
-		m_pControls = 0;
+		pControls = 0;
 	}
 
 	if (pNVRResource) {
@@ -387,14 +387,14 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 0; i < 10; i++) {
 		if (p_loadAll == 0 && i >= 5 && i <= 9) {
-			m_pSounds[i] = 0;
+			pSounds[i] = 0;
 		}
 		else {
 			sFileName file(g_frontEndSoundFiles[i]);
-			sInitSoundEffect desc(g_secSounds[i], file, m_name, 0);
-			desc.m_playWhenPaused = 1;
+			sInitSoundEffect desc(g_secSounds[i], file, Name, 0);
+			desc.m_PlayWhenPaused = 1;
 			sound->SfxAddSound(&desc, this, 0);
-			m_pSounds[i] = sound->SfxGetSound(this, &g_secSounds[i]);
+			pSounds[i] = sound->SfxGetSound(this, &g_secSounds[i]);
 		}
 	}
 }
@@ -404,9 +404,9 @@ void cSecondaryManager::RemoveSounds()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 9; i >= 0; i--) {
-		if (m_pSounds[i]) {
-			sound->SfxRemoveSound(m_pSounds[i]);
-			m_pSounds[i] = 0;
+		if (pSounds[i]) {
+			sound->SfxRemoveSound(pSounds[i]);
+			pSounds[i] = 0;
 		}
 	}
 }
@@ -415,18 +415,18 @@ void cSecondaryManager::RemoveSounds()
 void cSecondaryManager::SetSoundSettings()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	float volume = gpGameData->m_sFXVolume;
+	float volume = gpGameData->m_SFXVolume;
 	sound->MasterSetVolume(volume, volume);
 
 	sound = cSoundInterface::GetSoundSystem(1);
-	float cdVolume = gpGameData->m_musicVolume;
+	float cdVolume = gpGameData->m_MusicVolume;
 	sound->CdSetVol(cdVolume, cdVolume);
 }
 
 // FUNCTION: LEGORACERS2 0x427970
 void cSecondaryManager::SetSoundQuality()
 {
-	int mode = gpGameData->m_soundQuality;
+	int mode = gpGameData->m_SoundQuality;
 	if (HasCommandLineSwitch("/nosfx")) {
 		mode = cSoundInterface::eSoundQuality_Off;
 	}
@@ -438,56 +438,56 @@ void cSecondaryManager::SetSoundQuality()
 // FUNCTION: LEGORACERS2 0x4279b0
 void cSecondaryManager::Begin()
 {
-	if (gTheGameManager.m_bootVideosPlayed == 0) {
+	if (gTheGameManager.m_BootVideosPlayed == 0) {
 		if (DoCDCheck(0)) {
 			GfSave()->PlayBootVideos();
 		}
 		else {
-			m_secState = tSSBoot;
+			SecState = tSSBoot;
 			LoadStuffNeededForCDCheck();
 			return;
 		}
 	}
 
-	m_secState = tSSInit;
-	if (m_bootState == tSecBSInactive) {
-		m_bootState = tSecBSPS2Init;
+	SecState = tSSInit;
+	if (BootState == tSecBSInactive) {
+		BootState = tSecBSPS2Init;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x427a00
 int cSecondaryManager::UpdateObject(float p_time)
 {
-	if (m_secState == tSSSleep) {
+	if (SecState == tSSSleep) {
 		return 0;
 	}
 
 	int result = 1;
-	m_pControls->ReadSecondaryControllerData(-1);
-	m_pMouseControl->Update(m_pControls->MouseControlData);
-	if (m_pControls->AnyControllerActivity()) {
-		gTheGameManager.m_pDemoManager->ResetTimer();
+	pControls->ReadSecondaryControllerData(-1);
+	pMouseControl->Update(pControls->MouseControlData);
+	if (pControls->AnyControllerActivity()) {
+		gTheGameManager.pDemoManager->ResetTimer();
 	}
 
-	switch (m_secState) {
+	switch (SecState) {
 	case tSSInit:
-		if (m_videoName.m_name[0] != 0) {
-			m_secState = tSSVideo;
+		if (m_VideoName.Name[0] != 0) {
+			SecState = tSSVideo;
 		}
 		else {
 			StartFrontEnd(-1);
-			if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
+			if (gTheGameManager.pNetControl->m_Mode != eNetControlModeNone) {
 				RestartMenu();
 			}
 			else {
 				eMenuType message = tMenuMainMenu;
-				if (m_bootState == tSecBSPS2Init) {
+				if (BootState == tSecBSPS2Init) {
 					int unused;
 					if (cApplication::GetApp()->IsNTSCBuild() == 0 && GfSave()->LanguageSetting(0, &unused) == 0) {
 						message = tMenuLanguage;
 					}
 
-					m_bootState = tSecBSFinished;
+					BootState = tSecBSFinished;
 				}
 
 				StartMenu(message);
@@ -501,7 +501,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		if (DoCDCheck(1)) {
 			GfSave()->PlayBootVideos();
 			DestroyStuffNeededForCDCheck();
-			m_secState = tSSSleep;
+			SecState = tSSSleep;
 			Begin();
 		}
 		break;
@@ -514,15 +514,15 @@ int cSecondaryManager::UpdateObject(float p_time)
 		UpdateLoadSave(p_time);
 		break;
 	case tSSCharacterBuilder: {
-		int answer = m_pCharacterBuilder->Update(p_time, m_pControls);
+		int answer = m_pCharacterBuilder->Update(p_time, pControls);
 		if (answer) {
 			m_pCharacterBuilder->End();
-			if (gpRaceData->m_adventureMode) {
+			if (gpRaceData->AdventureMode) {
 				if (answer == -1) {
 					RestartMenu();
 				}
 				else {
-					StartCarBuilder(~gTheGameManager.m_pMenuManager->m_activePlayers & 1, gpRaceData->m_worldID);
+					StartCarBuilder(~gTheGameManager.pMenuManager->ActivePlayers & 1, gpRaceData->WorldID);
 				}
 			}
 			else {
@@ -532,26 +532,26 @@ int cSecondaryManager::UpdateObject(float p_time)
 		break;
 	}
 	case tSSCarBuilder: {
-		cCarBuilderManager* screen = m_pCarBuilder;
-		int answer = screen->Update(p_time, m_pControls);
+		cCarBuilderManager* screen = pCarBuilder;
+		int answer = screen->Update(p_time, pControls);
 		if (answer == CBRes_Finished) {
-			m_pCarBuilder->End();
-			if (gpRaceData->m_adventureMode) {
-				cGfMenuF* menu = gTheGameManager.m_pMenuManager;
-				if (gpRaceData->m_gameType == tGameTypeSplitScreen && (~menu->m_activePlayers & 1) == 0) {
-					if (gpRaceData->m_worldID == tWorldSandyBay) {
+			pCarBuilder->End();
+			if (gpRaceData->AdventureMode) {
+				cGfMenuF* menu = gTheGameManager.pMenuManager;
+				if (gpRaceData->GameType == tGameTypeSplitScreen && (~menu->ActivePlayers & 1) == 0) {
+					if (gpRaceData->WorldID == tWorldSandyBay) {
 						menu->SetNextActivePlayers(2);
 						StartMenu(tMenuEnterName);
 					}
 					else {
-						StartCarBuilder(1, gpRaceData->m_worldID);
+						StartCarBuilder(1, gpRaceData->WorldID);
 					}
 				}
 				else {
-					gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
+					gTheGameManager.pStoryManager->NotifySecondariesHaveFinished();
 					menu->ClearMenuStack();
 					FinishFrontEnd(1);
-					m_secState = tSSSleep;
+					SecState = tSSSleep;
 				}
 			}
 			else {
@@ -559,9 +559,9 @@ int cSecondaryManager::UpdateObject(float p_time)
 			}
 		}
 		else if (answer == CBRes_Back) {
-			m_pCarBuilder->End();
-			if (gpRaceData->m_adventureMode) {
-				StartCharacterBuilder(~gTheGameManager.m_pMenuManager->m_activePlayers & 1);
+			pCarBuilder->End();
+			if (gpRaceData->AdventureMode) {
+				StartCharacterBuilder(~gTheGameManager.pMenuManager->ActivePlayers & 1);
 			}
 			else {
 				RestartMenu();
@@ -575,19 +575,19 @@ int cSecondaryManager::UpdateObject(float p_time)
 			sound->Suspend();
 		}
 
-		GetVideoPlayer()->PlayVideo(m_videoName.m_name, 1);
+		GetVideoPlayer()->PlayVideo(m_VideoName.Name, 1);
 		sound->Restore();
 		FUN_inline_GetLoopTimeController()->ResetTimer(0);
-		if (gpRaceData->m_adventureMode) {
-			m_videoName.m_name[0] = 0;
-			int slot = gpRaceData->m_worldID;
-			if (gTheGameManager.m_pStoryManager->GetCarCreationData(0, slot)->m_count == 0) {
-				StartFrontEnd(gpRaceData->m_worldID);
-				StartCarBuilder(0, gpRaceData->m_worldID);
+		if (gpRaceData->AdventureMode) {
+			m_VideoName.Name[0] = 0;
+			int slot = gpRaceData->WorldID;
+			if (gTheGameManager.pStoryManager->GetCarCreationData(0, slot)->ActiveBricks == 0) {
+				StartFrontEnd(gpRaceData->WorldID);
+				StartCarBuilder(0, gpRaceData->WorldID);
 			}
 			else {
-				gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
-				m_secState = tSSSleep;
+				gTheGameManager.pStoryManager->NotifySecondariesHaveFinished();
+				SecState = tSSSleep;
 			}
 		}
 		break;
@@ -599,49 +599,49 @@ int cSecondaryManager::UpdateObject(float p_time)
 		result = 0;
 	}
 
-	m_pBackGroundManager->Update(p_time);
+	pBackGroundManager->Update(p_time);
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x427d90
 void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
-	m_secState = tSSMenu;
-	gTheGameManager.m_pMenuManager->StartMenu(p_menu, tMenuControlSecondaries);
-	m_pBackGroundManager->SetMode(tBackGroundModeFollowState);
-	m_pMenuBoxManager->SwitchOnOff(1);
-	m_pCircularThing->SwitchOnOff(1);
+	SecState = tSSMenu;
+	gTheGameManager.pMenuManager->StartMenu(p_menu, tMenuControlSecondaries);
+	pBackGroundManager->SetMode(tBackGroundModeFollowState);
+	pMenuBoxManager->SwitchOnOff(1);
+	pCircularThing->SwitchOnOff(1);
 	m_pCheatDetector->Clear();
 }
 
 // FUNCTION: LEGORACERS2 0x427df0
 void cSecondaryManager::RestartMenu()
 {
-	m_secState = tSSMenu;
-	gTheGameManager.m_pMenuManager->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
-	m_pBackGroundManager->SetMode(tBackGroundModeFollowState);
-	m_pMenuBoxManager->SwitchOnOff(1);
-	m_pCircularThing->SwitchOnOff(1);
+	SecState = tSSMenu;
+	gTheGameManager.pMenuManager->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
+	pBackGroundManager->SetMode(tBackGroundModeFollowState);
+	pMenuBoxManager->SwitchOnOff(1);
+	pCircularThing->SwitchOnOff(1);
 }
 
 // FUNCTION: LEGORACERS2 0x427e40
 void cSecondaryManager::StartYesNoSubMenu(const sPoint& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
-	m_secState = tSSMenu;
-	gTheGameManager.m_pMenuManager->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
-	m_pMenuBoxManager->SwitchOnOff(1);
+	SecState = tSSMenu;
+	gTheGameManager.pMenuManager->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
+	pMenuBoxManager->SwitchOnOff(1);
 }
 
 // FUNCTION: LEGORACERS2 0x427e90
 int cSecondaryManager::IsYesNoSubMenuActive()
 {
-	return gTheGameManager.m_pMenuManager->m_yesNoSubMenuActive;
+	return gTheGameManager.pMenuManager->m_YesNoSubMenuActive;
 }
 
 // FUNCTION: LEGORACERS2 0x427ea0
 int cSecondaryManager::GetLastYesNoSubMenuResult()
 {
-	return gTheGameManager.m_pMenuManager->m_lastYesNoMenuResult;
+	return gTheGameManager.pMenuManager->m_LastYesNoMenuResult;
 }
 
 // FUNCTION: LEGORACERS2 0x427eb0
@@ -649,35 +649,35 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 {
 	cSecondaryControls* input = 0;
 	if (p_a == 0) {
-		if (gPauseMode.m_paused) {
-			m_pControls->ReadSecondaryControllerData(-1);
+		if (gPauseMode.m_Paused) {
+			pControls->ReadSecondaryControllerData(-1);
 		}
 
-		input = m_pControls;
+		input = pControls;
 		if (input) {
 			m_pCheatDetector->Update(input);
 		}
 	}
 
 	int idle = 0;
-	cGfMenuF* menu = gTheGameManager.m_pMenuManager;
+	cGfMenuF* menu = gTheGameManager.pMenuManager;
 	switch (menu->UpdateMenu(p_time, tMenuControlSecondaries, p_a, input)) {
 	case tMenuReturnRace:
 		StartTheRace(0);
 		break;
 	case tMenuReturnCharacterBuilder:
-		StartCharacterBuilder(~gTheGameManager.m_pMenuManager->m_activePlayers & 1);
+		StartCharacterBuilder(~gTheGameManager.pMenuManager->ActivePlayers & 1);
 		break;
 	case tMenuReturnCarBuilder:
-		StartCarBuilder(~gTheGameManager.m_pMenuManager->m_activePlayers & 1, gpRaceData->m_worldID);
+		StartCarBuilder(~gTheGameManager.pMenuManager->ActivePlayers & 1, gpRaceData->WorldID);
 		break;
 	case tMenuReturnAdventure:
-		if (m_frontEndStarted) {
+		if (m_FrontEndStarted) {
 			FinishFrontEnd(1);
 		}
 
-		m_secState = tSSSleep;
-		gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
+		SecState = tSSSleep;
+		gTheGameManager.pStoryManager->NotifySecondariesHaveFinished();
 		break;
 	case tMenuReturnExitGame:
 		cSecondaryManager::RequestExitGame();
@@ -686,105 +686,105 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		CheckMemCardSpace();
 		break;
 	case tMenuReturnResume:
-		if (gPauseMode.m_paused) {
+		if (gPauseMode.m_Paused) {
 			gPauseMode.UnpauseGame(1);
 		}
 
 		idle = 1;
 		break;
 	case tMenuReturnRestart:
-		if (gPauseMode.m_paused) {
+		if (gPauseMode.m_Paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
+		if (gTheGameManager.pNetControl->m_Mode != eNetControlModeNone) {
 			IQuiteEnjoyedThatSoLetsDoItAgain();
 		}
-		else if (gpRaceData->m_raceType == tRaceTypeBattle) {
-			gTheGameManager.m_pBattleManager->RestartBattle();
+		else if (gpRaceData->RaceType == tRaceTypeBattle) {
+			gTheGameManager.pBattleManager->RestartBattle();
 		}
-		else if (gpRaceData->m_raceType == tRaceTypeBonusGame) {
-			gTheGameManager.m_pBonusGameManager->Restart();
+		else if (gpRaceData->RaceType == tRaceTypeBonusGame) {
+			gTheGameManager.pBonusGameManager->Restart();
 		}
 		else {
-			gTheGameManager.m_pRaceManager->RestartRace(0);
+			gTheGameManager.pRaceManager->RestartRace(0);
 		}
 
 		idle = 1;
 		break;
 	case tMenuReturnNextRace:
-		if (gPauseMode.m_paused) {
+		if (gPauseMode.m_Paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (gpRaceData->m_adventureMode != 0) {
-			if (gTheGameManager.m_gameState == tGSRace) {
-				gTheGameManager.m_pRaceManager->QuitRace(0);
+		if (gpRaceData->AdventureMode != 0) {
+			if (gTheGameManager.GameState == tGSRace) {
+				gTheGameManager.pRaceManager->QuitRace(0);
 			}
-			else if (gTheGameManager.m_gameState == tGSBonus) {
-				gTheGameManager.m_pBonusGameManager->QuitBonus(0);
+			else if (gTheGameManager.GameState == tGSBonus) {
+				gTheGameManager.pBonusGameManager->QuitBonus(0);
 			}
 		}
-		else if (gpRaceData->m_raceType == tRaceTypeLeague) {
-			if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
+		else if (gpRaceData->RaceType == tRaceTypeLeague) {
+			if (gTheGameManager.pNetControl->m_Mode != eNetControlModeNone) {
 				LetsGoNextRaceDriverTypePeople();
 			}
 			else {
 				sRaceData* race = gpRaceData;
-				int index = race->m_currLeagueRace;
-				gTheGameManager.m_pRaceManager->NextRace(race->m_leagueWorldIDs[index], race->m_leagueTrackIDs[index],
-									race->m_leagueNumLaps[index]);
+				int index = race->CurrLeagueRace;
+				gTheGameManager.pRaceManager->NextRace(race->LeagueWorldIDs[index], race->LeagueTrackIDs[index],
+									race->LeagueNumLaps[index]);
 			}
 		}
 
 		idle = 1;
 		break;
 	case tMenuReturnExplore:
-		GfFoyer()->m_exploreRequested = 1;
-		if (gTheGameManager.m_gameState == tGSFoyer) {
+		GfFoyer()->m_ExploreRequested = 1;
+		if (gTheGameManager.GameState == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (gTheGameManager.m_gameState == tGSRace) {
-			gTheGameManager.m_pRaceManager->QuitRace(0);
+		else if (gTheGameManager.GameState == tGSRace) {
+			gTheGameManager.pRaceManager->QuitRace(0);
 		}
-		else if (gTheGameManager.m_gameState == tGSBonus) {
-			gTheGameManager.m_pBonusGameManager->QuitBonus(0);
+		else if (gTheGameManager.GameState == tGSBonus) {
+			gTheGameManager.pBonusGameManager->QuitBonus(0);
 		}
 
 		idle = 1;
 		break;
 	case tMenuReturnBonusAwarded:
-		gTheGameManager.m_pBonusGameManager->NotifyBonusHasBeenAwarded();
+		gTheGameManager.pBonusGameManager->NotifyBonusHasBeenAwarded();
 		idle = 1;
 		break;
 	case tMenuReturnReplay:
-		if (gPauseMode.m_paused) {
+		if (gPauseMode.m_Paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
-		gTheGameManager.m_pRaceManager->RestartRace(1);
+		gTheGameManager.pRaceManager->RestartRace(1);
 		idle = 1;
 		break;
 	case tMenuReturnQuit: {
-		if (gPauseMode.m_paused) {
+		if (gPauseMode.m_Paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
-		eGameStateType mode = gTheGameManager.m_gameState;
-		if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
+		eGameStateType mode = gTheGameManager.GameState;
+		if (gTheGameManager.pNetControl->m_Mode != eNetControlModeNone) {
 			ThatsItManGameOverManGameOver();
 		}
 		else if (mode == tGSBattle) {
-			gTheGameManager.m_pBattleManager->QuitBattle();
+			gTheGameManager.pBattleManager->QuitBattle();
 		}
 		else if (mode == tGSRace) {
-			gTheGameManager.m_pRaceManager->QuitRace(1);
+			gTheGameManager.pRaceManager->QuitRace(1);
 		}
 		else if (mode == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
 		else if (mode == tGSBonus) {
-			gTheGameManager.m_pBonusGameManager->QuitBonus(1);
+			gTheGameManager.pBonusGameManager->QuitBonus(1);
 		}
 
 		idle = 1;
@@ -796,23 +796,23 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 	}
 
 	if (idle) {
-		m_secState = tSSSleep;
+		SecState = tSSSleep;
 	}
 
-	if (m_secState != tSSMenu && m_secState != tSSLoad && m_secState != tSSSave && m_secState != tSSCheckSpace) {
-		m_pBackGroundManager->SetMode(tBackGroundModeOff);
-		m_pMenuBoxManager->SwitchOnOff(0);
-		m_pCircularThing->SwitchOnOff(0);
+	if (SecState != tSSMenu && SecState != tSSLoad && SecState != tSSSave && SecState != tSSCheckSpace) {
+		pBackGroundManager->SetMode(tBackGroundModeOff);
+		pMenuBoxManager->SwitchOnOff(0);
+		pCircularThing->SwitchOnOff(0);
 	}
 
-	m_pMenuBoxManager->Update(p_time);
-	m_pCircularThing->Update(p_time);
+	pMenuBoxManager->Update(p_time);
+	pCircularThing->Update(p_time);
 }
 
 // FUNCTION: LEGORACERS2 0x428270
 void cSecondaryManager::UpdateLoadSave(float p_time)
 {
-	switch (m_loadSaveState) {
+	switch (LoadSaveState) {
 	case tSecLSFinish: {
 		for (int i = 0; i < 3; i++) {
 			cTextString* text = m_MCWarnString[i];
@@ -822,68 +822,68 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			}
 		}
 
-		if (m_secState == tSSCheckSpace) {
-			m_pMessageBox->End();
+		if (SecState == tSSCheckSpace) {
+			pMessageBox->End();
 			StartMenu(tMenuMainMenu);
 		}
 		else {
-			if (gPauseMode.m_paused) {
-				m_pControls->ReadSecondaryControllerData(-1);
+			if (gPauseMode.m_Paused) {
+				pControls->ReadSecondaryControllerData(-1);
 			}
 
-			if (m_loadSaveAborted != 0 || m_pControls->AnyControllerActivity()) {
-				if (m_loadSaveSuccess != 0) {
-					if (m_secState == tSSLoad) {
-						if (gpRaceData->m_adventureMode != 0) {
-							gTheGameManager.m_pStoryManager->StartLoadedAdventure();
+			if (m_LoadSaveAborted != 0 || pControls->AnyControllerActivity()) {
+				if (m_LoadSaveSuccess != 0) {
+					if (SecState == tSSLoad) {
+						if (gpRaceData->AdventureMode != 0) {
+							gTheGameManager.pStoryManager->StartLoadedAdventure();
 						}
 						else {
 							SetUpStuffAfterLoadingGameData();
 						}
 					}
 					else {
-						int value = gpGameData->m_language;
+						int value = gpGameData->m_Language;
 						GfSave()->LanguageSetting(1, &value);
 					}
 				}
 
-				gTheGameManager.m_pMenuManager->NotifyLoadSaveHasFinished(m_loadSaveSuccess);
-				m_pMessageBox->End();
-				m_secState = tSSMenu;
+				gTheGameManager.pMenuManager->NotifyLoadSaveHasFinished(m_LoadSaveSuccess);
+				pMessageBox->End();
+				SecState = tSSMenu;
 			}
 		}
 		break;
 	}
 	case tSecLSBegin: {
 		int message;
-		if (m_secState == tSSLoad) {
-			m_loadSaveSuccess = ReadSaveGameFile();
-			m_loadSaveState = tSecLSFinish;
-			message = m_loadSaveSuccess ? 0x115 : 0x116;
+		if (SecState == tSSLoad) {
+			m_LoadSaveSuccess = ReadSaveGameFile();
+			LoadSaveState = tSecLSFinish;
+			message = m_LoadSaveSuccess ? 0x115 : 0x116;
 		}
 		else {
 			CopyDataToSaveToBuffer();
 			sFileName path;
-			GfSave()->GetUserDataPath(path.m_name, 0);
-			strcat(path.m_name, "\\");
-			strcat(path.m_name, g_savedGamesDir);
-			CreateDirectoryA(path.m_name, 0);
-			strcat(path.m_name, "\\");
-			strcat(path.m_name, g_saveFileName);
-			cFile file(path.m_name, tFileWrite, 0);
-			m_loadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
+			GfSave()->GetUserDataPath(path.Name, 0);
+			strcat(path.Name, "\\");
+			strcat(path.Name, g_savedGamesDir);
+			CreateDirectoryA(path.Name, 0);
+			strcat(path.Name, "\\");
+			strcat(path.Name, g_saveFileName);
+			cFile file(path.Name, tFileWrite, 0);
+			m_LoadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
 			file.CloseFile();
 			cApplication::GetApp()->SetDisplayMode(cApplication::GetApp()->GetDisplayMode(), 1);
-			m_loadSaveState = tSecLSFinish;
-			message = m_loadSaveSuccess ? 0x118 : 0x119;
+			LoadSaveState = tSecLSFinish;
+			message = m_LoadSaveSuccess ? 0x118 : 0x119;
 		}
 
-		m_pMessageBox->Begin(message, MemCardMessageBoxPos, 0.8f);
+		pMessageBox->Begin(message, MemCardMessageBoxPos, 0.8f);
 		break;
 	}
 	}
 
-	m_pMenuBoxManager->Update(p_time);
+	pMenuBoxManager->Update(p_time);
 }
 
 // The save image is read through sGameData / sSaveData views (PS2 CopyDataToSaveToBuffer / CopyLoadedDataFromBuffer
@@ -894,9 +894,9 @@ void cSecondaryManager::CopyDataToSaveToBuffer()
 	sGameData* gameData = (sGameData*) LoadSaveDataBuffer;
 	sSaveData* storyData = (sSaveData*) (gameData + 1);
 	*gameData = *gpGameData;
-	*storyData = gTheGameManager.m_pStoryManager->m_backup;
-	gameData->m_checkSum = CalculateCheckSum(gameData, 0x7fb8);
-	storyData->m_checkSum = CalculateCheckSum(storyData, 0x1e30);
+	*storyData = gTheGameManager.pStoryManager->m_Backup;
+	gameData->m_CheckSum = CalculateCheckSum(gameData, 0x7fb8);
+	storyData->m_CheckSum = CalculateCheckSum(storyData, 0x1e30);
 }
 
 // FUNCTION: LEGORACERS2 0x4285a0
@@ -904,20 +904,20 @@ int cSecondaryManager::CopyLoadedDataFromBuffer()
 {
 	sGameData* gameData = (sGameData*) LoadSaveDataBuffer;
 	sSaveData* storyData = (sSaveData*) (gameData + 1);
-	if (gameData->m_magicNumber != 0xf00cf00c) {
+	if (gameData->m_MagicNumber != 0xf00cf00c) {
 		return 0;
 	}
 
-	if (gameData->m_checkSum != CalculateCheckSum(gameData, 0x7fb8)) {
+	if (gameData->m_CheckSum != CalculateCheckSum(gameData, 0x7fb8)) {
 		return 0;
 	}
 
 	*gpGameData = *gameData;
-	if (storyData->m_checkSum != CalculateCheckSum(storyData, 0x1e30)) {
+	if (storyData->m_CheckSum != CalculateCheckSum(storyData, 0x1e30)) {
 		return 0;
 	}
 
-	return gTheGameManager.m_pStoryManager->SetLoadedStoryData(storyData);
+	return gTheGameManager.pStoryManager->SetLoadedStoryData(storyData);
 }
 
 // FUNCTION: LEGORACERS2 0x428620
@@ -939,119 +939,119 @@ void cSecondaryManager::SetRaceData()
 	int humans;
 	int i;
 	if (HasCommandLineSwitch("/foyer")) {
-		gpRaceData->m_raceType = tRaceTypeFoyer;
-		GfFoyer()->m_exploreRequested = 0;
+		gpRaceData->RaceType = tRaceTypeFoyer;
+		GfFoyer()->m_ExploreRequested = 0;
 	}
 
 	if (HasCommandLineSwitch("/explore")) {
-		gpRaceData->m_raceType = tRaceTypeFoyer;
-		GfFoyer()->m_exploreRequested = 1;
+		gpRaceData->RaceType = tRaceTypeFoyer;
+		GfFoyer()->m_ExploreRequested = 1;
 	}
 
-	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
-		gpRaceData->m_numberOfRacers = 2;
+	if (gpRaceData->GameType == tGameTypeSplitScreen) {
+		gpRaceData->NumberOfRacers = 2;
 		humans = 2;
 	}
 	else {
-		switch (gpRaceData->m_raceType) {
+		switch (gpRaceData->RaceType) {
 		case tRaceTypeBonusGame:
 			humans = 1;
-			gpRaceData->m_numberOfRacers = GetNumberOfRacers(gpRaceData->m_worldID);
+			gpRaceData->NumberOfRacers = GetNumberOfRacers(gpRaceData->WorldID);
 			break;
 		case tRaceTypeFoyer:
-			gpRaceData->m_numberOfRacers = 1;
+			gpRaceData->NumberOfRacers = 1;
 			humans = 1;
 			break;
 		case tRaceTypeAdventureRace:
-			if (gpRaceData->m_worldID != tWorldSandyBay && gpRaceData->m_trackID != 5) {
-				gpRaceData->m_numberOfRacers = GetNumberOfRacersForANormalRace();
+			if (gpRaceData->WorldID != tWorldSandyBay && gpRaceData->TrackID != 5) {
+				gpRaceData->NumberOfRacers = GetNumberOfRacersForANormalRace();
 				humans = 1;
 				break;
 			}
 			// fall through
 		case tRaceTypeTimeAttack:
-			gpRaceData->m_numberOfRacers = 2;
+			gpRaceData->NumberOfRacers = 2;
 			humans = 1;
 			break;
 		case tRaceTypeDemo:
-			gpRaceData->m_numberOfRacers = 8;
+			gpRaceData->NumberOfRacers = 8;
 			humans = 0;
 			break;
 		default:
-			if (gpRaceData->m_gameType != tGameTypeNetwork) {
-				gpRaceData->m_numberOfRacers = GetNumberOfRacersForANormalRace();
+			if (gpRaceData->GameType != tGameTypeNetwork) {
+				gpRaceData->NumberOfRacers = GetNumberOfRacersForANormalRace();
 			}
 
 			humans = 1;
 			if (HasCommandLineSwitch("/racers")) {
-				gpRaceData->m_numberOfRacers = GetCommandLineSwitchInt("/racers");
+				gpRaceData->NumberOfRacers = GetCommandLineSwitchInt("/racers");
 			}
 		}
 	}
 
-	if (gpRaceData->m_gameType != tGameTypeNetwork) {
-		switch (gpRaceData->m_raceType) {
+	if (gpRaceData->GameType != tGameTypeNetwork) {
+		switch (gpRaceData->RaceType) {
 		case tRaceTypeTimeAttack:
-			gpRaceData->m_numberOfLaps = 999;
+			gpRaceData->NumberOfLaps = 999;
 			break;
 		case tRaceTypeDemo:
-			gpRaceData->m_numberOfLaps = 1;
+			gpRaceData->NumberOfLaps = 1;
 			break;
 		case tRaceTypeAdventureRace:
-			gpRaceData->m_numberOfLaps = DefaultNumberOfLapsPerTrack[gpRaceData->m_worldID * 5 + gpRaceData->m_trackID - 1];
+			gpRaceData->NumberOfLaps = DefaultNumberOfLapsPerTrack[gpRaceData->WorldID * 5 + gpRaceData->TrackID - 1];
 			break;
 		case tRaceTypeArcade:
 		case tRaceTypeQuickRace:
-			gpRaceData->m_numberOfLaps =
-				gpGameData->m_numberOfLapsPerTrack[gpRaceData->m_worldID * 5 + gpRaceData->m_trackID - 1];
+			gpRaceData->NumberOfLaps =
+				gpGameData->m_NumberOfLapsPerTrack[gpRaceData->WorldID * 5 + gpRaceData->TrackID - 1];
 			break;
 		case tRaceTypeLeague:
-			gpRaceData->m_numberOfLaps = gpRaceData->m_leagueNumLaps[gpRaceData->m_currLeagueRace];
+			gpRaceData->NumberOfLaps = gpRaceData->LeagueNumLaps[gpRaceData->CurrLeagueRace];
 			break;
 		}
 	}
 
-	if (gpRaceData->m_gameType != tGameTypeNetwork) {
-		switch (gpRaceData->m_raceType) {
+	if (gpRaceData->GameType != tGameTypeNetwork) {
+		switch (gpRaceData->RaceType) {
 		case tRaceTypeBattle:
 		case tRaceTypeBonusGame:
 		case tRaceTypeTimeAttack:
 		case tRaceTypeFoyer:
-			gpRaceData->m_catchUp = 0;
+			gpRaceData->CatchUp = 0;
 			break;
 		default:
-			gpRaceData->m_catchUp = gpGameData->m_catchUp;
+			gpRaceData->CatchUp = gpGameData->m_CatchUp;
 		}
 	}
 
-	if (gpRaceData->m_gameType != tGameTypeNetwork) {
+	if (gpRaceData->GameType != tGameTypeNetwork) {
 		for (i = 0; i < humans; i++) {
-			gpRaceData->m_racerData[i].m_controlType = tRacerControlHuman;
-			gpRaceData->m_racerData[i].m_racerType = tRacerTypeNormal;
-			gpRaceData->m_racerData[i].m_ghostMode = 0;
-			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-				gpRaceData->m_racerData[i].m_ghostMode = 9;
+			gpRaceData->RacerData[i].ControlType = tRacerControlHuman;
+			gpRaceData->RacerData[i].RacerType = tRacerTypeNormal;
+			gpRaceData->RacerData[i].GhostMode = 0;
+			if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
+				gpRaceData->RacerData[i].GhostMode = 9;
 			}
 		}
 
-		for (; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-				gpRaceData->m_racerData[i].m_controlType = tRacerControlCopy;
-				gpRaceData->m_racerData[i].m_ghostMode = 0x10;
+		for (; i < gpRaceData->NumberOfRacers; i++) {
+			if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
+				gpRaceData->RacerData[i].ControlType = tRacerControlCopy;
+				gpRaceData->RacerData[i].GhostMode = 0x10;
 			}
 			else {
-				gpRaceData->m_racerData[i].m_controlType = tRacerControlComputer;
-				gpRaceData->m_racerData[i].m_ghostMode = 0;
+				gpRaceData->RacerData[i].ControlType = tRacerControlComputer;
+				gpRaceData->RacerData[i].GhostMode = 0;
 			}
 
-			switch (gpRaceData->m_raceType) {
+			switch (gpRaceData->RaceType) {
 			case tRaceTypeBonusGame:
-				gpRaceData->m_racerData[i].m_racerType = tRacerTypeBonusGame;
+				gpRaceData->RacerData[i].RacerType = tRacerTypeBonusGame;
 				break;
 			case tRaceTypeAdventureRace: {
 				int kind = tRacerTypeNormal;
-				if (gpRaceData->m_trackID == 5) {
-					switch (gpRaceData->m_worldID) {
+				if (gpRaceData->TrackID == 5) {
+					switch (gpRaceData->WorldID) {
 					case tWorldArctic:
 						kind = tRacerTypeArcticBoss;
 						break;
@@ -1066,95 +1066,95 @@ void cSecondaryManager::SetRaceData()
 						break;
 					}
 				}
-				gpRaceData->m_racerData[i].m_racerType = kind;
+				gpRaceData->RacerData[i].RacerType = kind;
 				break;
 			}
 			default:
-				gpRaceData->m_racerData[i].m_racerType = tRacerTypeNormal;
+				gpRaceData->RacerData[i].RacerType = tRacerTypeNormal;
 			}
 		}
 	}
 
 	int pad = 0;
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman && pad < 2) {
-			gpRaceData->m_racerData[i].m_forceFeedback = gpGameData->m_rumbleOn[pad];
-			gpGameData->m_controllerMappings[pad].MapController(gTheGameManager.m_pControllers[i]);
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman && pad < 2) {
+			gpRaceData->RacerData[i].ForceFeedback = gpGameData->m_RumbleOn[pad];
+			gpGameData->m_ControllerMappings[pad].MapController(gTheGameManager.pControllers[i]);
 			pad++;
 		}
 		else {
-			gpRaceData->m_racerData[i].m_forceFeedback = 0;
+			gpRaceData->RacerData[i].ForceFeedback = 0;
 		}
 	}
 
-	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
-		gpRaceData->m_viewportSetup = gpGameData->m_viewportSetup;
+	if (gpRaceData->GameType == tGameTypeSplitScreen) {
+		gpRaceData->ViewportSetup = gpGameData->m_ViewportSetup;
 	}
 	else {
-		gpRaceData->m_viewportSetup = tViewportSingle;
+		gpRaceData->ViewportSetup = tViewportSingle;
 	}
 
 	ChooseCars();
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		int index = gpRaceData->m_racerData[i].m_bricks.m_chassis;
-		if (gpRaceData->m_racerData[i].m_bricks.m_version < 3) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		int index = gpRaceData->RacerData[i].Bricks.ChassisIndex;
+		if (gpRaceData->RacerData[i].Bricks.VersionNumber < 3) {
 			index = 0;
 		}
 
-		gpRaceData->m_racerData[i].m_pWheelData = &WheelData[index];
+		gpRaceData->RacerData[i].pWheelData = &WheelData[index];
 	}
 
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		sInitRacerData* player = &gpRaceData->m_racerData[i];
-		if (player->m_controlType == tRacerControlHuman) {
-			if (gpRaceData->m_adventureMode != 0) {
-				cCarUpgradeAwards* sub = &gTheGameManager.m_pStoryManager->m_medals;
-				player->m_wheelUpgrade = sub->GetUpgradeValue(tCarUpgradeWheels);
-				player->m_shieldUpgrade = sub->GetUpgradeValue(tCarUpgradeShield);
-				player->m_engineUpgrade = sub->GetUpgradeValue(tCarUpgradeEngine);
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		sInitRacerData* player = &gpRaceData->RacerData[i];
+		if (player->ControlType == tRacerControlHuman) {
+			if (gpRaceData->AdventureMode != 0) {
+				cCarUpgradeAwards* sub = &gTheGameManager.pStoryManager->m_Medals;
+				player->WheelUpgrade = sub->GetUpgradeValue(tCarUpgradeWheels);
+				player->ShieldUpgrade = sub->GetUpgradeValue(tCarUpgradeShield);
+				player->EngineUpgrade = sub->GetUpgradeValue(tCarUpgradeEngine);
 			}
-			else if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-				player->m_wheelUpgrade = 0.4f;
-				player->m_shieldUpgrade = 0.0f;
-				player->m_engineUpgrade = 0.4f;
+			else if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
+				player->WheelUpgrade = 0.4f;
+				player->ShieldUpgrade = 0.0f;
+				player->EngineUpgrade = 0.4f;
 			}
 			else {
-				player->m_wheelUpgrade = 0.0f;
-				player->m_shieldUpgrade = 0.0f;
-				player->m_engineUpgrade = 0.0f;
+				player->WheelUpgrade = 0.0f;
+				player->ShieldUpgrade = 0.0f;
+				player->EngineUpgrade = 0.0f;
 			}
 
-			if (m_pCheatDetector->m_active & (1 << tLegoCheatSuperSpeed)) {
-				player->m_engineUpgrade = 1.0f;
-				player->m_wheelUpgrade = 1.0f;
+			if (m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatSuperSpeed)) {
+				player->EngineUpgrade = 1.0f;
+				player->WheelUpgrade = 1.0f;
 			}
 		}
 		else {
-			switch (player->m_racerType) {
+			switch (player->RacerType) {
 			case tRacerTypeDinoBoss:
-				player->m_wheelUpgrade = 1.0f;
-				player->m_shieldUpgrade = 0.0f;
-				player->m_engineUpgrade = 0.1f;
+				player->WheelUpgrade = 1.0f;
+				player->ShieldUpgrade = 0.0f;
+				player->EngineUpgrade = 0.1f;
 				break;
 			case tRacerTypeXalaxBoss:
-				player->m_wheelUpgrade = 1.0f;
-				player->m_shieldUpgrade = 0.5f;
-				player->m_engineUpgrade = 0.6f;
+				player->WheelUpgrade = 1.0f;
+				player->ShieldUpgrade = 0.5f;
+				player->EngineUpgrade = 0.6f;
 				break;
 			default:
-				player->m_wheelUpgrade = 0.0f;
-				player->m_shieldUpgrade = 0.0f;
-				player->m_engineUpgrade = 0.0f;
+				player->WheelUpgrade = 0.0f;
+				player->ShieldUpgrade = 0.0f;
+				player->EngineUpgrade = 0.0f;
 			}
 		}
 	}
 
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_racerType == tRacerTypeMarsBoss && gpRaceData->m_racerData[i].m_controlType != tRacerControlHuman) {
-			gpRaceData->m_racerData[i].m_startGridPos = 6;
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].RacerType == tRacerTypeMarsBoss && gpRaceData->RacerData[i].ControlType != tRacerControlHuman) {
+			gpRaceData->RacerData[i].StartGridPos = 6;
 		}
 		else {
-			gpRaceData->m_racerData[i].m_startGridPos = i + 1;
+			gpRaceData->RacerData[i].StartGridPos = i + 1;
 		}
 	}
 }
@@ -1163,10 +1163,10 @@ void cSecondaryManager::SetRaceData()
 int cSecondaryManager::GetNumberOfRacersForANormalRace()
 {
 	int result = 8;
-	if (gpGameData->m_detailLevel <= 2) {
+	if (gpGameData->m_DetailLevel <= 2) {
 		result = 4;
 	}
-	else if (gpGameData->m_detailLevel <= 4) {
+	else if (gpGameData->m_DetailLevel <= 4) {
 		result = 6;
 	}
 
@@ -1187,35 +1187,35 @@ void cSecondaryManager::ChooseCars()
 	int models[8];
 	int i;
 	int forced = ChooseAIPlayers(colors, models);
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		sInitRacerData* player = &gpRaceData->m_racerData[i];
-		int type = player->m_controlType;
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		sInitRacerData* player = &gpRaceData->RacerData[i];
+		int type = player->ControlType;
 		if (type == tRacerControlHuman) {
 			if (forced) {
-				player->m_bricks = *m_pCarCreationData[models[i]];
-				player->m_character = colors[i];
+				player->Bricks = *pCarCreationData[models[i]];
+				player->Character = colors[i];
 			}
 			else {
-				if (gpRaceData->m_adventureMode) {
-					cStoryManager* save = gTheGameManager.m_pStoryManager;
-					player->m_character = *save->GetCharacter(i != 0, player->m_male);
-					if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
-						player->m_bricks = *m_pCarCreationData[0x2d];
+				if (gpRaceData->AdventureMode) {
+					cStoryManager* save = gTheGameManager.pStoryManager;
+					player->Character = *save->GetCharacter(i != 0, player->bMale);
+					if (gpRaceData->RaceType == tRaceTypeBonusGame && gpRaceData->WorldID == tWorldSandyBay) {
+						player->Bricks = *pCarCreationData[0x2d];
 					}
 					else {
-						player->m_bricks = *gTheGameManager.m_pStoryManager->GetCarCreationData(i != 0, gpRaceData->m_worldID);
+						player->Bricks = *gTheGameManager.pStoryManager->GetCarCreationData(i != 0, gpRaceData->WorldID);
 					}
 				}
 			}
 		}
 		else if (type == tRacerControlComputer) {
-			player->m_bricks = *m_pCarCreationData[models[i]];
-			player->m_character = colors[i];
+			player->Bricks = *pCarCreationData[models[i]];
+			player->Character = colors[i];
 		}
 		else if (type == tRacerControlCopy) {
-			int src = player->m_ghostMode & 3;
-			player->m_bricks = gpRaceData->m_racerData[src].m_bricks;
-			player->m_character = gpRaceData->m_racerData[src].m_character;
+			int src = player->GhostMode & 3;
+			player->Bricks = gpRaceData->RacerData[src].Bricks;
+			player->Character = gpRaceData->RacerData[src].Character;
 		}
 	}
 }
@@ -1228,18 +1228,18 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	// 0x53eef4 (PS2 XalaxRacerNPCs$)
 	static int XalaxRacerNPCs[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
-	cGfG554494* characters = (cGfG554494*) gTheGameManager.m_pBodypartManager;
-	int base = FirstCarsPerWorld[gpRaceData->m_worldID];
-	int count = NumCarsPerWorld[gpRaceData->m_worldID];
+	cGfG554494* characters = (cGfG554494*) gTheGameManager.pBodypartManager;
+	int base = FirstCarsPerWorld[gpRaceData->WorldID];
+	int count = NumCarsPerWorld[gpRaceData->WorldID];
 	int i;
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlComputer) {
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].ControlType == tRacerControlComputer) {
 			sCharacterInfo* pc = &p_characters[i];
 			int* pm = &p_models[i];
 			int index;
-			switch (gpRaceData->m_worldID) {
+			switch (gpRaceData->WorldID) {
 			case tWorldDino:
-				if (gpRaceData->m_raceType == tRaceTypeAdventureRace && gpRaceData->m_trackID == 5) {
+				if (gpRaceData->RaceType == tRaceTypeAdventureRace && gpRaceData->TrackID == 5) {
 					index = 0x1f;
 				}
 				else {
@@ -1247,7 +1247,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				}
 				break;
 			case tWorldXalax:
-				if (gpRaceData->m_raceType == tRaceTypeAdventureRace && gpRaceData->m_trackID == 5) {
+				if (gpRaceData->RaceType == tRaceTypeAdventureRace && gpRaceData->TrackID == 5) {
 					index = 0x35;
 				}
 				else {
@@ -1255,8 +1255,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				}
 				break;
 			default:
-				if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
-					switch (gpRaceData->m_trackID) {
+				if (gpRaceData->RaceType == tRaceTypeAdventureRace) {
+					switch (gpRaceData->TrackID) {
 					default:
 						index = 8;
 						break;
@@ -1281,7 +1281,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				break;
 			}
 
-			characters->GetCharacterInfo((char*) g_textBoxSpeakers[index].m_name, *pc);
+			characters->GetCharacterInfo((char*) g_textBoxSpeakers[index].m_pName, *pc);
 			int model = g_textBoxSpeakers[index].m_unk0x10;
 			*pm = model;
 			if (model == -2) {
@@ -1290,14 +1290,14 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 		}
 	}
 
-	if (gpRaceData->m_worldID != tWorldMars || !(m_pCheatDetector->m_active & (1 << tLegoCheatBeMartian))) {
+	if (gpRaceData->WorldID != tWorldMars || !(m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatBeMartian))) {
 		return 0;
 	}
 
 	sCharacterInfo color;
-	characters->GetCharacterInfo((char*) g_textBoxSpeakers[5].m_name, color);
-	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
+	characters->GetCharacterInfo((char*) g_textBoxSpeakers[5].m_pName, color);
+	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman) {
 			p_characters[i] = color;
 			p_models[i] = 0x1a;
 		}
@@ -1309,10 +1309,10 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 // FUNCTION: LEGORACERS2 0x429060
 int cSecondaryManager::GetButtonPressed(int p_mask)
 {
-	m_pControls->ReadSecondaryControllerData(-1);
+	pControls->ReadSecondaryControllerData(-1);
 	for (int i = 0; i <= 2; i++) {
-		if (m_pControls->IsControllerActive(i)) {
-			if (m_pControls->GetEdgeControlData(i)->m_pressed & p_mask) {
+		if (pControls->IsControllerActive(i)) {
+			if (pControls->GetEdgeControlData(i)->EdgeButtons & p_mask) {
 				return 1;
 			}
 		}
@@ -1326,7 +1326,7 @@ int cSecondaryManager::GetCamera3D(cCamera*& p_out)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
-		if (m_camera3DKey[i] == -1) {
+		if (Camera3DKey[i] == -1) {
 			break;
 		}
 	}
@@ -1335,14 +1335,14 @@ int cSecondaryManager::GetCamera3D(cCamera*& p_out)
 		return -1;
 	}
 
-	int value = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
-	m_camera3DKey[i] = value;
+	int value = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	Camera3DKey[i] = value;
 	if (value == -1) {
-		m_camera3DKey[i] = 0;
+		Camera3DKey[i] = 0;
 	}
 
-	p_out = m_pCamera3D[i];
-	return m_camera3DKey[i];
+	p_out = pCamera3D[i];
+	return Camera3DKey[i];
 }
 
 // FUNCTION: LEGORACERS2 0x429130
@@ -1350,63 +1350,63 @@ void cSecondaryManager::ReturnCamera3D(cCamera*& p_out, int p_id)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
-		if (m_camera3DKey[i] == p_id) {
+		if (Camera3DKey[i] == p_id) {
 			break;
 		}
 	}
 
 	if (i < 3) {
-		m_camera3DKey[i] = -1;
+		Camera3DKey[i] = -1;
 		p_out = 0;
-		m_pCamera3D[i]->m_cameraIsActive = 0;
+		pCamera3D[i]->CameraIsActive = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x429180
 int cSecondaryManager::GetMiniFig(cLegoMiniFig*& p_out)
 {
-	if (m_miniFigKey != -1) {
+	if (MiniFigKey != -1) {
 		return -1;
 	}
 
-	m_miniFigKey = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
-	if (m_miniFigKey == -1) {
-		m_miniFigKey = 0;
+	MiniFigKey = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	if (MiniFigKey == -1) {
+		MiniFigKey = 0;
 	}
 
-	p_out = m_pMiniFig;
-	return m_miniFigKey;
+	p_out = pMiniFig;
+	return MiniFigKey;
 }
 
 // FUNCTION: LEGORACERS2 0x4291e0
 void cSecondaryManager::ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused)
 {
-	m_miniFigKey = -1;
+	MiniFigKey = -1;
 	p_out = 0;
-	m_pMiniFig->ChangeMiniFigMode(5);
-	m_pMiniFig->m_body->HeadOverride(0);
+	pMiniFig->ChangeMiniFigMode(5);
+	pMiniFig->m_pBody->HeadOverride(0);
 }
 
 // FUNCTION: LEGORACERS2 0x429220
 int cSecondaryManager::GetAmbientLight(cAmbientLight*& p_out)
 {
-	if (m_ambLightKey != -1) {
+	if (AmbLightKey != -1) {
 		return -1;
 	}
 
-	m_ambLightKey = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
-	if (m_ambLightKey == -1) {
-		m_ambLightKey = 0;
+	AmbLightKey = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	if (AmbLightKey == -1) {
+		AmbLightKey = 0;
 	}
 
-	p_out = m_pAmbLight;
-	return m_ambLightKey;
+	p_out = pAmbLight;
+	return AmbLightKey;
 }
 
 // FUNCTION: LEGORACERS2 0x429280
 void cSecondaryManager::ReturnAmbientLight(cAmbientLight*& p_out, int p_unused)
 {
-	m_ambLightKey = -1;
+	AmbLightKey = -1;
 	p_out = 0;
 }
 
@@ -1415,7 +1415,7 @@ int cSecondaryManager::GetDirectionalLight(cDirectionalLight*& p_out)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
-		if (m_dirLightKey[i] == -1) {
+		if (DirLightKey[i] == -1) {
 			break;
 		}
 	}
@@ -1424,14 +1424,14 @@ int cSecondaryManager::GetDirectionalLight(cDirectionalLight*& p_out)
 		return -1;
 	}
 
-	int value = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
-	m_dirLightKey[i] = value;
+	int value = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	DirLightKey[i] = value;
 	if (value == -1) {
-		m_dirLightKey[i] = 0;
+		DirLightKey[i] = 0;
 	}
 
-	p_out = m_pDirLight[i];
-	return m_dirLightKey[i];
+	p_out = pDirLight[i];
+	return DirLightKey[i];
 }
 
 // FUNCTION: LEGORACERS2 0x429320
@@ -1439,25 +1439,25 @@ void cSecondaryManager::ReturnDirectionalLight(cDirectionalLight*& p_out, int p_
 {
 	int i;
 	for (i = 0; i < 3; i++) {
-		if (m_dirLightKey[i] == p_id) {
+		if (DirLightKey[i] == p_id) {
 			break;
 		}
 	}
 
 	if (i < 3) {
-		m_dirLightKey[i] = -1;
+		DirLightKey[i] = -1;
 		p_out = 0;
-		m_pDirLight[i]->SwitchLight(0);
+		pDirLight[i]->SwitchLight(0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x429370
 void cSecondaryManager::SaveGame()
 {
-	m_secState = tSSSave;
-	m_loadSaveState = tSecLSBegin;
-	if (gpRaceData->m_adventureMode) {
-		gTheGameManager.m_pStoryManager->SaveStoryData();
+	SecState = tSSSave;
+	LoadSaveState = tSecLSBegin;
+	if (gpRaceData->AdventureMode) {
+		gTheGameManager.pStoryManager->SaveStoryData();
 	}
 
 	for (int i = 0; i < 0x277c; i++) {
@@ -1468,8 +1468,8 @@ void cSecondaryManager::SaveGame()
 // FUNCTION: LEGORACERS2 0x4293b0
 void cSecondaryManager::LoadGame()
 {
-	m_secState = tSSLoad;
-	m_loadSaveState = tSecLSBegin;
+	SecState = tSSLoad;
+	LoadSaveState = tSecLSBegin;
 	for (int i = 0; i < 0x277c; i++) {
 		LoadSaveDataBuffer[i] = 0;
 	}
@@ -1478,15 +1478,15 @@ void cSecondaryManager::LoadGame()
 // FUNCTION: LEGORACERS2 0x4293d0
 void cSecondaryManager::CheckMemCardSpace()
 {
-	m_secState = tSSCheckSpace;
-	m_loadSaveState = tSecLSBegin;
-	m_memCard1NotPresent = 0;
+	SecState = tSSCheckSpace;
+	LoadSaveState = tSecLSBegin;
+	m_MemCard1NotPresent = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4293f0
 void cSecondaryManager::SetMemoryCardSlot(int p_slot)
 {
-	m_memoryCardSlot = p_slot;
+	m_MemoryCardSlot = p_slot;
 }
 
 // FUNCTION: LEGORACERS2 0x429400
@@ -1496,13 +1496,13 @@ int cSecondaryManager::ReadSaveGameFile()
 	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	sFileName path;
-	GfSave()->GetUserDataPath(path.m_name, 0);
-	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_savedGamesDir);
-	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_saveFileName);
-	if (cFile::FileExists(path.m_name)) {
-		cFile file(path.m_name, tFileRead, 0);
+	GfSave()->GetUserDataPath(path.Name, 0);
+	strcat(path.Name, "\\");
+	strcat(path.Name, g_savedGamesDir);
+	strcat(path.Name, "\\");
+	strcat(path.Name, g_saveFileName);
+	if (cFile::FileExists(path.Name)) {
+		cFile file(path.Name, tFileRead, 0);
 		int size = file.Size();
 		if (size == 0x9df0) {
 			result = file.Read(&LoadSaveDataBuffer, size, 1);
@@ -1525,31 +1525,31 @@ int cSecondaryManager::ReadSaveGameFile()
 void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 {
 	for (int i = 0; i < 2; i++) {
-		gpGameData->SetPlayerName(gpGameData->m_playerName[i], i);
+		gpGameData->SetPlayerName(gpGameData->m_PlayerName[i], i);
 	}
 
 	SetSoundSettings();
 	SetSoundQuality();
-	gpRenderer->SetOptions(gpGameData->m_detailLevel, gpGameData->m_imageQuality, gpGameData->m_graphicsCompression);
+	gpRenderer->SetOptions(gpGameData->m_DetailLevel, gpGameData->m_ImageQuality, gpGameData->m_GraphicsCompression);
 
 	int value;
 	if (GfSave()->LanguageSetting(0, &value)) {
-		gpGameData->m_language = (eLanguageType) value;
+		gpGameData->m_Language = (eLanguageType) value;
 	}
 
-	SetNewLanguage(gpGameData->m_language);
+	SetNewLanguage(gpGameData->m_Language);
 }
 
 // FUNCTION: LEGORACERS2 0x429620
 int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
 {
-	if (gpDisplayChars->m_fullscreen == 0) {
+	if (gpDisplayChars->m_Fullscreen == 0) {
 		return 0;
 	}
 
 	int unit = -1;
-	if (m_frontEndStarted) {
-		unit = gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(0xb2)->m_page;
+	if (m_FrontEndStarted) {
+		unit = gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(0xb2)->Page;
 	}
 
 	cRenderer* display = gpRenderer;
@@ -1560,14 +1560,14 @@ int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
 	// member by member from `mode` (a struct copy `old = mode` re-reads the GetDisplayMode result).
 	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
 	sDisplayMode old;
-	old.m_width = mode.m_width;
-	old.m_height = mode.m_height;
-	old.m_bpp = mode.m_bpp;
+	old.m_Width = mode.m_Width;
+	old.m_Height = mode.m_Height;
+	old.m_Bpp = mode.m_Bpp;
 	display = gpRenderer;
-	int ok = display->SetScreenResolution(p_mode.m_width, p_mode.m_height, p_mode.m_bpp, 0);
+	int ok = display->SetScreenResolution(p_mode.m_Width, p_mode.m_Height, p_mode.m_Bpp, 0);
 	// The exit path shares the final `return ok` (L15 tail duplication copies it back): an early `return`
 	// there lets c2 fold ok to 0 (`xor eax,eax`) and merge it with the first exit, which kills the late pushes.
-	if (ok == 0 && gpRenderer->SetScreenResolution(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
+	if (ok == 0 && gpRenderer->SetScreenResolution(old.m_Width, old.m_Height, old.m_Bpp, 0) == 0) {
 		cSecondaryManager::RequestExitGame();
 	} else {
 		ResetCameraViewport();
@@ -1584,19 +1584,19 @@ int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
 void cSecondaryManager::StartCharacterBuilder(int p_player)
 {
 	m_pCharacterBuilder->Begin(p_player);
-	m_secState = tSSCharacterBuilder;
+	SecState = tSSCharacterBuilder;
 }
 
 // FUNCTION: LEGORACERS2 0x429750
 void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 {
 	int flag = 1;
-	if (gpRaceData->m_adventureMode && p_b) {
+	if (gpRaceData->AdventureMode && p_b) {
 		flag = 0;
 	}
 
-	m_pCarBuilder->Begin(p_player, p_b, flag);
-	m_secState = tSSCarBuilder;
+	pCarBuilder->Begin(p_player, p_b, flag);
+	SecState = tSSCarBuilder;
 }
 
 // FUNCTION: LEGORACERS2 0x429790
@@ -1604,7 +1604,7 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 {
 	char* base = g_emptyName;
 	GfSave()->GetLR2DirectoryPath(&base, 0);
-	sprintf(m_videoName.m_name, "%s%s", base, p_name);
+	sprintf(m_VideoName.Name, "%s%s", base, p_name);
 }
 
 // File-local helpers for StartFrontEnd (the original builds every description in place on the stack).
@@ -1620,12 +1620,12 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 {
 	int i;
 
-	m_frontEndStarted = 1;
-	m_minimalFrontEndWorldID = p_world;
+	m_FrontEndStarted = 1;
+	m_MinimalFrontEndWorldID = p_world;
 	gpRenderer->SetVideoRAMScheme(gpGameData->m_vRAMSchemeSecondaries);
 	gpRenderer->SetLoadingState(0);
 	g_overlayManager.SetNumLayersOnTop(2);
-	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
+	cLoadingScreensManager* progress = gTheGameManager.pLoadingScreensManager;
 	progress->Begin(1);
 	if (gpRenderer->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
@@ -1633,24 +1633,24 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	progress->Update(1);
 	gpRenderer->SetLoadingState(1);
-	m_pCamera->SetCameraActive();
-	cSoundInterface::GetSoundSystem(1)->ListenerAdd(&m_pCamera->m_name, m_pCamera);
+	pCamera->SetCameraActive();
+	cSoundInterface::GetSoundSystem(1)->ListenerAdd(&pCamera->Name, pCamera);
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0.0f, 0.0f);
-	if (gTheGameManager.m_pReverbAreaManager) {
-		gTheGameManager.m_pReverbAreaManager->Reset();
+	if (gTheGameManager.pReverbAreaManager) {
+		gTheGameManager.pReverbAreaManager->Reset();
 	}
 
 	cMobilePhysics::ChangeGravity(0.0f);
 	GfSave()->LoadEverPresentThings(1);
 	progress->SetLoadingProgress(0.05f);
 	progress->Update(0);
-	gTheGameManager.m_pOverlayTextureManager->LoadMouseCursorTextures();
+	gTheGameManager.pOverlayTextureManager->LoadMouseCursorTextures();
 	progress->SetLoadingProgress(0.1f);
 	progress->Update(0);
-	((cGfG554494*) gTheGameManager.m_pBodypartManager)->CacheAllTheThingsThatNeedCaching();
+	((cGfG554494*) gTheGameManager.pBodypartManager)->CacheAllTheThingsThatNeedCaching();
 	progress->SetLoadingProgress(0.2f);
 	progress->Update(0);
-	gTheGameManager.m_pNPCTextManager->LoadNPCs(-1);
+	gTheGameManager.pNPCTextManager->LoadNPCs(-1);
 	progress->SetLoadingProgress(0.3f);
 	progress->Update(0);
 
@@ -1658,14 +1658,14 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sInitCamera desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
-		m_pCamera3D[i] = new cCamera(&desc);
-		m_pCamera3D[i]->InitialiseObject();
-		cObjectControl& flags = m_pCamera3D[i]->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		pCamera3D[i] = new cCamera(&desc);
+		pCamera3D[i]->InitialiseObject();
+		cObjectControl& flags = pCamera3D[i]->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetNoAutoDelete(1);
-		m_pCamera3D[i]->m_viewOverlaysType = -1;
-		m_pCamera3D[i]->m_cameraIsActive = 0;
-		m_pCamera3D[i]->m_variableAspect = 0;
-		m_pCamera3D[i]->m_far = 128.0f;
+		pCamera3D[i]->ViewOverlaysType = -1;
+		pCamera3D[i]->CameraIsActive = 0;
+		pCamera3D[i]->VariableAspect = 0;
+		pCamera3D[i]->ZBackClip = 128.0f;
 	}
 
 	progress->SetLoadingProgress(0.32f);
@@ -1673,15 +1673,15 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The character.
 	sInitLegoMiniFig figure(0, 5, 0, 0, 0, NoName);
-	m_pMiniFig = new cLegoMiniFig(figure);
-	m_pMiniFig->InitialiseObject();
+	pMiniFig = new cLegoMiniFig(figure);
+	pMiniFig->InitialiseObject();
 	progress->SetLoadingProgress(0.33f);
 	progress->Update(0);
 
 	// The ambient light.
 	sInitAmbientLight ambient(String24("NoName"), String24(g_emptyName), cRGBA(0x96, 0x96, 0x96, 0xff));
-	m_pAmbLight = new cAmbientLight(&ambient);
-	m_pAmbLight->InitialiseObject();
+	pAmbLight = new cAmbientLight(&ambient);
+	pAmbLight->InitialiseObject();
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
 	// two-argument constructor (sLightInit), which swapped cLight's 0x10 and 0x20 colours against the
@@ -1690,9 +1690,9 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	sInitDirectionalLight lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
-		m_pDirLight[i] = new cDirectionalLight(&lightDesc);
-		m_pDirLight[i]->InitialiseObject();
-		m_pDirLight[i]->SwitchLight(0);
+		pDirLight[i] = new cDirectionalLight(&lightDesc);
+		pDirLight[i]->InitialiseObject();
+		pDirLight[i]->SwitchLight(0);
 	}
 
 	progress->SetLoadingProgress(0.34f);
@@ -1707,7 +1707,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 	else {
 		nameC = &g_uniqueBricksGeneric;
-		nameD = &(&UniqueBrickNamesWorldSpecific.m_sandy)[p_world];
+		nameD = &(&UniqueBrickNamesWorldSpecific.m_Sandy)[p_world];
 	}
 
 	sBrickCreationWrapper* list[40];
@@ -1715,52 +1715,52 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 5; i++) {
 		if (i == p_world || p_world == -1) {
 			for (int slot = 0; slot < 8; slot++) {
-				list[total++] = &gpGameData->m_garageCars[i * 8 + slot];
+				list[total++] = &gpGameData->m_GarageCars[i * 8 + slot];
 			}
 		}
 	}
 
 	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)));
-	AsFileName(bricks.m_listName) = UniqueBrickNamesFile;
-	AsFileName(bricks.m_genericList) = *nameC;
-	AsFileName(bricks.m_worldList) = *nameD;
-	bricks.m_cars = m_pCarCreationData;
+	AsFileName(bricks.m_ListName) = UniqueBrickNamesFile;
+	AsFileName(bricks.m_GenericList) = *nameC;
+	AsFileName(bricks.m_WorldList) = *nameD;
+	bricks.m_ppCars = pCarCreationData;
 	bricks.m_numCars = 0x2e;
-	bricks.m_garageCars = list;
+	bricks.m_ppGarageCars = list;
 	bricks.m_numGarageCars = total;
-	bricks.m_turnBricks = 1;
-	bricks.m_useCollision = 1;
-	bricks.m_progressStart = 0.34f;
-	bricks.m_progressEnd = 0.7f;
-	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks);
-	m_pUniqueBlocksManager->InitialiseObject();
+	bricks.m_TurnBricks = 1;
+	bricks.m_UseCollision = 1;
+	bricks.m_ProgressStart = 0.34f;
+	bricks.m_ProgressEnd = 0.7f;
+	pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks);
+	pUniqueBlocksManager->InitialiseObject();
 
-	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
+	pCarBuilder->Initialise(gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
 	progress->SetLoadingProgress(0.8f);
 	progress->Update(0);
 	if (p_world == -1) {
-		m_pCharacterBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
+		m_pCharacterBuilder->Initialise(gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle]);
 		progress->SetLoadingProgress(0.9f);
 		progress->Update(0);
-		gTheGameManager.m_pOverlayTextureManager->LoadPlayerFaceTextures(0);
+		gTheGameManager.pOverlayTextureManager->LoadPlayerFaceTextures(0);
 		progress->SetLoadingProgress(0.95f);
 		progress->Update(0);
-		m_pBackGroundManager->Begin();
-		m_pCircularThing->Begin();
+		pBackGroundManager->Begin();
+		pCircularThing->Begin();
 		LoadLanguageStrings();
 	}
 
 	cSoundInterface::GetSoundSystem(1)->UpLoadAllSounds();
 	progress->SetLoadingProgress(1.0f);
 	progress->Update(0);
-	gTheGameManager.m_pLoadingScreensManager->End();
+	gTheGameManager.pLoadingScreensManager->End();
 	if (gpRenderer->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
 	}
 
 	ResetCameraViewport();
 	gpGameData->m_vRAMSchemeSecondaries = gpRenderer->GetVideoRAMScheme();
-	m_pMouseControl->Begin();
+	pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	GfSave()->PlayMusic(tMusicMenu, 1);
 	FUN_inline_GetLoopTimeController()->ResetTimer(0);
@@ -1786,65 +1786,65 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 	if (DoCDCheck(1)) {
 		int i;
 
-		m_frontEndStarted = 0;
+		m_FrontEndStarted = 0;
 		if (p_a) {
 			SetRaceData();
 		}
 
 		g_overlayManager.SetNumLayersOnTop(0);
 		GfSave()->StopMusic();
-		m_pMouseControl->End();
-		if (m_minimalFrontEndWorldID == -1) {
+		pMouseControl->End();
+		if (m_MinimalFrontEndWorldID == -1) {
 			DestroyLanguageStrings();
-			m_pCircularThing->End();
-			m_pBackGroundManager->End();
-			gTheGameManager.m_pOverlayTextureManager->RemovePlayerFaceTextures(0);
+			pCircularThing->End();
+			pBackGroundManager->End();
+			gTheGameManager.pOverlayTextureManager->RemovePlayerFaceTextures(0);
 			m_pCharacterBuilder->Destroy();
 		}
 
-		m_pCarBuilder->Destroy();
+		pCarBuilder->Destroy();
 
-		if (m_pUniqueBlocksManager) {
-			m_pUniqueBlocksManager->ShutDownObject();
-			delete m_pUniqueBlocksManager;
-			m_pUniqueBlocksManager = 0;
+		if (pUniqueBlocksManager) {
+			pUniqueBlocksManager->ShutDownObject();
+			delete pUniqueBlocksManager;
+			pUniqueBlocksManager = 0;
 		}
 
 		for (i = 2; i >= 0; i--) {
-			if (m_pDirLight[i]) {
-				m_pDirLight[i]->ShutDownObject();
-				delete m_pDirLight[i];
-				m_pDirLight[i] = 0;
+			if (pDirLight[i]) {
+				pDirLight[i]->ShutDownObject();
+				delete pDirLight[i];
+				pDirLight[i] = 0;
 			}
 		}
 
-		if (m_pAmbLight) {
-			m_pAmbLight->ShutDownObject();
-			delete m_pAmbLight;
-			m_pAmbLight = 0;
+		if (pAmbLight) {
+			pAmbLight->ShutDownObject();
+			delete pAmbLight;
+			pAmbLight = 0;
 		}
 
-		if (m_pMiniFig) {
-			m_pMiniFig->ShutDownObject();
-			delete m_pMiniFig;
-			m_pMiniFig = 0;
+		if (pMiniFig) {
+			pMiniFig->ShutDownObject();
+			delete pMiniFig;
+			pMiniFig = 0;
 		}
 
 		for (i = 2; i >= 0; i--) {
-			if (m_pCamera3D[i]) {
-				m_pCamera3D[i]->ShutDownObject();
-				delete m_pCamera3D[i];
-				m_pCamera3D[i] = 0;
+			if (pCamera3D[i]) {
+				pCamera3D[i]->ShutDownObject();
+				delete pCamera3D[i];
+				pCamera3D[i] = 0;
 			}
 		}
 
-		gTheGameManager.m_pNPCTextManager->DestroyNPCs(-1);
-		((cGfG554494*) gTheGameManager.m_pBodypartManager)->TrashAllTheThingsThatNeedTrashing();
-		gTheGameManager.m_pOverlayTextureManager->RemoveMouseCursorTextures();
+		gTheGameManager.pNPCTextManager->DestroyNPCs(-1);
+		((cGfG554494*) gTheGameManager.pBodypartManager)->TrashAllTheThingsThatNeedTrashing();
+		gTheGameManager.pOverlayTextureManager->RemoveMouseCursorTextures();
 		GfSave()->DestroyEverPresentThings(1);
-		cSoundInterface::GetSoundSystem(1)->ListenerRemove(m_pCamera);
-		m_pCamera->m_cameraIsActive = 0;
-		gTheGameManager.m_pDemoManager->Sleep();
+		cSoundInterface::GetSoundSystem(1)->ListenerRemove(pCamera);
+		pCamera->CameraIsActive = 0;
+		gTheGameManager.pDemoManager->Sleep();
 		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(-1);
 		cSoundInterface::GetSoundSystem(1)->FlushCache(0);
 	}
@@ -1867,8 +1867,8 @@ void cSecondaryManager::LoadLanguageStrings()
 				m_pLanguageStrings[i] = 0;
 			}
 			else {
-				sprintf(path.m_name, "%s.%s", LocalisationFileRootName.m_name, LocalisationFileExtensions[i]);
-				cFile file(path.m_name, tFileRead, 0);
+				sprintf(path.Name, "%s.%s", LocalisationFileRootName.Name, LocalisationFileExtensions[i]);
+				cFile file(path.Name, tFileRead, 0);
 				int size = file.Size();
 				file.Read(data, size, 1);
 				file.CloseFile();
@@ -1899,8 +1899,8 @@ void cSecondaryManager::DestroyLanguageStrings()
 void cSecondaryManager::SetNewLanguage(int p_index)
 {
 	void* data = 0;
-	if (m_frontEndStarted == 0 || (data = m_pLanguageStrings[p_index]) != 0) {
-		g_overlayManager.m_pLocalisationManager->LoadLocalisationFile(p_index, data, 0x10);
+	if (m_FrontEndStarted == 0 || (data = m_pLanguageStrings[p_index]) != 0) {
+		g_overlayManager.pLocalisationManager->LoadLocalisationFile(p_index, data, 0x10);
 		GfSave()->SetDefaultPlayerNames();
 	}
 }
@@ -1910,9 +1910,9 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
 	cRenderer* display = gpRenderer;
 	display->SetLoadingState(0);
-	gTheGameManager.m_pFontManager->LoadFonts(tLegoFontModeBootCDCheck);
-	gTheGameManager.m_pSpecialCharManager->LoadTextures();
-	m_pCamera->SetCameraActive();
+	gTheGameManager.pFontManager->LoadFonts(tLegoFontModeBootCDCheck);
+	gTheGameManager.pSpecialCharManager->LoadTextures();
+	pCamera->SetCameraActive();
 	display = gpRenderer;
 	if (display->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
@@ -1922,28 +1922,28 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 // FUNCTION: LEGORACERS2 0x42a740
 void cSecondaryManager::DestroyStuffNeededForCDCheck()
 {
-	m_pCamera->m_cameraIsActive = 0;
-	gTheGameManager.m_pSpecialCharManager->UnloadTextures();
-	gTheGameManager.m_pFontManager->DestroyFonts(tLegoFontModeBootCDCheck);
+	pCamera->CameraIsActive = 0;
+	gTheGameManager.pSpecialCharManager->UnloadTextures();
+	gTheGameManager.pFontManager->DestroyFonts(tLegoFontModeBootCDCheck);
 }
 
 // FUNCTION: LEGORACERS2 0x42a770
 void cSecondaryManager::StartTheRace(int p_a)
 {
-	if (m_frontEndStarted) {
+	if (m_FrontEndStarted) {
 		FinishFrontEnd(1);
 	}
 	else {
 		SetRaceData();
 	}
 
-	gTheGameManager.m_gameState = tGSLoadWorld;
-	gTheGameManager.m_waiting = 0;
-	m_secState = tSSSleep;
+	gTheGameManager.GameState = tGSLoadWorld;
+	gTheGameManager.Waiting = 0;
+	SecState = tSSSleep;
 	if (p_a) {
-		m_pBackGroundManager->SetMode(tBackGroundModeOff);
-		m_pMenuBoxManager->SwitchOnOff(0);
-		m_pCircularThing->SwitchOnOff(0);
+		pBackGroundManager->SetMode(tBackGroundModeOff);
+		pMenuBoxManager->SwitchOnOff(0);
+		pCircularThing->SwitchOnOff(0);
 	}
 }
 
@@ -1953,24 +1953,24 @@ cLegoRacer* cSecondaryManager::InformRaceHasFinished()
 	sRaceData* race = gpRaceData;
 	cLegoRacer* result = 0;
 	int i;
-	for (i = 0; i < race->m_numberOfRacers; i++) {
+	for (i = 0; i < race->NumberOfRacers; i++) {
 		cLegoRacer* car = race->m_pRacer[i];
-		if (car->m_raceProgress->GetRacePosition() == 1) {
+		if (car->m_pRaceProgress->GetRacePosition() == 1) {
 			result = car;
 			break;
 		}
 	}
 
-	switch (race->m_raceType) {
+	switch (race->RaceType) {
 	case tRaceTypeLeague:
-		if (race->m_gameType != tGameTypeNetwork && result == race->m_pRacer[0]) {
-			race->m_numLeagueWins = race->m_numLeagueWins + 1;
+		if (race->GameType != tGameTypeNetwork && result == race->m_pRacer[0]) {
+			race->NumLeagueWins = race->NumLeagueWins + 1;
 		}
 
-		gpRaceData->m_currLeagueRace++;
+		gpRaceData->CurrLeagueRace++;
 		break;
 	case tRaceTypeAdventureRace:
-		gTheGameManager.m_pStoryManager->InformRaceResult(result);
+		gTheGameManager.pStoryManager->InformRaceResult(result);
 		return result;
 	}
 
@@ -1980,20 +1980,20 @@ cLegoRacer* cSecondaryManager::InformRaceHasFinished()
 // FUNCTION: LEGORACERS2 0x42a860
 void cSecondaryManager::RequestExitGame()
 {
-	g_appState.m_destroyRequested = 1;
+	g_appState.m_DestroyRequested = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x42a870
 void cSecondaryManager::FindAndStoreAvailableScreenReses()
 {
-	m_numAvailableScreenReses = 0;
+	m_NumAvailableScreenReses = 0;
 	int count = gpRenderer->GetNumScreenResolutions();
 	for (int index = 0; index < count; index++) {
 		sDisplayMode mode;
 		int refresh;
 
-		gpRenderer->GetScreenResolution(index, &mode.m_width, &mode.m_height, &mode.m_bpp, &refresh);
-		if (mode.m_bpp != 0x10 && mode.m_bpp != 0x20) {
+		gpRenderer->GetScreenResolution(index, &mode.m_Width, &mode.m_Height, &mode.m_Bpp, &refresh);
+		if (mode.m_Bpp != 0x10 && mode.m_Bpp != 0x20) {
 			continue;
 		}
 
@@ -2003,26 +2003,26 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 			slow = 1;
 		}
 
-		if ((mode.m_width <= 0x280 && mode.m_height <= 0x1e0) || (mode.m_width == 800 && mode.m_height == 600) ||
-			(mode.m_width == 0x400 && mode.m_height == 0x300) ||
-			(!slow && ((mode.m_width == 0x500 && mode.m_height == 0x400) || (mode.m_width == 0x640 && mode.m_height == 0x4b0)))) {
+		if ((mode.m_Width <= 0x280 && mode.m_Height <= 0x1e0) || (mode.m_Width == 800 && mode.m_Height == 600) ||
+			(mode.m_Width == 0x400 && mode.m_Height == 0x300) ||
+			(!slow && ((mode.m_Width == 0x500 && mode.m_Height == 0x400) || (mode.m_Width == 0x640 && mode.m_Height == 0x4b0)))) {
 			int after = 1;
-			if (m_numAvailableScreenReses >= 0x32 && m_availableScreenResTable[0].m_width < 0x280) {
+			if (m_NumAvailableScreenReses >= 0x32 && m_AvailableScreenResTable[0].m_Width < 0x280) {
 				after = 0;
 			}
 
 			int found = 0;
 			int j;
-			for (j = 0; j < m_numAvailableScreenReses; j++) {
-				sDisplayMode* entry = &m_availableScreenResTable[j];
-				if (mode.m_width == entry->m_width && mode.m_height == entry->m_height && mode.m_bpp == entry->m_bpp) {
+			for (j = 0; j < m_NumAvailableScreenReses; j++) {
+				sDisplayMode* entry = &m_AvailableScreenResTable[j];
+				if (mode.m_Width == entry->m_Width && mode.m_Height == entry->m_Height && mode.m_Bpp == entry->m_Bpp) {
 					found = 1;
 					break;
 				}
 
-				if (mode.m_width < entry->m_width ||
-					(mode.m_width == entry->m_width &&
-					 (mode.m_height < entry->m_height || (mode.m_height == entry->m_height && mode.m_bpp < entry->m_bpp)))) {
+				if (mode.m_Width < entry->m_Width ||
+					(mode.m_Width == entry->m_Width &&
+					 (mode.m_Height < entry->m_Height || (mode.m_Height == entry->m_Height && mode.m_Bpp < entry->m_Bpp)))) {
 					break;
 				}
 			}
@@ -2041,18 +2041,18 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 				int step;
 				int moves;
 				if (after) {
-					int n = m_numAvailableScreenReses;
+					int n = m_NumAvailableScreenReses;
 					if (n >= 0x32) {
 						n = 0x31;
 					}
 
 					moves = n - j;
-					dst = &m_availableScreenResTable[n];
+					dst = &m_AvailableScreenResTable[n];
 					src = dst - 1;
 					step = -1;
 				}
 				else {
-					dst = &m_availableScreenResTable[0];
+					dst = &m_AvailableScreenResTable[0];
 					src = dst + 1;
 					moves = j;
 					step = 1;
@@ -2064,9 +2064,9 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 					src += step;
 				}
 
-				m_availableScreenResTable[j] = mode;
-				if (++m_numAvailableScreenReses > 0x32) {
-					m_numAvailableScreenReses = 0x32;
+				m_AvailableScreenResTable[j] = mode;
+				if (++m_NumAvailableScreenReses > 0x32) {
+					m_NumAvailableScreenReses = 0x32;
 				}
 			}
 		}
@@ -2077,7 +2077,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 // FUNCTION: LEGORACERS2 0x42aac0
 void cSecondaryManager::ResetCameraViewport()
 {
-	m_pCamera->SetDimensions(cRect(0, 0, gpDisplayChars->m_width, gpDisplayChars->m_height));
+	pCamera->SetDimensions(cRect(0, 0, gpDisplayChars->m_Width, gpDisplayChars->m_Height));
 }
 
 // FUNCTION: LEGORACERS2 0x42ab00
@@ -2085,7 +2085,7 @@ void cSecondaryManager::FindKeyboardLayoutType()
 {
 	CHAR name[12];
 
-	m_keyboardLayoutLanguage = tLanguageEnglish;
+	m_KeyboardLayoutLanguage = tLanguageEnglish;
 	if (GetKeyboardLayoutNameA(name)) {
 		unsigned int value = 0;
 		char* cursor = name;
@@ -2113,34 +2113,34 @@ void cSecondaryManager::FindKeyboardLayoutType()
 
 		switch (value & 0x3ff) {
 		case 9:
-			m_keyboardLayoutLanguage = ((value & 0xfc00) != 0x400) ? tLanguageEnglish : tLanguageAmerican;
+			m_KeyboardLayoutLanguage = ((value & 0xfc00) != 0x400) ? tLanguageEnglish : tLanguageAmerican;
 			return;
 		case 6:
-			m_keyboardLayoutLanguage = tLanguageDanish;
+			m_KeyboardLayoutLanguage = tLanguageDanish;
 			return;
 		case 0x13:
-			m_keyboardLayoutLanguage = tLanguageDutch;
+			m_KeyboardLayoutLanguage = tLanguageDutch;
 			return;
 		case 0xc:
-			m_keyboardLayoutLanguage = tLanguageFrench;
+			m_KeyboardLayoutLanguage = tLanguageFrench;
 			return;
 		case 7:
 		case 8:
-			m_keyboardLayoutLanguage = tLanguageGerman;
+			m_KeyboardLayoutLanguage = tLanguageGerman;
 			return;
 		case 0x10:
-			m_keyboardLayoutLanguage = tLanguageItalian;
+			m_KeyboardLayoutLanguage = tLanguageItalian;
 			return;
 		case 3:
 		case 10:
 		case 0x2d:
-			m_keyboardLayoutLanguage = tLanguageSpanish;
+			m_KeyboardLayoutLanguage = tLanguageSpanish;
 			return;
 		case 0x1d:
-			m_keyboardLayoutLanguage = tLanguageSwedish;
+			m_KeyboardLayoutLanguage = tLanguageSwedish;
 			return;
 		default:
-			m_keyboardLayoutLanguage = tLanguageEnglish;
+			m_KeyboardLayoutLanguage = tLanguageEnglish;
 			break;
 		}
 	}
@@ -2153,12 +2153,12 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		return 1;
 	}
 
-	if (m_cdCheckActive != 0) {
-		if (m_secState == tSSSleep) {
-			m_pControls->ReadSecondaryControllerData(-1);
+	if (m_CDCheckActive != 0) {
+		if (SecState == tSSSleep) {
+			pControls->ReadSecondaryControllerData(-1);
 		}
 
-		if (m_pControls->AnyControllerActivity() == 0) {
+		if (pControls->AnyControllerActivity() == 0) {
 			return 0;
 		}
 	}
@@ -2173,13 +2173,13 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				}
 			}
 
-			m_cdCheckActive = 0;
+			m_CDCheckActive = 0;
 		}
 		else {
 			if (m_pCDCheckStrings[0] == 0) {
 				sTextStringProps desc;
-				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
-				desc.m_layer = 0xf;
+				desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
+				desc.Layer = 0xf;
 				m_pCDCheckStrings[0] = g_overlayManager.GetTextString(desc, -1);
 				m_pCDCheckStrings[1] = g_overlayManager.GetTextString(desc, -1);
 
@@ -2208,7 +2208,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
 			}
 
-			m_cdCheckActive = 1;
+			m_CDCheckActive = 1;
 		}
 	}
 

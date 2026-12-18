@@ -24,27 +24,27 @@ struct sBhVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBhVertex() {}
 
-	Vector m_pos;       // 0x00
-	cBGRA m_col;        // 0x0c
-	sPoint m_uv;         // 0x10
+	Vector m_Pos;       // 0x00
+	cBGRA m_Col;        // 0x0c
+	sPoint m_Uv;         // 0x10
 };
 
 // The first two fields of a quad, in a base with its own constructor (two constructors write the quad, which fixes the
 // order of the vector-constructor pushes). Which two fields formed the original sub-object is a guess.
 struct sBhQuadHead {
-	sBhQuadHead(int p_type) : m_type(p_type) {}
+	sBhQuadHead(int p_type) : m_Type(p_type) {}
 
-	int m_type;           // 0x00 sPrimitive type (UNSURE-NAME)
-	int m_blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
+	int m_Type;           // 0x00 sPrimitive type (UNSURE-NAME)
+	int m_Blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
 };
 // One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
 struct sBhQuad : public sBhQuadHead {
-	sBhQuad() : sBhQuadHead(0), m_flags(0) {}
+	sBhQuad() : sBhQuadHead(0), m_Flags(0) {}
 
-	short m_flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
+	short m_Flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
 	short m_unk0x0a;      // 0x0a
-	int m_texture;        // 0x0c
-	sBhVertex m_v[3];     // 0x10
+	int m_Texture;        // 0x0c
+	sBhVertex m_V[3];     // 0x10
 };
 
 // The weapon's owner and its targets are cLegoRacer (aisupervisor.h; IsStealthy 0x44b0a0).
@@ -56,8 +56,8 @@ public:
 };
 // A packed colour given by one constant.
 struct sBhStaticColour {
-	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
-	unsigned int m_c;
+	sBhStaticColour(unsigned int p_c) : m_C(p_c) {}
+	unsigned int m_C;
 };
 
 // UNSURE-NAME: cBloodhoundWeapon's sub-state m_subState (the pickup base declares it int).
@@ -114,26 +114,26 @@ public:
 	int AttackTarget();
 	void FlyTowardsPoint(Vector& p_target, int p_mode);
 
-	float m_ringOffsets[8];          // 0x194 cosine table of the exhaust ring; entry i+2 is the matching sine (UNSURE-NAME)
+	float m_RingOffsets[8];          // 0x194 cosine table of the exhaust ring; entry i+2 is the matching sine (UNSURE-NAME)
 	float m_unk0x1b4[8];             // 0x1b4 copy of the table, never read
-	float m_stateTime;               // 0x1d4 seconds in the climb / seek phase (UNSURE-NAME)
-	float m_launchVel;               // 0x1d8 speed added along m_up while climbing (UNSURE-NAME)
-	Vector m_up;                     // 0x1dc up axis, kept perpendicular to the track direction (UNSURE-NAME)
-	int m_flare;                     // 0x1e8 engine flare handle, -1 none (UNSURE-NAME)
-	float m_engineLevel;             // 0x1ec engine ramp: sound volume and exhaust on/off (UNSURE-NAME)
-	float m_engineFlicker;           // 0x1f0 m_engineLevel with random flicker: exhaust brightness and length (UNSURE-NAME)
-	int m_newTextures;               // 0x1f4 set by update: Render picks new exhaust textures (UNSURE-NAME)
-	sBhQuad m_exhaustQuads[8];       // 0x1f8 (UNSURE-NAME)
-	int m_exhaustTextures[3];        // 0x4b8 (UNSURE-NAME)
-	cAISection* m_trackSection;      // 0x4c4 track position followed while seeking (UNSURE-NAME)
-	int m_trackQuad;                 // 0x4c8 quad in m_trackSection (UNSURE-NAME)
-	cLegoRacer* m_target;            // 0x4cc target racer (UNSURE-NAME)
+	float m_StateTime;               // 0x1d4 seconds in the climb / seek phase (UNSURE-NAME)
+	float m_LaunchVel;               // 0x1d8 speed added along m_up while climbing (UNSURE-NAME)
+	Vector m_Up;                     // 0x1dc up axis, kept perpendicular to the track direction (UNSURE-NAME)
+	int m_Flare;                     // 0x1e8 engine flare handle, -1 none (UNSURE-NAME)
+	float m_EngineLevel;             // 0x1ec engine ramp: sound volume and exhaust on/off (UNSURE-NAME)
+	float m_EngineFlicker;           // 0x1f0 m_engineLevel with random flicker: exhaust brightness and length (UNSURE-NAME)
+	int m_NewTextures;               // 0x1f4 set by update: Render picks new exhaust textures (UNSURE-NAME)
+	sBhQuad m_ExhaustQuads[8];       // 0x1f8 (UNSURE-NAME)
+	int m_ExhaustTextures[3];        // 0x4b8 (UNSURE-NAME)
+	cAISection* m_pTrackSection;      // 0x4c4 track position followed while seeking (UNSURE-NAME)
+	int m_TrackQuad;                 // 0x4c8 quad in m_trackSection (UNSURE-NAME)
+	cLegoRacer* m_pTarget;            // 0x4cc target racer (UNSURE-NAME)
 	Vector m_unk0x4d0;               // 0x4d0 last point flown towards, never read
-	float m_flySpeed;                // 0x4dc (UNSURE-NAME)
+	float m_FlySpeed;                // 0x4dc (UNSURE-NAME)
 	int m_unk0x4e0;                  // 0x4e0 unused
-	cSoundVoice* m_launchSound;      // 0x4e4 "Launch" (UNSURE-NAME)
-	cSoundVoice* m_flySound;         // 0x4e8 "FlyLoop" (UNSURE-NAME)
-	cSoundVoice* m_explodeSound;     // 0x4ec "Explode" (UNSURE-NAME)
+	cSoundVoice* m_pLaunchSound;      // 0x4e4 "Launch" (UNSURE-NAME)
+	cSoundVoice* m_pFlySound;         // 0x4e8 "FlyLoop" (UNSURE-NAME)
+	cSoundVoice* m_pExplodeSound;     // 0x4ec "Explode" (UNSURE-NAME)
 };
 
 struct sInitLegoWeapon;

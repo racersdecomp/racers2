@@ -50,7 +50,7 @@ struct sBonusGameHUDItems {
 	cOverlay* m_pTargetOverlay;     // 0x10
 	cOverlay* m_pScoreOverlay;      // 0x14
 	cTextString* m_pScoreString;    // 0x18
-	int m_mapTexture;               // 0x1c
+	int m_MapTexture;               // 0x1c
 };
 
 // UNSURE-NAME: states of cBonusGameManager::m_state, named after what the code does in each. The member stays int: PS2 cBonusGameManager::m_State is int.
@@ -115,31 +115,31 @@ public:
 	void GetMapDotPosition(sPoint& p_out, const Vector& p_pos);
 
 	// Members: PS2 DWARF names (ps2_types.md cBonusGameManager, size 0x15c; lint2).
-	int m_targetScore;            // 0x58 pickups needed
+	int m_TargetScore;            // 0x58 pickups needed
 	int m_bSuccess;               // 0x5c won
 	int m_bBonusAwarded;          // 0x60
-	float m_gameTimer;            // 0x64 time left
-	float m_startTime;            // 0x68 time limit
-	float m_dropTimer;            // 0x6c
+	float m_GameTimer;            // 0x64 time left
+	float m_StartTime;            // 0x68 time limit
+	float m_DropTimer;            // 0x6c
 	int m_maxCarriedItems;        // 0x70
-	int m_score;                  // 0x74 collected
+	int m_Score;                  // 0x74 collected
 	int m_numCarriedItems;        // 0x78 remaining
-	int m_difficulty;             // 0x7c
-	int m_pickupIconOff;          // 0x80 texture
-	int m_pickupIconOn;           // 0x84 texture
+	int m_Difficulty;             // 0x7c
+	int m_PickupIconOff;          // 0x80 texture
+	int m_PickupIconOn;           // 0x84 texture
 	Vector m_vTargetPos;          // 0x88 target position
 	int m_bShowTarget;            // 0x94
-	cGeneralMobile* m_pickups[16]; // 0x98 PS2 m_Pickups (cBonusPickup / cSandyBonusGame's cBonusPerson)
+	cGeneralMobile* m_Pickups[16]; // 0x98 PS2 m_Pickups (cBonusPickup / cSandyBonusGame's cBonusPerson)
 	int m_numPickups;             // 0xd8
-	const char* m_pickupModel;    // 0xdc pickup model file name
+	const char* m_PickupModel;    // 0xdc pickup model file name
 	cLegoNormalRacer* m_pRacer;   // 0xe0
 	cSoundVoice* m_pScoreSound;   // 0xe4 PS2 cSoundEffect*
 	cSoundVoice* m_pGuardSound;   // 0xe8 PS2 cSoundEffect*
 	cSoundVoice* m_pTimerSound;   // 0xec PS2 cSoundEffect*
-	int m_timeGate;               // 0xf0
+	int m_TimeGate;               // 0xf0
 	cBonusSound* m_pScript;       // 0xf4 PS2 cEventList* (cBonusSound = cEventList)
-	int m_state;                  // 0xf8
-	float m_timer;                // 0xfc
+	int m_State;                  // 0xf8
+	float m_Timer;                // 0xfc
 	cTextString* m_pEndString;    // 0x100
 	cOverlay** m_ppCarriedOverlays; // 0x104
 	cOverlay* m_pMapOverlay;      // 0x108
@@ -148,26 +148,26 @@ public:
 	cOverlay* m_pTargetOverlay;   // 0x114
 	cOverlay* m_pScoreOverlay;    // 0x118
 	cTextString* m_pScoreString;  // 0x11c
-	float m_scoreStringScale;     // 0x120
-	int m_mapTexture;             // 0x124
+	float m_ScoreStringScale;     // 0x120
+	int m_MapTexture;             // 0x124
 	int m_bTexturesAreLoaded;     // 0x128
-	sPoint m_mapOrigin;            // 0x12c PS2 sPoint
-	sPoint m_mapSize;              // 0x134 PS2 sPoint
-	float m_terrainMinx;          // 0x13c
-	float m_terrainMinz;          // 0x140
+	sPoint m_MapOrigin;            // 0x12c PS2 sPoint
+	sPoint m_MapSize;              // 0x134 PS2 sPoint
+	float m_TerrainMinx;          // 0x13c
+	float m_TerrainMinz;          // 0x140
 	float m_invTerrainSizex;      // 0x144
 	float m_invTerrainSizez;      // 0x148
-	int m_playerTexture;          // 0x14c
-	int m_pickupTexture;          // 0x150
-	int m_targetTexture;          // 0x154
-	int m_debounced;              // 0x158
+	int m_PlayerTexture;          // 0x14c
+	int m_PickupTexture;          // 0x150
+	int m_TargetTexture;          // 0x154
+	int m_Debounced;              // 0x158
 	int GetPickupIndex(cGeneralMobile*); // PS2 (no PC body; return type assumed)
 	void StatePostRaceMenu(float); // PS2 (no PC body; return type assumed)
 };
 
 int GetNumberOfRacers(int p_index);
 
-inline cLegoFontManager* FUN_inline_FontHolder() { return gTheGameManager.m_pFontManager; }
+inline cLegoFontManager* FUN_inline_FontHolder() { return gTheGameManager.pFontManager; }
 struct sGameData; // gamesettings.h
 extern float TimeGateValues[]; // warning times (bonusgame.cpp)
 

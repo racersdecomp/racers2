@@ -94,7 +94,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 // FUNCTION: LEGORACERS2 0x49a800
 void cLegoRacer2Application::RenderingOptions()
 {
-	DialogBoxParamA(g_appState.m_hInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
+	DialogBoxParamA(g_appState.m_HInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
 }
 
 // Rendering options dialog (resource 102).
@@ -122,38 +122,38 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 
 		size = sizeof(value);
 		if (RegQueryValueExA(key, "Dithering", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_dithering = value;
+			gpDisplayChars->m_Dithering = value;
 		}
 		if (RegQueryValueExA(key, "AntiAliasing", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_antiAliasing = value;
+			gpDisplayChars->m_AntiAliasing = value;
 		}
 		if (RegQueryValueExA(key, "WriteOnlyVBs", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_writeOnlyVBs = value;
+			gpDisplayChars->m_WriteOnlyVBs = value;
 		}
 		if (RegQueryValueExA(key, "LargeVBs", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_largeVBs = value;
+			gpDisplayChars->m_LargeVBs = value;
 		}
 		if (RegQueryValueExA(key, "HardwareTransformAndLighting", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_hardwareTnL = value;
+			gpDisplayChars->m_HardwareTnL = value;
 		}
 		if (RegQueryValueExA(key, "NVidia", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_nvidia = value;
+			gpDisplayChars->m_Nvidia = value;
 		}
 		if (RegQueryValueExA(key, "VSync", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_vsync = value;
+			gpDisplayChars->m_Vsync = value;
 		}
 		if (RegQueryValueExA(key, "TripleBuffer", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			gpDisplayChars->m_tripleBuffer = value;
+			gpDisplayChars->m_TripleBuffer = value;
 		}
 
-		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_dithering], 0);
-		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_antiAliasing], 0);
-		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_writeOnlyVBs], 0);
-		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_largeVBs], 0);
-		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_hardwareTnL], 0);
-		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_nvidia], 0);
-		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_vsync], 0);
-		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_tripleBuffer], 0);
+		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_Dithering], 0);
+		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_AntiAliasing], 0);
+		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_WriteOnlyVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_LargeVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_HardwareTnL], 0);
+		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_Nvidia], 0);
+		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_Vsync], 0);
+		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_TripleBuffer], 0);
 
 		RegCloseKey(key);
 		break;
@@ -172,30 +172,30 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 				&disposition
 			);
 
-			gpDisplayChars->m_dithering = SendDlgItemMessageA(p_hDlg, 1000, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_antiAliasing = SendDlgItemMessageA(p_hDlg, 1001, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_writeOnlyVBs = SendDlgItemMessageA(p_hDlg, 1002, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_largeVBs = SendDlgItemMessageA(p_hDlg, 1003, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_hardwareTnL = SendDlgItemMessageA(p_hDlg, 1004, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_nvidia = SendDlgItemMessageA(p_hDlg, 1005, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_vsync = SendDlgItemMessageA(p_hDlg, 1006, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			gpDisplayChars->m_tripleBuffer = SendDlgItemMessageA(p_hDlg, 1007, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_Dithering = SendDlgItemMessageA(p_hDlg, 1000, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_AntiAliasing = SendDlgItemMessageA(p_hDlg, 1001, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_WriteOnlyVBs = SendDlgItemMessageA(p_hDlg, 1002, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_LargeVBs = SendDlgItemMessageA(p_hDlg, 1003, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_HardwareTnL = SendDlgItemMessageA(p_hDlg, 1004, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_Nvidia = SendDlgItemMessageA(p_hDlg, 1005, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_Vsync = SendDlgItemMessageA(p_hDlg, 1006, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_TripleBuffer = SendDlgItemMessageA(p_hDlg, 1007, BM_GETCHECK, 0, 0) == BST_CHECKED;
 
-			value = gpDisplayChars->m_dithering;
+			value = gpDisplayChars->m_Dithering;
 			RegSetValueExA(key, "Dithering", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_antiAliasing;
+			value = gpDisplayChars->m_AntiAliasing;
 			RegSetValueExA(key, "AntiAliasing", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_writeOnlyVBs;
+			value = gpDisplayChars->m_WriteOnlyVBs;
 			RegSetValueExA(key, "WriteOnlyVBs", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_largeVBs;
+			value = gpDisplayChars->m_LargeVBs;
 			RegSetValueExA(key, "LargeVBs", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_hardwareTnL;
+			value = gpDisplayChars->m_HardwareTnL;
 			RegSetValueExA(key, "HardwareTransformAndLighting", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_nvidia;
+			value = gpDisplayChars->m_Nvidia;
 			RegSetValueExA(key, "NVidia", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_vsync;
+			value = gpDisplayChars->m_Vsync;
 			RegSetValueExA(key, "VSync", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = gpDisplayChars->m_tripleBuffer;
+			value = gpDisplayChars->m_TripleBuffer;
 			RegSetValueExA(key, "TripleBuffer", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
 
 			RegCloseKey(key);
@@ -244,7 +244,7 @@ void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name)
 
 // FUNCTION: LEGORACERS2 0x49ae10
 cLegoWorld::cLegoWorld(sFileName& p_name)
-	: cWorld(p_name), m_numRecords(0), pLayerManager(NULL), m_numObjects(0),
+	: cWorld(p_name), NumObjects(0), pLayerManager(NULL), NumObjectsLoaded(0),
 	  NumLayerMasksLoaded(0)
 {
 }
@@ -262,7 +262,7 @@ void cLegoWorld::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
-		m_objects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
+		ppLoadedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}
 
@@ -272,10 +272,10 @@ void cLegoWorld::InitialiseObject()
 	sGmWorldRecord* layerRecord;
 	int layerDescSize;
 
-	cFile file(m_fileName.m_name, tFileRead, 0);
+	cFile file(FileName.Name, tFileRead, 0);
 	int fileSize = file.Size();
 
-	sprintf(LoadingMessage, "Loading world %s", m_fileName.m_name);
+	sprintf(LoadingMessage, "Loading world %s", FileName.Name);
 
 	char* data = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(fileSize, LoadingMessage);
 	file.Read(data, fileSize, 1);
@@ -295,13 +295,13 @@ void cLegoWorld::InitialiseObject()
 		dst = next;
 		next += descSize;
 
-		int drop = !strcmp(header->m_name.m_name, "cAIQuad") ||
-			(((sObjectDesc*) dst)->m_flags.EyeCandyness && gpRenderer->m_detailLevel <= 1);
+		int drop = !strcmp(header->m_Name.Name, "cAIQuad") ||
+			(((sObjectDesc*) dst)->State.EyeCandyness && gpRenderer->DetailLevel <= 1);
 		if (drop) {
-			((sObjectDesc*) dst)->m_flags.StripInGame = 1;
+			((sObjectDesc*) dst)->State.StripInGame = 1;
 		}
 		else {
-			((sObjectDesc*) dst)->m_flags.StripInGame = 0;
+			((sObjectDesc*) dst)->State.StripInGame = 0;
 			keptSize += descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 		}
 	}
@@ -317,29 +317,29 @@ void cLegoWorld::InitialiseObject()
 		sObjectDesc* desc = (sObjectDesc*) next;
 		next += descSize;
 
-		if (desc->m_flags.StripInGame) {
+		if (desc->State.StripInGame) {
 			skippedSize += descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 			continue;
 		}
 
 		int recordSize = descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 		COPY_VARS(dst, record, recordSize, gmCopy);
-		m_records[m_numRecords] = (sGmWorldRecord*) dst;
+		pObjInits[NumObjects] = (sGmWorldRecord*) dst;
 
-		if (!strcmp(desc->m_name.m_name, "ceLayerManager")) {
-			layerDesc = &((sGmWorldRecord*) dst)->m_desc;
+		if (!strcmp(desc->ObjName.Name, "ceLayerManager")) {
+			layerDesc = &((sGmWorldRecord*) dst)->m_Desc;
 			layerRecord = (sGmWorldRecord*) dst;
 			layerDescSize = descSize;
 		}
 
 		dst += recordSize;
-		m_numRecords++;
+		NumObjects++;
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(data);
 
 	pLayerManager = (cLayerManager*) g_objectFactoryList.ObjectFactory(
-		layerRecord->m_header.m_name,
+		layerRecord->m_Header.m_Name,
 		layerDescSize,
 		layerDesc,
 		1
@@ -364,7 +364,7 @@ void cLegoWorld::ShutDownObject()
 	mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(ppSortedObjects);
 	mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_objects);
+	mm->FreeMemory(ppLoadedObjects);
 }
 
 // Pushes a frame for the layer p_name and creates every kept object whose layer (description
@@ -372,13 +372,13 @@ void cLegoWorld::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x49b190
 void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 {
-	m_frames[NumLayerMasksLoaded].m_name = p_name;
-	m_frames[NumLayerMasksLoaded].m_first = m_numObjects;
-	m_frames[NumLayerMasksLoaded].m_universal = p_a;
+	LoadedLayerMasks[NumLayerMasksLoaded].m_Name = p_name;
+	LoadedLayerMasks[NumLayerMasksLoaded].m_First = NumObjectsLoaded;
+	LoadedLayerMasks[NumLayerMasksLoaded].m_Universal = p_a;
 
 	cLayerMask mask;
 	for (int j = 0; j < 8; j++) {
-		mask.m_bits[j] = 0;
+		mask.Bits[j] = 0;
 	}
 
 	pLayerManager->GetLayerMask(p_name, mask);
@@ -387,27 +387,27 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 		mask.FlipLayer(0xfd);
 	}
 
-	for (int i = 0; i < m_numRecords; i++) {
-		sObjectDesc* desc = &m_records[i]->m_desc;
+	for (int i = 0; i < NumObjects; i++) {
+		sObjectDesc* desc = &pObjInits[i]->m_Desc;
 
-		unsigned char layer = desc->m_flags.LayerNumber;
+		unsigned char layer = desc->State.LayerNumber;
 		if (mask.IsLayerOn(layer)) {
-			const String24& name = m_records[i]->m_header.m_name;
-			m_objects[m_numObjects] = g_objectFactoryList.ObjectFactory(
+			const String24& name = pObjInits[i]->m_Header.m_Name;
+			ppLoadedObjects[NumObjectsLoaded] = g_objectFactoryList.ObjectFactory(
 				name,
-				m_records[i]->m_descSize,
+				pObjInits[i]->m_DescSize,
 				desc,
 				1
 			);
 
 			// A factory may return 1 for "nothing to keep".
-			if (m_objects[m_numObjects] != (cObject*) 1) {
-				m_numObjects++;
+			if (ppLoadedObjects[NumObjectsLoaded] != (cObject*) 1) {
+				NumObjectsLoaded++;
 			}
 		}
 	}
 
-	m_frames[NumLayerMasksLoaded].m_count = m_numObjects - m_frames[NumLayerMasksLoaded].m_first;
+	LoadedLayerMasks[NumLayerMasksLoaded].m_Count = NumObjectsLoaded - LoadedLayerMasks[NumLayerMasksLoaded].m_First;
 	NumLayerMasksLoaded++;
 }
 
@@ -416,17 +416,17 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 void cLegoWorld::RemoveLayerMask(const String24& p_name)
 {
 	NumLayerMasksLoaded--;
-	int count = m_frames[NumLayerMasksLoaded].m_count;
+	int count = LoadedLayerMasks[NumLayerMasksLoaded].m_Count;
 
 	for (int i = 0; i < count; i++) {
-		m_numObjects--;
-		cObject* object = m_objects[m_numObjects];
+		NumObjectsLoaded--;
+		cObject* object = ppLoadedObjects[NumObjectsLoaded];
 
 		if (object != NULL) {
 			delete object;
 		}
 
-		m_objects[m_numObjects] = NULL;
+		ppLoadedObjects[NumObjectsLoaded] = NULL;
 	}
 }
 
@@ -438,18 +438,18 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 {
 	int i;
 	cObject** dst = ppSortedObjects;
-	cObject** src = m_objects;
+	cObject** src = ppLoadedObjects;
 
-	for (i = m_numObjects; i > 0; i--) {
+	for (i = NumObjectsLoaded; i > 0; i--) {
 		*dst++ = *src++;
 	}
 
-	for (i = 0; i < m_numObjects; i++) {
+	for (i = 0; i < NumObjectsLoaded; i++) {
 		cObject** p = &ppSortedObjects[i];
 		cObject* object = *p;
-		int category = object->m_type.m_mainType;
+		int category = object->Type.m_mainType;
 
-		for (int j = i; j > 0 && category < p[-1]->m_type.m_mainType; j--, p--) {
+		for (int j = i; j > 0 && category < p[-1]->Type.m_mainType; j--, p--) {
 			*p = p[-1];
 		}
 
@@ -457,28 +457,28 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 	}
 
 	float step = p_to - p_from;
-	if (m_numObjects != 0) {
-		step = step / m_numObjects;
+	if (NumObjectsLoaded != 0) {
+		step = step / NumObjectsLoaded;
 	}
 
 	float pos = p_from;
-	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
-	sFrame* frame = m_frames;
+	cLoadingScreensManager* progress = gTheGameManager.pLoadingScreensManager;
+	sFrame* frame = LoadedLayerMasks;
 
 	for (int f = NumLayerMasksLoaded; f > 0; f--, frame++) {
 		cLayerMask mask;
 		for (int j = 0; j < 8; j++) {
-			mask.m_bits[j] = 0;
+			mask.Bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name, mask);
+		pLayerManager->GetLayerMask(frame->m_Name, mask);
 
-		if (mask.IsLayerOn(0xfd) != frame->m_universal) {
+		if (mask.IsLayerOn(0xfd) != frame->m_Universal) {
 			mask.FlipLayer(0xfd);
 		}
 
 		cObject** objects = ppSortedObjects;
-		for (int n = m_numObjects; n > 0; n--, objects++) {
+		for (int n = NumObjectsLoaded; n > 0; n--, objects++) {
 			cObject* object = *objects;
 
 			if (mask.IsLayerOn(object->GetControl().LayerNumber)) {
@@ -496,22 +496,22 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 // FUNCTION: LEGORACERS2 0x49b4d0
 void cLegoWorld::ShutdownGameObjects()
 {
-	sFrame* frame = &m_frames[NumLayerMasksLoaded - 1];
+	sFrame* frame = &LoadedLayerMasks[NumLayerMasksLoaded - 1];
 
 	for (int f = NumLayerMasksLoaded; f > 0; f--, frame--) {
 		cLayerMask mask;
 		for (int j = 0; j < 8; j++) {
-			mask.m_bits[j] = 0;
+			mask.Bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name, mask);
+		pLayerManager->GetLayerMask(frame->m_Name, mask);
 
-		if (mask.IsLayerOn(0xfd) != frame->m_universal) {
+		if (mask.IsLayerOn(0xfd) != frame->m_Universal) {
 			mask.FlipLayer(0xfd);
 		}
 
-		cObject** objects = &ppSortedObjects[m_numObjects - 1];
-		for (int n = m_numObjects; n > 0; n--, objects--) {
+		cObject** objects = &ppSortedObjects[NumObjectsLoaded - 1];
+		for (int n = NumObjectsLoaded; n > 0; n--, objects--) {
 			cObject* object = *objects;
 
 			if (mask.IsLayerOn(object->GetControl().LayerNumber)) {
@@ -524,7 +524,7 @@ void cLegoWorld::ShutdownGameObjects()
 // FUNCTION: LEGORACERS2 0x49b5a0
 void cLegoRacer2Application::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 {
-	m_mode = *p_mode;
+	m_Mode = *p_mode;
 
 	if (p_save) {
 		SaveConfigFile();
@@ -535,9 +535,9 @@ void cLegoRacer2Application::SetDisplayMode(const sDisplayMode* p_mode, int p_sa
 struct sAppSettingsRecord {
 	sAppSettingsRecord()
 	{
-		m_mode.m_width = 640;
-		m_mode.m_height = 480;
-		m_mode.m_bpp = 32;
+		m_mode.m_Width = 640;
+		m_mode.m_Height = 480;
+		m_mode.m_Bpp = 32;
 	}
 	~sAppSettingsRecord() {}
 
@@ -550,9 +550,9 @@ struct sAppSettingsRecord {
 struct sModeInit : sDisplayMode {
 	sModeInit(int p_width, int p_height, int p_bpp)
 	{
-		m_width = p_width;
-		m_height = p_height;
-		m_bpp = p_bpp;
+		m_Width = p_width;
+		m_Height = p_height;
+		m_Bpp = p_bpp;
 	}
 };
 
@@ -561,19 +561,19 @@ struct sModeInit : sDisplayMode {
 // FUNCTION: LEGORACERS2 0x49b5d0
 void cLegoRacer2Application::LoadConfigFile()
 {
-	m_mode = sModeInit(640, 480, 16);
+	m_Mode = sModeInit(640, 480, 16);
 
 	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	sFileName path;
-	gTheGameManager.GetUserDataPath(path.m_name, 0);
-	strcat(path.m_name, "\\");
-	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
-	strcat(path.m_name, "\\");
-	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileName);
+	gTheGameManager.GetUserDataPath(path.Name, 0);
+	strcat(path.Name, "\\");
+	strcat(path.Name, cLegoRacer2Application::m_pConfigFileDirName);
+	strcat(path.Name, "\\");
+	strcat(path.Name, cLegoRacer2Application::m_pConfigFileName);
 
-	if (cFile::FileExists(path.m_name)) {
-		cFile file(path.m_name, tFileRead, 0);
+	if (cFile::FileExists(path.Name)) {
+		cFile file(path.Name, tFileRead, 0);
 
 		int size = file.Size();
 		if (size == 0x10) {
@@ -582,7 +582,7 @@ void cLegoRacer2Application::LoadConfigFile()
 			file.CloseFile();
 
 			if (record.m_magic == m_ConfigMagicNumber) {
-				m_mode = record.m_mode;
+				m_Mode = record.m_mode;
 			}
 		}
 	}
@@ -597,18 +597,18 @@ void cLegoRacer2Application::SaveConfigFile()
 	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	sFileName path;
-	gTheGameManager.GetUserDataPath(path.m_name, 0);
-	strcat(path.m_name, "\\");
-	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
-	CreateDirectoryA(path.m_name, NULL);
-	strcat(path.m_name, "\\");
-	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileName);
+	gTheGameManager.GetUserDataPath(path.Name, 0);
+	strcat(path.Name, "\\");
+	strcat(path.Name, cLegoRacer2Application::m_pConfigFileDirName);
+	CreateDirectoryA(path.Name, NULL);
+	strcat(path.Name, "\\");
+	strcat(path.Name, cLegoRacer2Application::m_pConfigFileName);
 
 	static sAppSettingsRecord s_record;
 	s_record.m_magic = m_ConfigMagicNumber;
-	s_record.m_mode = m_mode;
+	s_record.m_mode = m_Mode;
 
-	cFile file(path.m_name, tFileWrite, 0);
+	cFile file(path.Name, tFileWrite, 0);
 	file.Write(&s_record, 0x10);
 	file.CloseFile();
 

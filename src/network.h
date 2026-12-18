@@ -21,25 +21,25 @@ enum eNetSessionState { tSessionNone = 0, tSessionJoining = 1, tSessionHosting =
 
 // Event passed to the message handler.
 struct sNetEvent {
-	void* m_context;    // 0x00
-	DWORD m_type;       // 0x04
-	void* m_message;    // 0x08
-	int m_size;         // 0x0c
-	int m_flag;         // 0x10
+	void* m_pContext;    // 0x00
+	DWORD m_Type;       // 0x04
+	void* m_pMessage;    // 0x08
+	int m_Size;         // 0x0c
+	int m_Flag;         // 0x10
 };
 
 // SIZE 0x0c: one slot of the packet pool.
 struct sNetPoolSlot {
 	sNetPoolSlot()
 	{
-		m_data = 0;
-		m_inUse = 0;
-		m_size = 0;
+		m_pData = 0;
+		m_InUse = 0;
+		m_Size = 0;
 	}
 
-	char* m_data;
-	int m_inUse;
-	int m_size;
+	char* m_pData;
+	int m_InUse;
+	int m_Size;
 };
 
 // Pool of send buffers ("Network packets") in three size classes.
@@ -52,17 +52,17 @@ public:
 	char* AllocateSlot(int p_size);
 	void FreePacket(short p_id, int p_unused);
 
-	volatile int m_lock;      // 0x00
-	char* m_buffer;           // 0x04
-	sNetPoolSlot* m_slots;    // 0x08
+	volatile int m_Lock;      // 0x00
+	char* m_pBuffer;           // 0x04
+	sNetPoolSlot* m_pSlots;    // 0x08
 	int m_numSlots;           // 0x0c
-	int m_sizeA;              // 0x10
-	int m_sizeB;              // 0x14
-	int m_sizeC;              // 0x18
+	int m_SizeA;              // 0x10
+	int m_SizeB;              // 0x14
+	int m_SizeC;              // 0x18
 	int m_numA;               // 0x1c
 	int m_numB;               // 0x20
 	int m_numC;               // 0x24
-	unsigned short m_nextId;  // 0x28
+	unsigned short m_NextId;  // 0x28
 	short m_unk0x2a;          // 0x2a
 };
 
@@ -73,19 +73,19 @@ enum eNetSendState { tSendFree = 0, tSendPending = 1, tSendDone = 2, tSendFailed
 struct sNetSendEntry {
 	sNetSendEntry()
 	{
-		m_id = 0;
-		m_handle = 0;
-		m_state = 0;
+		m_Id = 0;
+		m_Handle = 0;
+		m_State = 0;
 	}
 
 	void Cancel(IDirectPlay8Peer* p_peer);
 	void Start(short p_id);
 
-	short m_id;           // 0x00
+	short m_Id;           // 0x00
 	short m_unk0x02;      // 0x02
-	DPNHANDLE m_handle;   // 0x04
-	int m_state;          // 0x08 0 free, 1 pending, 2 done, 3 failed
-	DWORD m_time;         // 0x0c
+	DPNHANDLE m_Handle;   // 0x04
+	int m_State;          // 0x08 0 free, 1 pending, 2 done, 3 failed
+	DWORD m_Time;         // 0x0c
 };
 
 // Table of outstanding sends.
@@ -100,11 +100,11 @@ public:
 	void Release(short p_id);
 	void ReleaseOldest();
 
-	volatile int m_lock;       // 0x00
-	sNetSendEntry* m_entries;  // 0x04
-	int m_count;               // 0x08
-	int m_used;                // 0x0c
-	int m_limit;               // 0x10
+	volatile int m_Lock;       // 0x00
+	sNetSendEntry* m_pEntries;  // 0x04
+	int m_Count;               // 0x08
+	int m_Used;                // 0x0c
+	int m_Limit;               // 0x10
 };
 
 // Queue of received messages ("Network receive buffer").
@@ -117,15 +117,15 @@ public:
 	int Push(sNetEvent* p_message);
 	int Pop(sNetEvent** p_message);
 
-	volatile int m_lock;   // 0x00
-	char* m_buffer;        // 0x04
-	char* m_read;          // 0x08
-	char* m_write;         // 0x0c
-	char* m_end;           // 0x10
-	int m_size;            // 0x14
-	int m_used;            // 0x18
-	int m_skipped;         // 0x1c
-	int m_count;           // 0x20
+	volatile int m_Lock;   // 0x00
+	char* m_pBuffer;        // 0x04
+	char* m_pRead;          // 0x08
+	char* m_pWrite;         // 0x0c
+	char* m_pEnd;           // 0x10
+	int m_Size;            // 0x14
+	int m_Used;            // 0x18
+	int m_Skipped;         // 0x1c
+	int m_Count;           // 0x20
 };
 
 // SIZE 0x140: DirectPlay send handles in use.
@@ -135,34 +135,34 @@ public:
 	int* Allocate();
 	void FreeFinished();
 
-	int m_handle[64];             // 0x00 message ids (TransmitMessage out value)
-	unsigned char m_used[64];     // 0x100
+	int m_Handle[64];             // 0x00 message ids (TransmitMessage out value)
+	unsigned char m_Used[64];     // 0x100
 };
 
 // Controller input packet, type -100.
 struct sNetInputPacket {
-	sNetInputPacket() : m_type(-100) {} // tPacketControlData (network.cpp)
+	sNetInputPacket() : m_Type(-100) {} // tPacketControlData (network.cpp)
 
-	int m_type;
-	int m_playerId;
-	cControlData m_state;
-	unsigned int m_frame;
+	int m_Type;
+	int m_PlayerId;
+	cControlData m_State;
+	unsigned int m_Frame;
 };
 
 // A DirectPlay session member (cNetworkManager). sNetPlayer is a different type: the 0x334-byte game
 // slot of gamenet.h.
 // SIZE 0x250
 struct sDpnPlayer {
-	int m_dpnid;                     // 0x00 DirectPlay player id (DPNID)
-	int m_playerId;                  // 0x04 game-level player id
-	char m_name[0x20];               // 0x08
-	int m_isHost;                    // 0x28 1 when the player is the host
+	int m_Dpnid;                     // 0x00 DirectPlay player id (DPNID)
+	int m_PlayerId;                  // 0x04 game-level player id
+	char m_Name[0x20];               // 0x08
+	int m_IsHost;                    // 0x28 1 when the player is the host
 	char m_unk0x2c[0x18];            // 0x2c
-	cController* m_record;     // 0x44
-	volatile unsigned int m_seqA[64]; // 0x48
-	volatile unsigned int m_seqB[64]; // 0x148
-	volatile int m_seqBIndex;        // 0x248
-	volatile int m_seqAIndex;        // 0x24c
+	cController* m_pRecord;     // 0x44
+	volatile unsigned int m_SeqA[64]; // 0x48
+	volatile unsigned int m_SeqB[64]; // 0x148
+	volatile int m_SeqBIndex;        // 0x248
+	volatile int m_SeqAIndex;        // 0x24c
 
 	// The newest frame number in a 64-entry sequence ring (0xffffffff = empty slot).
 	unsigned int LatestSent() const
@@ -170,8 +170,8 @@ struct sDpnPlayer {
 		unsigned int latest = 0;
 		unsigned int c = 0x3f;
 		do {
-			if (m_seqB[c] > latest && m_seqB[c] != 0xffffffff) {
-				latest = m_seqB[c];
+			if (m_SeqB[c] > latest && m_SeqB[c] != 0xffffffff) {
+				latest = m_SeqB[c];
 			}
 		} while (c-- != 0);
 		return latest;
@@ -181,7 +181,7 @@ struct sDpnPlayer {
 	{
 		int n = 0x40;
 		while (n--) {
-			if (m_seqB[n] == p_frame) {
+			if (m_SeqB[n] == p_frame) {
 				return 1;
 			}
 		}
@@ -190,18 +190,18 @@ struct sDpnPlayer {
 	// Record a frame in the send / receive history (a ring of 64).
 	void AddSent(unsigned int p_frame)
 	{
-		m_seqB[m_seqBIndex] = p_frame;
-		m_seqBIndex++;
-		if (m_seqBIndex == 0x40) {
-			m_seqBIndex = 0;
+		m_SeqB[m_SeqBIndex] = p_frame;
+		m_SeqBIndex++;
+		if (m_SeqBIndex == 0x40) {
+			m_SeqBIndex = 0;
 		}
 	}
 	void AddReceived(unsigned int p_frame)
 	{
-		m_seqA[m_seqAIndex] = p_frame;
-		m_seqAIndex++;
-		if (m_seqAIndex == 0x40) {
-			m_seqAIndex = 0;
+		m_SeqA[m_SeqAIndex] = p_frame;
+		m_SeqAIndex++;
+		if (m_SeqAIndex == 0x40) {
+			m_SeqAIndex = 0;
 		}
 	}
 	unsigned int LatestReceived() const
@@ -209,8 +209,8 @@ struct sDpnPlayer {
 		unsigned int latest = 0;
 		unsigned int c = 0x3f;
 		do {
-			if (m_seqA[c] > latest && m_seqA[c] != 0xffffffff) {
-				latest = m_seqA[c];
+			if (m_SeqA[c] > latest && m_SeqA[c] != 0xffffffff) {
+				latest = m_SeqA[c];
 			}
 		} while (c-- != 0);
 		return latest;
@@ -234,55 +234,55 @@ enum eNetProviderType {
 struct sNetAddrParam {
 	sNetAddrParam(const WCHAR* p_key, int p_type)
 	{
-		m_type = p_type;
-		wcscpy(m_key, p_key);
+		m_Type = p_type;
+		wcscpy(m_Key, p_key);
 	}
 
-	WCHAR m_key[256];  // 0x000
-	int m_type;        // 0x200 eNetAddrParamType
+	WCHAR m_Key[256];  // 0x000
+	int m_Type;        // 0x200 eNetAddrParamType
 };
 
 // Service provider list entry. SIZE 0x9c
 struct sNetProvider {
-	GUID m_guid;                 // 0x00
-	char m_name[0x80];           // 0x10
-	int m_type;                  // 0x90 eNetProviderType
-	sNetAddrParam* m_params;     // 0x94
+	GUID m_Guid;                 // 0x00
+	char m_Name[0x80];           // 0x10
+	int m_Type;                  // 0x90 eNetProviderType
+	sNetAddrParam* m_pParams;     // 0x94
 	int m_numParams;             // 0x98
 };
 
 // Network device (adapter) list entry. SIZE 0x90
 struct sNetDevice {
-	GUID m_guid;                 // 0x00
-	char m_name[0x80];           // 0x10
+	GUID m_Guid;                 // 0x00
+	char m_Name[0x80];           // 0x10
 };
 
 // Enumerated session ("Network sessions"). SIZE 0xd0
 struct sNetSession {
-	DPN_APPLICATION_DESC m_desc;      // 0x00 copy of the host's application description
-	IDirectPlay8Address* m_host;      // 0x48 (released when the entry is removed)
-	IDirectPlay8Address* m_device;    // 0x4c (released when the entry is removed)
-	char m_name[0x80];                // 0x50
+	DPN_APPLICATION_DESC m_Desc;      // 0x00 copy of the host's application description
+	IDirectPlay8Address* m_pHost;      // 0x48 (released when the entry is removed)
+	IDirectPlay8Address* m_pDevice;    // 0x4c (released when the entry is removed)
+	char m_Name[0x80];                // 0x50
 };
 
 // What the game gets back from the session / provider lists.
 struct sNetSessionInfo {  // SIZE 0x8c
-	char m_name[0x80];
+	char m_Name[0x80];
 	int m_maxPlayers;
 	int m_numPlayers;
 	int m_unk0x88;
 };
 
 struct sNetProviderInfo {  // SIZE 0x84
-	char m_name[0x80];
-	int m_type;
+	char m_Name[0x80];
+	int m_Type;
 };
 
 struct sNetStats {  // filled in by GetStatistics
-	DWORD m_sendMessages;
-	DWORD m_sendBytes;
-	int m_queued;
-	int m_queuedBytes;
+	DWORD m_SendMessages;
+	DWORD m_SendBytes;
+	int m_Queued;
+	int m_QueuedBytes;
 };
 
 // Parameter block of cNetworkManager::Initialise.
@@ -291,12 +291,12 @@ struct sNetInit {
 	int m_maxSessions;    // 0x04
 	int m_maxDevices;     // 0x08
 	int m_maxProviders;   // 0x0c
-	int m_poolA;          // 0x10 packet pool: first size class
-	int m_sendEntries;    // 0x14 outstanding send table size
-	int m_poolB;          // 0x18
-	int m_poolC;          // 0x1c
+	int m_PoolA;          // 0x10 packet pool: first size class
+	int m_SendEntries;    // 0x14 outstanding send table size
+	int m_PoolB;          // 0x18
+	int m_PoolC;          // 0x1c
 	int m_unk0x20;        // 0x20
-	int m_queueSize;      // 0x24 receive queue size
+	int m_QueueSize;      // 0x24 receive queue size
 };
 
 typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
@@ -311,82 +311,82 @@ class cNetworkData {
 public:
 	cNetworkData()
 	{
-		m_selectedProvider = -1;
-		m_peer = 0;
-		m_lobby = 0;
-		m_players = 0;
+		m_SelectedProvider = -1;
+		m_pPeer = 0;
+		m_pLobby = 0;
+		m_pPlayers = 0;
 		m_numPlayers = 0;
-		m_nextId = 0;
-		m_lobbied = 0;
-		m_state = tSessionNone;
+		m_NextId = 0;
+		m_Lobbied = 0;
+		m_State = tSessionNone;
 		m_callback = 0;
-		m_providers = 0;
+		m_pProviders = 0;
 		m_numProviders = 0;
-		m_hostAddress = 0;
-		m_deviceAddress = 0;
-		m_enumHandle = 0;
-		m_enumCounter = 0;
-		m_connectHandle = 0;
-		m_devices = 0;
+		m_pHostAddress = 0;
+		m_pDeviceAddress = 0;
+		m_EnumHandle = 0;
+		m_EnumCounter = 0;
+		m_ConnectHandle = 0;
+		m_pDevices = 0;
 		m_numDevices = 0;
-		m_timeout = 0;
-		m_pool.m_lock = 0;
-		m_pool.m_buffer = 0;
-		m_pool.m_slots = 0;
-		m_pool.m_numSlots = 0;
-		m_pool.m_nextId = 0x10;
-		m_queue.m_lock = 0;
-		m_queue.m_buffer = 0;
-		m_queue.m_size = 0;
-		m_queue.m_used = 0;
-		m_queue.m_skipped = 0;
-		m_queue.m_count = 0;
-		m_sends.m_lock = 0;
-		m_sends.m_entries = 0;
-		m_sends.m_count = 0;
-		m_sends.m_used = 0;
-		m_listLock = 0;
-		m_serverReady = 0;
+		m_Timeout = 0;
+		m_Pool.m_Lock = 0;
+		m_Pool.m_pBuffer = 0;
+		m_Pool.m_pSlots = 0;
+		m_Pool.m_numSlots = 0;
+		m_Pool.m_NextId = 0x10;
+		m_Queue.m_Lock = 0;
+		m_Queue.m_pBuffer = 0;
+		m_Queue.m_Size = 0;
+		m_Queue.m_Used = 0;
+		m_Queue.m_Skipped = 0;
+		m_Queue.m_Count = 0;
+		m_Sends.m_Lock = 0;
+		m_Sends.m_pEntries = 0;
+		m_Sends.m_Count = 0;
+		m_Sends.m_Used = 0;
+		m_ListLock = 0;
+		m_ServerReady = 0;
 	}
 
-	IDirectPlay8Peer* m_peer;             // 0x04
-	IDirectPlay8LobbiedApplication* m_lobby; // 0x08
-	sDpnPlayer* m_players;                // 0x0c "Network players", 0x250 each
+	IDirectPlay8Peer* m_pPeer;             // 0x04
+	IDirectPlay8LobbiedApplication* m_pLobby; // 0x08
+	sDpnPlayer* m_pPlayers;                // 0x0c "Network players", 0x250 each
 	int m_maxPlayers;                     // 0x10
 	int m_numPlayers;                     // 0x14
-	int m_nextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
-	int m_lobbied;                        // 0x1c started from a lobby
-	int m_state;                          // 0x20 eNetSessionState
-	int m_localDpnid;                     // 0x24 DirectPlay id of the local player
+	int m_NextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
+	int m_Lobbied;                        // 0x1c started from a lobby
+	int m_State;                          // 0x20 eNetSessionState
+	int m_LocalDpnid;                     // 0x24 DirectPlay id of the local player
 	void(__cdecl* m_callback)(int*, int, int); // 0x28 passed to Initialise (used by the message handler)
-	tNetPlayerGone m_playerGone;          // 0x2c called when a player is removed
-	sNetProvider* m_providers;            // 0x30 "Network service providers"
+	tNetPlayerGone m_PlayerGone;          // 0x2c called when a player is removed
+	sNetProvider* m_pProviders;            // 0x30 "Network service providers"
 	int m_maxProviders;                   // 0x34
 	int m_numProviders;                   // 0x38
-	int m_selectedProvider;               // 0x3c
-	IDirectPlay8Address* m_hostAddress;         // 0x40 host address (provider only), passed to EnumHosts
-	IDirectPlay8Address* m_deviceAddress;         // 0x44 device address, passed to EnumHosts and Host
-	DPNHANDLE m_enumHandle;               // 0x48 outstanding EnumHosts
-	int m_enumCounter;                    // 0x4c EnumHosts async context
-	sNetSession* m_sessions;              // 0x50 "Network sessions"
+	int m_SelectedProvider;               // 0x3c
+	IDirectPlay8Address* m_pHostAddress;         // 0x40 host address (provider only), passed to EnumHosts
+	IDirectPlay8Address* m_pDeviceAddress;         // 0x44 device address, passed to EnumHosts and Host
+	DPNHANDLE m_EnumHandle;               // 0x48 outstanding EnumHosts
+	int m_EnumCounter;                    // 0x4c EnumHosts async context
+	sNetSession* m_pSessions;              // 0x50 "Network sessions"
 	int m_maxSessions;                    // 0x54
 	int m_numSessions;                    // 0x58
-	DPNHANDLE m_connectHandle;            // 0x5c outstanding Connect
-	sNetDevice* m_devices;                // 0x60 "Network devices"
+	DPNHANDLE m_ConnectHandle;            // 0x5c outstanding Connect
+	sNetDevice* m_pDevices;                // 0x60 "Network devices"
 	int m_maxDevices;                     // 0x64
 	int m_numDevices;                     // 0x68
-	DWORD m_timeout;                      // 0x6c
-	cNetPacketPool m_pool;                // 0x70
-	cNetQueue m_queue;                    // 0x9c
-	cNetSendTable m_sends;                // 0xc0
-	volatile int m_listLock;              // 0xd4 spin lock around the session list
-	int m_serverReady;                       // 0xd8
-	int m_broadcasting;                        // 0xdc networked game active
-	unsigned int m_waitFrame;             // 0xe0
-	cController* m_waitRecord;      // 0xe4
-	sDpnPlayer* m_waitPlayer;             // 0xe8
+	DWORD m_Timeout;                      // 0x6c
+	cNetPacketPool m_Pool;                // 0x70
+	cNetQueue m_Queue;                    // 0x9c
+	cNetSendTable m_Sends;                // 0xc0
+	volatile int m_ListLock;              // 0xd4 spin lock around the session list
+	int m_ServerReady;                       // 0xd8
+	int m_Broadcasting;                        // 0xdc networked game active
+	unsigned int m_WaitFrame;             // 0xe0
+	cController* m_pWaitRecord;      // 0xe4
+	sDpnPlayer* m_pWaitPlayer;             // 0xe8
 	int m_unk0xec;                        // 0xec
-	cNetHandleTable m_handles;            // 0xf0
+	cNetHandleTable m_Handles;            // 0xf0
 };
 
 // VTABLE: LEGORACERS2 0x535be8

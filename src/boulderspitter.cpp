@@ -20,70 +20,70 @@ cObjectFactory* pRegisterBoulderSpitter = &gRegisterBoulderSpitter;
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sInitBoulderSpitter* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_emptyName)
+	: cObject(tGeneral, p_desc, 0), m_Desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_emptyName)
 {
-	m_desc2 = *p_desc;
+	m_Desc2 = *p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46f7d0
 void cBoulderSpitter::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
-		m_model = cModel::Read("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
+		m_pModel = cModel::Read("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
 		cRenderer* renderer = gpRenderer;
-		if (renderer->m_detailLevel < 5) {
-			sBoulderSpitterParams* params = &m_desc2.m_params;
-			params->m_rate = (5.0f / (float) renderer->m_detailLevel) * params->m_rate;
+		if (renderer->DetailLevel < 5) {
+			sBoulderSpitterParams* params = &m_Desc2.m_Params;
+			params->m_Rate = (5.0f / (float) renderer->DetailLevel) * params->m_Rate;
 		}
 	}
 
 	cObject::InitialiseObject();
-	m_timer = 0;
-	m_interval = 0;
+	m_Timer = 0;
+	m_Interval = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46f840
 int cBoulderSpitter::UpdateObject(float p_time)
 {
-	sBoulderSpitterParams* params = &m_desc2.m_params;
+	sBoulderSpitterParams* params = &m_Desc2.m_Params;
 
-	m_timer = cAtomPhysics::PhysicsDeltaMS + m_timer;
-	if (m_interval <= m_timer) {
-		if (cRandom::GetRandomWrapper()->m_criticalEnabled != 0) {
-			m_timer = m_timer - m_interval;
+	m_Timer = cAtomPhysics::PhysicsDeltaMS + m_Timer;
+	if (m_Interval <= m_Timer) {
+		if (cRandom::GetRandomWrapper()->m_CriticalEnabled != 0) {
+			m_Timer = m_Timer - m_Interval;
 
 			cRandom* r = cRandom::GetRandomWrapper();
 			unsigned int v;
-			if (r->m_criticalEnabled == 0) {
+			if (r->m_CriticalEnabled == 0) {
 				v = 0;
 			}
 			else {
-				v = r->m_int0.FUN_inline_Next();
+				v = r->m_Int0.FUN_inline_Next();
 			}
 
 			if ((v & 3) == 0) {
-				m_interval = 500.0f;
+				m_Interval = 500.0f;
 			}
 			else {
 				r = cRandom::GetRandomWrapper();
-				float f = params->m_rate;
-				if (r->m_criticalEnabled == 0) {
+				float f = params->m_Rate;
+				if (r->m_CriticalEnabled == 0) {
 					f = 0.0f;
 				}
 				else {
-					f = r->m_float0.FUN_inline_Next01() * f;
+					f = r->m_Float0.FUN_inline_Next01() * f;
 				}
-				m_interval = (params->m_rate * 0.5f + f) * 1000.0f;
+				m_Interval = (params->m_Rate * 0.5f + f) * 1000.0f;
 			}
 
 			float angle = FUN_inline_ScaledRandFloat(g_pi + g_pi);
 
-			float radius = FUN_inline_ScaledRandFloat(params->m_radius);
+			float radius = FUN_inline_ScaledRandFloat(params->m_Radius);
 
-			Vector pos = params->m_center;
+			Vector pos = params->m_Center;
 			pos.m_x = sinf(angle) * radius + pos.m_x;
 			pos.m_z = cosf(angle) * radius + pos.m_z;
-			gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateVolanicBoulder(pos, params->m_speed, params->m_spread, m_model);
+			gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateVolanicBoulder(pos, params->m_Speed, params->m_Spread, m_pModel);
 		}
 	}
 
@@ -94,8 +94,8 @@ int cBoulderSpitter::UpdateObject(float p_time)
 void cBoulderSpitter::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	ModelTracker.DeleteModel(m_model);
-	m_model = 0;
+	ModelTracker.DeleteModel(m_pModel);
+	m_pModel = 0;
 }
 
 // GLOBAL: LEGORACERS2 0x571c40

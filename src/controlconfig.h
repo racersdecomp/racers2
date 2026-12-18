@@ -29,21 +29,21 @@ struct sMenuString {
 	{
 		if (p_text != 0) {
 			const char* src = p_text;
-			wchar_t* dest = &m_text[0];
+			wchar_t* dest = &m_Text[0];
 			do {
 				*dest = *src;
 				dest++;
 			} while (*src++);
-			m_id = p_id;
+			m_Id = p_id;
 			return;
 		}
 
-		m_text[0] = 0;
-		m_id = p_id;
+		m_Text[0] = 0;
+		m_Id = p_id;
 	}
 
-	wchar_t m_text[16]; // 0x00
-	int m_id;           // 0x20 localisation index, -1: use m_text
+	wchar_t m_Text[16]; // 0x00
+	int m_Id;           // 0x20 localisation index, -1: use m_text
 };
 
 // One character, written as a pair of shorts (the second one is the terminator).
@@ -51,10 +51,10 @@ struct sMenuString {
 struct sKeyChar {
 	// One constructor with a default argument: arrays are built through its default constructor
 	// closure (0x4154d0, annotated in controlconfig.cpp).
-	sKeyChar(unsigned char p_ch = 0) : m_ch(p_ch), m_end(0) {}
+	sKeyChar(unsigned char p_ch = 0) : m_Ch(p_ch), m_End(0) {}
 
-	wchar_t m_ch;  // 0x00
-	wchar_t m_end; // 0x02
+	wchar_t m_Ch;  // 0x00
+	wchar_t m_End; // 0x02
 };
 
 // The character produced by one key for each of the nine languages.
@@ -63,21 +63,21 @@ struct sKeyMap {
 	// FUNCTION: LEGORACERS2 0x4153d0
 	sKeyMap(int p_key, unsigned char p_c0, unsigned char p_c1, unsigned char p_c2, unsigned char p_c3,
 	        unsigned char p_c4, unsigned char p_c5, unsigned char p_c6, unsigned char p_c7, unsigned char p_c8)
-	    : m_key(p_key)
+	    : m_Key(p_key)
 	{
-		m_chars[0] = sKeyChar(p_c0);
-		m_chars[1] = sKeyChar(p_c1);
-		m_chars[2] = sKeyChar(p_c2);
-		m_chars[3] = sKeyChar(p_c3);
-		m_chars[4] = sKeyChar(p_c4);
-		m_chars[5] = sKeyChar(p_c5);
-		m_chars[6] = sKeyChar(p_c6);
-		m_chars[7] = sKeyChar(p_c7);
-		m_chars[8] = sKeyChar(p_c8);
+		m_Chars[0] = sKeyChar(p_c0);
+		m_Chars[1] = sKeyChar(p_c1);
+		m_Chars[2] = sKeyChar(p_c2);
+		m_Chars[3] = sKeyChar(p_c3);
+		m_Chars[4] = sKeyChar(p_c4);
+		m_Chars[5] = sKeyChar(p_c5);
+		m_Chars[6] = sKeyChar(p_c6);
+		m_Chars[7] = sKeyChar(p_c7);
+		m_Chars[8] = sKeyChar(p_c8);
 	}
 
-	int m_key;           // 0x00
-	sKeyChar m_chars[9]; // 0x04
+	int m_Key;           // 0x00
+	sKeyChar m_Chars[9]; // 0x04
 };
 
 // UNSURE-NAME: the rows of the screen (cControllerConfig::m_selected): the device list, the analogue list,
@@ -130,20 +130,20 @@ public:
 	void GetMapping(sLegoControllerMappings& p_out); // 0x416a80 (PS2 cControllerConfig::GetMapping)
 	int HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type) const;
 
-	sPoint m_pos;                  // 0x48
-	float m_extentL;              // 0x50
-	float m_extentR;              // 0x54
-	sLegoControllerMappings m_config;          // 0x58
-	const sLegoControllerMappings* m_other;    // 0x104 the other player's configuration
-	int m_index;                  // 0x108 player index
-	cTextString* m_texts[15];    // 0x10c
-	int m_selected;               // 0x148 selected row
-	cTextString* m_binds[11];    // 0x14c
-	int m_editing;                // 0x178 row being rebound, -1: none
-	cHudChoiceList* m_list1;      // 0x17c
-	cHudChoiceList* m_list2;      // 0x180
+	sPoint m_Pos;                  // 0x48
+	float m_ExtentL;              // 0x50
+	float m_ExtentR;              // 0x54
+	sLegoControllerMappings m_Config;          // 0x58
+	const sLegoControllerMappings* m_pOther;    // 0x104 the other player's configuration
+	int m_Index;                  // 0x108 player index
+	cTextString* m_Texts[15];    // 0x10c
+	int m_Selected;               // 0x148 selected row
+	cTextString* m_Binds[11];    // 0x14c
+	int m_Editing;                // 0x178 row being rebound, -1: none
+	cHudChoiceList* m_pList1;      // 0x17c
+	cHudChoiceList* m_pList2;      // 0x180
 	float m_unk0x184;             // 0x184
-	int m_waiting;                // 0x188
+	int m_Waiting;                // 0x188
 };
 extern wchar_t g_unk0x6ff400[];
 

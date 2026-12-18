@@ -44,11 +44,11 @@ public:
 	void ProcessMessage(String24& p_event, void* p_data);
 	float CalcFadeValue(float p_a, float p_b, float p_t);
 
-	float m_phaseTime;              // 0x194 time in the current phase. UNSURE-NAME
-	int m_fadeKey;                  // 0x198 entry of the fade-down keyframe table. UNSURE-NAME
-	float m_fadeFrom;               // 0x19c fade value at the start of the step. UNSURE-NAME
-	float m_fadeTo;                 // 0x1a0 fade value at the end of the step. UNSURE-NAME
-	cLegoWeapon* m_stolenWeapon;    // 0x1a4 the weapon being stolen. UNSURE-NAME
+	float m_PhaseTime;              // 0x194 time in the current phase. UNSURE-NAME
+	int m_FadeKey;                  // 0x198 entry of the fade-down keyframe table. UNSURE-NAME
+	float m_FadeFrom;               // 0x19c fade value at the start of the step. UNSURE-NAME
+	float m_FadeTo;                 // 0x1a0 fade value at the end of the step. UNSURE-NAME
+	cLegoWeapon* m_pStolenWeapon;    // 0x1a4 the weapon being stolen. UNSURE-NAME
 	cSoundVoice* m_pLoopSound;      // 0x1a8 "Stealth Loop". UNSURE-NAME
 	cSoundVoice* m_pStealSound;     // 0x1ac "Stealth Steal". UNSURE-NAME
 };

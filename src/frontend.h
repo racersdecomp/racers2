@@ -37,8 +37,8 @@ inline void FUN_inline_ClearInput(sEdgeControlData* p_rect)
 {
 	p_rect->EdgeAxesBits = 0;
 	p_rect->AxesBits = 0;
-	p_rect->m_pressed = 0;
-	p_rect->m_buttons = 0;
+	p_rect->EdgeButtons = 0;
+	p_rect->Buttons = 0;
 }
 
 
@@ -46,17 +46,17 @@ inline void FUN_inline_ClearInput(sEdgeControlData* p_rect)
 // One level of the screen stack (the stack starts at 0x58, level 1; level 0 is unused).
 // SIZE 0x14
 struct sFrontEndLevel {
-	eMenuType m_screen;      // 0x00 screen id (PS2 sMenuInfo MenuID)
-	eMenuControllers m_item; // 0x04 PS2 ControllerID (the item that opened it)
-	int m_transient; // 0x08 popped together with the level above
-	int m_selected;  // 0x0c the selected item of this level (UNSURE-NAME; read through Selected())
-	int m_style;     // 0x10
+	eMenuType m_Screen;      // 0x00 screen id (PS2 sMenuInfo MenuID)
+	eMenuControllers m_Item; // 0x04 PS2 ControllerID (the item that opened it)
+	int m_Transient; // 0x08 popped together with the level above
+	int m_Selected;  // 0x0c the selected item of this level (UNSURE-NAME; read through Selected())
+	int m_Style;     // 0x10
 };
 
 // The network application layer (gTheGameManager.m_pNetControl, the Game Manager's pNetControl) is cNetworkControl
 // (gamenet.h).
 class cNetworkControl;
-#define FE_NET gTheGameManager.m_pNetControl
+#define FE_NET gTheGameManager.pNetControl
 
 
 // A pair of floats with a constructor (the original initialises these dynamically).
@@ -111,10 +111,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x41c3f0 FOLDED
 	virtual int GetObjectSize() { return sizeof(cMenuManager); }
 
-	sFrontEndLevel& Level(int p_i) { return m_stack[p_i - 1]; }
+	sFrontEndLevel& Level(int p_i) { return MenuStack[p_i - 1]; }
 
 	// The selected item of level p_i.
-	int& Selected(int p_i) { return Level(p_i).m_selected; }
+	int& Selected(int p_i) { return Level(p_i).m_Selected; }
 
 	void ModeInitialise(eMenuMode p_flag);
 	void ModeShutDown(eMenuMode p_flag);
@@ -176,37 +176,37 @@ public:
 	int GetNameEntryString(int p_id, wchar_t*& p_out);
 	int GetControllerConfigMapping(int p_id, sLegoControllerMappings& p_value);
 
-	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
-	int m_depth;                  // 0x198 number of levels
-	eMenuType m_screen;           // 0x19c current screen (PS2 CurrMenuType)
-	eMenuType m_target;           // 0x1a0 screen being faded in, -1 none (PS2 NextMenuType)
-	int m_menuHasStarted;               // 0x1a4
-	eMenuFadeMode m_fadeMode;     // 0x1a8 PS2 FadeMode
-	float m_timer;                // 0x1ac
-	sPoint m_menuPos;             // 0x1b0 centre of the screen's text column (x, y)
-	sPoint m_menuBoundMin;         // 0x1b8
-	sPoint m_menuBoundMax;         // 0x1c0
-	sPoint m_menuTabBoundMin;      // 0x1c8
-	sPoint m_menuTabBoundMax;      // 0x1d0
-	eMenuReturnType m_menuReturnVal;   // 0x1d8 result handed back once the fade ends
-	int m_menuHasTab;               // 0x1dc
-	unsigned int m_menuFlags;      // 0x1e0 flags (named m_flags in w/g36; renamed: it hid cObject::m_flags)
-	int m_deBounce;               // 0x1e4
-	int m_menuCancellable;               // 0x1e8
-	int m_menuTransparent;               // 0x1ec
-	int m_greyedOutOptions[5];            // 0x1f0
-	eMenuLoadSaveState m_loadSaveState; // 0x204
-	int m_yesNoSubMenuActive;               // 0x208
+	sFrontEndLevel MenuStack[16];   // 0x58 screen stack, see Level()
+	int MenuDepth;                  // 0x198 number of levels
+	eMenuType CurrMenuType;           // 0x19c current screen (PS2 CurrMenuType)
+	eMenuType NextMenuType;           // 0x1a0 screen being faded in, -1 none (PS2 NextMenuType)
+	int MenuHasStarted;               // 0x1a4
+	eMenuFadeMode FadeMode;     // 0x1a8 PS2 FadeMode
+	float Timer;                // 0x1ac
+	sPoint MenuPos;             // 0x1b0 centre of the screen's text column (x, y)
+	sPoint MenuBoundMin;         // 0x1b8
+	sPoint MenuBoundMax;         // 0x1c0
+	sPoint MenuTabBoundMin;      // 0x1c8
+	sPoint MenuTabBoundMax;      // 0x1d0
+	eMenuReturnType MenuReturnVal;   // 0x1d8 result handed back once the fade ends
+	int MenuHasTab;               // 0x1dc
+	unsigned int MenuFlags;      // 0x1e0 flags (named m_flags in w/g36; renamed: it hid cObject::m_flags)
+	int DeBounce;               // 0x1e4
+	int MenuCancellable;               // 0x1e8
+	int MenuTransparent;               // 0x1ec
+	int GreyedOutOptions[5];            // 0x1f0
+	eMenuLoadSaveState m_LoadSaveState; // 0x204
+	int m_YesNoSubMenuActive;               // 0x208
 	cYesNo* m_pYesNoSubItem;     // 0x20c
-	int m_lastYesNoMenuResult;               // 0x210
-	eYesNoSubMenuTasks m_yesNoSubMenuCurrTask; // 0x214
-	int m_activePlayers;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
-	int m_nextActivePlayers;               // 0x21c
-	sPoint m_mousePosition;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
-	int m_mouseActiveItem;               // 0x228
-	int m_numTexts;               // 0x22c number of texts that hold something
-	cTextString* m_texts[14];    // 0x230
-	cOverlay* m_sprite;     // 0x268
+	int m_LastYesNoMenuResult;               // 0x210
+	eYesNoSubMenuTasks m_YesNoSubMenuCurrTask; // 0x214
+	int ActivePlayers;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
+	int NextActivePlayers;               // 0x21c
+	sPoint MousePosition;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
+	int MouseActiveItem;               // 0x228
+	int NumMenuOptions;               // 0x22c number of texts that hold something
+	cTextString* pStrings[14];    // 0x230
+	cOverlay* pTabOverlay;     // 0x268
 	cMenuItem* pMenuItems[18];       // 0x26c
 	int GetMenuPos(); // PS2 (no PC body; return type assumed)
 };

@@ -25,26 +25,26 @@ struct sCutsceneZero4 {
 	// A member rather than loose stores, so the stores may alias the caller's own member stores.
 	void FUN_inline_Clear()
 	{
-		m_i[3] = 0;
-		m_i[2] = 0;
-		m_i[1] = 0;
-		m_i[0] = 0;
+		m_I[3] = 0;
+		m_I[2] = 0;
+		m_I[1] = 0;
+		m_I[0] = 0;
 	}
 
-	int m_i[4];
+	int m_I[4];
 };
 
 // One named sound of the script, 0xa8 bytes (eventlist.cpp KeywordSetSound fills it in).
 // SIZE 0xa8
 struct sCutsceneSlot {
-	sCutsceneSlot() : m_looped(0) {}
+	sCutsceneSlot() : m_Looped(0) {}
 
-	String24 m_name;     // 0x00
-	sFileName m_file;   // 0x18
-	cObject* m_obj;     // 0x98 the object the sound is attached to (the event list itself if none)
-	int m_hasObj;       // 0x9c
-	int m_looped;       // 0xa0
-	cSoundVoice* m_sound; // 0xa4 from the sound manager's slot 0x44
+	String24 m_Name;     // 0x00
+	sFileName m_File;   // 0x18
+	cObject* m_pObj;     // 0x98 the object the sound is attached to (the event list itself if none)
+	int m_HasObj;       // 0x9c
+	int m_Looped;       // 0xa0
+	cSoundVoice* m_pSound; // 0xa4 from the sound manager's slot 0x44
 };
 
 // The state object at 0x554470: cSecondaryManager (unk554470.h).
@@ -174,42 +174,42 @@ public:
 	void KeywordRenderSleep();
 	void KeywordSparkyMenu();
 
-	int m_state;                      // 0x58
-	int m_viewportState;                    // 0x5c the racer's viewport state before the cutscene, restored after. UNSURE-NAME
-	cLegoRacer* m_racer;            // 0x60 the racer the cutscene is activated on. UNSURE-NAME
-	int m_racerMode;                    // 0x64 that racer's mode on activation. UNSURE-NAME
-	int m_validTriggerObject;                    // 0x68 an object (by name), else an actor index
-	cScriptActor* m_actors;           // 0x6c array of 12
-	int m_actorCount;                 // 0x70
-	sCutsceneSlot m_sounds[8];        // 0x74
-	int m_soundCount;                 // 0x5b4
-	cScriptedEvent* m_events[0x100];  // 0x5b8
+	int m_State;                      // 0x58
+	int m_ViewportState;                    // 0x5c the racer's viewport state before the cutscene, restored after. UNSURE-NAME
+	cLegoRacer* m_pRacer;            // 0x60 the racer the cutscene is activated on. UNSURE-NAME
+	int m_RacerMode;                    // 0x64 that racer's mode on activation. UNSURE-NAME
+	int m_ValidTriggerObject;                    // 0x68 an object (by name), else an actor index
+	cScriptActor* m_pActors;           // 0x6c array of 12
+	int m_ActorCount;                 // 0x70
+	sCutsceneSlot m_Sounds[8];        // 0x74
+	int m_SoundCount;                 // 0x5b4
+	cScriptedEvent* m_Events[0x100];  // 0x5b8
 	int m_numEvents;                  // 0x9b8
-	int m_nextEvent;                  // 0x9bc
-	float m_endTime;                  // 0x9c0
-	float m_time;                     // 0x9c4
-	int m_canCancel;                   // 0x9c8 the skip buttons end the script; cleared by "$nocancel". UNSURE-NAME
-	int m_fadeIn;                   // 0x9cc fade in on ending even when not skipped; cleared by "$dontfade". UNSURE-NAME
-	int m_skipArmed;                   // 0x9d0 the skip buttons have been seen released. UNSURE-NAME
-	cFoyerStartPos* m_carPosition;    // 0x9d4 UNSURE-NAME: "$carposition" marker
-	Vector m_carDirection;            // 0x9d8 UNSURE-NAME: z axis of the marker's rotation
-	cFoyerStartPos* m_figPosition;    // 0x9e4 UNSURE-NAME: "$figposition" marker
-	int m_hasCarPosition;             // 0x9e8 UNSURE-NAME
-	int m_hasFigPosition;             // 0x9ec UNSURE-NAME
-	int m_savePositions;                   // 0x9f0 "$savepositions": put the racer back afterwards. UNSURE-NAME
-	Vector m_savedPosition;                 // 0x9f4 UNSURE-NAME
-	Quaternion m_savedOrientation;                 // 0xa00 UNSURE-NAME
-	int m_fastForwardState;                   // 0xa10 eFastForwardState. UNSURE-NAME
-	float m_speed;                 // 0xa14 playback rate (1.0 normal). UNSURE-NAME
-	float m_fastForwardTime;                 // 0xa18 how long the button has been held in the current state. UNSURE-NAME
-	cSplineLinker* m_overlays[2];      // 0xa1c
-	float m_linkerSpeeds[2];              // 0xa24 each spline linker's unscaled speed. UNSURE-NAME
+	int m_NextEvent;                  // 0x9bc
+	float m_EndTime;                  // 0x9c0
+	float m_Time;                     // 0x9c4
+	int m_CanCancel;                   // 0x9c8 the skip buttons end the script; cleared by "$nocancel". UNSURE-NAME
+	int m_FadeIn;                   // 0x9cc fade in on ending even when not skipped; cleared by "$dontfade". UNSURE-NAME
+	int m_SkipArmed;                   // 0x9d0 the skip buttons have been seen released. UNSURE-NAME
+	cFoyerStartPos* m_pCarPosition;    // 0x9d4 UNSURE-NAME: "$carposition" marker
+	Vector m_CarDirection;            // 0x9d8 UNSURE-NAME: z axis of the marker's rotation
+	cFoyerStartPos* m_pFigPosition;    // 0x9e4 UNSURE-NAME: "$figposition" marker
+	int m_HasCarPosition;             // 0x9e8 UNSURE-NAME
+	int m_HasFigPosition;             // 0x9ec UNSURE-NAME
+	int m_SavePositions;                   // 0x9f0 "$savepositions": put the racer back afterwards. UNSURE-NAME
+	Vector m_SavedPosition;                 // 0x9f4 UNSURE-NAME
+	Quaternion m_SavedOrientation;                 // 0xa00 UNSURE-NAME
+	int m_FastForwardState;                   // 0xa10 eFastForwardState. UNSURE-NAME
+	float m_Speed;                 // 0xa14 playback rate (1.0 normal). UNSURE-NAME
+	float m_FastForwardTime;                 // 0xa18 how long the button has been held in the current state. UNSURE-NAME
+	cSplineLinker* m_Overlays[2];      // 0xa1c
+	float m_LinkerSpeeds[2];              // 0xa24 each spline linker's unscaled speed. UNSURE-NAME
 	sCutsceneZero4 m_unk0xa2c;        // 0xa2c
-	int m_result;                   // 0xa3c eEventListResult. UNSURE-NAME
-	sFileName m_name;                 // 0xa40
-	String24 m_scriptName;               // 0xac0 "$name", the GetEventList key. UNSURE-NAME
-	int m_storyScript;                   // 0xad8 "$story": story continuation script to play first. UNSURE-NAME
-	int m_jumpPointWorld;                   // 0xadc "$hotspot": activating runs that jump point's script instead. UNSURE-NAME
+	int m_Result;                   // 0xa3c eEventListResult. UNSURE-NAME
+	sFileName m_Name;                 // 0xa40
+	String24 m_ScriptName;               // 0xac0 "$name", the GetEventList key. UNSURE-NAME
+	int m_StoryScript;                   // 0xad8 "$story": story continuation script to play first. UNSURE-NAME
+	int m_JumpPointWorld;                   // 0xadc "$hotspot": activating runs that jump point's script instead. UNSURE-NAME
 };
 
 

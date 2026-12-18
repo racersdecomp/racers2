@@ -22,7 +22,7 @@ cObjectFactory* pRegisterLegoStomperMech = &RegisterLegoStomperMech;
 
 // FUNCTION: LEGORACERS2 0x491a60
 cLegoStomperMech::cLegoStomperMech(sInitSkeleton& p_desc)
-	: cSkeleton(p_desc), m_stepCount(0), m_stepIndex(0), m_unk0x2b0(0), m_wrapped(0), m_wrapTime(0)
+	: cSkeleton(p_desc), m_StepCount(0), m_StepIndex(0), m_unk0x2b0(0), m_Wrapped(0), m_WrapTime(0)
 {
 }
 
@@ -41,38 +41,38 @@ void cLegoStomperMech::InitialiseObject()
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 
 		char buf[256];
-		strcpy(buf, m_name.m_name);
+		strcpy(buf, Name.Name);
 		strupr(buf);
 		char first = buf[0];
 		char second = buf[1];
 		if (first == 'B' && second == 'L' && buf[2] == 'U' && buf[3] == 'E') {
-			m_type = tStomperTypeBlue;
+			m_Type = tStomperTypeBlue;
 		}
 		else if (buf[0] == 'H' && buf[1] == 'O' && buf[2] == 'P' && buf[3] == 'P' && buf[4] == 'E' && buf[5] == 'R') {
-			m_type = tStomperTypeHopper;
+			m_Type = tStomperTypeHopper;
 		}
 		else if (first == 'B' && second == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
-			m_type = tStomperTypeBeast;
+			m_Type = tStomperTypeBeast;
 		}
 		else if (buf[0] == 'T' && buf[1] == 'R' && buf[2] == 'E' && buf[3] == 'X') {
-			m_type = tStomperTypeTRex;
+			m_Type = tStomperTypeTRex;
 		}
 		else if (buf[0] == 'S' && buf[1] == 'T' && buf[2] == 'E' && buf[3] == 'G') {
-			m_type = tStomperTypeSteg;
+			m_Type = tStomperTypeSteg;
 		}
 		else {
-			m_type = tStomperTypeUnknown;
+			m_Type = tStomperTypeUnknown;
 		}
 
-		switch (m_type) {
+		switch (m_Type) {
 		case tStomperTypeBlue: {
-			m_stepCount = 6;
-			static sInitSoundEffect thud("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", m_name);
-			static sInitSoundEffect piston("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", m_name);
-			static sInitSoundEffect swivel("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", m_name);
-			static sInitSoundEffect thud2("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", m_name);
-			static sInitSoundEffect piston2("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", m_name);
-			static sInitSoundEffect swivel2("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", m_name);
+			m_StepCount = 6;
+			static sInitSoundEffect thud("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", Name);
+			static sInitSoundEffect piston("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", Name);
+			static sInitSoundEffect swivel("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", Name);
+			static sInitSoundEffect thud2("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", Name);
+			static sInitSoundEffect piston2("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", Name);
+			static sInitSoundEffect swivel2("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", Name);
 			sm->SfxAddSound(&thud, this, 0);
 			sm->SfxAddSound(&piston, this, 0);
 			sm->SfxAddSound(&swivel, this, 0);
@@ -85,32 +85,32 @@ void cLegoStomperMech::InitialiseObject()
 			cSoundVoice* sound3 = sm->SfxGetSound(this, &String24("Thud2"));
 			cSoundVoice* sound4 = sm->SfxGetSound(this, &String24("Piston2"));
 			cSoundVoice* sound5 = sm->SfxGetSound(this, &String24("Swivel2"));
-			m_steps[0].m_time = 0.0f;
-			m_steps[0].m_sound = sound0;
-			m_steps[0].m_dust = 8.0f;
-			m_steps[1].m_time = 2.0f;
-			m_steps[1].m_sound = sound1;
-			m_steps[1].m_dust = 0.0f;
-			m_steps[2].m_time = 5.0f;
-			m_steps[2].m_sound = sound2;
-			m_steps[2].m_dust = 0.0f;
-			m_steps[3].m_time = 15.0f;
-			m_steps[3].m_sound = sound3;
-			m_steps[3].m_dust = 8.0f;
-			m_steps[4].m_time = 17.0f;
-			m_steps[4].m_sound = sound4;
-			m_steps[4].m_dust = 0.0f;
-			m_steps[5].m_time = 20.0f;
-			m_steps[5].m_sound = sound5;
-			m_steps[5].m_dust = 0.0f;
+			m_Steps[0].m_Time = 0.0f;
+			m_Steps[0].m_pSound = sound0;
+			m_Steps[0].m_Dust = 8.0f;
+			m_Steps[1].m_Time = 2.0f;
+			m_Steps[1].m_pSound = sound1;
+			m_Steps[1].m_Dust = 0.0f;
+			m_Steps[2].m_Time = 5.0f;
+			m_Steps[2].m_pSound = sound2;
+			m_Steps[2].m_Dust = 0.0f;
+			m_Steps[3].m_Time = 15.0f;
+			m_Steps[3].m_pSound = sound3;
+			m_Steps[3].m_Dust = 8.0f;
+			m_Steps[4].m_Time = 17.0f;
+			m_Steps[4].m_pSound = sound4;
+			m_Steps[4].m_Dust = 0.0f;
+			m_Steps[5].m_Time = 20.0f;
+			m_Steps[5].m_pSound = sound5;
+			m_Steps[5].m_Dust = 0.0f;
 			break;
 		}
 		case tStomperTypeBeast: {
-			m_stepCount = 4;
-			static sInitSoundEffect lift("BLift", "game data\\sounds\\mars\\scorleg.vag", m_name);
-			static sInitSoundEffect bthud("BThud", "game data\\sounds\\mars\\bluemech\\foot.vag", m_name);
-			static sInitSoundEffect lift2("BLift2", "game data\\sounds\\mars\\scorleg.vag", m_name);
-			static sInitSoundEffect bthud2("BThud2", "game data\\sounds\\mars\\bluemech\\foot.vag", m_name);
+			m_StepCount = 4;
+			static sInitSoundEffect lift("BLift", "game data\\sounds\\mars\\scorleg.vag", Name);
+			static sInitSoundEffect bthud("BThud", "game data\\sounds\\mars\\bluemech\\foot.vag", Name);
+			static sInitSoundEffect lift2("BLift2", "game data\\sounds\\mars\\scorleg.vag", Name);
+			static sInitSoundEffect bthud2("BThud2", "game data\\sounds\\mars\\bluemech\\foot.vag", Name);
 			sm->SfxAddSound(&lift, this, 0);
 			sm->SfxAddSound(&bthud, this, 0);
 			sm->SfxAddSound(&lift2, this, 0);
@@ -119,82 +119,82 @@ void cLegoStomperMech::InitialiseObject()
 			cSoundVoice* sound1 = sm->SfxGetSound(this, &String24("BThud"));
 			cSoundVoice* sound2 = sm->SfxGetSound(this, &String24("BLift2"));
 			cSoundVoice* sound3 = sm->SfxGetSound(this, &String24("BThud2"));
-			m_steps[0].m_time = 1.0f;
-			m_steps[0].m_sound = sound0;
-			m_steps[0].m_dust = 0.0f;
-			m_steps[1].m_time = 40.0f;
-			m_steps[1].m_sound = sound1;
-			m_steps[1].m_dust = 10.0f;
-			m_steps[2].m_time = 51.0f;
-			m_steps[2].m_sound = sound2;
-			m_steps[2].m_dust = 0.0f;
-			m_steps[3].m_time = 90.0f;
-			m_steps[3].m_sound = sound3;
-			m_steps[3].m_dust = 10.0f;
+			m_Steps[0].m_Time = 1.0f;
+			m_Steps[0].m_pSound = sound0;
+			m_Steps[0].m_Dust = 0.0f;
+			m_Steps[1].m_Time = 40.0f;
+			m_Steps[1].m_pSound = sound1;
+			m_Steps[1].m_Dust = 10.0f;
+			m_Steps[2].m_Time = 51.0f;
+			m_Steps[2].m_pSound = sound2;
+			m_Steps[2].m_Dust = 0.0f;
+			m_Steps[3].m_Time = 90.0f;
+			m_Steps[3].m_pSound = sound3;
+			m_Steps[3].m_Dust = 10.0f;
 			break;
 		}
 		case tStomperTypeHopper: {
-			m_stepCount = 2;
-			static sInitSoundEffect hop("FHop", "game data\\sounds\\mars\\froghop.vag", m_name);
-			static sInitSoundEffect fthud("FThud", "game data\\sounds\\mars\\frogfoot.vag", m_name);
+			m_StepCount = 2;
+			static sInitSoundEffect hop("FHop", "game data\\sounds\\mars\\froghop.vag", Name);
+			static sInitSoundEffect fthud("FThud", "game data\\sounds\\mars\\frogfoot.vag", Name);
 			sm->SfxAddSound(&hop, this, 0);
 			sm->SfxAddSound(&fthud, this, 0);
 			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("FHop"));
 			cSoundVoice* sound1 = sm->SfxGetSound(this, &String24("FThud"));
-			m_steps[0].m_time = 16.0f;
-			m_steps[0].m_sound = sound0;
-			m_steps[0].m_dust = 0.0f;
-			m_steps[1].m_time = 30.0f;
-			m_steps[1].m_sound = sound1;
-			m_steps[1].m_dust = 4.0f;
+			m_Steps[0].m_Time = 16.0f;
+			m_Steps[0].m_pSound = sound0;
+			m_Steps[0].m_Dust = 0.0f;
+			m_Steps[1].m_Time = 30.0f;
+			m_Steps[1].m_pSound = sound1;
+			m_Steps[1].m_Dust = 4.0f;
 			break;
 		}
 		case tStomperTypeTRex: {
-			m_stepCount = 2;
-			static sInitSoundEffect foot("Foot", "game data\\sounds\\mars\\bluemech\\foot.vag", m_name);
+			m_StepCount = 2;
+			static sInitSoundEffect foot("Foot", "game data\\sounds\\mars\\bluemech\\foot.vag", Name);
 			sm->SfxAddSound(&foot, this, 0);
 			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("Foot"));
-			m_steps[0].m_time = 3.0f;
-			m_steps[0].m_sound = sound0;
-			m_steps[0].m_dust = 5.0f;
-			m_steps[1].m_time = 17.0f;
-			m_steps[1].m_sound = sound0;
-			m_steps[1].m_dust = 5.0f;
+			m_Steps[0].m_Time = 3.0f;
+			m_Steps[0].m_pSound = sound0;
+			m_Steps[0].m_Dust = 5.0f;
+			m_Steps[1].m_Time = 17.0f;
+			m_Steps[1].m_pSound = sound0;
+			m_Steps[1].m_Dust = 5.0f;
 			break;
 		}
 		case tStomperTypeSteg: {
-			m_stepCount = 2;
-			static sInitSoundEffect foot("Foot", "game data\\sounds\\mars\\bluemech\\foot.vag", m_name);
+			m_StepCount = 2;
+			static sInitSoundEffect foot("Foot", "game data\\sounds\\mars\\bluemech\\foot.vag", Name);
 			sm->SfxAddSound(&foot, this, 0);
 			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("Foot"));
-			m_steps[0].m_time = 0.0f;
-			m_steps[0].m_sound = sound0;
-			m_steps[0].m_dust = 6.0f;
-			m_steps[1].m_time = 30.0f;
-			m_steps[1].m_sound = sound0;
-			m_steps[1].m_dust = 6.0f;
+			m_Steps[0].m_Time = 0.0f;
+			m_Steps[0].m_pSound = sound0;
+			m_Steps[0].m_Dust = 6.0f;
+			m_Steps[1].m_Time = 30.0f;
+			m_Steps[1].m_pSound = sound0;
+			m_Steps[1].m_Dust = 6.0f;
 			break;
 		}
 		default:
-			m_stepCount = 0;
+			m_StepCount = 0;
 			break;
 		}
 	}
 
 	cSkeleton::InitialiseObject();
 	if (created == 1) {
-		cRenderObject* inst = m_pRenderObject;
-		cModel* model = inst->m_pModel;
+		cRenderObject* inst = pRenderObject;
+		cModel* model = inst->pModel;
 		inst->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->SetDimensions(*model->m_bounds, 1.5f, 1.25f);
-		model->m_shadow->SetNoOffset();
+		model->pShadowFaceInfo->SetDimensions(*model->pBoundingBox, 1.5f, 1.25f);
+		model->pShadowFaceInfo->SetNoOffset();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x493240
 void cLegoStomperMech::ShutDownObject()
 {
-	m_pRenderObject->SetShadowable(0, 0, 1);
+	pRenderObject->SetShadowable(0, 0, 1);
 	cSkeleton::ShutDownObject();
 }
 
@@ -202,34 +202,34 @@ void cLegoStomperMech::ShutDownObject()
 int cLegoStomperMech::UpdateObject(float p_time)
 {
 	int result = cSkeleton::UpdateObject(p_time);
-	if (m_type) {
-		cAnimPlayer* anim = m_pAnimMaster->m_tracks[0]; // the current animation
-		float frame = anim->m_pose.m_frame;
-		float rate = anim->m_entry ? anim->m_entry->m_frameRate : 30.0f;
+	if (m_Type) {
+		cAnimPlayer* anim = m_pAnimMaster->m_Tracks[0]; // the current animation
+		float frame = anim->m_Pose.m_Frame;
+		float rate = anim->m_pEntry ? anim->m_pEntry->m_FrameRate : 30.0f;
 		float animTime = (30.0f / rate) * frame;
-		if (m_wrapped && animTime < m_wrapTime) {
-			m_wrapped = 0;
+		if (m_Wrapped && animTime < m_WrapTime) {
+			m_Wrapped = 0;
 		}
 
 		int whole = FloatToInt(animTime);
 		(void) whole;
-		sStomperStep* step = &m_steps[m_stepIndex];
-		if (animTime >= step->m_time && !m_wrapped) {
+		sStomperStep* step = &m_Steps[m_StepIndex];
+		if (animTime >= step->m_Time && !m_Wrapped) {
 			Vector pos = *GetPos();
-			m_stepIndex++;
-			if (m_stepIndex >= m_stepCount) {
-				m_stepIndex = 0;
-				m_wrapped = 1;
-				m_wrapTime = animTime;
+			m_StepIndex++;
+			if (m_StepIndex >= m_StepCount) {
+				m_StepIndex = 0;
+				m_Wrapped = 1;
+				m_WrapTime = animTime;
 			}
 
-			if (step->m_sound) {
-				step->m_sound->StartSound();
+			if (step->m_pSound) {
+				step->m_pSound->StartSound();
 			}
 
-			float dust = step->m_dust;
+			float dust = step->m_Dust;
 			if (dust != 0.0f) {
-				gTheGameManager.m_pEffectsManager->m_pCameraShaker->MakeAShake(tShakeLocalFading, pos, 0.2f, 45.0f, dust, 0);
+				gTheGameManager.pEffectsManager->m_pCameraShaker->MakeAShake(tShakeLocalFading, pos, 0.2f, 45.0f, dust, 0);
 			}
 		}
 

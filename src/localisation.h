@@ -8,8 +8,8 @@
 // Entry of the sorted key lookup table ("Localisation strings order lookup").
 // SIZE 0x08
 struct sLocalisationLookup {
-	const char* m_key; // 0x00 points into the record table
-	int m_index;       // 0x04 string index
+	const char* m_pKey; // 0x00 points into the record table
+	int m_Index;       // 0x04 string index
 };
 
 // Localised string table, loaded from one file per language ("Game Data\Text\Lego Strings" with
@@ -31,17 +31,17 @@ public:
 	void SetFileExtension(int p_language);                                                 // set m_fileName's extension
 	void SetUpOrderLookupTable();                                                               // build m_lookup
 
-	char (*m_extensions)[4];       // 0x00 "Localisation - File extension array space"
+	char (*m_pFileExtensions)[4];       // 0x00 "Localisation - File extension array space"
 	int m_NumFiles;            // 0x04
-	sFileName m_fileName;          // 0x08
+	sFileName m_FileName;          // 0x08
 	int m_MaxFileSize;             // 0x88 largest file over all languages
 	int* m_pBufferSpace;           // 0x8c "Localisation strings buffer", the whole file (PS2 m_pBufferSpace)
-	int m_numStrings;              // 0x90
-	char* m_records;               // 0x94
+	int m_NumStrings;              // 0x90
+	char* m_pOffsets;               // 0x94
 	int m_StringLookupEntrySize;              // 0x98
-	wchar_t* m_strings;            // 0x9c
+	wchar_t* m_Strings;            // 0x9c
 	wchar_t m_NotAString[0x18];    // 0xa0 "Not A String", returned for bad indices
-	sLocalisationLookup* m_lookup; // 0xd0 sorted by key
+	sLocalisationLookup* m_pOrderLookupTable; // 0xd0 sorted by key
 };
 
 #endif // LOCALISATION_H

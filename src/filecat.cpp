@@ -31,12 +31,12 @@ int g_fileCatInitialised = 0;
 // FUNCTION: LEGORACERS2 0x4a21b0
 cFile::cFile(const char* p_name, FileAccessType p_mode, int* p_result)
 {
-	m_handle = 0;
-	m_size = -1;
-	m_offset = 0;
-	m_pos = 0;
+	m_Handle = 0;
+	m_Size = -1;
+	m_Offset = 0;
+	m_Pos = 0;
 	m_unk0x10 = -1;
-	m_compressed = 0;
+	m_Compressed = 0;
 	OpenFile(p_name, p_mode, p_result);
 }
 
@@ -109,20 +109,20 @@ int cFile::FileExists(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4a2320
 sFileName::sFileName(const char* p_name)
 {
-	memset(m_name, 0, sizeof(m_name));
-	strcpy(m_name, p_name);
+	memset(Name, 0, sizeof(Name));
+	strcpy(Name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2360
 sFileName::sFileName()
 {
-	memset(m_name, 0, sizeof(m_name));
+	memset(Name, 0, sizeof(Name));
 }
 
 // FUNCTION: LEGORACERS2 0x4a2380
 void sFileName::MakeNameTemporary()
 {
-	strcat(m_name, "~");
+	strcat(Name, "~");
 }
 
 // FUNCTION: LEGORACERS2 0x4a23c0
@@ -130,7 +130,7 @@ char* sFileName::GetFileExtension() const
 {
 	int i;
 	for (i = 0; i < 0x80; i++) {
-		if (m_name[i] == '.') {
+		if (Name[i] == '.') {
 			break;
 		}
 	}
@@ -139,31 +139,31 @@ char* sFileName::GetFileExtension() const
 		return NULL;
 	}
 
-	return const_cast<char*>(&m_name[i + 1]);
+	return const_cast<char*>(&Name[i + 1]);
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0
 void sFileName::SetName(char* p_name)
 {
-	memset(m_name, 0, sizeof(m_name));
-	strcpy(m_name, p_name);
+	memset(Name, 0, sizeof(Name));
+	strcpy(Name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2420
 void sFileName::GetSmallerName(String24& p_out)
 {
-	char* name = strrchr(m_name, '\\');
+	char* name = strrchr(Name, '\\');
 	if (!name) {
-		name = m_name;
+		name = Name;
 	}
 	else {
 		name++;
 	}
 
-	strncpy(p_out.m_name, name, 0x11);
-	p_out.m_name[0x11] = '\0';
+	strncpy(p_out.Name, name, 0x11);
+	p_out.Name[0x11] = '\0';
 
-	char* ext = strrchr(p_out.m_name, '.');
+	char* ext = strrchr(p_out.Name, '.');
 	if (ext) {
 		*ext = '\0';
 	}
@@ -173,8 +173,8 @@ void sFileName::GetSmallerName(String24& p_out)
 void sFileName::ConvertToUpperCase()
 {
 	for (int i = 0; i < 0x80; i++) {
-		if (m_name[i] >= 'a' && m_name[i] <= 'z') {
-			m_name[i] &= 0xdf;
+		if (Name[i] >= 'a' && Name[i] <= 'z') {
+			Name[i] &= 0xdf;
 		}
 	}
 }
@@ -182,9 +182,9 @@ void sFileName::ConvertToUpperCase()
 // FUNCTION: LEGORACERS2 0x4a2480
 void sFileName::GetFileName(sFileName& p_out, const char* p_name)
 {
-	strcpy(p_out.m_name, m_name);
-	strcat(p_out.m_name, "\\");
-	strcat(p_out.m_name, p_name);
+	strcpy(p_out.Name, Name);
+	strcat(p_out.Name, "\\");
+	strcat(p_out.Name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2500
@@ -200,13 +200,13 @@ cFileCat* cFileCat::GetFileCat()
 
 // FUNCTION: LEGORACERS2 0x4a2560
 cFileCat::cFileCat()
-	: m_dataSize(0), m_uniqueNames(0), m_numUniqueNames(0), m_entries(0), m_numEntries(0), m_lastIndex(0),
-	  m_dataPos(-1), m_flags(0)
+	: m_DataSize(0), m_pUniqueNames(0), m_numUniqueNames(0), m_pEntries(0), m_numEntries(0), m_LastIndex(0),
+	  m_DataPos(-1), m_Flags(0)
 {
-	m_mode = cFile::UserFunc_GetFileSysMode();
-	m_dataName = "GameData.Dat";
-	m_listName = "FileList.Inf";
-	m_compressName = gCompressInfName;
+	m_Mode = cFile::UserFunc_GetFileSysMode();
+	m_pDataName = "GameData.Dat";
+	m_pListName = "FileList.Inf";
+	m_pCompressName = gCompressInfName;
 }
 
 // FUNCTION: LEGORACERS2 0x4a25c0
@@ -222,44 +222,44 @@ void cFileCat::Initialise(int p_force)
 		g_fileCatInitialised = 1;
 	}
 
-	m_flags = 0;
+	m_Flags = 0;
 
-	switch (m_mode) {
+	switch (m_Mode) {
 	case 0:
 		return;
 	case 1: {
-		m_uniqueNames = (sFileName*) cMemorySystem::GetMemorySys()->GetMemory(0x400000, "cFileCat: Unique file list");
+		m_pUniqueNames = (sFileName*) cMemorySystem::GetMemorySys()->GetMemory(0x400000, "cFileCat: Unique file list");
 
-		int exists = FileExists(m_dataName) && FileExists(m_listName);
+		int exists = FileExists(m_pDataName) && FileExists(m_pListName);
 		if (!exists) {
-			cFile data(m_dataName, tFileWrite, 0);
-			cFile list(m_listName, tFileWrite, 0);
+			cFile data(m_pDataName, tFileWrite, 0);
+			cFile list(m_pListName, tFileWrite, 0);
 		}
 		else {
-			cFile list(m_listName, tFileRead, 0);
+			cFile list(m_pListName, tFileRead, 0);
 			int size = list.Size();
-			m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
-			list.Read(m_entries, size, 1);
+			m_pEntries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
+			list.Read(m_pEntries, size, 1);
 			m_numEntries = size / 0x88;
 
 			for (i = 0; i < m_numEntries; i++) {
-				m_entries[i].ConvertToUpperCase();
+				m_pEntries[i].ConvertToUpperCase();
 			}
 
-			sFileEntry* entry = m_entries;
+			sFileEntry* entry = m_pEntries;
 			m_numUniqueNames = m_numEntries;
 
 			for (i = 0; i < m_numUniqueNames; i++, entry++) {
-				m_uniqueNames[i] = *entry;
+				m_pUniqueNames[i] = *entry;
 			}
 
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(m_entries);
+			mm->FreeMemory(m_pEntries);
 
-			cFile data(m_dataName, tFileRead, 0);
-			m_dataSize = data.Size();
+			cFile data(m_pDataName, tFileRead, 0);
+			m_DataSize = data.Size();
 
-			if (m_dataSize & 0x7ff) {
+			if (m_DataSize & 0x7ff) {
 				Fatal("offset misaligned");
 			}
 		}
@@ -267,17 +267,17 @@ void cFileCat::Initialise(int p_force)
 	}
 	case tFileSysModeCompressed:
 	case tFileSysModeCD: {
-		cFile list(m_listName, tFileRead, 0);
+		cFile list(m_pListName, tFileRead, 0);
 		int size = list.Size();
-		m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
-		list.Read(m_entries, size, 1);
+		m_pEntries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
+		list.Read(m_pEntries, size, 1);
 		m_numEntries = size / 0x88;
 
 		for (i = 0; i < m_numEntries; i++) {
-			m_entries[i].ConvertToUpperCase();
+			m_pEntries[i].ConvertToUpperCase();
 		}
 
-		m_dataFile.OpenFile(m_dataName, tFileRead, 0);
+		m_DataFile.OpenFile(m_pDataName, tFileRead, 0);
 		break;
 	}
 	}
@@ -288,11 +288,11 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 {
 	Initialise(0);
 
-	switch (m_mode) {
+	switch (m_Mode) {
 	case 0:
 		return;
 	case 1:
-		if (p_name == m_dataName || p_name == m_listName) {
+		if (p_name == m_pDataName || p_name == m_pListName) {
 			return;
 		}
 
@@ -301,7 +301,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 
 		int i;
 		for (i = 0; i < m_numUniqueNames; i++) {
-			if (name.FUN_inline_EqualsNoCase(m_uniqueNames[i])) {
+			if (name.FUN_inline_EqualsNoCase(m_pUniqueNames[i])) {
 				break;
 			}
 		}
@@ -311,16 +311,16 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 				Fatal("cFileCat: Too many files");
 			}
 
-			m_uniqueNames[m_numUniqueNames] = name;
+			m_pUniqueNames[m_numUniqueNames] = name;
 			m_numUniqueNames++;
 
 			int size = p_file->Size();
 			sFileEntry entry;
 			entry.sFileName::operator=(name);
-			entry.m_offset = m_dataSize;
-			entry.m_size = size;
+			entry.m_Offset = m_DataSize;
+			entry.m_Size = size;
 
-			cFile list(m_listName, tFileAppend, 0);
+			cFile list(m_pListName, tFileAppend, 0);
 			list.Write(&entry, sizeof(entry));
 
 			int padded = (size + 0x7ff) & ~0x7ff;
@@ -333,10 +333,10 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 			p_file->Read(buf, size, 1);
 			p_file->Seek(pos);
 
-			cFile data(m_dataName, tFileAppend, 0);
+			cFile data(m_pDataName, tFileAppend, 0);
 			data.Write(buf, padded);
 			cMemorySystem::GetMemorySys()->FreeMemory(buf);
-			m_dataSize += padded;
+			m_DataSize += padded;
 		}
 		break;
 	}
@@ -345,30 +345,30 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4a2a30
 int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 {
-	if (m_mode < tFileSysModeCompressed) {
+	if (m_Mode < tFileSysModeCompressed) {
 		return 0;
 	}
 
-	if (p_name == m_dataName) {
+	if (p_name == m_pDataName) {
 		return 0;
 	}
 
-	if (p_name == m_listName) {
+	if (p_name == m_pListName) {
 		return 0;
 	}
 
-	if (p_name == m_compressName) {
+	if (p_name == m_pCompressName) {
 		return 0;
 	}
 
-	if (m_flags & 1) {
+	if (m_Flags & 1) {
 		return 0;
 	}
 
 	Initialise(0);
 
 	sFileName name(p_name);
-	int start = m_lastIndex;
+	int start = m_LastIndex;
 	if (start) {
 		start--;
 	}
@@ -378,9 +378,9 @@ int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 	sFileEntry* entry = 0;
 	for (int i = 0; i < m_numEntries; i++) {
 		int index = (i + start) % m_numEntries;
-		if (name == m_entries[index]) {
-			m_lastIndex = index;
-			entry = &m_entries[index];
+		if (name == m_pEntries[index]) {
+			m_LastIndex = index;
+			entry = &m_pEntries[index];
 			break;
 		}
 	}
@@ -390,9 +390,9 @@ int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 		return 1;
 	}
 
-	p_file->m_size = entry->m_size;
-	p_file->m_offset = entry->m_offset;
-	p_file->m_pos = 0;
+	p_file->m_Size = entry->m_Size;
+	p_file->m_Offset = entry->m_Offset;
+	p_file->m_Pos = 0;
 	p_found = 1;
 	return 1;
 }
@@ -400,26 +400,26 @@ int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4a2ba0
 int cFileCat::ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag)
 {
-	int pos = p_file->m_offset + p_file->m_pos;
+	int pos = p_file->m_Offset + p_file->m_Pos;
 
-	if (p_file->m_size == -1) {
+	if (p_file->m_Size == -1) {
 		return p_file->InternalRead(p_buf, p_size, pos, p_flag);
 	}
 
-	if (pos != m_dataPos && m_dataFile.m_compressed == 0) {
-		m_dataFile.Seek(pos);
+	if (pos != m_DataPos && m_DataFile.m_Compressed == 0) {
+		m_DataFile.Seek(pos);
 	}
 
-	int result = m_dataFile.InternalRead(p_buf, p_size, pos, p_flag);
-	p_file->m_pos += p_size;
-	m_dataPos = p_file->m_offset + p_file->m_pos;
+	int result = m_DataFile.InternalRead(p_buf, p_size, pos, p_flag);
+	p_file->m_Pos += p_size;
+	m_DataPos = p_file->m_Offset + p_file->m_Pos;
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c20
 void cFileCat::CloseFile(cFile* p_file)
 {
-	if (p_file->m_size == -1) {
+	if (p_file->m_Size == -1) {
 		p_file->InternalCloseFile();
 	}
 }
@@ -427,17 +427,17 @@ void cFileCat::CloseFile(cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4a2c40
 int cFileCat::GetFileSize(cFile* p_file)
 {
-	if (p_file->m_size == -1) {
+	if (p_file->m_Size == -1) {
 		return p_file->InternalSize();
 	}
 
-	return p_file->m_size;
+	return p_file->m_Size;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c60
 int cFileCat::FileExists(const char* p_name)
 {
-	if (m_mode < tFileSysModeCompressed || m_flags & 1) {
+	if (m_Mode < tFileSysModeCompressed || m_Flags & 1) {
 		return cFile::FindFileExists(p_name);
 	}
 
@@ -447,7 +447,7 @@ int cFileCat::FileExists(const char* p_name)
 	name.ConvertToUpperCase();
 
 	for (int i = 0; i < m_numEntries; i++) {
-		if (name == m_entries[i]) {
+		if (name == m_pEntries[i]) {
 			return 1;
 		}
 	}
@@ -458,17 +458,17 @@ int cFileCat::FileExists(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4a2d20
 int cFileCat::SeekCurrent(cFile* p_file, int p_delta)
 {
-	if (p_file->m_size == -1) {
+	if (p_file->m_Size == -1) {
 		return p_file->InternalSeekCurrent(p_delta);
 	}
 
-	int pos = p_file->m_pos + p_delta + p_file->m_offset;
-	if (pos != m_dataPos && m_dataFile.m_compressed == 0) {
-		m_dataFile.Seek(pos);
+	int pos = p_file->m_Pos + p_delta + p_file->m_Offset;
+	if (pos != m_DataPos && m_DataFile.m_Compressed == 0) {
+		m_DataFile.Seek(pos);
 	}
 
-	int newPos = p_file->m_pos += p_delta;
-	m_dataPos = newPos + p_file->m_offset;
+	int newPos = p_file->m_Pos += p_delta;
+	m_DataPos = newPos + p_file->m_Offset;
 	return newPos;
 }
 
@@ -476,9 +476,9 @@ int cFileCat::SeekCurrent(cFile* p_file, int p_delta)
 void cFileCat::SetFlags(unsigned int p_mask, int p_set)
 {
 	if (p_set) {
-		m_flags |= p_mask;
+		m_Flags |= p_mask;
 	}
 	else {
-		m_flags &= ~p_mask;
+		m_Flags &= ~p_mask;
 	}
 }

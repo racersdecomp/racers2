@@ -67,44 +67,44 @@ public:
 	void ApplyBodyPart(sScrollingMenuItem& p_item);
 
 	// Member names are inferred from behaviour (UNSURE-NAME, all of them).
-	int m_step;                                // 0x00 eBuilderStep
-	int m_player;                              // 0x04
-	cFont* m_font;                             // 0x08
-	cStaticOverlayManager m_overlays;          // 0x0c the fixed sprites (pegs, logo, frames)
-	cScrollingMenu m_menu;                     // 0x410
-	cLegoMiniFig* m_miniFig;                   // 0x271c
-	int m_miniFigSlot;                         // 0x2720 secondary manager handle, -1 when not held (also the other slots)
-	cCamera* m_camera;                         // 0x2724
-	int m_cameraSlot;                          // 0x2728
-	cAmbientLight* m_ambientLight;             // 0x272c
-	int m_ambientLightSlot;                    // 0x2730
-	cDirectionalLight* m_directionalLights[2]; // 0x2734
-	int m_directionalLightSlots[2];            // 0x273c
-	int m_slideDirection;                      // 0x2744 eSlideDirection of the running slide
-	int m_nextSlideDirection;                  // 0x2748 taken over when the delay ends
-	float m_slideTimeLeft;                     // 0x274c
-	float m_slideDuration;                     // 0x2750
-	float m_slideRate;                         // 0x2754 1 / duration
-	float m_slideDelayLeft;                    // 0x2758 time until the next slide starts
-	cOverlay* m_partOverlay;                   // 0x275c preview of the selected part
-	cOverlay* m_previousPartOverlay;           // 0x2760 preview sliding out
-	int m_partPage;                            // 0x2764 texture page of m_partOverlay
-	int m_previousPartPage;                    // 0x2768 texture page of m_previousPartOverlay
-	int m_pegTexture;                          // 0x276c
+	int m_Step;                                // 0x00 eBuilderStep
+	int m_Player;                              // 0x04
+	cFont* m_pFont;                             // 0x08
+	cStaticOverlayManager m_Overlays;          // 0x0c the fixed sprites (pegs, logo, frames)
+	cScrollingMenu m_Menu;                     // 0x410
+	cLegoMiniFig* m_pMiniFig;                   // 0x271c
+	int m_MiniFigSlot;                         // 0x2720 secondary manager handle, -1 when not held (also the other slots)
+	cCamera* m_pCamera;                         // 0x2724
+	int m_CameraSlot;                          // 0x2728
+	cAmbientLight* m_pAmbientLight;             // 0x272c
+	int m_AmbientLightSlot;                    // 0x2730
+	cDirectionalLight* m_DirectionalLights[2]; // 0x2734
+	int m_DirectionalLightSlots[2];            // 0x273c
+	int m_SlideDirection;                      // 0x2744 eSlideDirection of the running slide
+	int m_NextSlideDirection;                  // 0x2748 taken over when the delay ends
+	float m_SlideTimeLeft;                     // 0x274c
+	float m_SlideDuration;                     // 0x2750
+	float m_SlideRate;                         // 0x2754 1 / duration
+	float m_SlideDelayLeft;                    // 0x2758 time until the next slide starts
+	cOverlay* m_pPartOverlay;                   // 0x275c preview of the selected part
+	cOverlay* m_pPreviousPartOverlay;           // 0x2760 preview sliding out
+	int m_PartPage;                            // 0x2764 texture page of m_partOverlay
+	int m_PreviousPartPage;                    // 0x2768 texture page of m_previousPartOverlay
+	int m_PegTexture;                          // 0x276c
 	cFont* m_unk0x2770;                        // 0x2770 copy of the font
-	cTextString* m_firstPromptText;            // 0x2774
-	cTextString* m_firstPromptShadow;          // 0x2778
-	cTextString* m_secondPromptText;           // 0x277c
-	cTextString* m_secondPromptShadow;         // 0x2780
-	cTextString* m_playerNameText;             // 0x2784
-	int m_firstTorsoID;                        // 0x2788 part ID of menu item 0 (menus offer the last 8 parts)
-	int m_firstLegsID;                         // 0x278c
-	int m_firstHeadID;                         // 0x2790
-	int m_firstFaceID;                         // 0x2794
-	sCharacterInfo m_character;                // 0x2798 the parts picked so far
-	int m_male;                                // 0x27a8 set from the face picked
-	int m_applyPending;                        // 0x27ac apply the selection once the menu has stopped
-	float m_finishedTime;                      // 0x27b0 time spent on the finished step
+	cTextString* m_pFirstPromptText;            // 0x2774
+	cTextString* m_pFirstPromptShadow;          // 0x2778
+	cTextString* m_pSecondPromptText;           // 0x277c
+	cTextString* m_pSecondPromptShadow;         // 0x2780
+	cTextString* m_pPlayerNameText;             // 0x2784
+	int m_FirstTorsoID;                        // 0x2788 part ID of menu item 0 (menus offer the last 8 parts)
+	int m_FirstLegsID;                         // 0x278c
+	int m_FirstHeadID;                         // 0x2790
+	int m_FirstFaceID;                         // 0x2794
+	sCharacterInfo m_Character;                // 0x2798 the parts picked so far
+	int m_Male;                                // 0x27a8 set from the face picked
+	int m_ApplyPending;                        // 0x27ac apply the selection once the menu has stopped
+	float m_FinishedTime;                      // 0x27b0 time spent on the finished step
 };
 
 #endif // UNK463B60_H

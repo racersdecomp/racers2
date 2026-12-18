@@ -21,7 +21,7 @@ cMDTimer* gpTimer()
 // FUNCTION: LEGORACERS2 0x4b29b0
 cMDTimer::cMDTimer()
 {
-	m_depth = 0;
+	m_Depth = 0;
 	SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
 
 	LARGE_INTEGER freq;
@@ -54,7 +54,7 @@ cMDTimer::cMDTimer()
 		}
 	}
 
-	m_ticksPerSec = StopTiming() * 4;
+	m_TicksPerSec = StopTiming() * 4;
 
 	float x = 1.0f;
 	float y = 2.0f;
@@ -75,7 +75,7 @@ cMDTimer::cMDTimer()
 	}
 
 	__int64 ticks = StopTiming();
-	m_speed = ticks > 1000 ? (int) (10000000 / ticks) : 10000;
+	m_Speed = ticks > 1000 ? (int) (10000000 / ticks) : 10000;
 
 	SetPriorityClass(GetCurrentProcess(), NORMAL_PRIORITY_CLASS);
 	ResetTimers();
@@ -84,14 +84,14 @@ cMDTimer::cMDTimer()
 // FUNCTION: LEGORACERS2 0x4b2b60
 int cMDTimer::GetCPURating()
 {
-	return m_speed;
+	return m_Speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b70
 void cMDTimer::ResetTimers()
 {
-	m_last = ReadTimeStampCounter();
-	m_start = m_last;
+	m_Last = ReadTimeStampCounter();
+	m_Start = m_Last;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b90
@@ -156,9 +156,9 @@ unsigned long cMDTimer::GetTimeInMilliSeconds() // one `jmp [timeGetTime]` in bo
 // FUNCTION: LEGORACERS2 0x4b2c40
 void cMDTimer::GetTimeInMicroSeconds(unsigned int* p_sec, unsigned int* p_usec)
 {
-	__int64 ticks = ReadTimeStampCounter() - m_start;
-	__int64 sec = ticks / m_ticksPerSec;
-	__int64 usec = (ticks - sec * m_ticksPerSec) * 1000000 / m_ticksPerSec;
+	__int64 ticks = ReadTimeStampCounter() - m_Start;
+	__int64 sec = ticks / m_TicksPerSec;
+	__int64 usec = (ticks - sec * m_TicksPerSec) * 1000000 / m_TicksPerSec;
 	*p_sec = (unsigned int) sec;
 	*p_usec = (unsigned int) usec;
 }
@@ -167,7 +167,7 @@ void cMDTimer::GetTimeInMicroSeconds(unsigned int* p_sec, unsigned int* p_usec)
 __int64 cMDTimer::GetRelativeTimeInMicroSeconds()
 {
 	__int64 now = ReadTimeStampCounter();
-	__int64 usec = (now - m_last) * 1000000 / m_ticksPerSec;
-	m_last = now;
+	__int64 usec = (now - m_Last) * 1000000 / m_TicksPerSec;
+	m_Last = now;
 	return usec;
 }

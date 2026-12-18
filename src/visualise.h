@@ -11,16 +11,16 @@ struct Matrix;
 // Stand-in view of cPrimitiveBuffer (primitivebuffer.h): only its index pointer and write cursor.
 struct sVisIndexBuffer {
 	char m_unk0x00[0x10];
-	unsigned short* m_vertexIndices;  // 0x10 UNSURE-NAME
-	unsigned short* m_currentIndices; // 0x14 UNSURE-NAME
+	unsigned short* m_pVertexIndices;  // 0x10 UNSURE-NAME
+	unsigned short* m_pCurrentIndices; // 0x14 UNSURE-NAME
 };
 
 // Stand-in view of cRenderGroup: the mesh the visualisation appends vertices and triangles to.
 struct sVisBuffer {
-	unsigned short m_triangleCount; // 0x00
-	unsigned short m_vertexCount;   // 0x02
+	unsigned short m_TriangleCount; // 0x00
+	unsigned short m_VertexCount;   // 0x02
 	unsigned short m_unk0x04;       // 0x04
-	unsigned short m_flags;         // 0x06
+	unsigned short m_Flags;         // 0x06
 	int m_unk0x08;                  // 0x08
 	void* m_pVertexBuffer;          // 0x0c UNSURE-NAME
 	sVisIndexBuffer* m_pPrimitiveBuffer; // 0x10 UNSURE-NAME
@@ -29,13 +29,13 @@ struct sVisBuffer {
 // Stand-in view of sModelGroup (model.h).
 struct sVisInner {
 	char m_unk0x00[0x10];
-	sVisBuffer* m_meshes; // 0x10 UNSURE-NAME
+	sVisBuffer* m_pMeshes; // 0x10 UNSURE-NAME
 };
 
 // Stand-in view of the cModel pvizModel points at; null when the visualisation is switched off.
 struct sVisTarget {
 	char m_unk0x00[0xc];
-	sVisInner* m_groups; // 0x0c UNSURE-NAME
+	sVisInner* m_pGroups; // 0x0c UNSURE-NAME
 };
 
 int vizEnabled();

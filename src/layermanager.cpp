@@ -24,8 +24,8 @@ cLayerManager::cLayerManager(sInitLayerManager* p_desc) : cObject(tGeneral, p_de
 {
 	sInitLayerManager* desc = p_desc;
 	for (int i = 0; i < 10; i++) {
-		m_layers.m_masks[i] = desc->m_masks[i];
-		m_layerNames[i] = desc->m_layerNames[i];
+		Layers.m_Masks[i] = desc->m_Masks[i];
+		LayerNames[i] = desc->m_LayerNames[i];
 	}
 }
 
@@ -33,8 +33,8 @@ cLayerManager::cLayerManager(sInitLayerManager* p_desc) : cObject(tGeneral, p_de
 int cLayerManager::GetLayerMask(const String24& p_name, cLayerMask& p_mask)
 {
 	for (int i = 0; i < 10; i++) {
-		if (!strcmp(m_layerNames[i].m_name, p_name.m_name)) {
-			p_mask = m_layers.m_masks[i];
+		if (!strcmp(LayerNames[i].Name, p_name.Name)) {
+			p_mask = Layers.m_Masks[i];
 			return 1;
 		}
 	}

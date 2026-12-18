@@ -18,7 +18,7 @@
 inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, scVertex* p_vertex, scColl& p_coll)
 {
 	float r2 = p_rel.Dot(p_rel);
-	if (r2 > p_sphere.m_radiusSq) {
+	if (r2 > p_sphere.m_RadiusSq) {
 		return 0;
 	}
 	float len = sqrtf(r2);
@@ -30,13 +30,13 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 	if (rec == 0) {
 		return 0;
 	}
-	rec->m_pointA = p_vertex->m_position;
-	rec->m_tri = 1;
-	rec->m_index = p_tri - pTrianglesArray;
-	rec->m_normal = p_vertex->m_normal;
-	rec->m_normal *= -1.0f;
-	rec->m_depthDir = rec->m_normal;
-	rec->m_depth = p_sphere.FindCollisionDepth(rec->m_pointA, rec->m_depthDir);
+	rec->m_PointA = p_vertex->m_Position;
+	rec->m_Tri = 1;
+	rec->m_Index = p_tri - pTrianglesArray;
+	rec->m_Normal = p_vertex->m_Normal;
+	rec->m_Normal *= -1.0f;
+	rec->m_DepthDir = rec->m_Normal;
+	rec->m_Depth = p_sphere.FindCollisionDepth(rec->m_PointA, rec->m_DepthDir);
 	return 1;
 }
 
@@ -46,16 +46,16 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll) const
 {
 	int prev = 2;
-	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
-	Vector rel = p_sphere.m_centre;
-	rel -= m_verts[2]->m_position;
+	float rem = p_sphere.m_RadiusSq - p_dist * p_dist;
+	Vector rel = p_sphere.m_Centre;
+	rel -= m_Verts[2]->m_Position;
 
 	for (int i = 0; i < 3; i++) {
-		Vector edge = m_verts[i]->m_position;
-		edge -= m_verts[prev]->m_position;
+		Vector edge = m_Verts[i]->m_Position;
+		edge -= m_Verts[prev]->m_Position;
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
-		c.Cross(edge, m_normal);
+		c.Cross(edge, m_Normal);
 		float side = rel.Dot(c);
 		if (side > 0.0f) {
 			float lenSq = edge.GetLengthSquared();
@@ -65,32 +65,32 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 			}
 			float dot = rel.m_x * edge.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z; // x operands as in the original
 			if (dot < 0.0f) {
-				return AddCornerContact(this, p_sphere, rel, m_verts[prev], p_coll);
+				return AddCornerContact(this, p_sphere, rel, m_Verts[prev], p_coll);
 			}
 			float dotSq = dot * dot;
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				return AddCornerContact(this, p_sphere, rel, m_verts[i], p_coll);
+				return AddCornerContact(this, p_sphere, rel, m_Verts[i], p_coll);
 			}
 			float r2 = rel.GetLengthSquared();
-			if (r2 - proj > p_sphere.m_radiusSq) {
+			if (r2 - proj > p_sphere.m_RadiusSq) {
 				return 0;
 			}
 			float t = dot * inv;
 			edge *= t;
-			return AddSphereEdgeContact(this, &p_sphere, m_verts[prev], m_verts[i], &edge, m_verts[prev], t, &p_coll);
+			return AddSphereEdgeContact(this, &p_sphere, m_Verts[prev], m_Verts[i], &edge, m_Verts[prev], t, &p_coll);
 		}
 		rel -= edge;
 		prev = i;
 	}
-	return AddSphereFaceContact(this, &m_normal, p_sphere.m_radius, &p_sphere.m_centre, p_dist, &p_coll);
+	return AddSphereFaceContact(this, &m_Normal, p_sphere.m_Radius, &p_sphere.m_Centre, p_dist, &p_coll);
 }
 
 inline void FreeVertex(scColl* p_h, int p_i)
 {
-	p_h->m_verts[p_i] = (scVertex*) p_h->m_freeHeads[1];
-	p_h->m_freeHeads[1] = p_i;
+	p_h->m_Verts[p_i] = (scVertex*) p_h->m_FreeHeads[1];
+	p_h->m_FreeHeads[1] = p_i;
 	p_h->m_numB--;
 }
 
@@ -113,13 +113,13 @@ inline cCollisionInfo* scColl::AddPointCollision(const scVertex* p_v)
 	}
 
 	int slot = n;
-	if (m_freeHeads[1] >= 0) {
-		slot = m_freeHeads[1];
-		m_freeHeads[1] = (int) m_verts[slot];
+	if (m_FreeHeads[1] >= 0) {
+		slot = m_FreeHeads[1];
+		m_FreeHeads[1] = (int) m_Verts[slot];
 	}
 	m_numB = n + 1;
-	m_verts[slot] = p_v;
-	return (cCollisionInfo*) &m_recsB[slot];
+	m_Verts[slot] = p_v;
+	return (cCollisionInfo*) &m_RecsB[slot];
 }
 
 // The sphere is in front of the triangle's face: adds the face feature (scColl::AddPlaneCollision, which drops the
@@ -133,15 +133,15 @@ int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float 
 		return 0;
 	}
 
-	rec->m_normal = *p_normal;
-	rec->m_normal *= -1.0f;
-	rec->m_depthDir = rec->m_normal;
-	rec->m_depth = depth;
-	rec->m_pointA = *p_centre;
+	rec->m_Normal = *p_normal;
+	rec->m_Normal *= -1.0f;
+	rec->m_DepthDir = rec->m_Normal;
+	rec->m_Depth = depth;
+	rec->m_PointA = *p_centre;
 	float push = -p_dist;
-	rec->m_pointA.AddScaled(*p_normal, push);
-	rec->m_tri = 1;
-	rec->m_index = p_tri - pTrianglesArray;
+	rec->m_PointA.AddScaled(*p_normal, push);
+	rec->m_Tri = 1;
+	rec->m_Index = p_tri - pTrianglesArray;
 	return 1;
 }
 
@@ -149,9 +149,9 @@ int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float 
 inline int scColl::FindEdgeWithPoint(const scVertex* p_v) const
 {
 	int n = m_numC;
-	const scEdge* edge = m_edges;
+	const scEdge* edge = m_Edges;
 	for (; n > 0; n--, edge++) {
-		if (edge->m_a == p_v || edge->m_b == p_v) {
+		if (edge->m_pA == p_v || edge->m_pB == p_v) {
 			return m_numC - n;
 		}
 	}
@@ -161,7 +161,7 @@ inline int scColl::FindEdgeWithPoint(const scVertex* p_v) const
 // FUNCTION: LEGORACERS2 0x50bc00
 inline int scColl::FindPoint(const scVertex* p_v) const
 {
-	const scVertex* const* v = m_verts;
+	const scVertex* const* v = m_Verts;
 	int n = m_numB;
 	for (; n > 0; n--, v++) {
 		if (*v == p_v) {
@@ -174,9 +174,9 @@ inline int scColl::FindPoint(const scVertex* p_v) const
 // FUNCTION: LEGORACERS2 0x50bc30
 inline void scColl::FreeEdge(int p_i)
 {
-	m_edges[p_i].m_a = (scVertex*) m_freeHeads[0];
-	m_edges[p_i].m_b = (scVertex*) m_freeHeads[0];
-	m_freeHeads[0] = p_i;
+	m_Edges[p_i].m_pA = (scVertex*) m_FreeHeads[0];
+	m_Edges[p_i].m_pB = (scVertex*) m_FreeHeads[0];
+	m_FreeHeads[0] = p_i;
 	m_numC--;
 }
 
@@ -184,7 +184,7 @@ inline void scColl::FreeEdge(int p_i)
 // the original calls it, so it is a function here.
 inline void scColl::FreeEdgeCollision(cCollisionInfo* p_rec)
 {
-	FreeEdge(p_rec - (cCollisionInfo*) m_recsC);
+	FreeEdge(p_rec - (cCollisionInfo*) m_RecsC);
 }
 
 // PS2 scColl::AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef in scTriangle.cpp =
@@ -205,21 +205,21 @@ inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, co
 			return 0;
 		}
 		int idx = n;
-		if (m_freeHeads[0] >= 0) {
-			idx = m_freeHeads[0];
-			m_freeHeads[0] = (int) m_edges[idx].m_a;
+		if (m_FreeHeads[0] >= 0) {
+			idx = m_FreeHeads[0];
+			m_FreeHeads[0] = (int) m_Edges[idx].m_pA;
 		}
 		m_numC = n + 1;
-		m_edges[idx].m_a = p_a;
-		m_edges[idx].m_b = p_b;
+		m_Edges[idx].m_pA = p_a;
+		m_Edges[idx].m_pB = p_b;
 		DeleteEdgeLinks(p_a, p_b);
-		return (cCollisionInfo*) &m_recsC[idx];
+		return (cCollisionInfo*) &m_RecsC[idx];
 	}
 	if (FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
 	}
 	if (known >= 0) {
-		m_edges[known].m_d = p_tri;
+		m_Edges[known].m_pD = p_tri;
 		return 0;
 	}
 	int n = m_numC;
@@ -227,17 +227,17 @@ inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, co
 		return 0;
 	}
 	int idx = n;
-	if (m_freeHeads[0] >= 0) {
-		idx = m_freeHeads[0];
-		m_freeHeads[0] = (int) m_edges[idx].m_a;
+	if (m_FreeHeads[0] >= 0) {
+		idx = m_FreeHeads[0];
+		m_FreeHeads[0] = (int) m_Edges[idx].m_pA;
 	}
 	m_numC = n + 1;
-	m_edges[idx].m_a = p_a;
-	m_edges[idx].m_b = p_b;
-	m_edges[idx].m_c = p_tri;
-	m_edges[idx].m_d = 0;
+	m_Edges[idx].m_pA = p_a;
+	m_Edges[idx].m_pB = p_b;
+	m_Edges[idx].m_pC = p_tri;
+	m_Edges[idx].m_pD = 0;
 	DeleteEdgeLinks(p_a, p_b);
-	return (cCollisionInfo*) &m_recsC[idx];
+	return (cCollisionInfo*) &m_RecsC[idx];
 }
 
 // this = a * (1 - t) + b * t
@@ -245,13 +245,13 @@ inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, co
 inline int scVertex::Interpolate(scVertex* p_v0, scVertex* p_v1, float p_t)
 {
 	float inv = 1.0f - p_t;
-	m_position.m_x = p_t * p_v1->m_position.m_x + inv * p_v0->m_position.m_x;
-	m_position.m_y = p_t * p_v1->m_position.m_y + inv * p_v0->m_position.m_y;
-	m_position.m_z = p_t * p_v1->m_position.m_z + inv * p_v0->m_position.m_z;
-	float bx = p_t * p_v1->m_normal.m_x;
-	m_normal.m_x = inv * p_v0->m_normal.m_x + bx;
-	m_normal.m_y = p_t * p_v1->m_normal.m_y + inv * p_v0->m_normal.m_y;
-	m_normal.m_z = p_t * p_v1->m_normal.m_z + inv * p_v0->m_normal.m_z;
+	m_Position.m_x = p_t * p_v1->m_Position.m_x + inv * p_v0->m_Position.m_x;
+	m_Position.m_y = p_t * p_v1->m_Position.m_y + inv * p_v0->m_Position.m_y;
+	m_Position.m_z = p_t * p_v1->m_Position.m_z + inv * p_v0->m_Position.m_z;
+	float bx = p_t * p_v1->m_Normal.m_x;
+	m_Normal.m_x = inv * p_v0->m_Normal.m_x + bx;
+	m_Normal.m_y = p_t * p_v1->m_Normal.m_y + inv * p_v0->m_Normal.m_y;
+	m_Normal.m_z = p_t * p_v1->m_Normal.m_z + inv * p_v0->m_Normal.m_z;
 	return 1;
 }
 
@@ -265,25 +265,25 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 		return 0;
 	}
 
-	rec->m_tri = 1;
-	rec->m_index = p_tri - pTrianglesArray;
+	rec->m_Tri = 1;
+	rec->m_Index = p_tri - pTrianglesArray;
 
 	scVertex hit;
 	hit.Interpolate(p_v0, p_v1, p_t);
-	rec->m_pointA = hit.m_position;
-	rec->m_normal = hit.m_normal;
+	rec->m_PointA = hit.m_Position;
+	rec->m_Normal = hit.m_Normal;
 
 	// The Dot inside GetLengthSquared() is called out of line, as in the original; the dead debug Draw below
 	// is what makes the inliner refuse it.
-	float lenSq = rec->m_normal.GetLengthSquared();
+	float lenSq = rec->m_Normal.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
 
 	float len = -sqrtf(lenSq);
-	rec->m_normal *= 1.0f / len;
-	rec->m_depthDir = rec->m_normal;
-	rec->m_depth = p_sphere->FindCollisionDepth(rec->m_pointA, rec->m_normal);
+	rec->m_Normal *= 1.0f / len;
+	rec->m_DepthDir = rec->m_Normal;
+	rec->m_Depth = p_sphere->FindCollisionDepth(rec->m_PointA, rec->m_Normal);
 	// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw). Nothing
 	// executes; the empty inline site makes the inliner call the Dot above.
 	if (0) {
@@ -299,9 +299,9 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 inline int scColl::FindPlaneWithEdge(scVertex* p_v0, scVertex* p_v1)
 {
 	int n = m_numA;
-	const scTriangle** t = m_tris;
+	const scTriangle** t = m_Tris;
 	for (; n > 0; n--, t++) {
-		scVertex* const* v = (*t)->m_verts;
+		scVertex* const* v = (*t)->m_Verts;
 		int j;
 		for (j = 0; j < 3; j++, v++) {
 			if (*v == p_v0 || *v == p_v1) {
@@ -316,9 +316,9 @@ inline int scColl::FindPlaneWithEdge(scVertex* p_v0, scVertex* p_v1)
 int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 {
 	int left = m_numC;
-	scEdge* edge = m_edges;
+	scEdge* edge = m_Edges;
 	for (; left > 0; left--, edge++) {
-		if (edge->m_a == p_v0 && edge->m_b == p_v1) {
+		if (edge->m_pA == p_v0 && edge->m_pB == p_v1) {
 			return m_numC - left;
 		}
 	}
@@ -331,14 +331,14 @@ void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
 {
 	int i = FindPoint(p_v0);
 	if (i >= 0) {
-		m_verts[i] = (scVertex*) m_freeHeads[1];
-		m_freeHeads[1] = i;
+		m_Verts[i] = (scVertex*) m_FreeHeads[1];
+		m_FreeHeads[1] = i;
 		m_numB--;
 	}
 	i = FindPoint(p_v1);
 	if (i >= 0) {
-		m_verts[i] = (scVertex*) m_freeHeads[1];
-		m_freeHeads[1] = i;
+		m_Verts[i] = (scVertex*) m_FreeHeads[1];
+		m_FreeHeads[1] = i;
 		m_numB--;
 	}
 }
@@ -348,44 +348,44 @@ void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
 // FUNCTION: LEGORACERS2 0x50bfd0
 int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_out) const
 {
-	float dist = m_d - p_origin.Dot(m_normal);
+	float dist = m_D - p_origin.Dot(m_Normal);
 	if (dist <= 0.0000001f) {
-		float denom = m_normal.Dot(p_dir);
+		float denom = m_Normal.Dot(p_dir);
 		if (denom > -0.0000001f) {
 			return 0;
 		}
 
 		float t = dist / denom;
-		if (t <= p_out.m_depth && t >= 0.0f) {
+		if (t <= p_out.m_Depth && t >= 0.0f) {
 			Vector hitPos = p_origin;
 			hitPos.AddScaled(p_dir, t);
 
-			Vector edge = m_verts[1]->m_position;
-			Vector toHit = m_verts[0]->m_position;
+			Vector edge = m_Verts[1]->m_Position;
+			Vector toHit = m_Verts[0]->m_Position;
 			edge -= toHit;
 			toHit -= hitPos;
 			Vector cross;
 			cross.Cross(toHit, edge);
-			if (m_normal.Dot(cross) >= -0.0000001f) {
-				edge = m_verts[2]->m_position;
-				toHit = m_verts[1]->m_position;
+			if (m_Normal.Dot(cross) >= -0.0000001f) {
+				edge = m_Verts[2]->m_Position;
+				toHit = m_Verts[1]->m_Position;
 				edge -= toHit;
 				toHit -= hitPos;
 				cross.Cross(toHit, edge);
-				if (m_normal.Dot(cross) >= -0.0000001f) {
-					edge = m_verts[0]->m_position;
-					toHit = m_verts[2]->m_position;
+				if (m_Normal.Dot(cross) >= -0.0000001f) {
+					edge = m_Verts[0]->m_Position;
+					toHit = m_Verts[2]->m_Position;
 					edge -= toHit;
 					toHit -= hitPos;
 					cross.Cross(toHit, edge);
-					if (m_normal.Dot(cross) >= -0.0000001f) {
-						p_out.m_depth = t;
-						p_out.m_normal = m_normal;
-						p_out.m_pointA = hitPos;
+					if (m_Normal.Dot(cross) >= -0.0000001f) {
+						p_out.m_Depth = t;
+						p_out.m_Normal = m_Normal;
+						p_out.m_PointA = hitPos;
 						// the ray hit sets the flags word directly (its update is not held behind the stores above)
-						p_out.m_featureFlags |= 2;
-						p_out.m_featureFlags = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_featureFlags & 3);
-						p_out.m_depthDir = m_normal;
+						p_out.m_FeatureFlags |= 2;
+						p_out.m_FeatureFlags = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_FeatureFlags & 3);
+						p_out.m_DepthDir = m_Normal;
 						// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw).
 						// Nothing executes; its size raises the inline budget so the cross products below inline as in the original.
 						if (0) {
@@ -407,17 +407,17 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 // FUNCTION: LEGORACERS2 0x50c390
 scVertex* scTriangle::FindMin(const Vector& p_dir) const
 {
-	scVertex* v0 = m_verts[0];
-	float d0 = v0->m_position.m_x * p_dir.m_x + v0->m_position.m_y * p_dir.m_y + v0->m_position.m_z * p_dir.m_z;
+	scVertex* v0 = m_Verts[0];
+	float d0 = v0->m_Position.m_x * p_dir.m_x + v0->m_Position.m_y * p_dir.m_y + v0->m_Position.m_z * p_dir.m_z;
 	scVertex* best = v0;
-	scVertex* v1 = m_verts[1];
-	float d1 = v1->m_position.m_x * p_dir.m_x + v1->m_position.m_y * p_dir.m_y + v1->m_position.m_z * p_dir.m_z;
+	scVertex* v1 = m_Verts[1];
+	float d1 = v1->m_Position.m_x * p_dir.m_x + v1->m_Position.m_y * p_dir.m_y + v1->m_Position.m_z * p_dir.m_z;
 	if (d1 < d0) {
 		best = v1;
 		d0 = d1;
 	}
-	scVertex* v2 = m_verts[2];
-	if (v2->m_position.m_x * p_dir.m_x + v2->m_position.m_y * p_dir.m_y + v2->m_position.m_z * p_dir.m_z < d0) {
+	scVertex* v2 = m_Verts[2];
+	if (v2->m_Position.m_x * p_dir.m_x + v2->m_Position.m_y * p_dir.m_y + v2->m_Position.m_z * p_dir.m_z < d0) {
 		return v2;
 	}
 	return best;
@@ -431,17 +431,17 @@ inline cCollisionInfo* scColl::AddPlaneCollision(const scTriangle* p_tri)
 		return 0;
 	}
 	DeletePlaneLinks(p_tri);
-	if (FindCoplanarPlane(p_tri->m_normal) >= 0) {
+	if (FindCoplanarPlane(p_tri->m_Normal) >= 0) {
 		return 0;
 	}
 	int slot = m_numA;
-	if (m_freeHeads[2] >= 0) {
-		slot = m_freeHeads[2];
-		m_freeHeads[2] = (int) m_tris[slot];
+	if (m_FreeHeads[2] >= 0) {
+		slot = m_FreeHeads[2];
+		m_FreeHeads[2] = (int) m_Tris[slot];
 	}
 	m_numA++;
-	m_tris[slot] = p_tri;
-	return (cCollisionInfo*) &m_recsA[slot];
+	m_Tris[slot] = p_tri;
+	return (cCollisionInfo*) &m_RecsA[slot];
 }
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
@@ -460,14 +460,14 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 	case 0: {
 		cCollisionInfo* rec = p_coll.AddPlaneCollision(this);
 		if (rec != 0) {
-			p_box.FindMax(axis, &rec->m_pointA);
-			rec->m_depth = depth;
-			rec->m_normal = axis;
-			rec->m_depthDir = axis;
+			p_box.FindMax(axis, &rec->m_PointA);
+			rec->m_Depth = depth;
+			rec->m_Normal = axis;
+			rec->m_DepthDir = axis;
 			float d = -depth;
-			rec->m_pointA.AddScaled(axis, d);
-			rec->m_tri = 1;
-			rec->m_index = this - pTrianglesArray;
+			rec->m_PointA.AddScaled(axis, d);
+			rec->m_Tri = 1;
+			rec->m_Index = this - pTrianglesArray;
 			return 1;
 		}
 		break;
@@ -478,13 +478,13 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		scVertex* v = FindMin(axis);
 		cCollisionInfo* rec = p_coll.AddPointCollision(v);
 		if (rec != 0) {
-			rec->m_pointA = v->m_position;
-			rec->m_normal = axis;
+			rec->m_PointA = v->m_Position;
+			rec->m_Normal = axis;
 			// Flags are set between the two normal copies (source order of the copies).
-			rec->m_tri = 1;
-			rec->m_index = this - pTrianglesArray;
-			rec->m_depthDir = rec->m_normal;
-			rec->m_depth = p_box.FindCollisionDepth(rec->m_pointA, rec->m_normal);
+			rec->m_Tri = 1;
+			rec->m_Index = this - pTrianglesArray;
+			rec->m_DepthDir = rec->m_Normal;
+			rec->m_Depth = p_box.FindCollisionDepth(rec->m_PointA, rec->m_Normal);
 			return 1;
 		}
 		break;
@@ -509,19 +509,19 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		int edge = kind - 4;
 		int axisIdx = edge / 3;
 		int k = edge - axisIdx * 3;
-		scVertex* vb = m_verts[second[k]];
-		scVertex* va = m_verts[first[k]];
+		scVertex* vb = m_Verts[second[k]];
+		scVertex* va = m_Verts[first[k]];
 		cCollisionInfo* rec = p_coll.AddEdgeCollision(vb, va, this);
 		if (rec != 0) {
 			Vector corner;
 			p_box.FindMax(axis, &corner);
 			Vector cr;
-			cr.Cross(axis, p_box.m_axis[axisIdx]);
+			cr.Cross(axis, p_box.m_Axis[axisIdx]);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = cr.Dot(corner);
-			Vector d = va->m_position;
-			d -= vb->m_position;
+			Vector d = va->m_Position;
+			d -= vb->m_Position;
 			// One variable holds the denominator and then the fraction. The parallel case drops the contact and leaves
 			// through one test of rec.
 			float t = d.Dot(cr);
@@ -530,14 +530,14 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 				p_coll.FreeEdgeCollision(rec);
 				rec = 0;
 			} else {
-				t = (cornerDot - (cr.m_x * vb->m_position.m_x + cr.m_y * vb->m_position.m_y + cr.m_z * vb->m_position.m_z)) / t;
+				t = (cornerDot - (cr.m_x * vb->m_Position.m_x + cr.m_y * vb->m_Position.m_y + cr.m_z * vb->m_Position.m_z)) / t;
 			}
 			if (rec == 0) {
 				return 0;
 			}
 			scVertex tmp;
 			tmp.Interpolate(vb, va, t);
-			rec->m_pointA = tmp.m_position;
+			rec->m_PointA = tmp.m_Position;
 			return 1;
 		}
 		break;
@@ -551,11 +551,11 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 // FUNCTION: LEGORACERS2 0x50ca30
 inline int scColl::FindPlaneWithPoint(const scVertex* p_v) const
 {
-	const scTriangle* const* t = m_tris;
+	const scTriangle* const* t = m_Tris;
 	int n = m_numA;
 	for (; n > 0; n--, t++) {
 		const scTriangle* tri = *t;
-		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
+		if (tri->m_Verts[0] == p_v || tri->m_Verts[1] == p_v || tri->m_Verts[2] == p_v) {
 			return m_numA - n;
 		}
 	}
@@ -566,10 +566,10 @@ inline int scColl::FindPlaneWithPoint(const scVertex* p_v) const
 // FUNCTION: LEGORACERS2 0x50ca70
 inline int scColl::FindCoplanarPlane(const Vector& p_normal) const
 {
-	const scTriangle* const* tri = m_tris;
+	const scTriangle* const* tri = m_Tris;
 	int cnt = m_numA;
 	for (; cnt > 0; cnt--, tri++) {
-		if ((*tri)->m_normal.Dot(p_normal) > 0.99f) {
+		if ((*tri)->m_Normal.Dot(p_normal) > 0.99f) {
 			return m_numA - cnt;
 		}
 	}
@@ -582,11 +582,11 @@ inline void scColl::DeletePlaneLinks(const scTriangle* p_tri)
 {
 	int corner;
 	for (corner = 0; corner < 3; corner++) {
-		int i = FindPoint(p_tri->m_verts[corner]);
+		int i = FindPoint(p_tri->m_Verts[corner]);
 		if (i >= 0) {
 			FreeVertex(this, i);
 		}
-		i = FindEdgeWithPoint(p_tri->m_verts[corner]);
+		i = FindEdgeWithPoint(p_tri->m_Verts[corner]);
 		if (i >= 0) {
 			FreeEdge(i);
 		}
@@ -608,13 +608,13 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	p_index = 0;
 	p_depth = 10000000.0f;
 	for (i = 0; i < 4; i++, axis++) {
-		float sum = axis->m_max + axis->m_radius;
-		float diff = axis->m_radius - axis->m_min;
-		if (axis->m_axis.Dot(m_normal) > 0.0f) {
+		float sum = axis->m_Max + axis->m_Radius;
+		float diff = axis->m_Radius - axis->m_Min;
+		if (axis->m_Axis.Dot(m_Normal) > 0.0f) {
 			if (sum < p_depth - 0.01f) {
 				p_index = i;
 				p_depth = sum;
-				axis->m_axis *= -1.0f;
+				axis->m_Axis *= -1.0f;
 			}
 		}
 		else if (p_depth - 0.001f > diff) {
@@ -624,11 +624,11 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	}
 
 	for (; i < 13; i++, axis++) {
-		float sum = axis->m_max + axis->m_radius;
-		float diff = axis->m_radius - axis->m_min;
-		float z = axis->m_axis.m_z;
-		float y = axis->m_axis.m_y;
-		float x = axis->m_axis.m_x;
+		float sum = axis->m_Max + axis->m_Radius;
+		float diff = axis->m_Radius - axis->m_Min;
+		float z = axis->m_Axis.m_z;
+		float y = axis->m_Axis.m_y;
+		float x = axis->m_Axis.m_x;
 		float lenSq = ((z * z) + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
@@ -637,7 +637,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 				if (depth < p_depth - 0.001f) {
 					p_index = i;
 					p_depth = depth;
-					axis->m_axis *= -inv;
+					axis->m_Axis *= -inv;
 				}
 			}
 			else {
@@ -645,15 +645,15 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 				if (depth < p_depth - 0.01f) {
 					p_index = i;
 					p_depth = depth;
-					axis->m_axis.m_x = inv * axis->m_axis.m_x;
-					axis->m_axis.m_y = inv * axis->m_axis.m_y;
-					axis->m_axis.m_z = inv * axis->m_axis.m_z;
+					axis->m_Axis.m_x = inv * axis->m_Axis.m_x;
+					axis->m_Axis.m_y = inv * axis->m_Axis.m_y;
+					axis->m_Axis.m_z = inv * axis->m_Axis.m_z;
 				}
 			}
 		}
 	}
 
-	p_axis = axes[p_index].m_axis;
+	p_axis = axes[p_index].m_Axis;
 	return 1;
 }
 
@@ -668,15 +668,15 @@ static inline unsigned int SignBit(float p_val)
 // projections of its other two vertices in place. UNSURE-NAME
 inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
 {
-	m_axis = *p_axis;
-	m_radius = p_radius;
-	float s = p_p->Dot(m_axis);
+	m_Axis = *p_axis;
+	m_Radius = p_radius;
+	float s = p_p->Dot(m_Axis);
 	p_d1 += s;
 	p_d2 += s;
-	m_min = s > p_d1 ? p_d1 : s;
-	m_min = m_min > p_d2 ? p_d2 : m_min;
-	m_max = s <= p_d1 ? p_d1 : s;
-	m_max = m_max <= p_d2 ? p_d2 : m_max;
+	m_Min = s > p_d1 ? p_d1 : s;
+	m_Min = m_Min > p_d2 ? p_d2 : m_Min;
+	m_Max = s <= p_d1 ? p_d1 : s;
+	m_Max = m_Max <= p_d2 ? p_d2 : m_Max;
 	return Separated();
 }
 
@@ -684,9 +684,9 @@ inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector*
 // matching BoxAxis and EdgeAxis. UNSURE-NAME
 static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, const scOBox& p_box)
 {
-	const Vector* A0 = &p_box.m_axis[0];
-	const Vector* A1 = &p_box.m_axis[1];
-	const Vector* A2 = &p_box.m_axis[2];
+	const Vector* A0 = &p_box.m_Axis[0];
+	const Vector* A1 = &p_box.m_Axis[1];
+	const Vector* A2 = &p_box.m_Axis[2];
 	float d = p_d;
 	float nx = p_normal.m_x;
 	float ny = p_normal.m_y;
@@ -694,15 +694,15 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 	float c0 = AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
 	float c2 = AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
-	p_out->m_radius = ((p_box.m_half.m_x * c0) + (p_box.m_half.m_z * c2)) + (p_box.m_half.m_y * c1);
-	p_out->m_min = d - (nz * p_box.m_centre.m_z + (nx * p_box.m_centre.m_x + ny * p_box.m_centre.m_y));
-	if (AbsBits(p_out->m_min) > p_out->m_radius) {
+	p_out->m_Radius = ((p_box.m_Half.m_x * c0) + (p_box.m_Half.m_z * c2)) + (p_box.m_Half.m_y * c1);
+	p_out->m_Min = d - (nz * p_box.m_Centre.m_z + (nx * p_box.m_Centre.m_x + ny * p_box.m_Centre.m_y));
+	if (AbsBits(p_out->m_Min) > p_out->m_Radius) {
 		return 1;
 	}
-	p_out->m_axis.m_x = nx;
-	p_out->m_axis.m_y = ny;
-	p_out->m_axis.m_z = nz;
-	p_out->m_max = p_out->m_min;
+	p_out->m_Axis.m_x = nx;
+	p_out->m_Axis.m_y = ny;
+	p_out->m_Axis.m_z = nz;
+	p_out->m_Max = p_out->m_Min;
 	return 0;
 }
 
@@ -713,46 +713,46 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 // FUNCTION: LEGORACERS2 0x50cdb0
 int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 {
-	const Vector* A0 = &p_box.m_axis[0];
-	const Vector* A1 = &p_box.m_axis[1];
-	const Vector* A2 = &p_box.m_axis[2];
+	const Vector* A0 = &p_box.m_Axis[0];
+	const Vector* A1 = &p_box.m_Axis[1];
+	const Vector* A2 = &p_box.m_Axis[2];
 
-	if (PlaneAxis(p_out, m_normal, m_d, p_box)) {
+	if (PlaneAxis(p_out, m_Normal, m_D, p_box)) {
 		return 0;
 	}
 	p_out++;
 
-	float bx = m_verts[0]->m_position.m_x;
-	float by = m_verts[0]->m_position.m_y;
-	float bz = m_verts[0]->m_position.m_z;
-	const Vector* p1 = &m_verts[1]->m_position;
-	const Vector* p2 = &m_verts[2]->m_position;
+	float bx = m_Verts[0]->m_Position.m_x;
+	float by = m_Verts[0]->m_Position.m_y;
+	float bz = m_Verts[0]->m_Position.m_z;
+	const Vector* p1 = &m_Verts[1]->m_Position;
+	const Vector* p2 = &m_Verts[2]->m_Position;
 	float e01x = p1->m_x - bx;
 	float e01y = p1->m_y - by;
 	float e01z = p1->m_z - bz;
 	float e02x = p2->m_x - bx;
 	float e02y = p2->m_y - by;
 	float e02z = p2->m_z - bz;
-	Vector rel(bx - p_box.m_centre.m_x, by - p_box.m_centre.m_y, bz - p_box.m_centre.m_z);
+	Vector rel(bx - p_box.m_Centre.m_x, by - p_box.m_Centre.m_y, bz - p_box.m_Centre.m_z);
 
 	// UNSURE-REF: reference local reproduces original order; author intent unverified (x term first, as in the
 	// original).
 	const Vector& a0 = *A0;
 	float e01a0 = (e01y * a0.m_y + e01x * a0.m_x) + e01z * a0.m_z;
 	float e02a0 = (e02y * a0.m_y + e02x * a0.m_x) + e02z * a0.m_z;
-	if (p_out->BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0)) {
+	if (p_out->BoxAxis(A0, p_box.m_Half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
 	float e01a1 = (e01y * A1->m_y + e01z * A1->m_z) + e01x * A1->m_x;
 	float e02a1 = (e02y * A1->m_y + e02z * A1->m_z) + e02x * A1->m_x;
-	if (p_out->BoxAxis(A1, p_box.m_half.m_y, &rel, e01a1, e02a1)) {
+	if (p_out->BoxAxis(A1, p_box.m_Half.m_y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
 	float e01a2 = (e01x * A2->m_x + e01y * A2->m_y) + e01z * A2->m_z;
 	float e02a2 = (e02x * A2->m_x + e02y * A2->m_y) + e02z * A2->m_z;
-	if (p_out->BoxAxis(A2, p_box.m_half.m_z, &rel, e01a2, e02a2)) {
+	if (p_out->BoxAxis(A2, p_box.m_Half.m_z, &rel, e01a2, e02a2)) {
 		return 0;
 	}
 	p_out++;
@@ -761,13 +761,13 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	*(unsigned int*) &e01a2 &= 0x7fffffff;
 	Vector f01(e01x, e01y, e01z);
 	Vector f02(e02x, e02y, e02z);
-	if (p_out->EdgeAxis(A0, &f01, (e01a1 * p_box.m_half.m_z) + e01a2 * p_box.m_half.m_y, &rel, &f02)) {
+	if (p_out->EdgeAxis(A0, &f01, (e01a1 * p_box.m_Half.m_z) + e01a2 * p_box.m_Half.m_y, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 	*(unsigned int*) &e02a1 &= 0x7fffffff;
 	*(unsigned int*) &e02a2 &= 0x7fffffff;
-	if (p_out->EdgeAxis(A0, &f02, (e02a1 * p_box.m_half.m_z) + e02a2 * p_box.m_half.m_y, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &f02, (e02a1 * p_box.m_Half.m_z) + e02a2 * p_box.m_Half.m_y, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -775,39 +775,39 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	e12 -= f01;
 	float e12a2 = AbsBits(e12.Dot(*A2));
 	float e12a1 = AbsBits(e12.Dot(*A1));
-	if (p_out->EdgeAxis(A0, &e12, (e12a1 * p_box.m_half.m_z) + e12a2 * p_box.m_half.m_y, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &e12, (e12a1 * p_box.m_Half.m_z) + e12a2 * p_box.m_Half.m_y, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 	*(unsigned int*) &e01a0 &= 0x7fffffff;
 	*(unsigned int*) &e02a0 &= 0x7fffffff;
-	if (p_out->EdgeAxis(A1, &f01, (e01a0 * p_box.m_half.m_z) + e01a2 * p_box.m_half.m_x, &rel, &f02)) {
+	if (p_out->EdgeAxis(A1, &f01, (e01a0 * p_box.m_Half.m_z) + e01a2 * p_box.m_Half.m_x, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A1, &f02, (e02a0 * p_box.m_half.m_z) + e02a2 * p_box.m_half.m_x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A1, &f02, (e02a0 * p_box.m_Half.m_z) + e02a2 * p_box.m_Half.m_x, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 	float e12a0 = AbsBits(e12.Dot(*A0));
-	if (p_out->EdgeAxis(A1, &e12, (e12a0 * p_box.m_half.m_z) + e12a2 * p_box.m_half.m_x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A1, &e12, (e12a0 * p_box.m_Half.m_z) + e12a2 * p_box.m_Half.m_x, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A2, &f01, (e01a0 * p_box.m_half.m_y) + e01a1 * p_box.m_half.m_x, &rel, &f02)) {
+	if (p_out->EdgeAxis(A2, &f01, (e01a0 * p_box.m_Half.m_y) + e01a1 * p_box.m_Half.m_x, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A2, &f02, (e02a0 * p_box.m_half.m_y) + e02a1 * p_box.m_half.m_x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A2, &f02, (e02a0 * p_box.m_Half.m_y) + e02a1 * p_box.m_Half.m_x, &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].EdgeAxis(A2, &e12, (e12a0 * p_box.m_half.m_y) + e12a1 * p_box.m_half.m_x, &rel, &f01);
+	return !p_out[1].EdgeAxis(A2, &e12, (e12a0 * p_box.m_Half.m_y) + e12a1 * p_box.m_Half.m_x, &rel, &f01);
 }
 
 // FUNCTION: LEGORACERS2 0x50d740
 inline int sSatAxis::Separated()
 {
-	if (m_radius < m_min || -m_radius > m_max) {
+	if (m_Radius < m_Min || -m_Radius > m_Max) {
 		return 1;
 	}
 	return 0;
@@ -817,19 +817,19 @@ inline int sSatAxis::Separated()
 // FUNCTION: LEGORACERS2 0x50d770
 inline int sSatAxis::EdgeAxis(const Vector* p_u, const Vector* p_v, float p_radius, const Vector* p_p, const Vector* p_q)
 {
-	m_axis.Cross(*p_u, *p_v);
-	m_radius = p_radius;
-	float lo = p_p->Dot(m_axis);
-	float hi = p_q->Dot(m_axis);
+	m_Axis.Cross(*p_u, *p_v);
+	m_Radius = p_radius;
+	float lo = p_p->Dot(m_Axis);
+	float hi = p_q->Dot(m_Axis);
 	unsigned int neg = SignBit(hi);
 	float sum = hi;
 	sum += lo;
 	if (neg) {
-		m_min = sum;
-		m_max = lo;
+		m_Min = sum;
+		m_Max = lo;
 	} else {
-		m_max = sum;
-		m_min = lo;
+		m_Max = sum;
+		m_Min = lo;
 	}
 	return Separated();
 }

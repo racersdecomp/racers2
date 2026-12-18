@@ -14,15 +14,15 @@
 inline Matrix IdentityMatrix()
 {
 	Matrix m;
-	m.m_m[0][0] = 1.0f;
-	m.m_m[0][1] = 0.0f;
-	m.m_m[0][2] = 0.0f;
-	m.m_m[1][0] = 0.0f;
-	m.m_m[1][1] = 1.0f;
-	m.m_m[1][2] = 0.0f;
-	m.m_m[2][0] = 0.0f;
-	m.m_m[2][1] = 0.0f;
-	m.m_m[2][2] = 1.0f;
+	m.m[0][0] = 1.0f;
+	m.m[0][1] = 0.0f;
+	m.m[0][2] = 0.0f;
+	m.m[1][0] = 0.0f;
+	m.m[1][1] = 1.0f;
+	m.m[1][2] = 0.0f;
+	m.m[2][0] = 0.0f;
+	m.m[2][1] = 0.0f;
+	m.m[2][2] = 1.0f;
 	return m;
 }
 
@@ -34,15 +34,15 @@ Matrix g_brickIdentity = IdentityMatrix();
 // FUNCTION: LEGORACERS2 0x4034e0
 cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)
 {
-	m_bricks = p_bricks;
-	m_buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(140000, "Memory for storing car builder collision data ");
+	m_pBricks = p_bricks;
+	m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(140000, "Memory for storing car builder collision data ");
 }
 
 // FUNCTION: LEGORACERS2 0x403510
 cBrickCollisionData::~cBrickCollisionData()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_buffer);
+	mm->FreeMemory(m_pBuffer);
 }
 
 // Rotates a cell position by p_rot quarter turns about the vertical axis inside a brick of size p_size.
@@ -51,19 +51,19 @@ void cBrickCollisionData::RotateGridCoords(sBCDGridVector* p_size, sBCDGridVecto
 {
 	switch (p_rot) {
 	case 1:
-		p_out->m_x = p_in->m_z;
-		p_out->m_y = p_in->m_y;
-		p_out->m_z = p_size->m_z - p_in->m_x - 1;
+		p_out->m_X = p_in->m_Z;
+		p_out->m_Y = p_in->m_Y;
+		p_out->m_Z = p_size->m_Z - p_in->m_X - 1;
 		return;
 	case 2:
-		p_out->m_x = p_size->m_x - p_in->m_x - 1;
-		p_out->m_y = p_in->m_y;
-		p_out->m_z = p_size->m_z - p_in->m_z - 1;
+		p_out->m_X = p_size->m_X - p_in->m_X - 1;
+		p_out->m_Y = p_in->m_Y;
+		p_out->m_Z = p_size->m_Z - p_in->m_Z - 1;
 		return;
 	case 3:
-		p_out->m_x = p_size->m_x - p_in->m_z - 1;
-		p_out->m_y = p_in->m_y;
-		p_out->m_z = p_in->m_x;
+		p_out->m_X = p_size->m_X - p_in->m_Z - 1;
+		p_out->m_Y = p_in->m_Y;
+		p_out->m_Z = p_in->m_X;
 		return;
 	default:
 		*p_out = *p_in;
@@ -74,25 +74,25 @@ void cBrickCollisionData::RotateGridCoords(sBCDGridVector* p_size, sBCDGridVecto
 // FUNCTION: LEGORACERS2 0x4035d0
 void cBrickCollisionData::ReadBrickCollisionData()
 {
-	char* buffer = m_buffer;
-	m_count = m_bricks->m_count;
+	char* buffer = m_pBuffer;
+	m_Count = m_pBricks->m_Count;
 
-	for (int i = 0; i < m_count; i++) {
-		if (!m_bricks->IsBlockActive(i)) {
-			m_headers[i] = 0;
-			m_cells[i] = 0;
+	for (int i = 0; i < m_Count; i++) {
+		if (!m_pBricks->IsBlockActive(i)) {
+			m_Headers[i] = 0;
+			m_Cells[i] = 0;
 		}
 		else {
-			m_headers[i] = (sBrickCollisionHeader*) buffer;
-			m_cells[i] = (unsigned char*) buffer + sizeof(sBrickCollisionHeader);
+			m_Headers[i] = (sBrickCollisionHeader*) buffer;
+			m_Cells[i] = (unsigned char*) buffer + sizeof(sBrickCollisionHeader);
 
 			tBrickType category;
-			sFileName name = *m_bricks->GetName(i, category);
+			sFileName name = *m_pBricks->GetName(i, category);
 			strcpy(name.GetFileExtension(), "BCD");
 
-			cFile file(name.m_name, tFileRead, 0);
+			cFile file(name.Name, tFileRead, 0);
 			int size = file.Size();
-			file.Read(m_headers[i], size, 1);
+			file.Read(m_Headers[i], size, 1);
 			file.CloseFile();
 			buffer += size;
 		}
@@ -103,10 +103,10 @@ void cBrickCollisionData::ReadBrickCollisionData()
 unsigned char* cBrickCollisionData::FindVoxelFlags(int p_brick, int p_rot, const sBCDGridVector* p_cell)
 {
 	sBCDGridVector size;
-	size = m_headers[p_brick]->m_size;
+	size = m_Headers[p_brick]->m_Size;
 	sBCDGridVector cell;
 	RotateGridCoords(&size, &cell, p_cell, 4 - p_rot);
-	return m_cells[p_brick] + (cell.m_y * size.m_z + cell.m_z) * size.m_x + cell.m_x;
+	return m_Cells[p_brick] + (cell.m_Y * size.m_Z + cell.m_Z) * size.m_X + cell.m_X;
 }
 
 // FUNCTION: LEGORACERS2 0x403770

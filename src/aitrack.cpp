@@ -128,7 +128,7 @@ int cKillSphere::UpdateObject(float p_time)
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			vizAddSphere(m_pos, m_radius);
+			vizAddSphere(m_Pos, m_Radius);
 		}
 	}
 
@@ -144,20 +144,20 @@ void cKillBox::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
 		if (cApplication::GetApp()->IsEditor()) {
-			m_verts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
-			memcpy(m_verts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
+			m_pVerts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
+			memcpy(m_pVerts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
 
 			for (int i = 0; i < 8; i++) {
-				float mx = m_size.m_x;
+				float mx = m_Size.m_x;
 				float hx = mx * 0.5f;
-				m_verts[i].m_x *= hx;
-				m_verts[i].m_y *= m_size.m_y * 0.5f;
-				float hz = m_size.m_z * 0.5f;
-				m_verts[i].m_z *= hz;
-				Vector* v = &m_verts[i];
-				v->m_x = v->m_x + m_pos.m_x;
-				v->m_y = v->m_y + m_pos.m_y;
-				v->m_z = v->m_z + m_pos.m_z;
+				m_pVerts[i].m_x *= hx;
+				m_pVerts[i].m_y *= m_Size.m_y * 0.5f;
+				float hz = m_Size.m_z * 0.5f;
+				m_pVerts[i].m_z *= hz;
+				Vector* v = &m_pVerts[i];
+				v->m_x = v->m_x + m_Pos.m_x;
+				v->m_y = v->m_y + m_Pos.m_y;
+				v->m_z = v->m_z + m_Pos.m_z;
 			}
 
 			GetControl().SetUpdateSleep(0);
@@ -172,8 +172,8 @@ void cKillBox::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_halfSize = m_size;
-	m_halfSize *= 0.5f;
+	m_HalfSize = m_Size;
+	m_HalfSize *= 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x4b52b0
@@ -187,9 +187,9 @@ void cKillBox::ShutDownObject()
 		}
 	}
 
-	if (cApplication::GetApp()->IsEditor() && m_verts) {
+	if (cApplication::GetApp()->IsEditor() && m_pVerts) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_verts);
+		mm->FreeMemory(m_pVerts);
 	}
 }
 
@@ -201,7 +201,7 @@ int cKillBox::UpdateObject(float p_time)
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			vizAddMesh(m_verts, (unsigned short*) pIndices, 8, 12);
+			vizAddMesh(m_pVerts, (unsigned short*) pIndices, 8, 12);
 		}
 	}
 
@@ -212,9 +212,9 @@ int cKillBox::UpdateObject(float p_time)
 int cKillBox::PointInBox(const Vector& p_pos)
 {
 	Vector offset = p_pos;
-	offset.m_x -= m_pos.m_x;
-	offset.m_y -= m_pos.m_y;
-	offset.m_z -= m_pos.m_z;
+	offset.m_x -= m_Pos.m_x;
+	offset.m_y -= m_Pos.m_y;
+	offset.m_z -= m_Pos.m_z;
 	if (offset.m_x < 0.0f) {
 		offset.m_x = -offset.m_x;
 	}
@@ -227,7 +227,7 @@ int cKillBox::PointInBox(const Vector& p_pos)
 		offset.m_z = -offset.m_z;
 	}
 
-	if (offset.m_x < m_halfSize.m_x && offset.m_y < m_halfSize.m_y && offset.m_z < m_halfSize.m_z) {
+	if (offset.m_x < m_HalfSize.m_x && offset.m_y < m_HalfSize.m_y && offset.m_z < m_HalfSize.m_z) {
 		return 1;
 	}
 
@@ -248,11 +248,11 @@ void cKillSphereSupervisor::InitialiseObject()
 {
 	int i;
 	for (i = 0; i < 0x40; i++) {
-		m_spheres[i] = 0;
+		m_Spheres[i] = 0;
 	}
 
 	for (i = 0; i < 0x40; i++) {
-		m_boxes[i] = 0;
+		m_Boxes[i] = 0;
 	}
 
 	cObject::InitialiseObject();
@@ -263,14 +263,14 @@ void cKillSphereSupervisor::ShutDownObject()
 {
 	int i;
 	for (i = 0; i < 0x40; i++) {
-		if (m_spheres[i]) {
-			m_spheres[i]->ShutDownObject();
+		if (m_Spheres[i]) {
+			m_Spheres[i]->ShutDownObject();
 		}
 	}
 
 	for (i = 0; i < 0x40; i++) {
-		if (m_boxes[i]) {
-			m_boxes[i]->ShutDownObject();
+		if (m_Boxes[i]) {
+			m_Boxes[i]->ShutDownObject();
 		}
 	}
 
@@ -281,8 +281,8 @@ void cKillSphereSupervisor::ShutDownObject()
 void cKillSphereSupervisor::AddSphere(cKillSphere* p_sphere)
 {
 	for (int i = 0; i < 0x40; i++) {
-		if (!m_spheres[i]) {
-			m_spheres[i] = p_sphere;
+		if (!m_Spheres[i]) {
+			m_Spheres[i] = p_sphere;
 			i = 0x40;
 		}
 	}
@@ -292,8 +292,8 @@ void cKillSphereSupervisor::AddSphere(cKillSphere* p_sphere)
 void cKillSphereSupervisor::AddBox(cKillBox* p_box)
 {
 	for (int i = 0; i < 0x40; i++) {
-		if (!m_boxes[i]) {
-			m_boxes[i] = p_box;
+		if (!m_Boxes[i]) {
+			m_Boxes[i] = p_box;
 			i = 0x40;
 		}
 	}
@@ -303,8 +303,8 @@ void cKillSphereSupervisor::AddBox(cKillBox* p_box)
 void cKillSphereSupervisor::RemoveSphere(cKillSphere* p_sphere)
 {
 	for (int i = 0; i < 0x40; i++) {
-		if (m_spheres[i] == p_sphere) {
-			m_spheres[i] = 0;
+		if (m_Spheres[i] == p_sphere) {
+			m_Spheres[i] = 0;
 		}
 	}
 }
@@ -313,8 +313,8 @@ void cKillSphereSupervisor::RemoveSphere(cKillSphere* p_sphere)
 void cKillSphereSupervisor::RemoveBox(cKillBox* p_box)
 {
 	for (int i = 0; i < 0x40; i++) {
-		if (m_boxes[i] == p_box) {
-			m_boxes[i] = 0;
+		if (m_Boxes[i] == p_box) {
+			m_Boxes[i] = 0;
 		}
 	}
 }
@@ -325,12 +325,12 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 	int found = 0;
 	int i;
 	for (i = 0; i < 0x40 && !found; i++) {
-		cKillSphere* sphere = m_spheres[i];
+		cKillSphere* sphere = m_Spheres[i];
 		if (sphere) {
 			Vector offset = p_pos;
-			offset -= sphere->m_pos;
+			offset -= sphere->m_Pos;
 			float distSq = offset.GetLengthSquared();
-			if (distSq < sphere->m_radiusSq) {
+			if (distSq < sphere->m_RadiusSq) {
 				found = 1;
 			}
 		}
@@ -338,7 +338,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 	}
 
 	for (i = 0; i < 0x40 && !found; i++) {
-		if (m_boxes[i] && m_boxes[i]->PointInBox(p_pos)) {
+		if (m_Boxes[i] && m_Boxes[i]->PointInBox(p_pos)) {
 			found = 1;
 		}
 	}
@@ -351,7 +351,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sInitAISection* p_desc) : cObject(tGeneral, p_desc, 0), m_index(p_desc->m_index), m_shortcut(p_desc->m_shortcut), m_unk0xa2(p_desc->m_unk0x7a), m_speedLimit(p_desc->m_speedLimit)
+cAISection::cAISection(sInitAISection* p_desc) : cObject(tGeneral, p_desc, 0), m_Index(p_desc->m_Index), m_Shortcut(p_desc->m_Shortcut), m_unk0xa2(p_desc->m_unk0x7a), m_SpeedLimit(p_desc->m_SpeedLimit)
 {
 }
 
@@ -359,24 +359,24 @@ cAISection::cAISection(sInitAISection* p_desc) : cObject(tGeneral, p_desc, 0), m
 void cAISection::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sInitAISection* desc = (sInitAISection*) m_desc;
-	m_index = desc->m_index;
-	m_shortcut = desc->m_shortcut;
+	sInitAISection* desc = (sInitAISection*) pDesc;
+	m_Index = desc->m_Index;
+	m_Shortcut = desc->m_Shortcut;
 	m_unk0xa2 = desc->m_unk0x7a;
-	m_speedLimit = desc->m_speedLimit;
+	m_SpeedLimit = desc->m_SpeedLimit;
 
 	int i;
 	for (i = 0; i < 8; i++) {
-		m_next[i] = desc->m_next[i];
-		m_prev[i] = desc->m_prev[i];
+		m_Next[i] = desc->m_Next[i];
+		m_Prev[i] = desc->m_Prev[i];
 	}
 
 	for (i = 0; i < 8; i++) {
-		m_quads[i] = desc->m_quads[i];
+		m_Quads[i] = desc->m_Quads[i];
 	}
 
 	if (!cApplication::GetApp()->IsEditor()) {
-		unsigned char group = desc->m_flags.LayerNumber;
+		unsigned char group = desc->State.LayerNumber;
 		cLayerMask mask;
 		unsigned int fill = 0;
 		if (group == 0xfc) {
@@ -384,15 +384,15 @@ void cAISection::InitialiseObject()
 		}
 
 		for (i = 0; i < 8; i++) {
-			mask.m_bits[i] = fill;
+			mask.Bits[i] = fill;
 		}
 
 		if (group != 0xfc) {
 			mask.FlipLayer(group);
 		}
 
-		m_supervisor = (cAISupervisor*) cObject::GetcObject(desc->m_parentName, 1, &mask);
-		m_supervisor->RegisterAISection(this);
+		m_pSupervisor = (cAISupervisor*) cObject::GetcObject(desc->ParentName, 1, &mask);
+		m_pSupervisor->RegisterAISection(this);
 	}
 }
 
@@ -413,7 +413,7 @@ short cAIQuad::MaterialIndex;
 short cAIQuad::BitMapNum;
 
 // FUNCTION: LEGORACERS2 0x4b57f0
-cAIQuad::cAIQuad(sInitAIQuad* p_desc) : cObject(tGeneral, p_desc, 0), m_model(0)
+cAIQuad::cAIQuad(sInitAIQuad* p_desc) : cObject(tGeneral, p_desc, 0), m_pModel(0)
 {
 }
 
@@ -421,24 +421,24 @@ cAIQuad::cAIQuad(sInitAIQuad* p_desc) : cObject(tGeneral, p_desc, 0), m_model(0)
 void cAIQuad::InitialiseObject()
 {
 	if (cApplication::GetApp()->IsEditor()) {
-		sInitAIQuad* desc = (sInitAIQuad*) m_desc;
+		sInitAIQuad* desc = (sInitAIQuad*) pDesc;
 		for (int i = 0; i < 4; i++) {
-			(Vector&) m_corners[i] = desc->m_corners[i];
+			(Vector&) m_Corners[i] = desc->m_Corners[i];
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
-		m_model = 0;
+		m_pModel = 0;
 		CreateRenderObject(DummyFilename2, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
-		m_model = new cModel;
+		m_pModel = new cModel;
 		MakeModel();
-		m_pRenderObject->m_pModel = m_model;
+		pRenderObject->pModel = m_pModel;
 	}
 
 	cObject::InitialiseObject();
 
-	sInitAIQuad* desc = (sInitAIQuad*) m_desc;
+	sInitAIQuad* desc = (sInitAIQuad*) pDesc;
 	for (int i = 0; i < 4; i++) {
-		(Vector&) m_corners[i] = desc->m_corners[i];
+		(Vector&) m_Corners[i] = desc->m_Corners[i];
 	}
 
 	m_unk0x8c = desc->m_unk0x64;
@@ -450,8 +450,8 @@ void cAIQuad::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4b59f0
 void cAIQuad::ShutDownObject()
 {
-	if (cApplication::GetApp()->IsEditor() && m_pRenderObject) {
-		m_pRenderObject->ShutDown();
+	if (cApplication::GetApp()->IsEditor() && pRenderObject) {
+		pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
 		gpRenderer->UnloadTexture(cAIQuad::BitMapNum, 1);
@@ -475,26 +475,26 @@ cAIQuad::~cAIQuad()
 void cAIQuad::MakeModel()
 {
 	cShadeProps material;
-	material.m_diffuse = cRGBA(255, 255, 255, 255);
-	material.m_ambient = cRGBA(255, 255, 255, 255);
-	material.m_specular = cRGBA(255, 255, 255, 255);
-	material.m_emissive = 0.8f;
-	material.m_power = 0.2f;
-	material.m_opacity = 0.0f;
-	material.m_blend = tNotTransparent;
+	material.m_Diffuse = cRGBA(255, 255, 255, 255);
+	material.m_Ambient = cRGBA(255, 255, 255, 255);
+	material.m_Specular = cRGBA(255, 255, 255, 255);
+	material.m_Emissive = 0.8f;
+	material.m_Power = 0.2f;
+	material.m_Opacity = 0.0f;
+	material.m_Blend = tNotTransparent;
 	cAIQuad::MaterialIndex = gpRenderer->LoadMaterial(material, 1);
 	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", tMapTypeBase, -1, 1, 1);
 
-	m_model->m_magic = 0x314c444d; // "MDL1"
-	m_model->SetNumGroups(1);
-	m_model->m_groups[0].m_numMeshes = 1;
-	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
-	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(cAIQuad::MaterialIndex);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, cAIQuad::BitMapNum, 0, 0);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
-	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
+	m_pModel->ModelID = 0x314c444d; // "MDL1"
+	m_pModel->SetNumGroups(1);
+	m_pModel->pDetailLevels[0].NumRenderGroups = 1;
+	m_pModel->pDetailLevels[0].pRenderGroups = new cRenderGroup[1];
+	m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_SetMaterial(cAIQuad::MaterialIndex);
+	m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, cAIQuad::BitMapNum, 0, 0);
+	m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_SetNumPrims(4);
+	m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_SetNumVertices(4);
+	cRenderGroup* mesh = m_pModel->pDetailLevels[0].pRenderGroups;
 	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	cSourceVertexBuffer source(0xb, 4, 1, 4);
@@ -504,34 +504,34 @@ void cAIQuad::MakeModel()
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
 
-	source.SetVector(0, m_corners[0]);
+	source.SetVector(0, m_Corners[0]);
 	source.SetNormal(0, up);
 	source.SetTextureCoord(0, sPoint(0.0f, 0.0f));
 
-	source.SetVector(1, m_corners[1]);
+	source.SetVector(1, m_Corners[1]);
 	source.SetNormal(1, up);
 	source.SetTextureCoord(1, sPoint(1.0f, 0.0f));
 
-	source.SetVector(2, m_corners[2]);
+	source.SetVector(2, m_Corners[2]);
 	source.SetNormal(2, up);
 	source.SetTextureCoord(2, sPoint(1.0f, 1.0f));
 
-	source.SetVector(3, m_corners[3]);
+	source.SetVector(3, m_Corners[3]);
 	source.SetNormal(3, up);
 	source.SetTextureCoord(3, sPoint(0.0f, 1.0f));
 
-	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
+	(m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_GetVertices())->AddVertices(source, 0);
 	static const float c_aiQuadRadius = 10000.0f;
-	m_model->FUN_inline_SetRadius(c_aiQuadRadius);
+	m_pModel->FUN_inline_SetRadius(c_aiQuadRadius);
 
-	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
+	cRenderGroup* mesh2 = m_pModel->pDetailLevels[0].pRenderGroups;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
 	mesh2->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
-	if (m_model->m_groups[0].m_meshes[0].OpenIndices(m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
+	if (m_pModel->pDetailLevels[0].pRenderGroups[0].OpenIndices(m_pModel->pDetailLevels[0].pRenderGroups[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		unsigned short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
-		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
-		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->Close(1, 1);
+		m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
+		m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_GetIndices()->Close(1, 1);
 	}
 }
 
@@ -541,7 +541,7 @@ void cAIQuad::MakeModel()
 
 // FUNCTION: LEGORACERS2 0x4b5ff0
 cAISupervisor::cAISupervisor(sInitAISupervisor* p_desc)
-	: cObject(tGeneralM1, p_desc, 0), m_count(p_desc->m_count), m_unk0x45c(p_desc->m_unk0x3c), m_unk0x460(p_desc->m_unk0x38), m_unk0x864(p_desc->m_unk0x34), m_agentCount(0)
+	: cObject(tGeneralM1, p_desc, 0), m_Count(p_desc->m_Count), m_unk0x45c(p_desc->m_unk0x3c), m_unk0x460(p_desc->m_unk0x38), m_unk0x864(p_desc->m_unk0x34), m_AgentCount(0)
 {
 }
 
@@ -549,41 +549,41 @@ cAISupervisor::cAISupervisor(sInitAISupervisor* p_desc)
 void cAISupervisor::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sInitAISupervisor* desc = (sInitAISupervisor*) m_desc;
-	m_count = desc->m_count;
+	sInitAISupervisor* desc = (sInitAISupervisor*) pDesc;
+	m_Count = desc->m_Count;
 	m_unk0x45c = desc->m_unk0x3c;
 	m_unk0x460 = desc->m_unk0x38;
 	m_unk0x864 = desc->m_unk0x34;
-	m_agentCount = 0;
+	m_AgentCount = 0;
 
 	int i;
 	for (i = 0; i < 0x20; i++) {
-		m_agents[i] = 0;
+		m_Agents[i] = 0;
 	}
 
 	for (i = 0; i < 0x100; i++) {
-		m_sections[i] = 0;
+		m_Sections[i] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b60c0
 void cAISupervisor::RegisterAISection(cAISection* p_section)
 {
-	m_sections[p_section->m_index - 1] = p_section;
+	m_Sections[p_section->m_Index - 1] = p_section;
 }
 
 // FUNCTION: LEGORACERS2 0x4b60d0
 cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_className, int p_extra)
 {
 	sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	desc.m_name = p_className;
+	desc.ObjName = p_className;
 	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, &desc, 1);
-	m_agents[m_agentCount] = (cAIObject*) object;
-	m_agents[m_agentCount]->m_supervisor = this;
-	m_agents[m_agentCount]->m_car = p_car;
-	m_agents[m_agentCount]->m_unk0x64 = p_extra;
-	m_agentCount++;
-	return m_agents[m_agentCount - 1];
+	m_Agents[m_AgentCount] = (cAIObject*) object;
+	m_Agents[m_AgentCount]->m_pSupervisor = this;
+	m_Agents[m_AgentCount]->m_pCar = p_car;
+	m_Agents[m_AgentCount]->m_unk0x64 = p_extra;
+	m_AgentCount++;
+	return m_Agents[m_AgentCount - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b61b0
@@ -591,15 +591,15 @@ void cAISupervisor::ChangeRegisteredObject(cGeneralMobile* p_car, cGeneralMobile
 {
 	cAIObject* agent = GetAIObject(p_car);
 	if (agent) {
-		agent->m_car = p_newCar;
-		sAINear* entry = agent->m_near;
-		for (; entry != &agent->m_near[32]; entry++) {
-			entry->m_dist = 0.0f;
-			entry->m_dot = 0.0f;
-			entry->m_body = 0;
+		agent->m_pCar = p_newCar;
+		sAINear* entry = agent->m_Near;
+		for (; entry != &agent->m_Near[32]; entry++) {
+			entry->m_Dist = 0.0f;
+			entry->m_Dot = 0.0f;
+			entry->m_pBody = 0;
 		}
 
-		agent->m_nearCount = 0;
+		agent->m_NearCount = 0;
 	}
 }
 
@@ -608,11 +608,11 @@ cAIObject* cAISupervisor::GetAIObject(cGeneralMobile* p_car)
 {
 	cAIObject* result = 0;
 	int i = 0;
-	cAIObject** agent = m_agents;
+	cAIObject** agent = m_Agents;
 	for (; i < 0x20; i++, agent++) {
 		cAIObject* candidate = *agent;
-		if (candidate && candidate->m_car == p_car) {
-			result = m_agents[i];
+		if (candidate && candidate->m_pCar == p_car) {
+			result = m_Agents[i];
 			break;
 		}
 	}
@@ -650,27 +650,27 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, const Vec
 			quad--;
 		}
 
-		sAIQuadRec* rec = &lastSection->m_quads[lastQuad];
-		float width = rec->m_width0;
-		if (width > rec->m_width1) {
-			width = rec->m_width1;
+		sAIQuadRec* rec = &lastSection->m_Quads[lastQuad];
+		float width = rec->m_Width0;
+		if (width > rec->m_Width1) {
+			width = rec->m_Width1;
 		}
 
 		Vector d = p_pos;
-		d -= rec->m_pos;
+		d -= rec->m_Pos;
 		float distSq = d.GetLengthSquared();
 		if (distSq > width * width + 40.0f) {
 			// past the quad's reach: stop stepping once the next quad is no nearer
-			sAIQuadRec* next = &section->m_quads[quad];
+			sAIQuadRec* next = &section->m_Quads[quad];
 			Vector e = p_pos;
-			e -= next->m_pos;
+			e -= next->m_Pos;
 			float nextSq = e.GetLengthSquared();
 			if (nextSq < distSq) {
 				continue;
 			}
 		}
 
-		Vector t = rec->m_dir;
+		Vector t = rec->m_Dir;
 		if (!p_forward) {
 			t *= -1.0f;
 		}
@@ -696,51 +696,51 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 	int i;
 
 	if (p_forward != 0) {
-		list = p_section->m_next;
+		list = p_section->m_Next;
 		for (n = 0; n < 8; n++) {
-			if (p_section->m_next[n] == 0) {
+			if (p_section->m_Next[n] == 0) {
 				break;
 			}
 		}
 
 		if (n < 2) {
-			p_section = m_sections[list[0] - 1];
+			p_section = m_Sections[list[0] - 1];
 			return;
 		}
 	}
 	else {
-		list = p_section->m_prev;
+		list = p_section->m_Prev;
 		for (n = 0; n < 8; n++) {
-			if (p_section->m_prev[n] == 0) {
+			if (p_section->m_Prev[n] == 0) {
 				break;
 			}
 		}
 
 		if (n < 2) {
-			p_section = m_sections[list[0] - 1];
+			p_section = m_Sections[list[0] - 1];
 			return;
 		}
 	}
 
 	for (i = 0; i < 8; i++) {
-		m_scratch[i] = -1.0f;
+		m_Scratch[i] = -1.0f;
 	}
 
 	if (p_agent == 0) {
 		for (i = 0; i < 8; i++) {
 			if (list[i] != 0) {
-				cAISection* candidate = m_sections[list[i] - 1];
+				cAISection* candidate = m_Sections[list[i] - 1];
 				p_dir.Normalise();
 				Vector dir;
 				float x;
 				float z;
 				if (p_forward != 0) {
-					dir = candidate->m_quads[0].m_dir;
+					dir = candidate->m_Quads[0].m_Dir;
 					x = dir.m_x;
 					z = dir.m_z;
 				}
 				else {
-					dir = candidate->m_quads[7].m_dir;
+					dir = candidate->m_Quads[7].m_Dir;
 					x = -dir.m_x;
 					z = -dir.m_z;
 				}
@@ -758,10 +758,10 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 					dot = 1.0f;
 				}
 
-				m_scratch[i] = dot;
-				if (candidate->m_shortcut != 0 && agentSection == 0) {
+				m_Scratch[i] = dot;
+				if (candidate->m_Shortcut != 0 && agentSection == 0) {
 					agentSection = list[i];
-					m_scratch[i] = 10000.0f;
+					m_Scratch[i] = 10000.0f;
 				}
 			}
 		}
@@ -769,10 +769,10 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 	else {
 		cAIObject* agent = GetAIObject(p_agent);
 		if (agent) {
-			cAISection* target = agent->m_section;
+			cAISection* target = agent->m_pSection;
 			for (i = 0; i < 8; i++) {
 				if (list[i] != 0) {
-					m_scratch[i] = (float) RecurseDistToSection(m_sections[list[i] - 1], target, 0, 0);
+					m_Scratch[i] = (float) RecurseDistToSection(m_Sections[list[i] - 1], target, 0, 0);
 				}
 			}
 		}
@@ -783,7 +783,7 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 		bestIndex = agentSection;
 	}
 	else {
-		float* scratch = m_scratch;
+		float* scratch = m_Scratch;
 		float best = scratch[0];
 		bestIndex = list[0];
 		int* entry = list + 1;
@@ -795,7 +795,7 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 		}
 	}
 
-	p_section = m_sections[bestIndex - 1];
+	p_section = m_Sections[bestIndex - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b66f0
@@ -811,7 +811,7 @@ int cAISupervisor::RecurseDistToSection(cAISection* p_from, cAISection* p_to, in
 	while (1) {
 		int n;
 		for (n = 0; n < 8; n++) {
-			if (section->m_next[n] == 0) {
+			if (section->m_Next[n] == 0) {
 				break;
 			}
 		}
@@ -822,7 +822,7 @@ int cAISupervisor::RecurseDistToSection(cAISection* p_from, cAISection* p_to, in
 				return dist;
 			}
 
-			section = m_sections[section->m_next[0] - 1];
+			section = m_Sections[section->m_Next[0] - 1];
 			if (section == p_from) {
 				return 10000;
 			}
@@ -834,9 +834,9 @@ int cAISupervisor::RecurseDistToSection(cAISection* p_from, cAISection* p_to, in
 
 			int i;
 			for (i = 0; i < 8; i++) {
-				int index = section->m_next[i] - 1;
+				int index = section->m_Next[i] - 1;
 				if (index >= 0) {
-					scores[i] = RecurseDistToSection(m_sections[index], p_to, dist, p_depth + 1);
+					scores[i] = RecurseDistToSection(m_Sections[index], p_to, dist, p_depth + 1);
 				}
 				else {
 					scores[i] = 10000;
@@ -861,7 +861,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 	cAISection* section = *p_section;
 	int quad = *p_quad;
 	Vector sum(0.0f, 0.0f, 0.0f);
-	sum += section->m_quads[quad].m_dir;
+	sum += section->m_Quads[quad].m_Dir;
 	for (int i = 4; i != 0; i--) {
 		if (p_forward != 0) {
 			if (quad == 7) {
@@ -882,7 +882,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 			}
 		}
 
-		Vector dir = section->m_quads[quad].m_dir;
+		Vector dir = section->m_Quads[quad].m_Dir;
 		sum += dir;
 	}
 
@@ -900,11 +900,11 @@ void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, const Vect
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	float bestDistSq = p_pos.DistanceSquared(section->m_quads[quad].m_pos);
-	for (int i = 0; i < m_count; i++) {
-		cAISection* candidate = m_sections[i];
+	float bestDistSq = p_pos.DistanceSquared(section->m_Quads[quad].m_Pos);
+	for (int i = 0; i < m_Count; i++) {
+		cAISection* candidate = m_Sections[i];
 		for (int j = 0; j < 8; j++) {
-			float distSq = p_pos.DistanceSquared(candidate->m_quads[j].m_pos);
+			float distSq = p_pos.DistanceSquared(candidate->m_Quads[j].m_Pos);
 			if (distSq < bestDistSq) {
 				bestDistSq = distSq;
 				quad = j;
@@ -920,7 +920,7 @@ void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, const Vect
 // FUNCTION: LEGORACERS2 0x4b6a60
 int cAISupervisor::IsPointInFront(cAISection* p_fromSection, int p_quadA, cAISection* p_toSection, int p_quadB, int p_unused, int p_flag)
 {
-	if (m_count <= 2) {
+	if (m_Count <= 2) {
 		return 1;
 	}
 
@@ -929,10 +929,10 @@ int cAISupervisor::IsPointInFront(cAISection* p_fromSection, int p_quadA, cAISec
 	}
 
 	int relation = -1;
-	int* link = p_fromSection->m_next;
+	int* link = p_fromSection->m_Next;
 	int i = 8;
 	do {
-		if (*link == p_toSection->m_index) {
+		if (*link == p_toSection->m_Index) {
 			relation = 0;
 		}
 
@@ -940,10 +940,10 @@ int cAISupervisor::IsPointInFront(cAISection* p_fromSection, int p_quadA, cAISec
 		i--;
 	} while (i != 0);
 
-	link = p_fromSection->m_prev;
+	link = p_fromSection->m_Prev;
 	i = 8;
 	do {
-		if (*link == p_toSection->m_index) {
+		if (*link == p_toSection->m_Index) {
 			relation = 1;
 		}
 
@@ -968,10 +968,10 @@ int cAISupervisor::IsPointInFront(cAISection* p_fromSection, int p_quadA, cAISec
 int cAISupervisor::RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int p_depth)
 {
 	int result = -1;
-	int* list = p_from->m_next;
+	int* list = p_from->m_Next;
 	int i;
 	for (i = 0; i < 8; i++) {
-		if (list[i] == p_to->m_index) {
+		if (list[i] == p_to->m_Index) {
 			result = 0;
 		}
 	}
@@ -986,7 +986,7 @@ int cAISupervisor::RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int 
 
 	for (i = 0; i < 8; i++) {
 		if (list[i] != 0) {
-			cAISection* section = m_sections[list[i] - 1];
+			cAISection* section = m_Sections[list[i] - 1];
 			result = RecurseIPIFForward(section, p_to, p_depth + 1);
 			if (result != 9) {
 				break;
@@ -1001,10 +1001,10 @@ int cAISupervisor::RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int 
 int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int p_depth)
 {
 	int result = -1;
-	int* list = p_from->m_prev;
+	int* list = p_from->m_Prev;
 	int i;
 	for (i = 0; i < 8; i++) {
-		if (list[i] == p_to->m_index) {
+		if (list[i] == p_to->m_Index) {
 			result = 1;
 		}
 	}
@@ -1019,7 +1019,7 @@ int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int
 
 	for (i = 0; i < 8; i++) {
 		if (list[i] != 0) {
-			cAISection* section = m_sections[list[i] - 1];
+			cAISection* section = m_Sections[list[i] - 1];
 			result = RecurseIPIFBackward(section, p_to, p_depth + 1);
 			if (result != 9) {
 				break;
@@ -1059,42 +1059,42 @@ cRegisterKillSphereSupervisor RegisterKillSphereSupervisor = cRegisterKillSphere
 // FUNCTION: LEGORACERS2 0x4b6fa0
 void cAIObject::PerceiveEnvironment()
 {
-	Vector carPos = *m_car->GetPos();
-	cAtomPhysics* carBody = m_car->cObject::m_pPhysicsObject;
+	Vector carPos = *m_pCar->GetPos();
+	cAtomPhysics* carBody = m_pCar->cObject::pPhysicsObject;
 
-	sAINear* end = &m_near[32];
-	sAINear* entry = m_near;
+	sAINear* end = &m_Near[32];
+	sAINear* entry = m_Near;
 	for (; entry != end; entry++) {
-		entry->m_dist = 0.0f;
-		entry->m_dot = 0.0f;
-		entry->m_body = 0;
+		entry->m_Dist = 0.0f;
+		entry->m_Dot = 0.0f;
+		entry->m_pBody = 0;
 	}
 
-	m_nearCount = 0;
+	m_NearCount = 0;
 	cObjectList::GetpObjList();
-	entry = m_near;
-	cObject** list = cObjectList::MainpCollidableList;
+	entry = m_Near;
+	cObject** list = cObjectList::ppMainpCollidableList;
 	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
-		cAtomPhysics* body = object->m_pPhysicsObject;
-		if (body && (unsigned char) object->GetControl().GetAIData() != tAIDataIgnored && object->m_pRenderObject && body != carBody &&
+		cAtomPhysics* body = object->pPhysicsObject;
+		if (body && (unsigned char) object->GetControl().GetAIData() != tAIDataIgnored && object->pRenderObject && body != carBody &&
 			body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			float distSq = offset.GetLengthSquared();
-			if (distSq <= m_radiusSq) {
-				entry->m_body = body;
-				entry->m_dist = sqrtf(distSq);
-				m_nearCount++;
+			if (distSq <= m_RadiusSq) {
+				entry->m_pBody = body;
+				entry->m_Dist = sqrtf(distSq);
+				m_NearCount++;
 				entry++;
-				if (m_nearCount >= 0x20) {
+				if (m_NearCount >= 0x20) {
 					break;
 				}
 			}
 		}
 	}
 
-	Matrix* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_pCar->GetMatrix();
 	Vector forward;
 	forward.m_x = matrix->Get(2);
 	forward.m_y = matrix->Get(5);
@@ -1106,15 +1106,15 @@ void cAIObject::PerceiveEnvironment()
 		forward.Normalise();
 	}
 
-	int count = m_nearCount;
+	int count = m_NearCount;
 	if (count > 0) {
-		sAINear* nearCar = m_near;
+		sAINear* nearCar = m_Near;
 		do {
-			cAtomPhysics* body = nearCar->m_body;
+			cAtomPhysics* body = nearCar->m_pBody;
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			if (offset.m_x == 0.0f && offset.m_z == 0.0f) {
-				nearCar->m_dot = 0.0f;
+				nearCar->m_Dot = 0.0f;
 			}
 			else {
 				float dot = (offset.m_y * forward.m_y + offset.m_z * forward.m_z) + offset.m_x * forward.m_x;
@@ -1127,7 +1127,7 @@ void cAIObject::PerceiveEnvironment()
 					dot = -1.0f;
 				}
 
-				nearCar->m_dot = dot;
+				nearCar->m_Dot = dot;
 			}
 
 			nearCar++;
@@ -1140,10 +1140,10 @@ void cAIObject::PerceiveEnvironment()
 float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 {
 	float rhalf = p_radius * 0.5f;
-	float chalf = m_car->cObject::m_radius * 0.5f;
+	float chalf = m_pCar->cObject::Radius * 0.5f;
 	float radius = rhalf + chalf;
 	Vector offset = p_target;
-	Vector* pos = m_car->GetPos();
+	Vector* pos = m_pCar->GetPos();
 	offset.m_x = offset.m_x - pos->m_x;
 	offset.m_y = offset.m_y - pos->m_y;
 	offset.m_z = offset.m_z - pos->m_z;
@@ -1151,7 +1151,7 @@ float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 		return 255.0f;
 	}
 
-	Vector velocity = m_car->GetVel();
+	Vector velocity = m_pCar->GetVel();
 	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.Normalise() < 1.0f) {
 		return 255.0f;
 	}

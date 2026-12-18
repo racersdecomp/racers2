@@ -9,9 +9,9 @@ class cLegoRacer;
 // player is out, and the ranking position.
 // SIZE 0x0c
 struct sBattleSlot {
-	float m_score; // 0x00 the car's life (0x2bc / 0x2b0 of the car), or the order in which it went out
-	int m_out;     // 0x04 1: the player has been knocked out
-	int m_rank;    // 0x08 1 = best, -1 = not ranked yet
+	float m_Score; // 0x00 the car's life (0x2bc / 0x2b0 of the car), or the order in which it went out
+	int m_Out;     // 0x04 1: the player has been knocked out
+	int m_Rank;    // 0x08 1 = best, -1 = not ranked yet
 };
 
 // PS2 sInitBattleManager (cBattleManager::cBattleManager(sInitBattleManager*)): the description is an sInitCObject head built as a temporary and copied in
@@ -56,10 +56,10 @@ public:
 	void QuitBattle();                  // shut down (network) and tell the front end to go on
 	int GetFightPosition(cLegoRacer* p_car);     // the ranking of p_car, 0 if it is not a player
 
-	int m_state;             // 0x58
-	float m_time;            // 0x5c seconds in the current state
-	sBattleSlot m_slots[8];  // 0x60
-	float m_nextScore;       // 0xc0 score of the next player to go out
+	int m_State;             // 0x58
+	float m_Time;            // 0x5c seconds in the current state
+	sBattleSlot m_Slots[8];  // 0x60
+	float m_NextScore;       // 0xc0 score of the next player to go out
 	int GetLoser(cLegoRacer*); // PS2 (no PC body; return type assumed)
 };
 

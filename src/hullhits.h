@@ -20,20 +20,20 @@ struct sSatAxis {
 
 	inline int BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2);
 
-	Vector m_axis;    // 0x00
-	float m_min;     // 0x0c extent of the triangle along the axis
-	float m_max;     // 0x10
-	float m_radius;  // 0x14 extent of the box
+	Vector m_Axis;    // 0x00
+	float m_Min;     // 0x0c extent of the triangle along the axis
+	float m_Max;     // 0x10
+	float m_Radius;  // 0x14 extent of the box
 };
 
 // An edge feature: its two end vertices and the (up to two) triangles that share it. SIZE 0x10
 struct scEdge {
 	int ComputeDepthAndNormal(scOBox* p_box, cCollisionInfo* p_out);
 
-	const scVertex* m_a;   // 0x00
-	const scVertex* m_b;   // 0x04
-	const scTriangle* m_c; // 0x08
-	const scTriangle* m_d; // 0x0c
+	const scVertex* m_pA;   // 0x00
+	const scVertex* m_pB;   // 0x04
+	const scTriangle* m_pC; // 0x08
+	const scTriangle* m_pD; // 0x0c
 };
 
 // One contact record of the hull search: cCollisionInfo's layout (0x4c) without its constructor, so scColl stays an
@@ -55,15 +55,15 @@ struct scEdge {
 // UNSURE-NAME UNSURE-TYPE
 // SIZE 0x4c
 struct sCollisionInfoSlot {
-	sVec3 m_pointA;             // 0x00
-	sVec3 m_normal;             // 0x0c
-	sVec3 m_depthDir;           // 0x18
-	float m_depth;              // 0x24
-	cAtomPhysics* m_objects[2]; // 0x28
-	sVec3 m_relVel;             // 0x30
-	sVec3 m_pointB;             // 0x3c
-	unsigned short m_flags;     // 0x48
-	unsigned short m_featureFlags; // 0x4a UNSURE-NAME
+	sVec3 m_PointA;             // 0x00
+	sVec3 m_Normal;             // 0x0c
+	sVec3 m_DepthDir;           // 0x18
+	float m_Depth;              // 0x24
+	cAtomPhysics* m_Objects[2]; // 0x28
+	sVec3 m_RelVel;             // 0x30
+	sVec3 m_PointB;             // 0x3c
+	unsigned short m_Flags;     // 0x48
+	unsigned short m_FeatureFlags; // 0x4a UNSURE-NAME
 };
 
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
@@ -84,14 +84,14 @@ struct scColl {
 	void DeletePlaneLinks(const scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 	cCollisionInfo* AddPlaneCollision(const scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
-	scEdge m_edges[0x20]; // 0x000
-	const scVertex* m_verts[0x20]; // 0x200
-	const scTriangle* m_tris[0x10]; // 0x280
-	int m_freeHeads[3];        // 0x2c0 free list heads of the edge, vertex and triangle slots (-1) (UNSURE-NAME)
-	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
-	sCollisionInfoSlot m_recsC[0x20];     // 0x2d0 contacts of the edge slots
-	sCollisionInfoSlot m_recsA[0x10];     // 0xc50 contacts of the triangle slots
-	sCollisionInfoSlot m_recsB[0x20];     // 0x1110 contacts of the vertex slots
+	scEdge m_Edges[0x20]; // 0x000
+	const scVertex* m_Verts[0x20]; // 0x200
+	const scTriangle* m_Tris[0x10]; // 0x280
+	int m_FreeHeads[3];        // 0x2c0 free list heads of the edge, vertex and triangle slots (-1) (UNSURE-NAME)
+	scOBox* m_pBox;        // 0x2cc the box being tested (0 for a sphere)
+	sCollisionInfoSlot m_RecsC[0x20];     // 0x2d0 contacts of the edge slots
+	sCollisionInfoSlot m_RecsA[0x10];     // 0xc50 contacts of the triangle slots
+	sCollisionInfoSlot m_RecsB[0x20];     // 0x1110 contacts of the vertex slots
 	int m_numA;                 // 0x1a90 triangles
 	int m_numC;                 // 0x1a94 edges
 	int m_numB;                 // 0x1a98 vertices

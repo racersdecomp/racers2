@@ -36,17 +36,17 @@ public:
 	void GetParticles(const Vector& p_pos, cBGRA p_color, float p_strength); // start
 
 	float m_ParticleLife;                 // 0x004 particle lifetime
-	eGeyserState m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
-	Vector m_pos;                    // 0x00c
-	Vector m_spanVector;                // 0x018
-	cBGRA m_color;           // 0x024
-	float m_strength;               // 0x028 upward speed at full strength
-	float m_ramp;                   // 0x02c 0 - 1
-	float m_timer;                  // 0x030 time in the full state
+	eGeyserState Status;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
+	Vector Pos;                    // 0x00c
+	Vector SpanVector;                // 0x018
+	cBGRA BaseColour;           // 0x024
+	float m_Size;               // 0x028 upward speed at full strength
+	float m_BuildCount;                   // 0x02c 0 - 1
+	float EffectTime;                  // 0x030 time in the full state
 	float WaitingTime;                 // 0x034 time in the idle state
 	cParticle* pParticles[0x80]; // 0x038
-	cTextureRect m_tex[4];       // 0x238
-	int m_texture[4];               // 0x288
+	cTextureRect m_GeyserTexture[4];       // 0x238
+	int m_TextureIndex[4];               // 0x288
 };
 
 // VTABLE: LEGORACERS2 0x532f70
@@ -57,16 +57,16 @@ public:
 	// PS2 object description for the geyser factory: the common head followed by the effect fields
 	// MakeGameObj reads. UNSURE-NAME (no PS2 type name found).
 	struct sInitGeyser : sInitCObject {
-		Vector m_pos;     // 0x34
-		float m_strength; // 0x40
-		cBGRA m_color;    // 0x44
+		Vector m_Pos;     // 0x34
+		float m_Strength; // 0x40
+		cBGRA m_Color;    // 0x44
 	};
 
 	// FUNCTION: LEGORACERS2 0x477520
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		sInitGeyser* desc = (sInitGeyser*) p_desc;
-		gTheGameManager.m_pEffectsManager->m_pGeysers->MakeGeyser(&desc->m_pos, &desc->m_color, desc->m_strength);
+		gTheGameManager.pEffectsManager->m_pGeysers->MakeGeyser(&desc->m_Pos, &desc->m_Color, desc->m_Strength);
 		return (cObject*) 1;
 	}
 };

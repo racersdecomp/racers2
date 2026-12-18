@@ -27,8 +27,8 @@ public:
 	void StartCollSFX(int p_index, Vector* p_pos, float p_speed);
 	float CalculateImpactVolume(float p_speed);
 
-	int m_count;                  // 0x58
-	cSoundVoice* m_voices[0x20];  // 0x5c
+	int m_Count;                  // 0x58
+	cSoundVoice* m_Voices[0x20];  // 0x5c
 	void CalculateSlideVolume(float); // PS2 (no PC body; return type assumed)
 };
 

@@ -11,17 +11,17 @@ HRESULT g_keyboardStateResult;
 // FUNCTION: LEGORACERS2 0x4ec590
 int cKeyboardDevice::UpdateFromHardware(int p_flag)
 {
-	if (m_device) {
-		g_keyboardStateResult = m_device->GetDeviceState(sizeof(m_keys), m_keys);
+	if (Device) {
+		g_keyboardStateResult = Device->GetDeviceState(sizeof(m_Keys), m_Keys);
 
 		if (g_keyboardStateResult) {
-			g_keyboardStateResult = m_device->Acquire();
+			g_keyboardStateResult = Device->Acquire();
 
 			if (!g_keyboardStateResult) {
-				g_keyboardStateResult = m_device->GetDeviceState(sizeof(m_keys), m_keys);
+				g_keyboardStateResult = Device->GetDeviceState(sizeof(m_Keys), m_Keys);
 				return 1;
 			} else {
-				void* zeroDst = m_keys;
+				void* zeroDst = m_Keys;
 				ZERO_VARS(zeroDst, 0x100, keyZero);
 			}
 		}
@@ -33,5 +33,5 @@ int cKeyboardDevice::UpdateFromHardware(int p_flag)
 // FUNCTION: LEGORACERS2 0x4ec630
 int cKeyboardDevice::IsButtonDown(unsigned int p_key)
 {
-	return m_keys[p_key] >> 7;
+	return m_Keys[p_key] >> 7;
 }

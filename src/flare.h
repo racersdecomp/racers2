@@ -22,28 +22,28 @@
 // flare record StartFlare takes (flarelist.h). Was sObjectDesc + the sFlareParams overlay on m_placement.m_rot (op168).
 // SIZE 0x4c
 struct sInitFlareObject : public sInitCObject {
-	Vector m_pos;        // 0x34
-	float m_size;        // 0x40
-	unsigned char m_r;   // 0x44
-	unsigned char m_g;   // 0x45
-	unsigned char m_b;   // 0x46
-	unsigned char m_a;   // 0x47
-	int m_texture;       // 0x48
+	Vector m_Pos;        // 0x34
+	float m_Size;        // 0x40
+	unsigned char m_R;   // 0x44
+	unsigned char m_G;   // 0x45
+	unsigned char m_B;   // 0x46
+	unsigned char m_A;   // 0x47
+	int m_Texture;       // 0x48
 };
 
 // Description of a cFlareCircle: head, centre, then the ring's radius, flare count and the flare's size, colour and
 // texture. UNSURE-NAME (no PS2 ctor symbol). Was sObjectDesc + the sFlareCircleParams overlay (op168).
 // SIZE 0x54
 struct sInitFlareCircle : public sInitCObject {
-	Vector m_pos;        // 0x34 centre
-	float m_radius;      // 0x40
-	int m_count;         // 0x44
-	float m_size;        // 0x48
-	unsigned char m_r;   // 0x4c
-	unsigned char m_g;   // 0x4d
-	unsigned char m_b;   // 0x4e
-	unsigned char m_a;   // 0x4f
-	int m_texture;       // 0x50
+	Vector m_Pos;        // 0x34 centre
+	float m_Radius;      // 0x40
+	int m_Count;         // 0x44
+	float m_Size;        // 0x48
+	unsigned char m_R;   // 0x4c
+	unsigned char m_G;   // 0x4d
+	unsigned char m_B;   // 0x4e
+	unsigned char m_A;   // 0x4f
+	int m_Texture;       // 0x50
 };
 
 // Single flare.
@@ -51,23 +51,23 @@ struct sInitFlareCircle : public sInitCObject {
 // VTABLE: LEGORACERS2 0x531054
 class cFlare : public cObject {
 public:
-	cFlare(sInitFlareObject* p_desc) : cObject(tGeneral, p_desc, 0), m_handle(-1) {}
+	cFlare(sInitFlareObject* p_desc) : cObject(tGeneral, p_desc, 0), m_Handle(-1) {}
 
 	// FUNCTION: LEGORACERS2 0x43c650
 	void InitialiseObject()
 	{
-		if (m_handle == -1) {
+		if (m_Handle == -1) {
 			sInitFlare flare;
-			sInitFlareObject* desc = (sInitFlareObject*) m_desc;
-			flare.m_pos = desc->m_pos;
-			flare.m_size = desc->m_size;
-			flare.m_color.m_red = desc->m_r;
-			flare.m_color.m_green = desc->m_g;
-			flare.m_color.m_blue = desc->m_b;
-			flare.m_color.m_alpha = desc->m_a;
-			flare.m_texture = desc->m_texture;
-			cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
-			m_handle = list->StartFlare(flare);
+			sInitFlareObject* desc = (sInitFlareObject*) pDesc;
+			flare.m_Pos = desc->m_Pos;
+			flare.m_Size = desc->m_Size;
+			flare.m_Color.Red = desc->m_R;
+			flare.m_Color.Green = desc->m_G;
+			flare.m_Color.Blue = desc->m_B;
+			flare.m_Color.Alpha = desc->m_A;
+			flare.m_Texture = desc->m_Texture;
+			cEffectFlares* list = gTheGameManager.pEffectsManager->m_pFXFlares;
+			m_Handle = list->StartFlare(flare);
 		}
 
 		cObject::InitialiseObject();
@@ -77,20 +77,20 @@ public:
 	{
 		cObject::ShutDownObject();
 
-		if (m_handle != -1) {
-			cEffectsManager* owner = gTheGameManager.m_pEffectsManager;
+		if (m_Handle != -1) {
+			cEffectsManager* owner = gTheGameManager.pEffectsManager;
 			if (owner) {
 				cEffectFlares* list = owner->m_pFXFlares;
 				if (list) {
-					list->StopFlare(m_handle);
+					list->StopFlare(m_Handle);
 				}
 			}
 
-			m_handle = -1;
+			m_Handle = -1;
 		}
 	}
 
-	int m_handle; // 0x58
+	int m_Handle; // 0x58
 };
 
 // Ring of flares.
@@ -101,37 +101,37 @@ public:
 	cFlareCircle(sInitFlareCircle* p_desc) : cObject(tGeneral, p_desc, 0)
 	{
 		for (int i = 0; i < 0x80; i++) {
-			m_handles[i] = -1;
+			m_Handles[i] = -1;
 		}
 	}
 
 	// FUNCTION: LEGORACERS2 0x43c7a0
 	void InitialiseObject()
 	{
-		if (m_handles[0] == -1) {
-			sInitFlareCircle* desc = (sInitFlareCircle*) m_desc;
+		if (m_Handles[0] == -1) {
+			sInitFlareCircle* desc = (sInitFlareCircle*) pDesc;
 			sInitFlare flare;
-			flare.m_size = desc->m_size;
-			flare.m_color.m_red = desc->m_r;
-			flare.m_color.m_green = desc->m_g;
-			flare.m_color.m_blue = desc->m_b;
-			flare.m_color.m_alpha = desc->m_a;
-			flare.m_texture = desc->m_texture;
+			flare.m_Size = desc->m_Size;
+			flare.m_Color.Red = desc->m_R;
+			flare.m_Color.Green = desc->m_G;
+			flare.m_Color.Blue = desc->m_B;
+			flare.m_Color.Alpha = desc->m_A;
+			flare.m_Texture = desc->m_Texture;
 
-			int count = desc->m_count;
-			m_count = count;
-			if (gpRenderer->m_detailLevel < 7) {
-				m_count = FloatToInt((float) (gpRenderer->m_detailLevel + 3) * count * 0.1f);
+			int count = desc->m_Count;
+			m_Count = count;
+			if (gpRenderer->DetailLevel < 7) {
+				m_Count = FloatToInt((float) (gpRenderer->DetailLevel + 3) * count * 0.1f);
 			}
 
-			float step = (g_pi + g_pi) / m_count;
+			float step = (g_pi + g_pi) / m_Count;
 			float angle = 0.0f;
-			for (int i = 0; i < m_count; i++, angle += step) {
-				flare.m_pos = desc->m_pos;
-				flare.m_pos.m_x += cosf(angle) * desc->m_radius;
-				flare.m_pos.m_z += sinf(angle) * desc->m_radius;
-				cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
-				m_handles[i] = list->StartFlare(flare);
+			for (int i = 0; i < m_Count; i++, angle += step) {
+				flare.m_Pos = desc->m_Pos;
+				flare.m_Pos.m_x += cosf(angle) * desc->m_Radius;
+				flare.m_Pos.m_z += sinf(angle) * desc->m_Radius;
+				cEffectFlares* list = gTheGameManager.pEffectsManager->m_pFXFlares;
+				m_Handles[i] = list->StartFlare(flare);
 			}
 		}
 
@@ -142,16 +142,16 @@ public:
 	{
 		cObject::ShutDownObject();
 
-		if (m_handles[0] != -1 && gTheGameManager.m_pEffectsManager && gTheGameManager.m_pEffectsManager->m_pFXFlares) {
-			for (int i = 0; i < m_count; i++) {
-				gTheGameManager.m_pEffectsManager->m_pFXFlares->StopFlare(m_handles[i]);
-				m_handles[i] = -1;
+		if (m_Handles[0] != -1 && gTheGameManager.pEffectsManager && gTheGameManager.pEffectsManager->m_pFXFlares) {
+			for (int i = 0; i < m_Count; i++) {
+				gTheGameManager.pEffectsManager->m_pFXFlares->StopFlare(m_Handles[i]);
+				m_Handles[i] = -1;
 			}
 		}
 	}
 
-	int m_count;          // 0x58
-	int m_handles[0x80];  // 0x5c
+	int m_Count;          // 0x58
+	int m_Handles[0x80];  // 0x5c
 };
 
 // VTABLE: LEGORACERS2 0x531044

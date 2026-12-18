@@ -6,8 +6,8 @@
 
 // FILELIST.INF record
 struct sFileEntry : public sFileName {
-	int m_offset; // 0x80 - offset into GAMEDATA.DAT
-	int m_size;   // 0x84
+	int m_Offset; // 0x80 - offset into GAMEDATA.DAT
+	int m_Size;   // 0x84
 };
 
 // File catalogue: FILELIST.INF index over GAMEDATA.DAT.
@@ -27,20 +27,20 @@ public:
 	int SeekCurrent(cFile* p_file, int p_delta);
 	void SetFlags(unsigned int p_mask, int p_set); // PS2 name
 
-	int m_mode;                 // 0x00
-	const char* m_dataName;     // 0x04
-	const char* m_listName;     // 0x08
-	const char* m_compressName; // 0x0c
+	int m_Mode;                 // 0x00
+	const char* m_pDataName;     // 0x04
+	const char* m_pListName;     // 0x08
+	const char* m_pCompressName; // 0x0c
 	int m_unk0x10;              // 0x10
-	int m_dataSize;             // 0x14
-	sFileName* m_uniqueNames;   // 0x18
+	int m_DataSize;             // 0x14
+	sFileName* m_pUniqueNames;   // 0x18
 	int m_numUniqueNames;       // 0x1c
-	sFileEntry* m_entries;      // 0x20
+	sFileEntry* m_pEntries;      // 0x20
 	int m_numEntries;           // 0x24
-	int m_lastIndex;            // 0x28
-	cFile m_dataFile;           // 0x2c
-	int m_dataPos;              // 0x44
-	unsigned int m_flags;       // 0x48
+	int m_LastIndex;            // 0x28
+	cFile m_DataFile;           // 0x2c
+	int m_DataPos;              // 0x44
+	unsigned int m_Flags;       // 0x48
 	void AddFileToConcatBuild(const char*, int); // PS2 (no PC body; return type assumed)
 	void ConvertMipToNomip(char*); // PS2 (no PC body; return type assumed)
 	void ConvertNomipToMip(char*); // PS2 (no PC body; return type assumed)

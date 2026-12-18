@@ -26,9 +26,9 @@ struct cRaceManager;
 
 // One object near an AI car, see cAIController::PerceiveEnvironment.
 struct sAINear {
-	float m_dist;       // 0x00 distance to the car
-	float m_dot;        // 0x04 cosine of the angle to the car's forward vector
-	cAtomPhysics* m_body;   // 0x08 the other object's body
+	float m_Dist;       // 0x00 distance to the car
+	float m_Dot;        // 0x04 cosine of the angle to the car's forward vector
+	cAtomPhysics* m_pBody;   // 0x08 the other object's body
 };
 
 // The car's control state is inputstate.h cControlData (PS2 cControlData). Button bits the AI writes: 0
@@ -37,8 +37,8 @@ struct sAINear {
 
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
-	cObject* m_racer;
-	int m_weaponType;
+	cObject* m_pRacer;
+	int m_WeaponType;
 };
 
 // cObjectControl AIData (the object class the AI sees): 3 is set on a racer's car (unk447190.cpp),
@@ -132,18 +132,18 @@ public:
 	// An element of a rotation matrix, returned as a float.
 	static float FUN_inline_MGet(Matrix* p_m, int p_r, int p_c)
 	{
-		return p_m->m_m[p_r][p_c];
+		return p_m->m[p_r][p_c];
 	}
 
-	cGeneralMobile* m_car;       // 0x58 the controlled car
-	cControlData m_input;            // 0x5c the output: steering and buttons
-	cAISupervisor* m_supervisor; // 0x60
+	cGeneralMobile* m_pCar;       // 0x58 the controlled car
+	cControlData m_Input;            // 0x5c the output: steering and buttons
+	cAISupervisor* m_pSupervisor; // 0x60
 	int m_unk0x64;               // 0x64 (the last argument of RegisterObject)
-	cAISection* m_section;       // 0x68 the section the car is in (0 = none)
-	int m_quad;                  // 0x6c the quad of that section
-	float m_radiusSq;            // 0x70 squared search radius of PerceiveEnvironment (1400.0)
-	sAINear m_near[32];          // 0x74 sorted by m_dot, largest first
-	int m_nearCount;             // 0x1f4
+	cAISection* m_pSection;       // 0x68 the section the car is in (0 = none)
+	int m_Quad;                  // 0x6c the quad of that section
+	float m_RadiusSq;            // 0x70 squared search radius of PerceiveEnvironment (1400.0)
+	sAINear m_Near[32];          // 0x74 sorted by m_dot, largest first
+	int m_NearCount;             // 0x1f4
 };
 
 // SIZE 0x2a8
@@ -162,40 +162,40 @@ public:
 	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
 	virtual void EndCutScene()
 	{
-		m_carState = tCarAIStateDriving;
-		m_locked = 0;
+		m_CarState = tCarAIStateDriving;
+		m_Locked = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int HasAIReachedTarget() { return m_aiReachedTarget; } // 0x455d10 (folded with cCarAIObject's)
+	virtual int HasAIReachedTarget() { return m_AiReachedTarget; } // 0x455d10 (folded with cCarAIObject's)
 
-	int m_tick;                  // 0x1f8 frame counter; the work is spread over it
-	Vector m_savedPos;           // 0x1fc car position saved every 2 s
-	Quaternion m_savedRot;       // 0x208 car orientation saved every 2 s
-	int m_hasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
-	Vector m_savedPos2;          // 0x21c
-	Quaternion m_savedRot2;      // 0x228
-	int m_reverseCount;          // 0x238 times it has started reversing; too many means stuck. UNSURE-NAME
-	float m_saveTimer;           // 0x23c countdown to the next position save. UNSURE-NAME
-	float m_skill;               // 0x240 skill, scaled by difficulty; chance of acting on a car. UNSURE-NAME
+	int m_Tick;                  // 0x1f8 frame counter; the work is spread over it
+	Vector m_SavedPos;           // 0x1fc car position saved every 2 s
+	Quaternion m_SavedRot;       // 0x208 car orientation saved every 2 s
+	int m_HasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
+	Vector m_SavedPos2;          // 0x21c
+	Quaternion m_SavedRot2;      // 0x228
+	int m_ReverseCount;          // 0x238 times it has started reversing; too many means stuck. UNSURE-NAME
+	float m_SaveTimer;           // 0x23c countdown to the next position save. UNSURE-NAME
+	float m_Skill;               // 0x240 skill, scaled by difficulty; chance of acting on a car. UNSURE-NAME
 	float m_unk0x244;            // 0x244
 	float m_unk0x248;            // 0x248
-	float m_powerSkill;          // 0x24c skill at power start, rage and weapons. UNSURE-NAME
+	float m_PowerSkill;          // 0x24c skill at power start, rage and weapons. UNSURE-NAME
 	float m_unk0x250;            // 0x250
 	float m_maxSpeed;            // 0x254 above this the car stops accelerating or brakes. UNSURE-NAME
-	float m_bonusStateTimer;     // 0x258 bonus AI: countdown that ends waiting / following. UNSURE-NAME
-	float m_lastTargetDist;      // 0x25c distance to the followed target last update. UNSURE-NAME
-	int m_carState;              // 0x260 eCarAIState. UNSURE-NAME
-	float m_carSpeed;            // 0x264 bonus AI: length of the car's velocity. UNSURE-NAME
-	float m_airTime;             // 0x268 bonus AI: time with no wheel on the ground. UNSURE-NAME
-	int m_locked;                // 0x26c nonzero: no obstacle avoidance (waiting, respawning, backing out). UNSURE-NAME
-	cAISection* m_lastSection;   // 0x270 section of the previous update
-	int m_lastQuad;              // 0x274
-	Vector m_dir;                // 0x278 the direction to steer to (avoidance manoeuvre / track)
-	cAtomPhysics* m_target;          // 0x284 body of the object being avoided
-	Vector m_cutScenePoint;      // 0x288 cut scene: where to drive to. UNSURE-NAME
-	Vector m_cutSceneApproachPoint; // 0x294 cut scene: point to pass before it. UNSURE-NAME
-	int m_toApproachPoint;       // 0x2a0 nonzero: still heading for the approach point. UNSURE-NAME
-	int m_aiReachedTarget;              // 0x2a4 nonzero: the AI reached its target
+	float m_BonusStateTimer;     // 0x258 bonus AI: countdown that ends waiting / following. UNSURE-NAME
+	float m_LastTargetDist;      // 0x25c distance to the followed target last update. UNSURE-NAME
+	int m_CarState;              // 0x260 eCarAIState. UNSURE-NAME
+	float m_CarSpeed;            // 0x264 bonus AI: length of the car's velocity. UNSURE-NAME
+	float m_AirTime;             // 0x268 bonus AI: time with no wheel on the ground. UNSURE-NAME
+	int m_Locked;                // 0x26c nonzero: no obstacle avoidance (waiting, respawning, backing out). UNSURE-NAME
+	cAISection* m_pLastSection;   // 0x270 section of the previous update
+	int m_LastQuad;              // 0x274
+	Vector m_Dir;                // 0x278 the direction to steer to (avoidance manoeuvre / track)
+	cAtomPhysics* m_pTarget;          // 0x284 body of the object being avoided
+	Vector m_CutScenePoint;      // 0x288 cut scene: where to drive to. UNSURE-NAME
+	Vector m_CutSceneApproachPoint; // 0x294 cut scene: point to pass before it. UNSURE-NAME
+	int m_ToApproachPoint;       // 0x2a0 nonzero: still heading for the approach point. UNSURE-NAME
+	int m_AiReachedTarget;              // 0x2a4 nonzero: the AI reached its target
 };
 
 // SIZE 0x2e8
@@ -220,20 +220,20 @@ public:
 	void BergSMASH();                        // PS2 name: fire a weapon for the car's racer
 
 	// The same layout as cMechAIObject's members (mechai.h).
-	float m_stateTimer;          // 0x2a8 times the start delay, manoeuvres and time off line. UNSURE-NAME
+	float m_StateTimer;          // 0x2a8 times the start delay, manoeuvres and time off line. UNSURE-NAME
 	int m_unk0x2ac;              // 0x2ac
-	int m_state;                 // 0x2b0 1 = following the track, 2/5/6 = timed manoeuvre, 7 = recovering
-	float m_speed;               // 0x2b4 length of the car's velocity
-	float m_wrongWayTime;        // 0x2b8 time the next checkpoint has been behind the car. UNSURE-NAME
-	float m_checkpointTestTime;  // 0x2bc time since the last CheckpointTest. UNSURE-NAME
-	float m_sameQuadTime;        // 0x2c0 time spent in the same quad. UNSURE-NAME
+	int m_State;                 // 0x2b0 1 = following the track, 2/5/6 = timed manoeuvre, 7 = recovering
+	float m_Speed;               // 0x2b4 length of the car's velocity
+	float m_WrongWayTime;        // 0x2b8 time the next checkpoint has been behind the car. UNSURE-NAME
+	float m_CheckpointTestTime;  // 0x2bc time since the last CheckpointTest. UNSURE-NAME
+	float m_SameQuadTime;        // 0x2c0 time spent in the same quad. UNSURE-NAME
 	int m_unk0x2c4;              // 0x2c4
-	Vector m_vel;                // 0x2c8 the car's velocity, normalised
-	int m_forward;               // 0x2d4 nonzero: driving along the track direction
+	Vector m_Vel;                // 0x2c8 the car's velocity, normalised
+	int m_Forward;               // 0x2d4 nonzero: driving along the track direction
 	float m_unk0x2d8;            // 0x2d8
 	float m_unk0x2dc;            // 0x2dc
-	float m_weaponTimer;         // 0x2e0 time since the last weapon use. UNSURE-NAME
-	float m_weaponInterval;      // 0x2e4 weapon timer value that triggers a use. UNSURE-NAME
+	float m_WeaponTimer;         // 0x2e0 time since the last weapon use. UNSURE-NAME
+	float m_WeaponInterval;      // 0x2e4 weapon timer value that triggers a use. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x531f20

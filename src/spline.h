@@ -26,10 +26,10 @@ public:
 	void CreateBasisMatrix(); // fill m_m / m_d from m_type and m_param
 	void CreateFirstDerivative(); // fill m_d from m_m
 
-	float m_m[16]; // 0x00 4 rows of cubic coefficients (constant, t, t^2, t^3)
-	float m_d[16]; // 0x40 derivative rows (0, c1, 2 c2, 3 c3)
-	int m_type;    // 0x80
-	float m_param; // 0x84
+	float m_M[16]; // 0x00 4 rows of cubic coefficients (constant, t, t^2, t^3)
+	float m_D[16]; // 0x40 derivative rows (0, c1, 2 c2, 3 c3)
+	int m_Type;    // 0x80
+	float m_Param; // 0x84
 	float CalcLenIntegral(float p_a, float p_b, float p_c, float p_d); // PS2, unreferenced (no PC code)
 	float GetCurve(int p_index, float p_t); // PS2, unreferenced (no PC code)
 };
@@ -37,20 +37,20 @@ public:
 // One control point of a spline (0x20 bytes, also the layout in the object description).
 // SIZE 0x20
 struct sSplinePoint {
-	Vector m_pos;            // 0x00
-	Vector m_up;             // 0x0c second curve interpolated like the position (an up vector)
-	float m_length;         // 0x18 length of the segment starting here
-	unsigned int m_flags;   // 0x1c bit 0: the segment is a straight line
+	Vector m_Pos;            // 0x00
+	Vector m_Up;             // 0x0c second curve interpolated like the position (an up vector)
+	float m_Length;         // 0x18 length of the segment starting here
+	unsigned int m_Flags;   // 0x1c bit 0: the segment is a straight line
 };
 
 // Object description of a cSpline (PS2 sInitSpline): the head, then from 0x34 on (not the sObjectDesc placement).
 // SIZE 0x64 (0x44 header + 0x20 per point; one point declared)
 struct sInitSpline : public sInitCObject {
-	int m_closed;           // 0x34
-	int m_count;            // 0x38
+	int m_Closed;           // 0x34
+	int m_Count;            // 0x38
 	int m_unk0x3c;          // 0x3c
-	float m_tension;        // 0x40
-	sSplinePoint m_points[1]; // 0x44
+	float m_Tension;        // 0x40
+	sSplinePoint m_Points[1]; // 0x44
 };
 
 // A spline through control points (the editor's "Control Point" objects), used as a path by
@@ -80,26 +80,26 @@ public:
 	void AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, const Vector& p_tangent, const Vector& p_up) const; // 8 model vertices
 	void MakeModel(cModel* p_model); // PS2 name: build the model of the path
 
-	sSplinePoint* m_points; // 0x58
-	int m_closed;           // 0x5c
-	int m_count;            // 0x60
-	float m_tension;        // 0x64
-	float m_length;         // 0x68
-	int m_cacheSegment;     // 0x6c segment of the cached samples, -1 = none. UNSURE-NAME
-	int m_cacheLast;        // 0x70 index of the last valid cached sample, -1 = none. UNSURE-NAME
-	Vector m_cache[16];      // 0x74 points sampled along m_cacheSegment in steps of 1/16
-	float m_cacheLen[16];   // 0x134 distance from the previous sample
-	cCubicSpline* m_basis;  // 0x174
-	cModel* m_model;        // 0x178 model drawn in the editor
+	sSplinePoint* m_pPoints; // 0x58
+	int m_Closed;           // 0x5c
+	int m_Count;            // 0x60
+	float m_Tension;        // 0x64
+	float m_Length;         // 0x68
+	int m_CacheSegment;     // 0x6c segment of the cached samples, -1 = none. UNSURE-NAME
+	int m_CacheLast;        // 0x70 index of the last valid cached sample, -1 = none. UNSURE-NAME
+	Vector m_Cache[16];      // 0x74 points sampled along m_cacheSegment in steps of 1/16
+	float m_CacheLen[16];   // 0x134 distance from the previous sample
+	cCubicSpline* m_pBasis;  // 0x174
+	cModel* m_pModel;        // 0x178 model drawn in the editor
 	// The point after p_index: wraps on a closed spline, else stays on the last point.
 	int GetNextIndex(int p_index) const
 	{
 		int next = p_index + 1;
-		if (next >= m_count) {
-			if (m_closed != 0) {
+		if (next >= m_Count) {
+			if (m_Closed != 0) {
 				return 0;
 			}
-			return m_count - 1;
+			return m_Count - 1;
 		}
 		return next;
 	}
@@ -115,7 +115,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4d0b90
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sInitSpline*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitSpline*) p_desc)->State.SetUpdateSleep(1);
 
 		return new cSpline((sInitSpline*) p_desc);
 	}

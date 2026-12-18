@@ -25,10 +25,10 @@ struct cLegoTyreMarks {
 	void StopIceCracks();                                       // end the dust trail
 	void AddIceCracks(const Vector& p_pos, const Vector& p_dir); // dust trail (PS2 signature)
 
-	int m_skidmarkHandle;  // 0x00 skid mark trail handle, -1 = none UNSURE-NAME
-	int m_iceCracksHandle; // 0x04 ice-crack / dust trail handle, -1 = none UNSURE-NAME
-	float m_iceCracksLife; // 0x08 base lifetime of the ice-crack particle UNSURE-NAME
-	float m_skidmarkLife;  // 0x0c lifetime passed to StartSkidmark UNSURE-NAME
+	int m_SkidmarkHandle;  // 0x00 skid mark trail handle, -1 = none UNSURE-NAME
+	int m_IceCracksHandle; // 0x04 ice-crack / dust trail handle, -1 = none UNSURE-NAME
+	float m_IceCracksLife; // 0x08 base lifetime of the ice-crack particle UNSURE-NAME
+	float m_SkidmarkLife;  // 0x0c lifetime passed to StartSkidmark UNSURE-NAME
 	float m_minSpeed;      // 0x10 speed at which the effect fades in UNSURE-NAME
 	float m_maxSpeed;      // 0x14 speed at which the effect is full UNSURE-NAME
 };
@@ -66,8 +66,8 @@ public:
 
 	Vector m_unk0x294;      // 0x294 wheel layout offset added in StoreSubFrameState
 	Vector m_unk0x2a0;      // 0x2a0 wheel layout offset subtracted in StoreSubFrameState
-	int m_specialSurfaceFrames; // 0x2ac frames left of the "special surface" state UNSURE-NAME
-	cLegoTyreMarks m_tyreMarks; // 0x2b0 UNSURE-NAME
+	int m_SpecialSurfaceFrames; // 0x2ac frames left of the "special surface" state UNSURE-NAME
+	cLegoTyreMarks m_TyreMarks; // 0x2b0 UNSURE-NAME
 };
 
 #endif // LEGOWHEEL_H

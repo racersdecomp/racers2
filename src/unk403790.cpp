@@ -13,17 +13,17 @@
 void cLegoBrickObject::ChangeBrickModel(int p_a, int p_b, cModel* p_model)
 {
 	if (p_model != 0) {
-		m_pRenderObject->m_pModel = p_model;
-		m_model = p_model;
-		m_brickId = p_a;
-		m_rotation = p_b;
+		pRenderObject->pModel = p_model;
+		m_pModel = p_model;
+		m_BrickId = p_a;
+		m_Rotation = p_b;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4037e0
 cModel* cLegoBrickObject::GetModelPointer()
 {
-	return m_pRenderObject->m_pModel;
+	return pRenderObject->pModel;
 }
 
 // FUNCTION: LEGORACERS2 0x4037f0

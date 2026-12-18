@@ -10,22 +10,22 @@
 // SIZE 0x84
 struct sInitSplineLinker : public sInitCObject {
 	sInitSplineLinker(const sInitCObject& p_head, String24 p_splineName, String24 p_targetName)
-		: sInitCObject(p_head), m_splineName(p_splineName), m_targetName(p_targetName), m_distOffset(0.0f), m_orientToSpline(1),
-		  m_unk0x6c(0.0f), m_unk0x70(0.0f), m_offsetX(0.0f), m_offsetY(0.0f), m_startPercent(0.0f), m_keepOffset(0)
+		: sInitCObject(p_head), m_SplineName(p_splineName), m_TargetName(p_targetName), m_DistOffset(0.0f), m_OrientToSpline(1),
+		  m_unk0x6c(0.0f), m_unk0x70(0.0f), m_OffsetX(0.0f), m_OffsetY(0.0f), m_StartPercent(0.0f), m_KeepOffset(0)
 	{
 	}
 	~sInitSplineLinker() {}
 
-	String24 m_splineName; // 0x34
-	String24 m_targetName; // 0x4c
-	float m_distOffset;    // 0x64 UNSURE-NAME: cSplineLinker::m_distOffsetReal
-	int m_orientToSpline; // 0x68 UNSURE-NAME: turn the object to face along the spline
+	String24 m_SplineName; // 0x34
+	String24 m_TargetName; // 0x4c
+	float m_DistOffset;    // 0x64 UNSURE-NAME: cSplineLinker::m_distOffsetReal
+	int m_OrientToSpline; // 0x68 UNSURE-NAME: turn the object to face along the spline
 	float m_unk0x6c;       // 0x6c
 	float m_unk0x70;       // 0x70
-	float m_offsetX; // 0x74 UNSURE-NAME: sideways offset from the spline
-	float m_offsetY; // 0x78 UNSURE-NAME
-	float m_startPercent; // 0x7c UNSURE-NAME: start position, percent of the length
-	int m_keepOffset; // 0x80 UNSURE-NAME: keep the object's initial offset from the spline start
+	float m_OffsetX; // 0x74 UNSURE-NAME: sideways offset from the spline
+	float m_OffsetY; // 0x78 UNSURE-NAME
+	float m_StartPercent; // 0x7c UNSURE-NAME: start position, percent of the length
+	int m_KeepOffset; // 0x80 UNSURE-NAME: keep the object's initial offset from the spline start
 };
 
 // Moves an object along a spline, like cSplineSkeleton but for a cGeneralMobile instead of a skeleton.
@@ -45,20 +45,20 @@ public:
 	void StartMotion(cSplineObject* p_spline, cGeneralMobile* p_target, int p_flag, float p_a);
 	void StopMotion();
 
-	String24 m_name;               // 0x58
-	String24 m_targetName;         // 0x70
-	cSplineObject* m_spline;      // 0x88
-	cGeneralMobile* m_target; // 0x8c
-	float m_length;               // 0x90
-	float m_distOffsetReal;              // 0x94
-	float m_distance; // 0x98 UNSURE-NAME: distance along the spline
-	unsigned int m_flags; // 0x9c UNSURE-NAME: 2 m_unk0xa0 set, 4 face along the spline, 8 m_unk0xa4 set, 0x10 keep offset, 0x80 stopped
+	String24 m_Name;               // 0x58
+	String24 m_TargetName;         // 0x70
+	cSplineObject* m_pSpline;      // 0x88
+	cGeneralMobile* m_pTarget; // 0x8c
+	float m_Length;               // 0x90
+	float m_DistOffsetReal;              // 0x94
+	float m_Distance; // 0x98 UNSURE-NAME: distance along the spline
+	unsigned int m_Flags; // 0x9c UNSURE-NAME: 2 m_unk0xa0 set, 4 face along the spline, 8 m_unk0xa4 set, 0x10 keep offset, 0x80 stopped
 	float m_unk0xa0;              // 0xa0
 	float m_unk0xa4;              // 0xa4
-	float m_offsetX; // 0xa8 UNSURE-NAME: sideways offset from the spline
-	float m_offsetY; // 0xac UNSURE-NAME
-	float m_startPercent; // 0xb0 UNSURE-NAME: start position, percent of the length
-	Vector m_initialOffset; // 0xb4 UNSURE-NAME: object position minus the spline start
+	float m_OffsetX; // 0xa8 UNSURE-NAME: sideways offset from the spline
+	float m_OffsetY; // 0xac UNSURE-NAME
+	float m_StartPercent; // 0xb0 UNSURE-NAME: start position, percent of the length
+	Vector m_InitialOffset; // 0xb4 UNSURE-NAME: object position minus the spline start
 	void SetVelocity(float); // no body on PC; return type assumed
 };
 

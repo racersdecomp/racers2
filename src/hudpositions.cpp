@@ -44,7 +44,7 @@ void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 	Language[0] = 0;
 
 	// PS2 compares all three setups here; the two empty cases cost no bytes on PC.
-	switch (gpRaceData->m_viewportSetup) {
+	switch (gpRaceData->ViewportSetup) {
 	case tViewportSingle:
 		break;
 	case tViewportHorizontal:
@@ -54,7 +54,7 @@ void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 		break;
 	}
 
-	switch (gpGameData->m_language) {
+	switch (gpGameData->m_Language) {
 	case tLanguageDanish:
 		strcpy(Language, " Danish");
 		break;
@@ -78,13 +78,13 @@ void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 		break;
 	}
 
-	sprintf(p_name.m_name, "game data\\HUD\\Positions\\HUD Positions%s%s.txt", SplitScreen, Language);
+	sprintf(p_name.Name, "game data\\HUD\\Positions\\HUD Positions%s%s.txt", SplitScreen, Language);
 }
 
 // FUNCTION: LEGORACERS2 0x42db40
 void cHUDPositions::ReadHUDPositionsFromFile(const sFileName& p_name)
 {
-	cFile file(p_name.m_name, tFileRead, 0);
+	cFile file(p_name.Name, tFileRead, 0);
 	int size = file.Size();
 	char* buf = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "HUD positions read-in");
 	file.Read(buf, size, 1);
@@ -117,17 +117,17 @@ void cHUDPositions::ReadHUDPositionsFromFile(const sFileName& p_name)
 					float value = ConvertStringToFloat(token);
 
 					if (count == 0) {
-						m_pos[index].m_x = value;
+						Pos[index].m_X = value;
 					}
 					else if (count == 1) {
-						m_pos[index].m_y = value;
+						Pos[index].m_Y = value;
 					}
 
 					count++;
 					continue;
 				}
 
-				m_flag[index] = strncmp(token, "POS", 3) == 0;
+				Flag[index] = strncmp(token, "POS", 3) == 0;
 				break;
 			}
 
@@ -175,5 +175,5 @@ float cHUDPositions::ConvertStringToFloat(const char* p_str)
 // FUNCTION: LEGORACERS2 0x42dd40
 sPoint* cHUDPositions::GetHUDPosition(int p_index)
 {
-	return (sPoint*) (m_pos + p_index);
+	return (sPoint*) (Pos + p_index);
 }
