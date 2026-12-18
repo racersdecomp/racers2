@@ -1780,15 +1780,6 @@ void cDirectionalLight::InitialiseObject()
 
 // 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
 
-// FUNCTION: LEGORACERS2 0x42a360
-void cAmbientLight::InitialiseObject()
-{
-	cObject::InitialiseObject();
-	if (GetControl().GetEditorSleepAll() == 0) {
-		SetLightInfo();
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x42a380
 void cSecondaryManager::FinishFrontEnd(int p_a)
 {

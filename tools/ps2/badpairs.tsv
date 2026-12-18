@@ -16,3 +16,13 @@
 0x5078c0	different class
 0x403900	folded return 0 body (ICF)
 0x473f00	PS2 cExplosionList::GetElement() takes no parameters; PC takes the pool (ret 4)
+0x4a63f0	PS2 pair is cMobilePhysics::SetOrientation; PC row is cAtomPhysics::SetRot (son284)
+0x4f59c0	PS2 pair is cBitmap::cBitmap(); PC row is cTGABitmap::ReleaseBitmap (son284)
+0x4a63b0	PS2 pair is cMobilePhysics::SetPosition (our inline SetPos); PC row is cAtomPhysics::SetPosition
+0x49a800	PS2 pair is the empty cApplication::RenderingOptions; PC row is the cLegoRacer2Application override
+0x4ba130	ICF-folded float getter; many owners
+0x4b1150	PS2 pair is the empty cSoundInterface::Restore; PC row is the cPS2SoundInterface override
+0x4b1020	PS2 pair is the empty cSoundInterface::Suspend; PC row is the cPS2SoundInterface override
+0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete
+0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor
+0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll

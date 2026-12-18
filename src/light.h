@@ -266,7 +266,14 @@ public:
 	{
 	}
 
-	void InitialiseObject(); // 0x42a360
+	// FUNCTION: LEGORACERS2 0x42a360
+	void InitialiseObject()
+	{
+		cObject::InitialiseObject();
+		if (GetControl().GetEditorSleepAll() == 0) {
+			SetLightInfo();
+		}
+	}
 
 	sInitAmbientLight m_desc; // 0x58
 };
