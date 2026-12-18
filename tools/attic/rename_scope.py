@@ -32,7 +32,7 @@ dynamic_cast else enum explicit extern false float for friend goto if inline int
 protected public register reinterpret_cast return short signed sizeof static static_cast struct switch template this
 throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while __int64 __int32
 __int16 __int8 __cdecl __stdcall __fastcall __declspec __asm _asm naked dllexport dllimport NULL'''.split())
-CLASS_HEAD = re.compile(r'\b(class|struct|union)\s+([A-Za-z_]\w*)\s*(?::([^{;]*))?$', re.S)
+CLASS_HEAD = re.compile(r'\b(class|struct|union)\s+(?:__declspec\s*\([^)]*\)\s*)?([A-Za-z_]\w*)\s*(?::([^{;]*))?$', re.S)
 ENUM_HEAD = re.compile(r'\benum\b[^;{}]*$', re.S)
 FUNC_HEAD = re.compile(r'(?:([A-Za-z_]\w*)\s*::\s*)?(~?[A-Za-z_]\w*|operator\s*\S+)\s*\([^;{}]*\)[^;{}]*$', re.S)
 
@@ -90,13 +90,16 @@ class Model:
         self.virt = collections.defaultdict(set)       # class -> names declared virtual in it
         self.bodies = []                               # (class or None, unqualified uses, set of them)
         self.access = collections.Counter()            # identifier -> member-access uses in the tree
+        # member-rename mode (sav36): offsets into the raw text, so a renamer can edit exactly
+        self.spans = collections.defaultdict(list)     # class -> [(path, body_lo, body_hi)] (inside the braces)
+        self.body_spans = []                           # (path, class or None, lo, hi) one per function definition
         for p, raw in texts.items():
             if not p.endswith(('.h', '.cpp', '.inl')):
                 continue
             t = blank(raw)
-            self._scan(t, 0, len(t), None)
+            self._scan(t, 0, len(t), None, p)
 
-    def _scan(self, t, lo, hi, cls):
+    def _scan(self, t, lo, hi, cls, path):
         """walk t[lo:hi] at one scope level: classes, function bodies, nested blocks"""
         i, last = lo, lo
         while i < hi:
@@ -111,34 +114,41 @@ class Model:
             head = t[last:i]
             end = match_brace(t, i)
             cm = CLASS_HEAD.search(head)
-            if cm and not FUNC_HEAD.search(head[cm.end(1):]) or (cm and cm.group(3) is not None and '(' not in head[cm.start():]):
+            tail = re.sub(r'__declspec\s*\([^)]*\)', ' ', head[cm.end(1):]) if cm else ''
+            if cm and not FUNC_HEAD.search(tail) or (cm and cm.group(3) is not None and '(' not in tail):
                 name = cm.group(2)
                 if cm.group(3):
                     for b in re.findall(r'(?:public|protected|private|virtual|\s)*([A-Za-z_]\w*)\s*(?:,|$)', cm.group(3).strip()):
                         if b not in KEYWORDS:
                             self.bases[name].append(b)
-                self._class_body(t, i + 1, end - 1, name)
+                self._class_body(t, i + 1, end - 1, name, path)
             elif ENUM_HEAD.search(head):
                 pass
             else:
-                fm = FUNC_HEAD.search(head)
+                hc = re.sub(r'(?m)^[ \t]*#[^\n]*', lambda _m: ' ' * len(_m.group(0)), head)
+                fm = None
+                for _x in FUNC_HEAD.finditer(hc):
+                    fm = _x
                 if fm:
                     owner = fm.group(1) or cls
                     unq, acc = uses_in(t, last + fm.start(), end)     # parameter list + body
                     self.bodies.append((owner, unq, set(unq)))
                     self.access.update(acc)
+                    self.body_spans.append((path, owner, last + fm.start(), end))
                 else:
                     # extern "C" {, an initialiser list `= { ... }`, or a block we do not understand: recurse flat
                     if re.search(r'=\s*$', head):
                         pass
                     else:
-                        self._scan(t, i + 1, end - 1, cls)
+                        self._scan(t, i + 1, end - 1, cls, path)
             i = end
             last = end
 
-    def _class_body(self, t, lo, hi, name):
+    def _class_body(self, t, lo, hi, name, path, register=True):
         i, last = lo, lo
         depth1 = []
+        if register:
+            self.spans[name].append((path, lo, hi))
         while i < hi:
             c = t[i]
             if c == '{':
@@ -146,20 +156,28 @@ class Model:
                 end = match_brace(t, i)
                 cm = CLASS_HEAD.search(head)
                 if cm:
-                    self._class_body(t, i + 1, end - 1, cm.group(2))      # nested class: its own scope
+                    self._class_body(t, i + 1, end - 1, cm.group(2), path)      # nested class: its own scope
                     depth1.append(head[:cm.start()])
+                elif re.search(r'\b(?:union|struct|class)\s*$', re.sub(r'__declspec\s*\([^)]*\)', ' ', head)):
+                    # anonymous aggregate: its members are members of this class (no scope of their own)
+                    self._class_body(t, i + 1, end - 1, name, path, register=False)
+                    depth1.append(head)
                 elif ENUM_HEAD.search(head):
                     # enumerators are class-scope names
                     self.decl[name].update(IDENT.findall(re.sub(r'=[^,}]*', '', t[i + 1:end - 1])))
                     depth1.append(head)
                 else:
                     depth1.append(head)
-                    fm = FUNC_HEAD.search(head)
+                    hc = re.sub(r'(?m)^[ \t]*#[^\n]*', lambda _m: ' ' * len(_m.group(0)), head)
+                    fm = None
+                    for _x in FUNC_HEAD.finditer(hc):
+                        fm = _x
                     if fm:
                         self._member_decl(name, head)
                         unq, acc = uses_in(t, last + fm.start(), end)
                         self.bodies.append((name, unq, set(unq)))
                         self.access.update(acc)
+                        self.body_spans.append((path, name, last + fm.start(), end))
                 i = end
                 last = end
                 continue

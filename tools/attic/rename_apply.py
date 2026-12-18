@@ -36,7 +36,9 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import rename_scope
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STAGE_KIND = {'a': 'global', 'b': 'class', 'c': 'func', 'd': 'vfunc', 'e': 'member'}
 PH = re.compile(r'^(FUN_[0-9a-fA-F]{8}|VTable0x[0-9a-fA-F]+|[cs]Unk\w*|cGmObj\w*|sFeObj\w*|g_unk\w*|s_[0-9a-f]{6}'
                 r'|m_unk\w*|\w*0x[0-9a-fA-F]+\w*)$')
@@ -102,19 +104,25 @@ def func_region(text, addr):
 
 
 def load_applied(path):
-    """the committed record of renames already in src (tools/rename_applied.tsv): {old: new} for tokens and
-    {unit:0xaddr:old: new} for function-scoped statics. Lines: `label<TAB>old<TAB>new`, `#` comments."""
-    tok, scoped = {}, {}
+    """the committed record of renames already in src (tools/rename_applied.tsv): {old: new} for tokens,
+    {unit:0xaddr:old: new} for function-scoped statics and {header.h:Class::old: new} for member renames.
+    Lines: `label<TAB>old<TAB>new`, `#` comments."""
+    tok, scoped, members = {}, {}, {}
     if path and os.path.exists(path):
         for ln in open(path, encoding='utf-8'):
             ln = ln.rstrip('\n')
             if not ln or ln.startswith('#'):
                 continue
             f = ln.split('\t')
-            if len(f) != 3:
+            if len(f) < 3:
                 continue
-            (scoped if ':0x' in f[1] else tok)[f[1]] = f[2]
-    return tok, scoped
+            if ':0x' in f[1]:
+                scoped[f[1]] = f[2]
+            elif '::' in f[1]:
+                members[f[1]] = f[2]
+            else:
+                tok[f[1]] = f[2]
+    return tok, scoped, members
 
 
 def plan(rows, stages, tier, held=None, applied=None, applied_scoped=None):
@@ -194,8 +202,8 @@ def plan(rows, stages, tier, held=None, applied=None, applied_scoped=None):
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument('table')
-    ap.add_argument('--stages', required=True)
+    ap.add_argument('table', nargs='?')
+    ap.add_argument('--stages')
     ap.add_argument('--tier', default='A')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--src', default=os.path.join(ROOT, 'src'))
@@ -209,15 +217,28 @@ def main(argv):
                     'applied rows are skipped, chains refused')
     ap.add_argument('--record', metavar='LABEL',
                     help='with --applied and not --dry-run: append this run\'s renames to the record under LABEL')
+    ap.add_argument('--members', metavar='MANIFEST',
+                    help='member-rename mode: apply the class-scoped member manifest (sav35) instead of a token table '
+                         '(rows: header, class, current_member, new_member, basis, flags, evidence)')
+    ap.add_argument('--fix-log', metavar='BUILD_LOG',
+                    help='with --members: rename the remaining member sites a VC6 build log reports '
+                         '(C2039/C2065/C2614), using the manifest for the class each site binds to')
+    ap.add_argument('--record-complete', action='store_true',
+                    help='with --members --applied: append every manifest row that is fully applied in the tree (the '
+                         'class body no longer declares the old name and declares the new one) under --record')
     a = ap.parse_args(argv)
-    rows = load(a.table)
+    rows = load(a.table) if a.table else []
     held = {}
     if a.hold:
         for ln in open(a.hold, encoding='utf-8'):
             t = ln.split('#')[0].strip()
             if t:
                 held[t] = ln.partition('#')[2].strip()
-    applied, applied_scoped = load_applied(a.applied)
+    applied, applied_scoped, applied_members = load_applied(a.applied)
+    if a.members:
+        return member_mode(a, applied_members)
+    if not a.stages:
+        ap.error('--stages is required outside --members mode')
     token_map, scoped, coll, skipped = plan(rows, a.stages, a.tier, held, applied, applied_scoped)
     files = sorted(f for f in os.listdir(a.src) if f.endswith(('.cpp', '.h', '.inl')) and f != 'stubs_auto.cpp')
     paths = [os.path.join(a.src, f) for f in files] + [os.path.join(ROOT, 'tools', 'stub_addresses.txt')]
@@ -441,6 +462,822 @@ def main(argv):
                     fo.write('%s\t%s\t%s\n' % (a.record, o, token_map[o]))
                 for unit, addr, old, new in scoped:
                     fo.write('%s\t%s:0x%x:%s\t%s\n' % (a.record, unit, addr, old, new))
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------
+# member renames (sav36): the sav35 manifest, applied class-scoped. A bare member token is not
+# unique (m_active is in dozens of classes), so every edit is decided by the class it binds to:
+#   - the declaration and everything inside that class's own body in the manifest header
+#     (inline bodies, init lists, default arguments, member initialisers);
+#   - unqualified uses inside member-function bodies of the class and its subclasses (a local or
+#     parameter with the member's name is renamed with it, which keeps every binding);
+#   - `Class::old` for the class and its subclasses;
+#   - `obj.old` / `obj->old` when obj's declared type (a local, a parameter) is that class or a
+#     subclass; what these heuristics miss is renamed from the compiler's own errors (--fix-log:
+#     VC6 C2039 names the class a member access failed in, C2065 the enclosing member body).
+# Rows whose new name collides in scope (member / method / type / macro / local / parameter) are
+# skipped. Applied rows are recorded in tools/rename_applied.tsv as `header.h:Class::old<TAB>new`,
+# so a re-run on another branch skips them and repairs the remaining sites from its build log.
+# ---------------------------------------------------------------------------------------------
+
+def load_manifest(path):
+    rows, cols = [], None
+    for ln in open(path, encoding='utf-8'):
+        ln = ln.rstrip('\r\n')
+        if not ln:
+            continue
+        if cols is None:
+            cols = ln.split('\t')
+            continue
+        r = dict(zip(cols, ln.split('\t')))
+        r.setdefault('flags', '')
+        rows.append(r)
+    return rows
+
+
+def member_key(r):
+    return '%s:%s::%s' % (r['header'], r['class'], r['current_member'])
+
+
+def tok_in_spans(ctx, header, cls, tok):
+    """the class body of cls in `header` contains the whole-word token tok"""
+    rx = re.compile(r'\b%s\b' % re.escape(tok))
+    for p, lo, hi in ctx.model.spans.get(cls, ()):
+        if os.path.basename(p) == header and rx.search(ctx.masked[p][lo:hi]):
+            return True
+    return False
+
+
+class MemberCtx:
+    """the tree's class scopes, function bodies and local types, indexed once for the manifest."""
+
+    IDENT = re.compile(r'[A-Za-z_]\w*')
+    DECL = re.compile(r'\b([A-Za-z_]\w*)\s*(?:\*+|&)*\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?=[;=,()])')
+
+    def __init__(self, texts):
+        self.texts = texts
+        self.rename_lookup = {}                            # (class, stale old) -> new, set by the fix-log mode
+        self.paths = sorted(p for p in texts if p.endswith(('.h', '.cpp', '.inl')))
+        self.masked = {p: rename_scope.blank(texts[p]) for p in self.paths}
+        self.model = rename_scope.Model(texts)
+        self.alias = {}
+        for m in self.masked.values():
+            for mo in re.finditer(r'\btypedef\s+(?:class\s+|struct\s+)?([A-Za-z_]\w*)\s*(?:<[^;>]*>)?\s+([A-Za-z_]\w*)\s*;', m):
+                self.alias[mo.group(2)] = mo.group(1)
+        if self.alias:                              # resolve typedef'd bases (sSaveData = sSaveDataT<sSaveRecord>)
+            for c in list(self.model.bases):
+                self.model.bases[c] = [self.alias.get(b, b) for b in self.model.bases[c]]
+        self.macros = set()
+        for m in self.masked.values():
+            self.macros |= set(re.findall(r'^\s*#\s*define\s+([A-Za-z_]\w*)', m, re.M))
+        self.macro_defs = {}                              # macro -> (path, body lo, body hi)
+        for p, m in self.masked.items():
+            for mo in re.finditer(r'^\s*#\s*define\s+([A-Za-z_]\w*)(.*)$', m, re.M):
+                self.macro_defs[mo.group(1)] = (p, mo.start(2), mo.end(2))
+        self.classes = set(self.model.spans)
+        self.desc = collections.defaultdict(set)   # class -> every subclass
+        for c in self.classes:
+            for anc in self.model.chain(c)[1:]:
+                self.desc[anc].add(c)
+        self.fn_uses = []                          # per body: ({unq tok: [pos]}, [(var, tok, pos)])
+        self.fn_types = []                         # per body: {var: {type}}
+        self.access_index = collections.defaultdict(list)   # tok -> [(body i, var, pos)]
+        for i, (p, owner, lo, hi) in enumerate(self.model.body_spans):
+            unq, acc = self._scan_body(p, lo, hi)
+            self.fn_uses.append((unq, acc))
+            self.fn_types.append(self._scan_types(p, lo, hi))
+            for var, tok_, pos in acc:
+                self.access_index[tok_].append((i, var, pos))
+        self.owner_bodies = collections.defaultdict(list)    # class -> [body i]
+        for i, (p, owner, lo, hi) in enumerate(self.model.body_spans):
+            self.owner_bodies[owner].append(i)
+        self._bodies_cache = {}
+        self._nearest_cache = {}
+        self.qual_index = collections.defaultdict(list)      # (class, tok) -> [(path, pos)]
+        for p, m in self.masked.items():
+            for mo in re.finditer(r'\b([A-Za-z_]\w*)\s*::\s*([A-Za-z_]\w*)\b', m):
+                self.qual_index[(mo.group(1), mo.group(2))].append((p, mo.start(2)))
+        # scope tree per file: a token belongs to the innermost class / function span around it
+        ents = collections.defaultdict(list)
+        for name, lst in self.model.spans.items():
+            for (p, lo, hi) in lst:
+                ents[p].append((lo, hi, ('c', name, p, lo)))
+        for i, (p, owner, lo, hi) in enumerate(self.model.body_spans):
+            ents[p].append((lo, hi, ('f', i)))
+        self.children = collections.defaultdict(list)
+        for p, lst in ents.items():
+            lst.sort(key=lambda x: (x[0], -x[1]))
+            stack = []
+            for lo, hi, key in lst:
+                while stack and (stack[-1][1] < lo or (stack[-1][0] == lo and stack[-1][1] == hi)):
+                    stack.pop()
+                if stack:
+                    self.children[stack[-1][2]].append((lo, hi))
+                stack.append((lo, hi, key))
+        for k in self.children:
+            self.children[k].sort()
+        self._mt_cache = {}
+        self._macro_type_cache = {}
+        self.member_types = collections.defaultdict(dict)   # class -> {member: declared type}
+        for name, lst in self.model.spans.items():
+            for p, lo, hi in lst:
+                self._collect_member_types(name, self.masked[p], lo, hi)
+        self.fn_returns = collections.defaultdict(set)      # function name -> {return type}
+        for p, owner, lo, hi in self.model.body_spans:
+            m = self.masked[p]
+            nm = re.match(r'(~?\w+)', m[lo:])
+            if not nm:
+                continue
+            mm = re.search(r'([A-Za-z_]\w*)\s*(?:\*+|&)*\s*$', m[max(0, lo - 160):lo])
+            if mm:
+                t = self.alias.get(mm.group(1), mm.group(1))
+                if t in self.classes:
+                    self.fn_returns[nm.group(1)].add(t)
+        self.global_types = collections.defaultdict(set)  # file-scope variable -> {type}
+        for p, m in self.masked.items():
+            depth = 0
+            for mo in re.finditer(r'[{};]|\b(?:extern\s+)?([A-Za-z_]\w*)\s*(?:\*+|&)*\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?=[;=(])', m):
+                s = mo.group(0)
+                if s == '{':
+                    depth += 1
+                elif s == '}':
+                    depth = max(0, depth - 1)
+                elif depth == 0 and mo.group(1):
+                    t = self.alias.get(mo.group(1), mo.group(1))
+                    if t in self.classes:
+                        self.global_types[mo.group(2)].add(t)
+            # function declarations / prototypes: return type -> the callee's type
+            for mo in re.finditer(r'\b([A-Za-z_]\w*)\s*(?:\*+|&)*\s+(\w+)\s*\([^;{}]*\)\s*;', m):
+                t = self.alias.get(mo.group(1), mo.group(1))
+                if t in self.classes:
+                    self.fn_returns[mo.group(2)].add(t)
+
+    def _collect_member_types(self, name, t, lo, hi):
+        i, last = lo, lo
+        while i < hi:
+            c = t[i]
+            if c == '{':
+                end = rename_scope.match_brace(t, i)
+                head = t[last:i]
+                if re.search(r'\b(?:union|struct|class)\s*$', head.strip()):
+                    self._collect_member_types(name, t, i + 1, end - 1)   # anonymous aggregate: same class
+                i = end
+                last = end
+                continue
+            if c == ';':
+                s = re.sub(r'\b(?:public|protected|private)\s*:', ' ', t[last:i])
+                if '(' not in s or re.search(r'\(\s*\*', s):        # data member (or function pointer)
+                    s = re.sub(r'\[[^\]]*\]|:\s*\d+|=[^,;]*', ' ', s)
+                    for part in s.split(','):
+                        ids = [x for x in self.IDENT.findall(part) if x not in rename_scope.KEYWORDS]
+                        if len(ids) >= 2:
+                            self.member_types[name][ids[-1]] = ids[-2]
+                last = i + 1
+            i += 1
+
+    def member_type(self, cls, tok):
+        """declared type of member tok of cls (nearest declaration in the chain), or None"""
+        if not cls:
+            return None
+        k = (cls, tok)
+        if k not in self._mt_cache:
+            r = None
+            for c in self.model.chain(cls):
+                if tok in self.member_types.get(c, {}):
+                    r = self.alias.get(self.member_types[c][tok], self.member_types[c][tok])
+                    break
+            self._mt_cache[k] = r
+        return self._mt_cache[k]
+
+    def line_accesses(self, p, line_lo, line_hi, owner, local_types=None, ret_cur=False):
+        """[(pos, ident, receiver type or None)] for every `x.ident` / `x->ident` on the line"""
+        m = self.masked[p]
+        local_types = local_types or {}
+        out = []
+        cur = owner
+        prev = None
+        br_stack = []
+        stack = []                     # (type before the '(', position of the '(')
+        cast_lock = False
+        tok_re = re.compile(r'[A-Za-z_]\w*|\d+|->|::|[.\[\]()=,;{}*&]')
+        for mo in tok_re.finditer(m, line_lo, line_hi):
+            tok = mo.group(0)
+            pos = mo.start()
+            if tok in ('.', '->', '::'):
+                prev = tok
+                continue
+            if tok == '[':
+                br_stack.append(cur)
+                continue
+            if tok == ']':
+                if br_stack:
+                    cur = br_stack.pop()
+                continue
+            if tok == '(':
+                if prev and prev not in ('.', '->', '::', ')', ']', '('):
+                    rt = self.fn_returns.get(prev)
+                    t = next(iter(rt)) if rt and len(rt) == 1 else None
+                    stack.append((t, pos, 'call'))
+                    cur = t
+                else:
+                    stack.append((cur, pos, 'group'))
+                prev = '('
+                continue
+            if tok == ')':
+                if stack:
+                    t, opos, kind = stack.pop()
+                    seg = m[opos + 1:pos]
+                    cm = re.match(r'\s*([A-Za-z_]\w*)\s*(?:\*+|&)+\s*$', seg)
+                    if cm:
+                        cur = self.alias.get(cm.group(1), cm.group(1))     # cast
+                        cast_lock = True
+                    elif kind == 'call':
+                        cur = t
+                    # grouping keeps the expression's value
+                prev = ')'
+                continue
+            if tok in ('=', ',', ';', '{', '}'):
+                cur, prev, cast_lock = owner, None, False
+                continue
+            if not (tok[0].isalpha() or tok[0] == '_'):
+                prev = tok
+                continue
+            if cast_lock and prev == ')':
+                prev = tok                     # `(Type*) expr` keeps Type
+                continue
+            if prev in ('.', '->'):
+                out.append((pos, tok, cur))
+                nt = self.member_type(cur, tok)
+                if nt is None and cur:
+                    for c in self.model.chain(cur):
+                        nn = self.rename_lookup.get((c, tok))
+                        if nn:
+                            nt = self.member_type(cur, nn)
+                            break
+                cur = nt
+            elif prev == '::':
+                cur = tok if tok in self.classes else None
+            else:
+                t = self.local_type(local_types, tok, pos)
+                if t is None:
+                    t = self.macro_type(tok)
+                if t is None:
+                    g = self.global_types.get(tok)
+                    t = next(iter(g)) if g and len(g) == 1 else None
+                if t is None and owner:
+                    t = self.member_type(owner, tok)
+                if t is None and tok in self.classes:
+                    t = tok
+                cur = self.alias.get(t, t) if t else None
+            prev = tok
+        return (out, cur) if ret_cur else out
+
+    def macro_type(self, name):
+        """the type an object-like macro's body evaluates to (#define FE_NET gTheGameManager.pNetControl)"""
+        if name in self._macro_type_cache:
+            return self._macro_type_cache[name]
+        self._macro_type_cache[name] = None           # recursion guard
+        r = None
+        md = self.macro_defs.get(name)
+        if md and md[2] - md[1] < 400:
+            _, r = self.line_accesses(md[0], md[1], md[2], None, None, ret_cur=True)
+        self._macro_type_cache[name] = r
+        return r
+
+    def innermost(self, key, pos):
+        """True when pos lies in span `key` and in none of its direct children"""
+        ch = self.children.get(key)
+        if not ch:
+            return True
+        import bisect
+        i = bisect.bisect_right(ch, (pos, float('inf'))) - 1
+        return not (i >= 0 and ch[i][0] <= pos < ch[i][1])
+
+    def bodies_for(self, C):
+        """body indices of C and every subclass"""
+        r = self._bodies_cache.get(C)
+        if r is None:
+            idx = set(self.owner_bodies.get(C, ()))
+            for d in self.desc.get(C, ()):
+                idx.update(self.owner_bodies.get(d, ()))
+            r = self._bodies_cache[C] = tuple(sorted(idx))
+        return r
+
+    def nearest(self, cls, tok):
+        """the class in cls's chain (cls first) that declares tok; a use `obj.tok` binds to it"""
+        k = (cls, tok)
+        if k not in self._nearest_cache:
+            r = None
+            for c in self.model.chain(cls):
+                if tok in self.model.decl.get(c, ()):
+                    r = c
+                    break
+            self._nearest_cache[k] = r
+        return self._nearest_cache[k]
+
+    def _scan_body(self, p, lo, hi):
+        m = self.masked[p]
+        unq, acc = collections.defaultdict(list), []
+        for mo in self.IDENT.finditer(m, lo, hi):
+            s = mo.group(0)
+            if s in rename_scope.KEYWORDS:
+                continue
+            j = mo.start() - 1
+            while j >= lo and m[j] in ' \t\r\n':
+                j -= 1
+            var = None
+            if j >= lo and m[j] == '.':
+                var = self._prev_ident(m, j - 1, lo)
+            elif j >= lo and m[j] == '>' and j > lo and m[j - 1] == '-':
+                var = self._prev_ident(m, j - 2, lo)
+            elif j >= lo and m[j] == ':' and j > lo and m[j - 1] == ':':
+                continue                     # X::name: qualified, handled by the Class::old pass
+            if var is not None:
+                acc.append((var, s, mo.start()))
+            else:
+                unq[s].append(mo.start())
+        return unq, acc
+
+    @staticmethod
+    def _prev_ident(m, j, lo):
+        while j >= lo and m[j] in ' \t\r\n':
+            j -= 1
+        k = j
+        while k >= lo and (m[k].isalnum() or m[k] == '_'):
+            k -= 1
+        return m[k + 1:j + 1]
+
+    def _scan_types(self, p, lo, hi):
+        out = collections.defaultdict(list)
+        m = self.masked[p]
+        for mo in self.DECL.finditer(m, lo, hi):
+            t, name = mo.group(1), mo.group(2)
+            t = self.alias.get(t, t)
+            if t not in self.classes:
+                continue
+            out[name].append((mo.start(2), t))
+            # `sPoint pos, size;` - further declarators share the type
+            pos = mo.end()
+            while pos < hi and m[pos] == ',':
+                mo2 = re.match(r',\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?=[,;)])', m[pos:hi])
+                if not mo2:
+                    break
+                out[mo2.group(1)].append((pos + 1, t))
+                pos += mo2.end()
+        return dict(out)
+
+    @staticmethod
+    def local_type(local_types, var, pos):
+        """the type of var in scope at pos: the last declaration before it"""
+        best = None
+        for dpos, t in (local_types or {}).get(var, ()):
+            if dpos <= pos:
+                best = t
+        return best
+
+
+def member_collisions(ctx, r, cmap):
+    h, C, old, new = r['header'], r['class'], r['current_member'], r['new_member']
+    why = []
+    chain = ctx.model.chain(C)
+    near = set(chain) | ctx.desc.get(C, set())
+    decl = ctx.model.decl
+    for X in sorted(near):
+        if new in decl.get(X, ()):
+            other = cmap.get((X, new))
+            if other is None:
+                why.append('COLL-MEMBER %s::%s already declared' % (X, new))
+            elif other == new and X != C:
+                why.append('COLL-MEMBER %s::%s is another row to the same name' % (X, new))
+    if new in ctx.macros:
+        why.append('COLL-MACRO %s is a #define' % new)
+    if new in ctx.classes:
+        why.append('COLL-TYPE %s is a class name' % new)
+    for i in ctx.bodies_for(C):
+        owner = ctx.model.body_spans[i][1]
+        unq = ctx.fn_uses[i][0]
+        if old in unq and new in unq:
+            why.append('COLL-LOCAL %s body uses %s and %s' % (owner, old, new))
+            break
+    return why
+
+
+def member_plan(ctx, rows, applied):
+    """-> (rows to apply, [(row, reason)]) ; a fixed point: a row dropped for a collision can free another"""
+    skips, pend = [], []
+    for r in rows:
+        old, new = r['current_member'], r['new_member']
+        if r['flags']:
+            skips.append((r, 'FLAG ' + r['flags']))
+            continue
+        if r['basis'] == 'KEEP-PLACEHOLDER':
+            skips.append((r, 'PLACEHOLDER'))
+            continue
+        if old == new:
+            skips.append((r, 'NOCHANGE'))
+            continue
+        po, pn = tok_in_spans(ctx, r['header'], r['class'], old), tok_in_spans(ctx, r['header'], r['class'], new)
+        if not po:
+            skips.append((r, 'ALREADY in tree' if pn else 'NOTFOUND in header'))
+            continue
+        if member_key(r) in applied and applied[member_key(r)] != new:
+            skips.append((r, 'CHAIN record has %s -> %s' % (member_key(r), applied[member_key(r)])))
+            continue
+        pend.append(r)
+    for _ in range(20):
+        cmap = {}
+        split = set()
+        seen_new = collections.Counter()
+        for r in pend:
+            k = (r['class'], r['current_member'])
+            if k in cmap and cmap[k] != r['new_member']:
+                split.add(k)
+            cmap.setdefault(k, r['new_member'])
+            seen_new[(r['class'], r['new_member'])] += 1
+        for k in split:
+            cmap[k] = None
+        dropped = []
+        for r in pend:
+            why = member_collisions(ctx, r, cmap)
+            if cmap.get((r['class'], r['current_member']), 0) is None:
+                why.append('COLL-SPLIT two rows rename %s::%s differently' % (r['class'], r['current_member']))
+            if seen_new[(r['class'], r['new_member'])] > 1:
+                why.append('COLL-DUP two rows -> %s::%s' % (r['class'], r['new_member']))
+            if why:
+                dropped.append((r, '; '.join(why)))
+        if not dropped:
+            return pend, skips, cmap
+        for r, why in dropped:
+            skips.append((r, why))
+            pend.remove(r)
+    return pend, skips, cmap
+
+
+def member_edits(ctx, r, cmap):
+    h, C, old, new = r['header'], r['class'], r['current_member'], r['new_member']
+
+    def target(cls):
+        """the new name for an `old` use binding in cls's scope (None: that declaration has no row)"""
+        return cmap.get((ctx.nearest(cls, old), old))
+
+    out = []
+    # A) the class body in the manifest header: tokens at class scope or directly in it
+    #    (inline bodies are handled by the C pass; a nested class by its own row)
+    for p, lo, hi in ctx.model.spans.get(C, ()):
+        if os.path.basename(p) != h:
+            continue
+        tgt = target(C)
+        if tgt is None:
+            continue
+        key = ('c', C, p, lo)
+        for mo in re.finditer(r'\b%s\b' % re.escape(old), ctx.masked[p][lo:hi]):
+            s, e = lo + mo.start(), lo + mo.end()
+            if not ctx.innermost(key, s):
+                continue
+            j = s - 1
+            while j >= 0 and ctx.masked[p][j] in ' \t':
+                j -= 1
+            if j >= 0 and ctx.masked[p][j] in '.:':
+                continue                     # obj.old / X::old at class scope: the other passes decide
+            out.append((p, s, e, tgt))
+    # B) Class::old: qualified lookup starts at the named class
+    for X in [C] + sorted(ctx.desc.get(C, ())):
+        for p, pos in ctx.qual_index.get((X, old), ()):
+            tgt = target(X)
+            if tgt is not None:
+                out.append((p, pos, pos + len(old), tgt))
+    # C) unqualified / this-> uses in member bodies of the class and its subclasses
+    for i in ctx.bodies_for(C):
+        p, owner, lo, hi = ctx.model.body_spans[i]
+        tgt = target(owner)
+        if tgt is None:
+            continue
+        unq, acc = ctx.fn_uses[i]
+        for pos in unq.get(old, ()):
+            if ctx.innermost(('f', i), pos):
+                out.append((p, pos, pos + len(old), tgt))
+        for var, tok, pos in acc:
+            if tok == old and var == 'this' and ctx.innermost(('f', i), pos):
+                out.append((p, pos, pos + len(old), tgt))
+    # D) typed member accesses anywhere: obj.old / obj->old with obj's declared type
+    for i, var, pos in ctx.access_index.get(old, ()):
+        p, owner, lo, hi = ctx.model.body_spans[i]
+        t = MemberCtx.local_type(ctx.fn_types[i], var, pos)
+        tgt = target(t) if t else None
+        if tgt is not None:
+            out.append((p, pos, pos + len(old), tgt))
+    return out
+
+
+def member_record(a, ctx, rows, applied_members):
+    """--record-complete: append every row whose declaration is already at the new name in the tree"""
+    if not a.applied or not a.record:
+        print('record-complete needs --applied FILE and --record LABEL')
+        return 1
+    done, skip = [], collections.Counter()
+    for r in rows:
+        if r['flags'] or r['basis'] == 'KEEP-PLACEHOLDER' or r['current_member'] == r['new_member']:
+            skip['not a rename'] += 1
+            continue
+        if r['new_member'] in ctx.model.decl.get(r['class'], ()) and \
+                r['current_member'] not in ctx.model.decl.get(r['class'], ()):
+            if applied_members.get(member_key(r)) == r['new_member']:
+                skip['already recorded'] += 1
+                continue
+            done.append(r)
+        else:
+            skip['not complete'] += 1
+    if not a.dry_run:
+        with open(a.applied, 'a', encoding='utf-8', newline='\n') as fo:
+            for r in done:
+                fo.write('%s\t%s\t%s\n' % (a.record, member_key(r), r['new_member']))
+    print('record-complete: %d rows recorded under %s, %d skipped %s' % (len(done), a.record, sum(skip.values()), dict(skip)))
+    return 0
+
+
+ERR = re.compile(r"^(?P<file>[^(\n]+)\((?P<line>\d+)\)\s*:\s*(?:fatal\s+)?error\s+(?P<code>C\d+)\s*:\s*"
+                 r"'(?P<a>[^']*)'\s*(?::\s*(?P<rest>.*))?$")
+
+
+def member_binding(ctx, by_class, rt, ident):
+    """(class the use binds to, its new name or None) for `rt.ident`; stale (already renamed) names map back
+    through the row that produced them."""
+    if not rt:
+        return None, None
+    for c in ctx.model.chain(rt):
+        rows = by_class.get(c, {})
+        if ident in rows:
+            return c, rows[ident]['new_member']
+        if ident in ctx.model.decl.get(c, ()):
+            return c, None                      # declared here and not renamed: leave it
+    olds = {r['current_member'] for rr in by_class.values() for r in rr.values() if r['new_member'] == ident}
+    for c in ctx.model.chain(rt):
+        rows = by_class.get(c, {})
+        hit = [o for o in olds if o in rows]
+        if len(hit) == 1:
+            return c, rows[hit[0]]['new_member']
+    # last resort: a stale name from an older bare-token rename, matched case- and m_-insensitively
+    low = ident.lower()
+    if low.startswith('m_'):
+        low = low[2:]
+    low = low.replace('_', '')
+    hits = []
+    for c in ctx.model.chain(rt):
+        for d in ctx.model.decl.get(c, ()):
+            dl = d.lower()[2:] if d.lower().startswith('m_') else d.lower()
+            if dl.replace('_', '') == low:
+                hits.append((c, d))
+        if hits:
+            break
+    if len(hits) == 1:
+        return hits[0]
+    return None, None
+
+
+def member_fix_log(a, ctx, rows, applied):
+    """rename the member sites a VC6 build log still reports (the declaration is already renamed)"""
+    by_class = collections.defaultdict(dict)     # class -> old -> row
+    for r in rows:
+        if r['flags'] or r['current_member'] == r['new_member']:
+            continue
+        by_class[r['class']].setdefault(r['current_member'], r)
+    paths = {os.path.normcase(os.path.abspath(p)): p for p in ctx.paths}
+    ctx.rename_lookup = {(c, o): r['new_member'] for c, d in by_class.items() for o, r in d.items()}
+    edits = collections.defaultdict(dict)
+    unresolved = collections.Counter()
+    for ln in open(a.fix_log, encoding='latin-1', errors='replace'):
+        mo = ERR.match(ln.rstrip('\r\n'))
+        if not mo:
+            continue
+        code, ident = mo.group('code'), mo.group('a')
+        cls = None
+        if code == 'C2614':                      # 'cFoo' : illegal member initialization: 'm_x' is not a base or member
+            cls = ident
+            mm = re.search(r"'([A-Za-z_]\w*)'", mo.group('rest') or '')
+            ident = mm.group(1) if mm else None
+        elif code == 'C2039':                    # 'm_x' : is not a member of 'cFoo'
+            mm = re.search(r"is not a member of '([^']+)'", mo.group('rest') or '')
+            cls = re.sub(r'<.*', '', mm.group(1).split('::')[-1]).strip() if mm else None
+        elif code not in ('C2065', 'C2411'):
+            continue
+        if not ident:
+            continue
+        key = paths.get(os.path.normcase(os.path.abspath(mo.group('file').strip())))
+        if not key:
+            unresolved['file not in tree: ' + mo.group('file').strip()] += 1
+            continue
+        off = sum(len(x) + 1 for x in ctx.masked[key].split('\n')[:int(mo.group('line')) - 1])
+        line_lo = off
+        line_hi = ctx.masked[key].find('\n', off)
+        line_hi = len(ctx.masked[key]) if line_hi < 0 else line_hi
+        owner, bidx = None, None
+        for bi, (p, o, lo, hi) in enumerate(ctx.model.body_spans):
+            if p == key and lo <= line_hi and hi >= off:
+                owner, bidx = o, bi
+                break
+        if owner is None:
+            q = re.findall(r'([A-Za-z_]\w*)\s*::\s*(?:~?[A-Za-z_]\w*|operator\s*\S+)\s*\(', ctx.masked[key][:off])
+            if q:
+                owner = q[-1]
+            else:
+                q = re.findall(r'([A-Za-z_]\w*)\s*::', ctx.masked[key][line_lo:line_hi])
+                if q:
+                    owner = q[0]
+        if owner is None:
+            for c, lst in ctx.model.spans.items():
+                if any(p == key and lo <= off <= hi for p, lo, hi in lst):
+                    owner = c
+                    break
+        cand = None
+        probe = cls or owner
+        if probe:
+            for c in ctx.model.chain(probe):
+                if ident in by_class.get(c, {}):
+                    cand = by_class[c][ident]
+                    break
+        m = ctx.masked[key]
+        rx = re.compile(r'\b%s\b' % re.escape(ident))
+        epath = key
+        region_lo, region_hi = line_lo, line_hi
+        if not rx.search(m, line_lo, line_hi):
+            if bidx is not None:
+                blo, bhi = ctx.model.body_spans[bidx][2], ctx.model.body_spans[bidx][3]
+                b = m.find('{', blo)             # ctor error reported at the body brace: search its init list
+                if b >= 0 and off <= b:
+                    region_lo, region_hi = blo, b
+            if region_lo == line_lo:
+                # macro expansion: follow the ident into a macro body used on this line
+                for mtok in re.findall(r'[A-Za-z_]\w*', m[line_lo:line_hi]):
+                    md = ctx.macro_defs.get(mtok)
+                    if md and re.search(r'\b%s\b' % re.escape(ident), ctx.masked[md[0]][md[1]:md[2]]):
+                        epath, region_lo, region_hi = md
+                        m = ctx.masked[epath]
+                        owner, bidx = None, None
+                        break
+        elif bidx is not None:
+            # one proven use: every use of the same binding in this function is wrong too
+            region_lo, region_hi = ctx.model.body_spans[bidx][2], ctx.model.body_spans[bidx][3]
+        # every occurrence in the region with the class it binds to
+        occs, seen = [], set()
+        for pos, tok, rt in ctx.line_accesses(epath, region_lo, region_hi, owner, ctx.fn_types[bidx] if bidx is not None else None):
+            if tok != ident:
+                continue
+            seen.add(pos)
+            B, t = member_binding(ctx, by_class, rt, ident)
+            occs.append((pos, B, t))
+        for mo2 in rx.finditer(m, region_lo, region_hi):
+            pos = mo2.start()
+            if pos in seen:
+                continue
+            j = pos - 1
+            while j >= region_lo and m[j] in ' \t':
+                j -= 1
+            if j >= region_lo and (m[j] == '.' or (m[j] == '>' and m[j - 1] == '-')):
+                occs.append((pos, None, None))
+                continue
+            if j >= line_lo and m[j] == ':':
+                q = re.search(r'([A-Za-z_]\w*)\s*$', m[max(region_lo, j - 80):j])
+                B, t = member_binding(ctx, by_class, q.group(1) if q else None, ident)
+                occs.append((pos, B, t))
+                continue
+            B, t = member_binding(ctx, by_class, owner or cls, ident)
+            occs.append((pos, B, t))
+        if cls:
+            keep = [o for o in occs if o[1] and o[1] in ctx.model.chain(cls)]
+        else:
+            keep = occs
+        chosen = [(pos, t) for pos, B, t in keep if t]
+        if chosen:
+            for pos, t in chosen:
+                edits[epath][pos] = (pos + len(ident), t)
+            continue
+        if not cand:
+            unresolved['%s:%s (class %s)' % (os.path.basename(key), ident, probe or '?')] += 1
+            continue
+        new = cand['new_member']
+        hits = list(rx.finditer(m, region_lo, region_hi))
+        if len(hits) > 1:
+            # one old name with exactly one row in the whole manifest: every member-access hit binds to it
+            same = [r for r in rows if not r['flags'] and r['current_member'] == ident and r['new_member'] != ident]
+            if len(same) == 1 and all(h_.start() > 0 and m[h_.start() - 1] in '.>' for h_ in hits):
+                for h_ in hits:
+                    edits[epath][h_.start()] = (h_.end(), same[0]['new_member'])
+                continue
+            unresolved['ambiguous %s:%d %s (%d occurrences on the line)' % (
+                os.path.basename(key), int(mo.group('line')), ident, len(hits))] += 1
+            continue
+        for to in hits:
+            pos = to.start()
+            j = pos - 1
+            while j >= region_lo and m[j] in ' \t':
+                j -= 1
+            memberish = j >= region_lo and (m[j] == '.' or (m[j] == '>' and m[j - 1] == '-') or
+                                            (m[j] == ':' and m[j - 1] == ':'))
+            if not memberish:
+                # unqualified: only inside a body of a class related to the declaring class
+                if not owner:
+                    continue
+                rel = owner == cand['class'] or cand['class'] in ctx.model.chain(owner) or owner in ctx.desc.get(cand['class'], ())
+                if not rel:
+                    continue
+                # a constructor init list `: old(...)` / `, old(...)` is a member too
+                if not (re.search(r'[: ,]\s*$', m[max(region_lo, pos - 3):pos]) and m[pos + len(ident):pos + len(ident) + 1].strip() in '(['):
+                    # skip declarations (type before, ; , = [ after)
+                    after = m[pos + len(ident):pos + len(ident) + 3]
+                    if re.match(r'\s*(?:[;=\[]|\()', after) and re.search(r'\b[A-Za-z_]\w*\s*$', m[max(region_lo, pos - 20):pos]):
+                        pre = m[max(region_lo, pos - 20):pos].split()[-1] if m[max(region_lo, pos - 20):pos].split() else ''
+                        if pre in ctx.classes or pre in rename_scope.KEYWORDS or pre in ('int', 'float', 'char', 'void', 'unsigned', 'signed', 'long', 'short', 'bool'):
+                            continue
+            edits[epath][pos] = (pos + len(ident), new)
+    n = 0
+    for p, d in edits.items():
+        text = ctx.texts[p]
+        out, pos = [], 0
+        for s in sorted(d):
+            e, new = d[s]
+            if s < pos:
+                continue
+            out.append(text[pos:s])
+            out.append(new)
+            pos = e
+            n += 1
+        out.append(text[pos:])
+        if not a.dry_run:
+            with open(p, 'w', encoding='latin-1', newline='') as fo:
+                fo.write(''.join(out))
+        ctx.texts[p] = ''.join(out)
+        ctx.masked[p] = rename_scope.blank(ctx.texts[p])
+    print('fix-log: %d sites renamed from %s' % (n, a.fix_log))
+    for k, v in unresolved.most_common(40):
+        print('UNRESOLVED %d %s' % (v, k))
+    return 0
+
+
+def member_mode(a, applied_members):
+    texts = {}
+    for f in sorted(os.listdir(a.src)):
+        if f.endswith(('.cpp', '.h', '.inl')) and f != 'stubs_auto.cpp':
+            p = os.path.join(a.src, f)
+            texts[p] = open(p, encoding='latin-1', newline='').read()
+    ctx = MemberCtx(texts)
+    rows = load_manifest(a.members)
+    if a.fix_log:
+        return member_fix_log(a, ctx, rows, applied_members)
+    if a.record_complete:
+        return member_record(a, ctx, rows, applied_members)
+    ok, skips, cmap = member_plan(ctx, rows, applied_members)
+    edits = collections.defaultdict(dict)
+    bad = set()
+    for r in ok:
+        for p, s, e, new in member_edits(ctx, r, cmap):
+            cur = edits[p].get(s)
+            if cur and (cur[0] != e or cur[1] != new):
+                bad.add(id(cur[2]))
+                bad.add(id(r))
+            else:
+                edits[p][s] = (e, new, r)
+    lost = [r for r in ok if id(r) in bad]
+    ok = [r for r in ok if id(r) not in bad]
+    for r in lost:
+        skips.append((r, 'CONFLICT edits overlap another row'))
+    for p in list(edits):
+        edits[p] = {s: v for s, v in edits[p].items() if id(v[2]) not in bad}
+        if not edits[p]:
+            del edits[p]
+    per_row = collections.Counter()
+    new_texts = dict(texts)
+    for p, d in edits.items():
+        text = texts[p]
+        out, pos = [], 0
+        for s in sorted(d):
+            e, new, r = d[s]
+            if s < pos:
+                continue
+            out.append(text[pos:s])
+            out.append(new)
+            pos = e
+            per_row[(r['header'], r['class'], r['current_member'])] += 1
+        out.append(text[pos:])
+        new_texts[p] = ''.join(out)
+    changed = [p for p in new_texts if new_texts[p] != texts[p]]
+    print('members: %d rows applied, %d skipped; %d files, %d replacements' % (
+        len(ok), len(skips), len(changed), sum(per_row.values())))
+    reasons = collections.Counter(w.split()[0] if w else '?' for _, w in skips)
+    print('skips by reason:', dict(reasons))
+    for r, why in skips:
+        if not why.startswith(('NOCHANGE', 'PLACEHOLDER')):
+            print('SKIP %s %s::%s -> %s: %s' % (r['header'], r['class'], r['current_member'], r['new_member'], why))
+    if a.diff and changed:
+        with open(a.diff, 'w', encoding='utf-8', newline='') as fo:
+            for p in changed:
+                rel = os.path.relpath(p, ROOT).replace('\\', '/')
+                fo.writelines(difflib.unified_diff(texts[p].splitlines(True), new_texts[p].splitlines(True),
+                                                  'a/' + rel, 'b/' + rel, n=1))
+    if not a.dry_run:
+        for p in changed:
+            with open(p, 'w', encoding='latin-1', newline='') as fo:
+                fo.write(new_texts[p])
     return 0
 
 
