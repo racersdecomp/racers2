@@ -410,8 +410,8 @@ Vector* cMobilePhysics::GetAttachedPos() const
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
-	static cVec3Static ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
-	ReturnPos.Vector::operator=(rel);
+	static Vector ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
+	ReturnPos = rel;
 	return &ReturnPos;
 }
 
