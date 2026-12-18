@@ -352,7 +352,7 @@ void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int
 // 0x4b8450: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b8460
-void cControlInterface::GetTime(sControllerTime& p_time)
+void cControlInterface::GetTime(cPhysicsTimeInfo& p_time)
 {
 	cMDTimer* timer = gpTimer();
 	timer->GetTimeInMicroSeconds(&p_time.m_real.m_sec, &p_time.m_real.m_usec);
@@ -374,7 +374,7 @@ void cControlInterface::GetTime(sControllerTime& p_time)
 // FUNCTION: LEGORACERS2 0x4b8520
 void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
 {
-	sControllerTime time;
+	cPhysicsTimeInfo time;
 	time.m_real.m_sec = 0;
 	time.m_real.m_usec = 0;
 	time.m_game.m_sec = 0;
@@ -761,7 +761,7 @@ void cControlInterface::SetPaused(int p_paused)
 		GetTime(m_pauseTime);
 	}
 	else {
-		sControllerTime now;
+		cPhysicsTimeInfo now;
 		now.m_real.m_sec = 0;
 		now.m_real.m_usec = 0;
 		now.m_game.m_sec = 0;

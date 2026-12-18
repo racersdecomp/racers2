@@ -20,13 +20,13 @@ struct sSatAxis;     // hullhits.h
 
 // SIZE 0x18
 // UNSURE-NAME: m_position, m_normal.
-struct sHullVertex {
-	sHullVertex(const Vector& p_pos = Vector(0, 0, 0), const Vector& p_normal = Vector(0, 0, 0))
+struct scVertex {
+	scVertex(const Vector& p_pos = Vector(0, 0, 0), const Vector& p_normal = Vector(0, 0, 0))
 	{
 		m_position = p_pos;
 		m_normal = p_normal;
 	}
-	int Interpolate(sHullVertex* p_a, sHullVertex* p_b, float p_t); // PS2 scVertex::Interpolate(const scVertex&, const scVertex&, float) (pointers kept: PC passes the same addresses); this = a * (1 - t) + b * t
+	int Interpolate(scVertex* p_a, scVertex* p_b, float p_t); // PS2 scVertex::Interpolate(const scVertex&, const scVertex&, float) (pointers kept: PC passes the same addresses); this = a * (1 - t) + b * t
 
 	Vector m_position; // 0x00
 	Vector m_normal; // 0x0c
@@ -35,22 +35,22 @@ struct sHullVertex {
 // A triangle: pointers to three vertices and the plane through them (n . p - d = 0). SIZE 0x1c
 struct scTriangle {
 	scTriangle() {}
-	void ResetIndices(sHullVertex* p_new, sHullVertex* p_old);
+	void ResetIndices(scVertex* p_new, scVertex* p_old);
 	int Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll) const; // PS2 Intersect(const scSphere&, float, scColl&) const
 	int Intersect(const scOBox& p_box, scColl& p_coll) const; // PS2 Intersect(const scOBox&, scColl&) const
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_out) const;
-	sHullVertex* FindMin(const Vector& p_dir) const; // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
+	scVertex* FindMin(const Vector& p_dir) const; // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 	void Draw(const scPhysics* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
 	// PS2 members with no PC code (the PS2 link map lists them as unreferenced; this is their declaration):
 	void ComputePlane();
-	void Reset(sHullVertex* p_verts, int p_a, int p_b, int p_c);
-	void ResetTerrain(sHullVertex* p_a, sHullVertex* p_b, sHullVertex* p_c);
+	void Reset(scVertex* p_verts, int p_a, int p_b, int p_c);
+	void ResetTerrain(scVertex* p_a, scVertex* p_b, scVertex* p_c);
 	int FindMinBoxOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const;
 	int Overlap(const scOBox& p_box, Vector* p_axis, float* p_min, float* p_max, float* p_depth) const;
 
-	sHullVertex* m_verts[3]; // 0x00
+	scVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
 	float m_d;               // 0x18
 };
@@ -128,14 +128,14 @@ struct scMesh {
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
 	int RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c, const scList16& p_cell);
 	int RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c);
-	void ResetTriangleIndices(sHullVertex* p_old);
+	void ResetTriangleIndices(scVertex* p_old);
 	char* Read(char* p_base);
 	char* Write(char* p_dst, int& p_size, int p_arg);
 	Vector GetPmin() const; // PS2, unreferenced (no PC code)
 	Vector GetPmax() const; // PS2, unreferenced (no PC code)
 
 	scTriangle* m_tris; // 0x00
-	sHullVertex* m_verts;  // 0x04
+	scVertex* m_verts;  // 0x04
 	int m_numVerts;        // 0x08
 	int m_numTris;         // 0x0c
 };

@@ -212,7 +212,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 	float maxY = -2147483648.0f;
 	int* flag = TerrainCollisionHollowedPoints;
 	int open;
-	sHullVertex* vert;
+	scVertex* vert;
 	int x;
 	int z;
 
@@ -303,10 +303,10 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 {
 	int stride = p_nz + 2;
 	scTriangle* tri = p_hull.m_mesh.m_tris;
-	sHullVertex* v00 = p_hull.m_mesh.m_verts;
-	sHullVertex* v01 = v00 + 1;
-	sHullVertex* v11 = v01 + stride - 1;
-	sHullVertex* v10 = v11 - 1;
+	scVertex* v00 = p_hull.m_mesh.m_verts;
+	scVertex* v01 = v00 + 1;
+	scVertex* v11 = v01 + stride - 1;
+	scVertex* v10 = v11 - 1;
 	int* flag = &TerrainCollisionHollowedPoints[stride];
 	p_hull.m_mesh.m_numTris = p_nx * p_nz * 2;
 	int i;

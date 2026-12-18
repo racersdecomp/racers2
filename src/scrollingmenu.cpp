@@ -1368,7 +1368,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 				cCamera* camera = m_camera;
 				v -= *camera->GetPos();
 				Vector center;
-				FindCarDisplayOffset((sMenuBox*) p_item->m_creation, center);
+				FindCarDisplayOffset((sBrickCreationWrapper*) p_item->m_creation, center);
 				Vector w = v;
 				float s = ((1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * 8.0f) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1607,12 +1607,12 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItemInternal* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x463550
-void cScrollingMenu::FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out)
+void cScrollingMenu::FindCarDisplayOffset(sBrickCreationWrapper* p_box, Vector& p_out)
 {
-	p_out = p_box->m_a;
-	p_out.m_x = p_box->m_b.m_x + p_out.m_x;
-	p_out.m_y = p_box->m_b.m_y + p_out.m_y;
-	p_out.m_z = p_box->m_b.m_z + p_out.m_z;
+	p_out = p_box->m_min;
+	p_out.m_x = p_box->m_max.m_x + p_out.m_x;
+	p_out.m_y = p_box->m_max.m_y + p_out.m_y;
+	p_out.m_z = p_box->m_max.m_z + p_out.m_z;
 	p_out.m_x = p_out.m_x * 0.5f;
 	p_out.m_z = p_out.m_z * 0.5f;
 	p_out.m_y = p_out.m_y * -0.5f;

@@ -40,7 +40,7 @@ void scMesh::Allocate(int p_numVerts, int p_numTris)
 {
 	Delete();
 	m_tris = new scTriangle[p_numTris];
-	m_verts = new sHullVertex[p_numVerts];
+	m_verts = new scVertex[p_numVerts];
 }
 
 // FUNCTION: LEGORACERS2 0x4fb180

@@ -196,7 +196,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 	sMemBlock* block;
 
 	if (p_front) {
-		block = FindNextFit(&gpCurr, units);
+		block = FindBestBlock(&gpCurr, units);
 	}
 	else {
 		block = FindFromEnd(&gpHighHeaders, units);
@@ -422,7 +422,7 @@ void cMemorySystem::InternalFixgpCurr()
 }
 
 // FUNCTION: LEGORACERS2 0x4a44c0
-sMemBlock* cMemorySystem::FindNextFit(sMemBlock** p_start, unsigned int p_units)
+sMemBlock* cMemorySystem::FindBestBlock(sMemBlock** p_start, unsigned int p_units)
 {
 	sMemBlock* block = *p_start;
 
