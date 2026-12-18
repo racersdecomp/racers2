@@ -30,8 +30,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int IsAnimated() { return 1; } // VTable0x10
 	virtual void SetAnimationFrame(unsigned int p_pos);    // 0x14: 0x4c04a0
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int UsesDefaultSkyBox() { return 0; } // VTable0x18
 
 
 	short m_frames[0x40];    // 0x88

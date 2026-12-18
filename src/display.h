@@ -342,8 +342,6 @@ public:
 	virtual void Remove();       // 0x4c0050 release
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsAnimated() { return 0; } // VTable0x10
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void SetAnimationFrame(unsigned int) {} // VTable0x14
 	virtual int UsesDefaultSkyBox(); // VTable0x18: 0x4abe80
 	virtual int Lock(void** p_bits, int p_unused, int* p_pitch); // 0x1c
 	virtual void Unlock(int p_unused);                             // 0x20

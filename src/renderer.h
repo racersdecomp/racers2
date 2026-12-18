@@ -244,7 +244,7 @@ struct sMaterialHook {
 // Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
 // display.h, vtable 0x5358e4) and of the 0x20 animated sequences
 // (cMultiFrameTexture, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
-// (0x403930 `ret 4`, 0x403910 `return 0`); here they are still pure.
+// (0x403930 `ret 4`, 0x403910 `return 0`), as in the PS2 cBaseTexture.
 // VTABLE: LEGORACERS2 0x53570c
 class cBaseTexture {
 public:
@@ -259,8 +259,10 @@ public:
 	virtual void Update() = 0;                              // VTable0x08: per-frame update (- / 0x4c03c0)
 	virtual void Remove() = 0;                              // release (0x4c0050 / 0x4c0450)
 	virtual int IsAnimated() = 0;                           // VTable0x10: animated (0 / 1)
-	virtual void SetAnimationFrame(unsigned int p_pos) = 0; // VTable0x14: set the position (- / 0x4c04a0)
-	virtual int UsesDefaultSkyBox() = 0;                    // VTable0x18: returns 0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	virtual void SetAnimationFrame(unsigned int p_pos) {}   // VTable0x14: set the position (default: nothing)
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	virtual int UsesDefaultSkyBox() { return 0; }           // VTable0x18
 
 	short m_id; // 0x04
 	union {
