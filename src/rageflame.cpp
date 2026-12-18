@@ -224,7 +224,7 @@ int cEffectFlameTrails::Update()
 void cEffectFlameTrails::Render()
 {
 	if (m_count > 0) {
-		cRenderGroupCache* sub = gpRenderer->m_caches[0];
+		cRenderCache* sub = gpRenderer->m_caches[0];
 		int mask = ((sub->m_tableSize - 1) << sub->m_shift) - 1;
 		cRenderer* renderer = gpRenderer;
 		renderer->m_caches[0]->Add(tEffectRenderer, 0, this, mask);

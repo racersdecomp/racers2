@@ -171,7 +171,7 @@ int cSea::UpdateObject(float p_time)
 void cSea::Render()
 {
 	if (m_terrain) {
-		cRenderGroupCache* sub = gpRenderer->m_caches[0];
+		cRenderCache* sub = gpRenderer->m_caches[0];
 		cRenderer* renderer = gpRenderer;
 		renderer->m_caches[0]->Add(tGenericObject, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
 	}

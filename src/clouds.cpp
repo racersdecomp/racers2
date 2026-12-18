@@ -206,7 +206,7 @@ void cClouds::Render()
 				}
 
 				int light = cRenderer::Instance()->GetZOrder(&cloud->m_pos);
-				cRenderGroupCache* cloudRenderer = cRenderer::Instance()->m_caches[0];
+				cRenderCache* cloudRenderer = cRenderer::Instance()->m_caches[0];
 				cloudRenderer->Add(tPolygon, 0, &cloud->m_mesh, light);
 			}
 		}

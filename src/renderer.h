@@ -477,10 +477,10 @@ public:
 	void UpdateResources(); // PS2 name: per-frame texture and material animation
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
-	cRenderGroupCacheA m_cacheA;     // 0x04 PS2 SortedCache
-	cRenderGroupCacheB m_cacheB;     // 0x2c PS2 GroupedCache
-	cRenderGroupCacheC m_cacheC;     // 0x54 PS2 ShadowCache
-	cRenderGroupCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
+	cSortedRenderCache m_sortedCache;     // 0x04 PS2 SortedCache
+	cGroupedRenderCache m_groupedCache;     // 0x2c PS2 GroupedCache
+	cShadowRenderCache m_shadowCache;     // 0x54 PS2 ShadowCache
+	cRenderCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
 	cMaterial* m_pMaterials;      // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_pBaseTextures;   // 0x8c texture list
 	int m_numBaseTextures;                 // 0x90 count

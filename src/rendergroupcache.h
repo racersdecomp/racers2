@@ -4,7 +4,7 @@
 // Render group caches (named after the allocation tags "Render group cache order table" /
 // "Render group cache lookup table"): fixed-size pools of 16-byte entries that collect draw
 // requests and hand them to the renderer (gpRenderer, 0x4bda20) when flushed. The unit starts
-// at 0x4bd5d0 and runs past 0x4bd900 (cRenderGroupCacheC::VTable0x04 at 0x4bd900 and the renderer
+// at 0x4bd5d0 and runs past 0x4bd900 (cShadowRenderCache::VTable0x04 at 0x4bd900 and the renderer
 // method 0x4bda20 are in it); this file holds the whole unit (0x4bd5d0 - 0x4becc0): the caches, the renderer's
 // per-entry draw (0x4bda20) and the renderer's init / shutdown / shadow quad methods.
 
@@ -51,12 +51,12 @@ inline void fmemclear(void* p_dst, int p_size)
 // emitted by an earlier unit).
 // SIZE 0x28
 // VTABLE: LEGORACERS2 0x5358dc
-class cRenderGroupCache {
+class cRenderCache {
 public:
 	// Inline: called for the first two caches of the display and expanded for the third (nested inline share).
 	// Init list: the original stores the members before the vptr (K1); its vtable 0x5358dc is two _purecall slots.
 	// FUNCTION: LEGORACERS2 0x4abdb0
-	cRenderGroupCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
+	cRenderCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
 
 	virtual void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key) = 0; // add
 	virtual void Render() = 0;                                         // flush
@@ -78,7 +78,7 @@ public:
 
 // Hashes the key (key >> m_shift) into the lookup table; flushes buckets from the last down.
 // VTABLE: LEGORACERS2 0x5358d4
-class cRenderGroupCacheA : public cRenderGroupCache {
+class cSortedRenderCache : public cRenderCache {
 public:
 	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
 	void Render();                                           // 0x4bd870
@@ -87,7 +87,7 @@ public:
 // Groups by key in first-use order (the order table holds the list heads, the lookup table
 // points at them).
 // VTABLE: LEGORACERS2 0x5358cc
-class cRenderGroupCacheB : public cRenderGroupCache {
+class cGroupedRenderCache : public cRenderCache {
 public:
 	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
 	void Render();                                           // 0x4bd8c0
@@ -95,7 +95,7 @@ public:
 
 // A single list (m_order[0]); the key is ignored.
 // VTABLE: LEGORACERS2 0x5358c4
-class cRenderGroupCacheC : public cRenderGroupCache {
+class cShadowRenderCache : public cRenderCache {
 public:
 	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
 	void Render();                                           // 0x4bd900, not decompiled yet
