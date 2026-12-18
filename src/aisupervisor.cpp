@@ -71,6 +71,11 @@ float cLegoRacer::m_CDOrigVolBeforeMute;
 // GLOBAL: LEGORACERS2 0x56ec4c
 cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
+// The class name given to an AI object until a supervisor is attached: a char array in this unit's .data, ahead of
+// the pointer table of LoadSounds (the original keeps it before every string literal of the unit).
+// GLOBAL: LEGORACERS2 0x542c84
+char g_invalidAIObjectClass[] = "cINVALIDAIObject";
+
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sInitLegoRacer* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_racerID(p_desc->m_racerID), m_networkID(p_desc->m_networkID),
@@ -84,7 +89,7 @@ cLegoRacer::cLegoRacer(sInitLegoRacer* p_desc)
 {
 	m_tilt.Normalise();
 	m_physicsGroup = (m_racerID + 8) * 0x80;
-	m_aiObjectClass = "cINVALIDAIObject";
+	m_aiObjectClass = g_invalidAIObjectClass;
 	for (int i = 0; i < 6; i++) {
 		m_sounds[i] = 0;
 	}
@@ -1036,7 +1041,7 @@ void cLegoRacer::LoadSounds()
 		String24("RacerSoundCheckPoint"), String24("RacerSoundFinalLap"),    String24("RacerSoundWin"),
 		String24("RacerSoundLose"),       String24("RacerSoundGoldenBrick"), String24("RacerSoundCarBonus"),
 	};
-	static const char* const s_files[6] = {
+	static const char* s_files[6] = {
 		"Game Data\\sounds\\common\\Checkpt.vag",
 		"Game Data\\sounds\\fanfare\\ff_flap.vag",
 		"Game Data\\sounds\\fanfare\\ff_win.vag",

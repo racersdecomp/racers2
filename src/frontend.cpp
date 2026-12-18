@@ -43,6 +43,11 @@
 // sPoint (a pair of floats with a constructor): frontend.h.
 
 
+// Name shown for an empty network session slot: a 0x20-byte buffer (the original keeps it in this unit's
+// .data after the gamestatics.h float, before its strings) compared by address in SetUpNetworkSessionsMenu.
+// GLOBAL: LEGORACERS2 0x53ecd8
+char g_emptySessionName[0x20] = "----------";
+
 // GLOBAL: LEGORACERS2 0x561750
 const sPoint StandardMenuPos(0.7f, 0.5f);
 
@@ -3593,11 +3598,11 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 	for (int i = 0; i < 5; i++, record++) {
 		const char* name = record->m_name;
 		if (i >= state->m_maxSessions || record == 0) {
-			name = "----------";
+			name = g_emptySessionName;
 		}
 		wide.FUN_inline_Set(name);
 		int keep = 1;
-		if (!matched && name != "----------") {
+		if (!matched && name != g_emptySessionName) {
 			if (!wide.FUN_inline_Equal(current)) {
 				keep = 0;
 			} else {
@@ -3606,7 +3611,7 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 			}
 		}
 		cBGRA color;
-		if (name != "----------") {
+		if (name != g_emptySessionName) {
 			m_greyedOutOptions[i] = 0;
 			color = cBGRA(0xff, 0xff, 0xff, 0xff);
 		} else {
