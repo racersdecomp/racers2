@@ -114,5 +114,5 @@ static cRegisterAmbientLight gRegisterAmbientLight;
 // GLOBAL: LEGORACERS2 0x54b9e8
 cObjectFactory* pRegisterAmbientLight = &gRegisterAmbientLight;
 
-// SYNTHETIC: LEGORACERS2 0x42a330
-// cPointLight::`scalar deleting destructor'
+// cPointLight::`scalar deleting destructor' (0x42a330) is an ICF fold group: paired through the fold pin in
+// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.

@@ -64,7 +64,7 @@ class cModel;
 class cObject;
 class cRenderObject;
 class cVertexBuffer;
-class Vector;
+struct Vector;
 struct Matrix;
 struct Quaternion;
 struct cRenderGroup;

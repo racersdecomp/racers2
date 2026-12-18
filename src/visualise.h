@@ -3,7 +3,7 @@
 
 #include "rgba.h"
 
-class Vector;
+struct Vector;
 struct Matrix;
 
 // Debug visualisation drawing. Its colour is the PS2 cRGBA (rgba.h), not the cBGRA of vertices and particles.

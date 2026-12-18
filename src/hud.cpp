@@ -2197,5 +2197,5 @@ void cGreenHudArrowThing::SetZTesting(int p_a)
 
 // Documented stubs: the bodies are not decompiled yet (see notes/workers/g40.md).
 
-// SYNTHETIC: LEGORACERS2 0x473b10
-// cBoulderObject::`scalar deleting destructor'
+// cBoulderObject::`scalar deleting destructor' (0x473b10) is an ICF fold group: paired through the fold pin in
+// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.

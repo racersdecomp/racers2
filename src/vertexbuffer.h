@@ -3,7 +3,7 @@
 
 #include "textureuv.h"
 
-class Vector;
+struct Vector;
 class cBGRA;
 class cSourceVertexBuffer; // d3dbuffer.h
 

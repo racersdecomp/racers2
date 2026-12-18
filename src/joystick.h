@@ -20,7 +20,7 @@ LPCDIEFFECT BuildSineEffect(int p_numAxes, float p_frequency, float p_magnitude)
 LPCDIEFFECT BuildRumbleEffect(int p_numAxes, float p_frequency, float p_magnitude, float p_duration); // timed sine
 LPCDIEFFECT BuildSquareEffect(int p_numAxes, float p_a, float p_b, float p_c); // UNSURE-NAME: returns no effect
 
-extern cInputManager g_inputManager;
+extern cInputManager gInputSystem;
 BOOL CALLBACK EnumJoysticksCallback(const DIDEVICEINSTANCE* p_instance, void* p_ref);
 BOOL CALLBACK EnumJoystickAxesCallback(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref);
 

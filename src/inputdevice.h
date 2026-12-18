@@ -102,7 +102,7 @@ public:
 	cInputDevice* m_pMouse;         // 0x90 (also in m_devices)
 };
 
-// The input manager (g_inputManager, inputtail.cpp).
+// The input manager (gInputSystem, inputtail.cpp).
 extern cInputManager* gpInputSystem;
 
 #endif // INPUTDEVICE_H

@@ -12,15 +12,17 @@
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,
-// 0x406a10 / 0x406a20, not reproduced) and of g_attractDesc (0x406a40 jmp -> 0x406a50).
+// 0x406a10 / 0x406a20, not reproduced) and of init (0x406a40 jmp -> 0x406a50).
 
 // Derived constants (loaded from this unit's .rdata, not folded).
 
 // GLOBAL: LEGORACERS2 0x52f4bc
 const float g_attractDelay = 45.0f;
 
+// PS2 name: the file-local object `init` of Demo Mode.cpp. Its name puts it first in the unit's .bss, ahead of the
+// start-line constants and DOUBLE_PI, as in the original (D10 bucket 0x0aa; op203).
 // GLOBAL: LEGORACERS2 0x554280
-sInitCObject g_attractDesc = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390
@@ -28,9 +30,9 @@ sIdleDemo Demos[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 
 // FUNCTION: LEGORACERS2 0x406ab0
 cDemoManager::cDemoManager()
-	: cObject(tGeneral, &g_attractDesc, 0), m_State(tDemoStateAsleep), m_pText(0)
+	: cObject(tGeneral, &init, 0), m_state(tDemoStateAsleep), m_text(0)
 {
-	m_DemoIndex = (int) gpTimer()->GetTimeInMilliSeconds() % 5;
+	m_demoIndex = (int) gpTimer()->GetTimeInMilliSeconds() % 5;
 }
 
 // SYNTHETIC: LEGORACERS2 0x406b00
@@ -44,7 +46,7 @@ cDemoManager::~cDemoManager()
 // FUNCTION: LEGORACERS2 0x406b30
 int cDemoManager::UpdateObject(float p_dt)
 {
-	switch (m_State) {
+	switch (m_state) {
 	case tDemoStateCountdown:
 		return StateCountdown(p_dt);
 	case tDemoStateMenu:
@@ -61,8 +63,8 @@ int cDemoManager::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x406b80
 int cDemoManager::StateCountdown(float p_dt)
 {
-	m_Timer = m_Timer - p_dt;
-	if (m_Timer < 0.0f) {
+	m_timer = m_timer - p_dt;
+	if (m_timer < 0.0f) {
 		StartDemoRace();
 	}
 	return 1;
@@ -71,25 +73,25 @@ int cDemoManager::StateCountdown(float p_dt)
 // FUNCTION: LEGORACERS2 0x406bb0
 int cDemoManager::StateActive(float p_dt)
 {
-	if (gTheGameManager.GameState != tGSRace) {
+	if (gTheGameManager.m_gameState != tGSRace) {
 		return 0;
 	}
 
-	int active = gTheGameManager.pRaceManager->m_State == tRaceManagerStateDemo;
-	if (m_pText == 0 && active) {
+	int active = gTheGameManager.m_pRaceManager->m_state == tRaceManagerStateDemo;
+	if (m_text == 0 && active) {
 		sTextStringProps desc;
-		desc.Layer = 9;
-		desc.Position = sPoint(0.5f, 0.8f);
-		desc.Scale = 0.5f;
-		desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
-		m_pText = g_overlayManager.GetTextString(desc, -1);
-		m_pText->SetText(0x2b, 9, 0);
-		m_pText->SetVisibility(1);
+		desc.m_layer = 9;
+		desc.m_pos = sPoint(0.5f, 0.8f);
+		desc.m_scale = 0.5f;
+		desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
+		m_text = g_overlayManager.GetTextString(desc, -1);
+		m_text->SetText(0x2b, 9, 0);
+		m_text->SetVisibility(1);
 		return 1;
 	}
 
-	if (m_pText != 0 && !active) {
-		m_pText->SetVisibility(0);
+	if (m_text != 0 && !active) {
+		m_text->SetVisibility(0);
 	}
 	return 1;
 }
@@ -109,42 +111,42 @@ int cDemoManager::StateMenu(int p_a)
 // FUNCTION: LEGORACERS2 0x406ce0
 void cDemoManager::StartDemoRace()
 {
-	sIdleDemo* demo = &Demos[m_DemoIndex];
-	gpRaceData->WorldID = demo->m_unk0x00;
-	gpRaceData->TrackID = demo->m_unk0x04;
-	gpRaceData->RaceType = tRaceTypeDemo;
-	gpRaceData->GameType = tGameTypeOnePlayer;
-	gTheGameManager.pSecondaryManager->StartTheRace(1);
-	gTheGameManager.pMenuManager->FinishMenu(1);
-	m_State = tDemoStateActive;
-	m_Timer = 0;
-	m_DemoIndex = (m_DemoIndex + 1) % 5;
+	sIdleDemo* demo = &Demos[m_demoIndex];
+	gpRaceData->m_worldID = demo->m_unk0x00;
+	gpRaceData->m_trackID = demo->m_unk0x04;
+	gpRaceData->m_raceType = tRaceTypeDemo;
+	gpRaceData->m_gameType = tGameTypeOnePlayer;
+	gTheGameManager.m_pSecondaryManager->StartTheRace(1);
+	gTheGameManager.m_pMenuManager->FinishMenu(1);
+	m_state = tDemoStateActive;
+	m_timer = 0;
+	m_demoIndex = (m_demoIndex + 1) % 5;
 }
 
 // FUNCTION: LEGORACERS2 0x406d60
 void cDemoManager::Sleep()
 {
-	m_Timer = g_attractDelay;
-	if (m_pText != 0) {
-		m_pText->Free();
-		m_pText = 0;
+	m_timer = g_attractDelay;
+	if (m_text != 0) {
+		m_text->Free();
+		m_text = 0;
 	}
-	m_State = tDemoStateAsleep;
+	m_state = tDemoStateAsleep;
 }
 
 // FUNCTION: LEGORACERS2 0x406d90
 void cDemoManager::StartTimer()
 {
-	m_Timer = g_attractDelay;
-	m_State = tDemoStateCountdown;
-	if (m_pText != 0) {
-		m_pText->Free();
-		m_pText = 0;
+	m_timer = g_attractDelay;
+	m_state = tDemoStateCountdown;
+	if (m_text != 0) {
+		m_text->Free();
+		m_text = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x406dc0
 void cDemoManager::ResetTimer()
 {
-	m_Timer = g_attractDelay;
+	m_timer = g_attractDelay;
 }

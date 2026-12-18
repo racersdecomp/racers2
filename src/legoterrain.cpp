@@ -43,5 +43,5 @@ cRegisterLegoTerrain gRegisterLegoTerrain;
 // GLOBAL: LEGORACERS2 0x542ee0
 cObjectFactory* pRegisterLegoTerrain = &gRegisterLegoTerrain;
 
-// SYNTHETIC: LEGORACERS2 0x44b190
-// cLegoTerrain::`scalar deleting destructor'
+// cLegoTerrain::`scalar deleting destructor' (0x44b190) is an ICF fold group: paired through the fold pin in
+// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.

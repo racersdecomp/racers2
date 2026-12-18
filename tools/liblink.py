@@ -1,0 +1,139 @@
+#!/usr/bin/env python
+"""Link wrapper: link the engine side from static libraries, as the original was built (op203, LIB-LINK).
+
+  python tools/liblink.py [--libs NAME=FIRST_OBJ ...] [--last LAST_CMD_OBJ] -- LINK.EXE <link arguments>
+
+CMakeLists.txt puts this in front of the exe's link command (RULE_LAUNCH_LINK) for full builds. The objects of the
+link (the @objects*.rsp response files CMake writes, in tools/link_order.txt order) are split:
+  - command line: every object up to and including LAST_CMD_OBJ (default app.cpp.obj), as before;
+  - one static library per --libs entry (default strmbase=renbase.cpp.obj engine=name.cpp.obj): the objects from
+    FIRST_OBJ up to the next library's first object, in their current order. LIB.EXE (next to LINK.EXE) builds
+    them in the build directory; they follow the command-line objects on the link line, ahead of the import libraries.
+LINK then loads the command-line objects, adds the entry symbol, and each library pulls the members the undefined
+list names, front to back (model + measurement: tools/libpull.py, notes/workers/op203.md). Members nothing
+references are NOT linked, exactly as for any library.
+
+After a successful link the map's "<lib>:" prefixes of these libraries are removed (LIBCMT:x.obj etc. stay), so the
+tools that read LEGORacers2.map keep seeing game objects by their object names; the unedited map is kept as
+LEGORacers2.map.lib. When LAST_CMD_OBJ or a library's first object is missing (LR2_ONLY subset builds) the command
+runs unchanged.
+"""
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+
+def rsp_tokens(path):
+    txt = open(path, errors='replace').read()
+    return shlex.split(txt, posix=False)
+
+
+def unq(t):
+    return t[1:-1] if len(t) >= 2 and t[0] == '"' and t[-1] == '"' else t
+
+
+def main():
+    argv = sys.argv[1:]
+    if '--' not in argv:
+        sys.exit('liblink.py: missing -- before the link command')
+    k = argv.index('--')
+    opts, cmd = argv[:k], argv[k + 1:]
+    libs = [('strmbase', 'renbase.cpp.obj'), ('engine', 'name.cpp.obj')]
+    last = 'app.cpp.obj'
+    i = 0
+    given = []
+    while i < len(opts):
+        if opts[i] == '--libs':
+            i += 1
+            while i < len(opts) and not opts[i].startswith('--'):
+                n, f = opts[i].split('=', 1)
+                given.append((n, f))
+                i += 1
+        elif opts[i] == '--last':
+            last = opts[i + 1]
+            i += 2
+        else:
+            sys.exit('liblink.py: unknown option ' + opts[i])
+    libs = given or libs
+    link = cmd[0]
+    # Collect objects in order from the command and from response files that hold only objects.
+    objs, rest = [], []   # rest: (position marker or token)
+    for t in cmd[1:]:
+        if t.startswith('@') and os.path.basename(t[1:]).startswith('objects'):
+            toks = [unq(x) for x in rsp_tokens(t[1:])]
+            if all(x.lower().endswith('.obj') for x in toks):
+                if not any(r is None for r in rest):
+                    rest.append(None)
+                objs.extend(toks)
+                continue
+        if unq(t).lower().endswith('.obj'):
+            if not any(r is None for r in rest):
+                rest.append(None)
+            objs.append(unq(t))
+            continue
+        rest.append(t)
+    base = [os.path.basename(o).lower() for o in objs]
+    firsts = [f.lower() for _, f in libs]
+    if last.lower() not in base or any(f not in base for f in firsts):
+        return subprocess.call(cmd)
+    ncmd = base.index(last.lower()) + 1
+    starts = [base.index(f) for f in firsts]
+    if starts[0] != ncmd or starts != sorted(starts):
+        sys.exit('liblink.py: library first objects must follow %s in order' % last)
+    bounds = starts[1:] + [len(objs)]
+    libexe = os.path.join(os.path.dirname(link), 'LIB.EXE')
+    libfiles = []
+    for (name, _), s, e in zip(libs, starts, bounds):
+        out = name + '.lib'
+        rsp = name + '.lib.rsp'
+        with open(rsp, 'w') as f:
+            f.write('\n'.join('"%s"' % o for o in objs[s:e]) + '\n')
+        if os.path.exists(out):
+            os.remove(out)
+        r = subprocess.call([libexe, '/nologo', '/out:' + out, '@' + rsp])
+        if r:
+            sys.exit('liblink.py: LIB.EXE failed for ' + out)
+        libfiles.append(out)
+    rsp = 'liblink_objects.rsp'
+    with open(rsp, 'w') as f:
+        f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + libfiles) + '\n')
+    new = [link] + ['@' + rsp if r is None else r for r in rest]
+    rc = subprocess.call(new)
+    if rc == 0:
+        strip_map(new, [n for n, _ in libs])
+    return rc
+
+
+def strip_map(cmd, names):
+    mp = None
+    out = None
+    toks = []
+    for t in cmd[1:]:
+        if t.startswith('@') and os.path.exists(t[1:]):
+            toks.extend(rsp_tokens(t[1:]))
+        else:
+            toks.append(t)
+    for t in toks:
+        t = unq(t)
+        m = re.match(r'(?i)[/-]map(?::(.*))?$', t)
+        if m:
+            mp = m.group(1) or ''
+        m = re.match(r'(?i)[/-]out:(.*)$', t)
+        if m:
+            out = m.group(1)
+    if mp is None:
+        return
+    if not mp:
+        mp = os.path.splitext(out)[0] + '.map'
+    if not os.path.exists(mp):
+        return
+    txt = open(mp, errors='replace').read()
+    open(mp + '.lib', 'w').write(txt)
+    rx = re.compile(r'(?<=\s)(?:%s):(?=\S+\.obj\b)' % '|'.join(re.escape(n) for n in names), re.I)
+    open(mp, 'w').write(rx.sub('', txt))
+
+
+if __name__ == '__main__':
+    sys.exit(main())
