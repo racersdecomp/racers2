@@ -1,2 +1,2 @@
 # address	old	mechanism	evidence of correctness
-0x4e8090	95.93	uniform x,y,z rows (PS2 statement order, devices #34 removed): cRenderSkin::ProcessBlendVertices 95.93 -> 87.21; x87 temp-id shift upstream unexplained	PS2 rows are t + m0j*pj uniform (op59); measured 87.21 by full tools/cmp.sh, only this unit recompiled
+# son325: no row left 100. 0x4e8090 went 95.93 -> 87.21 (below-100 row; see repair_ledger.tsv)
