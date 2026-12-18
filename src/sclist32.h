@@ -125,6 +125,7 @@ struct sScEntry {
 class scTestList {
 public:
 	scTestList(int p_capacity, scInfoList* p_owner);   // 0x5078c0
+	~scTestList(); // PS2 (scPartitionerMobile.cpp, dropped inline): frees the "New scList32." array; no PC body (unreferenced)
 	int Add(int p_a, int p_b);                            // 0x507910
 	int CanCollide(int p_a, int p_b); // may the two entries collide. UNSURE-NAME
 	void Intersect(const scTestList& p_other) const;                 // contacts for pairs in both lists
