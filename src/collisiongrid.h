@@ -125,7 +125,7 @@ void RasteriseWorldSegment(
 
 extern scPhysics* pDebugStaticPhysics;
 extern scPhysics* pDebugMobilePhysics;
-extern cCollisionObject* DebugStaticObject;
+extern cCollisionObject* pDebugStaticObject;
 extern cCollisionObject* pDebugMobileObject;
 
 #endif // COLLISIONGRID_H

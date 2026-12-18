@@ -361,10 +361,10 @@ public:
 	}
 };
 
-extern cRegisterKillSphere g_killSphereFactory;
-extern cRegisterKillBox g_killBoxFactory;
-extern cRegisterKillSphereSupervisor g_killSphereSupervisorFactory;
-extern cRegisterAISection g_aiSectionFactory;
-extern cRegisterAISupervisor g_aiSupervisorFactory;
+extern cRegisterKillSphere RegisterKillSphere;
+extern cRegisterKillBox RegisterKillBox;
+extern cRegisterKillSphereSupervisor RegisterKillSphereSupervisor;
+extern cRegisterAISection RegisterAISection;
+extern cRegisterAISupervisor RegisterAISupervisor;
 
 #endif // AITRACK_H

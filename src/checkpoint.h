@@ -228,7 +228,7 @@ inline cCheckPointObjectInfo::~cCheckPointObjectInfo()
 extern cObjectFactory* pRegisterCheckPoint;
 extern cObjectFactory* pRegisterCheckPointSupervisor;
 
-extern cRegisterCheckPointSupervisor g_checkPointSupervisorFactory;
-extern cRegisterCheckPoint g_checkPointFactory;
+extern cRegisterCheckPointSupervisor gRegisterCheckPointSupervisor;
+extern cRegisterCheckPoint gRegisterCheckPoint;
 
 #endif // CHECKPOINT_H

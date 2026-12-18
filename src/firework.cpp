@@ -32,10 +32,10 @@ const float g_fwMaxRise = 1.545f;
 // NECESSARY name (original unknown): its bare name enters the .bss hash walk and puts it between
 // SFXLaunch and SFXSqueal, as in the original (rules D10/D17; tools/staticorder.py names; b213).
 // GLOBAL: LEGORACERS2 0x572180
-cRegisterFireWork fireWorkFactory = cRegisterFireWork("cFireWork");
+cRegisterFireWork RegisterFireWork = cRegisterFireWork("cFireWork");
 
 // GLOBAL: LEGORACERS2 0x5475d0
-cObjectFactory* pRegisterFireWork = &fireWorkFactory;
+cObjectFactory* pRegisterFireWork = &RegisterFireWork;
 
 // FUNCTION: LEGORACERS2 0x474330
 cFireWork::cFireWork()

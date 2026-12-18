@@ -11,7 +11,6 @@ c_cpTwoPi	checkpoint.cpp	0x67a044	the RacePositions[i - 1] displacement pairs as
 g_scrollLimitX	unk463b60.cpp	0x570d80	after fig_init (0x570d00)
 fig_init	unk463b60.cpp	0x570d00	after CharacterBuilderAmbLightCol (0x570cf8), before g_scrollLimitX
 g_spinSpeed	carbuilderscreen.cpp	0x5715f4	.bss among CarBuilderAngleStep (0x5715b8) / ThreeDCameraUpDir (0x5715d0)
-DebugStaticObject	collisiongrid.cpp	0x6ff03c	between pDebugMobilePhysics (0x6ff038) and pDebugMobileObject (0x6ff040)
 s_baseStageStates	renderstate.cpp	0x67c040	directly before s_0067c0d0 (0x67c0d0)
 c_inputTwoPi	inputtail.cpp	0x653118	after g_inputManager and g_directInputResult
 c_twoPi	lightning.cpp	0x6f9a50	follows UpdateBezier's ControlPoints

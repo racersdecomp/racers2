@@ -173,10 +173,10 @@ cObject* cRegisterThrusterMobile::MakeGameObj(int p_unused, void* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x56f6e0
-cRegisterThrusterMobile g_thrusterMobileFactory;
+cRegisterThrusterMobile theThrusterMobileRegistration;
 
 // GLOBAL: LEGORACERS2 0x543518
-cObjectFactory* pRegisterThrusterMobile = &g_thrusterMobileFactory;
+cObjectFactory* pRegisterThrusterMobile = &theThrusterMobileRegistration;
 
 // FUNCTION: LEGORACERS2 0x4047a0 FOLDED
 int cThrusterMobile::UpdateObject(float p_time)

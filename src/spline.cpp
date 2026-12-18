@@ -30,10 +30,10 @@ struct sSplinePointNew : public sSplinePoint {
 };
 
 // GLOBAL: LEGORACERS2 0x67b7a8
-cRegisterSpline g_splineFactory = cRegisterSpline("cSpline");
+cRegisterSpline RegisterSpline = cRegisterSpline("cSpline");
 
 // GLOBAL: LEGORACERS2 0x54ab28
-cObjectFactory* pRegisterSpline = &g_splineFactory;
+cObjectFactory* pRegisterSpline = &RegisterSpline;
 
 // GLOBAL: LEGORACERS2 0x67b798
 short cSpline::MaterialIndex; // material of the path model

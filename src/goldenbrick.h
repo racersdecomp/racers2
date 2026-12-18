@@ -23,7 +23,7 @@ struct sInitGoldenBrick : public sInitGeneralStatic {
 };
 
 // Unit 0x43b370 - 0x43c230: the golden bricks ("cGoldenBrick", factory string at 0x541e6c, factory
-// object g_goldenBrickFactory at 0x56cbd0). Three of them (numbered 1-3 by the last character of the
+// object RegisterGoldenBrick at 0x56cbd0). Three of them (numbered 1-3 by the last character of the
 // object's name) are hidden in each world; once collected they are recorded in the save game and
 // are not created again.
 //
@@ -121,7 +121,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cGoldenBrick((sInitGoldenBrick*) p_desc); }
 };
 
-extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0
+extern cRegisterGoldenBrick RegisterGoldenBrick; // 0x56cbd0
 
 // The save game (gTheGameManager.m_pStoryManager) is gameprogress.h cStoryManager; it keeps the bricks in m_tracked.
 extern cObjectFactory* pRegisterGoldenBrick;

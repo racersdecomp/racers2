@@ -214,8 +214,8 @@ void cClouds::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x571640
-cRegisterClouds g_cloudsFactory = cRegisterClouds("cClouds");
+cRegisterClouds gRegisterClouds = cRegisterClouds("cClouds");
 
 // GLOBAL: LEGORACERS2 0x546fb8
-cObjectFactory* pRegisterClouds = &g_cloudsFactory;
+cObjectFactory* pRegisterClouds = &gRegisterClouds;
 

@@ -16,10 +16,10 @@
 
 
 // GLOBAL: LEGORACERS2 0x5726a8
-cRegisterGeyser g_geyserFactory = cRegisterGeyser("cGeyser");
+cRegisterGeyser RegisterGeyser = cRegisterGeyser("cGeyser");
 
 // GLOBAL: LEGORACERS2 0x5477e0
-cObjectFactory* pRegisterGeyser = &g_geyserFactory;
+cObjectFactory* pRegisterGeyser = &RegisterGeyser;
 
 // Counts the updates; selects the texture of a new particle.
 // GLOBAL: LEGORACERS2 0x5726c4

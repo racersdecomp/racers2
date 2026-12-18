@@ -177,10 +177,10 @@ int cSplineSkeleton::UpdateObject(float p_time)
 }
 
 // GLOBAL: LEGORACERS2 0x67bb00
-cRegisterSplineSkeleton g_splineSkeletonFactory = cRegisterSplineSkeleton("cSplineSkeleton");
+cRegisterSplineSkeleton RegisterSplineSkeleton = cRegisterSplineSkeleton("cSplineSkeleton");
 
 // GLOBAL: LEGORACERS2 0x54aca4
-cObjectFactory* pRegisterSplineSkeleton = &g_splineSkeletonFactory;
+cObjectFactory* pRegisterSplineSkeleton = &RegisterSplineSkeleton;
 
 // FUNCTION: LEGORACERS2 0x4d6a30
 int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)

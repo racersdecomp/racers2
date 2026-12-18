@@ -38,10 +38,10 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56ec50
-cRegisterLegoTerrain g_legoTerrainFactory;
+cRegisterLegoTerrain gRegisterLegoTerrain;
 
 // GLOBAL: LEGORACERS2 0x542ee0
-cObjectFactory* pRegisterLegoTerrain = &g_legoTerrainFactory;
+cObjectFactory* pRegisterLegoTerrain = &gRegisterLegoTerrain;
 
 // SYNTHETIC: LEGORACERS2 0x44b190
 // cLegoTerrain::`scalar deleting destructor'

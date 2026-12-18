@@ -739,10 +739,10 @@ void cWorldRainManager::ShutDownObject()
 
 // 0x46d770 / 0x46d780: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x5719f0
-cRegisterWorldRain g_worldRainFactory = cRegisterWorldRain("cWorldRain");
+cRegisterWorldRain gRegisterWorldRain = cRegisterWorldRain("cWorldRain");
 
 // GLOBAL: LEGORACERS2 0x546fc4
-cObjectFactory* pRegisterWorldRain = &g_worldRainFactory;
+cObjectFactory* pRegisterWorldRain = &gRegisterWorldRain;
 
 // 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
 // FUNCTION: LEGORACERS2 0x46ead0 FOLDED

@@ -58,6 +58,6 @@ public:
 
 extern cObjectFactory* pRegisterSunFlare;
 
-extern cRegisterSunFlare g_sunFlareFactory;
+extern cRegisterSunFlare gRegisterSunFlare;
 
 #endif // SUNFLARE_H

@@ -2,7 +2,7 @@
 //
 // Compilation unit 0x4e64c0 - 0x4e6680 (the object-file loader before it is unk4e6390.cpp). It starts
 // with the compiler-generated dynamic initialiser of maths.h's DOUBLE_PI (0x4e64c0 jmp -> 0x4e64d0, this
-// unit's copy at 0x67dd3c), then 0x4e64e0 / 0x4e64f0 (construction of g_layerManagerFactory); the next
+// unit's copy at 0x67dd3c), then 0x4e64e0 / 0x4e64f0 (construction of RegisterLayerManager); the next
 // unit's initialiser pair is at 0x4e6690.
 
 #include "layermanager.h"
@@ -14,10 +14,10 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x54af24
-cObjectFactory* pRegisterLayerManager = &g_layerManagerFactory;
+cObjectFactory* pRegisterLayerManager = &RegisterLayerManager;
 
 // GLOBAL: LEGORACERS2 0x67dd20
-cRegisterLayerManager g_layerManagerFactory;
+cRegisterLayerManager RegisterLayerManager;
 
 // FUNCTION: LEGORACERS2 0x4e6540
 cLayerManager::cLayerManager(sInitLayerManager* p_desc) : cObject(tGeneral, p_desc, 0)

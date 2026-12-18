@@ -124,10 +124,10 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f7e0
-cRegisterCarAIObject g_carAIObjectFactory = cRegisterCarAIObject("cCarAIObject");
+cRegisterCarAIObject RegisterCarAIObject = cRegisterCarAIObject("cCarAIObject");
 
 // GLOBAL: LEGORACERS2 0x543590
-cObjectFactory* pCarAIObj = &g_carAIObjectFactory;
+cObjectFactory* pCarAIObj = &RegisterCarAIObject;
 
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::RefCount = 0;

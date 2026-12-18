@@ -38,10 +38,10 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f788
-cRegisterBonusAIObject g_bonusAIObjectFactory = cRegisterBonusAIObject("cBonusAIObject");
+cRegisterBonusAIObject RegisterBonusAIObject = cRegisterBonusAIObject("cBonusAIObject");
 
 // GLOBAL: LEGORACERS2 0x543578
-cObjectFactory* pBonusAIObj = &g_bonusAIObjectFactory;
+cObjectFactory* pBonusAIObj = &RegisterBonusAIObject;
 
 // GLOBAL: LEGORACERS2 0x56f7c0
 int cBonusAIObject::RefCount = 0;

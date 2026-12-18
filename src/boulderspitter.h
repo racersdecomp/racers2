@@ -63,6 +63,6 @@ public:
 
 extern cObjectFactory* pRegisterBoulderSpitter;
 
-extern cRegisterBoulderSpitter g_boulderSpitterFactory;
+extern cRegisterBoulderSpitter gRegisterBoulderSpitter;
 
 #endif // BOULDERSPITTER_H

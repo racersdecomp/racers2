@@ -8,7 +8,7 @@ class cRenderSkin;
 class cAnimMaster;
 
 // Unit 0x4c1d80 - 0x4c2e00: cSkeleton ("skeleton buffer space"), its factory and the static factory
-// object g_skeletonFactory (0x67a3f8).
+// object gRegisterSkeleton (0x67a3f8).
 
 class cRenderSkin; // model.h
 
@@ -147,6 +147,6 @@ public:
 
 extern cObjectFactory* pRegisterSkeleton;
 
-extern cRegisterSkeleton g_skeletonFactory;
+extern cRegisterSkeleton gRegisterSkeleton;
 
 #endif // SKELETON_H

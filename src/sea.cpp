@@ -15,7 +15,7 @@
 
 // Compilation unit 0x4fdd20 - 0x4ff8f0. 0x4fdd10 / 0x4fdd20 (the DOUBLE_PI initialiser from maths.h),
 // 0x4ff840 (destructor of the static in CreateRequiredGrids) and 0x4ff850 / 0x4ff860 (initialiser of
-// g_seaFactory) are compiler-generated and not annotated.
+// gRegisterSea) are compiler-generated and not annotated.
 
 
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
@@ -500,12 +500,12 @@ void cSea::CreateRequiredGrids()
 
 				if (shell != 0) {
 					float highest = -2.1474836e+09f;
-					static sSeaCorners corners;
+					static sSeaCorners GridVectors;
 					for (i = 0; i < 4; i++) {
-						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, corners.m_points);
+						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, GridVectors.m_points);
 						for (int e = 0; e < 8; e++) {
-							if (highest < corners.m_points[e].m_y) {
-								highest = corners.m_points[e].m_y;
+							if (highest < GridVectors.m_points[e].m_y) {
+								highest = GridVectors.m_points[e].m_y;
 							}
 						}
 					}
@@ -744,8 +744,8 @@ void cSea::CreateRequiredGrids()
 }
 
 // GLOBAL: LEGORACERS2 0x6f9ac0
-cRegisterSea g_seaFactory = cRegisterSea("cSea");
+cRegisterSea gRegisterSea = cRegisterSea("cSea");
 
 // GLOBAL: LEGORACERS2 0x54b9ac
-cObjectFactory* pRegisterSea = &g_seaFactory;
+cObjectFactory* pRegisterSea = &gRegisterSea;
 

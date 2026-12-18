@@ -18,7 +18,7 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x5490ec
-cObjectFactory* pRegisterLegoStomperMech = &g_legoStomperMechFactory;
+cObjectFactory* pRegisterLegoStomperMech = &RegisterLegoStomperMech;
 
 // FUNCTION: LEGORACERS2 0x491a60
 cLegoStomperMech::cLegoStomperMech(sInitSkeleton& p_desc)
@@ -240,5 +240,5 @@ int cLegoStomperMech::UpdateObject(float p_time)
 }
 
 // GLOBAL: LEGORACERS2 0x5773d8
-cRegisterLegoStomperMech g_legoStomperMechFactory = cRegisterLegoStomperMech("cLegoStomperMech");
+cRegisterLegoStomperMech RegisterLegoStomperMech = cRegisterLegoStomperMech("cLegoStomperMech");
 

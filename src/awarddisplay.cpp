@@ -9,10 +9,10 @@
 // 0x4390c0/0x4390d0 (the two values below), 0x4390f0/0x439100 (the factory).
 
 // GLOBAL: LEGORACERS2 0x56c2f0
-cRegisterAwardDisplay g_awardDisplayFactory = cRegisterAwardDisplay("cAwardDisplay");
+cRegisterAwardDisplay RegisterAwardDisplay = cRegisterAwardDisplay("cAwardDisplay");
 
 // GLOBAL: LEGORACERS2 0x541b64
-cObjectFactory* pRegisterAwardDisplay = &g_awardDisplayFactory;
+cObjectFactory* pRegisterAwardDisplay = &RegisterAwardDisplay;
 
 // SYNTHETIC: LEGORACERS2 0x4391c0
 // cAwardDisplay::`scalar deleting destructor'

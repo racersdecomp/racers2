@@ -103,7 +103,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldSnowManager((sInitSnow*) p_desc); }
 };
 
-extern cRegisterWorldSnow g_worldSnowFactory; // 0x571ba0
+extern cRegisterWorldSnow gRegisterWorldSnow; // 0x571ba0
 
 extern cObjectFactory* pRegisterWorldSnow;
 

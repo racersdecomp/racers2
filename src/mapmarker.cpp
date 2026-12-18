@@ -17,10 +17,10 @@
 // below), 0x42d1b0/0x42d1c0 (the factory).
 
 // GLOBAL: LEGORACERS2 0x56bb08
-cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
+cRegisterMapMarker RegisterMapMarker = cRegisterMapMarker("cMapMarker");
 
 // GLOBAL: LEGORACERS2 0x53fb90
-cObjectFactory* pRegisterMapMarker = &g_mapMarkerFactory;
+cObjectFactory* pRegisterMapMarker = &RegisterMapMarker;
 
 // Distance between two points (the callers have already dropped the heights: ground-plane distance).
 static inline float GroundDistance(const Vector& p_a, const Vector& p_b)

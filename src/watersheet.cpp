@@ -13,7 +13,7 @@
 // Compilation unit 0x4f6f50 - 0x4f8450. 0x4f6f50 (jmp thunk) / 0x4f6f60: compiler-generated
 // dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h. Not annotated.
 // 0x4f71c0 is cWaterSheet's scalar deleting destructor (not annotated). 0x4f8260 (jmp thunk) /
-// 0x4f8270 is the static initialiser of g_waterSheetFactory.
+// 0x4f8270 is the static initialiser of gRegisterWaterSheet.
 
 // match-only INLINE-PAD: stands in for missing real inline sites.
 static inline void FUN_inline_PadSites() {}
@@ -415,8 +415,8 @@ void cWaterSheet::RenderDirectly(void* p_a)
 }
 
 // GLOBAL: LEGORACERS2 0x6e4eb0
-cRegisterWaterSheet g_waterSheetFactory = cRegisterWaterSheet("cWaterSheet");
+cRegisterWaterSheet gRegisterWaterSheet = cRegisterWaterSheet("cWaterSheet");
 
 // GLOBAL: LEGORACERS2 0x54b940
-cObjectFactory* pRegisterWaterSheet = &g_waterSheetFactory;
+cObjectFactory* pRegisterWaterSheet = &gRegisterWaterSheet;
 
