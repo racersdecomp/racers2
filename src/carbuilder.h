@@ -96,11 +96,6 @@ struct sCarBuilderDesc : public sInitCObject {
 	sBCDGridVector m_Cell;        // 0x48 size of the origin cell
 };
 
-// match-only INLINE-PAD x2: stands in for two inline call sites the original's cBrickManager constructor counts (with them the
-// elements of m_saved are built through the vector constructor iterator). A user copy constructor on sBCDGridVector as the real
-// source of the sites was measured: it breaks 5 car-builder rows (see notes/workers/son315.md). Real cause unidentified.
-inline void FUN_inline_PadCell() {}
-
 // The car builder: a cObject that lets the player pick up, move, rotate and drop bricks on a grid
 // of "voxels" (a byte per cell, "Voxel array for brick builder collision"), holds up to 0x24
 // bricks ("lego brick array in brickmanager") and saves the result. The name is a guess;
@@ -115,7 +110,6 @@ public:
 		  m_HasCar(0), m_Origin(p_desc->m_Origin), m_OriginCell(p_desc->m_Cell),
 		  m_Dims(p_desc->m_Dims)
 	{
-		FUN_inline_PadCell(); FUN_inline_PadCell(); // match-only INLINE-PAD x2
 	}
 	virtual ~cBrickManager();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
 	// FUNCTION: LEGORACERS2 0x467da0
