@@ -6,6 +6,11 @@
 
 // 0x4c2e00 / 0x4c2e10: maths.h initialiser thunk (not annotated).
 
+// A default name nothing reads (no code reference; the PC keeps the unreferenced .data word and its
+// string ahead of the unit's own strings). UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x54a648
+char* g_patchDefaultName = "Default name";
+
 // The default placement, built in place from inline-built vector temporaries (descinit.h) by the
 // original's initialiser 0x4c2e20 / 0x4c2e30.
 // UNSURE-NAME

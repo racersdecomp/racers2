@@ -831,13 +831,11 @@ inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETY
 	}
 }
 
-// Depth / stencil formats to try for 16 bit (0x549e00) and 32 bit (0x549e1c) colour depths.
-struct sDepthFormats {
-	int m_formats[6];
-	int m_count;
-};
-extern sDepthFormats g_depthFormats16;
-extern sDepthFormats g_depthFormats32;
+// Depth / stencil formats to try for 16 bit and 32 bit colour depths, with their counts.
+extern D3DFORMAT g_depthFormats16[6];
+extern int g_numDepthFormats16;
+extern D3DFORMAT g_depthFormats32[6];
+extern int g_numDepthFormats32;
 
 unsigned int GetChannelLostBits(unsigned int p_max);
 

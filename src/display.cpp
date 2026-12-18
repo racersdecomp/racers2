@@ -1654,24 +1654,24 @@ int cDisplay::UsesShadowVolumes()
 // FUNCTION: LEGORACERS2 0x4aebb0
 int cDisplay::ChooseDepthStencilFormat()
 {
-	const int* formats = g_depthFormats32.m_formats;
-	int count = g_depthFormats32.m_count;
+	const D3DFORMAT* formats = g_depthFormats32;
+	int count = g_numDepthFormats32;
 	int i;
 
 	if (m_bpp <= 16) {
-		formats = g_depthFormats16.m_formats;
-		count = g_depthFormats16.m_count;
+		formats = g_depthFormats16;
+		count = g_numDepthFormats16;
 	}
 
 	m_unk0x24574 = 0;
 	m_stencilBufferPresent = 0;
 	for (i = 0; i < count; i++) {
 		if (m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, D3DUSAGE_DEPTHSTENCIL,
-									 D3DRTYPE_SURFACE, (D3DFORMAT) formats[i]) == D3D_OK) {
+									 D3DRTYPE_SURFACE, formats[i]) == D3D_OK) {
 			if (formats[i] == D3DFMT_D24S8) {
 				m_stencilBufferPresent = 1;
 			}
-			m_presentParams.AutoDepthStencilFormat = (D3DFORMAT) formats[i];
+			m_presentParams.AutoDepthStencilFormat = formats[i];
 			return 1;
 		}
 	}
@@ -1697,11 +1697,16 @@ int cDisplay::SupportsMultiTexture()
 	return 0;
 }
 
+// Depth / stencil formats tried in order: the 16 list when m_bpp <= 16, the 32 list above 16 bpp.
+// D3DFORMAT arrays (an enum array keeps 4-byte alignment; the second list is at 0x549e1c). UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x549e00
-sDepthFormats g_depthFormats16 = { { 0x50, 0x49, 0x4b, 0x4f, 0x47, 0x4d }, 6 }; // tried in order when m_bpp <= 16. UNSURE-NAME
-
+D3DFORMAT g_depthFormats16[6] = { D3DFMT_D16, D3DFMT_D15S1, D3DFMT_D24S8, D3DFMT_D24X4S4, D3DFMT_D32, D3DFMT_D24X8 };
+// GLOBAL: LEGORACERS2 0x549e18
+int g_numDepthFormats16 = 6;
 // GLOBAL: LEGORACERS2 0x549e1c
-sDepthFormats g_depthFormats32 = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 }; // tried in order above 16 bpp. UNSURE-NAME
+D3DFORMAT g_depthFormats32[6] = { D3DFMT_D24S8, D3DFMT_D24X4S4, D3DFMT_D32, D3DFMT_D24X8, D3DFMT_D16, D3DFMT_D15S1 };
+// GLOBAL: LEGORACERS2 0x549e34
+int g_numDepthFormats32 = 6;
 
 // The destructors of the display's member arrays. They are only run by the compiler's teardown of
 // g_display (0x4ab470: index buffers, vertex buffers, vertex buffer objects, then m_counters, the
