@@ -42,7 +42,7 @@ const float g_k0x52f7e0 = 5.0f;
 
 
 // GLOBAL: LEGORACERS2 0x55e248
-cRegisterRaceStartPos g_raceStartPosFactory = cRegisterRaceStartPos("cRaceStartPos");
+cRegisterRaceStartPos RegisterRaceStartPos = cRegisterRaceStartPos("cRaceStartPos");
 
 // FUNCTION: LEGORACERS2 0x40ed60
 void cStartLights::Initialise()

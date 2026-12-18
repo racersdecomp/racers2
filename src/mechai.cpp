@@ -64,10 +64,10 @@ const float g_unk5 = 5.0f;
 const int PerceptPriority[2] = {tAIDataCheckpoint, tAIDataObstacle};
 
 // GLOBAL: LEGORACERS2 0x56f828
-cRegisterMechAIObject g_mechAIObjectFactory = cRegisterMechAIObject("cMechAIObject");
+cRegisterMechAIObject RegisterMechAIObject = cRegisterMechAIObject("cMechAIObject");
 
 // GLOBAL: LEGORACERS2 0x5435a8
-cObjectFactory* pMechAIObj = &g_mechAIObjectFactory;
+cObjectFactory* pMechAIObj = &RegisterMechAIObject;
 
 // FUNCTION: LEGORACERS2 0x4598e0
 cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, void* p_desc)

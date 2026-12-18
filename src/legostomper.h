@@ -58,6 +58,6 @@ public:
 
 extern cObjectFactory* pRegisterLegoStomperMech;
 
-extern cRegisterLegoStomperMech g_legoStomperMechFactory;
+extern cRegisterLegoStomperMech RegisterLegoStomperMech;
 
 #endif // LEGOSTOMPER_H

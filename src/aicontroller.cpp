@@ -70,10 +70,10 @@ const float g_unk5 = 5.0f;
 const int PerceptPriority[2] = {tAIDataCheckpoint, tAIDataObstacle};
 
 // GLOBAL: LEGORACERS2 0x56f748
-cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObject");
+cRegisterBergAIObject RegisterBergAIObject = cRegisterBergAIObject("cBergAIObject");
 
 // GLOBAL: LEGORACERS2 0x543560
-cObjectFactory* pBergAIObj = &g_aiControllerFactory;
+cObjectFactory* pBergAIObj = &RegisterBergAIObject;
 
 // FUNCTION: LEGORACERS2 0x453480
 cAIController::cAIController(sObjectDesc* p_desc) : cLegoAIObject(p_desc)

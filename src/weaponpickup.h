@@ -77,6 +77,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWeaponPickup((sInitGeneralStatic*) p_desc); }
 };
 
-extern cRegisterWeaponPickup g_weaponPickupFactory;
+extern cRegisterWeaponPickup RegisterWeaponPickup;
 
 #endif // WEAPONPICKUP_H

@@ -30,7 +30,7 @@ struct sLightningCountPad { static int s_pad0, s_pad1, s_pad2; };
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
 // (0x4fc750 jmp -> 0x4fc760, copy of DOUBLE_PI at 0x6f9a50, c_twoPi above). 0x4fce50 is the
 // compiler-generated destructor of the static control-point array in UpdateBezier (an empty
-// function), and 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of g_lightningFactory.
+// function), and 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of gRegisterLightning.
 
 // The eight control points of the random Bezier curve (static of UpdateBezier, 0x6f99f0, guard
 // bit 0 at 0x6f99ec). The empty destructor is what makes the compiler register 0x4fce50 with atexit.
@@ -525,8 +525,8 @@ void cLightning::ShutDownObject()
 }
 
 // GLOBAL: LEGORACERS2 0x6f99d0
-cRegisterLightning g_lightningFactory = cRegisterLightning("cLightning");
+cRegisterLightning gRegisterLightning = cRegisterLightning("cLightning");
 
 // GLOBAL: LEGORACERS2 0x54b974
-cObjectFactory* pRegisterLightning = &g_lightningFactory;
+cObjectFactory* pRegisterLightning = &gRegisterLightning;
 

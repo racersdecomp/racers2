@@ -24,7 +24,7 @@
 // strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x54a620
-cObjectFactory* pRegisterSkeleton = &g_skeletonFactory;
+cObjectFactory* pRegisterSkeleton = &gRegisterSkeleton;
 
 // FUNCTION: LEGORACERS2 0x4c1da0
 int cSkeleton::UpdateObject(float p_time)
@@ -396,7 +396,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot)
 }
 
 // GLOBAL: LEGORACERS2 0x67a3f8
-cRegisterSkeleton g_skeletonFactory = cRegisterSkeleton("cSkeleton");
+cRegisterSkeleton gRegisterSkeleton = cRegisterSkeleton("cSkeleton");
 
 
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment

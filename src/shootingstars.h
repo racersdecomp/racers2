@@ -68,6 +68,6 @@ public:
 
 extern cObjectFactory* pRegisterShootingStars;
 
-extern cRegisterShootingStars g_shootingStarsFactory;
+extern cRegisterShootingStars gRegisterShootingStars;
 
 #endif // SHOOTINGSTARS_H

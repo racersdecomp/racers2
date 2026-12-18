@@ -36,7 +36,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x578c18
-cRegisterGenStatic g_registerGenStatic = cRegisterGenStatic("cGeneralStatic");
+cRegisterGenStatic gRegisterGenStatic = cRegisterGenStatic("cGeneralStatic");
 
 // The second factory is a class of its own (its own vtable, 0x53534c, stored by the initialiser
 // 0x4a3e40) that inherits every slot, the create function 0x4a3e60 included.
@@ -47,14 +47,14 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x578c38
-cRegisterMergedGenStatic g_registerMergedGenStatic = cRegisterMergedGenStatic("cMergedGeneralStatic");
+cRegisterMergedGenStatic gRegisterMergedGenStatic = cRegisterMergedGenStatic("cMergedGeneralStatic");
 
 // The factory initialisers (0x4a3e10, 0x4a3e40) precede the create function: the globals are defined first.
 // GLOBAL: LEGORACERS2 0x549a74
-cObjectFactory* pRegisterGenStatic = &g_registerGenStatic;
+cObjectFactory* pRegisterGenStatic = &gRegisterGenStatic;
 
 // GLOBAL: LEGORACERS2 0x549a78
-cObjectFactory* pRegisterMergedGenStatic = &g_registerMergedGenStatic;
+cObjectFactory* pRegisterMergedGenStatic = &gRegisterMergedGenStatic;
 
 // FUNCTION: LEGORACERS2 0x4a3e60
 cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)

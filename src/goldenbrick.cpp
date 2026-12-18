@@ -50,10 +50,10 @@ const float g_shardTiltRadians = (g_pi * 2.0f) * cGoldenBrick::m_ShardTiltAngle;
 const float g_brickSpinSpeed = g_pi * 2.0f * 2.0;
 
 // GLOBAL: LEGORACERS2 0x56cbd0
-cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick");
+cRegisterGoldenBrick RegisterGoldenBrick = cRegisterGoldenBrick("cGoldenBrick");
 
 // GLOBAL: LEGORACERS2 0x541e68
-cObjectFactory* pRegisterGoldenBrick = &g_goldenBrickFactory;
+cObjectFactory* pRegisterGoldenBrick = &RegisterGoldenBrick;
 
 // 0x43b860 (cTextureBlend::cTextureBlend) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting

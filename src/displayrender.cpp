@@ -100,11 +100,16 @@ const int g_d3dPrimitiveTypes[6] = {4, 5, 6, 2, 3, 1}; // D3DPRIMITIVETYPE per o
 // GLOBAL: LEGORACERS2 0x67bc78
 sDisplayStats g_displayStats;
 
-// original: the seven globals below have explicit zero initialisers; VC6 puts such variables at the
+// original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
 // end compares of RenderPolygon's vertex loops name 0x67bd58).
-// (The four bytes at 0x67bd54 are the last element of flatVerts[3] above, not a global: the loop
-// stores [eax-4] there for its last iteration.)
+// Four bytes at 0x67bd54 that no code references. RenderPolygon's flatVerts[3] runs 0x67bd00-0x67bd54
+// (push 0x67bd00, 3 x 0x1c) and its loop ends on 0x67bd58, so the original unit declares one more
+// variable here: a global that nothing uses, or one only compiled-out debug code used. Its name and
+// type cannot be recovered. It is real storage, not a code pad.
+// GLOBAL: LEGORACERS2 0x67bd54
+int g_unk0x67bd54 = 0;
+
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_clearResult = 0;

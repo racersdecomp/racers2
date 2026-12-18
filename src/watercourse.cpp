@@ -18,7 +18,7 @@
 
 // Compilation unit 0x500280 - 0x501b20. 0x500270 (jmp thunk) / 0x500280 is the compiler-generated
 // dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h (not annotated).
-// 0x501ac0 (jmp thunk) / 0x501ad0 is the static initialiser of g_waterCourseFactory.
+// 0x501ac0 (jmp thunk) / 0x501ad0 is the static initialiser of gRegisterWaterCourse.
 
 // Scale of each of the four ripple octaves (16.16 fixed point multipliers).
 // GLOBAL: LEGORACERS2 0x54ba4c
@@ -579,8 +579,8 @@ void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 }
 
 // GLOBAL: LEGORACERS2 0x6f9ba8
-cRegisterWaterCourse g_waterCourseFactory = cRegisterWaterCourse("cWaterCourse");
+cRegisterWaterCourse gRegisterWaterCourse = cRegisterWaterCourse("cWaterCourse");
 
 // GLOBAL: LEGORACERS2 0x54ba5c
-cObjectFactory* pRegisterWaterCourse = &g_waterCourseFactory;
+cObjectFactory* pRegisterWaterCourse = &gRegisterWaterCourse;
 

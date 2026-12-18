@@ -1,15 +1,3 @@
-// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / DOUBLE_PI are made aliases of them, rule D3).
-// The 2 pi copy is named here because the alignment of VTable0x18's RacePositions[i - 1] store (displacement
-// 0x67a044) made its pairing ambiguous.
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x536120
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x67a044
-static const float c_cpTwoPi = c_pi * 2.0f;
-#define LR2_UNIT_TWOPI c_cpTwoPi
-
 #include "speedconv.h"
 #include "checkpoint.h"
 #include "generalmobile.h"
@@ -31,23 +19,18 @@ static const float c_cpTwoPi = c_pi * 2.0f;
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x54a3dc
-cObjectFactory* pRegisterCheckPointSupervisor = &g_checkPointSupervisorFactory;
+cObjectFactory* pRegisterCheckPointSupervisor = &gRegisterCheckPointSupervisor;
 
 // Defined further down, where the original has its initialiser 0x4bccc0: its name string follows the
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x54a3e0
-cObjectFactory* pRegisterCheckPoint = &g_checkPointFactory;
+cObjectFactory* pRegisterCheckPoint = &gRegisterCheckPoint;
 
-// Racer indices in race order (s_order[place - 1]), rebuilt by cCheckPointSupervisor::VTable0x18.
-// GLOBAL: LEGORACERS2 0x67a048
-int RacePositions[8];
-
-// Nonzero: draw the links between checkpoints (VisualiseCPLinks). The name puts it after RacePositions in .bss as in
-// the original (D10 hash bucket 0x3b4 > 0x38b; the address-style name sorted it before the array, so the array's
-// `[place * 4 - 4]` displacement was the flag's own address and the equivalence tester paired it with the flag).
+// Nonzero: draw the links between checkpoints (VisualiseCPLinks). Explicit zero initialiser: the original has it
+// after UpdateObject's RacePositions, at the end of the unit's .bss (rule D10 part b).
 // GLOBAL: LEGORACERS2 0x67a068
-int cCheckPointSupervisor::VisualisationOn;
+int cCheckPointSupervisor::VisualisationOn = 0;
 
 // FUNCTION: LEGORACERS2 0x4bb9f0
 cCheckPoint::cCheckPoint(sInitCheckPoint& p_desc)
@@ -257,6 +240,7 @@ void cCheckPointSupervisor::ResetCheckPointSystem()
 // FUNCTION: LEGORACERS2 0x4bc1c0
 int cCheckPointSupervisor::UpdateObject(float p_time)
 {
+	static int RacePositions[8]; // racer indices in race order (0x67a048; PS2 function-local RacePositions)
 	if (!m_count) {
 		return 0;
 	}
@@ -653,8 +637,8 @@ void cCheckPointObjectInfo::IncrementLap(int p_laps, int p_loop)
 }
 
 // GLOBAL: LEGORACERS2 0x67a028
-cRegisterCheckPointSupervisor g_checkPointSupervisorFactory = cRegisterCheckPointSupervisor("cCheckPointSupervisor");
+cRegisterCheckPointSupervisor gRegisterCheckPointSupervisor = cRegisterCheckPointSupervisor("cCheckPointSupervisor");
 
 // GLOBAL: LEGORACERS2 0x67a008
-cRegisterCheckPoint g_checkPointFactory = cRegisterCheckPoint("cCheckPoint");
+cRegisterCheckPoint gRegisterCheckPoint = cRegisterCheckPoint("cCheckPoint");
 

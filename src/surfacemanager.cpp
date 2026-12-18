@@ -24,10 +24,10 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x6843c0
-cRegisterSurfaceManager g_surfaceManagerFactory;
+cRegisterSurfaceManager RegisterSurfaceManager;
 
 // GLOBAL: LEGORACERS2 0x54af40
-cObjectFactory* pRegisterSurfaceManager = &g_surfaceManagerFactory;
+cObjectFactory* pRegisterSurfaceManager = &RegisterSurfaceManager;
 
 // The rally cheat: remaps every surface's grip so low-grip surfaces feel much slipperier.
 // FUNCTION: LEGORACERS2 0x4e7ec0

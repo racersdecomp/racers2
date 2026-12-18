@@ -1,13 +1,3 @@
-// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / DOUBLE_PI are made aliases of them, rule D3).
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x533120
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x572734
-static const float c_twoPi = c_pi * 2.0f;
-#define LR2_UNIT_TWOPI c_twoPi
-
 #include "speedconv.h"
 #include "wave.h"
 #include "mathmacros.h"

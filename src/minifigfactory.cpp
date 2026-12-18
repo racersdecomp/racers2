@@ -106,7 +106,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x56ccb0
-cRegisterMiniFig g_miniFigFactory = cRegisterMiniFig("cMiniFig");
+cRegisterMiniFig theMiniFigRegistration = cRegisterMiniFig("cMiniFig");
 
 // GLOBAL: LEGORACERS2 0x541fec
-cObjectFactory* pRegisterMiniFig = &g_miniFigFactory;
+cObjectFactory* pRegisterMiniFig = &theMiniFigRegistration;

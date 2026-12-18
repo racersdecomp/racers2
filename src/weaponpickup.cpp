@@ -229,7 +229,7 @@ void cWeaponPickup::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x575900
-cRegisterWeaponPickup g_weaponPickupFactory = cRegisterWeaponPickup("cWeaponPickup");
+cRegisterWeaponPickup RegisterWeaponPickup = cRegisterWeaponPickup("cWeaponPickup");
 
 
 // FUNCTION: LEGORACERS2 0x489970 FOLDED

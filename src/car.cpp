@@ -15,7 +15,7 @@
 // Static initialisers: 0x4c77b0/0x4c77c0 (2 pi, from maths.h); 0x4c77d0/0x4c77e0 build the factory.
 
 // GLOBAL: LEGORACERS2 0x67b648
-cRegisterCar g_carFactory = cRegisterCar("cCar");
+cRegisterCar RegisterCar = cRegisterCar("cCar");
 
 // Inline, as in the PS2 build (multidef). It stays in this file: car.h cannot include wheel.h, which includes car.h.
 // FUNCTION: LEGORACERS2 0x4c7800

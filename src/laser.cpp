@@ -183,7 +183,7 @@ void cQuadRing::Render()
 
 // The texture rectangle every laser quad uses: no texture, the whole image (cTextureRect, overlay.h).
 // GLOBAL: LEGORACERS2 0x5726e8
-cTextureRect g_laserQuadDefaults = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+cTextureRect rect = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
 void cQuadRing::Build(const cVectorRing& p_ringA, const cVectorRing& p_ringB, const cBGRA& p_color)
@@ -207,15 +207,15 @@ void cQuadRing::Build(const cVectorRing& p_ringA, const cVectorRing& p_ringB, co
 		quad->m_verts[1].m_color.m_alpha = 0xff;
 		quad->m_verts[2].m_color.m_alpha = 0xff;
 		quad->m_verts[3].m_color.m_alpha = 0xff;
-		quad->m_texture = g_laserQuadDefaults.m_page;
-		quad->m_verts[0].m_uv[0].m_x = g_laserQuadDefaults.m_uv[0].m_u;
-		quad->m_verts[1].m_uv[0].m_x = g_laserQuadDefaults.m_uv[1].m_u;
-		quad->m_verts[2].m_uv[0].m_x = g_laserQuadDefaults.m_uv[0].m_u;
-		quad->m_verts[3].m_uv[0].m_x = g_laserQuadDefaults.m_uv[1].m_u;
-		quad->m_verts[0].m_uv[0].m_y = g_laserQuadDefaults.m_uv[0].m_v;
-		quad->m_verts[1].m_uv[0].m_y = g_laserQuadDefaults.m_uv[0].m_v;
-		quad->m_verts[2].m_uv[0].m_y = g_laserQuadDefaults.m_uv[1].m_v;
-		quad->m_verts[3].m_uv[0].m_y = g_laserQuadDefaults.m_uv[1].m_v;
+		quad->m_texture = rect.m_page;
+		quad->m_verts[0].m_uv[0].m_x = rect.m_uv[0].m_u;
+		quad->m_verts[1].m_uv[0].m_x = rect.m_uv[1].m_u;
+		quad->m_verts[2].m_uv[0].m_x = rect.m_uv[0].m_u;
+		quad->m_verts[3].m_uv[0].m_x = rect.m_uv[1].m_u;
+		quad->m_verts[0].m_uv[0].m_y = rect.m_uv[0].m_v;
+		quad->m_verts[1].m_uv[0].m_y = rect.m_uv[0].m_v;
+		quad->m_verts[2].m_uv[0].m_y = rect.m_uv[1].m_v;
+		quad->m_verts[3].m_uv[0].m_y = rect.m_uv[1].m_v;
 		quad->m_blend = 1;
 	}
 }
@@ -287,7 +287,7 @@ cObject* cRegisterLaser::MakeGameObj(int p_unused, void* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x5726c8
-cRegisterLaser g_laserFactory = cRegisterLaser("cLaser");
+cRegisterLaser theLaserRegistration = cRegisterLaser("cLaser");
 
 // GLOBAL: LEGORACERS2 0x5478ec
-cObjectFactory* pRegisterLaser = &g_laserFactory;
+cObjectFactory* pRegisterLaser = &theLaserRegistration;

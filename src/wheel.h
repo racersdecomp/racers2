@@ -8,7 +8,7 @@
 
 struct cCollisionInfo;
 
-// Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", g_wheelFactory at 0x67b690). A wheel of a
+// Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", gRegisterWheel at 0x67b690). A wheel of a
 // cCar: a cGeneralMobileFadable whose parent object (m_parent, +0x40) is the car. It is held to the ground
 // by a two-body constraint (the cPassiveForceObject second base at +0x18c) and applies the suspension / friction impulses itself.
 

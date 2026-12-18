@@ -23,17 +23,17 @@
 struct sSplinePointNew : public sSplinePoint {
 	sSplinePointNew()
 	{
-		m_pos = g_defaultPosition;
-		m_up = g_upAxis;
+		m_pos = DefaultPosition;
+		m_up = DefaultNormal;
 		m_flags = 0;
 	}
 };
 
 // GLOBAL: LEGORACERS2 0x67b7a8
-cRegisterSpline g_splineFactory = cRegisterSpline("cSpline");
+cRegisterSpline RegisterSpline = cRegisterSpline("cSpline");
 
 // GLOBAL: LEGORACERS2 0x54ab28
-cObjectFactory* pRegisterSpline = &g_splineFactory;
+cObjectFactory* pRegisterSpline = &RegisterSpline;
 
 // GLOBAL: LEGORACERS2 0x67b798
 short cSpline::MaterialIndex; // material of the path model

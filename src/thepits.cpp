@@ -66,8 +66,8 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f698
-cRegisterThePits g_thePitsFactory;
+cRegisterThePits gRegisterThePits;
 
 // GLOBAL: LEGORACERS2 0x543508
-cObjectFactory* pRegisterThePits = &g_thePitsFactory;
+cObjectFactory* pRegisterThePits = &gRegisterThePits;
 

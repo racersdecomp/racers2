@@ -324,12 +324,12 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		}
 	}
 	else {
-		DebugStaticObject = m_a;
+		pDebugStaticObject = m_a;
 		pDebugMobileObject = m_b;
 		pDebugStaticPhysics = &m_a->m_placement;
 		pDebugMobilePhysics = &m_b->m_placement;
 		int result = shapeA->Intersect(shapeB);
-		DebugStaticObject = 0;
+		pDebugStaticObject = 0;
 		pDebugMobileObject = 0;
 
 		if (!result) {
@@ -381,16 +381,16 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 
 // The collision debug-draw hooks (PS2 scDebug Output.cpp .sbss, same order): scCollisionManager::Intersect points them at
 // the pair under test around the shape test (PS2 stores the same four values); only the compiled-out debug drawing reads
-// them. PS2 defines them in scDebug Output.cpp, which has no other PC code.
+// them. PS2 defines them in scDebug Output.cpp, which has no other PC code. The original keeps them at the end of the
+// unit's .bss in this declaration order (also the PS2 .sbss order), i.e. explicit zero initialisers (rule D10 part b).
 // GLOBAL: LEGORACERS2 0x6ff034
-scPhysics* pDebugStaticPhysics;
+scPhysics* pDebugStaticPhysics = 0;
 
 // GLOBAL: LEGORACERS2 0x6ff038
-scPhysics* pDebugMobilePhysics;
+scPhysics* pDebugMobilePhysics = 0;
 
-// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6ff03c
-cCollisionObject* DebugStaticObject;
+cCollisionObject* pDebugStaticObject = 0;
 
 // GLOBAL: LEGORACERS2 0x6ff040
-cCollisionObject* pDebugMobileObject;
+cCollisionObject* pDebugMobileObject = 0;

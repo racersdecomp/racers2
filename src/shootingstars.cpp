@@ -22,7 +22,7 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x5478f8
-cObjectFactory* pRegisterShootingStars = &g_shootingStarsFactory;
+cObjectFactory* pRegisterShootingStars = &gRegisterShootingStars;
 
 // FUNCTION: LEGORACERS2 0x479060
 cShootingStars::cShootingStars(sInitShootingStars* p_desc) : cObject(tGeneral, p_desc, 0)
@@ -251,5 +251,5 @@ void cShootingStars::RenderDirectly(void* p_unused)
 }
 
 // GLOBAL: LEGORACERS2 0x572710
-cRegisterShootingStars g_shootingStarsFactory = cRegisterShootingStars("cShootingStars");
+cRegisterShootingStars gRegisterShootingStars = cRegisterShootingStars("cShootingStars");
 

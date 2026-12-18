@@ -25,7 +25,7 @@
 // The terrain object: loading or building the tiles, their mip levels and meshes, and surface queries.
 
 // GLOBAL: LEGORACERS2 0x67b670
-cRegisterTerrain2 g_terrain2Factory = cRegisterTerrain2("cTerrain2");
+cRegisterTerrain2 RegisterTerrain2 = cRegisterTerrain2("cTerrain2");
 
 // GLOBAL: LEGORACERS2 0x5367e8
 const float g_terrain2HeightScale = 0.015564915f;

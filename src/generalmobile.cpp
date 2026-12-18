@@ -99,10 +99,10 @@ void cGeneralMobileFadable::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x67a070
-cRegisterGenMobile g_generalMobileFactory = cRegisterGenMobile("cGeneralMobile");
+cRegisterGenMobile gRegisterGenMobile = cRegisterGenMobile("cGeneralMobile");
 
 // GLOBAL: LEGORACERS2 0x54a430
-cObjectFactory* pRegisterGenMobile = &g_generalMobileFactory;
+cObjectFactory* pRegisterGenMobile = &gRegisterGenMobile;
 
 // Empty on PC; the linker shared the body with the other empty `ret 4` functions.
 // FUNCTION: LEGORACERS2 0x4ef550 FOLDED

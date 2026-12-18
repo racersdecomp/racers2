@@ -3,7 +3,7 @@
 
 #include "maths.h"
 
-extern Vector g_defaultPosition;
-extern Vector g_upAxis;
+extern Vector DefaultPosition;
+extern Vector DefaultNormal;
 
 #endif // GLOBALVECS_H

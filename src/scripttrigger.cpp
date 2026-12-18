@@ -175,8 +175,8 @@ void cScriptTrigger::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x572d20
-cRegisterScriptTrigger g_scriptTriggerFactory = cRegisterScriptTrigger("cScriptTrigger");
+cRegisterScriptTrigger gRegisterTrigger = cRegisterScriptTrigger("cScriptTrigger");
 
 // GLOBAL: LEGORACERS2 0x54868c
-cObjectFactory* pRegisterScriptTrigger = &g_scriptTriggerFactory;
+cObjectFactory* pRegisterScriptTrigger = &gRegisterTrigger;
 

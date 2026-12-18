@@ -45,23 +45,23 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	if (0) {
 		for (int i = 0; i < m_childs.m_numChildren; i++) {
 			cCollisionShell* child = m_childs.m_shells[m_childs.m_shellIndices[i]];
-			if (DebugStaticObject && DebugStaticObject->m_model == child) {
+			if (pDebugStaticObject && pDebugStaticObject->m_model == child) {
 				pDebugStaticPhysics = &m_childs.m_physics[i];
 			}
 			if (pDebugMobileObject && pDebugMobileObject->m_model == child) {
 				pDebugMobilePhysics = &m_childs.m_physics[i];
 			}
 		}
-		if (DebugStaticObject) {
-			if (DebugStaticObject->m_model == this) {
-				pDebugStaticPhysics = &DebugStaticObject->m_placement;
+		if (pDebugStaticObject) {
+			if (pDebugStaticObject->m_model == this) {
+				pDebugStaticPhysics = &pDebugStaticObject->m_placement;
 			}
-			else if (DebugStaticObject->m_parent && DebugStaticObject->m_parent->m_model == this) {
-				pDebugStaticPhysics = &DebugStaticObject->m_parent->m_placement;
+			else if (pDebugStaticObject->m_parent && pDebugStaticObject->m_parent->m_model == this) {
+				pDebugStaticPhysics = &pDebugStaticObject->m_parent->m_placement;
 			}
-			for (int j = 0; j < DebugStaticObject->m_numChildren; j++) {
-				if (DebugStaticObject->m_children[j]->m_model == this) {
-					pDebugStaticPhysics = &DebugStaticObject->m_children[j]->m_placement;
+			for (int j = 0; j < pDebugStaticObject->m_numChildren; j++) {
+				if (pDebugStaticObject->m_children[j]->m_model == this) {
+					pDebugStaticPhysics = &pDebugStaticObject->m_children[j]->m_placement;
 				}
 			}
 		}

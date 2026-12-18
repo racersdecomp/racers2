@@ -24,10 +24,10 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f868
-cRegisterCinematicCamera g_cinematicCameraFactory;
+cRegisterCinematicCamera register_camera;
 
 // GLOBAL: LEGORACERS2 0x5435bc
-cObjectFactory* pRegisterCamera = &g_cinematicCameraFactory;
+cObjectFactory* pRegisterCamera = &register_camera;
 
 // VTABLE: LEGORACERS2 0x532300
 class cRegisterCinematicTarget : public cObjectFactory {
@@ -38,10 +38,10 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f930
-cRegisterCinematicTarget g_cinematicTargetFactory;
+cRegisterCinematicTarget register_target;
 
 // GLOBAL: LEGORACERS2 0x5435c0
-cObjectFactory* pRegisterCameraTarget = &g_cinematicTargetFactory;
+cObjectFactory* pRegisterCameraTarget = &register_target;
 
 // cCinematicCamera's description (UNSURE-NAME, no PS2 layout): the head, a placement and m_noRegister. The default
 // values are the null camera's; the two name temporaries must be arguments of one expression. 0x54 bytes.

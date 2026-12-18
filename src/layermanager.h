@@ -74,6 +74,6 @@ struct sObjectRecordHeader {
 
 extern cObjectFactory* pRegisterLayerManager;
 
-extern cRegisterLayerManager g_layerManagerFactory;
+extern cRegisterLayerManager RegisterLayerManager;
 
 #endif // LAYERMANAGER_H

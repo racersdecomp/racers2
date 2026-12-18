@@ -67,8 +67,8 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x6f9bc8
-static cRegisterSpotLightLinker g_spotLightLinkerFactory;
+static cRegisterSpotLightLinker RegisterSpotLightLinker;
 
 // GLOBAL: LEGORACERS2 0x54ba8c
-cObjectFactory* pRegisterSpotLightLinker = &g_spotLightLinkerFactory;
+cObjectFactory* pRegisterSpotLightLinker = &RegisterSpotLightLinker;
 

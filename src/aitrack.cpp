@@ -55,7 +55,7 @@ struct sKillBoxCorners {
 };
 
 // GLOBAL: LEGORACERS2 0x679cc8
-sKillBoxCorners g_killBoxCorners;
+sKillBoxCorners pBaseVerts;
 
 // Triangle indices of the box (12 triangles).
 // GLOBAL: LEGORACERS2 0x54a14c
@@ -145,7 +145,7 @@ void cKillBox::InitialiseObject()
 	if (!GetControl().GetMemAlloced()) {
 		if (cApplication::GetApp()->IsEditor()) {
 			m_verts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
-			memcpy(m_verts, g_killBoxCorners.m_v, sizeof(g_killBoxCorners.m_v));
+			memcpy(m_verts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
 
 			for (int i = 0; i < 8; i++) {
 				float mx = m_size.m_x;
@@ -403,7 +403,7 @@ void cAISection::InitialiseObject()
 // The model of the quad (a diamond that is replaced by the quad mesh). Constructed by the static
 // initialiser at 0x4b57e0 (thunk 0x4b57d0).
 // GLOBAL: LEGORACERS2 0x679c48
-sFileName g_aiQuadModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
+sFileName DummyFilename2 = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
 // Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by ShutDownObject).
 // GLOBAL: LEGORACERS2 0x679bc4
@@ -428,7 +428,7 @@ void cAIQuad::InitialiseObject()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_model = 0;
-		CreateRenderObject(g_aiQuadModelName, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
+		CreateRenderObject(DummyFilename2, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
 		m_model = new cModel;
 		MakeModel();
 		m_pRenderObject->m_pModel = m_model;
@@ -1035,22 +1035,22 @@ int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int
 // ---------------------------------------------------------------------------
 
 // GLOBAL: LEGORACERS2 0x679c28
-cRegisterAISupervisor g_aiSupervisorFactory = cRegisterAISupervisor("cAISupervisor");
+cRegisterAISupervisor RegisterAISupervisor = cRegisterAISupervisor("cAISupervisor");
 
 // GLOBAL: LEGORACERS2 0x679c08
-cRegisterAISection g_aiSectionFactory = cRegisterAISection("cAISection");
+cRegisterAISection RegisterAISection = cRegisterAISection("cAISection");
 
 // GLOBAL: LEGORACERS2 0x679ba8
-cRegisterAIQuad g_aiQuadFactory = cRegisterAIQuad("cAIQuad");
+cRegisterAIQuad RegisterAIQuad = cRegisterAIQuad("cAIQuad");
 
 // GLOBAL: LEGORACERS2 0x679bc8
-cRegisterKillSphere g_killSphereFactory = cRegisterKillSphere("cKillSphere");
+cRegisterKillSphere RegisterKillSphere = cRegisterKillSphere("cKillSphere");
 
 // GLOBAL: LEGORACERS2 0x679b88
-cRegisterKillBox g_killBoxFactory = cRegisterKillBox("cKillBox");
+cRegisterKillBox RegisterKillBox = cRegisterKillBox("cKillBox");
 
 // GLOBAL: LEGORACERS2 0x679be8
-cRegisterKillSphereSupervisor g_killSphereSupervisorFactory = cRegisterKillSphereSupervisor("cKillSphereSupervisor");
+cRegisterKillSphereSupervisor RegisterKillSphereSupervisor = cRegisterKillSphereSupervisor("cKillSphereSupervisor");
 
 // ---------------------------------------------------------------------------
 // AI agent helpers (methods of the controller object, compiled in this unit)
