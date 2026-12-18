@@ -127,7 +127,7 @@ void cExplosionManager::Initialise()
 
 	m_rockMapped = 0;
 	if (m_pElements == 0) {
-		FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x3 (window 3..4 once sInitAtomPhysics copies its members in an init list, as PS2 does (son86); was x6 = 6..7; after cObject::GetControl() added a site)
+		FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4 (window 4..5+ since the sDescMobileFlags bit ctor names bit0 in a local, 66 IL (op198); was x3 = 3..4 once sInitAtomPhysics copies its members in an init list, as PS2 does (son86); was x6 = 6..7; after cObject::GetControl() added a site)
 		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_emptyName)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
