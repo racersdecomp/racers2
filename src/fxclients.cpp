@@ -253,6 +253,13 @@ void cExplosionHotFragments::Shutdown()
 	Reinitialise();
 }
 
+// Out of line in the original: the slot points at the extern body shared with cExplosionHotFragments (D39).
+// FUNCTION: LEGORACERS2 0x4718c0 FOLDED
+void cExplosionFireball::Shutdown()
+{
+	Reinitialise();
+}
+
 // FUNCTION: LEGORACERS2 0x4718d0
 void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
 {
