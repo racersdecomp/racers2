@@ -187,7 +187,7 @@ scListPtr::scListPtr(scNodeBuffer* p_pool, tListCompare p_compare) : m_pPool(p_p
 	Init();
 }
 
-// FUNCTION: LEGORACERS2 0x5075d0
+// FUNCTION: LEGORACERS2 0x5075d0 FOLDED
 void scListPtr::Init()
 {
 	m_pHead = 0;
