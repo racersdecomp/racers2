@@ -185,7 +185,7 @@
 0x4e6740 ??_EcContactForceController@@UAEPAXI@Z FOLDED   # 2 members
 0x4e7e90 ??_EcSurfaceManager@@UAEPAXI@Z FOLDED   # 4 members
 0x4e8f60 ??_EcSkyBox@@UAEPAXI@Z FOLDED   # 2 members
-0x4ee050 ?GetButton@cKeyboardDevice@@UAEMH@Z FOLDED   # 2 members
+0x4ee050 ?GetButton@cJoystick@@UAEMH@Z FOLDED   # 3 members
 0x4ef550 ?ModeJumping@cLegoMechRacer@@QAEXM@Z FOLDED   # 10 members
 0x4ef970 ??_EcSound3D@@UAEPAXI@Z FOLDED   # 2 members
 0x4ef9b0 ??_EcSoundDevice@@UAEPAXI@Z FOLDED   # 2 members
