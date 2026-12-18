@@ -325,5 +325,5 @@ int cLegoUniqueBlocks::GetWorldMask(int p_id)
 	return m_bricks[p_id].m_worldMask;
 }
 
-// SYNTHETIC: LEGORACERS2 0x4534e0
-// cLegoUniqueBlocks::`scalar deleting destructor'
+// cLegoUniqueBlocks::`scalar deleting destructor' (0x4534e0) is an ICF fold group: paired through the fold pin in
+// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.

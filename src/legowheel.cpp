@@ -56,8 +56,8 @@ cLegoWheel::cLegoWheel(sInitWheel* p_desc)
 // SYNTHETIC: LEGORACERS2 0x44b360
 // cLegoWheel::`scalar deleting destructor'
 
-// SYNTHETIC: LEGORACERS2 0x44b3b0
-// cPassiveForceObject::`scalar deleting destructor'
+// cPassiveForceObject::`scalar deleting destructor' (0x44b3b0) is an ICF fold group: paired through the fold pin in
+// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.
 
 // The skid marks and ice cracks of the surface under the car (cLegoTyreMarks at +0x2b0).
 inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int rear)

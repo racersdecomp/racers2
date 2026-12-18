@@ -62,7 +62,9 @@ def read_symbols(build):
                          errors='replace').stdout
     pub = {}
     for m in re.finditer(r'S_PUB32: \[([0-9A-Fa-f]{4}):([0-9A-Fa-f]{8})\], Flags: [0-9A-Fa-f]+, (\S+)', out):
-        pub.setdefault((int(m.group(1), 16), int(m.group(2), 16)), m.group(3))
+        # reccmp (cvdump/analysis.py set_decorated) keeps the LAST public of an address; an ICF body can carry two
+        # (??_E and ??_G of one class, op203), so take the last as well or the SYMBOL names one reccmp never indexed.
+        pub[(int(m.group(1), 16), int(m.group(2), 16))] = m.group(3)
     return where, pub
 
 

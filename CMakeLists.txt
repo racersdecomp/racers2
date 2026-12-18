@@ -141,3 +141,13 @@ if(LR2_SPLIT_GY)
 endif()
 # Extra options per unit (LR2_UNIT_OPTS, cmake/lr2_flags.cmake).
 lr2_apply_unit_opts(lr2)
+# The original linked the engine side from static libraries (op203, track LIB-LINK; MEASURED: LIBCMT's code and data
+# order, wincrt0 after the game's CRT references, only come out this way): the game objects up to app.obj on the
+# command line, then the DirectShow base classes (renbase .. mtype) as one library, then the engine + Xiph as another.
+# tools/liblink.py makes the two libraries from this target's objects at link time and links them in that order;
+# tools/libpull.py simulates the member pull order. LR2_LIBLINK=OFF links every object on the command line (old build).
+option(LR2_LIBLINK "Link the strmbase and engine objects from static libraries, as the original" ON)
+if(LR2_LIBLINK AND NOT LR2_ONLY)
+  set_property(TARGET lr2 PROPERTY RULE_LAUNCH_LINK
+    "python ${CMAKE_SOURCE_DIR}/tools/liblink.py --libs strmbase=renbase.cpp.obj engine=name.cpp.obj --last app.cpp.obj --")
+endif()
