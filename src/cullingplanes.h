@@ -10,7 +10,23 @@
 struct cCullingPlanes {
 	cCullingPlanes() : m_normalsEnd(m_points), m_count(6) {}
 
-	int IsSphereClipped(const Vector* p_pos, float p_radius); // model.cpp
+	// PS2 header inline (multidef).
+	// FUNCTION: LEGORACERS2 0x4a74b0
+	int IsSphereClipped(const Vector* p_pos, float p_radius)
+	{
+		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
+			Vector* point = normal + 6;
+			float dist = (p_pos->m_x - point->m_x) * normal->m_x;
+			dist += (p_pos->m_y - point->m_y) * normal->m_y;
+			dist += (p_pos->m_z - point->m_z) * normal->m_z;
+			if (dist < p_radius) {
+				return 1;
+			}
+		}
+
+		return 0;
+	}
+
 	// PS2 header inline (multidef in several PS2 TUs). Inlined where called directly; called out of line
 	// through cCamera::FUN_inline_SphereVisible (nested share, notes/workers/ool1.md). The out-of-line copy
 	// follows its first caller, cObject::IsVisible.

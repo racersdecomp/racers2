@@ -121,22 +121,6 @@ void cModel::Render(cRenderObject& p_inst)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4a74b0
-int cCullingPlanes::IsSphereClipped(const Vector* p_pos, float p_radius)
-{
-	for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
-		Vector* point = normal + 6;
-		float dist = (p_pos->m_x - point->m_x) * normal->m_x;
-		dist += (p_pos->m_y - point->m_y) * normal->m_y;
-		dist += (p_pos->m_z - point->m_z) * normal->m_z;
-		if (dist < p_radius) {
-			return 1;
-		}
-	}
-
-	return 0;
-}
-
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot, so
 // this was an inline in the original (op64 restored; name UNSURE).
 inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
