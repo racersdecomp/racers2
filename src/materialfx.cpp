@@ -27,7 +27,12 @@ const float c_unk0x53259c = 0.0013f;
 const float c_unk0x5325a8 = -3.0f;
 
 // The unused globals the two dynamic initialisers fill.
-
+// Local-static wrapper types (son329, device audit B12; each measured alone against the base build).
+// sFxMatrix KEPT: `static Matrix m;` drops CrystalMaterialAnimator / 2 to 93.46, Shield 88.34, MechShield 91.03,
+// Portal 94.35 (the original registers an atexit stub per Matrix static; Matrix itself has no constructor). Real type unidentified (UNVERIFIED).
+// sFxVec3 KEPT: `static Vector v;` drops Crystal / Crystal2 95.41, Shield 96.50, MechShield 93.75, Portal 97.16;
+// `static Vector v(0,0,0)` keeps every row at 100 but moves the .bss of ShieldMaterialAnimator (datacheck: orig +0x18, ours +0x68).
+// Removed with no effect (rows and datacheck unchanged): sFxVec3Raw, sMatFxColour.
 // Statics whose constructor and destructor are empty (they only register an atexit call).
 struct sFxMatrix : public Matrix {
 	sFxMatrix() {}
