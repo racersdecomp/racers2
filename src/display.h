@@ -9,7 +9,7 @@
 #include "bgra.h" // the D3D vertex colours (D3DCOLOR memory order)
 #include "renderstate.h"
 #include "vec2.h" // the cached viewport rectangle
-struct Matrix;
+class Matrix;
 struct sOverlayProps;
 struct cBitmap;     // image.h
 struct cTGABitmap;
@@ -18,7 +18,7 @@ struct cTextureBlends;
 struct Vector;
 class cTerrain2;
 struct sMapGrid;
-struct cMaterial;
+class cMaterial;
 
 // Direct3D 8 display / renderer, a single global instance. Method names not from the PS2 build are
 // named after the Direct3D calls they make.

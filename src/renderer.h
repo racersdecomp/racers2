@@ -65,7 +65,7 @@ class cObject;
 class cRenderObject;
 class cVertexBuffer;
 struct Vector;
-struct Matrix;
+class Matrix;
 struct Quaternion;
 struct cRenderGroup;
 struct cRenderLink;
@@ -114,7 +114,7 @@ inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src,
 }
 
 // Material returned by the renderer's GetMaterial. The name is a guess.
-struct cMaterial;
+class cMaterial;
 // p_mode of a material callback: Draw from cDisplay as the material is selected, Update and PreUpdate once a frame
 // (cRenderer::UpdateResources), Create when the material is made. UNSURE-NAME
 enum eMaterialCallbackMode {
@@ -219,7 +219,8 @@ struct cMaterialProps {
 
 // PS2 cMaterial: a material slot of the renderer (0x7d of them at cRenderer::m_pMaterials).
 // SIZE 0x5c
-struct cMaterial : public cMaterialProps {
+class cMaterial : public cMaterialProps {
+public:
 	cMaterial* AddRef() // UNSURE-NAME
 	{
 		ReferenceCount++;

@@ -5,7 +5,7 @@
 #include "posobject.h"
 #include "objectfactory.h"
 
-struct cMaterial;
+class cMaterial;
 class cPointLight;
 class cSoundVoice;
 
