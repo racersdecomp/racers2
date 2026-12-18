@@ -23,8 +23,8 @@
 struct sSplinePointNew : public sSplinePoint {
 	sSplinePointNew()
 	{
-		m_pos = g_defaultPosition;
-		m_up = g_upAxis;
+		m_pos = DefaultPosition;
+		m_up = DefaultNormal;
 		m_flags = 0;
 	}
 };

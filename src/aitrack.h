@@ -228,10 +228,10 @@ public:
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 
-// A cAIQuad corner: a Vector whose default constructor copies g_defaultPosition. The type makes
+// A cAIQuad corner: a Vector whose default constructor copies DefaultPosition. The type makes
 // m_corners be built by the member-array construction loop, before the vptr store.
 struct sAIQuadCorner : public Vector {
-	sAIQuadCorner() { *(Vector*) this = g_defaultPosition; }
+	sAIQuadCorner() { *(Vector*) this = DefaultPosition; }
 };
 
 // Debug quad of the AI track: four corners drawn as a double-sided textured model.
@@ -252,7 +252,7 @@ public:
 	void MakeModel();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
 
 	cModel* m_model;          // 0x58
-	sAIQuadCorner m_corners[4]; // 0x5c each starts as g_defaultPosition (member-array construction loop)
+	sAIQuadCorner m_corners[4]; // 0x5c each starts as DefaultPosition (member-array construction loop)
 	Vector m_unk0x8c;          // 0x8c copied from the description at 0x64, never read
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
