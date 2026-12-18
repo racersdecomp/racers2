@@ -251,6 +251,13 @@ int cD3DVertexBuffer::GetVertexSize()
 	return m_Stride;
 }
 
+// Out of line in the original: the slot points at the extern body shared with cD3DVertexBuffer::GetVertexSize (D39).
+// FUNCTION: LEGORACERS2 0x4ab850 FOLDED
+void* cD3DPrimitiveBuffer::GetHardwareBuffer()
+{
+	return m_pBuffer;
+}
+
 // FUNCTION: LEGORACERS2 0x4ab860
 void cD3DPrimitiveBuffer::Delete()
 {
