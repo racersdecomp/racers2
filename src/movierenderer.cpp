@@ -37,8 +37,7 @@
 // GLOBAL: LEGORACERS2 0x534ce8
 // MEDIASUBTYPE_RGB24
 
-// The three GUIDs below are the compiler's uuidof data in the original; defined here with the original
-// addresses so references pair by name. The strmiids ones (IID_IGraphBuilder 0x534b68, CLSID_FilterGraph
+// The strmiids GUIDs (IID_IGraphBuilder 0x534b68, CLSID_FilterGraph
 // 0x534cc8, IID_IBaseFilter 0x534bf8, CLSID_MPEG1Splitter 0x534cb8, CLSID_DSoundRender 0x534ca8) cannot be
 // defined here (strmiids.obj is one object: LNK2005), so they are annotated declarations.
 // GLOBAL: LEGORACERS2 0x534b68
@@ -51,12 +50,19 @@ extern "C" const GUID IID_IBaseFilter;
 extern "C" const GUID CLSID_MPEG1Splitter;
 // GLOBAL: LEGORACERS2 0x534ca8
 extern "C" const GUID CLSID_DSoundRender;
-// GLOBAL: LEGORACERS2 0x5496a8
-static GUID g_iidMediaControl = { 0x56a868b1, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+// The renderer's class id, as in the DirectX SDK's texture-renderer sample (UNSURE-NAME: the sample's name).
+// Its __uuidof data and the two interface ids below are the compiler's uuid COMDATs in .data (0x549698
+// IMediaEvent, 0x5496a8 IMediaControl, 0x549770 this one), placed with the unit's strings.
+struct __declspec(uuid("{71771540-2017-11cf-ae26-0020afd79767}")) CLSID_TextureRenderer;
+
 // GLOBAL: LEGORACERS2 0x549698
-static GUID g_iidMediaEvent = { 0x56a868b6, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+// _GUID_56a868b6_0ad4_11ce_b03a_0020af0ba770
+
+// GLOBAL: LEGORACERS2 0x5496a8
+// _GUID_56a868b1_0ad4_11ce_b03a_0020af0ba770
+
 // GLOBAL: LEGORACERS2 0x549770
-static GUID g_clsidMovieRenderer = { 0x71771540, 0x2017, 0x11cf, { 0xae, 0x26, 0x00, 0x20, 0xaf, 0xd7, 0x97, 0x67 } };
+// _GUID_71771540_2017_11cf_ae26_0020afd79767
 
 // The Direct3D device (0x58b8f0).
 
@@ -126,8 +132,8 @@ int PlayMovieFile(const char* p_file, int p_skippable)
 								hr = graph->Connect(splitterAudio, audioIn);
 								hr = graph->Connect(splitterVideo, rendererIn);
 
-								if (graph->QueryInterface(g_iidMediaControl, (void**) &control) == 0) {
-									if (graph->QueryInterface(g_iidMediaEvent, (void**) &events) == 0) {
+								if (graph->QueryInterface(__uuidof(IMediaControl), (void**) &control) == 0) {
+									if (graph->QueryInterface(__uuidof(IMediaEvent), (void**) &events) == 0) {
 										renderer->CopyFrame();
 										control->Run();
 										GetAsyncKeyState(VK_ESCAPE);
@@ -198,7 +204,7 @@ int PlayMovieFile(const char* p_file, int p_skippable)
 }
 // FUNCTION: LEGORACERS2 0x499920
 cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
-	: CBaseVideoRenderer(g_clsidMovieRenderer, NULL, p_unknown, p_result), m_numTextures(0)
+	: CBaseVideoRenderer(__uuidof(CLSID_TextureRenderer), NULL, p_unknown, p_result), m_numTextures(0)
 {
 	for (int i = 0; i < 8; i++) {
 		m_sysTextures[i] = NULL;

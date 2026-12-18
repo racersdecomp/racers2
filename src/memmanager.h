@@ -52,4 +52,19 @@ public:
 	void ReadAllMemory(); // PS2 (no PC body; return type assumed)
 };
 
+// Growable list of fixed-size elements (the renderer's shadow terrain list holds 4-byte pointers).
+// Element storage comes from the memory system, tagged "Elements in a cSimpleList".
+// SIZE 0x10
+class cSimpleList {
+public:
+	cSimpleList() : m_data(0), m_elemSize(4), m_count(0), m_capacity(0) {}
+
+	void CopyElements(const cSimpleList& p_other); // PS2 name; nothing calls it
+
+	char* m_data;   // 0x00
+	int m_elemSize; // 0x04
+	int m_count;    // 0x08
+	int m_capacity; // 0x0c
+};
+
 #endif
