@@ -72,7 +72,7 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   (`tools/shared_constants.txt`, regenerate with `tools/shared_constants.py`), (c) collapsed
   backslashes in path literals (checked against the exe's strings), (d) empty placeholder classes
   that are allocated or embedded, (e) every function at 100% on the base (default: merge-base with
-  `integration`; built once per commit, JSON cached in `notes/reccmp_cache/`) still at 100%, (f)
+  `integration`; built once per commit, JSON cached in `notes/reccmp_cache/`) that is no longer at 100% listed with its cause in `tools/expected_drops/<tag>.tsv` (a drop is never a reason to keep a device), (f)
   your functions below 70% without CLOSE-REVIEWED / REVIEWED-OK in the notes file. `--static` runs
   a-d only (seconds). Fix every FAIL or explain it in your report.
 
@@ -166,7 +166,7 @@ whole tree to yourself, so the "Working in parallel" restrictions do not apply:
   `tools/x86dis.py` against `<shared>\iso\install\LEGO Racers 2.exe`.
 - Commit to your branch as often as you like (small commits, plain messages). Never push, never
   switch branches, never touch the main checkout's files. Before reporting, make sure the tree
-  builds, every function that was at 100% before your work still is, and everything is committed.
+  builds, every function that left 100% is listed with its cause in `tools/expected_drops/<tag>.tsv`, and everything is committed.
 - An integrator merges `w/<tag>` branches into `integration` one at a time behind a full build.
   Keep merges easy: put new code in new files, keep edits to shared headers minimal and local, and
   do not reformat or reorder code you are not changing.
