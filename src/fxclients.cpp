@@ -430,6 +430,11 @@ static inline unsigned int FxZeroColor()
 	return *(unsigned int*) &c;
 }
 
+static inline unsigned int FxPacked(const cBGRA& p_c)
+{
+	return *(const unsigned int*) &p_c;
+}
+
 // FUNCTION: LEGORACERS2 0x471f40
 void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
 							cBGRA p_col1, cBGRA p_col2, const Vector* p_follow)
@@ -457,9 +462,9 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	m_Step = step;
 	m_Limit = p_f << 16;
 	m_pTextures = p_g;
-	unsigned int inner = *(unsigned int*) &p_col1;
-	unsigned int outer = *(unsigned int*) &p_col2;
-	if (inner == FxZeroColor() && outer == FxZeroColor()) {
+	cBGRA inner = p_col1;
+	cBGRA outer = p_col2;
+	if (FxPacked(inner) == FxZeroColor() && FxPacked(outer) == FxZeroColor()) {
 		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
@@ -482,8 +487,8 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 		}
 	}
 	else {
-		m_InnerColour = inner;
-		m_OuterColour = outer;
+		m_InnerColour = FxPacked(inner);
+		m_OuterColour = FxPacked(outer);
 	}
 	Update();
 }
