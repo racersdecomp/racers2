@@ -20,7 +20,7 @@ static const float k_unk0x532730 = 0.9f;
 // GLOBAL: LEGORACERS2 0x570d80
 static float g_scrollLimitX = k_unk0x532730 - 0.05f;
 
-// UNSURE-NAME (NAME-FIT)
+// PS2 Character Builder.cpp fig_init; its D10 bucket (0x27e) sorts it after CharacterBuilderAmbLightCol (0x234) as in the original.
 // GLOBAL: LEGORACERS2 0x570d00
 static sInitLegoMiniFig fig_init(0, 5, 0, 0, 0, NoName);
 
