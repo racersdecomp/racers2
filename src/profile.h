@@ -54,7 +54,6 @@ struct sTimeBarHandle {
 class cTimeBar {
 public:
 	cTimeBar();
-	~cTimeBar() {}
 
 	void SetScale(float p_scale);
 	static cTimeBar* GetTimeBar(); // the timer bars (a local static), 0 when disabled

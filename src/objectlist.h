@@ -130,7 +130,6 @@ struct cCollisionInfo; // collisiongrid.h (hdr28)
 class cObjectList {
 public:
 	cObjectList() : m_unk0x00(0), m_unk0x04(0) {}
-	~cObjectList() {}
 
 	static cObjectList* GetpObjList(); // the singleton
 
@@ -179,7 +178,6 @@ public:
 class cGameLoopTimeController {
 public:
 	cGameLoopTimeController() { ResetTimer(0); }
-	~cGameLoopTimeController() {}
 
 	void ResetTimer(int p_a);
 	int UpdateNewFrame(float& p_dt);
