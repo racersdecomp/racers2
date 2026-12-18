@@ -447,9 +447,9 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 	for (i = 0; i < m_numObjects; i++) {
 		cObject** p = &ppSortedObjects[i];
 		cObject* object = *p;
-		int category = (int) object->m_type.m_id >> 8;
+		int category = object->m_type.m_mainType;
 
-		for (int j = i; j > 0 && category < ((int) p[-1]->m_type.m_id >> 8); j--, p--) {
+		for (int j = i; j > 0 && category < p[-1]->m_type.m_mainType; j--, p--) {
 			*p = p[-1];
 		}
 

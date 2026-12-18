@@ -24,15 +24,16 @@ cBaseTexture* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 {
 	int i;
 	for (i = 0; i < 4; i++) {
-		if ((m_movieTextures[i].m_flags & 1) != 0 && strcmp(p_name, m_movieTextures[i].m_name) == 0) {
+		if (m_movieTextures[i].m_inUse != 0 && strcmp(p_name, m_movieTextures[i].m_name) == 0) {
 			return &m_movieTextures[i];
 		}
 	}
 
 	for (i = 0; i < 4; i++) {
-		if ((m_movieTextures[i].m_flags & 1) == 0) {
+		if (m_movieTextures[i].m_inUse == 0) {
 			cDisplayMovieTexture* movie = &m_movieTextures[i];
-			movie->m_statusWord |= 3;
+			movie->m_inUse = 1;
+			movie->m_delayed = 1;
 			movie->cBaseTexture::Initialise(p_name);
 			if (p_load != 0) {
 				movie->Load();

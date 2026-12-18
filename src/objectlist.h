@@ -9,13 +9,19 @@ struct sFileName;
 struct Quaternion;
 class cOcclusionDeterminer; // occlusion.h
 
-// Object type id: the category in bits 8 and up. UNSURE-NAME
+// Object type (PS2 eObjType): priority in bits 0-7, main type in bits 8-31. The object list sorts on the whole
+// word (PS2 and PC both compare it as one unsigned int).
 class eObjType {
 public:
 	// FUNCTION: LEGORACERS2 0x401410
-	eObjType(int p_category) { m_id = p_category << 8; }
+	eObjType(int p_mainType) { m_priority = 0; m_mainType = (eMainObjType) p_mainType; }
 
-	unsigned int m_id; // 0x00
+	// The sort order: main type, then priority, as one unsigned word. UNSURE-NAME (operator form)
+	int operator>(const eObjType& p_other) const { return *(const unsigned int*) this > *(const unsigned int*) &p_other; }
+	int operator<=(const eObjType& p_other) const { return *(const unsigned int*) this <= *(const unsigned int*) &p_other; }
+
+	unsigned int m_priority : 8;   // 0x00 bits 0-7 Priority
+	eMainObjType m_mainType : 24;  // 0x00 bits 8-31 MainType (signed: read with sar)
 };
 
 // Set of up to 256 bits. UNSURE-NAME
