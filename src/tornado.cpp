@@ -456,10 +456,8 @@ void cWeaponNemesis::Render()
 		const Quaternion& rot = *m_pOwnerRacer->GetOrientation();
 		mat = rot;
 		off *= mat;
-		// UNSURE-FORM (X87-FIRST-REF): written out rather than `base += off`; off is filled through Set
-		base.m_x = off.m_x + base.m_x;
-		base.m_y = off.m_y + base.m_y;
-		base.m_z = off.m_z + base.m_z;
+		// base = off + base and pos = off + base measured 88.48 (son327); natural += lands at 92.89 (was 94.36 written out)
+		base += off;
 		pos = base;
 	}
 	else {
