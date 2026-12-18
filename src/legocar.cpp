@@ -853,17 +853,6 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// SIZE 0x0c
-struct scHandling : public Vector {
-	scHandling(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-	~scHandling() {}
-};
-
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
 // statics, so the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
@@ -875,7 +864,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
-	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
+	static Vector DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	sBrickCreationWrapper* entry = &gpRaceData->m_racerData[p_params->m_racerID].m_bricks;
 	CarInit.m_name = String24(p_name);
