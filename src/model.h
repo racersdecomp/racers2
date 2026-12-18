@@ -31,7 +31,7 @@ struct sModelGroup {
 	void Delete();
 
 	eGeometryDetail m_type; // 0x00 PS2 cDetailLevel::Type
-	int m_maxEdgeLength;        // 0x04
+	float m_maxEdgeLength;        // 0x04
 	int m_numMeshes;      // 0x08
 	Vector* m_pPositions;     // 0x0c per-mesh offsets
 	cRenderGroup* m_meshes; // 0x10
@@ -275,7 +275,7 @@ public:
 	sModelGroup* m_pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
 	cBoundingBox* m_bounds;      // 0x14
 	cRenderSkin* m_pRenderSkin;     // 0x18
-	int m_pPlatformSpecificGeometry;               // 0x1c
+	void* m_pPlatformSpecificGeometry;               // 0x1c
 	int m_numGroups;             // 0x20
 	int m_allowFading;               // 0x24
 	sShadowInfo* m_shadow;          // 0x28

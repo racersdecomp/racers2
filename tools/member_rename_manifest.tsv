@@ -1946,6 +1946,7 @@ mobilebody.h	cMobilePhysics	m_oldPhysicsGroup	OldPhysicsGroup	PS2-EXACT		PS2 cMo
 mobilebody.h	cMobilePhysics	m_physicsGroup	PhysicsGroup	PS2-EXACT		PS2 cMobilePhysics@0x9c PhysicsGroup; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_delayedWakeup	DelayedWakeup	PS2-EXACT		PS2 cMobilePhysics@0xa0 DelayedWakeup; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_delayedSleep	DelayedSleep	PS2-EXACT		PS2 cMobilePhysics@0xa1 DelayedSleep; pairing HIGH 20/21 TRUSTED
+mobilebody.h	cMobilePhysics	m_pad2	Pad2	PS2-EXACT		PS2 cMobilePhysics@0xa2 Pad2; fills existing alignment padding
 mobilebody.h	cMobilePhysics	m_pParentPhys	pParentPhys	PS2-EXACT		PS2 cMobilePhysics@0xa4 pParentPhys; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_p	P	PS2-EXACT		PS2 cMobilePhysics@0xa8 P; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_l	L	PS2-EXACT		PS2 cMobilePhysics@0xb4 L; pairing HIGH 20/21 TRUSTED
@@ -2377,7 +2378,7 @@ random.h	cRandomInt	m_add	m_Add	PS2-STYLE-GUESS		guess: no PS2 members in this c
 random.h	cRandomInt	m_seed	m_Seed	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 random.h	cRandqfloat	m_mul	a	PS2-EXACT		PS2 cRandqfloat@0x0 a; pairing NAME 5/5 TRUSTED
 random.h	cRandqfloat	m_add	c	PS2-EXACT		PS2 cRandqfloat@0x4 c; pairing NAME 5/5 TRUSTED
-random.h	cRandqfloat	m_scale	one	PS2-EXACT		PS2 cRandqfloat@0x8 one; pairing NAME 5/5 TRUSTED
+random.h	cRandqfloat	m_one	one	PS2-EXACT		PS2 cRandqfloat@0x8 one; pairing NAME 5/5 TRUSTED
 random.h	cRandqfloat	m_mask	mask	PS2-EXACT		PS2 cRandqfloat@0xc mask; pairing NAME 5/5 TRUSTED
 random.h	cRandqfloat	m_seed	ran	PS2-EXACT		PS2 cRandqfloat@0x10 ran; pairing NAME 5/5 TRUSTED
 constraint.h	cReactiveForceObject	m_invMassMatrix	m_invMassMatrix	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_ | already PS2 style

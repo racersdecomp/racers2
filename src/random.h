@@ -12,11 +12,11 @@ public:
 	cRandqfloat();
 	float rand(); // next value in [0, 1)
 
-	// Next value in [1, 2): random mantissa bits under m_scale's exponent.
+	// Next value in [1, 2): random mantissa bits under m_one's exponent.
 	float FUN_inline_Next()
 	{
 		m_seed = m_mul * m_seed + m_add;
-		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		unsigned int bits = (m_seed & m_mask) | m_one;
 		return *(float*) &bits;
 	}
 
@@ -26,7 +26,7 @@ public:
 		unsigned int seed = m_seed;
 		unsigned int mul = m_mul;
 		m_seed = seed * mul + m_add;
-		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		unsigned int bits = (m_seed & m_mask) | m_one;
 		return *(float*) &bits;
 	}
 
@@ -34,7 +34,7 @@ public:
 	float FUN_inline_Next01()
 	{
 		m_seed = m_mul * m_seed + m_add;
-		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		unsigned int bits = (m_seed & m_mask) | m_one;
 		return *(float*) &bits - 1.0f;
 	}
 
@@ -56,7 +56,7 @@ public:
 
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
-	float m_scale;       // 0x08 1.0f
+	unsigned int m_one;  // 0x08 bit pattern of 1.0f
 	unsigned int m_mask; // 0x0c 0x7fffff
 	unsigned int m_seed; // 0x10
 };

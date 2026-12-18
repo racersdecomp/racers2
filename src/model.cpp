@@ -782,7 +782,7 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 			}
 
 			if (streamed == 1) {
-				int handle = gpRenderer->GetPlatformSpecificGeometry(m_pPlatformSpecificGeometry, group, meshIndex);
+				int handle = gpRenderer->GetPlatformSpecificGeometry((int) m_pPlatformSpecificGeometry, group, meshIndex);
 				file->SeekCurrent(numIndices * 2);
 				cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(tPlatformSpecificPrimitive, 0);
 				mesh->m_pPrimitiveBuffer = indexBuffer;
@@ -960,7 +960,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		MyPrintf("  %d detail levels, %d meshes, %d vertices, streamed %d", m_numGroups, totalMeshes, totalVertices, streamed);
 		for (int level = 0; level < m_numGroups; level++) {
 			sModelGroup* detail = &m_groups[level];
-			MyPrintf("  detail level %d: type %d, max edge %d, %d meshes", level, detail->m_type, detail->m_maxEdgeLength,
+			MyPrintf("  detail level %d: type %d, max edge %f, %d meshes", level, detail->m_type, detail->m_maxEdgeLength,
 				detail->m_numMeshes);
 			for (int index = 0; index < detail->m_numMeshes; index++) {
 				cRenderGroup* rg = &detail->m_meshes[index];
