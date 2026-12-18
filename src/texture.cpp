@@ -511,7 +511,7 @@ void cRenderer::UpdateResources()
 // FUNCTION: LEGORACERS2 0x4c09a0
 cBaseTexture* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
 {
-	cMultiFrameTexture* list = (cMultiFrameTexture*) m_pMultiFrameTextures;
+	cMultiFrameTexture* list = m_pMultiFrameTextures;
 	int i;
 	for (i = 0; i < 0x20; i++) {
 		if (list[i].m_inUse != 0 && strcmp(p_name, list[i].m_name) == 0) {
