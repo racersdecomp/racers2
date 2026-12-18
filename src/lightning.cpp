@@ -1,15 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x537238
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-// This unit's copy of maths.h's 2 pi (named so its .bss slot follows UpdateBezier's ControlPoints, as in the
-// original: rule D10).
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x6f9a50
-static const float c_twoPi = c_pi * 2.0f;
-#define LR2_UNIT_TWOPI c_twoPi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "lightning.h"
@@ -28,17 +16,9 @@ struct sLightningCountPad { static int s_pad0, s_pad1, s_pad2; };
 
 
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
-// (0x4fc750 jmp -> 0x4fc760, copy of DOUBLE_PI at 0x6f9a50, c_twoPi above). 0x4fce50 is the
-// compiler-generated destructor of the static control-point array in UpdateBezier (an empty
-// function), and 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of gRegisterLightning.
-
-// The eight control points of the random Bezier curve (static of UpdateBezier, 0x6f99f0, guard
-// bit 0 at 0x6f99ec). The empty destructor is what makes the compiler register 0x4fce50 with atexit.
-struct sLightningControlPoints {
-	~sLightningControlPoints() {}
-
-	Vector m_points[8];
-};
+// (0x4fc750 jmp -> 0x4fc760, maths.h's DOUBLE_PI copy at 0x6f9a50). 0x4fce50 is the
+// empty atexit stub VC6 registers for the static control-point array in UpdateBezier, and
+// 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of gRegisterLightning.
 
 struct sLightningTexture {
 	int m_texture;
@@ -61,14 +41,14 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 	m_desc = &p_desc;
 
 	cRandom* random = cRandom::GetRandomWrapper();
-	float twoPi = c_pi + c_pi;
+	float twoPi = g_pi + g_pi;
 	m_wavePhase = (random->m_float1.FUN_inline_Next() - 1.0f) * twoPi;
-	m_wavePhaseStep = c_pi * 0.016666668f;
+	m_wavePhaseStep = g_pi * 0.016666668f;
 
 	random = cRandom::GetRandomWrapper();
 	cRandqfloat& generator = random->m_float1; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float random01 = generator.FUN_inline_Next01();
-	m_wavePointStep = ((random01 + random01 + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
+	m_wavePointStep = ((random01 + random01 + 1.0f) * g_pi) / (float) m_desc->m_numPoints;
 
 	cRenderer* renderer;
 	int i;
@@ -162,13 +142,13 @@ void cLightningThread::UpdateBezier(int p_init)
 		float step = 1.0f / span;
 		float period = (float) m_framesPerCurve;
 		float invPeriod = 1.0f / period;
-		static sLightningControlPoints ControlPoints;
+		static Vector ControlPoints[8];
 		float extent = m_desc->m_controlExtent;
 		float half = extent * 0.5f;
 		for (int point = 0; point < 8; point++) {
-			ControlPoints.m_points[point].m_x = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
-			ControlPoints.m_points[point].m_y = 0.0f;
-			ControlPoints.m_points[point].m_z = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
+			ControlPoints[point].m_x = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
+			ControlPoints[point].m_y = 0.0f;
+			ControlPoints[point].m_z = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
 		}
 
 		m_newerCurve ^= 1;
@@ -178,7 +158,7 @@ void cLightningThread::UpdateBezier(int p_init)
 			int i = 0;
 			if (0 < m_desc->m_numPoints) {
 				do {
-					GetBezierPoint(ControlPoints.m_points, 8, t, *older);
+					GetBezierPoint(ControlPoints, 8, t, *older);
 					t += step;
 					i++;
 					older++;
@@ -190,7 +170,7 @@ void cLightningThread::UpdateBezier(int p_init)
 		}
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
-			GetBezierPoint(ControlPoints.m_points, 8, t, *newer);
+			GetBezierPoint(ControlPoints, 8, t, *newer);
 			m_offsets[i] = *older;
 			m_offsetSteps[i].m_x = (newer->m_x - older->m_x) * invPeriod;
 			m_offsetSteps[i].m_y = 0.0f;

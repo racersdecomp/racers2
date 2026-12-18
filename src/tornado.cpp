@@ -52,24 +52,6 @@ struct sTorForce {
 	Vector m_dir;  // 0x08
 };
 
-// Point tables of the funnel (the empty atexit stubs 0x488860 - 0x488880 come with any function-local array of a type
-// with a constructor, no destructor needed: STATIC-ATEXIT).
-// match-only: the wrapper type names are chosen so Render's three statics hash into the
-// original's .bss order among InitialiseObject's statics (CirclePoints first, WhorlPoints after SFXFile2,
-// WhorlCentreLevels between SFXDrop and SFXLoop). The original's element type is PS2 `Vector`; no Vector key fits.
-struct sWhorlCentreLevels {
-	~sWhorlCentreLevels() {}
-	Vector m_p[8];
-};
-struct sWhorlPoints {
-	~sWhorlPoints() {}
-	Vector m_p[8][16];
-};
-struct sWhorlCircles {
-	~sWhorlCircles() {}
-	Vector m_p[7][14];
-};
-
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
@@ -500,9 +482,10 @@ void cWeaponNemesis::Render()
 		else {
 			pos = *GetPos();
 		}
-		static sWhorlCentreLevels WhorlCentreLevels;
-		static sWhorlPoints WhorlPoints;
-		static sWhorlCircles CirclePoints;
+		// Point tables of the funnel (the empty atexit stubs 0x488860 - 0x488880: STATIC-ATEXIT).
+		static Vector WhorlCentreLevels[8];
+		static Vector WhorlPoints[8][16];
+		static Vector CirclePoints[7][14];
 		float ratio = m_whorlSize / cWeaponNemesis::m_WhorlMaxSize;
 		if (ratio > 1.0f) {
 			ratio = 1.0f;
@@ -512,20 +495,20 @@ void cWeaponNemesis::Render()
 			float kf = (float) k;
 			float scale = (float) (k + 1) * ratio * 0.2f;
 			float ang = kf * 0.6f + m_swayAngle;
-			WhorlCentreLevels.m_p[k].m_x = cosf(ang) * scale;
-			WhorlCentreLevels.m_p[k].m_z = sinf(ang) * scale;
-			WhorlCentreLevels.m_p[k].m_y = kf * m_whorlSize * 0.8f;
-			WhorlCentreLevels.m_p[k] += pos;
+			WhorlCentreLevels[k].m_x = cosf(ang) * scale;
+			WhorlCentreLevels[k].m_z = sinf(ang) * scale;
+			WhorlCentreLevels[k].m_y = kf * m_whorlSize * 0.8f;
+			WhorlCentreLevels[k] += pos;
 		}
 		float size = m_whorlSize;
 		int j;
 		for (k = 0; k < 8; k++) {
-			Vector* c = &WhorlCentreLevels.m_p[k];
+			Vector* c = &WhorlCentreLevels[k];
 			float radius = size * 0.3f;
 			size = size * 1.5f;
 			float a1 = m_ringAngle;
 			float a2 = m_bobAngle;
-			Vector* w = WhorlPoints.m_p[k];
+			Vector* w = WhorlPoints[k];
 			for (j = 0; j < 16; j++, w++) {
 				w->m_x = cosf(a1) * radius + c->m_x;
 				w->m_y = cosf(a2) * radius * 0.1f + c->m_y;
@@ -542,13 +525,13 @@ void cWeaponNemesis::Render()
 				step = step * 15.0f;
 				int n = 0;
 				for (j = 0; j < 7; j++) {
-					Vector& v = CirclePoints.m_p[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+					Vector& v = CirclePoints[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 					v.m_x = cosf(b1) * rad * 1.1f + c->m_x;
 					v.m_y = cosf(b2) * rad * 0.1f + c->m_y;
 					v.m_z = sinf(b1) * rad * 1.1f + c->m_z;
 					n++;
-					Vector& u = CirclePoints.m_p[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-					u = CirclePoints.m_p[k][n - 1];
+					Vector& u = CirclePoints[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+					u = CirclePoints[k][n - 1];
 					u.m_y = lift + u.m_y;
 					n++;
 					b1 = step + b1;
@@ -564,10 +547,10 @@ void cWeaponNemesis::Render()
 				if (next >= 16) {
 					next = 0;
 				}
-				q->m_v[0].m_pos = WhorlPoints.m_p[k][j];
-				q->m_v[2].m_pos = WhorlPoints.m_p[k + 1][j];
-				q->m_v[1].m_pos = WhorlPoints.m_p[k][next];
-				q->m_v[3].m_pos = WhorlPoints.m_p[k + 1][next];
+				q->m_v[0].m_pos = WhorlPoints[k][j];
+				q->m_v[2].m_pos = WhorlPoints[k + 1][j];
+				q->m_v[1].m_pos = WhorlPoints[k][next];
+				q->m_v[3].m_pos = WhorlPoints[k + 1][next];
 				q->m_texture = m_whorlTextures[(m_frame + j) % 16];
 				cRenderer* view = cRenderer::Instance();
 				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
@@ -575,7 +558,7 @@ void cWeaponNemesis::Render()
 		}
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_whispQuads[k * 6];
-			Vector* b = CirclePoints.m_p[k];
+			Vector* b = CirclePoints[k];
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = quad;
 				q->m_v[0].m_pos = b[0];
