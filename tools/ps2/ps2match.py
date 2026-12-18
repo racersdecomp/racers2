@@ -485,7 +485,8 @@ def inline_mismatch(ps2name, pcname):
 
 def apply_bad_pairs(m, res):
     """Honour badpairs.tsv on the finished table (after matching, so no other pair moves): drop the listed
-    pairs (every pair of the address when the row names no wrong PS2 function) and write the true pair."""
+    pairs (every pair of the address when the row names no wrong PS2 function) and write the true pair.
+    A row whose 4th column is "=" CONFIRMS the pair with the named PS2 function instead (kept, band HIGH)."""
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "badpairs.tsv")
     if not os.path.exists(p):
         return res
@@ -497,6 +498,12 @@ def apply_bad_pairs(m, res):
             continue
         r = l.rstrip("\n").split("\t")
         x = int(r[0], 16)
+        if len(r) > 3 and r[3] == "=":
+            # confirmed pair under another name of ours (hand-checked): keep the listed PS2 function, band HIGH
+            for a2 in [a2 for a2, v in res.items() if v[0] == x]:
+                if m.name_key(m.P[a2]["name"]) == r[2]:
+                    res[a2] = (x, "T", "T1", "HIGH", res[a2][4])
+            continue
         for a2 in [a2 for a2, v in res.items() if v[0] == x]:
             if len(r) < 3 or m.name_key(m.P[a2]["name"]) == r[2]:
                 del res[a2]
@@ -513,7 +520,8 @@ def bad_pairs():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "badpairs.tsv")
     if not os.path.exists(p):
         return set()
-    return {int(l.split("\t")[0], 16) for l in open(p) if l.startswith("0x")}
+    return {int(l.split("\t")[0], 16) for l in open(p)
+            if l.startswith("0x") and l.rstrip("\n").split("\t")[3:4] != ["="]}
 
 
 def finalize(m):
