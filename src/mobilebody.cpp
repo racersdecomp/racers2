@@ -58,6 +58,9 @@ int cMobilePhysics::NextMobileGroup = 1; // body serial number
 // PS2 cAtomPhysics::UniqueFrameID (Rigid Physics.cpp .data; PC: between 0x549bb4 and 0x549bc0, gtu1)
 // GLOBAL: LEGORACERS2 0x549bb8
 unsigned int cAtomPhysics::UniqueFrameID = 0x40000000; // frame counter
+// PS2 cAtomPhysics::RewindFrameID: nothing reads it, but the PC keeps the unreferenced .data word
+// GLOBAL: LEGORACERS2 0x549bbc
+unsigned int cAtomPhysics::RewindFrameID = 0x40000000;
 
 // GLOBAL: LEGORACERS2 0x579140
 unsigned int cAtomPhysics::PhysicsFPS = cApplication::GetApp()->GetPhysicsFPS();

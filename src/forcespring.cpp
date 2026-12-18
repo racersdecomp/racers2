@@ -10,6 +10,10 @@
 
 #include <math.h>
 
+// An int set to 1 that nothing reads: the head of this unit's .data. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x54b950
+int g_unk0x54b950 = 1;
+
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
 // FUNCTION: LEGORACERS2 0x4fba30

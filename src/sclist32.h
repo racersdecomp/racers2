@@ -5,7 +5,7 @@
 #include "ptrlist.h"
 
 // Collision broad phase (0x507790 - 0x508490): sweep-and-prune lists sorted along x and z and the
-// overlapping-pair lists (scTestList, named by its allocation tag "New scTestList."). Other names
+// overlapping-pair lists (scTestList, PS2 name; its constructor tags the entry block "New scList32."). Other names
 // are guesses.
 
 class cCollisionObject; // collision body (collisionbody.h)

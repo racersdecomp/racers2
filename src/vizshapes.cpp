@@ -117,7 +117,7 @@ int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_ind
 		Vector(1.0f, 1.0f, 1.0f),
 		Vector(-1.0f, 1.0f, 1.0f),
 	};
-	static const unsigned short s_indices[36] = {
+	static unsigned short I[36] = { // PS2 name; .data (not const)
 		0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
 		4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4,
 	};
@@ -133,7 +133,7 @@ int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_ind
 	int n = p_indexCount / 2;
 	__asm mov ecx, n
 	__asm mov edi, p_indices
-	__asm mov esi, offset s_indices
+	__asm mov esi, offset I
 	__asm rep movsd
 
 	return 1;

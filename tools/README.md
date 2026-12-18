@@ -233,6 +233,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `layoutscore.py` - how far is the LAYOUT of our exe from the original's?
 - `ordercheck.py` - did a statement move carry a memory load/store across a call in a different direction than the original?
 - `staticorder.py` - predict / verify the order of static objects from their decorated names (bucket shown); `obj` and `all` check it against real object offsets. `globals BUILD --rename a=b` predicts whether global renames change a unit's .bss order (D10; replaces attic/globalorder.py, op187).
+- `libpull.py` - LINK library pull-order simulation: command-line objects, then each library walks the undefined list (BFS); `--diff` vs current order, `--why` pull triggers (op203: the original linked the engine side from libraries).
 - `staticpairs.py` - pair the anonymous "function-local static" operands of matched functions (installed into reccmp by `pysite/sitecustomize.py`).
 
 

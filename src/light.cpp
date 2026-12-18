@@ -110,5 +110,9 @@ public:
 // GLOBAL: LEGORACERS2 0x6f9b20
 static cRegisterAmbientLight gRegisterAmbientLight;
 
+// PS2 pRegisterAmbientLight; nothing reads it
+// GLOBAL: LEGORACERS2 0x54b9e8
+cObjectFactory* pRegisterAmbientLight = &gRegisterAmbientLight;
+
 // SYNTHETIC: LEGORACERS2 0x42a330
 // cPointLight::`scalar deleting destructor'

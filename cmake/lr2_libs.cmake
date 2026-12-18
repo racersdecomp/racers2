@@ -114,11 +114,13 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # Plain C with the game's /O2 /MT (no /GX), listed in the original link order.
   set(xiph "${root}/third_party/xiph")
   set(xiph_sources "")
+  # registry.c (data only: the _time_P / _floor_P / _residue_P / _mapping_P tables) follows envelope.c: its seven
+  # pointers sit at 0x54c258, between envelope.c's and psy.c's tables. analysis.c (no code survives /OPT:REF) follows
+  # psy.c: its "\n\n" string is at 0x54db64, right after psy.c's "noise".
   foreach(f vorbis/lib/block vorbis/lib/info ogg/src/framing vorbis/lib/synthesis ogg/src/bitwise
-      vorbis/lib/envelope vorbis/lib/sharedbook vorbis/lib/window vorbis/lib/mdct vorbis/lib/lpc
-      vorbis/lib/psy vorbis/lib/codebook vorbis/lib/mapping0 vorbis/lib/res0 vorbis/lib/floor1
-      vorbis/lib/floor0 vorbis/lib/time0 vorbis/lib/smallft vorbis/lib/lsp vorbis/lib/analysis
-      vorbis/lib/registry)
+      vorbis/lib/envelope vorbis/lib/registry vorbis/lib/sharedbook vorbis/lib/window vorbis/lib/mdct vorbis/lib/lpc
+      vorbis/lib/psy vorbis/lib/analysis vorbis/lib/codebook vorbis/lib/mapping0 vorbis/lib/res0 vorbis/lib/floor1
+      vorbis/lib/floor0 vorbis/lib/time0 vorbis/lib/smallft vorbis/lib/lsp)
     list(APPEND xiph_sources "${xiph}/${f}.c")
   endforeach()
   set(xiph_options "/I${xiph}/vorbis/include;/I${xiph}/vorbis/lib;/I${xiph}/ogg/include")
@@ -127,7 +129,32 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # mapping0.c in the original (lay21: src/xiphgap/unk511ff0.cpp; outside the src/*.cpp glob). Game flags.
   list(FIND xiph_sources "${xiph}/vorbis/lib/mapping0.c" gap_at)
   list(INSERT xiph_sources ${gap_at} "${root}/src/xiphgap/unk511ff0.cpp")
-  target_sources(${target} PRIVATE ${xiph_sources})
+  # Region A (block, info, framing, synthesis; notes/vorbis_library.md "Boundaries") sits right after oggutil.obj in the
+  # original, ahead of the game's unk5052c0.cpp: its code (0x5033f0-0x5052b8) and its strings ("buffered" .. "OggS",
+  # 0x54c0cc, ahead of sclist32's) both say so. Region B (bitwise.c on) follows the game units.
+  set(xiph_a "")
+  foreach(f vorbis/lib/block vorbis/lib/info ogg/src/framing vorbis/lib/synthesis)
+    list(APPEND xiph_a "${xiph}/${f}.c")
+    list(REMOVE_ITEM xiph_sources "${xiph}/${f}.c")
+  endforeach()
+  get_target_property(srcs ${target} SOURCES)
+  set(ogg_at -1)
+  set(i 0)
+  foreach(s IN LISTS srcs)
+    if(ogg_at EQUAL -1 AND s MATCHES "/oggutil\\.cpp$")
+      set(ogg_at ${i})
+    endif()
+    math(EXPR i "${i} + 1")
+  endforeach()
+  if(ogg_at EQUAL -1)
+    target_sources(${target} PRIVATE ${xiph_a} ${xiph_sources})
+  else()
+    math(EXPR ogg_at "${ogg_at} + 1")
+    list(INSERT srcs ${ogg_at} ${xiph_a})
+    set_property(TARGET ${target} PROPERTY SOURCES ${srcs})
+    target_sources(${target} PRIVATE ${xiph_sources})
+  endif()
+  list(APPEND xiph_sources ${xiph_a})
   # libogg (framing.c, bitwise.c) is built with a Processor Pack back end (tools/vs6sp5/PP/x/c2.dll, chosen through
   # cl's /B2 switch) and /Ob2: the unmodified upstream framing.c is then byte-exact (15 of 15 functions), which the SP5
   # back end does not reach. The original's Rich header has (48, 8943) x 2: c2.dll 6.0.0.8943 (2000-08-01) from the
