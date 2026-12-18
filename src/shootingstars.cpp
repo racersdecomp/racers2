@@ -243,8 +243,8 @@ void cShootingStars::RenderDirectly(void* p_unused)
 		pos.m_y = 0.0f;
 		pos.m_x = 0.0f;
 		Quaternion rot;
-		rot.Vector::operator=(pos);
-		rot.m_w = 1.0f;
+		rot.V = pos;
+		rot.R = 1.0f;
 		gpRenderer->SetWorldMatrix(&rot, &gpCurrentCamera->m_pos);
 		gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 	}

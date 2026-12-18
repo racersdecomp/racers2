@@ -849,17 +849,17 @@ void MultiplyMatrixInPlace(float* p_lhs, const float* p_rhs)
 // FUNCTION: LEGORACERS2 0x4ddf30
 void cDisplay::SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos)
 {
-	float w = p_rot->m_w;
+	float w = p_rot->R;
 	float w2 = w + w;
-	float xx = (p_rot->m_x * p_rot->m_x) + (p_rot->m_x * p_rot->m_x);
-	float yy = (p_rot->m_y * p_rot->m_y) + (p_rot->m_y * p_rot->m_y);
-	float zz = (p_rot->m_z * p_rot->m_z) + (p_rot->m_z * p_rot->m_z);
-	float wx = w2 * p_rot->m_x;
-	float wy = w2 * p_rot->m_y;
-	float wz = w2 * p_rot->m_z;
-	float xy = (p_rot->m_x * p_rot->m_y) + (p_rot->m_x * p_rot->m_y);
-	float xz = (p_rot->m_z * p_rot->m_x) + (p_rot->m_z * p_rot->m_x);
-	float yz = (p_rot->m_z * p_rot->m_y) + (p_rot->m_z * p_rot->m_y);
+	float xx = (p_rot->V.m_x * p_rot->V.m_x) + (p_rot->V.m_x * p_rot->V.m_x);
+	float yy = (p_rot->V.m_y * p_rot->V.m_y) + (p_rot->V.m_y * p_rot->V.m_y);
+	float zz = (p_rot->V.m_z * p_rot->V.m_z) + (p_rot->V.m_z * p_rot->V.m_z);
+	float wx = w2 * p_rot->V.m_x;
+	float wy = w2 * p_rot->V.m_y;
+	float wz = w2 * p_rot->V.m_z;
+	float xy = (p_rot->V.m_x * p_rot->V.m_y) + (p_rot->V.m_x * p_rot->V.m_y);
+	float xz = (p_rot->V.m_z * p_rot->V.m_x) + (p_rot->V.m_z * p_rot->V.m_x);
+	float yz = (p_rot->V.m_z * p_rot->V.m_y) + (p_rot->V.m_z * p_rot->V.m_y);
 	m_transforms.m_matrices[1].m_m[0] = 1.0f - yy - zz;
 	m_transforms.m_matrices[1].m_m[4] = xy - wz;
 	m_transforms.m_matrices[1].m_m[8] = xz + wy;

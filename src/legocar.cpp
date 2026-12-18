@@ -1046,8 +1046,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_y = fy;
 	float fz = m->m_m[2][2];
 	fwd.m_z = fz;
-	target.Vector::operator=(Vector(0.0f, 0.0f, 0.0f));
-	target.m_w = 1.0f;
+	target.V = Vector(0.0f, 0.0f, 0.0f);
+	target.R = 1.0f;
 	Quaternion rot = *GetRot();
 	int backwards = 0;
 	Vector from = fwd;

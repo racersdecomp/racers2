@@ -138,8 +138,8 @@ struct sLegoCarForceFeedback {
 struct sAIQuat : public Quaternion {
 	sAIQuat(const Vector& p_v, float p_w)
 	{
-		Vector::operator=(p_v);
-		m_w = p_w;
+		V = p_v;
+		R = p_w;
 	}
 };
 

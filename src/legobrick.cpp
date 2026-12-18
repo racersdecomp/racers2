@@ -453,32 +453,32 @@ struct sBrickRotations2 {
 			v.m_x = 0.0f;
 			v.m_y = 0.0f;
 			v.m_z = 0.0f;
-			m_q[0].Vector::operator=(v);
-			m_q[0].m_w = 1.0f;
+			m_q[0].V = v;
+			m_q[0].R = 1.0f;
 		}
 		{
 			Vector v;
 			v.m_x = 0.0f;
 			v.m_y = 0.70711f;
 			v.m_z = 0.0f;
-			m_q[1].Vector::operator=(v);
-			m_q[1].m_w = 0.70711f;
+			m_q[1].V = v;
+			m_q[1].R = 0.70711f;
 		}
 		{
 			Vector v;
 			v.m_x = 0.0f;
 			v.m_y = 1.0f;
 			v.m_z = 0.0f;
-			m_q[2].Vector::operator=(v);
-			m_q[2].m_w = 0.0f;
+			m_q[2].V = v;
+			m_q[2].R = 0.0f;
 		}
 		{
 			Vector v;
 			v.m_x = 0.0f;
 			v.m_y = 0.70711f;
 			v.m_z = 0.0f;
-			m_q[3].Vector::operator=(v);
-			m_q[3].m_w = -0.70711f;
+			m_q[3].V = v;
+			m_q[3].R = -0.70711f;
 		}
 	}
 	~sBrickRotations2() {}
@@ -603,8 +603,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		offset.m_z = (sinf(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
-		spin.Vector::operator=(Vector(0.0f, sinf(half), 0.0f));
-		spin.m_w = cosf(half);
+		spin.V = Vector(0.0f, sinf(half), 0.0f);
+		spin.R = cosf(half);
 		float px = pos.m_x;
 		float py = pos.m_y;
 		float pz = pos.m_z;

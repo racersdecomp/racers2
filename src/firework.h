@@ -86,7 +86,7 @@ public:
 	{
 		// PS2 reads the same two fields: the placement position and the float after it (the rotation's x) as the delay.
 		sObjectDesc* desc = (sObjectDesc*) p_desc;
-		gTheGameManager.m_pEffectsManager->m_pFireWorks->MakeFireWork(&desc->m_placement.m_pos, desc->m_placement.m_rot.m_x);
+		gTheGameManager.m_pEffectsManager->m_pFireWorks->MakeFireWork(&desc->m_placement.m_pos, desc->m_placement.m_rot.V.m_x);
 		return (cObject*) 1;
 	}
 };

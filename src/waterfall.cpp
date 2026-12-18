@@ -774,9 +774,9 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 
 	if (m_desc.m_speed != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;
-		float rotW = rot->m_w;
-		if (rotW == 1.0f && AbsBits(-rot->m_x) <= 0.0001f && AbsBits(-rot->m_y) <= 0.0001f &&
-			AbsBits(-rot->m_z) <= 0.0001f) {
+		float rotW = rot->R;
+		if (rotW == 1.0f && AbsBits(-rot->V.m_x) <= 0.0001f && AbsBits(-rot->V.m_y) <= 0.0001f &&
+			AbsBits(-rot->V.m_z) <= 0.0001f) {
 			goto done;
 		}
 
