@@ -35,20 +35,20 @@
 // no code of the original reads: hdr12 triref).
 
 // GLOBAL: LEGORACERS2 0x541c0c
-const char* const ScriptNames[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
+const char* ScriptNames[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
 
 // GLOBAL: LEGORACERS2 0x541c20
-const char* const ScriptNamePrefixes[5] = {"sandy", "arctic", "dino", "lom", "cc"};
+const char* ScriptNamePrefixes[5] = {"sandy", "arctic", "dino", "lom", "cc"};
 
 // GLOBAL: LEGORACERS2 0x541c34
-const char* const ScriptNameDirs[5] = {"sandy island", "arctic", "adventurers", "mars", "carcraze"};
+const char* ScriptNameDirs[5] = {"sandy island", "arctic", "adventurers", "mars", "carcraze"};
 
 // GLOBAL: LEGORACERS2 0x541c48
-const char* const Triggers[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
+const char* Triggers[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
 									  "policemanchallenge"};
 
 // GLOBAL: LEGORACERS2 0x541c58
-const char* const Racers[4] = {"workman2", "postman", "fireman", "policeman"};
+const char* Racers[4] = {"workman2", "postman", "fireman", "policeman"};
 
 // The tables above are declared before Positions: the strings of data initialisers are emitted in reverse
 // declaration order, and the original has Positions's strings first (D14).

@@ -312,7 +312,7 @@ void cCinematicDirectorImp::SelectObjectBoundShot(int p_slot)
 // FUNCTION: LEGORACERS2 0x45c160
 void cCinematicDirectorImp::SetShotParameters(sCinematicShot* p_entry)
 {
-	static const int s_table[3][3] = {{tZoomFixedSize, tZoomFixedSize, tZoomFixedSize},
+	static int s_table[3][3] = {{tZoomFixedSize, tZoomFixedSize, tZoomFixedSize},
 		{tZoomFixedSize, tZoomFixedSize, tZoomFixedSize}, {tZoomFixedSize, tZoomFixedSize, tZoomFixedSize}};
 
 	if (p_entry->m_kind != tShotNone) {
