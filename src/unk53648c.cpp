@@ -49,3 +49,17 @@ cNVRInterface* cNVRInterface::GetNVRSystem()
 
 // SYNTHETIC: LEGORACERS2 0x4c1ce0
 // cNVRInterface::`scalar deleting destructor'
+
+// Out of line: the vtable slots point at the extern copies of these bodies, not the inline ones.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::OnBootCheck(int) {}
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cPS2NVRInterface::InterrorgateNVRDevice(int, int) {}
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::OpenNVRFile(int) {}
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::FormatNVRDevice(int) {}
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::CloseNVRFile(int) {}
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cPS2NVRInterface::ResourceSync() {}

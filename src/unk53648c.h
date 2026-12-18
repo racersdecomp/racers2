@@ -27,36 +27,29 @@ public:
 	static cNVRInterface* GetNVRSystem(); // the single PC implementation (a function-local static)
 };
 
-// The do-nothing implementation. Slots 0x04, 0x0c, 0x14, 0x18, 0x28, 0x2c and 0x30 point at
-// trivial functions shared with other classes (0x4ef550 / 0x403930 ret 4, 0x489970 ret 8,
-// 0x479030 ret), so they are inline here and not annotated; 0x1c, 0x20 and 0x24 all point at
-// 0x4c1d20.
+// The do-nothing implementation. The trivial slots share their bodies with other classes. DestroyResource (0x0c) is
+// inline (0x403930); the other empty ones are defined in the .cpp (0x4ef550 ret 4, 0x489970 ret 8, 0x479030 ret).
+// 0x1c, 0x20 and 0x24 all point at 0x4c1d20.
 // VTABLE: LEGORACERS2 0x53648c
 // SIZE 0x04
 class cPS2NVRInterface : public cNVRInterface {
 public:
 	cPS2NVRInterface();
 
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void OnBootCheck(int) {}
+	void OnBootCheck(int);
 	// FUNCTION: LEGORACERS2 0x4c1d00
 	int CreateResource(const char*, const char*, const char*, int, int, const char*) { return 0; }
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void DestroyResource(int) {}
 	int GetNVRStatusInfo(int, int, int, int);
-	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	void InterrorgateNVRDevice(int, int) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void OpenNVRFile(int) {}
+	void InterrorgateNVRDevice(int, int);
+	void OpenNVRFile(int);
 	void SeekNVRFile(int, int, int);
 	void ReadNVRFile(int, int, int);
 	void WriteNVRFile(int, int, int);
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void FormatNVRDevice(int) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void CloseNVRFile(int) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void ResourceSync() {}
+	void FormatNVRDevice(int);
+	void CloseNVRFile(int);
+	void ResourceSync();
 };
 
 #endif // UNK53648C_H
