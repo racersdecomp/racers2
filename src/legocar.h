@@ -25,7 +25,6 @@ struct sInitLegoCar : public sInitCar {
 		: sInitCar(p_car), m_pRacer(p_driver), m_pBricks(p_bricks), m_unk0x10c(p_handling)
 	{
 	}
-	~sInitLegoCar() {}
 
 	cLegoRacer* m_pRacer; // 0x104 the driver. UNSURE-NAME
 	sBrickCreationWrapper* m_pBricks; // 0x108 the car's brick set. UNSURE-NAME
