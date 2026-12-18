@@ -31,7 +31,7 @@ cAnimPlayer::~cAnimPlayer()
 
 // Starts playing an animation at its first frame.
 // FUNCTION: LEGORACERS2 0x4f68c0
-void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
+void cAnimPlayer::Activate(sAnimLoaderEntry* p_anim, float p_speed, float p_weight)
 {
 	m_entry = p_anim;
 	m_speed = p_speed;
@@ -79,7 +79,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				frame--;
 			}
 
-			sAnmEntry* entry = m_entry;
+			sAnimLoaderEntry* entry = m_entry;
 			int next = frame + 1;
 			float w = 1.0f - (pos - (float) frame);
 			if (next >= entry->m_numFrames) {
