@@ -35,6 +35,11 @@ int g_commentaryCount;
 // GLOBAL: LEGORACERS2 0x54b728
 unsigned int g_commentaryWriteCursor = 0x1000; // IDirectSoundBuffer::Lock offset of the next write. UNSURE-NAME
 
+// An int set to 1 that nothing reads, after the write cursor in .data (this unit or network.cpp's first
+// variable; the layout cannot tell). UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x54b72c
+int g_unk0x54b72c = 1;
+
 // FUNCTION: LEGORACERS2 0x4f2110
 cCommentaryPlayer::cCommentaryPlayer(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p_channels)
 {
