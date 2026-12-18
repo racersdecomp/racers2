@@ -782,7 +782,7 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 			}
 
 			if (streamed == 1) {
-				int handle = gpRenderer->GetPlatformSpecificGeometry(m_pPlatformSpecificGeometry, group, meshIndex);
+				int handle = gpRenderer->GetPlatformSpecificGeometry((int) m_pPlatformSpecificGeometry, group, meshIndex);
 				file->SeekCurrent(numIndices * 2);
 				cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(tPlatformSpecificPrimitive, 0);
 				mesh->m_pPrimitiveBuffer = indexBuffer;

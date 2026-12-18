@@ -275,7 +275,7 @@ public:
 	sModelGroup* m_pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
 	cBoundingBox* m_bounds;      // 0x14
 	cRenderSkin* m_pRenderSkin;     // 0x18
-	int m_pPlatformSpecificGeometry;               // 0x1c
+	void* m_pPlatformSpecificGeometry;               // 0x1c
 	int m_numGroups;             // 0x20
 	int m_allowFading;               // 0x24
 	sShadowInfo* m_shadow;          // 0x28
