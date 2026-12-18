@@ -22,9 +22,9 @@ sInitSkeleton BergInitSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0), 1000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
-		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
-	sDescFileName("game data\\animation\\theberg\\theberg.bsb"),
-	sDescFileName("game data\\animation\\theberg\\theberg.skn"));
+		"game data\\animation\\theberg\\theberg.md2", 1),
+	"game data\\animation\\theberg\\theberg.bsb",
+	"game data\\animation\\theberg\\theberg.skn");
 
 // GLOBAL: LEGORACERS2 0x531310
 const float cLegoBergRacer::m_MinRunScale = 0.3f;

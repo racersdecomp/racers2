@@ -204,9 +204,9 @@ sInitSkeleton InitBerg = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			5.0f, 0.3f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
-		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
-	sDescFileName("game data\\animation\\theberg\\theberg.bsb"),
-	sDescFileName("game data\\animation\\martian\\martian.skn"));
+		"game data\\animation\\theberg\\theberg.md2", 1),
+	"game data\\animation\\theberg\\theberg.bsb",
+	"game data\\animation\\martian\\martian.skn");
 
 // FUNCTION: LEGORACERS2 0x47bdf0
 cStaticChar* cActorFactory::NewBerg()

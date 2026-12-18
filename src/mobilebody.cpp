@@ -8,19 +8,12 @@
 
 #include <math.h>
 
-// Function statics of these types have an (empty) destructor in the original: guard bit plus an
-// atexit stub.
-class cVec3Static : public Vector {
-public:
-	~cVec3Static() {}
-};
+// match-only (MEASURED, son330 2026-12-18): Matrix has no constructor, so `static Matrix Temp;` gets no guard bit and no
+// atexit stub; GetAttachedMat 0x4a6ff0 drops 100 -> 46.15 (the original has both, stub 0x4a7030). The destructor
+// gives the guard + atexit. Natural fix would be a Matrix default constructor (PS2 evidence not found; header change).
 class cMatrix33Static : public Matrix {
 public:
 	~cMatrix33Static() {}
-};
-class cQuatStatic : public Quaternion {
-public:
-	~cQuatStatic() {}
 };
 
 // Unit 0x4a5e60 - 0x4a7230: the rigid body class cMobilePhysics, the physics constants it uses
@@ -410,8 +403,8 @@ Vector* cMobilePhysics::GetAttachedPos() const
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
-	static cVec3Static ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
-	ReturnPos.Vector::operator=(rel);
+	static Vector ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
+	ReturnPos = rel;
 	return &ReturnPos;
 }
 
@@ -459,8 +452,8 @@ Matrix* cMobilePhysics::GetAttachedMat() const
 // FUNCTION: LEGORACERS2 0x4a7040
 Quaternion* cMobilePhysics::GetAttachedQ() const
 {
-	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
-	Temp.Quaternion::operator=(*pParentPhys->GetRot());
+	static Quaternion Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
+	Temp = *pParentPhys->GetRot();
 	Temp *= OffsetOri;
 	return &Temp;
 }

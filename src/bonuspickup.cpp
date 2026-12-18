@@ -63,7 +63,7 @@ cBonusPickup::~cBonusPickup()
 sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName(g_emptyName), 0, 0, 0);
+	g_emptyName, 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
