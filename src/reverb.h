@@ -50,7 +50,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	int UpdateObject(float) { return 1; } // VTable0x18
 
-	void InitQuad(sObjectDesc* p_desc);
 	int IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t); // PS2 name
 	int Contains(const Vector* p_pos);
 

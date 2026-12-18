@@ -29,32 +29,6 @@ struct sInitCarBrickManager : public sInitCObject {
 	cLegoCar* m_pCar;        // 0x38
 };
 
-// The four rotations a brick can have: quarter turns about y (index 0..3).
-struct sBrickRotations {
-	sBrickRotations()
-	{
-		m_Q[0].V.m_x = 0.0f;
-		m_Q[0].V.m_y = 0.0f;
-		m_Q[0].V.m_z = 0.0f;
-		m_Q[0].R = 1.0f;
-		m_Q[1].V.m_x = 0.0f;
-		m_Q[1].V.m_y = 0.70711f;
-		m_Q[1].V.m_z = 0.0f;
-		m_Q[1].R = 0.70711f;
-		m_Q[2].V.m_x = 0.0f;
-		m_Q[2].V.m_y = 1.0f;
-		m_Q[2].V.m_z = 0.0f;
-		m_Q[2].R = 0.0f;
-		m_Q[3].V.m_x = 0.0f;
-		m_Q[3].V.m_y = 0.70711f;
-		m_Q[3].V.m_z = 0.0f;
-		m_Q[3].R = -0.70711f;
-	}
-	~sBrickRotations() {}
-
-	Quaternion m_Q[4];
-};
-
 // A brick of a car: a cGeneralMobileFadable with a force / velocity override and a state word.
 // m_state: bit 0 = on the car, bit 1 = coming back (timer), bit 2 = loose (physics), bit 3 = done,
 // bit 4 = dropped from the detached ring, fade now.

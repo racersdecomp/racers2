@@ -8,25 +8,14 @@
 #include "terrain.h"
 #include "gamemanager.h"
 
-// The quad set-up is an inline member: one named operation. The original inlines the normal's Set and calls its
-// `*=` and every corner operator after it; the column reads go through Matrix::Get per element. notes/vc6_inlining.md.
+// The quad set-up is written in the constructor (PS2 inlines the constructor into MakeGameObj with no helper).
+// The original inlines the normal's Set and calls its `*=` and every corner operator after it; the column reads
+// go through Matrix::Get per element. notes/vc6_inlining.md.
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_Pos(p_desc->m_Placement.Pos),
 	  m_Mode(p_desc->m_Placement.SurfaceIndex),
 	  m_RadiusSq(-1.0f)
-{
-	InitQuad(p_desc);
-
-	if (p_desc->ParentName.Name[0]) {
-		unsigned char group = p_desc->State.LayerNumber;
-		cReverbArea* area = (cReverbArea*) cObject::GetcObject(p_desc->ParentName, 1, &cLayerMask(group));
-		area->m_Gateways[area->m_numGateways] = this;
-		area->m_numGateways++;
-	}
-}
-
-inline void cReverbGateway::InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
 	m = p_desc->m_Placement.Q;
@@ -61,6 +50,13 @@ inline void cReverbGateway::InitQuad(sObjectDesc* p_desc)
 	t -= m_Pos;
 	t *= 1.5f;
 	m_RadiusSq = t.GetLengthSquared() + 5.0f;
+
+	if (p_desc->ParentName.Name[0]) {
+		unsigned char group = p_desc->State.LayerNumber;
+		cReverbArea* area = (cReverbArea*) cObject::GetcObject(p_desc->ParentName, 1, &cLayerMask(group));
+		area->m_Gateways[area->m_numGateways] = this;
+		area->m_numGateways++;
+	}
 }
 
 // VTABLE: LEGORACERS2 0x5311e8
