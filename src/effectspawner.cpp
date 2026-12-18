@@ -36,19 +36,26 @@
 class cFxIdleA : public cExplosionRenderer {
 public:
 	cFxIdleA() {} // PS2 multidef cExplosionCampFire::cExplosionCampFire()
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Initialise() {}
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int Update() { return 0; }
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Render() {}
+	void Initialise();
+	int Update();
+	void Render();
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void RenderDirectly(void* p_a) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Shutdown() {}
+	void Shutdown();
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Reinitialise() {}
 };
+
+// Out of line in the original: slots 0, 4, 8 and 0x10 point at the extern empty / return-0 bodies (0x479030, 0x473140),
+// not at the inline COMDAT ones (0x4038d0, 0x403910); RenderDirectly and Reinitialise stay inline. (D39)
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cFxIdleA::Initialise() {}
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cFxIdleA::Update() { return 0; }
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cFxIdleA::Render() {}
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cFxIdleA::Shutdown() {}
 
 // A sibling of cFxIdleA, not a subclass: the original's pool 0x6c element construction stores only this vptr
 // after the cExplosionRenderer constructor (no 0x532d98 store in between), and PS2 has a separate class per pool.
@@ -56,19 +63,26 @@ public:
 class cFxIdleB : public cExplosionRenderer {
 public:
 	cFxIdleB() {} // PS2 multidef cExplosionSparks::cExplosionSparks()
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Initialise() {}
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int Update() { return 0; }
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Render() {}
+	void Initialise();
+	int Update();
+	void Render();
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void RenderDirectly(void* p_a) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Shutdown() {}
+	void Shutdown();
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Reinitialise() {}
 };
+
+// Out of line in the original: slots 0, 4, 8 and 0x10 point at the extern empty / return-0 bodies (0x479030, 0x473140),
+// not at the inline COMDAT ones (0x4038d0, 0x403910); RenderDirectly and Reinitialise stay inline. (D39)
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cFxIdleB::Initialise() {}
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cFxIdleB::Update() { return 0; }
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cFxIdleB::Render() {}
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cFxIdleB::Shutdown() {}
 
 // Own-unit constants.
 
