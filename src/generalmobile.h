@@ -32,8 +32,11 @@ struct sDescMobileFlags {
 	sDescMobileFlags(unsigned int p_word) { *(unsigned int*) this = p_word; }
 	sDescMobileFlags(unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
 	{
-		m_bit0 = p_bit0;
-		m_bit1 = p_bit1;
+		// each value named in an int local before the bit-field store (I68): the original merge form
+		int v0 = p_bit0;
+		m_bit0 = v0;
+		int v1 = p_bit1;
+		m_bit1 = v1;
 		m_rest = p_rest;
 	}
 
