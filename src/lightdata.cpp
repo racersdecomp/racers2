@@ -174,6 +174,14 @@ void cDisplay::FreeLight(int p_id)
 	}
 }
 
+// Whether two vectors agree to 0.0001 on every axis. cineslot, eventlist and aisupervisor write the same compare.
+// UNSURE-NAME
+static inline int VectorsMatch(const Vector& p_a, const Vector& p_b)
+{
+	return AbsBits(p_b.m_x - p_a.m_x) <= 0.0001f && AbsBits(p_b.m_y - p_a.m_y) <= 0.0001f
+		&& AbsBits(p_b.m_z - p_a.m_z) <= 0.0001f;
+}
+
 // Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
 // lighting comes from. p_lights is a cached result (mask of lights on, direction): when its
 // mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
@@ -203,7 +211,7 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 		return;
 	}
 
-	Vector sum;
+	Vector sum(0.0f, 0.0f, 0.0f);
 	Vector d;
 	Vector dir;
 	Vector fallback;
@@ -211,24 +219,19 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 	int count;
 	int numOn;
 
-	sum.m_x = 0.0f;
-	sum.m_y = 0.0f;
-	sum.m_z = 0.0f;
 	p_lights.LightMask = 0;
 	count = 0;
 	numOn = 0;
-	// The array is indexed through a local copy of m_lights.
-	sLightSlot* lights = m_Lights;
-	slot = lights;
+	slot = m_Lights;
 	for (i = 0; i < m_numLights; i++, slot++) {
 		if ((slot->m_Flags & 2) == 2) {
 			// A range of 2^31 means "always on". Read into a float local so that the
 			// compare is a float compare, not an integer one.
-			float range = lights[i].m_Range;
+			float range = slot->m_Range;
 			if (range == 2147483648.0f) {
 				if (p_computeDir == 1) {
 					// vector += (not three statements): keeps x, y, z evaluation order
-					sum += *(Vector*) &lights[i].m_Light.Direction;
+					sum += *(Vector*) &slot->m_Light.Direction;
 				}
 
 				p_lights.LightMask |= 1 << i;
@@ -238,18 +241,16 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 			}
 			else {
 				d = *p_pos;
-				d.m_x = d.m_x - lights[i].m_Light.Position.x;
-				d.m_y = d.m_y - lights[i].m_Light.Position.y;
-				d.m_z = d.m_z - lights[i].m_Light.Position.z;
+				d -= *(Vector*) &slot->m_Light.Position;
 				float distSq = d.GetLengthSquared();
-				float range = lights[i].m_Range;
+				float range = slot->m_Range;
 				float reach = range + p_range;
 				float reachSq = reach * reach;
 				if (reachSq > distSq) {
 					// The length is evaluated again here, and distSq is reused for the weight.
 					if (p_computeDir == 1 && d.GetLengthSquared() > 0.001f) {
 						distSq = 1.0f - distSq / reachSq;
-						if (lights[i].m_Light.Type == D3DLIGHT_SPOT) {
+						if (slot->m_Light.Type == D3DLIGHT_SPOT) {
 							distSq = distSq * 0.25f;
 						}
 
@@ -280,8 +281,7 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 	}
 
 	if (p_computeDir == 1) {
-		if (AbsBits(-sum.m_x) <= 0.0001f && AbsBits(-sum.m_y) <= 0.0001f
-			&& AbsBits(-sum.m_z) <= 0.0001f) {
+		if (VectorsMatch(sum, Vector(0.0f, 0.0f, 0.0f))) {
 			fallback.m_x = 0.35f;
 			fallback.m_y = -1.0f;
 			fallback.m_z = 0.35f;

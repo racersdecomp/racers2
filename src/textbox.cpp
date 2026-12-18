@@ -140,7 +140,7 @@ int cTextBox::UpdateObject(float p_dt)
 	if (!(TextBoxTimer < LineWaitTime)) {
 		int next = (PrevStringIndex + 1) % MaxLines;
 		TextBoxTimer = TextBoxTimer - LineWaitTime;
-		cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
+		cFont* font = FUN_inline_FontHolder()->m_pFonts[FontHandleTextBox];
 		float lineHeight = font->GetHeight() + g_textBoxLineSpacing;
 
 		// Scroll the lines that are already shown.
@@ -256,7 +256,7 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 
 	// The texts: the speaker's name and four lines.
 	sTextStringProps textDesc;
-	textDesc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
+	textDesc.m_font = FUN_inline_FontHolder()->m_pFonts[FontHandleTextBox];
 	textDesc.Layer = 6;
 	if (pNameString == 0) {
 		pNameString = g_overlayManager.GetTextString(textDesc, -1);
@@ -402,7 +402,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 	}
 
 	float maxWidth = ((p_width.m_X - (TextBoxTextOffset.m_X + TextBoxTextOffset.m_X)) - TextBoxHeadOffset.m_X) - TextBoxHeadSize.m_X;
-	cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleTextBox];
+	cFont* font = FUN_inline_FontHolder()->m_pFonts[FontHandleTextBox];
 	float lineHeight = font->GetHeight() + g_textBoxLineSpacing;
 	float spaceWidth = font->GetSpaceWidth();
 
