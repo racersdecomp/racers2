@@ -159,7 +159,8 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 	node->GetVelocity() = v;
 
 	if (p_life == 0.0f) {
-		float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
+		cRandom* lifeRandom = cRandom::GetRandomWrapper();
+		float r = lifeRandom->m_Float1.FUN_inline_Next01();
 		node->UserFloats[1] = 3.0f;
 		node->m_userInts[2] = tSmokePhaseDying;
 		node->UserFloats[0] = r * 4.0f + 2.0f;
@@ -168,7 +169,8 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 
 	node->UserFloats[1] = p_life;
 	float half = p_life * 0.5f;
-	float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
+	cRandom* lifeRandom = cRandom::GetRandomWrapper();
+	float r = lifeRandom->m_Float1.FUN_inline_Next01();
 	node->m_userInts[2] = tSmokePhaseDying;
 	float t = r * half;
 	node->UserFloats[0] = t + half;
