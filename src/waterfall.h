@@ -5,6 +5,8 @@
 #include "particlepool.h"
 #include "rgba.h"
 
+class cMobilePhysics;
+
 // Unit 0x4ce3a0 - 0x4d0b40: two effect objects, cWaterFall and cSteamPoint (factory strings
 // "cWaterFall" at 0x54aaf8 and "cSteamPoint" at 0x54ab1c, particle allocation tag
 // "Steam point particles"). Both draw sprites from the particle pool (gParticleManager). Member
@@ -128,7 +130,7 @@ public:
 	void Render();           // slot 12 (0x4d0890): queue for drawing
 	void RenderDirectly(void* p_a);      // VTable0x34: slot 13 (0x4d0940): draw the particles
 
-	void AttachToObject(cAtomPhysics* p_object, Vector& p_offset); // attach to the physics part of an object
+	void AttachToObject(cMobilePhysics* p_object, Vector& p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();
 
 	sInitSteamPoint m_desc;               // 0x058

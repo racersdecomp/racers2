@@ -157,7 +157,7 @@ int cLegoUniqueBlocks::SetUniqueBlockMask(const sFileName& p_name, int* p_mask, 
 	char* cursor = buffer;
 	*end = 0;
 
-	sBrickInfo info;
+	sUniqueBlockDataFromUBFile info;
 	int done;
 	do {
 		done = ParseUniqueBricksLine(&cursor, end, &info, 1);

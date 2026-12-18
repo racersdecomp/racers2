@@ -11,7 +11,7 @@ class cBrickCollisionData;
 // One line of UniqueBricks*.txt as parsed by ParseUniqueBricksLine, e.g.
 // "game data\objects\bricks\sandy\Chassis\Chassis CG4x4.MD2   SCALE=1.5  ORI=225  OFFSET=0.2".
 // SIZE 0x90
-struct sBrickInfo {
+struct sUniqueBlockDataFromUBFile {
 	sFileName m_name; // 0x00 model file name; empty for comment and blank lines
 	int m_category;   // 0x80 index into gBrickDirNames (the model's directory), or -1
 	float m_scale;    // 0x84 SCALE=
@@ -122,8 +122,8 @@ public:
 	int UpdateObject(float p_time);           // VTable0x18: 0x4047a0
 	virtual int GetObjectSize();             // 0x409180: returns sizeof (not in this unit)
 
-	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
-	void AddName(const sBrickInfo& p_info);
+	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sUniqueBlockDataFromUBFile* p_out, int p_skip);
+	void AddName(const sUniqueBlockDataFromUBFile& p_info);
 	sFileName* GetName(int p_id, tBrickType& p_category);
 	int GetUniqueIDFromName(const sFileName& p_name);
 	int IsBlockActive(int p_id);

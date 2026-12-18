@@ -3625,20 +3625,20 @@ animmaster.h	sAnimOwner	m_unk0x1e8	m_unk0x1e8	KEEP-PLACEHOLDER		placeholder, no 
 animmaster.h	sAnimOwner	m_pos	m_Pos	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 animmaster.h	sAnimOwner	m_velocity	m_Velocity	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 animmaster.h	sAnimOwner	m_animFile	m_AnimFile	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_path	m_Path	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_name	m_Name	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_used	m_Used	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_refCount	m_RefCount	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_data	m_pData	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_flags	m_Flags	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_numBones	m_numBones	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_ | already PS2 style
-anmcache.h	sAnmEntry	m_numFrames	m_numFrames	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_ | already PS2 style
-anmcache.h	sAnmEntry	m_length	m_Length	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_frameSize	m_FrameSize	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_frameRate	m_FrameRate	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_frameTime	m_FrameTime	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-anmcache.h	sAnmEntry	m_unk0x140	m_unk0x140	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
-anmcache.h	sAnmEntry	m_duration	m_Duration	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_path	m_Path	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_name	m_Name	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_used	m_Used	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_refCount	m_RefCount	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_data	m_pData	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_flags	m_Flags	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_numBones	m_numBones	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_ | already PS2 style
+anmcache.h	sAnimLoaderEntry	m_numFrames	m_numFrames	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_ | already PS2 style
+anmcache.h	sAnimLoaderEntry	m_length	m_Length	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_frameSize	m_FrameSize	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_frameRate	m_FrameRate	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_frameTime	m_FrameTime	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+anmcache.h	sAnimLoaderEntry	m_unk0x140	m_unk0x140	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
+anmcache.h	sAnimLoaderEntry	m_duration	m_Duration	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 anmcache.h	sAnmHeader	m_unk0x00	m_unk0x00	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
 anmcache.h	sAnmHeader	m_numFrames	m_numFrames	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_ | already PS2 style
 anmcache.h	sAnmHeader	m_flags	m_Flags	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
@@ -3727,11 +3727,11 @@ carbuilder.h	sBrickFileList	m_arctic	m_Arctic	PS2-STYLE-GUESS		guess: no PS2 mem
 carbuilder.h	sBrickFileList	m_adventure	m_Adventure	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 carbuilder.h	sBrickFileList	m_mars	m_Mars	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 carbuilder.h	sBrickFileList	m_carCraze	m_CarCraze	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-uniquebricks.h	sBrickInfo	m_name	m_Name	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-uniquebricks.h	sBrickInfo	m_category	m_Category	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-uniquebricks.h	sBrickInfo	m_scale	m_Scale	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-uniquebricks.h	sBrickInfo	m_ori	m_Ori	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-uniquebricks.h	sBrickInfo	m_offset	m_Offset	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+uniquebricks.h	sUniqueBlockDataFromUBFile	m_name	m_Name	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+uniquebricks.h	sUniqueBlockDataFromUBFile	m_category	m_Category	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+uniquebricks.h	sUniqueBlockDataFromUBFile	m_scale	m_Scale	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+uniquebricks.h	sUniqueBlockDataFromUBFile	m_ori	m_Ori	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+uniquebricks.h	sUniqueBlockDataFromUBFile	m_offset	m_Offset	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 legobrick.h	sBrickRotations	m_q	m_Q	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 unk0x684.h	sCamShake	m_type	Type	PS2-EXACT		PS2 sCamShake@0x0 Type; pairing NAME 9/9 TRUSTED
 unk0x684.h	sCamShake	m_pos	Pos	PS2-EXACT		PS2 sCamShake@0x4 Pos; pairing NAME 9/9 TRUSTED
@@ -5322,13 +5322,13 @@ hullmodel.h	scList16	m_end	m_pEnd	PS2-STYLE-GUESS		guess: no PS2 members in this
 hullmodel.h	scList16	m_count	m_Count	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 hullmodel.h	scList16	m_capacity	m_Capacity	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 hullmodel.h	scList16	m_unique	m_Unique	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_head	m_Head	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_entries	m_pEntries	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_end	m_pEnd	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_count	m_Count	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_capacity	m_Capacity	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_unique	m_Unique	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-sclist32.h	scList32	m_owner	m_pOwner	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_head	m_Head	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_entries	m_pEntries	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_end	m_pEnd	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_count	m_Count	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_capacity	m_Capacity	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_unique	m_Unique	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+sclist32.h	scTestList	m_owner	m_pOwner	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 ptrlist.h	scListPtr	m_head	m_pHead	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 ptrlist.h	scListPtr	m_pool	m_pPool	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 ptrlist.h	scListPtr	m_compare	m_Compare	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_

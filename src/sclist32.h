@@ -5,7 +5,7 @@
 #include "ptrlist.h"
 
 // Collision broad phase (0x507790 - 0x508490): sweep-and-prune lists sorted along x and z and the
-// overlapping-pair lists (scList32, named by its allocation tag "New scList32."). Other names
+// overlapping-pair lists (scTestList, named by its allocation tag "New scTestList."). Other names
 // are guesses.
 
 class cCollisionObject; // collision body (collisionbody.h)
@@ -122,12 +122,12 @@ struct sScEntry {
 // Sorted list of 32-bit values in a fixed array, linked by index. The head link is the m_next of
 // the dummy entry at offset 0, so the list itself can serve as the "previous entry" of the first.
 // SIZE 0x20
-class scList32 {
+class scTestList {
 public:
-	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
+	scTestList(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int CanCollide(int p_a, int p_b); // may the two entries collide. UNSURE-NAME
-	void Intersect(const scList32& p_other) const;                 // contacts for pairs in both lists
+	void Intersect(const scTestList& p_other) const;                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 	int InsertItem(int p_key, sScEntry*& p_node); // PS2 only (no PC body); returns 0/1; scNode32 = sScEntry (same 8-byte layout) HDR-4
@@ -216,7 +216,7 @@ public:
 	scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507be0
 	float GetMin(scNodePtr* p_node);                     // 0x507c10
 	float GetMax(scNodePtr* p_node);                     // 0x507c90
-	void Intersect(scList32* p_pairs); // PS2 name: collect overlapping pairs
+	void Intersect(scTestList* p_pairs); // PS2 name: collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
@@ -235,7 +235,7 @@ public:
 	scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507cb0
 	float GetMin(scNodePtr* p_node);                     // 0x507ce0
 	float GetMax(scNodePtr* p_node);                     // 0x507cf0
-	void Intersect(scList32* p_pairs); // PS2 name: collect overlapping pairs
+	void Intersect(scTestList* p_pairs); // PS2 name: collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
@@ -258,8 +258,8 @@ public:
 
 	scXSpanList m_x;              // 0x00
 	scZSpanList m_z;              // 0x14
-	scList32 m_pairsX;       // 0x28
-	scList32 m_pairsZ;       // 0x48
+	scTestList m_pairsX;       // 0x28
+	scTestList m_pairsZ;       // 0x48
 	scNodeBuffer* m_pool;       // 0x68
 	scInfoList* m_list;  // 0x6c
 };

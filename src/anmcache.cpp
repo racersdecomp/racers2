@@ -61,7 +61,7 @@ cAnimHandler::~cAnimHandler()
 int cAnimHandler::SetupAnimation(char* p_path, String24* p_name, int p_load)
 {
 	int i;
-	sAnmEntry* entry = m_entries;
+	sAnimLoaderEntry* entry = m_entries;
 	for (i = 0; i < 0x80; i++, entry++) {
 		if (entry->m_used && !strcmp(p_path, entry->m_path) && *p_name == entry->m_name) {
 			if (p_load) {
@@ -97,7 +97,7 @@ found:
 // FUNCTION: LEGORACERS2 0x4f6610
 void cAnimHandler::ActivateAnim(int p_index)
 {
-	sAnmEntry* entry = &m_entries[p_index];
+	sAnimLoaderEntry* entry = &m_entries[p_index];
 	if (entry->m_refCount) {
 		entry->m_refCount++;
 		return;
@@ -137,7 +137,7 @@ void cAnimHandler::ActivateAnim(int p_index)
 // FUNCTION: LEGORACERS2 0x4f67e0
 void cAnimHandler::FreeAnim(int p_index)
 {
-	sAnmEntry* entry = &m_entries[p_index];
+	sAnimLoaderEntry* entry = &m_entries[p_index];
 	if (--entry->m_refCount == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(entry->m_data);

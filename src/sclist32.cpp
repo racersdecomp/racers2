@@ -96,11 +96,11 @@ int sIdPair::GetKey() const
 
 
 // FUNCTION: LEGORACERS2 0x5078c0
-scList32::scList32(int p_capacity, scInfoList* p_owner)
+scTestList::scTestList(int p_capacity, scInfoList* p_owner)
 {
 	m_capacity = p_capacity;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_entries = (sScEntry*) mm->GetMemory(m_capacity * sizeof(sScEntry), "New scList32.");
+	m_entries = (sScEntry*) mm->GetMemory(m_capacity * sizeof(sScEntry), "New scTestList.");
 	m_head.m_next = 0xffff;
 	m_end = &m_entries[0xffff];
 	m_unique = 0;
@@ -109,7 +109,7 @@ scList32::scList32(int p_capacity, scInfoList* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x507910
-int scList32::Add(int p_a, int p_b)
+int scTestList::Add(int p_a, int p_b)
 {
 	if (!CanCollide(p_a, p_b)) {
 		return 1;
@@ -120,14 +120,14 @@ int scList32::Add(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x507a00
-int scList32::CanCollide(int p_indexA, int p_indexB)
+int scTestList::CanCollide(int p_indexA, int p_indexB)
 {
 	scPartitionerInfo* entryB = GetEntry(p_indexB);
 	return GetEntry(p_indexA)->CanCollide(entryB);
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
-void scList32::Intersect(const scList32& p_other) const
+void scTestList::Intersect(const scTestList& p_other) const
 {
 	if (!m_count || !p_other.m_count) {
 		return;
@@ -170,13 +170,13 @@ void scList32::Intersect(const scList32& p_other) const
 }
 
 // FUNCTION: LEGORACERS2 0x507bc0
-cCollisionObject* scList32::GetBody(int p_index) const
+cCollisionObject* scTestList::GetBody(int p_index) const
 {
 	return m_owner->GetCollisionObject(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x507bd0
-scPartitionerInfo* scList32::GetEntry(int p_index)
+scPartitionerInfo* scTestList::GetEntry(int p_index)
 {
 	return m_owner->GetInfo(p_index);
 }
@@ -322,7 +322,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_
 }
 
 // FUNCTION: LEGORACERS2 0x507ef0
-void scXSpanList::Intersect(scList32* p_pairs)
+void scXSpanList::Intersect(scTestList* p_pairs)
 {
 	p_pairs->Clear();
 
@@ -340,7 +340,7 @@ void scXSpanList::Intersect(scList32* p_pairs)
 }
 
 // FUNCTION: LEGORACERS2 0x507f80
-void scZSpanList::Intersect(scList32* p_pairs)
+void scZSpanList::Intersect(scTestList* p_pairs)
 {
 	p_pairs->Clear();
 

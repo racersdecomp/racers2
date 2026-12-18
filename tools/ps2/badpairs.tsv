@@ -66,3 +66,4 @@
 0x451800	PS2 pair is cSecondaryControls::AreControllersPresent; PC row is cLegoSkeleton::SetFeedback amid Minifigs.cpp rows (op192)	cSecondaryControls::AreControllersPresent
 0x43a2f0	PS2 pair is cReverbAreaManager ctor; PC row stores vtable 0x530e54 = cFoyerManager constructor (PS2 foyer.cpp) (op192)	cReverbAreaManager::cReverbAreaManager	cFoyerManager::cFoyerManager
 0x4ba130	different class: a 7-byte folded getter (cLegoWeapon::GetTotalWeaponEffectTime); PS2 cApplication::GetVersionNumber is another folded getter, ICF fold collision (son303)
+0x403920	folded `return 1` getter (ICF) vs cRegisterSea::GetVersionNum: the fold has many PC owners (S1-MEDIUM row 46, son304)

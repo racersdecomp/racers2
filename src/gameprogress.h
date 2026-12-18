@@ -148,7 +148,7 @@ public:
 	int ShouldFireworksBeOn() const;
 	int DoINeedToPlayTheCredits() const;
 	void NotifySecondariesHaveFinished();
-	int PlayStoryContinuationScript(int p_i);
+	int PlayStoryContinuationScript(eStoryScript p_script);
 	int GetJumpPointScript(int p_i);
 	void InformRaceResult(cLegoRacer* p_obj);
 	int HasBossBeenDefeated(int p_i);
