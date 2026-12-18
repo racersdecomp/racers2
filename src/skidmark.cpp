@@ -390,8 +390,8 @@ int cEffectSkidmarks::Update()
 void cEffectSkidmarks::Render()
 {
 	if (m_mesh->m_numFaces > 0) { // PS2 NumFaces: unsigned short
-		cRenderGroupCache* drawer = gpRenderer->m_caches[0];
-		cRenderGroupCache* drawer2 = drawer;
+		cRenderCache* drawer = gpRenderer->m_caches[0];
+		cRenderCache* drawer2 = drawer;
 		int n = drawer2->m_tableSize - 1;
 		int sh = drawer->m_shift;
 		cRenderer* renderer = gpRenderer;

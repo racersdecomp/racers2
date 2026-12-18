@@ -125,7 +125,7 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 			id = -1;
 		}
 
-		cTextureObject* texture = (cTextureObject*) gpRenderer->GetTexture(id);
+		cBaseTexture* texture = (cBaseTexture*) gpRenderer->GetTexture(id);
 		sFileName file(texture->m_name);
 		String24 base;
 		file.GetSmallerName(base);

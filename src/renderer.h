@@ -81,7 +81,7 @@ struct sDisplayStats;
 struct sPrimitive;
 class cParticle;
 class cTerrain2;
-class cTextureObject;
+class cBaseTexture;
 class cRenderer;
 
 extern cRenderer* gpRenderer; // PS2 cRenderer* gpRenderer (display.cpp: the display g_display)
@@ -244,23 +244,25 @@ struct sMaterialHook {
 // Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
 // display.h, vtable 0x5358e4) and of the 0x20 animated sequences
 // (cMultiFrameTexture, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
-// (0x403930 `ret 4`, 0x403910 `return 0`); here they are still pure.
+// (0x403930 `ret 4`, 0x403910 `return 0`), as in the PS2 cBaseTexture.
 // VTABLE: LEGORACERS2 0x53570c
-class cTextureObject {
+class cBaseTexture {
 public:
-	cTextureObject() {}
+	cBaseTexture() {}
 	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
 	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
 	// FUNCTION: LEGORACERS2 0x4be2f0
-	cTextureObject(int p_flags) { m_statusWord = (p_flags & 0xf) << 2 | (m_statusWord & 0xc000); }
+	cBaseTexture(int p_flags) { m_statusWord = (p_flags & 0xf) << 2 | (m_statusWord & 0xc000); }
 
 	virtual int Initialise(const char* p_name) = 0;         // init (0x49a640 / 0x4c0070)
 	virtual int Load() = 0;                                 // load (0x4bfd70 / 0x4c00c0)
 	virtual void Update() = 0;                              // VTable0x08: per-frame update (- / 0x4c03c0)
 	virtual void Remove() = 0;                              // release (0x4c0050 / 0x4c0450)
 	virtual int IsAnimated() = 0;                           // VTable0x10: animated (0 / 1)
-	virtual void SetAnimationFrame(unsigned int p_pos) = 0; // VTable0x14: set the position (- / 0x4c04a0)
-	virtual int UsesDefaultSkyBox() = 0;                    // VTable0x18: returns 0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	virtual void SetAnimationFrame(unsigned int p_pos) {}   // VTable0x14: set the position (default: nothing)
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	virtual int UsesDefaultSkyBox() { return 0; }           // VTable0x18
 
 	short m_id; // 0x04
 	union {
@@ -272,7 +274,7 @@ public:
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
 struct sModelTextureEntry {
-	cTextureObject* m_object; // 0x00
+	cBaseTexture* m_object; // 0x00
 	short m_refs;             // 0x04
 	unsigned short m_flags;   // 0x06
 };
@@ -410,7 +412,7 @@ public:
 	virtual void SetFogRange(int, int) = 0; // 0x10c
 	virtual unsigned int GetAdditionalVertexFlags(unsigned char p_flags) = 0; // 0x110
 	virtual cTexture* GetTexture(int p_index) = 0; // 0x114
-	virtual cTextureObject* CreateAVIVideoFile(char* p_name, int p_load) = 0; // 0x118
+	virtual cBaseTexture* CreateAVIVideoFile(char* p_name, int p_load) = 0; // 0x118
 	virtual void SetupTextureRedirection(int p_index, int p_value) = 0; // 0x11c
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
 	virtual void SetRenderPipeline(eRenderPipeline p_mode) = 0; // 0x124
@@ -456,10 +458,10 @@ public:
 	void RenderShadowTexture(cRenderObject& p_inst); // draw the projected shadow of an instance (shadow unit)
 	int GetZOrder(float p_dist);
 	cMaterial* GetMaterial(int p_id);
-	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
+	cBaseTexture* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
 	int LoadMaterial(const cShadeProps& p_params, int p_shared); // create a material from cShadeProps
 	int LoadMaterial(const cMaterialProps& p_desc, int p_shared);      // create a material; returns its id
-	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
+	cBaseTexture* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, eMapType p_mapType, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(const struct cModelResources& p_resources, int p_value); // find the six sky box faces
 	cMaterial* GetMaterial(unsigned char* p_name);
@@ -468,8 +470,8 @@ public:
 	void UnregisterMaterialAnimator(tMaterialCallback p_callback); // PS2 name
 	void UnloadTexture(int p_id, int p_flag);
 	sModelTextureEntry* GetTextureBind(int p_id, int p_flags);
-	sModelTextureEntry* GetTextureBind(cTextureObject* p_object);
-	int GetTextureIndex(cTextureObject* p_object, short p_flags);
+	sModelTextureEntry* GetTextureBind(cBaseTexture* p_object);
+	int GetTextureIndex(cBaseTexture* p_object, short p_flags);
 	void LoadTexture(int p_id);
 	void UnloadMaterial(int p_id);
 	void RemoveTerrainFromShadowList(cTerrain2* p_object);
@@ -477,10 +479,10 @@ public:
 	void UpdateResources(); // PS2 name: per-frame texture and material animation
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
-	cRenderGroupCacheA m_cacheA;     // 0x04 PS2 SortedCache
-	cRenderGroupCacheB m_cacheB;     // 0x2c PS2 GroupedCache
-	cRenderGroupCacheC m_cacheC;     // 0x54 PS2 ShadowCache
-	cRenderGroupCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
+	cSortedRenderCache m_sortedCache;     // 0x04 PS2 SortedCache
+	cGroupedRenderCache m_groupedCache;     // 0x2c PS2 GroupedCache
+	cShadowRenderCache m_shadowCache;     // 0x54 PS2 ShadowCache
+	cRenderCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
 	cMaterial* m_pMaterials;      // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_pBaseTextures;   // 0x8c texture list
 	int m_numBaseTextures;                 // 0x90 count
@@ -492,7 +494,7 @@ public:
 	sMaterialHook* m_pMaterialAnimators;       // 0xa8
 	int m_numMaterialAnimators;                // 0xac count
 	int m_delayedTextureLoading;               // 0xb0 1: defer loading textures
-	cTextureObject* m_pHashTable[0x100];       // 0xb4 last texture created per name hash
+	cBaseTexture* m_pHashTable[0x100];       // 0xb4 last texture created per name hash
 	cRenderGroup* m_pShadowRenderGroup;        // 0x4b4 shadow quad mesh
 	int m_shadowMaterialIndex;                 // 0x4b8 its material
 	int m_shadowTextureIndex;                  // 0x4bc its texture
@@ -506,7 +508,7 @@ public:
 	int m_defaultSkyBox;                       // 0x4dc 1: sky box faces found
 	int m_defaultSkyBoxTextures[6];            // 0x4e0 sky box face texture ids
 	int m_defaultEnvironmentMap;               // 0x4f8
-	void AddTexture(cTextureObject* p_texture, int p_index); // PS2, unreferenced (no PC code)
+	void AddTexture(cBaseTexture* p_texture, int p_index); // PS2, unreferenced (no PC code)
 	void UnloadAllTextures(); // PS2, unreferenced (no PC code)
 	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code)
 };

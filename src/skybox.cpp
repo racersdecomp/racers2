@@ -91,7 +91,7 @@ void cSkyBox::InitialiseObject()
 	}
 
 	for (int t = 0; t < model->m_resources.NumTextureIndices; t++) {
-		cTextureObject* texture = (cTextureObject*) gpRenderer->GetTexture(model->m_resources.GetTexture(t));
+		cBaseTexture* texture = (cBaseTexture*) gpRenderer->GetTexture(model->m_resources.GetTexture(t));
 		if (texture != 0) {
 			char* name = texture->m_name;
 			int len = strlen(name);

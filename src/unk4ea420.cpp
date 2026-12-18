@@ -20,7 +20,7 @@ void cDisplayMovieTexture::Remove()
 // Find the texture of this name among the 4 slots at 0xc7a30 (0x124 bytes each), or set up a free
 // slot for it (and load it when p_load is set); 0 when all four are in use.
 // FUNCTION: LEGORACERS2 0x4ea460
-cTextureObject* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
+cBaseTexture* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 {
 	int i;
 	for (i = 0; i < 4; i++) {
@@ -33,7 +33,7 @@ cTextureObject* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 		if ((m_movieTextures[i].m_flags & 1) == 0) {
 			cDisplayMovieTexture* movie = &m_movieTextures[i];
 			movie->m_statusWord |= 3;
-			movie->cTextureObject::Initialise(p_name);
+			movie->cBaseTexture::Initialise(p_name);
 			if (p_load != 0) {
 				movie->Load();
 			}
