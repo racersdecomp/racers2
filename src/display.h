@@ -324,13 +324,13 @@ struct sTextureD3DFlags {
 };
 
 // Texture (PS2 cTexture, Textures.cpp): the renderer's 800 texture slots; cDisplay holds them at 0x38d8
-// (constructor 0x4abe50). The base cTextureObject (model.h) has the id at +4, the flags at +6 (bit 0 in use,
+// (constructor 0x4abe50). The base cBaseTexture (model.h) has the id at +4, the flags at +6 (bit 0 in use,
 // bit 1 load pending, bits 6-13 name hash) and the name at +8. The load / release / lookup methods are in
 // texture.cpp (0x4bf920 - 0x4c0050), the Direct3D side (slots 0x1c - 0x24, mip and upload code) in
 // displaytexture.cpp.
 // VTABLE: LEGORACERS2 0x5358e4
 // SIZE 0xa0
-class cTexture : public cTextureObject {
+class cTexture : public cBaseTexture {
 public:
 	cTexture(); // 0x4abe50
 
@@ -479,9 +479,9 @@ struct sViewRect {
 // One of the four named (.AVI) textures of the display (CreateAVIVideoFile). Slot 0 stays pure.
 // VTABLE: LEGORACERS2 0x5356f0
 // SIZE 0x124
-class cDisplayMovieTexture : public cTextureObject {
+class cDisplayMovieTexture : public cBaseTexture {
 public:
-	cDisplayMovieTexture() : cTextureObject(2) {}
+	cDisplayMovieTexture() : cBaseTexture(2) {}
 
 	// 0x486a70 in the original (folded with cWeaponIcespikes::VTable0x20, annotated there)
 	virtual int Load() { return 1; }
@@ -579,7 +579,7 @@ public:
 	virtual void SetFogRange(int, int);                                         // 0x10c: 0x4dc790
 	virtual unsigned int GetAdditionalVertexFlags(unsigned char p_flags);            // 0x110: 0x4aeb50
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
-	virtual cTextureObject* CreateAVIVideoFile(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
+	virtual cBaseTexture* CreateAVIVideoFile(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
 	virtual void SetupTextureRedirection(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier);                                         // 0x120: 0x4dfd10
 	virtual void SetRenderPipeline(eRenderPipeline p_mode);                               // 0x124: 0x4e0560 render-pass states

@@ -529,7 +529,7 @@ int cRenderer::InitialiseGeneric()
 	return Init();
 }
 
-// 0x4be2f0: cTextureObject's inline base constructor (model.h), emitted after its first user above.
+// 0x4be2f0: cBaseTexture's inline base constructor (model.h), emitted after its first user above.
 
 // FUNCTION: LEGORACERS2 0x4be320
 cMaterialProps* cMaterialProps::Init()
@@ -554,7 +554,7 @@ void cRenderer::ShutdownGeneric()
 			}
 			else {
 				GetTexture(i)->Remove();
-				cTextureObject* tex = GetTexture(i);
+				cBaseTexture* tex = GetTexture(i);
 				tex->m_statusWord &= ~1;
 			}
 		}

@@ -16,7 +16,7 @@ int ComputeHash(const char* p_str); // name hash (byte sum)
 // Animated texture / IFL sequence (vtable 0x536394): frame ids at +0x88, frame count at +0x188.
 // VTABLE: LEGORACERS2 0x536394
 // SIZE 0x194
-class cMultiFrameTexture : public cTextureObject {
+class cMultiFrameTexture : public cBaseTexture {
 public:
 	// The constructor is inlined where the renderer creates its 0x20 sequences (0x4be0a0): the base
 	// constructor (0x4be2f0), then this class's vtable, then the fields.
@@ -43,7 +43,7 @@ public:
 
 // The original expands this body in 0x4be0a0 but calls the base constructor (0x4be2f0) there: an inline-budget cut
 // (op66: the inline_depth(0) device that forced it is gone, plan 12-13 decision 3).
-inline cMultiFrameTexture::cMultiFrameTexture() : cTextureObject(1), NumFrames(0), m_pos(0), m_length(0)
+inline cMultiFrameTexture::cMultiFrameTexture() : cBaseTexture(1), NumFrames(0), m_pos(0), m_length(0)
 {
 }
 

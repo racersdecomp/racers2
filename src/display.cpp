@@ -380,7 +380,7 @@ cD3DPrimitiveBuffer::cD3DPrimitiveBuffer()
 }
 
 // FUNCTION: LEGORACERS2 0x4abe50
-cTexture::cTexture() : cTextureObject(0)
+cTexture::cTexture() : cBaseTexture(0)
 {
 	m_d3d.m_bit1 = 0;
 	m_d3d.m_bit2 = 0;
