@@ -17,18 +17,18 @@ public:
 	cSoundDevice() : m_ds(0), m_primary(0), m_ok(0) {}
 	virtual ~cSoundDevice() {}                                // vtable+0x00 (0x4ef9b0)
 	virtual void Init(HWND p_hwnd) = 0;                       // vtable+0x04
-	virtual void Shutdown();                              // vtable+0x08
-	virtual IDirectSoundBuffer* CreateBuffer(void* p_wav, int p_unused); // vtable+0x0c
+	virtual void Shutdown() = 0;                              // vtable+0x08
+	virtual IDirectSoundBuffer* CreateBuffer(void* p_wav, int p_unused) = 0; // vtable+0x0c
 	virtual void DestroyBuffer(IDirectSoundBuffer** p_buf) = 0; // vtable+0x10
-	virtual IDirectSoundBuffer* DuplicateBuffer(IDirectSoundBuffer* p_buf); // vtable+0x14
+	virtual IDirectSoundBuffer* DuplicateBuffer(IDirectSoundBuffer* p_buf) = 0; // vtable+0x14
 	virtual void ReleaseSound(cSoundInstance* p_sound) = 0;   // vtable+0x18
 	virtual void VTable0x1c() = 0;                            // vtable+0x1c
-	virtual int VTable0x20(void* p_wav, int p_unused);                            // vtable+0x20
-	virtual int Play(IDirectSoundBuffer* p_buf, int p_loop); // vtable+0x24
-	virtual int StopBuffer(IDirectSoundBuffer* p_buf);    // vtable+0x28
-	virtual int IsPlaying(IDirectSoundBuffer* p_buf);     // vtable+0x2c
-	virtual int SetFrequency(IDirectSoundBuffer* p_buf, int p_freq); // vtable+0x30
-	virtual int Rewind(IDirectSoundBuffer* p_buf);        // vtable+0x34
+	virtual int VTable0x20(void* p_wav, int p_unused) = 0;                            // vtable+0x20
+	virtual int Play(IDirectSoundBuffer* p_buf, int p_loop) = 0; // vtable+0x24
+	virtual int StopBuffer(IDirectSoundBuffer* p_buf) = 0;    // vtable+0x28
+	virtual int IsPlaying(IDirectSoundBuffer* p_buf) = 0;     // vtable+0x2c
+	virtual int SetFrequency(IDirectSoundBuffer* p_buf, int p_freq) = 0; // vtable+0x30
+	virtual int Rewind(IDirectSoundBuffer* p_buf) = 0;        // vtable+0x34
 	virtual void Update(cSoundInstance* p_sound) = 0;         // vtable+0x38
 
 	IDirectSound8* m_ds;               // 0x04

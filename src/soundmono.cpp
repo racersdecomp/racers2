@@ -81,8 +81,8 @@ void cSoundMono::Init(HWND p_hwnd)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4f0c50
-IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
+// FUNCTION: LEGORACERS2 0x4f0c50 FOLDED
+IDirectSoundBuffer* cSoundMono::CreateBuffer(void* p_wav, int p_unused)
 {
 	WAVEFORMATEX* format;
 	char* data;
@@ -158,14 +158,14 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 void cSoundMono::DestroyBuffer(IDirectSoundBuffer** p_buf)
 {
 	if (*p_buf) {
-		cSoundDevice::StopBuffer(*p_buf);
+		cSoundMono::StopBuffer(*p_buf);
 		(*p_buf)->Release();
 		*p_buf = 0;
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4f0e60
-IDirectSoundBuffer* cSoundDevice::DuplicateBuffer(IDirectSoundBuffer* p_buf)
+// FUNCTION: LEGORACERS2 0x4f0e60 FOLDED
+IDirectSoundBuffer* cSoundMono::DuplicateBuffer(IDirectSoundBuffer* p_buf)
 {
 	if (!p_buf) {
 		return 0;
@@ -190,14 +190,14 @@ void cSoundMono::ReleaseSound(cSoundInstance* p_sound)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4f0ed0
-int cSoundDevice::Play(IDirectSoundBuffer* p_buf, int p_loop)
+// FUNCTION: LEGORACERS2 0x4f0ed0 FOLDED
+int cSoundMono::Play(IDirectSoundBuffer* p_buf, int p_loop)
 {
 	if (!p_buf) {
 		return 0;
 	}
 
-	if (!cSoundDevice::IsPlaying(p_buf)) {
+	if (!cSoundMono::IsPlaying(p_buf)) {
 		if (p_buf->Play(0, 0, p_loop != 0)) {
 			return 0;
 		}
@@ -206,8 +206,8 @@ int cSoundDevice::Play(IDirectSoundBuffer* p_buf, int p_loop)
 	return 1;
 }
 
-// FUNCTION: LEGORACERS2 0x4f0f20
-int cSoundDevice::IsPlaying(IDirectSoundBuffer* p_buf)
+// FUNCTION: LEGORACERS2 0x4f0f20 FOLDED
+int cSoundMono::IsPlaying(IDirectSoundBuffer* p_buf)
 {
 	DWORD status;
 
@@ -222,8 +222,8 @@ int cSoundDevice::IsPlaying(IDirectSoundBuffer* p_buf)
 	return status & DSBSTATUS_PLAYING;
 }
 
-// FUNCTION: LEGORACERS2 0x4f0f50
-int cSoundDevice::SetFrequency(IDirectSoundBuffer* p_buf, int p_freq)
+// FUNCTION: LEGORACERS2 0x4f0f50 FOLDED
+int cSoundMono::SetFrequency(IDirectSoundBuffer* p_buf, int p_freq)
 {
 	int result = 1;
 
@@ -248,8 +248,8 @@ int cSoundDevice::SetFrequency(IDirectSoundBuffer* p_buf, int p_freq)
 	return result;
 }
 
-// FUNCTION: LEGORACERS2 0x4f0fb0
-int cSoundDevice::Rewind(IDirectSoundBuffer* p_buf)
+// FUNCTION: LEGORACERS2 0x4f0fb0 FOLDED
+int cSoundMono::Rewind(IDirectSoundBuffer* p_buf)
 {
 	if (!p_buf) {
 		return 0;
@@ -316,4 +316,48 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			buffer->SetVolume(db);
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f0690 FOLDED
+void cSoundMono::Shutdown()
+{
+	if (m_primary) {
+		m_primary->Release();
+		m_primary = 0;
+	}
+
+	if (m_ds) {
+		m_ds->Release();
+		m_ds = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4efdd0 FOLDED
+int cSoundMono::VTable0x20(void* p_wav, int p_unused)
+{
+	WAVEFORMATEX* format = 0;
+	char* data = 0;
+	int length = 0;
+
+	if (ParseSoundFile(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
+		return format->nSamplesPerSec;
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4efe40 FOLDED
+int cSoundMono::StopBuffer(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (cSoundMono::IsPlaying(p_buf)) {
+		if (p_buf->Stop()) {
+			return 0;
+		}
+	}
+
+	return 1;
 }
