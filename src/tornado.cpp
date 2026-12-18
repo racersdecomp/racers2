@@ -441,114 +441,117 @@ int cWeaponNemesis::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4882e0
 void cWeaponNemesis::Render()
 {
-	if (m_state == tWeaponStateInUse && m_subState != tTornadoLaunch) {
-		Vector pos;
-		if (m_attachFlags & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
-			Vector base = kart->m_pRenderObject->m_pos;
-			Vector off;
-			off.Set(0.0f, 0.0f, -3.0f);
-			Matrix mat;
-			const Quaternion& rot = *m_ownerRacer->GetOrientation();
-			mat = rot;
-			off *= mat;
-			// UNSURE-FORM (X87-FIRST-REF): written out rather than `base += off`; off is filled through Set
-			base.m_x = off.m_x + base.m_x;
-			base.m_y = off.m_y + base.m_y;
-			base.m_z = off.m_z + base.m_z;
-			pos = base;
+	// Two unbraced early returns: they set the block number in the funnel statics' .bss keys (STATIC-BLOCK-NUMBER).
+	if (m_state != tWeaponStateInUse)
+		return;
+	if (m_subState == tTornadoLaunch)
+		return;
+	Vector pos;
+	if (m_attachFlags & 1) {
+		cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
+		Vector base = kart->m_pRenderObject->m_pos;
+		Vector off;
+		off.Set(0.0f, 0.0f, -3.0f);
+		Matrix mat;
+		const Quaternion& rot = *m_ownerRacer->GetOrientation();
+		mat = rot;
+		off *= mat;
+		// UNSURE-FORM (X87-FIRST-REF): written out rather than `base += off`; off is filled through Set
+		base.m_x = off.m_x + base.m_x;
+		base.m_y = off.m_y + base.m_y;
+		base.m_z = off.m_z + base.m_z;
+		pos = base;
+	}
+	else {
+		pos = *GetPos();
+	}
+	// Point tables of the funnel (the empty atexit stubs 0x488860 - 0x488880: STATIC-ATEXIT).
+	static Vector WhorlCentreLevels[8];
+	static Vector WhorlPoints[8][16];
+	static Vector CirclePoints[7][14];
+	float ratio = m_whorlSize / cWeaponNemesis::m_WhorlMaxSize;
+	if (ratio > 1.0f) {
+		ratio = 1.0f;
+	}
+	int k;
+	for (k = 0; k < 8; k++) {
+		float kf = (float) k;
+		float scale = (float) (k + 1) * ratio * 0.2f;
+		float ang = kf * 0.6f + m_swayAngle;
+		WhorlCentreLevels[k].m_x = cosf(ang) * scale;
+		WhorlCentreLevels[k].m_z = sinf(ang) * scale;
+		WhorlCentreLevels[k].m_y = kf * m_whorlSize * 0.8f;
+		WhorlCentreLevels[k] += pos;
+	}
+	float size = m_whorlSize;
+	int j;
+	for (k = 0; k < 8; k++) {
+		Vector* c = &WhorlCentreLevels[k];
+		float radius = size * 0.3f;
+		size = size * 1.5f;
+		float a1 = m_ringAngle;
+		float a2 = m_bobAngle;
+		Vector* w = WhorlPoints[k];
+		for (j = 0; j < 16; j++, w++) {
+			w->m_x = cosf(a1) * radius + c->m_x;
+			w->m_y = cosf(a2) * radius * 0.1f + c->m_y;
+			w->m_z = sinf(a1) * radius + c->m_z;
+			a1 = cWeaponNemesis::m_WhorlCircleAngle + a1;
+			a2 = a2 + cWeaponNemesis::m_WhorlCircleAngle;
 		}
-		else {
-			pos = *GetPos();
-		}
-		// Point tables of the funnel (the empty atexit stubs 0x488860 - 0x488880: STATIC-ATEXIT).
-		static Vector WhorlCentreLevels[8];
-		static Vector WhorlPoints[8][16];
-		static Vector CirclePoints[7][14];
-		float ratio = m_whorlSize / cWeaponNemesis::m_WhorlMaxSize;
-		if (ratio > 1.0f) {
-			ratio = 1.0f;
-		}
-		int k;
-		for (k = 0; k < 8; k++) {
-			float kf = (float) k;
-			float scale = (float) (k + 1) * ratio * 0.2f;
-			float ang = kf * 0.6f + m_swayAngle;
-			WhorlCentreLevels[k].m_x = cosf(ang) * scale;
-			WhorlCentreLevels[k].m_z = sinf(ang) * scale;
-			WhorlCentreLevels[k].m_y = kf * m_whorlSize * 0.8f;
-			WhorlCentreLevels[k] += pos;
-		}
-		float size = m_whorlSize;
-		int j;
-		for (k = 0; k < 8; k++) {
-			Vector* c = &WhorlCentreLevels[k];
-			float radius = size * 0.3f;
-			size = size * 1.5f;
-			float a1 = m_ringAngle;
-			float a2 = m_bobAngle;
-			Vector* w = WhorlPoints[k];
-			for (j = 0; j < 16; j++, w++) {
-				w->m_x = cosf(a1) * radius + c->m_x;
-				w->m_y = cosf(a2) * radius * 0.1f + c->m_y;
-				w->m_z = sinf(a1) * radius + c->m_z;
-				a1 = cWeaponNemesis::m_WhorlCircleAngle + a1;
-				a2 = a2 + cWeaponNemesis::m_WhorlCircleAngle;
-			}
-			if (k != 7) {
-				float rad = radius * 1.1f + 0.2f;
-				float b1 = m_whispAngles[k];
-				float b2 = m_bobAngle;
-				float lift = rad * 0.2f;
-				float step = g_pi * 0.0055555557f;
-				step = step * 15.0f;
-				int n = 0;
-				for (j = 0; j < 7; j++) {
-					Vector& v = CirclePoints[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-					v.m_x = cosf(b1) * rad * 1.1f + c->m_x;
-					v.m_y = cosf(b2) * rad * 0.1f + c->m_y;
-					v.m_z = sinf(b1) * rad * 1.1f + c->m_z;
-					n++;
-					Vector& u = CirclePoints[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-					u = CirclePoints[k][n - 1];
-					u.m_y = lift + u.m_y;
-					n++;
-					b1 = step + b1;
-					b2 = step + b2;
-				}
-			}
-		}
-		for (k = 0; k < 7; k++) {
-			sTornadoQuad* quad = &m_whorlQuads[k * 16];
-			for (j = 0; j < 16; j++, quad++) {
-				sTornadoQuad* q = quad;
-				int next = j + 1;
-				if (next >= 16) {
-					next = 0;
-				}
-				q->m_v[0].m_pos = WhorlPoints[k][j];
-				q->m_v[2].m_pos = WhorlPoints[k + 1][j];
-				q->m_v[1].m_pos = WhorlPoints[k][next];
-				q->m_v[3].m_pos = WhorlPoints[k + 1][next];
-				q->m_texture = m_whorlTextures[(m_frame + j) % 16];
-				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
+		if (k != 7) {
+			float rad = radius * 1.1f + 0.2f;
+			float b1 = m_whispAngles[k];
+			float b2 = m_bobAngle;
+			float lift = rad * 0.2f;
+			float step = g_pi * 0.0055555557f;
+			step = step * 15.0f;
+			int n = 0;
+			for (j = 0; j < 7; j++) {
+				Vector& v = CirclePoints[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				v.m_x = cosf(b1) * rad * 1.1f + c->m_x;
+				v.m_y = cosf(b2) * rad * 0.1f + c->m_y;
+				v.m_z = sinf(b1) * rad * 1.1f + c->m_z;
+				n++;
+				Vector& u = CirclePoints[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				u = CirclePoints[k][n - 1];
+				u.m_y = lift + u.m_y;
+				n++;
+				b1 = step + b1;
+				b2 = step + b2;
 			}
 		}
-		for (k = 0; k < 7; k++) {
-			sTornadoQuad* quad = &m_whispQuads[k * 6];
-			Vector* b = CirclePoints[k];
-			for (j = 0; j < 6; j++) {
-				sTornadoQuad* q = quad;
-				q->m_v[0].m_pos = b[0];
-				q->m_v[1].m_pos = b[2];
-				q->m_v[2].m_pos = b[1];
-				q->m_v[3].m_pos = b[3];
-				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
-				quad++;
-				b += 2;
+	}
+	for (k = 0; k < 7; k++) {
+		sTornadoQuad* quad = &m_whorlQuads[k * 16];
+		for (j = 0; j < 16; j++, quad++) {
+			sTornadoQuad* q = quad;
+			int next = j + 1;
+			if (next >= 16) {
+				next = 0;
 			}
+			q->m_v[0].m_pos = WhorlPoints[k][j];
+			q->m_v[2].m_pos = WhorlPoints[k + 1][j];
+			q->m_v[1].m_pos = WhorlPoints[k][next];
+			q->m_v[3].m_pos = WhorlPoints[k + 1][next];
+			q->m_texture = m_whorlTextures[(m_frame + j) % 16];
+			cRenderer* view = cRenderer::Instance();
+			view->m_caches[0]->Add(tPolygon, 0, quad, 100);
+		}
+	}
+	for (k = 0; k < 7; k++) {
+		sTornadoQuad* quad = &m_whispQuads[k * 6];
+		Vector* b = CirclePoints[k];
+		for (j = 0; j < 6; j++) {
+			sTornadoQuad* q = quad;
+			q->m_v[0].m_pos = b[0];
+			q->m_v[1].m_pos = b[2];
+			q->m_v[2].m_pos = b[1];
+			q->m_v[3].m_pos = b[3];
+			cRenderer* view = cRenderer::Instance();
+			view->m_caches[0]->Add(tPolygon, 0, quad, 100);
+			quad++;
+			b += 2;
 		}
 	}
 }

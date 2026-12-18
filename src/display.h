@@ -15,7 +15,7 @@ struct cBitmap;     // image.h
 struct cTGABitmap;
 struct cRenderGroup;
 struct cTextureBlends;
-class Vector;
+struct Vector;
 class cTerrain2;
 struct sMapGrid;
 struct cMaterial;
@@ -389,7 +389,7 @@ public:
 
 // The vertex and index buffer objects are declared in d3dbuffer.h.
 
-class Vector;
+struct Vector;
 
 // One of the 32 Direct3D light slots of cDisplay. m_flags: bit 0 in use, bit 1
 // requested on, bit 2 set when uploaded, bit 3 enabled on the device.
