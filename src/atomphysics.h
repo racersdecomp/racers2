@@ -54,7 +54,7 @@ public:
 	// &m_rot is one value for the copy and both calls.
 	cAtomPhysics(cObject* p_owner, const sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_pCollObject(0),
-		  m_flagWord(m_flagWord & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
+		  m_pathedMobile(0), // init list: this bit-field store precedes the vtable pointer store; m_foundContact (body) follows it
 		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_coF(p_desc->m_coF),
 		  m_coR(p_desc->m_coR), m_surfaceIndex(p_desc->m_surfaceIndex)
 	{
@@ -109,14 +109,9 @@ public:
 	// along a path, not by the physics step (no forces, no update, never mobile to collisions). FoundContact: set by
 	// TryToSleep when the body is slow enough to sleep, cleared by a hard collision; the next update then puts the
 	// owner to sleep (0x4a6710).
-	union {
-		unsigned int m_flagWord;        // match-only: the raw word, only for the constructor's init-list clear of bit 0
-		struct {
-			unsigned int m_pathedMobile : 1; // PS2 PathedMobile
-			unsigned int m_foundContact : 1; // PS2 FoundContact
-			unsigned int m_pad : 30;         // PS2 Pad
-		};
-	};
+	unsigned int m_pathedMobile : 1; // PS2 PathedMobile
+	unsigned int m_foundContact : 1; // PS2 FoundContact
+	unsigned int m_pad : 30;         // PS2 Pad
 
 	Quaternion m_rot;                        // 0x10
 	Vector m_pos;                        // 0x20

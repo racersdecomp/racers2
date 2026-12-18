@@ -455,7 +455,8 @@ void cWeaponsManager::DeActivateAllWeapons()
 	}
 }
 
-// match-only: the three helpers below are stand-ins. The original calls the mesh's layer-list constructor
+// match-only INLINE-PAD x12 (counted; window: 12 inline sites after `new cRenderGroup`): only seven are the real renderer
+// accessor, the remaining helper sites below are stand-ins for sites whose identity is unknown. The original calls the mesh's layer-list constructor
 // (0x479490) out of line, which under the inliner's nested share needs 12 more inline call sites after
 // `new cRenderGroup` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
 // renderer accessor; which other accessors the original really had is unknown (same device as shootingstars.cpp

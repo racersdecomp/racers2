@@ -48,7 +48,7 @@ struct sRenderState {
 		m_state = p_state;
 	}
 
-	~sRenderState() {} // empty but user-declared: the static state arrays register atexit destructors
+	~sRenderState() {} // match-only: reason UNVERIFIED (atexit stubs need no destructor, STATIC-ATEXIT); see device audit B12
 
 	int m_type;  // 0x00 0 = render state, 1 = texture stage state
 	int m_state; // 0x04
