@@ -108,7 +108,7 @@ public:
 	int m_player;                        // 0x68 player index for "XXX" (name) and the control texts
 	float m_speed;                       // 0x6c
 	cSoundVoice* m_voice;                // 0x70
-	int m_variant;                       // 0x74 last clip number, -1 none
+	int m_currJibberIndex;               // 0x74 current jibber clip index, -1 none (PS2 CurrJibberIndex)
 	float m_voiceTime;                   // 0x78
 	cOverlay* m_sprites[11];       // 0x7c 9 frame pieces, icon, cursor
 	cTextString* m_text;                // 0xa8 the speaker's name

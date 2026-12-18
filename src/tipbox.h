@@ -80,13 +80,13 @@ public:
 	sPoint m_NextMenuBoxSize;                // 0x88
 	int m_CurrMenuTrans;                        // 0x90
 	int m_NextMenuTrans;                     // 0x94
-	cOverlay* m_extra[9];       // 0x98
+	cOverlay* m_pTabOverlays[9];       // 0x98 (PS2 m_pTabOverlays)
 	cOverlay* m_pTabShadowOverlays[9]; // 0xbc
 	int m_CurrTabActive;                   // 0xe0
 	int m_NextTabActive;                // 0xe4
 	sPoint m_CurrTabPos;               // 0xe8
 	sPoint m_NextTabPos;            // 0xf0
-	sPoint m_extraSize;              // 0xf8
+	sPoint m_CurrTabSize;              // 0xf8 (PS2 m_CurrTabSize)
 	sPoint m_NextTabSize;           // 0x100
 };
 

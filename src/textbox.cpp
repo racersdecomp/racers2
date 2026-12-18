@@ -55,7 +55,7 @@ static const char* SpecialStrings[3] = {"~~ACC", "~~BRK", "~~REV"};
 // FUNCTION: LEGORACERS2 0x437970
 cTextBox::cTextBox(sInitTextBox* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
-	  m_variant(-1), m_voiceTime(0), m_text(0)
+	  m_currJibberIndex(-1), m_voiceTime(0), m_text(0)
 {
 	for (int line = 0; line < 4; line++) {
 		m_lineTexts[line] = 0;
@@ -221,7 +221,7 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 	m_maxLines = p_maxLines;
 	m_curLine = 0;
 	m_last = -1;
-	m_variant = -1;
+	m_currJibberIndex = -1;
 
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
 	sOverlayProps desc;
@@ -692,7 +692,7 @@ void cTextBox::StartJibber()
 {
 	EndJibber();
 	if (m_mode != tTextBoxJibberFlagNoJibber && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
-		m_voice = GetRandomJibber(m_speaker, m_variant);
+		m_voice = GetRandomJibber(m_speaker, m_currJibberIndex);
 		m_voice->SetPitch(m_speed);
 		m_voice->StartSound();
 	}
@@ -730,7 +730,7 @@ void cTextBox::UpdateJibber(float p_dt)
 	}
 
 	if (m_done == 0) {
-		m_voice = GetRandomJibber(m_speaker, m_variant);
+		m_voice = GetRandomJibber(m_speaker, m_currJibberIndex);
 		m_voice->SetPitch(m_speed);
 		m_voice->StartSound();
 	}

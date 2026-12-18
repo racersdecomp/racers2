@@ -30,34 +30,34 @@ static cRegisterLightDir g_directionalLightFactory;
 cObjectFactory* pRegisterLightDir = &g_directionalLightFactory;
 
 // VTABLE: LEGORACERS2 0x537344
-class cPointLightFactory : public cObjectFactory {
+class cRegisterLightPoint : public cObjectFactory {
 public:
-	cPointLightFactory() : cObjectFactory("cPointLight") {}
+	cRegisterLightPoint() : cObjectFactory("cPointLight") {}
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b00
-static cPointLightFactory g_pointLightFactory;
+static cRegisterLightPoint g_pointLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9dc
 cObjectFactory* pRegisterLightPoint = &g_pointLightFactory;
 
 // FUNCTION: LEGORACERS2 0x4ffaf0
-cObject* cPointLightFactory::MakeGameObj(int p_unused, void* p_desc)
+cObject* cRegisterLightPoint::MakeGameObj(int p_unused, void* p_desc)
 {
 	return new cPointLight((sInitPointLight*) p_desc);
 }
 
 // VTABLE: LEGORACERS2 0x537354
-class cSpotLightFactory : public cObjectFactory {
+class cRegisterLightSpot : public cObjectFactory {
 public:
-	cSpotLightFactory() : cObjectFactory("cSpotLight") {}
+	cRegisterLightSpot() : cObjectFactory("cSpotLight") {}
 	// FUNCTION: LEGORACERS2 0x4ffc10
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpotLight((sInitSpotLight*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b80
-static cSpotLightFactory g_spotLightFactory;
+static cRegisterLightSpot g_spotLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9e0
 cObjectFactory* pRegisterLightSpot = &g_spotLightFactory;

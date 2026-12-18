@@ -83,7 +83,7 @@ public:
 	virtual sPhysicalSurfaceProps* GetpSurface(int p_index); // vtable+0x50
 	virtual void CheatMode_RallySurfaces();     // vtable+0x54: remaps every surface's grip
 	// FUNCTION: LEGORACERS2 0x4e7e80
-	virtual int GetSize() { return 0xb58; }
+	virtual int GetObjectSize() { return 0xb58; }
 
 	sSurfaceTable m_table; // 0x58
 };
