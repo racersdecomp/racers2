@@ -16,6 +16,15 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x1c() {}                                              // vtable+0x1c
 	virtual void Update(cSoundInstance* p_sound);                             // vtable+0x38
+	virtual void Shutdown();
+	virtual IDirectSoundBuffer* CreateBuffer(void* p_wav, int p_unused);
+	virtual IDirectSoundBuffer* DuplicateBuffer(IDirectSoundBuffer* p_buf);
+	virtual int VTable0x20(void* p_wav, int p_unused);
+	virtual int Play(IDirectSoundBuffer* p_buf, int p_loop);
+	virtual int StopBuffer(IDirectSoundBuffer* p_buf);
+	virtual int IsPlaying(IDirectSoundBuffer* p_buf);
+	virtual int SetFrequency(IDirectSoundBuffer* p_buf, int p_freq);
+	virtual int Rewind(IDirectSoundBuffer* p_buf);
 };
 
 #endif // SOUNDMONO_H
