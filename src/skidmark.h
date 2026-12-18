@@ -34,8 +34,7 @@ struct cWheelTrack {
 	int GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color, cEffectSkidmarks* p_skid);
 
 	float m_width;      // 0x00
-	Vector m_a;          // 0x04 left edge of the last quad
-	Vector m_b;          // 0x10 right edge of the last quad
+	Vector Position[2];  // 0x04 (PS2 Position Vector[2]) left, right edge of the last quad
 	cBGRA m_color; // 0x1c
 	Vector m_last;       // 0x20 last position
 	Vector Side;       // 0x2c
@@ -87,8 +86,7 @@ public:
 	int m_mask;           // 0x18
 	cRenderGroup* m_mesh; // 0x1c (PS2 pRenderGroup)
 	int m_tex;            // 0x20
-	int m_tex1;           // 0x24
-	int m_tex2;           // 0x28
+	int m_textures[2];    // 0x24 (PS2 Textures int[2])
 	eTrailType m_type;    // 0x2c
 	int m_flags;          // 0x30
 	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)

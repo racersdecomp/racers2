@@ -921,8 +921,7 @@ skidmark.h	cEffectSkidmarks	m_capacity	MaxWheelTracks	PS2-EXACT		PS2 cEffectSkid
 skidmark.h	cEffectSkidmarks	m_mask	QuadsWarper	PS2-EXACT		PS2 cEffectSkidmarks@0x18 QuadsWarper; pairing HIGH 11/11 TRUSTED
 skidmark.h	cEffectSkidmarks	m_mesh	pRenderGroup	PS2-EXACT		PS2 cEffectSkidmarks@0x1c pRenderGroup; pairing HIGH 11/11 TRUSTED
 skidmark.h	cEffectSkidmarks	m_tex	MaterialIndex	PS2-EXACT		PS2 cEffectSkidmarks@0x20 MaterialIndex; pairing HIGH 11/11 TRUSTED
-skidmark.h	cEffectSkidmarks	m_tex1	Textures	PS2-EXACT		PS2 cEffectSkidmarks@0x24 Textures; pairing HIGH 11/11 TRUSTED
-skidmark.h	cEffectSkidmarks	m_tex2	Tex2	PS2-STYLE-GUESS		guess: PS2 class cEffectSkidmarks is 0/11 m_ -> drop m_
+skidmark.h	cEffectSkidmarks	m_textures	Textures	PS2-EXACT		PS2 cEffectSkidmarks@0x24 Textures; pairing HIGH 11/11 TRUSTED (M1-B3 int[2])
 skidmark.h	cEffectSkidmarks	m_type	Type	PS2-EXACT		PS2 cEffectSkidmarks@0x2c Type; pairing HIGH 11/11 TRUSTED
 skidmark.h	cEffectSkidmarks	m_flags	RenderFrameCounter	PS2-EXACT		PS2 cEffectSkidmarks@0x30 RenderFrameCounter; pairing HIGH 11/11 TRUSTED
 starfx.h	cEffectSparkles	m_nodes	m_pParticles	PS2-EXACT		PS2 cEffectSparkles@0x4 m_pParticles; pairing HIGH 3/3 TRUSTED
@@ -3513,8 +3512,7 @@ wheel.h	cWheel	m_touchedObject	m_pTouchedObject	PS2-STYLE-GUESS		guess: no PS2 m
 wheel.h	cWheel	m_slipSpeed	m_SlipSpeed	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 wheel.h	cWheel	m_rollingVelocity	m_RollingVelocity	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 skidmark.h	cWheelTrack	m_width	TrackWidth	PS2-EXACT		PS2 cWheelTrack@0x0 TrackWidth; pairing MEDIUM 9/9 TRUSTED
-skidmark.h	cWheelTrack	m_a	Position	PS2-EXACT		PS2 cWheelTrack@0x4 Position; pairing MEDIUM 9/9 TRUSTED
-skidmark.h	cWheelTrack	m_b	b	PS2-STYLE-GUESS		guess: PS2 class cWheelTrack is 0/9 m_ -> drop m_
+skidmark.h	cWheelTrack	Position	Position	PS2-EXACT		PS2 cWheelTrack@0x4 Position; pairing MEDIUM 9/9 TRUSTED (M1-B4 Vector[2])
 skidmark.h	cWheelTrack	m_color	Colour	PS2-EXACT		PS2 cWheelTrack@0x1c Colour; pairing MEDIUM 9/9 TRUSTED
 skidmark.h	cWheelTrack	m_last	Pos	PS2-EXACT		PS2 cWheelTrack@0x20 Pos; pairing MEDIUM 9/9 TRUSTED
 skidmark.h	cWheelTrack	Side	Side	PS2-EXACT		PS2 cWheelTrack@0x2c Side; pairing MEDIUM 9/9 TRUSTED
