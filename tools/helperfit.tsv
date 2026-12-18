@@ -12,7 +12,6 @@ CrossZxy	contactresponse.cpp	cross z, x, y (two overloads)
 RandomOffset	fxclients.cpp	random offset, z drawn last
 WheelDot	legowheel.cpp	Dot summed (x + z) + y
 BoltCross	lightning.cpp	cross, other store order
-AddVectors	modelinstance.cpp	vector add by pointers
 AddToBounds	modelinstance.cpp	bounds accumulate
 BoxDot	obb.cpp	Dot, other operand order
 OilCross	oilslick.cpp	Vector::Cross statement for statement, as a free function
