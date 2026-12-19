@@ -69,7 +69,8 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	m_Width = header.m_Width;
 	m_Height = header.m_Height;
 	m_Bpp = header.m_Bpp;
-	SetPaletteSize(((unsigned char*) &header.m_MapLength)[0] | ((unsigned char*) &header.m_MapLength)[1] << 8);
+	unsigned char* mapLength = (unsigned char*) &header.m_MapLength;
+	SetPaletteSize(mapLength[0] | mapLength[1] << 8);
 
 	if (cApplication::GetApp()->IsEditor() && header.m_IdLength > sizeof(id)) {
 		Fatal("ID field too large in TGA");
