@@ -570,6 +570,16 @@ void cModel::ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size)
 	}
 }
 
+// Whether a model has a bounding box, as 1 or 0 (PS2 compares the same 1 / 0 value with 1). A one-line cModel member in
+// the original, most likely. UNSURE-NAME
+inline int HasBoundingBox(const cModel* p_model)
+{
+	if (p_model->pBoundingBox != 0) {
+		return 1;
+	}
+	return 0;
+}
+
 // Draws the shadow an instance throws on the objects around it (the renderer's list): the shadow
 // quad is projected onto each object's mesh, darker the closer the object is below the instance.
 // FUNCTION: LEGORACERS2 0x4c6fe0
@@ -599,30 +609,26 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 		Matrix matrix;
 		Matrix objectMatrix;
 		matrix = p_inst.Rot;
-		Vector up;
-		up.Set(matrix.Get(1), matrix.Get(4), matrix.Get(7));
+		Vector up = matrix.GetColumn(1);
 		Vector pos = p_inst.Pos;
-		float upY;
-		if ((upY = up.Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
+		float upY = up.Dot(Vector(0.0f, 1.0f, 0.0f));
+		float strength;
+		if ((strength = upY) >= 0.5f) {
 			float fade = p_inst.Fade;
-			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
+			strength = (1.0f - fade) * ((strength - 0.5f) * 2.0f);
 			colour *= strength;
-			fwd.x = matrix.Get(2);
+			fwd.Set(matrix.Get(2), matrix.Get(5), matrix.Get(8));
 			fwd.y = 0;
-			fwd.z = matrix.Get(8);
 			fwd.Normalise();
 			Vector side;
 			side.Cross(fwd, Vector(0.0f, 1.0f, 0.0f));
 			Vector corners[4];
 			shadow->GetCorners(corners);
-			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
-			// reciprocals to the same two slots), so the source reused up
-			up.x = 1.0f / (shadow->Width + shadow->Width);
-			up.z = 1.0f / (shadow->Length + shadow->Length);
+			Vector scale(1.0f / (shadow->Width + shadow->Width), 0.0f, 1.0f / (shadow->Length + shadow->Length));
 			for (int c = 0; c < 4; c++) {
 				Vector* corner = &corners[c];
 				flat.x = side.Dot(*corner);
-				flat.z = (fwd.x * corner->x + fwd.z * corner->z) + fwd.y * corner->y;
+				flat.z = fwd.Dot(*corner);
 				*corner = flat;
 				corner->x = pos.x + corner->x;
 				corner->y = pos.y + corner->y;
@@ -632,7 +638,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			cModel* model = p_inst.pModel;
 			float topY;
 			float botY;
-			if (model->pBoundingBox != 0) {
+			if (HasBoundingBox(model) == 1) {
 				float y0 = model->pBoundingBox->Corners[0].y;
 				topY = y0 + pos.y;
 				float y1 = model->pBoundingBox->Corners[1].y;
@@ -663,15 +669,8 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 							GetTerrainGeometry((cTerrain2*) object, &q, corners, 4, *pShadowRenderGroup, 0);
 							int n = (unsigned short) pShadowRenderGroup->NumVertices;
 							q *= objectMatrix;
-							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
-							// uses its own `flat`, ox is zeroed through Set), left operand numbered first; the
-							// later-numbered piece loads first: ox for x / y, q for z as in the original
-							q.x = q.x + ox.x;
-							q.y = q.y + ox.y;
-							q.z = ox.z + q.z;
-							ox.x = ox.x - pos.x;
-							ox.y = ox.y - pos.y;
-							ox.z = ox.z - pos.z;
+							q += ox;
+							ox -= pos;
 							if (n > 0 && topY > q.y) {
 								float depth = botY - q.y;
 								if (depth < 0.0f) {
@@ -687,11 +686,9 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								do {
 									r = *vb->GetVector();
 									r *= objectMatrix;
-									r.x = r.x + ox.x;
-									r.y = r.y + ox.y;
-									r.z = r.z + ox.z;
-									uv.U = (((r.x * side.x + r.z * side.z) + r.y * side.y) * up.x) + 0.5f;
-									uv.V = (((r.y * fwd.y + r.x * fwd.x) + r.z * fwd.z) * up.z) + 0.5f;
+									r += ox;
+									uv.U = (r.Dot(side) * scale.x) + 0.5f;
+									uv.V = (r.Dot(fwd) * scale.z) + 0.5f;
 									vb->SetTextureCoord(0, uv);
 									vb->SetColour(colour2);
 									vb->SetNextVertex();

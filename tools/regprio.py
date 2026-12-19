@@ -174,10 +174,11 @@ def poke_line():
     return '%x %s\n' % (CMP_FN, ' '.join(acts))
 
 
-def compile_unit(unit, variant=None):
-    """Compile the unit under the logger; returns the temporary directory holding log.txt and u.asm."""
+def compile_unit(unit, variant=None, li=None):
+    """Compile the unit under the logger; returns the temporary directory holding log.txt and u.asm.
+    op223: li = write actions for the list-insert breakpoint; then ONLY that breakpoint is set, with no dumps (fast)."""
     unit = os.path.abspath(unit)
-    if os.environ.get('REGPRIO_DBG') == 'force' or os.environ.get('REGPRIO_POKE'):   # write actions (c2force.c)
+    if li is not None or os.environ.get('REGPRIO_DBG') == 'force' or os.environ.get('REGPRIO_POKE'):   # write actions (c2force.c)
         import c2replay as _C
         import c2replay_force as _CF
         dbg = _CF.debugger(_C)
@@ -188,32 +189,35 @@ def compile_unit(unit, variant=None):
     tmp = tempfile.mkdtemp(prefix='rp-', dir=base)
     src = variant_source(unit, variant[0], variant[1]) if variant else unit
     bp = os.path.join(tmp, 'bp.txt')
-    open(bp, 'w').write('%x [ecx+0x18]+0:24' % tp.FN_START + os.environ.get('REGPRIO_FNS', '') + '\n' +   # op71: gate (A<hit>)
-                        '%x ecx+0:17 [ecx+0]+0:16 [[ecx+0]+0x28]+0:8 [ecx+0x28]+0:28 [ecx+0x30]+0:28 '
-                        '[[ecx+0x20]+0]+0:3 [ecx+0x34]+0:3 [[ecx+0x34]+4]+0:8' % LIST_INSERT +
-                        os.environ.get('REGPRIO_LI', '') + '\n' +   # write actions (regsplit --force, c2force logger)
-                        '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1\n' % COMMIT +
-                        '%x abs+0x1079d868:9\n' % PICK +
-                        '%x esi+0:1\n' % POP +
-                        '%x esp+0:1 ecx+0x24:1' % PRIO_ENTRY + os.environ.get('REGPRIO_PE', '') + '\n' +   # op71: R (round count)
-                        '%x ebp+0x6c:1 esp+0x24:1' % PRIO_NB + os.environ.get('REGPRIO_NBW', '') + '\n' +   # op71: N<blk>:<d> (regsplit --nb)
-                        '%x eax+0x18:1\n' % PRIO_DIES +
-                        '%x eax+0x18:1\n' % PRIO_LIVE +
-                        '%x eax+0:1\n' % PRIO_THRU +
-                        '%x ebx+0x1c:1\n' % RESCUE +
-                        ''.join('%x %s+0x1c:1\n' % (ad, rg) for ad, rg in (
-                            (EV_DEFER, 'esi'), (EV_LOCAL, 'esi'), (EV_CUTALL, 'ecx'), (EV_CUTENTRY, 'ecx'),
-                            (EV_NOREG, 'ecx'), (EV_REGION, 'ecx'))) +
-                        '%x ecx+0x1c:1 edx+0x6c:1 esp+8:1 [[esp+4]+0]+0:3\n' % EV_SCAN +
-                        '%x [edx+0]+0:3 [[edx+0]+4]+0:3 [[[edx+0]+4]+4]+0:3 [[[[edx+0]+4]+4]+4]+0:3 '
-                        '[[[[[edx+0]+4]+4]+4]+4]+0:3\n' % EV_BATCH +
-                        '%x ecx+0x6c:1 edx+0x1c:1\n' % EV_NOFREE +
-                        '%x ecx+0:5 [ecx+0]+0:5\n' % EV_MARK +
-                        '%x [edx+0]+0:3\n' % EV_SPLIT +
-                        '%x eax+0x1c:1 ebx+0x1c:1\n' % EV_NEW1 +
-                        '%x esi+0x1c:1 [esi+0x14]+0x1c:1\n' % EV_NEW2 +
-                        '%x esi+0x1c:1 [esi+0x14]+0x1c:1\n' % EV_NEW3 +
-                        os.environ.get('REGPRIO_BP', '').replace(';', '\n') + '\n' + poke_line())   # extra lines; op32 pokes
+    if li is not None:
+        open(bp, 'w').write('%x ecx+0xc:1%s\n' % (LIST_INSERT, li))
+    else:
+        open(bp, 'w').write('%x [ecx+0x18]+0:24' % tp.FN_START + os.environ.get('REGPRIO_FNS', '') + '\n' +   # op71: gate (A<hit>)
+                            '%x ecx+0:17 [ecx+0]+0:16 [[ecx+0]+0x28]+0:8 [ecx+0x28]+0:28 [ecx+0x30]+0:28 '
+                            '[[ecx+0x20]+0]+0:3 [ecx+0x34]+0:3 [[ecx+0x34]+4]+0:8' % LIST_INSERT +
+                            os.environ.get('REGPRIO_LI', '') + '\n' +   # write actions (regsplit --force, c2force logger)
+                            '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1\n' % COMMIT +
+                            '%x abs+0x1079d868:9\n' % PICK +
+                            '%x esi+0:1\n' % POP +
+                            '%x esp+0:1 ecx+0x24:1' % PRIO_ENTRY + os.environ.get('REGPRIO_PE', '') + '\n' +   # op71: R (round count)
+                            '%x ebp+0x6c:1 esp+0x24:1' % PRIO_NB + os.environ.get('REGPRIO_NBW', '') + '\n' +   # op71: N<blk>:<d> (regsplit --nb)
+                            '%x eax+0x18:1\n' % PRIO_DIES +
+                            '%x eax+0x18:1\n' % PRIO_LIVE +
+                            '%x eax+0:1\n' % PRIO_THRU +
+                            '%x ebx+0x1c:1\n' % RESCUE +
+                            ''.join('%x %s+0x1c:1\n' % (ad, rg) for ad, rg in (
+                                (EV_DEFER, 'esi'), (EV_LOCAL, 'esi'), (EV_CUTALL, 'ecx'), (EV_CUTENTRY, 'ecx'),
+                                (EV_NOREG, 'ecx'), (EV_REGION, 'ecx'))) +
+                            '%x ecx+0x1c:1 edx+0x6c:1 esp+8:1 [[esp+4]+0]+0:3\n' % EV_SCAN +
+                            '%x [edx+0]+0:3 [[edx+0]+4]+0:3 [[[edx+0]+4]+4]+0:3 [[[[edx+0]+4]+4]+4]+0:3 '
+                            '[[[[[edx+0]+4]+4]+4]+4]+0:3\n' % EV_BATCH +
+                            '%x ecx+0x6c:1 edx+0x1c:1\n' % EV_NOFREE +
+                            '%x ecx+0:5 [ecx+0]+0:5\n' % EV_MARK +
+                            '%x [edx+0]+0:3\n' % EV_SPLIT +
+                            '%x eax+0x1c:1 ebx+0x1c:1\n' % EV_NEW1 +
+                            '%x esi+0x1c:1 [esi+0x14]+0x1c:1\n' % EV_NEW2 +
+                            '%x esi+0x1c:1 [esi+0x14]+0x1c:1\n' % EV_NEW3 +
+                            os.environ.get('REGPRIO_BP', '').replace(';', '\n') + '\n' + poke_line())   # extra lines; op32 pokes
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log

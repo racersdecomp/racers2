@@ -50,20 +50,17 @@ int scSphere::Intersect(scSphere& p_other)
 int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_contact)
 {
 	Vector d = p_origin;
-	float dx = d.x - m_Centre.x;
-	float dy = d.y - m_Centre.y;
-	float dz = d.z - m_Centre.z;
+	d -= m_Centre;
 	float a = p_dir.GetLengthSquared();
-	float b = ((dz * p_dir.z) + (dx * p_dir.x)) + (dy * p_dir.y);
-	b = b + b;
-	// the original sums the squares as (dz^2 + dy^2) + dx^2
-	float disc = (b * b) - ((((dz * dz) + (dy * dy)) + (dx * dx)) - m_RadiusSq) * a * 4.0f;
+	float b = 2.0f * d.Dot(p_dir);
+	float c = d.GetLengthSquared() - m_RadiusSq;
+	float disc = b * b - 4.0f * a * c;
 
 	if (disc < 0.0f) {
 		return 0;
 	}
 
-	float t = (-b - sqrtf(disc)) / (a + a);
+	float t = (-b - sqrtf(disc)) / (2.0f * a);
 
 	if (t > p_contact.m_Depth || t < 0.0f) {
 		return 0;

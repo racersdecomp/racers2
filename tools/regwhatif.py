@@ -364,9 +364,10 @@ def parse_log(tmp, filt):
             key = regs.get('ecx', '?').lstrip('0')
             avail = bits_of(P[5]) if len(P) > 5 else set()
             prefs = prefs_of(P, 6)
-            info =dict(key=key, pri=rp.s32(rg[3]), ben=rp.s32(rg[15]), refs=rg[9], b0=b0[27] & 0xffff,
+            info =dict(key=key, pri=rp.s32(rg[3]), ipri=rp.s32(rg[3]), ben=rp.s32(rg[15]), refs=rg[9], b0=b0[27] & 0xffff,
                         d0=b0[27] >> 16, b1=b1[27] & 0xffff, d1=b1[27] >> 16, tie=rg[16], id=rg[7], desc=desc,
-                        val=val, avail=avail, prefs=prefs, seq=seq, round=len(rounds) - 1, sym=sy[7] if len(sy) > 7 else 0)
+                        val=val, avail=avail, prefs=prefs, seq=seq, round=len(rounds) - 1, sym=sy[7] if len(sy) > 7 else 0,
+                        hit=int(head[2].lstrip('#')))     # op223: list-insert hit number (tiekey --force-ties)
             seq += 1
             ev.append(('ins', key, info))
         elif addr == rp.POP:
