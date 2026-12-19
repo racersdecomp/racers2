@@ -273,6 +273,14 @@ public:
 	float Radius;              // 0x08
 	sModelGroup* pDetailLevels;       // 0x0c
 	sModelGroup* pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
+	// 1 or 0 (PS2 compares the same value with 1). UNSURE-NAME
+	int HasBoundingBox() const
+	{
+		if (pBoundingBox != 0) {
+			return 1;
+		}
+		return 0;
+	}
 	cBoundingBox* pBoundingBox;      // 0x14
 	cRenderSkin* pRenderSkin;     // 0x18
 	void* pPlatformSpecificGeometry;               // 0x1c
