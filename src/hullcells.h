@@ -164,8 +164,9 @@ inline void sNodeQueue::Reset(float p_x, float p_y, float p_z)
 // PS2 scAABBtree::Subdivide2D(float, float, float, float, const scBranch*, scStack*) const (multidef = inline).
 inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
-	// PS2 order: the mask first, then the node's child bits and `mask &= hit`; the tree is read directly, without
-	// node locals.
+	// PS2 order: the mask first, then the node's child bits; the tree is read directly, without node locals. PC keeps
+	// the masked bits in a separate `both` (as CollectTriangles3D and Subdivide1D).
+	unsigned int hit = 0; // UNSURE-INIT (KILLED-DEF-KEY)
 	int mask = 0x1f;
 	if (p_entry->m_Pos.m_X < p_min1) {
 		mask = 0x1a;
@@ -181,9 +182,9 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 		mask &= 0x13;
 	}
 
-	unsigned int hit = m_pNodes[p_entry->m_Node];
-	mask &= hit;
-	if (mask != 0) {
+	hit = m_pNodes[p_entry->m_Node];
+	unsigned int both = hit & mask;
+	if (both != 0) {
 		const sPoint* off = m_FlatCorners;
 		int scale = p_entry->m_Scale << 1;
 		sNodeEntry* out = p_queue->m_pNext;
@@ -192,7 +193,7 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 		float factor = 1.0f / (float) scale;
 		for (int k = 4; k != 0; k--) {
 			if (hit & bit) {
-				if (mask & bit) {
+				if (both & bit) {
 					sVec3* pos = &out->m_Pos;
 					pos->m_X = factor * off->m_X + p_entry->m_Pos.m_X;
 					pos->m_Y = factor * off->m_Y + p_entry->m_Pos.m_Y;
