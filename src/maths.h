@@ -158,6 +158,11 @@ struct Vector {
 	{
 		return AbsBits(p_other.x - x) <= 0.0001f && AbsBits(p_other.y - y) <= 0.0001f && AbsBits(p_other.z - z) <= 0.0001f;
 	}
+	// UNSURE-NAME (op241)
+	int operator!=(const Vector& p_other) const 
+	{
+		return AbsBits(p_other.x - x) > 0.0001f || AbsBits(p_other.y - y) > 0.0001f || AbsBits(p_other.z - z) > 0.0001f;
+	}
 	// UNSURE-NAME
 	void Set(float p_x, float p_y, float p_z)
 	{
