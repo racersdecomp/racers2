@@ -112,20 +112,17 @@ void cWeaponThunderBall::InitialiseObject()
 		if (ib->Open(0, m_NumIndices, 1) == 1) {
 			int n = 0;
 			unsigned short* idx = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0xc00, "Temp indices");
-			int base = 0;
-			do {
-				int col = 0;
-				do {
-					idx[n++] = (short) (col + base);
-					idx[n++] = (short) (col + base + 0x12);
-					idx[n++] = (short) (col + base + 1);
-					idx[n++] = (short) (col + base);
-					idx[n++] = (short) (col + base + (m_XComplexity + 1));
-					idx[n++] = (short) (col + base + 0x12);
-					col++;
-				} while (col < m_XComplexity);
-				base += (m_XComplexity + 1);
-			} while (base < 0x110);
+			for (int y = 0; y < m_YComplexity; y++) {
+				int base = y * (m_XComplexity + 1);
+				for (int x = 0; x < m_XComplexity; x++) {
+					idx[n++] = (short) (x + base);
+					idx[n++] = (short) (x + 1 + base + (m_XComplexity + 1));
+					idx[n++] = (short) (x + 1 + base);
+					idx[n++] = (short) (x + base);
+					idx[n++] = (short) (x + base + (m_XComplexity + 1));
+					idx[n++] = (short) (x + 1 + base + (m_XComplexity + 1));
+				}
+			}
 			ib->FUN_inline_AddIndices(idx, 0x600);
 			cMemorySystem::GetMemorySys()->FreeMemory(idx);
 			ib->Close(1, 1);
