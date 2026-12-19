@@ -104,7 +104,7 @@ public:
 	virtual float GetTargetInterpolant() const;                              // 0x58
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual Quaternion* GetRequiredQuat() { return 0; }                // 0x5c: 0x403910
-	virtual float GetRequiredQuatInterpolant() { return 0.0f; }              // 0x60: folded with 0x4ba130
+	virtual float GetRequiredQuatInterpolant();              // 0x60: folded with 0x4ba130
 	virtual void GetBackAndAboveParams(float* p_back, float* p_up);     // 0x64: offsets for mode 2
 	virtual void GetPoleParams(float* p_back, float* p_up);     // 0x68: offsets for mode 1
 
