@@ -59,6 +59,7 @@ void cRenderSkin::ProcessBlendVertices()
 {
 	Matrix rots[64];
 	Vector trans[64];
+	Vector out;
 
 	if (m_BlendDirty == 0) {
 		return;
@@ -79,22 +80,21 @@ void cRenderSkin::ProcessBlendVertices()
 		sSkinInfluence* inf = &vertex->m_Inf[0];
 		Matrix& r = rots[inf->m_Bone];
 		Vector& t = trans[inf->m_Bone];
-		Vector out;
-		out.m_x = r.m[0][0] * inf->m_X + r.m[0][1] * inf->m_Y + r.m[0][2] * inf->m_Z + t.m_x;
-		out.m_y = r.m[1][0] * inf->m_X + r.m[1][1] * inf->m_Y + r.m[1][2] * inf->m_Z + t.m_y;
-		out.m_z = r.m[2][0] * inf->m_X + r.m[2][1] * inf->m_Y + r.m[2][2] * inf->m_Z + t.m_z;
+		out.m_x = (r.Get(0) * inf->m_X) + (r.Get(1) * inf->m_Y) + (r.Get(2) * inf->m_Z) + t.m_x;
+		out.m_y = (r.Get(3) * inf->m_X) + (r.Get(4) * inf->m_Y) + (r.Get(5) * inf->m_Z) + t.m_y;
+		out.m_z = (r.Get(6) * inf->m_X) + (r.Get(7) * inf->m_Y) + (r.Get(8) * inf->m_Z) + t.m_z;
 		if (vertex->m_Count > 1) {
 			float w = (float) inf->m_Weight * 0.00390625f;
 			out *= w;
 			for (int k = vertex->m_Count - 1; k > 0; k--) {
 				inf++;
-				Matrix& cr = rots[inf->m_Bone];
-				Vector& ct = trans[inf->m_Bone];
+				int index = inf->m_Bone;
+				Matrix& cr = rots[index];
+				Vector& ct = trans[index];
 				Vector v;
-				v.m_x = cr.m[0][0] * inf->m_X + cr.m[0][1] * inf->m_Y + cr.m[0][2] * inf->m_Z + ct.m_x;
-				v.m_y = cr.m[1][0] * inf->m_X + cr.m[1][1] * inf->m_Y + cr.m[1][2] * inf->m_Z + ct.m_y;
-				v.m_z = cr.m[2][0] * inf->m_X + cr.m[2][1] * inf->m_Y + cr.m[2][2] * inf->m_Z + ct.m_z;
-
+				v.m_x = (cr.Get(0) * inf->m_X) + (cr.Get(1) * inf->m_Y) + (cr.Get(2) * inf->m_Z) + ct.m_x;
+				v.m_y = (cr.Get(3) * inf->m_X) + (cr.Get(4) * inf->m_Y) + (cr.Get(5) * inf->m_Z) + ct.m_y;
+				v.m_z = (cr.Get(6) * inf->m_X) + (cr.Get(7) * inf->m_Y) + (cr.Get(8) * inf->m_Z) + ct.m_z;
 				w = (float) inf->m_Weight * 0.00390625f;
 				out.AddScaled(v, w);
 			}
