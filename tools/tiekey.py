@@ -4,6 +4,8 @@
   python tools/tiekey.py [src/unit.cpp] --fn 0xADDR [-v] [--src FILE]     # one function, full report
   python tools/tiekey.py --batch LIST --out F.tsv [--jobs N]             # LIST: lines starting 0xADDR; one row each
   python tools/tiekey.py --keymodel F.tsv                                # tie-key model accuracy over a batch
+  python tools/tiekey.py --force-ties [--fn 0xADDR | --batch LIST] [--out F.tsv] [--jobs N] [--depth 2] [--cap N]
+        # op223: run every equal-priority exchange in the REAL c2 and score it (no target registers needed)
 
 Builds on tools/regwhatif.py (same logger compile, same replay of c2's global colouring, same target vote). What it
 adds: c2 pops ranges by priority, and among EQUAL priorities by the tie key (+0x40: ordinal of the range's last
@@ -19,6 +21,15 @@ first colouring round whose result is not the original's:
            temporaries, round-robin cursor). The tie key does not apply; the first differing source line is printed.
            Statement order still moves these (tools/regscreen_il.py --kinds movestmt searches it).
   NO-CHANGE / UNKNOWN-TARGET / MODEL-MISMATCH / NO-DATA as in regwhatif.
+`--force-ties` needs no target vote (the analysis above says UNKNOWN-TARGET when an inline line is shared by several
+ranges). For every colouring round and every group of ranges inserted in it with equal priority it re-orders the group
+(each exchange of two, each move of one range to another place) by writing the group's own tie keys in the new order at
+the ranges' list insertions (c2force, the w<hit>:mcx+40 action), compiles in the real c2 and scores the object. Orders
+the replay says give the same registers are skipped when the replay reproduces our round. Verdict per row:
+  REAL-TIE     a forced order reaches 100 (or 100 effective)      TIE-PART  a forced order scores higher, not 100
+  NO-TIE       every order that changes a register scores <= ours  NO-GROUP  no equal-priority group can change anything
+--spilled runs only the orders that move a range the round left WITHOUT a register (the replay cannot judge those).
+--depth 2 repeats from the best gaining order with one more re-order (two independent ties).
 `--keymodel` compares, for every pair of ranges of a round with different logged keys, the key order computed from
 the logged definitions (last block, then position inside it) with the logged +0x40: the honest accuracy of the
 reading "last definition in the later block wins; inside one block the earlier one wins".
@@ -451,6 +462,7 @@ def unit_groups(path):
 
 def batch(path, out, jobs):
     by = unit_groups(path)
+    tp.build_dbg()                         # once, before the threads race to write it (WinError 32)
     done = set()
     if os.path.exists(out):
         done = {l.split('\t')[0] for l in open(out)}
@@ -540,6 +552,162 @@ def keymodel_report(path):
         print('%-14s ok %6d  bad %6d  undecided %5d  accuracy %.1f%%' % (h, ok, bad, eq, 100.0 * ok / max(1, ok + bad)))
 
 
+# ---- op223: every equal-priority order in the real c2
+def tie_moves(segs, cap, spilled=False):
+    """-> ([(round, pri, [(node, new key)], text)], groups, moves skipped by the replay, rounds the replay misses)"""
+    moves, ngroups, pruned, unmodelled = [], 0, 0, 0
+    for s in segs:
+        chk = rw.check_round(s)
+        nodes, order = s['nodes'], s['order']
+        ok = not chk['bad'] and not chk['sbad'] and chk['order_ok']
+        unmodelled += not ok
+        base = rw.replay(s, chk['nb'], chk['av0'], order)[0] if ok else None
+        seen = {tuple(sorted((k, r or 0) for k, r in base.items()))} if ok else set()
+        groups = defaultdict(list)
+        for k in order:
+            if nodes[k].reg is not None or spilled:     # (a range popped here can sit in the list since an earlier round)
+                groups[nodes[k].ipri].append(k)
+        for pri, g in groups.items():
+            if len(g) < 2:
+                continue
+            ngroups += 1
+            keys = sorted((nodes[k].tie for k in g), reverse=True)
+            for i in range(1, len(keys)):           # equal keys (split pieces): make them strictly falling
+                keys[i] = min(keys[i], keys[i - 1] - 1)
+            if keys[-1] < 0:
+                keys = [x - keys[-1] for x in keys]
+            perms = {}
+            for i, j in itertools.combinations(range(len(g)), 2):
+                o = list(g)
+                o[i], o[j] = o[j], o[i]
+                perms.setdefault(tuple(o), '%s <-> %s' % (nodes[g[i]].desc, nodes[g[j]].desc))
+                o = list(g)
+                o.insert(i, o.pop(j))
+                perms.setdefault(tuple(o), '%s before %s' % (nodes[g[j]].desc, nodes[g[i]].desc))
+                o = list(g)
+                o.insert(j, o.pop(i))
+                perms.setdefault(tuple(o), '%s after %s' % (nodes[g[i]].desc, nodes[g[j]].desc))
+            at = [order.index(k) for k in g]
+            none = [k for k in g if nodes[k].reg is None]
+            for o, txt in perms.items():
+                # a range the round left without a register: the replay keeps that as observed, so it cannot say what
+                # an order that moves it does -> run it (--spilled)
+                if none and any((o.index(a) < o.index(b)) != (g.index(a) < g.index(b)) for a in none for b in g if a != b):
+                    if txt.find(' <-> ') < 0 and len(g) > 3:
+                        continue
+                elif spilled:
+                    continue
+                elif ok:
+                    o2 = list(order)
+                    for a, k in zip(at, o):
+                        o2[a] = k
+                    sig = tuple(sorted((k, r or 0) for k, r in rw.replay(s, chk['nb'], chk['av0'], o2)[0].items()))
+                    if sig in seen:
+                        pruned += 1
+                        continue
+                    seen.add(sig)
+                moves.append((s['r'] + 1, pri, [(nodes[k], key) for k, key in zip(o, keys)], txt))
+    uniq = {}
+    for m in moves:
+        uniq.setdefault(tuple(sorted((n.hit, key) for n, key in m[2])), m)
+    moves = sorted(uniq.values(), key=lambda m: (m[0], -m[1]))
+    return moves[:cap] if cap else moves, ngroups, pruned, unmodelled
+
+
+def force_ties(addrs_by_unit, out, jobs, cap, depth, spilled=False):
+    import contextlib
+    import io
+    import fscore as fs
+    import regprio as rp
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        fs.ensure_pairing_hook()
+        scorer = fs.Scoring(fs.snapshot(os.path.abspath(os.path.join(fs.ROOT, os.environ.get('LR2_BUILD', 'build')))))
+    import c2replay
+    import c2replay_force
+    c2replay_force.debugger(c2replay)      # build the logger once, before the threads start
+    slock = threading.Lock()
+
+    def score(addr, unit, tmp):
+        with slock, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            r = scorer.score(addr, os.path.basename(unit), os.path.join(tmp, 'u.obj'))
+        return None if not r or r.get('ratio') is None else (100 * r['ratio'], bool(r.get('effective')))
+
+    def forced(addr, unit, writes, keep=False):
+        tmp = rp.compile_unit(unit, li=''.join(' w%d:mcx+40=%x' % w for w in writes))
+        sc = None
+        try:
+            done = sum(l.startswith('WRITE') for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'))
+            if done == len(writes):
+                sc = score(addr, unit, tmp)
+        finally:
+            if not keep:
+                shutil.rmtree(tmp, ignore_errors=True)
+        return sc, tmp
+
+    def one(addr, unit, ex):
+        filt0 = rw.fn_match(unit, addr)[0]
+        tmp = rw.compile_unit(unit, tag='tf')
+        try:
+            filt = rw.narrow(tmp, filt0, unit, addr)
+            log = rw.parse_log(tmp, filt)
+            bs = score(addr, unit, tmp)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        segs = rw.build_rounds(log)
+        moves, ng, pruned, unm = tie_moves(segs, cap, spilled)
+        lines = ['# 0x%x %s ours %s: %d round(s), %d tie group(s), %d orders run, %d same registers in the replay, '
+                 '%d round(s) not modelled' % (addr, os.path.basename(unit), fmt(bs), len(segs), ng, len(moves), pruned, unm)]
+        srcl = open(unit, encoding='latin-1').read().split('\n')
+        base = rw.brace_line(unit, addr)
+        for r0 in log['rounds']:
+            r0['log'] = log
+        run = list(ex.map(lambda m: (forced(addr, unit, [(n.hit, k) for n, k in m[2]])[0], m), moves))
+        good = sorted((x for x in run if x[0]), key=lambda x: -x[0][0])
+        nofail = len(run) - len(good)
+        b0 = bs[0] if bs else 0
+        for sc, m in good[:6]:
+            lines.append('%s %+.2f  R%d pri %d  %s' % (fmt(sc), sc[0] - b0, m[0], m[1], m[3]))
+        if good and good[0][0][0] > b0:
+            sc, m = good[0]
+            lines.append('   group in the forced order:')
+            for n, key in m[2]:
+                lines.append('     ' + describe(log['rounds'][m[0] - 1], n.key, n, base, srcl, os.path.basename(unit))[0])
+        best = good[0][0] if good else None
+        if depth > 1 and best and b0 < best[0] < 100 and not best[1]:
+            m = good[0][1]
+            fix = {n.hit: k for n, k in m[2]}
+            second = [x for x in moves if not ({n.hit for n, _ in x[2]} & set(fix))]
+            run2 = list(ex.map(lambda x: (forced(addr, unit, sorted(fix.items()) + [(n.hit, k) for n, k in x[2]])[0], x), second))
+            run2 = sorted((x for x in run2 if x[0]), key=lambda x: -x[0][0])
+            for sc, x in run2[:3]:
+                lines.append('%s %+.2f  + R%d pri %d  %s' % (fmt(sc), sc[0] - b0, x[0], x[1], x[3]))
+            if run2 and run2[0][0][0] > best[0]:
+                best = run2[0][0]
+        v = 'NO-GROUP' if not moves else 'NO-SCORE' if best is None or bs is None else \
+            'REAL-TIE' if best[0] > b0 and (best[0] >= 99.995 or best[1]) else 'TIE-PART' if best[0] > b0 else 'NO-TIE'
+        lines.append('FORCE-TIES 0x%x %s: ours %s best %s (%d orders%s)' % (
+            addr, v, fmt(bs), fmt(best), len(moves), ', %d without a score' % nofail if nofail else ''))
+        print('\n'.join(lines), flush=True)
+        if out:
+            with open(out, 'a') as f:
+                f.write('0x%x\t%s\t%s\t%s\t%s\t%s\n' % (addr, os.path.basename(unit), v, fmt(bs), fmt(best),
+                                                     good[0][1][3] if good and good[0][0][0] > b0 else ''))
+
+    import slots
+    with slots.hold(cpu=jobs, cls=os.environ.get('LR2_CPU_CLASS', 'build')):
+        with ThreadPoolExecutor(jobs) as ex:
+            for unit, addrs in sorted(addrs_by_unit.items()):
+                for a in addrs:
+                    try:
+                        one(a, unit, ex)
+                    except (SystemExit, Exception) as e:   # pylint: disable=broad-except
+                        print('FORCE-TIES 0x%x FAILED %s' % (a, repr(e)[:200]), flush=True)
+
+
+def fmt(sc):
+    return 'n/a' if not sc else '%.2f%s' % (sc[0], '*' if sc[1] else '')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('unit', nargs='?')
@@ -552,6 +720,11 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--keymodel')
+    ap.add_argument('--force-ties', action='store_true', help='op223: every equal-priority order in the real c2, scored')
+    ap.add_argument('--depth', type=int, default=1, help='--force-ties: 2 = one more re-order on top of the best one')
+    ap.add_argument('--spilled', action='store_true', help='--force-ties: instead run the orders that move a range '
+                    'the round left WITHOUT a register past an equal-priority one (who gets spilled)')
+    ap.add_argument('--cap', type=int, default=0, help='--force-ties: at most N orders per function')
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
     if a.keymodel:
@@ -559,6 +732,14 @@ def main():
         return
     if a.validate:
         validate(a.validate, a.out, a.jobs)
+        return
+    if a.force_ties:
+        if a.batch:
+            by = unit_groups(a.batch)
+        else:
+            ad = int(a.fn or ap.error('--fn or --batch required'), 16)
+            by = {a.src or (rw.tp.resolve_unit(a.unit)[0] if a.unit else rw.unit_of(ad)): [ad]}
+        force_ties(by, a.out, a.jobs, a.cap, a.depth, a.spilled)
         return
     if a.batch:
         batch(a.batch, a.out or os.path.join(tp.ROOT, 'build', 'tiekey.tsv'), a.jobs)
