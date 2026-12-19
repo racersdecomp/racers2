@@ -27,12 +27,6 @@
 // GLOBAL: LEGORACERS2 0x67b670
 cRegisterTerrain2 RegisterTerrain2 = cRegisterTerrain2("cTerrain2");
 
-// GLOBAL: LEGORACERS2 0x5367e8
-const float g_terrain2HeightScale = 0.015564915f;
-
-// GLOBAL: LEGORACERS2 0x5367ec
-const float g_terrain2HeightSum = 7.138562f;
-
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	: cObject(tGeneral, (sObjectDesc*) p_desc, this), cAtomPhysics(this, &p_desc->m_Placement), m_minHeight(-1), m_maxHeight(-1), m_HoleMaxLevel(-1),
@@ -70,10 +64,13 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 // line inside `new cRenderGroup`, as in the original (notes/classes/cTerrain2.md).
 static inline void FUN_inline_PadSites() {}
 
+static inline int MemA(const cObjectControl& c) { if (c.MemAlloced) { return 1; } return 0; }
+static inline int VEq(const Vector& a, const Vector& b) { return AbsBits(b.x - a.x) <= 0.0001f && AbsBits(b.y - a.y) <= 0.0001f && AbsBits(b.z - a.z) <= 0.0001f; }
+static inline int QEq(const Quaternion& a, const Quaternion& b) { return (a.R) == (b.R) && VEq(a.V, b.V); }
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
-	if (!GetControl().GetMemAlloced()) {
+	if (!MemA(GetControl())) {
 		sFileName path;
 		char name[0x80];
 		pRenderObject = new cRenderTerrain(this, g_emptyName);
@@ -96,7 +93,7 @@ void cTerrain2::InitialiseObject()
 		} else {
 			int found = 1;
 			m_numTexLayers = 0;
-			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6
+			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); 
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_numTexLayers + 1);
 				m_Dir.GetFileName(path, name);
@@ -189,17 +186,15 @@ void cTerrain2::InitialiseObject()
 						}
 					}
 
-					float average = (float) sum * g_terrain2HeightSum;
+					float average = (float) sum * 7.138562f;
 					int h = FloatToInt(average);
 					GetPoint(x, y)->m_Height = (unsigned short) (h + 0x1fff);
 				}
 			}
 
-			float sy = m_Scale.y;
-			float scaleY = g_terrain2HeightScale * sy;
 			m_BaseScale = m_Scale;
-			m_Scale.y = scaleY;
-			m_invScale.y = 1.0f / scaleY;
+			m_Scale.y *= 0.015564915f;
+			m_invScale.y = 1.0f / m_Scale.y;
 			ApplyOffsetHeights();
 
 			Vector normal;
@@ -268,11 +263,7 @@ void cTerrain2::InitialiseObject()
 		m_Offset.x = (float) (m_TileW - 1) * m_TilesX * m_Scale.x * 0.5f;
 		m_Offset.z = (float) (m_TileH - 1) * m_TilesY * m_Scale.z * 0.5f;
 
-		Quaternion* rot = cObject::pPhysicsObject->GetQuaternion();
-		float w = rot->R;
-		int axisAligned = (w == 1.0f && AbsBits(-rot->V.x) <= 0.0001f && AbsBits(-rot->V.y) <= 0.0001f && AbsBits(-rot->V.z) <= 0.0001f) ? 1 : 0;
-
-		m_Rotated = (axisAligned == 0);
+		m_Rotated = !QEq(*cObject::pPhysicsObject->GetQuaternion(), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		if (m_Rotated == 1) {
 			m_Origin = m_Offset;
 			gpRenderer->AddTerrainToShadowList(this);
