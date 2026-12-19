@@ -1,4 +1,0 @@
-# address	old	mechanism	evidence of correctness
-# son378 2026-12-19: header batch 6 (op230 statement bodies / paren returns). 0x446790 and 0x4297d0 also go 100 -> 100* (g10watch rows, exempt).
-# 0x4c5bb0 drops only if w/op235 (queue 959633, ahead of this entry) does not land; with its shadowvolume.cpp the row stays 100*.
-0x4c5bb0	100*	tie: temp id order (IsFading + HasLayer statement bodies), 99.38 without w/op235	raw score unchanged (op230); equiv EQUIVALENT 200 trials; op235 source form measured 100* with this header
