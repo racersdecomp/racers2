@@ -127,3 +127,15 @@ int cMouseControl::IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const
 	GetCursorPosition(pos);
 	return min.m_X <= pos.m_X && max.m_X >= pos.m_X && min.m_Y <= pos.m_Y && max.m_Y >= pos.m_Y;
 }
+
+// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cMouseControl::Initialise()
+{
+}
+
+// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cMouseControl::ShutDown()
+{
+}
