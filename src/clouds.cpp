@@ -49,7 +49,7 @@ void cClouds::InitialiseObject()
 {
 	cRandom* rnd = cRandom::GetRandomWrapper();
 	float twoPi = g_pi * 2.0f;
-	float angle0 = rnd->m_Float1.rand() * twoPi;
+	float angle0 = FMUL(rnd->m_Float1.rand(), twoPi);
 	float w = m_Desc.m_HalfWidth;
 	float h = m_Desc.m_HalfHeight;
 	float minW = m_Desc.m_HalfWidth - m_Desc.m_HalfWidth * 0.125f;
@@ -73,10 +73,9 @@ void cClouds::InitialiseObject()
 		float cosine = (float) cos((r * spread + angle0));
 		for (int i = 0; i < m_Desc.m_Counts[layer]; i++, cloud++) {
 			float dist = FUN_inline_NonCriticalScaled(m_Desc.m_unk0x40[layer] * 0.25f, cRandom::GetRandomWrapper()) - 0.125f + m_Desc.m_unk0x40[layer];
-			Vector vel(dist * sine, 0.0f, dist * cosine);
-			float halfWidth = RAND_RANGE(minW, w);
-			cloud->m_HalfWidth = halfWidth;
-			cloud->m_HalfHeight = FUN_inline_NonCriticalRange(minH, h);
+			Vector vel(((dist * sine)), 0.0f, ((dist * cosine))); // DOUBLE-PAREN
+			cloud->m_HalfWidth = RAND_RANGE(minW, w);
+			cloud->m_HalfHeight = RAND_RANGE(minH, h);
 			cloud->m_Pos = Vector(FUN_inline_NonCriticalRange(-m_Desc.m_Extent, m_Desc.m_Extent),
 				m_Desc.m_Heights[layer],
 				FUN_inline_NonCriticalRange(-m_Desc.m_Extent, m_Desc.m_Extent));
@@ -155,10 +154,7 @@ void cClouds::Render()
 	float span = m_Desc.m_Extent - larger;
 	float rangeSq = span * span;
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	Vector pos;
-	pos.m_x = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_z = 0.0f;
+	Vector pos(0.0f, 0.0f, 0.0f);
 	float k = -(1.0f / (span * 15.0f));
 	cRenderer::Instance()->SetWorldMatrix(&rot, &pos);
 	int i = 0;
@@ -200,8 +196,8 @@ void cClouds::Render()
 				cloud->m_Mesh.m_Verts[2].m_Pos.m_z = cloud->m_Pos.m_z + cloud->m_HalfHeight;
 				cloud->m_Mesh.m_Verts[3].m_Pos.m_z = cloud->m_Pos.m_z + cloud->m_HalfHeight;
 				for (int v = 0; v < 4; v++) {
-					float vx = cloud->m_Mesh.m_Verts[v].m_Pos.m_x - FUN_inline_CameraPos()->m_x;
-					float vz = cloud->m_Mesh.m_Verts[v].m_Pos.m_z - FUN_inline_CameraPos()->m_z;
+					float vx = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.m_x, FUN_inline_CameraPos()->m_x);
+					float vz = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.m_z, FUN_inline_CameraPos()->m_z);
 					cloud->m_Mesh.m_Verts[v].m_Pos.m_y = vz * vz * k + vx * vx * k + cloud->m_Pos.m_y;
 				}
 

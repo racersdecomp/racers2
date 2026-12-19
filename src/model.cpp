@@ -1084,8 +1084,8 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 			m_pVertexBuffer->AddVertices(*p_other.m_pVertexBuffer, 0);
 
 			if (m_pVertexBuffer->Open(0, m_pVertexBuffer->GetNumVertices(), 0, 0) == 1) {
-				cVertexBuffer* pVertexBuffer = m_pVertexBuffer;
-				pVertexBuffer->SetVertex(0);
+				cVertexBuffer* pVertices = m_pVertexBuffer;
+				pVertices->SetVertex(0);
 				for (int i = 0; i < m_pVertexBuffer->GetNumVertices(); i++) {
 					Vector* v = m_pVertexBuffer->GetVector();
 					v->m_x += p_offset.m_x;

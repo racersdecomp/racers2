@@ -359,8 +359,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	m_FlightTime = p_time + m_FlightTime;
 	if (m_FlightTime <= 0.5f) {
-		float t = m_FlightTime + 0.5f;
-		m_Sounds[1]->SetVol(t, t);
+		m_Sounds[1]->SetVol(m_FlightTime + 0.5f, m_FlightTime + 0.5f);
 		m_Sounds[1]->SetPitch(1.5f - m_FlightTime);
 	} else {
 		m_Sounds[1]->SetVol(1.0f, 1.0f);
@@ -377,16 +376,13 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		m_pSensor->PhysicsGroup = m_pOwnerRacer->m_PhysicsGroup;
 		// fall through
 	case tCorkScrewStateRise: {
-		Vector* pos = &Pos;
-		*pos = m_KartOffset;
+		Pos = m_KartOffset;
 
 		ownerMat = *m_pOwnerRacer->GetOrientation();
-		*pos *= ownerMat;
+		Pos *= ownerMat;
 
 		Vector* ownerPos = m_pOwnerRacer->GetPosition();
-		pos->m_x = pos->m_x + ownerPos->m_x;
-		pos->m_y = ownerPos->m_y + pos->m_y;
-		pos->m_z = ownerPos->m_z + pos->m_z;
+		Pos += *ownerPos;
 		m_KartOffset.m_y = m_KartOffset.m_y + 0.1f;
 
 		result = 1;

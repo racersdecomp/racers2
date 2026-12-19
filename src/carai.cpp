@@ -895,10 +895,12 @@ void cCarAIObject::ExaminePerception()
 			m_pTarget = body;
 			if (type == PerceptPriority[j]) {
 				switch (type) {
-				case tAIDataWeapon:
-					if (FUN_inline_ScaledRandFloat(1.0f) >= m_unk0x250) {
+				case tAIDataWeapon: {
+					float r = gRandom()->FUN_inline_RandFloat();
+					if (r >= m_unk0x250) {
 						break;
 					}
+				}
 				case tAIDataObstacle:
 					if (m_RadiusSq * 0.5f > m_Near[i].m_Dist) {
 						found = DoObstacleAvoid();
@@ -951,8 +953,9 @@ void cCarAIObject::ExaminePerception()
 	}
 	if (m_pTarget != saved) {
 		m_pTargetCar = 0;
-		if (IsCar(m_Near[selected].m_pBody->pOwner)) {
-			float r = FUN_inline_ScaledRandFloat(1.0f);
+		char type = (char) m_Near[selected].m_pBody->pOwner->GetControl().GetAIData();
+		if (type == tAIDataRacerCar) {
+			float r = gRandom()->FUN_inline_RandFloat();
 			if (r < m_unk0x250) {
 				m_pTargetCar = (cGeneralMobile*) m_pTarget->pOwner;
 			}
