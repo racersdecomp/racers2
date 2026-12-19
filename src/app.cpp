@@ -1336,7 +1336,7 @@ extern long double __piby2;
 // ?Fetch@CD3DXCodecDXT@@QAEJIIH@Z
 
 // LIBRARY: LEGORACERS2 0x52b763
-// ??1CD3DXCodec_W11V11U10@@UAE@XZ
+// ??1CD3DXCodec_A4L4@@UAE@XZ
 
 // LIBRARY: LEGORACERS2 0x52b784
 // ??1CD3DXCodecYUV@@UAE@XZ
@@ -1348,7 +1348,7 @@ extern long double __piby2;
 // ??1CD3DXCodec_UYVY@@UAE@XZ
 
 // LIBRARY: LEGORACERS2 0x52be86
-// ??1CD3DXCodec_DXT1@@UAE@XZ
+// ??1CD3DXCodec_DXT2@@UAE@XZ
 
 // LIBRARY: LEGORACERS2 0x52a9d3
 // ?Commit@CD3DXCodecYUV@@QAEJXZ
