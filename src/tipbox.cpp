@@ -940,3 +940,8 @@ void cMenuBoxManager::SwitchOnOff(int p_enable)
 		}
 	}
 }
+
+// PS2 out-of-line dtor; empty on PC, ICF-folded into the shared ret 0x479030.
+cMenuBoxManager::~cMenuBoxManager()
+{
+}
