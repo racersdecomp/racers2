@@ -65,8 +65,6 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 static inline void FUN_inline_PadSites() {}
 
 static inline int MemA(const cObjectControl& c) { if (c.MemAlloced) { return 1; } return 0; }
-static inline int VEq(const Vector& a, const Vector& b) { return AbsBits(b.x - a.x) <= 0.0001f && AbsBits(b.y - a.y) <= 0.0001f && AbsBits(b.z - a.z) <= 0.0001f; }
-static inline int QEq(const Quaternion& a, const Quaternion& b) { return (a.R) == (b.R) && VEq(a.V, b.V); }
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -263,7 +261,7 @@ void cTerrain2::InitialiseObject()
 		m_Offset.x = (float) (m_TileW - 1) * m_TilesX * m_Scale.x * 0.5f;
 		m_Offset.z = (float) (m_TileH - 1) * m_TilesY * m_Scale.z * 0.5f;
 
-		m_Rotated = !QEq(*cObject::pPhysicsObject->GetQuaternion(), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+		m_Rotated = !(*cObject::pPhysicsObject->GetQuaternion() == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		if (m_Rotated == 1) {
 			m_Origin = m_Offset;
 			gpRenderer->AddTerrainToShadowList(this);

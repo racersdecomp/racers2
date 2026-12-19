@@ -12,6 +12,16 @@
 const float g_pi = 3.1415927f;
 const float DOUBLE_PI = g_pi * 2.0f;
 
+// A float's absolute value: the sign bit masked off an unsigned copy of the bits (fabs compiles to the fabs
+// instruction, the original masks a stored copy). The one shared copy for every unit (hst2 retired 16 file-local
+// twins); model.h's FUN_inline_Abs masks in place and compiles differently. No PS2 name (MW emits fabs.s).
+// UNSURE-NAME (op65: was FUN_inline_AbsBits)
+inline float AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 class Matrix;
 struct MatDiag;
 struct cCompressedQuat;
@@ -142,6 +152,12 @@ struct Vector {
 			z = p_other.z;
 		}
 	}
+	// Equal to within 0.0001 on every axis. MW expanded every site, so PS2 names no copy; the differences against a
+	// zero vector (0.0 - x on PS2, `fchs` here) and the two nested 1 / 0 results show the operator. UNSURE-NAME (op241)
+	int operator==(const Vector& p_other) const
+	{
+		return AbsBits(p_other.x - x) <= 0.0001f && AbsBits(p_other.y - y) <= 0.0001f && AbsBits(p_other.z - z) <= 0.0001f;
+	}
 	// UNSURE-NAME
 	void Set(float p_x, float p_y, float p_z)
 	{
@@ -198,6 +214,9 @@ struct Quaternion {
 		R = p_other.R + R;
 		return *this;
 	}
+	// The scalars exactly, the vector parts to within Vector's tolerance. UNSURE-PAREN: without the brackets VC6
+	// compares R as an integer, the original with the FPU. UNSURE-NAME (op241)
+	int operator==(const Quaternion& p_other) const { return (R) == (p_other.R) && V == p_other.V; }
 	float Normalise();                                                   // normalise, returns the old length
 	Quaternion& operator=(const cCompressedQuat& p_packed);                       // unpack
 	Quaternion& operator*=(const Quaternion& p_other);                              // multiply
@@ -328,16 +347,6 @@ inline float SineLookup(int p_index)
 		g_sineTableReady = 1;
 	}
 	return g_sineTable[p_index];
-}
-
-// A float's absolute value: the sign bit masked off an unsigned copy of the bits (fabs compiles to the fabs
-// instruction, the original masks a stored copy). The one shared copy for every unit (hst2 retired 16 file-local
-// twins); model.h's FUN_inline_Abs masks in place and compiles differently. No PS2 name (MW emits fabs.s).
-// UNSURE-NAME (op65: was FUN_inline_AbsBits)
-inline float AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
 }
 
 // Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers

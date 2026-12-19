@@ -174,14 +174,6 @@ void cDisplay::FreeLight(int p_id)
 	}
 }
 
-// Whether two vectors agree to 0.0001 on every axis. cineslot, eventlist and aisupervisor write the same compare.
-// UNSURE-NAME
-static inline int VectorsMatch(const Vector& p_a, const Vector& p_b)
-{
-	return AbsBits(p_b.x - p_a.x) <= 0.0001f && AbsBits(p_b.y - p_a.y) <= 0.0001f
-		&& AbsBits(p_b.z - p_a.z) <= 0.0001f;
-}
-
 // Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
 // lighting comes from. p_lights is a cached result (mask of lights on, direction): when its
 // mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
@@ -281,7 +273,7 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 	}
 
 	if (p_computeDir == 1) {
-		if (VectorsMatch(sum, Vector(0.0f, 0.0f, 0.0f))) {
+		if (sum == Vector(0.0f, 0.0f, 0.0f)) {
 			fallback.x = 0.35f;
 			fallback.y = -1.0f;
 			fallback.z = 0.35f;
