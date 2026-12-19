@@ -1324,3 +1324,10 @@ void cLegoRacer2Application::PerformPreEngineInit()
 void cLegoRacer2Application::PerformPostEngineInit()
 {
 }
+
+// Out of line in the original: the slot points at the extern return-0.0f body (D39).
+// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+float cApplication::GetVersionNumber() const
+{
+	return 0.0f;
+}
