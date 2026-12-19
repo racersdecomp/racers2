@@ -98,8 +98,11 @@ no op-assign, no unknown opcode).
                interleaved / loop uses E1's occurrence-order test rejects) -> one symbol [legal] (res5)
   E32 dup59    an op_59 node (value / paren node) duplicated: two 0x162 fp-pseudos, c2 FUN_107657b0 bypasses only one,
                the next x87 load waits 3 cycles; source  via a parenthesizing macro (ng21 0x40c460) [legal]
+  E33 killdef  a second, killed definition of a plain local (killinit / killre [legal], killtop [nh]): no code, but it
+               moves the tie key, a split piece's benefit and the emitted store's place (KILLED-DEF-KEY, I79; 0x50a8b0;
+               op217)
   --kinds names: merge lmerge dupread name unname split opassign call ptrwalk tail block else loop case param into chain
-  cond decl commute embed dup59 consttype constweb swap move perm keyshift.
+  cond decl commute embed dup59 killdef consttype constweb swap move perm keyshift.
 
 Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
 function (a full saved c2replay set whose IL is the winning edit, ref.obj regenerated from it, edit.json),
@@ -3055,6 +3058,112 @@ KINDS['dup59'] = e32_dup59
 KIND_E['dup59'] = 'E32'
 KPRI['dup59'] = 3
 ORDER.insert(ORDER.index('embed') + 1, 'dup59')
+
+
+def e33_killdef(ctx, maxpos=14):
+    """E33 killdef (op217; KILLED-DEF-KEY + rule I79): a plain local gets a second, killed definition. c2 emits nothing
+    for it, but it moves the tie key, the benefit of a split piece and (killre) the place of the emitted store.
+    killinit: `L = 0;` before an earlier statement of the same straight-line run as a definition D of L, no reference
+              of L in between (`T x = 0; ...; x = E;`)                                             [legal]
+    killre:   D (constant value) repeated at a later statement of its run, before any reference of L: the copy is the
+              emitted store and D is the killed one (fab12 0x50a8b0: `int bit = 1; ...; for (bit = 1, ..)`) [legal]
+    killtop:  `L = 0;` at the head of the function for a local whose first definition is in a later block
+              (initialised at a function-scope declaration)                         [nh: L must be dead there]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    segs = fn.segments()
+    body = [fn.body_start(*s) for s in segs]
+    ends = JUMPS | {0x38, 0x39}
+
+    def kind(n):
+        s0, s1 = segs[n]
+        if toks[s0].op in (BOPEN, BCLOSE) or body[n] >= s1:
+            return 'skip'                       # scope marks and bare line marks do not end a basic block
+        if toks[s0].op == LABEL or any(toks[k].op in ends for k in range(s0, s1)):
+            return 'end'
+        return 'stmt'
+
+    def keys_in(n):
+        return {p[2] for k in range(*segs[n]) for p in toks[k].keys()}
+
+    def zero_for(a):
+        """constant 0 + conversion for the type the assign at a stores, or None (struct copies, unknown types)"""
+        if toks[a - 1].op != 0x32:
+            return None
+        cv = fn.tb_(a - 1)[1:]
+        if len(cv) != 2 or cv[0] != 0x86:
+            return None
+        if cv == TY_FLT:
+            return CONST_F0 + bytes([0x32]) + cv
+        if cv[1] & 0xf in (1, 2, 3):            # int / unsigned / pointer of 4 bytes
+            return CONST_I0 + bytes([0x32]) + cv
+        return None
+
+    def mark(n):
+        return line_tok(fn, body[n])
+
+    firststmt = next((n for n in range(len(segs)) if kind(n) == 'stmt'), None)
+    topped = set()
+    for n in range(len(segs)):
+        s0, s1 = segs[n]
+        b = body[n]
+        if b >= s1 or toks[b].op != SYM or not toks[b].keys() or toks[s1 - 1].op != ASSIGN:
+            continue
+        key = toks[b].keys()[0][2]
+        if not fn.plain_local(key) or not whole_def(fn, b, s1 - 1, key):
+            continue
+        z = zero_for(s1 - 1)
+        ln, nm = fn.line(b), fn.name(key)
+        sym = fn.tb_(b)
+        if z is not None:
+            q, cnt, hit_end = n - 1, 0, False
+            while q >= 0 and cnt < maxpos:
+                kq = kind(q)
+                if kq == 'end' or key in keys_in(q):
+                    hit_end = True
+                    break
+                if kq == 'stmt':
+                    cnt += 1
+                    ins = mark(q) + sym + z + bytes([ASSIGN])
+                    ex = rebuild_ex(fn, {(segs[q][0], segs[q][0]): ins})
+                    out.append(Edit('killinit', {'local': nm, 'def_line': ln, 'before_line': fn.line(body[q])},
+                                    'killed `%s = 0;` before line %d (`%s`), real definition line %d' % (
+                                        nm, fn.line(body[q]), ctx.srcline(fn.line(body[q])), ln), 'legal', ex, fn.sy))
+                q -= 1
+            if (key not in topped and firststmt is not None and fn.occ[key][0] == b and firststmt < n
+                    and (hit_end or cnt >= maxpos)):
+                topped.add(key)
+                ins = mark(firststmt) + sym + z + bytes([ASSIGN])
+                ex = rebuild_ex(fn, {(segs[firststmt][0], segs[firststmt][0]): ins})
+                out.append(Edit('killtop', {'local': nm, 'def_line': ln}, '`%s = 0;` at the function head, first real '
+                                'definition line %d' % (nm, ln), 'nh', ex, fn.sy))
+        if all(toks[k].op in (0x33, 0x2c, 0x32) for k in range(b + 1, s1 - 1)):
+            stmt = fn.ex[toks[b].off:toks[s1 - 1].end]
+            q, cnt = n + 1, 0
+            while q < len(segs) and cnt < maxpos:
+                kq = kind(q)
+                if kq != 'skip':
+                    if cnt and True or kq == 'stmt' or kq == 'end':
+                        ex = rebuild_ex(fn, {(segs[q][0], segs[q][0]): mark(q) + stmt})
+                        if q > n + 1:
+                            out.append(Edit('killre', {'local': nm, 'def_line': ln, 'again_before': fn.line(body[q])
+                                                       if body[q] < len(toks) else 0},
+                                            '`%s` (line %d) assigned the same constant again before line %d (`%s`)' % (
+                                                nm, ln, fn.line(segs[q][1] - 1), ctx.srcline(fn.line(segs[q][1] - 1))),
+                                            'legal', ex, fn.sy))
+                    cnt += 1
+                    if kq == 'end' or key in keys_in(q):
+                        break
+                q += 1
+    return out
+
+
+KINDS['killdef'] = e33_killdef
+for _k in ('killinit', 'killre', 'killtop'):
+    KIND_E[_k] = 'E33'
+    KPRI[_k] = 2
+ORDER.insert(ORDER.index('split') + 1, 'killdef')
 
 
 # ============================================================================================ unit / runner

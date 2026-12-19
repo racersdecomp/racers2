@@ -443,6 +443,7 @@ void cLegoCarBrick::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
 {
+	float t;
 	unsigned int state = m_State;
 	if ((state & 4) != 0) {
 		// loose: it fades in and out of the world
@@ -456,9 +457,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		{
-			p_time = (m_LooseTime - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
+			t = (m_LooseTime - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
 			SetFading(0);
-			m_FadeValue = p_time;
+			m_FadeValue = t;
 		}
 		GetControl().SetPhysicsSleep(1);
 	check:
@@ -553,7 +554,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 
 		// coming back: spiral in towards the place on the car
-		float t = m_ReturnTime;
+		t = m_ReturnTime;
 		Vector offset;
 		float rise = t * 1.5f;
 		offset.m_y = rise;

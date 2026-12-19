@@ -7,6 +7,7 @@
 #include "laptimes.h"
 #include "unk679e34.h"
 #include "aicontroller.h"
+#include "mathmacros.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -104,7 +105,7 @@ static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b) // HELPER-F
 
 static inline float GateDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	return (p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y) + p_a.m_z * p_b.m_z;
+	return FADD(FADD(p_a.m_x * p_b.m_x, p_a.m_y * p_b.m_y), p_a.m_z * p_b.m_z);
 }
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
