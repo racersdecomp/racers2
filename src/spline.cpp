@@ -450,22 +450,20 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 
 	if (next == p_index) {
 		if (p_store != 0) {
-			point->m_Length = 0.0f;
+			m_pPoints[p_index].m_Length = 0.0f;
 		}
 
 		return 0.0f;
 	}
 
 	Vector end = m_pPoints[next].m_Pos;
-	Vector pos;
 	if (point->m_Flags & 1) {
-		// A straight segment.
-		pos = end;
-		pos -= delta;
-		pos *= p_t;
-		float length = sqrtf(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
+		Vector dir = end;
+		dir -= delta;
+		dir *= p_t;
+		float length = sqrtf(dir.m_y * dir.m_y + dir.m_z * dir.m_z + dir.m_x * dir.m_x);
 		if (p_store != 0) {
-			point->m_Length = length;
+			m_pPoints[p_index].m_Length = length;
 		}
 
 		return length;
@@ -476,7 +474,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	static float step = k_step;
 	float total = 0.0f;
 	float s = p_t0;
-	pos = delta;
+	Vector pos = delta;
 	int i = 0;
 	int inRange = 1;
 	if (p_t0 < p_t) {
@@ -494,10 +492,10 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 			else {
 				Vector cur;
 				GetPoint(cur, p_index, s);
-				delta = cur;
-				delta -= pos;
+				Vector diff = cur;
+				diff -= pos;
+				float seg = diff.GetLength();
 				pos = cur;
-				float seg = sqrtf(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
 				total = seg + total;
 				if (inRange) {
 					m_Cache[i] = cur;
