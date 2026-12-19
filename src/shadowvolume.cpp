@@ -58,8 +58,8 @@ inline int GetGroupCount(cModel* p_model, int p_type)
 // Whether two points coincide (each component within 0.0001).
 inline int VectorsCoincide(const Vector& p_a, const Vector& p_b)
 {
-	return AbsBits(p_a.m_x - p_b.m_x) <= 0.0001f && AbsBits(p_a.m_y - p_b.m_y) <= 0.0001f
-		&& AbsBits(p_a.m_z - p_b.m_z) <= 0.0001f;
+	return AbsBits(p_a.x - p_b.x) <= 0.0001f && AbsBits(p_a.y - p_b.y) <= 0.0001f
+		&& AbsBits(p_a.z - p_b.z) <= 0.0001f;
 }
 
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
@@ -210,7 +210,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 								// UNSURE-REF: reference local reproduces original order; author intent unverified
 								const Vector& ni = faces[i].m_normal;
 								const Vector& nj = faces[j].m_normal;
-								if (ni.m_x * nj.m_x + ni.m_y * nj.m_y + ni.m_z * nj.m_z > 0.0f) {
+								if (ni.x * nj.x + ni.y * nj.y + ni.z * nj.z > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}
@@ -406,8 +406,8 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 		int n = pShadowFaceInfo->NumNormals;
 		Vector* face = (Vector*) pShadowFaceInfo->pNormals;
 		for (; n > 0; n--) {
-			float z = light.m_z * face->m_z;
-			*dots = light.m_y * face->m_y + z + light.m_x * face->m_x;
+			float z = light.z * face->z;
+			*dots = light.y * face->y + z + light.x * face->x;
 			face++;
 			dots++;
 		}
@@ -442,18 +442,18 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 				Vector* p1 = &edge->m_v[1 - selected];
 				Vector q0;
 				Vector q1;
-				float qx = ext.m_x + p0->m_x;
-				float qy = ext.m_y + p0->m_y;
-				float qz = ext.m_z + p0->m_z;
-				float r1x = ext.m_x + p1->m_x;
-				float r1y = ext.m_y + p1->m_y;
-				float r1z = ext.m_z + p1->m_z;
-				q0.m_x = qx;
-				q0.m_y = qy;
-				q0.m_z = qz;
-				q1.m_x = r1x;
-				q1.m_y = r1y;
-				q1.m_z = r1z;
+				float qx = ext.x + p0->x;
+				float qy = ext.y + p0->y;
+				float qz = ext.z + p0->z;
+				float r1x = ext.x + p1->x;
+				float r1y = ext.y + p1->y;
+				float r1z = ext.z + p1->z;
+				q0.x = qx;
+				q0.y = qy;
+				q0.z = qz;
+				q1.x = r1x;
+				q1.y = r1y;
+				q1.z = r1z;
 				*(Vector*) dst = *p0;
 				dst += stride;
 				*(Vector*) dst = *p1;
@@ -582,9 +582,9 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 	Vector fwd;
 	Vector q;
 	Vector r;
-	flat.m_x = 0;
-	flat.m_y = 0;
-	flat.m_z = 0;
+	flat.x = 0;
+	flat.y = 0;
+	flat.z = 0;
 	sShadowInfo* shadow = p_inst.pModel->pShadowFaceInfo;
 	if (shadow->Visible != 0 && NumProjectedShadows >= 1) {
 		int texture = shadow->TextureIndex;
@@ -607,9 +607,9 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			float fade = p_inst.Fade;
 			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
 			colour *= strength;
-			fwd.m_x = matrix.Get(2);
-			fwd.m_y = 0;
-			fwd.m_z = matrix.Get(8);
+			fwd.x = matrix.Get(2);
+			fwd.y = 0;
+			fwd.z = matrix.Get(8);
 			fwd.Normalise();
 			Vector side;
 			side.Cross(fwd, Vector(0.0f, 1.0f, 0.0f));
@@ -617,32 +617,32 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			shadow->GetCorners(corners);
 			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
 			// reciprocals to the same two slots), so the source reused up
-			up.m_x = 1.0f / (shadow->Width + shadow->Width);
-			up.m_z = 1.0f / (shadow->Length + shadow->Length);
+			up.x = 1.0f / (shadow->Width + shadow->Width);
+			up.z = 1.0f / (shadow->Length + shadow->Length);
 			for (int c = 0; c < 4; c++) {
 				Vector* corner = &corners[c];
-				flat.m_x = side.Dot(*corner);
-				flat.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
+				flat.x = side.Dot(*corner);
+				flat.z = (fwd.x * corner->x + fwd.z * corner->z) + fwd.y * corner->y;
 				*corner = flat;
-				corner->m_x = pos.m_x + corner->m_x;
-				corner->m_y = pos.m_y + corner->m_y;
-				corner->m_z = pos.m_z + corner->m_z;
+				corner->x = pos.x + corner->x;
+				corner->y = pos.y + corner->y;
+				corner->z = pos.z + corner->z;
 			}
 
 			cModel* model = p_inst.pModel;
 			float topY;
 			float botY;
 			if (model->pBoundingBox != 0) {
-				float y0 = model->pBoundingBox->Corners[0].m_y;
-				topY = y0 + pos.m_y;
-				float y1 = model->pBoundingBox->Corners[1].m_y;
-				botY = y1 + pos.m_y;
+				float y0 = model->pBoundingBox->Corners[0].y;
+				topY = y0 + pos.y;
+				float y1 = model->pBoundingBox->Corners[1].y;
+				botY = y1 + pos.y;
 			}
 			else {
 				float radius = model->Radius;
-				topY = radius + pos.m_y;
+				topY = radius + pos.y;
 				radius = model->Radius;
-				botY = pos.m_y - radius;
+				botY = pos.y - radius;
 			}
 
 			ox.Set(0, 0, 0);
@@ -666,14 +666,14 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
 							// uses its own `flat`, ox is zeroed through Set), left operand numbered first; the
 							// later-numbered piece loads first: ox for x / y, q for z as in the original
-							q.m_x = q.m_x + ox.m_x;
-							q.m_y = q.m_y + ox.m_y;
-							q.m_z = ox.m_z + q.m_z;
-							ox.m_x = ox.m_x - pos.m_x;
-							ox.m_y = ox.m_y - pos.m_y;
-							ox.m_z = ox.m_z - pos.m_z;
-							if (n > 0 && topY > q.m_y) {
-								float depth = botY - q.m_y;
+							q.x = q.x + ox.x;
+							q.y = q.y + ox.y;
+							q.z = ox.z + q.z;
+							ox.x = ox.x - pos.x;
+							ox.y = ox.y - pos.y;
+							ox.z = ox.z - pos.z;
+							if (n > 0 && topY > q.y) {
+								float depth = botY - q.y;
 								if (depth < 0.0f) {
 									depth = 0.0f;
 								}
@@ -687,11 +687,11 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								do {
 									r = *vb->GetVector();
 									r *= objectMatrix;
-									r.m_x = r.m_x + ox.m_x;
-									r.m_y = r.m_y + ox.m_y;
-									r.m_z = r.m_z + ox.m_z;
-									uv.U = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
-									uv.V = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
+									r.x = r.x + ox.x;
+									r.y = r.y + ox.y;
+									r.z = r.z + ox.z;
+									uv.U = (((r.x * side.x + r.z * side.z) + r.y * side.y) * up.x) + 0.5f;
+									uv.V = (((r.y * fwd.y + r.x * fwd.x) + r.z * fwd.z) * up.z) + 0.5f;
 									vb->SetTextureCoord(0, uv);
 									vb->SetColour(colour2);
 									vb->SetNextVertex();
@@ -732,46 +732,46 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 void sShadowInfo::SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b)
 {
 	Vector min;
-	min.m_x = 2147483648.0f;
-	min.m_y = 2147483648.0f;
-	min.m_z = 2147483648.0f;
+	min.x = 2147483648.0f;
+	min.y = 2147483648.0f;
+	min.z = 2147483648.0f;
 	Vector max;
-	max.m_x = -2147483648.0f;
-	max.m_y = -2147483648.0f;
-	max.m_z = -2147483648.0f;
+	max.x = -2147483648.0f;
+	max.y = -2147483648.0f;
+	max.z = -2147483648.0f;
 	Vector* corner = p_bounds.Corners;
 	for (int i = 8; i != 0; i--) {
-		if (min.m_x > corner->m_x) {
-			min.m_x = corner->m_x;
+		if (min.x > corner->x) {
+			min.x = corner->x;
 		}
 
-		if (min.m_y > corner->m_y) {
-			min.m_y = corner->m_y;
+		if (min.y > corner->y) {
+			min.y = corner->y;
 		}
 
-		if (min.m_z > corner->m_z) {
-			min.m_z = corner->m_z;
+		if (min.z > corner->z) {
+			min.z = corner->z;
 		}
 
-		if (max.m_x < corner->m_x) {
-			max.m_x = corner->m_x;
+		if (max.x < corner->x) {
+			max.x = corner->x;
 		}
 
-		if (max.m_y < corner->m_y) {
-			max.m_y = corner->m_y;
+		if (max.y < corner->y) {
+			max.y = corner->y;
 		}
 
-		if (max.m_z < corner->m_z) {
-			max.m_z = corner->m_z;
+		if (max.z < corner->z) {
+			max.z = corner->z;
 		}
 
 		corner++;
 	}
 
 	// Width and length hold the half extents until they are scaled (PS2 store order).
-	Width = (max.m_x - min.m_x) * 0.5f;
-	Length = (max.m_z - min.m_z) * 0.5f;
-	Offset = Vector(Width + min.m_x, 0, Length + min.m_z);
+	Width = (max.x - min.x) * 0.5f;
+	Length = (max.z - min.z) * 0.5f;
+	Offset = Vector(Width + min.x, 0, Length + min.z);
 	Width *= p_a;
 	Length *= p_b;
 }
@@ -780,9 +780,9 @@ void sShadowInfo::SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b)
 void sShadowInfo::SetNoOffset()
 {
 	Vector zero;
-	zero.m_x = 0;
-	zero.m_y = 0;
-	zero.m_z = 0;
+	zero.x = 0;
+	zero.y = 0;
+	zero.z = 0;
 	Offset = zero;
 }
 
@@ -792,19 +792,19 @@ void sShadowInfo::SetNoOffset()
 void sShadowInfo::GetCorners(Vector* p_out)
 {
 	Vector* p = p_out;
-	p->m_x = Offset.m_x - Width;
-	p->m_y = 0;
-	p->m_z = Length + Offset.m_z;
+	p->x = Offset.x - Width;
+	p->y = 0;
+	p->z = Length + Offset.z;
 	p++;
-	p->m_x = Width + Offset.m_x;
-	p->m_y = 0;
-	p->m_z = Length + Offset.m_z;
+	p->x = Width + Offset.x;
+	p->y = 0;
+	p->z = Length + Offset.z;
 	p++;
-	p->m_x = Offset.m_x - Width;
-	p->m_y = 0;
-	p->m_z = Offset.m_z - Length;
+	p->x = Offset.x - Width;
+	p->y = 0;
+	p->z = Offset.z - Length;
 	p++;
-	p->m_x = Width + Offset.m_x;
-	p->m_y = 0;
-	p->m_z = Offset.m_z - Length;
+	p->x = Width + Offset.x;
+	p->y = 0;
+	p->z = Offset.z - Length;
 }

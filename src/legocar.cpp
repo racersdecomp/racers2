@@ -147,14 +147,14 @@ void cLegoCar::InitialiseObject()
 				break;
 			}
 			if (i < 2) {
-				WheelIniter.m_ControlFactors.m_z = 4.0f;
-				WheelIniter.m_ControlFactors.m_x = 1.0f;
-				WheelIniter.m_ControlFactors.m_y = 1.0f;
+				WheelIniter.m_ControlFactors.z = 4.0f;
+				WheelIniter.m_ControlFactors.x = 1.0f;
+				WheelIniter.m_ControlFactors.y = 1.0f;
 			}
 			else {
-				WheelIniter.m_ControlFactors.m_y = 4.0f;
-				WheelIniter.m_ControlFactors.m_x = 0.0f;
-				WheelIniter.m_ControlFactors.m_z = 6.0f;
+				WheelIniter.m_ControlFactors.y = 4.0f;
+				WheelIniter.m_ControlFactors.x = 0.0f;
+				WheelIniter.m_ControlFactors.z = 6.0f;
 			}
 			WheelIniter.m_Friction = 2.4f;
 			WheelIniter.m_InverseSpinInertia = 0.02f;
@@ -342,44 +342,44 @@ void cLegoCar::InitialiseObject()
 		if (layout->m_Type >= 2 && layout->m_Type <= 8) {
 			switch (i) {
 			case 0:
-				pos.m_x = layout->m_A.m_x + layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z + layout->m_B.m_z;
+				pos.x = layout->m_A.x + layout->m_B.x;
+				pos.z = layout->m_A.z + layout->m_B.z;
 				break;
 			case 2:
-				pos.m_x = layout->m_A.m_x + layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z - layout->m_B.m_z;
+				pos.x = layout->m_A.x + layout->m_B.x;
+				pos.z = layout->m_A.z - layout->m_B.z;
 				break;
 			case 3:
-				pos.m_x = layout->m_A.m_x - layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z - layout->m_B.m_z;
+				pos.x = layout->m_A.x - layout->m_B.x;
+				pos.z = layout->m_A.z - layout->m_B.z;
 				break;
 			default:
-				pos.m_x = layout->m_A.m_x - layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z + layout->m_B.m_z;
+				pos.x = layout->m_A.x - layout->m_B.x;
+				pos.z = layout->m_A.z + layout->m_B.z;
 				break;
 			}
 		}
 		else {
 			switch (i) {
 			case 1:
-				pos.m_x = layout->m_A.m_x + layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z + layout->m_B.m_z;
+				pos.x = layout->m_A.x + layout->m_B.x;
+				pos.z = layout->m_A.z + layout->m_B.z;
 				break;
 			case 2:
-				pos.m_x = layout->m_A.m_x - layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z - layout->m_B.m_z;
+				pos.x = layout->m_A.x - layout->m_B.x;
+				pos.z = layout->m_A.z - layout->m_B.z;
 				break;
 			case 3:
-				pos.m_x = layout->m_A.m_x + layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z - layout->m_B.m_z;
+				pos.x = layout->m_A.x + layout->m_B.x;
+				pos.z = layout->m_A.z - layout->m_B.z;
 				break;
 			default:
-				pos.m_x = layout->m_A.m_x - layout->m_B.m_x;
-				pos.m_z = layout->m_A.m_z + layout->m_B.m_z;
+				pos.x = layout->m_A.x - layout->m_B.x;
+				pos.z = layout->m_A.z + layout->m_B.z;
 				break;
 			}
 		}
-		pos.m_y = layout->m_A.m_y;
+		pos.y = layout->m_A.y;
 		Vector dir;
 		switch (i) {
 		case 1:
@@ -459,7 +459,7 @@ void cLegoCar::InitialiseObject()
 	m_HitStrength = 0.0f;
 	m_HitCooldown = 0.0f;
 	sBrickCreationWrapper* bricks = m_pBricks;
-	m_CamScale = (bricks->CarMaxBound.m_z - bricks->CarMinBound.m_z) * 0.15f;
+	m_CamScale = (bricks->CarMaxBound.z - bricks->CarMinBound.z) * 0.15f;
 	if (m_CamScale < 1.0f) {
 		m_CamScale = 1.0f;
 	}
@@ -778,33 +778,33 @@ int cLegoCar::PreparePhysics()
 		params = m_pRacer;
 		params->m_MagnaTrack.m_Up = sum;
 		float drag = cMobilePhysics::PhysicsDampingConst;
-		torque->m_x = drag * angular->m_x;
-		torque->m_y = drag * angular->m_y;
-		torque->m_z = drag * angular->m_z;
+		torque->x = drag * angular->x;
+		torque->y = drag * angular->y;
+		torque->z = drag * angular->z;
 		drag = cMobilePhysics::PhysicsDampingConst;
-		force->m_x = drag * velocity->m_x;
-		force->m_y = drag * velocity->m_y;
-		force->m_z = drag * velocity->m_z;
+		force->x = drag * velocity->x;
+		force->y = drag * velocity->y;
+		force->z = drag * velocity->z;
 		float weight = cMobilePhysics::AccelDueToGravity * Mass;
 		float scale;
-		sum.m_x *= (scale = weight * normalShare);
-		sum.m_y *= scale;
-		sum.m_z *= scale;
+		sum.x *= (scale = weight * normalShare);
+		sum.y *= scale;
+		sum.z *= scale;
 		*force += sum;
-		F.m_y = (1.0f - normalShare) * weight + F.m_y;
+		F.y = (1.0f - normalShare) * weight + F.y;
 		return 0;
 	}
 	if (gTheGameManager.GameState == tGSBonus && params->m_RacerID == 0) {
 		float drag = cMobilePhysics::PhysicsDampingConst;
-		torque->m_x = drag * angular->m_x;
-		torque->m_y = drag * angular->m_y;
-		torque->m_z = drag * angular->m_z;
+		torque->x = drag * angular->x;
+		torque->y = drag * angular->y;
+		torque->z = drag * angular->z;
 		drag = cMobilePhysics::PhysicsDampingConst;
-		force->m_x = drag * velocity->m_x;
-		force->m_y = drag * velocity->m_y;
-		force->m_z = drag * velocity->m_z;
+		force->x = drag * velocity->x;
+		force->y = drag * velocity->y;
+		force->z = drag * velocity->z;
 		float gravity = FUN_inline_CarGame()->BonusGameGravity();
-		force->m_y = gravity * Mass + force->m_y;
+		force->y = gravity * Mass + force->y;
 		return 0;
 	}
 	return StandardPreparePhysics();
@@ -848,9 +848,9 @@ struct sLcDefaultHeader : public sInitCObject {
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
+		x = p_x;
+		y = p_y;
+		z = p_z;
 	}
 };
 
@@ -894,9 +894,9 @@ void cLegoCar::SpeedBoost(float p_boost)
 	p_boost = (g_unk0x531584 * p_boost) * Mass;
 	Matrix mat = *GetMatrix();
 	Vector dir;
-	dir.m_x = mat.Get(2);
-	dir.m_y = mat.Get(5);
-	dir.m_z = mat.Get(8);
+	dir.x = mat.Get(2);
+	dir.y = mat.Get(5);
+	dir.z = mat.Get(8);
 	dir *= p_boost;
 	P += dir;
 }
@@ -906,12 +906,12 @@ void cLegoCar::GetBackWheelPos(Vector* p_out)
 {
 	*p_out = *m_Wheels[2]->GetPos();
 	Vector* wheelPos = m_Wheels[3]->GetPos();
-	p_out->m_x = wheelPos->m_x + p_out->m_x;
-	p_out->m_y = wheelPos->m_y + p_out->m_y;
-	p_out->m_z = wheelPos->m_z + p_out->m_z;
-	p_out->m_x = p_out->m_x * 0.5f;
-	p_out->m_y = p_out->m_y * 0.5f;
-	p_out->m_z = p_out->m_z * 0.5f;
+	p_out->x = wheelPos->x + p_out->x;
+	p_out->y = wheelPos->y + p_out->y;
+	p_out->z = wheelPos->z + p_out->z;
+	p_out->x = p_out->x * 0.5f;
+	p_out->y = p_out->y * 0.5f;
+	p_out->z = p_out->z * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x4438b0
@@ -1021,9 +1021,9 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (m_Wheels[i]->m_pTouchedObject != 0) {
 			Vector contact = m_Wheels[i]->m_ContactNormal;
 			count++;
-			sum.m_x += contact.m_x;
-			sum.m_y += contact.m_y;
-			sum.m_z += contact.m_z;
+			sum.x += contact.x;
+			sum.y += contact.y;
+			sum.z += contact.z;
 		}
 	}
 	m_WheelsOnGround = count;
@@ -1031,25 +1031,25 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m[0][2]; // float locals: the original copies through the FPU
-	fwd.m_x = fx;
+	fwd.x = fx;
 	float fy = m->m[1][2];
-	fwd.m_y = fy;
+	fwd.y = fy;
 	float fz = m->m[2][2];
-	fwd.m_z = fz;
+	fwd.z = fz;
 	target.V = Vector(0.0f, 0.0f, 0.0f);
 	target.R = 1.0f;
 	Quaternion rot = *GetRot();
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = Vel;
-	float fwdX = fwd.m_x; // own copy of fwd.m_x for the dot
-	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwdX < 0.0f) {
+	float fwdX = fwd.x; // own copy of fwd.m_x for the dot
+	if ((vel.z * fwd.z + vel.y * fwd.y) + vel.x * fwdX < 0.0f) {
 		backwards = 1;
 	}
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 	if (count == 4) {
 		if (m_UprightState == 1) {
 			m_unk0x1e0++;
@@ -1076,15 +1076,15 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			m_unk0x1e0 = 0;
 			m_unk0x1e4 = rot;
 			from = Vel;
-			from.m_y = 0.0f;
-			if (from.m_x == 0.0f && from.m_z == 0.0f) {
+			from.y = 0.0f;
+			if (from.x == 0.0f && from.z == 0.0f) {
 				from = fwd;
-				from.m_y = 0.0f;
+				from.y = 0.0f;
 			}
 			if (backwards) {
-				from.m_x = from.m_x * -1.0f;
-				from.m_y = 0.0f;
-				from.m_z = from.m_z * -1.0f;
+				from.x = from.x * -1.0f;
+				from.y = 0.0f;
+				from.z = from.z * -1.0f;
 			}
 			m_RecoveryDirection = from;
 		}
@@ -1105,7 +1105,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		double mx = m->m[0][1];
 		double my = m->m[1][1];
 		double mz = m->m[2][1];
-		float d = LR2MAX((float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx), 0.0f);
+		float d = LR2MAX((float) ((up.z * mz + up.y * my) + up.x * mx), 0.0f);
 		rot.LinearInterpolatation(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
@@ -1121,16 +1121,16 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		}
 		// The length sums (x*x + z*z) + y*y; a different order changes AI rotations by an ulp.
 		// DOUBLE-AUTHOR: y and z go through double locals.
-		double sy = sum.m_y;
-		double sz = sum.m_z;
-		float len = (float) sqrt((sum.m_x * sum.m_x + sz * sz) + sy * sy);
+		double sy = sum.y;
+		double sz = sum.z;
+		float len = (float) sqrt((sum.x * sum.x + sz * sz) + sy * sy);
 		if (len < 0.01f) {
 			return;
 		}
 		double inv; // DOUBLE-AUTHOR
-		sum.m_x *= (inv = 1.0f / len);
-		sum.m_y *= inv;
-		sum.m_z *= inv;
+		sum.x *= (inv = 1.0f / len);
+		sum.y *= inv;
+		sum.z *= inv;
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}

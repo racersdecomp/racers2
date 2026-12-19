@@ -30,9 +30,9 @@ void cMagnaTrack::Reset()
 	m_Timer = 0;
 	m_Fade = 0;
 	Vector v;
-	v.m_x = 0;
-	v.m_y = 1.0f;
-	v.m_z = 0;
+	v.x = 0;
+	v.y = 1.0f;
+	v.z = 0;
 	m_Up = v;
 }
 

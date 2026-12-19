@@ -334,9 +334,9 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 			eye = g_racerSelectTarget;
 			{
 				Vector up;
-				up.m_x = 0.0f;
-				up.m_y = 1.0f;
-				up.m_z = 0.0f;
+				up.x = 0.0f;
+				up.y = 1.0f;
+				up.z = 0.0f;
 				m_pCamera->PointAtThereFromHere(eye, target, up);
 			}
 		}

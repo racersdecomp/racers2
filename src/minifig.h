@@ -79,9 +79,9 @@ public:
 struct sMiniFigVec3 : public Vector {
 	sMiniFigVec3()
 	{
-		m_x = 0.0f;
-		m_y = 0.0f;
-		m_z = 0.0f;
+		x = 0.0f;
+		y = 0.0f;
+		z = 0.0f;
 	}
 	sMiniFigVec3& operator=(const Vector& p_v)
 	{

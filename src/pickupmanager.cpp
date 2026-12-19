@@ -580,9 +580,9 @@ int cWeaponPickupBandRenderer::Update()
 	}
 
 	Vector* euler = &m_BandAngles;
-	euler->m_x = m_BandAngleSpeed.m_x + euler->m_x;
-	euler->m_y = m_BandAngleSpeed.m_y + euler->m_y;
-	euler->m_z = m_BandAngleSpeed.m_z + euler->m_z;
+	euler->x = m_BandAngleSpeed.x + euler->x;
+	euler->y = m_BandAngleSpeed.y + euler->y;
+	euler->z = m_BandAngleSpeed.z + euler->z;
 	m_BandMatrix.RotAnglesToMatrix(*euler);
 	SetBGRA(m_BandColour, gpRenderer->ConvertHSVToBGR(m_BandHue >> 16, 0x3ff, 0x3ff));
 	sColour* emissive = &m_pBandMaterial->m_Emissive;
@@ -596,13 +596,13 @@ int cWeaponPickupBandRenderer::Update()
 	}
 
 	euler = &m_ShellAngles;
-	euler->m_x = m_ShellAngleSpeed.m_x + euler->m_x;
-	euler->m_y = m_ShellAngleSpeed.m_y + euler->m_y;
-	euler->m_z = m_ShellAngleSpeed.m_z + euler->m_z;
+	euler->x = m_ShellAngleSpeed.x + euler->x;
+	euler->y = m_ShellAngleSpeed.y + euler->y;
+	euler->z = m_ShellAngleSpeed.z + euler->z;
 	m_ShellMatrix.RotAnglesToMatrix(*euler);
 	SetBGRA(m_ShellColour, gpRenderer->ConvertHSVToBGR(m_ShellHue >> 16, 0x3ff, 0x3ff));
-	m_ShellBrightness = sinf(m_ShellAngles.m_y) * 0.25f + 0.75f;
-	m_BandBrightness = cosf(m_ShellAngles.m_y) * 0.25f + 0.75f;
+	m_ShellBrightness = sinf(m_ShellAngles.y) * 0.25f + 0.75f;
+	m_BandBrightness = cosf(m_ShellAngles.y) * 0.25f + 0.75f;
 	return 1;
 }
 
@@ -660,9 +660,9 @@ void cBonusPickupRenderer::Initialise()
 		vertices->SetVertex(0);
 		int count = vertices->GetNumVertices();
 		for (int i = 0; i < count; i++) {
-			vertices->GetVector()->m_x *= 1.5f;
-			vertices->GetVector()->m_y *= 0.8f;
-			vertices->GetVector()->m_z *= 1.5f;
+			vertices->GetVector()->x *= 1.5f;
+			vertices->GetVector()->y *= 0.8f;
+			vertices->GetVector()->z *= 1.5f;
 			vertices->SetNextVertex();
 		}
 
@@ -699,17 +699,17 @@ int cBonusPickupRenderer::Update()
 	}
 
 	Vector* rot = &m_Rot;
-	rot->m_x = m_RotSpeed.m_x + rot->m_x;
-	float sy = m_RotSpeed.m_y;
-	rot->m_y = sy + rot->m_y;
-	rot->m_z = m_RotSpeed.m_z + rot->m_z;
+	rot->x = m_RotSpeed.x + rot->x;
+	float sy = m_RotSpeed.y;
+	rot->y = sy + rot->y;
+	rot->z = m_RotSpeed.z + rot->z;
 	m_MatrixA.RotAnglesToMatrix(*rot);
 	Vector flipped;
-	float x = rot->m_x;
-	flipped.m_x = x;
-	flipped.m_y = -m_Rot.m_y;
-	float z = m_Rot.m_z;
-	flipped.m_z = z;
+	float x = rot->x;
+	flipped.x = x;
+	flipped.y = -m_Rot.y;
+	float z = m_Rot.z;
+	flipped.z = z;
 	m_MatrixB.RotAnglesToMatrix(flipped);
 	SetBGRA(m_ColourA, gpRenderer->ConvertHSVToBGR(m_Angle >> 16, 0x3ff, 0x3ff));
 	SetBGRA(m_ColourB, gpRenderer->ConvertHSVToBGR(other >> 16, 0x3ff, 0x3ff));

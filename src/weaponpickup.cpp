@@ -68,10 +68,10 @@ void cWeaponPickup::InitialiseObject()
 		m_pSound->StopSound();
 		Vector* p = GetPos();
 		Vector pos;
-		pos.m_x = p->m_x;
-		pos.m_y = p->m_y;
-		pos.m_z = p->m_z;
-		pos.m_y = pos.m_y + 0.5f;
+		pos.x = p->x;
+		pos.y = p->y;
+		pos.z = p->z;
+		pos.y = pos.y + 0.5f;
 		SetPos(pos);
 	}
 
@@ -212,7 +212,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	m_BobTime = t;
 	p_dt = p_dt + m_SpinAngle;
 	m_SpinAngle = p_dt;
-	pos.m_y = sinf(t * 3.0f) * 0.2f + pos.m_y;
+	pos.y = sinf(t * 3.0f) * 0.2f + pos.y;
 	Quaternion rot;
 	rot.V = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.R = sinf(p_dt);

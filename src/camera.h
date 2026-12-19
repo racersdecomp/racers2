@@ -28,9 +28,9 @@ enum eCameraMode {
 struct sQuatC : public Quaternion {
 	sQuatC(float p_x, float p_y, float p_z, float p_w)
 	{
-		V.m_x = p_x;
-		V.m_y = p_y;
-		V.m_z = p_z;
+		V.x = p_x;
+		V.y = p_y;
+		V.z = p_z;
 		R = p_w;
 	}
 };

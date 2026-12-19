@@ -162,15 +162,15 @@ sCarBuilderEntry WheelData[41] = {
 sCarBuilderEntry::sCarBuilderEntry()
 {
 	m_Type = 0;
-	m_A.m_x = 0;
-	m_A.m_y = 0;
-	m_A.m_z = 0;
-	m_B.m_x = 0;
-	m_B.m_y = 0;
-	m_B.m_z = 0;
-	m_C.m_x = 0;
-	m_C.m_y = 0;
-	m_C.m_z = 0;
+	m_A.x = 0;
+	m_A.y = 0;
+	m_A.z = 0;
+	m_B.x = 0;
+	m_B.y = 0;
+	m_B.z = 0;
+	m_C.x = 0;
+	m_C.y = 0;
+	m_C.z = 0;
 }
 
 // 0x467420
@@ -1451,15 +1451,15 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 				}
 			}
 			scale = dist;
-			float w = MaxF(box->CarMaxBound.m_x, -box->CarMinBound.m_x);
+			float w = MaxF(box->CarMaxBound.x, -box->CarMinBound.x);
 			if (w > 2.2f) {
 				dist = (w * 0.45454544f) * dist;
 			}
-			float h = box->CarMaxBound.m_z - box->CarMinBound.m_z;
+			float h = box->CarMaxBound.z - box->CarMinBound.z;
 			if (h > 6.0f) {
 				scale = (h * (1.0f / 6.0f)) * scale;
 			}
-			zoom = (box->CarMinBound.m_z + box->CarMaxBound.m_z) * 0.5f + 0.2f;
+			zoom = (box->CarMinBound.z + box->CarMaxBound.z) * 0.5f + 0.2f;
 			if (dist < 1.0f) {
 				dist = 1.0f;
 			}
@@ -1474,7 +1474,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	Vector a = off;
 	a += up;
 	Vector t = base;
-	t.m_z += zoom;
+	t.z += zoom;
 	Vector b = off;
 	a += t;
 	b += t;
@@ -1482,9 +1482,9 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 
 	Vector orbit;
 	orbit.Set((float) cos(m_OrbitAngle) * g_unk0x532924, 0.0f, sinf(m_OrbitAngle) * g_unk0x532924);
-	orbit.m_x += ThreeDCameraCircleCentre.m_x;
-	orbit.m_y += ThreeDCameraCircleCentre.m_y;
-	orbit.m_z += ThreeDCameraCircleCentre.m_z;
+	orbit.x += ThreeDCameraCircleCentre.x;
+	orbit.y += ThreeDCameraCircleCentre.y;
+	orbit.z += ThreeDCameraCircleCentre.z;
 	orbit *= scale;
 	Vector eye = off;
 	eye += orbit;
@@ -1579,9 +1579,9 @@ void cCarBuilderManager::GetDriverPos(Vector& p_out)
 		else {
 			ok = m_pObject->GetCurrentChassisSeatPos(p_out, 1);
 		}
-		p_out.m_x = CarBuilderCarPosition.m_x + p_out.m_x;
-		p_out.m_y = CarBuilderCarPosition.m_y + p_out.m_y;
-		p_out.m_z = CarBuilderCarPosition.m_z + p_out.m_z;
+		p_out.x = CarBuilderCarPosition.x + p_out.x;
+		p_out.y = CarBuilderCarPosition.y + p_out.y;
+		p_out.z = CarBuilderCarPosition.z + p_out.z;
 	}
 	else {
 		ok = 0;
@@ -1593,18 +1593,18 @@ void cCarBuilderManager::GetDriverPos(Vector& p_out)
 				int rotation = rec->m_Rot;
 				cLegoUniqueBlocks* blocks = m_pObject->m_pUniqueBricks;
 				ok = blocks->FindSeatPosition(brick, rotation, p_out, 1);
-				p_out.m_x = CarDisplayCarPosition.m_x + p_out.m_x;
-				p_out.m_y = CarDisplayCarPosition.m_y + p_out.m_y;
-				p_out.m_z = CarDisplayCarPosition.m_z + p_out.m_z;
+				p_out.x = CarDisplayCarPosition.x + p_out.x;
+				p_out.y = CarDisplayCarPosition.y + p_out.y;
+				p_out.z = CarDisplayCarPosition.z + p_out.z;
 			}
 		}
 	}
 	if (ok) {
 		return;
 	}
-	p_out.m_x = NowhereVec.m_x;
-	p_out.m_y = NowhereVec.m_y;
-	p_out.m_z = NowhereVec.m_z;
+	p_out.x = NowhereVec.x;
+	p_out.y = NowhereVec.y;
+	p_out.z = NowhereVec.z;
 }
 
 // GLOBAL: LEGORACERS2 0x546b94

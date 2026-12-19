@@ -84,9 +84,9 @@ int cGeyserObject::Update()
 	cRandomInt& intRand = cRandom::GetRandomWrapper()->m_Int1; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	int rnd = intRand.FUN_inline_Next() & 0x7f;
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_z = 0.0f;
-	up.m_y = m_BuildCount * m_Size;
+	up.x = 0.0f;
+	up.z = 0.0f;
+	up.y = m_BuildCount * m_Size;
 	int spawned = 0;
 
 	if (*part == 0) {
@@ -167,22 +167,22 @@ int cGeyserObject::Update()
 				p->GetVelocity() -= oldWind;
 				p->GetVelocity() += newWind;
 
-				if (p->GetVelocity().m_y > 0.5f) {
+				if (p->GetVelocity().y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.5f) + 0.5f;
 						gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
-				if (p->GetVelocity().m_y < (Status != tGeyserStateDying ? p->UserFloats[4] : 1.0f) * 0.8f) {
+				if (p->GetVelocity().y < (Status != tGeyserStateDying ? p->UserFloats[4] : 1.0f) * 0.8f) {
 					if (p->UserFloats[1] <= 1.0f) {
 						p->UserFloats[1] = p->UserFloats[1] + 0.05f;
 					}
 					float side = p->UserFloats[2];
-					p->GetVelocity().m_x = side * p->UserFloats[1];
-					p->GetVelocity().m_z = p->UserFloats[3] * p->UserFloats[1];
+					p->GetVelocity().x = side * p->UserFloats[1];
+					p->GetVelocity().z = p->UserFloats[3] * p->UserFloats[1];
 				}
-				p->GetVelocity().m_y = p->GetVelocity().m_y - 0.0165f;
+				p->GetVelocity().y = p->GetVelocity().y - 0.0165f;
 			}
 			else {
 				p->UserFloats[1] = 0.0f;
@@ -190,7 +190,7 @@ int cGeyserObject::Update()
 		}
 		else if (!spawned && Status != tGeyserStateIdle) {
 			Vector pos = Pos;
-			pos.m_y = pos.m_y - p->UserFloats[3];
+			pos.y = pos.y - p->UserFloats[3];
 			p->GetPosition() = pos;
 
 			cBGRA c = p->GetColourStore();

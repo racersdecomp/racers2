@@ -104,9 +104,9 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		m_pNode->SetColour(col);
 		Vector& pos = m_pNode->GetPosition(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		const Vector& src = m_Pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		pos.m_x = src.m_x;
-		pos.m_y = src.m_y;
-		pos.m_z = src.m_z;
+		pos.x = src.x;
+		pos.y = src.y;
+		pos.z = src.z;
 		m_pNode->Texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 		m_pNode->Transparency = tSaturativeColour;
 		m_pNode->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
@@ -178,9 +178,9 @@ void cExplosionHotFragments::Render()
 		cCullingPlanes* frustum = &gpCurrentCamera->TransCullingPlanes; // world space
 		for (Vector* normal = frustum->Normals; normal < frustum->pEndNormal; normal++) {
 			Vector* point = normal + 6;
-			float dist = (pos.m_x - point->m_x) * normal->m_x;
-			dist += (pos.m_y - point->m_y) * normal->m_y;
-			dist += (pos.m_z - point->m_z) * normal->m_z;
+			float dist = (pos.x - point->x) * normal->x;
+			dist += (pos.y - point->y) * normal->y;
+			dist += (pos.z - point->z) * normal->z;
 			if (dist <= radius) {
 				return;
 			}
@@ -302,9 +302,9 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		Vector dir; // sinf(t2) is evaluated twice
-		dir.m_x = sinf(t1) * sinf(t2) * p_a;
-		dir.m_y = -cosf(t2) * p_a;
-		dir.m_z = cosf(t1) * sinf(t2) * p_a;
+		dir.x = sinf(t1) * sinf(t2) * p_a;
+		dir.y = -cosf(t2) * p_a;
+		dir.z = cosf(t1) * sinf(t2) * p_a;
 		dir += vel;
 		Vector& velocity = m_Nodes[i]->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		velocity = dir;
@@ -534,9 +534,9 @@ int cExplosionSmokingDebris::Update()
 	if (m_pHost->m_HasCollided == 0) {
 		if (m_NewParticle != 0) {
 			Vector pos = *m_pHost->GetPos();
-			a = pos.m_x - m_LastSpawnPos.m_x;
-			b = pos.m_y - m_LastSpawnPos.m_y;
-			float dz = pos.m_z - m_LastSpawnPos.m_z;
+			a = pos.x - m_LastSpawnPos.x;
+			b = pos.y - m_LastSpawnPos.y;
+			float dz = pos.z - m_LastSpawnPos.z;
 			if (a * a + b * b + dz * dz > 0.25f) {
 				GetNewParticle();
 				m_LastSpawnPos = *m_pHost->FUN_inline_GetPos();
@@ -586,7 +586,7 @@ int cExplosionSmokingDebris::Update()
 			else {
 				if (m_NewParticle == 0) {
 					node->GetPosition() += node->GetVelocity();
-					node->GetVelocity().m_y = node->GetVelocity().m_y - 0.001f;
+					node->GetVelocity().y = node->GetVelocity().y - 0.001f;
 				}
 				else {
 					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_FrameMask;
@@ -725,12 +725,12 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	// sinf(pitch) stays at extended precision; each component is rounded to a float before the
 	// random offset is added (a float local for it changes the simulation by 1 ulp).
 	Vector dir;
-	dir.m_x = (float) (sinf(a) * sinf(pitch)) * p_d;
-	dir.m_y = -(cosf(pitch) * p_d);
-	dir.m_z = (float) (cosf(a) * sinf(pitch)) * p_d;
-	dir.m_x = rnd.m_x + dir.m_x;
-	dir.m_y = rnd.m_y + dir.m_y;
-	dir.m_z = rnd.m_z + dir.m_z;
+	dir.x = (float) (sinf(a) * sinf(pitch)) * p_d;
+	dir.y = -(cosf(pitch) * p_d);
+	dir.z = (float) (cosf(a) * sinf(pitch)) * p_d;
+	dir.x = rnd.x + dir.x;
+	dir.y = rnd.y + dir.y;
+	dir.z = rnd.z + dir.z;
 	LaunchDebris(this, dir, 10.0f);
 	m_pHost->SetPos(p_pos);
 	m_pHost->pRenderObject->pModel = p_model;

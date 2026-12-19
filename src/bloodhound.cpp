@@ -207,9 +207,9 @@ void cWeaponBloodhound::UseWeapon()
 	cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
 	Vel = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
-	m_Up.m_x = matrix->Get(1);
-	m_Up.m_y = matrix->Get(4);
-	m_Up.m_z = matrix->Get(7);
+	m_Up.x = matrix->Get(1);
+	m_Up.y = matrix->Get(4);
+	m_Up.z = matrix->Get(7);
 	float speed = sqrtf(Vel.GetLengthSquared());
 	m_FlySpeed = speed;
 	SetRot(*kart->GetRot());
@@ -261,9 +261,9 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 	case tBloodhoundLaunch: {
 		Vector pos = *m_pOwnerRacer->GetCurrentMobile()->GetPos();
 		Quaternion rot = *m_pOwnerRacer->GetCurrentMobile()->GetRot();
-		pos.m_x = pos.m_x + m_Up.m_x;
-		pos.m_y = pos.m_y + m_Up.m_y;
-		pos.m_z = pos.m_z + m_Up.m_z;
+		pos.x = pos.x + m_Up.x;
+		pos.y = pos.y + m_Up.y;
+		pos.z = pos.z + m_Up.z;
 		SetPos(pos);
 		SetRot(rot);
 		m_matrix = Rot;
@@ -295,9 +295,9 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		if (m_StateTime > m_LaunchTime) {
 			cWeapon::WakeWeaponCollision();
 			Vector zero;
-			zero.m_x = 0;
-			zero.m_y = 0;
-			zero.m_z = 0;
+			zero.x = 0;
+			zero.y = 0;
+			zero.z = 0;
 			Vel = zero;
 			m_LaunchVel = 0;
 			m_StateTime = 0;
@@ -395,13 +395,13 @@ int cWeaponBloodhound::PreparePhysics()
 		return 0;
 	}
 	float drag = cMobilePhysics::PhysicsDampingConst;
-	T.m_x = drag * L.m_x;
-	T.m_y = drag * L.m_y;
-	T.m_z = drag * L.m_z;
+	T.x = drag * L.x;
+	T.y = drag * L.y;
+	T.z = drag * L.z;
 	drag = cMobilePhysics::PhysicsDampingConst;
-	F.m_x = drag * P.m_x;
-	F.m_y = drag * P.m_y;
-	F.m_z = drag * P.m_z;
+	F.x = drag * P.x;
+	F.y = drag * P.y;
+	F.z = drag * P.z;
 	return 0;
 }
 
@@ -415,9 +415,9 @@ int cWeaponBloodhound::UpdatePhysics()
 			cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
 			Vector* pos = &Vel;
 			*pos = kart->GetVel();
-			pos->m_x += step * m_Up.m_x;
-			pos->m_y += step * m_Up.m_y;
-			pos->m_z += step * m_Up.m_z;
+			pos->x += step * m_Up.x;
+			pos->y += step * m_Up.y;
+			pos->z += step * m_Up.z;
 			F = Vector(0.0f, 0.0f, 0.0f);
 			T = Vector(0.0f, 0.0f, 0.0f);
 			L = Vector(0.0f, 0.0f, 0.0f);
@@ -449,14 +449,14 @@ void cWeaponBloodhound::Render()
 			float* table = &m_RingOffsets[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
 				Vector top;
-				top.m_y = table[0];
-				top.m_x = table[-2];
-				top.m_y = cWeaponBloodhound::m_FlareOffset.m_y + top.m_y;
-				top.m_z = cWeaponBloodhound::m_FlareOffset.m_z;
+				top.y = table[0];
+				top.x = table[-2];
+				top.y = cWeaponBloodhound::m_FlareOffset.y + top.y;
+				top.z = cWeaponBloodhound::m_FlareOffset.z;
 				Vector base = top;
-				base.m_x = 0.0f;
-				base.m_y = cWeaponBloodhound::m_FlareOffset.m_y;
-				base.m_z -= m_EngineFlicker * 3.0f;
+				base.x = 0.0f;
+				base.y = cWeaponBloodhound::m_FlareOffset.y;
+				base.z -= m_EngineFlicker * 3.0f;
 				{
 					Matrix rotA;
 					rotA = rot;
@@ -548,7 +548,7 @@ int cWeaponBloodhound::AttackTarget()
 		return 1;
 	}
 	Vector aim = *((cGeneralMobile*) m_pTarget->GetCurrentMobile())->GetPos();
-	aim.m_y = aim.m_y + 1.5f;
+	aim.y = aim.y + 1.5f;
 	FlyTowardsPoint(aim, 1);
 	Vector toAim = aim;
 	toAim -= Pos;

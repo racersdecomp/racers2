@@ -208,7 +208,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		if (vertices->Open(0, 0, 1, 0) == 1) {
 			sWaterFallPoint* points = m_Points;
 			for (i = 0; i < count; i++) {
-				float y = vertices->GetVector(i)->m_y;
+				float y = vertices->GetVector(i)->y;
 				if (y < m_minY) {
 					m_minY = y;
 				}
@@ -216,13 +216,13 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					if (AbsBits(m_minY - vertices->GetVector(i)->m_y) < 0.05f) {
+					if (AbsBits(m_minY - vertices->GetVector(i)->y) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
 							Vector* w = vertices->GetVector(i);
-							if (AbsBits(w->m_x - points[j].m_Pos.m_x) <= 0.0001f &&
-								AbsBits(w->m_y - points[j].m_Pos.m_y) <= 0.0001f &&
-								AbsBits(w->m_z - points[j].m_Pos.m_z) <= 0.0001f) {
+							if (AbsBits(w->x - points[j].m_Pos.x) <= 0.0001f &&
+								AbsBits(w->y - points[j].m_Pos.y) <= 0.0001f &&
+								AbsBits(w->z - points[j].m_Pos.z) <= 0.0001f) {
 								break;
 							}
 						}
@@ -230,8 +230,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 						if (j == m_numPoints) {
 							points[m_numPoints].m_Pos = *vertices->GetVector(i);
 							dir = *vertices->GetNormal(i);
-							dir.m_y = 0.0f;
-							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x > 0.01f) {
+							dir.y = 0.0f;
+							if (dir.z * dir.z + dir.x * dir.x > 0.01f) {
 								dir.Normalise();
 							}
 							else {
@@ -265,7 +265,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				for (int j = i + 1; j < m_numPoints; j++) {
 					Vector prev = points[i].m_Pos;
 					prev -= points[j].m_Pos;
-					float d = LengthSqXyz(prev.m_x, prev.m_y, prev.m_z);
+					float d = LengthSqXyz(prev.x, prev.y, prev.z);
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
@@ -278,19 +278,19 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			}
 
 			m_Length = 0.0f;
-			min.m_x = 2147483648.0f;
-			min.m_y = 2147483648.0f;
-			min.m_z = 2147483648.0f;
-			max.m_x = -2147483648.0f;
-			max.m_y = -2147483648.0f;
-			max.m_z = -2147483648.0f;
+			min.x = 2147483648.0f;
+			min.y = 2147483648.0f;
+			min.z = 2147483648.0f;
+			max.x = -2147483648.0f;
+			max.y = -2147483648.0f;
+			max.z = -2147483648.0f;
 			for (i = 0; i < m_numPoints; i++) {
 				sWaterFallPoint* point = &points[i];
 				point->m_Pos *= matrix;
 				point->m_Dir *= matrix;
-				point->m_Pos.m_x = offset.m_x + point->m_Pos.m_x;
-				point->m_Pos.m_y = offset.m_y + point->m_Pos.m_y;
-				point->m_Pos.m_z = offset.m_z + point->m_Pos.m_z;
+				point->m_Pos.x = offset.x + point->m_Pos.x;
+				point->m_Pos.y = offset.y + point->m_Pos.y;
+				point->m_Pos.z = offset.z + point->m_Pos.z;
 				points[i].m_Dist = 0.0f;
 				if (0 < i) {
 					Vector p = point->m_Pos;
@@ -299,23 +299,23 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 					m_Length = point->m_Dist + m_Length;
 				}
 
-				if (min.m_x > point->m_Pos.m_x) {
-					min.m_x = point->m_Pos.m_x;
+				if (min.x > point->m_Pos.x) {
+					min.x = point->m_Pos.x;
 				}
-				if (min.m_y > point->m_Pos.m_y) {
-					min.m_y = point->m_Pos.m_y;
+				if (min.y > point->m_Pos.y) {
+					min.y = point->m_Pos.y;
 				}
-				if (min.m_z > point->m_Pos.m_z) {
-					min.m_z = point->m_Pos.m_z;
+				if (min.z > point->m_Pos.z) {
+					min.z = point->m_Pos.z;
 				}
-				if (max.m_x < point->m_Pos.m_x) {
-					max.m_x = point->m_Pos.m_x;
+				if (max.x < point->m_Pos.x) {
+					max.x = point->m_Pos.x;
 				}
-				if (max.m_y < point->m_Pos.m_y) {
-					max.m_y = point->m_Pos.m_y;
+				if (max.y < point->m_Pos.y) {
+					max.y = point->m_Pos.y;
 				}
-				if (max.m_z < point->m_Pos.m_z) {
-					max.m_z = point->m_Pos.m_z;
+				if (max.z < point->m_Pos.z) {
+					max.z = point->m_Pos.z;
 				}
 			}
 
@@ -561,7 +561,7 @@ void cWaterFall::UpdateWaterSplashes()
 			float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_Desc.m_Scale;
 			node->XSize = size;
 			node->YSize = size;
-			node->GetPosition().m_y = node->UserFloats[2] + node->GetPosition().m_y;
+			node->GetPosition().y = node->UserFloats[2] + node->GetPosition().y;
 		}
 	}
 
@@ -607,15 +607,15 @@ void cWaterFall::CreateWaterDrops()
 					rnd = cRandom::GetRandomWrapper();
 					r = rnd->m_Float1.rand();
 					float jx = r * 0.05f;
-					vel.m_x = (jx - 0.025f) + m_Points[segment].m_Dir.m_x * 0.15f;
+					vel.x = (jx - 0.025f) + m_Points[segment].m_Dir.x * 0.15f;
 					rnd = cRandom::GetRandomWrapper();
 					r = rnd->m_Float1.rand();
-					vel.m_y = r * 0.25f + 0.2f;
+					vel.y = r * 0.25f + 0.2f;
 					rnd = cRandom::GetRandomWrapper();
 					cRandqfloat* rf = &rnd->m_Float1;
 					r = rf->FUN_inline_Next01();
 					float jz = r * 0.05f;
-					vel.m_z = (jz - 0.025f) + m_Points[segment].m_Dir.m_z * 0.15f;
+					vel.z = (jz - 0.025f) + m_Points[segment].m_Dir.z * 0.15f;
 					vel *= scale;
 					node->Texture = cTextureRect(m_TexDrop, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 					node->GetPosition() = pos;
@@ -624,7 +624,7 @@ void cWaterFall::CreateWaterDrops()
 					node->MaxSize = 0.005f;
 					node->XSize = 0.1f;
 					node->YSize = 0.1f;
-					node->UserFloats[3] = pos.m_y;
+					node->UserFloats[3] = pos.y;
 				}
 			}
 
@@ -644,15 +644,15 @@ void cWaterFall::UpdateWaterDrops()
 		do {
 			cParticle* node = *slot;
 			if (node) {
-				if (node->GetPosition().m_y < node->UserFloats[3]) {
+				if (node->GetPosition().y < node->UserFloats[3]) {
 					gParticleManager.FreeParticle(node);
 					*slot = 0;
 				}
 				else {
-					node->GetPosition().m_x = node->GetPosition().m_x + node->GetVelocity().m_x;
-					node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
-					node->GetPosition().m_z = node->GetVelocity().m_z + node->GetPosition().m_z;
-					node->GetVelocity().m_y = node->GetVelocity().m_y - 0.02f;
+					node->GetPosition().x = node->GetPosition().x + node->GetVelocity().x;
+					node->GetPosition().y = node->GetVelocity().y + node->GetPosition().y;
+					node->GetPosition().z = node->GetVelocity().z + node->GetPosition().z;
+					node->GetVelocity().y = node->GetVelocity().y - 0.02f;
 				}
 			}
 
@@ -766,8 +766,8 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 	float half = m_Desc.m_Height * 0.5f;
 	m_Centre = m_Desc.m_Pos;
 	Vector edge = m_Desc.m_Pos;
-	m_Centre.m_y = half + m_Centre.m_y;
-	edge.m_x = (m_Desc.m_SizeGrowth * m_Rate + ((edge.m_x + m_Desc.m_EmitRadius) + m_Desc.m_BaseSize)) * 1.25f;
+	m_Centre.y = half + m_Centre.y;
+	edge.x = (m_Desc.m_SizeGrowth * m_Rate + ((edge.x + m_Desc.m_EmitRadius) + m_Desc.m_BaseSize)) * 1.25f;
 	edge -= m_Centre;
 	float len = sqrtf(edge.GetLengthSquared());
 	m_Radius = len;
@@ -775,8 +775,8 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 	if (m_Desc.m_Speed != 0.0f) {
 		Quaternion* rot = &m_Desc.m_Rot;
 		float rotW = rot->R;
-		if (rotW == 1.0f && AbsBits(-rot->V.m_x) <= 0.0001f && AbsBits(-rot->V.m_y) <= 0.0001f &&
-			AbsBits(-rot->V.m_z) <= 0.0001f) {
+		if (rotW == 1.0f && AbsBits(-rot->V.x) <= 0.0001f && AbsBits(-rot->V.y) <= 0.0001f &&
+			AbsBits(-rot->V.z) <= 0.0001f) {
 			goto done;
 		}
 
@@ -872,8 +872,8 @@ int cSteamPoint::UpdateObject(float p_time)
 					float radius = m_Desc.m_EmitRadius;
 					float distance = (random2->m_Float1.rand() * radius);
 					node->Texture = cTextureRect(m_Texture, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
-					pos.m_x = (sinf(angle) * distance) + pos.m_x;
-					pos.m_z = (cosf(angle) * distance) + pos.m_z;
+					pos.x = (sinf(angle) * distance) + pos.x;
+					pos.z = (cosf(angle) * distance) + pos.z;
 					node->GetPosition() = pos;
 					node->GetVelocity() = m_Velocity;
 					node->SetColour(0);
@@ -911,9 +911,9 @@ int cSteamPoint::UpdateObject(float p_time)
 
 				if (!(*(unsigned int*) &size & 0x80000000) && index < m_FadeOutEnd) {
 					if (moving == 1) {
-						node->GetPosition().m_x = node->GetPosition().m_x + node->GetVelocity().m_x;
-						node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
-						node->GetPosition().m_z = node->GetVelocity().m_z + node->GetPosition().m_z;
+						node->GetPosition().x = node->GetPosition().x + node->GetVelocity().x;
+						node->GetPosition().y = node->GetVelocity().y + node->GetPosition().y;
+						node->GetPosition().z = node->GetVelocity().z + node->GetPosition().z;
 					}
 
 					node->Colour = color;
@@ -921,7 +921,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->YSize = size;
 					int spin = FloatToInt((m_Desc.m_Spin * node->UserFloats[0]) * (256.0f / (g_pi + g_pi)));
 					node->Angle = spin & 0xff;
-					node->GetPosition().m_y = node->UserFloats[2] + node->GetPosition().m_y;
+					node->GetPosition().y = node->UserFloats[2] + node->GetPosition().y;
 				}
 				else {
 					gParticleManager.FreeParticle(node);
@@ -991,9 +991,9 @@ void cSteamPoint::UpdatePosAndOri()
 	matrix = *rot;
 	*pos *= matrix;
 	Vector* attachedPos = m_pAttached->GetPos();
-	pos->m_x = attachedPos->m_x + pos->m_x;
-	pos->m_y = attachedPos->m_y + pos->m_y;
-	pos->m_z = attachedPos->m_z + pos->m_z;
+	pos->x = attachedPos->x + pos->x;
+	pos->y = attachedPos->y + pos->y;
+	pos->z = attachedPos->z + pos->z;
 	m_Centre = *pos;
 	Vector* velocity = &m_Velocity;
 	*velocity = m_Velocity2;

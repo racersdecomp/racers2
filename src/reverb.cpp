@@ -30,9 +30,9 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	c1 *= halfHeight;
 
 	Vector& n = m_Normal; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	n.m_x = m.Get(2);
-	n.m_y = m.Get(5);
-	n.m_z = m.Get(8);
+	n.x = m.Get(2);
+	n.y = m.Get(5);
+	n.z = m.Get(8);
 	m_Normal *= -1.0f;
 
 	m_Corners[0] = m_Pos;
@@ -441,7 +441,7 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector& p_pos)
 		Vector support;
 		Vector normal;
 		partition->GetSupportPoint(p_pos, support, normal);
-		if (p_pos.m_y < support.m_y) {
+		if (p_pos.y < support.y) {
 			flag = 1;
 		}
 		else {

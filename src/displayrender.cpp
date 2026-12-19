@@ -758,10 +758,10 @@ void cDisplay::TransformVector(const float* p_in, float* p_out)
 // FUNCTION: LEGORACERS2 0x4ddc00
 float cDisplay::TransformAndProject(const Vector* p_pos, float* p_out)
 {
-	p_out[0] = ((m_Transforms.m_Matrices[6].m_M[8] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[0] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[4] * p_pos->m_y);
-	p_out[1] = ((m_Transforms.m_Matrices[6].m_M[9] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[1] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[5] * p_pos->m_y);
-	p_out[2] = ((m_Transforms.m_Matrices[6].m_M[10] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[2] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[6] * p_pos->m_y);
-	float w = ((m_Transforms.m_Matrices[6].m_M[11] * p_pos->m_z) + (m_Transforms.m_Matrices[6].m_M[3] * p_pos->m_x)) + (m_Transforms.m_Matrices[6].m_M[7] * p_pos->m_y);
+	p_out[0] = ((m_Transforms.m_Matrices[6].m_M[8] * p_pos->z) + (m_Transforms.m_Matrices[6].m_M[0] * p_pos->x)) + (m_Transforms.m_Matrices[6].m_M[4] * p_pos->y);
+	p_out[1] = ((m_Transforms.m_Matrices[6].m_M[9] * p_pos->z) + (m_Transforms.m_Matrices[6].m_M[1] * p_pos->x)) + (m_Transforms.m_Matrices[6].m_M[5] * p_pos->y);
+	p_out[2] = ((m_Transforms.m_Matrices[6].m_M[10] * p_pos->z) + (m_Transforms.m_Matrices[6].m_M[2] * p_pos->x)) + (m_Transforms.m_Matrices[6].m_M[6] * p_pos->y);
+	float w = ((m_Transforms.m_Matrices[6].m_M[11] * p_pos->z) + (m_Transforms.m_Matrices[6].m_M[3] * p_pos->x)) + (m_Transforms.m_Matrices[6].m_M[7] * p_pos->y);
 	p_out[0] += m_Transforms.m_Matrices[6].m_M[12];
 	p_out[1] += m_Transforms.m_Matrices[6].m_M[13];
 	p_out[2] += m_Transforms.m_Matrices[6].m_M[14];
@@ -809,13 +809,13 @@ static inline float TrigCos(float p_x)
 // FUNCTION: LEGORACERS2 0x4dddc0
 void BuildRotationMatrix(const Vector* p_angles, float* p_out)
 {
-	float sx = TrigSin(p_angles->m_x);
+	float sx = TrigSin(p_angles->x);
 	float c = sx;
-	float cx = TrigCos(p_angles->m_x);
-	float sy = TrigSin(p_angles->m_y);
-	float cy = TrigCos(p_angles->m_y);
-	float sz = TrigSin(p_angles->m_z);
-	float cz = TrigCos(p_angles->m_z);
+	float cx = TrigCos(p_angles->x);
+	float sy = TrigSin(p_angles->y);
+	float cy = TrigCos(p_angles->y);
+	float sz = TrigSin(p_angles->z);
+	float cz = TrigCos(p_angles->z);
 	float sysx = sy;
 	sysx *= c;
 	float sycx = sy;
@@ -859,15 +859,15 @@ void cDisplay::SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos)
 {
 	float w = p_rot->R;
 	float w2 = w + w;
-	float xx = (p_rot->V.m_x * p_rot->V.m_x) + (p_rot->V.m_x * p_rot->V.m_x);
-	float yy = (p_rot->V.m_y * p_rot->V.m_y) + (p_rot->V.m_y * p_rot->V.m_y);
-	float zz = (p_rot->V.m_z * p_rot->V.m_z) + (p_rot->V.m_z * p_rot->V.m_z);
-	float wx = w2 * p_rot->V.m_x;
-	float wy = w2 * p_rot->V.m_y;
-	float wz = w2 * p_rot->V.m_z;
-	float xy = (p_rot->V.m_x * p_rot->V.m_y) + (p_rot->V.m_x * p_rot->V.m_y);
-	float xz = (p_rot->V.m_z * p_rot->V.m_x) + (p_rot->V.m_z * p_rot->V.m_x);
-	float yz = (p_rot->V.m_z * p_rot->V.m_y) + (p_rot->V.m_z * p_rot->V.m_y);
+	float xx = (p_rot->V.x * p_rot->V.x) + (p_rot->V.x * p_rot->V.x);
+	float yy = (p_rot->V.y * p_rot->V.y) + (p_rot->V.y * p_rot->V.y);
+	float zz = (p_rot->V.z * p_rot->V.z) + (p_rot->V.z * p_rot->V.z);
+	float wx = w2 * p_rot->V.x;
+	float wy = w2 * p_rot->V.y;
+	float wz = w2 * p_rot->V.z;
+	float xy = (p_rot->V.x * p_rot->V.y) + (p_rot->V.x * p_rot->V.y);
+	float xz = (p_rot->V.z * p_rot->V.x) + (p_rot->V.z * p_rot->V.x);
+	float yz = (p_rot->V.z * p_rot->V.y) + (p_rot->V.z * p_rot->V.y);
 	m_Transforms.m_Matrices[1].m_M[0] = 1.0f - yy - zz;
 	m_Transforms.m_Matrices[1].m_M[4] = xy - wz;
 	m_Transforms.m_Matrices[1].m_M[8] = xz + wy;
@@ -877,9 +877,9 @@ void cDisplay::SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos)
 	m_Transforms.m_Matrices[1].m_M[2] = xz - wy;
 	m_Transforms.m_Matrices[1].m_M[6] = yz + wx;
 	m_Transforms.m_Matrices[1].m_M[10] = 1.0f - xx - yy;
-	m_Transforms.m_Matrices[1].m_M[12] = p_pos->m_x;
-	m_Transforms.m_Matrices[1].m_M[13] = p_pos->m_y;
-	m_Transforms.m_Matrices[1].m_M[14] = p_pos->m_z;
+	m_Transforms.m_Matrices[1].m_M[12] = p_pos->x;
+	m_Transforms.m_Matrices[1].m_M[13] = p_pos->y;
+	m_Transforms.m_Matrices[1].m_M[14] = p_pos->z;
 	m_Transforms.m_Matrices[1].m_M[15] = 1.0f;
 	m_Transforms.m_Matrices[1].m_M[11] = 0.0f;
 	m_Transforms.m_Matrices[1].m_M[7] = 0.0f;
@@ -901,9 +901,9 @@ void cDisplay::SetWorldMatrix(const Matrix* p_rot, const Vector* p_pos)
 	SetMatrixElement(&world[8], p_rot->m[0][2]);
 	SetMatrixElement(&world[9], p_rot->m[1][2]);
 	SetMatrixElement(&world[10], p_rot->m[2][2]);
-	world[12] = p_pos->m_x;
-	world[13] = p_pos->m_y;
-	world[14] = p_pos->m_z;
+	world[12] = p_pos->x;
+	world[13] = p_pos->y;
+	world[14] = p_pos->z;
 	world[11] = 0.0f;
 	world[7] = 0.0f;
 	world[3] = 0.0f;
@@ -935,9 +935,9 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	Matrix transposed;
 	transposed.Transpose(*p_rot);
 	Vector position;
-	position.m_x = -p_pos->m_x;
-	position.m_y = -p_pos->m_y;
-	position.m_z = -p_pos->m_z;
+	position.x = -p_pos->x;
+	position.y = -p_pos->y;
+	position.z = -p_pos->z;
 	position *= transposed;
 	float* view = m_Transforms.m_Matrices[2].m_M;
 	SetMatrixElement(&view[0], transposed.m[0][0]);
@@ -949,9 +949,9 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	SetMatrixElement(&view[8], transposed.m[0][2]);
 	SetMatrixElement(&view[9], transposed.m[1][2]);
 	SetMatrixElement(&view[10], transposed.m[2][2]);
-	view[12] = position.m_x;
-	view[13] = position.m_y;
-	view[14] = position.m_z;
+	view[12] = position.x;
+	view[13] = position.y;
+	view[14] = position.z;
 	view[11] = 0.0f;
 	view[7] = 0.0f;
 	view[3] = 0.0f;
@@ -977,9 +977,9 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	world[3] = 0.0f;
 	world[15] = 1.0f;
 	float halfPi = g_pi * 0.5f;
-	angles.m_x = 0.0f;
-	angles.m_y = halfPi;
-	angles.m_z = 0.0f;
+	angles.x = 0.0f;
+	angles.y = halfPi;
+	angles.z = 0.0f;
 	float rotation[16];
 	BuildRotationMatrix(&angles, rotation);
 	MultiplyMatrixInPlace(world, rotation);
@@ -1062,34 +1062,34 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 			cTextureUV* uv1 = source->GetTextureCoord(*index++, 0);
 			Vector* p2 = source->GetVector(*index);
 			cTextureUV* uv2 = source->GetTextureCoord(*index++, 0);
-			float e1x = p0->m_x - p1->m_x;
-			float e1y = p0->m_y - p1->m_y;
-			float e1z = p0->m_z - p1->m_z;
+			float e1x = p0->x - p1->x;
+			float e1y = p0->y - p1->y;
+			float e1z = p0->z - p1->z;
 			float du1 = uv0[set].U - uv1[set].U;
 			float dv1 = uv0[set].V - uv1[set].V;
-			float e2x = p1->m_x - p2->m_x;
-			float e2y = p1->m_y - p2->m_y;
-			float e2z = p1->m_z - p2->m_z;
+			float e2x = p1->x - p2->x;
+			float e2y = p1->y - p2->y;
+			float e2z = p1->z - p2->z;
 			float du2 = uv1[set].U - uv2[set].U;
 			float dv2 = uv1[set].V - uv2[set].V;
-			t.m_x = dv2 * e1x - e2x * dv1;
-			t.m_y = dv2 * e1y - e2y * dv1;
-			t.m_z = dv2 * e1z - e2z * dv1;
-			b.m_x = e2x * du1 - du2 * e1x;
-			b.m_y = e2y * du1 - du2 * e1y;
-			b.m_z = e2z * du1 - du2 * e1z;
+			t.x = dv2 * e1x - e2x * dv1;
+			t.y = dv2 * e1y - e2y * dv1;
+			t.z = dv2 * e1z - e2z * dv1;
+			b.x = e2x * du1 - du2 * e1x;
+			b.y = e2y * du1 - du2 * e1y;
+			b.z = e2z * du1 - du2 * e1z;
 			float len;
 			if ((len = t.GetLength()) > 0.0001f) {
 				len = 1.0f / len;
-				t.m_x = len * t.m_x;
-				t.m_y = len * t.m_y;
-				t.m_z = len * t.m_z;
+				t.x = len * t.x;
+				t.y = len * t.y;
+				t.z = len * t.z;
 			}
 			if ((len = b.GetLength()) > 0.0001f) {
 				len = 1.0f / len;
-				b.m_x = len * b.m_x;
-				b.m_y = len * b.m_y;
-				b.m_z = len * b.m_z;
+				b.x = len * b.x;
+				b.y = len * b.y;
+				b.z = len * b.z;
 			}
 			*tangent++ = t;
 			*binormal++ = b;
@@ -1106,27 +1106,27 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 		for (unsigned int f = 0; f < p_group.NumFaces; f++) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == n) {
-					t.m_x += tangent[f].m_x;
-					t.m_y += tangent[f].m_y;
-					t.m_z += tangent[f].m_z;
-					b.m_x += binormal[f].m_x;
-					b.m_y += binormal[f].m_y;
-					b.m_z += binormal[f].m_z;
+					t.x += tangent[f].x;
+					t.y += tangent[f].y;
+					t.z += tangent[f].z;
+					b.x += binormal[f].x;
+					b.y += binormal[f].y;
+					b.z += binormal[f].z;
 				}
 			}
 		}
 		float len;
 		if ((len = t.GetLength()) > 0.0001f) {
 			len = 1.0f / len;
-			t.m_x = len * t.m_x;
-			t.m_y = len * t.m_y;
-			t.m_z = len * t.m_z;
+			t.x = len * t.x;
+			t.y = len * t.y;
+			t.z = len * t.z;
 		}
 		if ((len = b.GetLength()) > 0.0001f) {
 			len = 1.0f / len;
-			b.m_x = len * b.m_x;
-			b.m_y = len * b.m_y;
-			b.m_z = len * b.m_z;
+			b.x = len * b.x;
+			b.y = len * b.y;
+			b.z = len * b.z;
 		}
 		*out++ = t;
 		*out++ = b;
@@ -1149,9 +1149,9 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[6]);
 		world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[8], m_Transforms.m_Matrices[1].m_M[9], m_Transforms.m_Matrices[1].m_M[10]);
 		Vector dir;
-		dir.m_x = (float) sin(g_normalColourAngle);
-		dir.m_y = 1.0f;
-		dir.m_z = (float) cos(g_normalColourAngle);
+		dir.x = (float) sin(g_normalColourAngle);
+		dir.y = 1.0f;
+		dir.z = (float) cos(g_normalColourAngle);
 		dir.Normalise();
 		g_normalColourAngle += 0.02f;
 		Vector up(0.0f, 1.0f, 0.0f);
@@ -1165,9 +1165,9 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 			for (; count > 0; count--) {
 				Vector n = *source->GetNormal();
 				n *= m;
-				colour.Red = FloatToInt(n.m_x * 127.0f + 128.0f);
-				colour.Green = FloatToInt(n.m_z * 127.0f + 128.0f);
-				colour.Blue = FloatToInt(n.m_y * 127.0f + 128.0f);
+				colour.Red = FloatToInt(n.x * 127.0f + 128.0f);
+				colour.Green = FloatToInt(n.z * 127.0f + 128.0f);
+				colour.Blue = FloatToInt(n.y * 127.0f + 128.0f);
 				source->SetColour(colour);
 				source->SetNextVertex();
 			}
@@ -1219,9 +1219,9 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		float scaleU = 1.0f / (float) texture->Width;
 		float scaleV = 1.0f / (float) texture->Height;
 		Vector dir;
-		dir.m_x = (float) sin(g_textureScrollAngle);
-		dir.m_y = 1.0f;
-		dir.m_z = (float) cos(g_textureScrollAngle);
+		dir.x = (float) sin(g_textureScrollAngle);
+		dir.y = 1.0f;
+		dir.z = (float) cos(g_textureScrollAngle);
 		dir.Normalise();
 		g_textureScrollAngle += 0.002f;
 		dir *= world;
@@ -1561,7 +1561,7 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		faddp st(1), st
 		fstp dword ptr [screen + 8]
 	}
-	if (FLOAT_BITS(screen.m_z) < FLOAT_BITS(m_Transforms.m_Near)) {
+	if (FLOAT_BITS(screen.z) < FLOAT_BITS(m_Transforms.m_Near)) {
 		return;
 	}
 	float w;
@@ -1605,10 +1605,10 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		fstp dword ptr [screen + 4]
 	}
 	float rw = 1.0f / w;
-	float sy = screen.m_y;
-	screen.m_x *= rw;
-	screen.m_y = sy * rw;
-	screen.m_z *= rw;
+	float sy = screen.y;
+	screen.x *= rw;
+	screen.y = sy * rw;
+	screen.z *= rw;
 	float scale = rw * m_Transforms.m_ScreenScale;
 	float sw = p_particle.FUN_inline_GetXSize();
 	float halfW = sw * scale;
@@ -1625,26 +1625,26 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		halfW = f * halfW;
 		halfH = f * halfH;
 	}
-	t = halfW + screen.m_x;
+	t = halfW + screen.x;
 	if (FLOAT_BITS(t) <= FLOAT_BITS(m_View.m_Pos.m_X)) {
 		return;
 	}
-	t = halfH + screen.m_y;
+	t = halfH + screen.y;
 	if (FLOAT_BITS(t) <= FLOAT_BITS(m_View.m_Pos.m_Y)) {
 		return;
 	}
-	t = screen.m_x - halfW;
+	t = screen.x - halfW;
 	if (FLOAT_BITS(t) >= FLOAT_BITS(m_View.m_Max.m_X)) {
 		return;
 	}
-	t = screen.m_y - halfH;
+	t = screen.y - halfH;
 	if (FLOAT_BITS(t) >= FLOAT_BITS(m_View.m_Max.m_Y)) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) AllocParticleVertices();
 	int angle = p_particle.Angle;
 	if (angle == 0) {
-		SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
+		SetQuadCorners(v, halfH + screen.y, screen.y - halfH, halfW + screen.x, screen.x - halfW);
 	}
 	else {
 		float sn = SineLookup(angle);
@@ -1657,16 +1657,16 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 		float b = sn * halfW;
 		float c = cs * halfH;
 		float d = sn * halfH;
-		v[0].m_X = (d - a) + screen.m_x;
-		v[0].m_Y = (-b - c) + screen.m_y;
-		v[1].m_X = (d + a) + screen.m_x;
-		v[1].m_Y = (b - c) + screen.m_y;
-		v[2].m_X = (-a - d) + screen.m_x;
-		v[2].m_Y = (c - b) + screen.m_y;
-		v[3].m_X = (a - d) + screen.m_x;
-		v[3].m_Y = (c + b) + screen.m_y;
+		v[0].m_X = (d - a) + screen.x;
+		v[0].m_Y = (-b - c) + screen.y;
+		v[1].m_X = (d + a) + screen.x;
+		v[1].m_Y = (b - c) + screen.y;
+		v[2].m_X = (-a - d) + screen.x;
+		v[2].m_Y = (c - b) + screen.y;
+		v[3].m_X = (a - d) + screen.x;
+		v[3].m_Y = (c + b) + screen.y;
 	}
-	float rhw = 1.0f / screen.m_z;
+	float rhw = 1.0f / screen.z;
 	DWORD colour = *(const DWORD*) &p_particle.Colour; // the cBGRA is the D3DCOLOR
 	// The texture coordinates must be copied as integers.
 	FLOAT_BITS(v[0].m_U) = FLOAT_BITS(v[2].m_U) = FLOAT_BITS(p_particle.Texture.Uv[0].U);
@@ -1675,7 +1675,7 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 	FLOAT_BITS(v[2].m_V) = FLOAT_BITS(v[3].m_V) = FLOAT_BITS(p_particle.Texture.Uv[1].V);
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_Colour = colour;
-		p->m_Z = screen.m_z;
+		p->m_Z = screen.z;
 		p->m_Rhw = rhw;
 	}
 }
@@ -2252,9 +2252,9 @@ void cDisplay::SetMapTypeTransform(int p_index, const Matrix* p_rot, const Vecto
 	SetMatrixElement(&slot->m_M[8], p_rot->m[0][2]);
 	SetMatrixElement(&slot->m_M[9], p_rot->m[1][2]);
 	SetMatrixElement(&slot->m_M[10], p_rot->m[2][2]);
-	slot->m_M[12] = p_pos->m_x;
-	slot->m_M[13] = p_pos->m_y;
-	slot->m_M[14] = p_pos->m_z;
+	slot->m_M[12] = p_pos->x;
+	slot->m_M[13] = p_pos->y;
+	slot->m_M[14] = p_pos->z;
 	slot->m_M[11] = 0.0f;
 	slot->m_M[7] = 0.0f;
 	slot->m_M[3] = 0.0f;

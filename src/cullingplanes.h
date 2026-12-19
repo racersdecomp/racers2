@@ -16,9 +16,9 @@ struct cCullingPlanes {
 	{
 		for (Vector* normal = Normals; normal < pEndNormal; normal++) {
 			Vector* point = normal + 6;
-			float dist = (p_pos->m_x - point->m_x) * normal->m_x;
-			dist += (p_pos->m_y - point->m_y) * normal->m_y;
-			dist += (p_pos->m_z - point->m_z) * normal->m_z;
+			float dist = (p_pos->x - point->x) * normal->x;
+			dist += (p_pos->y - point->y) * normal->y;
+			dist += (p_pos->z - point->z) * normal->z;
 			if (dist < p_radius) {
 				return 1;
 			}
@@ -36,9 +36,9 @@ struct cCullingPlanes {
 		p_radius = -p_radius;
 		for (Vector* normal = Normals; normal < pEndNormal; normal++) {
 			Vector* point = normal + 6;
-			float nx = normal->m_x;
-			if ((p_pos->m_z - point->m_z) * normal->m_z +
-					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
+			float nx = normal->x;
+			if ((p_pos->z - point->z) * normal->z +
+					((p_pos->y - point->y) * normal->y + (p_pos->x - point->x) * nx) <=
 				p_radius) {
 				return 0;
 			}
@@ -54,8 +54,8 @@ struct cCullingPlanes {
 		for (int i = 0; i < NumPlanes; i++) {
 			const Vector* normal = &Normals[i];
 			const Vector* point = &Positions[i];
-			float d = (p_pos->m_z - point->m_z) * normal->m_z +
-					  ((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y);
+			float d = (p_pos->z - point->z) * normal->z +
+					  ((p_pos->x - point->x) * normal->x + (p_pos->y - point->y) * normal->y);
 			if (*(unsigned int*) &d & 0x80000000) {
 				p_outcode = 1 << i;
 				return 0;

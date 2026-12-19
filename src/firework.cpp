@@ -102,9 +102,9 @@ void cFireWork::Initialise()
 	cTextureRect tex(m_Texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	Tex = tex;
 	Vector zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	zero.x = 0.0f;
+	zero.y = 0.0f;
+	zero.z = 0.0f;
 	Pos = zero;
 	for (int i = 0; i < 256; i++) {
 		Particles[i] = 0;
@@ -181,9 +181,9 @@ int cFireWork::Update()
 	cRandom* random = cRandom::GetRandomWrapper();
 	float velX = random->m_Float1.FUN_inline_Range(-0.15f, 0.15f);
 	float velZ = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Range(-0.15f, 0.15f);
-	vel.m_x = velX;
-	vel.m_y = 0.0f;
-	vel.m_z = velZ;
+	vel.x = velX;
+	vel.y = 0.0f;
+	vel.z = velZ;
 
 	int state = State;
 	switch (state) {
@@ -225,15 +225,15 @@ int cFireWork::Update()
 	case tFireworkRising:
 	case tFireworkRising2:
 		if (State == tFireworkRising) {
-			if (RocketVel.m_y < g_fwMaxRise) {
-				RocketVel.m_y += 0.045f;
+			if (RocketVel.y < g_fwMaxRise) {
+				RocketVel.y += 0.045f;
 			}
 			else {
 				State = tFireworkRising2;
 			}
 		}
 
-		if (!(RocketVel.m_y < 0.0f)) {
+		if (!(RocketVel.y < 0.0f)) {
 			break;
 		}
 
@@ -278,9 +278,9 @@ int cFireWork::Update()
 						float r = stream->FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
-						dir.m_x = sinf(angle2) * s1;
-						dir.m_y = -cosf(angle1);
-						dir.m_z = -(cosf(angle2) * s1);
+						dir.x = sinf(angle2) * s1;
+						dir.y = -cosf(angle1);
+						dir.z = -(cosf(angle2) * s1);
 						dir.Normalise();
 						(*slot)->SetColour(colour); // PS2 SetColour (by-value copy, then the store)
 						(*slot)->Position = RocketPos;
@@ -313,7 +313,7 @@ int cFireWork::Update()
 	}
 
 	if (State != tFireworkIdle && State < tFireworkExploding) {
-		RocketVel.m_y -= 0.025f;
+		RocketVel.y -= 0.025f;
 		Vector* rp = &RocketPos;
 		w = *rp;
 		*rp += RocketVel;
@@ -333,20 +333,20 @@ int cFireWork::Update()
 				float jitterX = stream->GetScaledRand(0.3f);
 				float jitterZ = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
-				v.m_x += jitterX - 0.15f;
-				v.m_z += jitterZ - 0.15f;
+				v.x += jitterX - 0.15f;
+				v.z += jitterZ - 0.15f;
 				v += w;
 				travelled += step;
 			} while (travelled < length);
 		}
 
-		m_pSFXLaunch->SetPosition(RocketPos.m_x, RocketPos.m_y, RocketPos.m_z);
-		m_pSFXSqueal->SetPosition(RocketPos.m_x, RocketPos.m_y, RocketPos.m_z);
-		m_pSFXExplode1->SetPosition(Pos.m_x, Pos.m_y, Pos.m_z);
-		m_pSFXExplode2->SetPosition(Pos.m_x, Pos.m_y, Pos.m_z);
-		m_pSFXCrackle->SetPosition(Pos.m_x, Pos.m_y, Pos.m_z);
-		m_pSFXLaunch->SetVelocity(RocketVel.m_x, RocketVel.m_y, RocketVel.m_z);
-		m_pSFXSqueal->SetVelocity(RocketVel.m_x, RocketVel.m_y, RocketVel.m_z);
+		m_pSFXLaunch->SetPosition(RocketPos.x, RocketPos.y, RocketPos.z);
+		m_pSFXSqueal->SetPosition(RocketPos.x, RocketPos.y, RocketPos.z);
+		m_pSFXExplode1->SetPosition(Pos.x, Pos.y, Pos.z);
+		m_pSFXExplode2->SetPosition(Pos.x, Pos.y, Pos.z);
+		m_pSFXCrackle->SetPosition(Pos.x, Pos.y, Pos.z);
+		m_pSFXLaunch->SetVelocity(RocketVel.x, RocketVel.y, RocketVel.z);
+		m_pSFXSqueal->SetVelocity(RocketVel.x, RocketVel.y, RocketVel.z);
 		m_pSFXExplode1->SetVelocity(0.0f, 0.0f, 0.0f);
 		m_pSFXExplode2->SetVelocity(0.0f, 0.0f, 0.0f);
 		m_pSFXCrackle->SetVelocity(0.0f, 0.0f, 0.0f);
@@ -479,11 +479,11 @@ int cFireWork::Update()
 		}
 
 		if (p->m_userInts[3] == 0) {
-			w.m_y -= 0.0005f;
+			w.y -= 0.0005f;
 		}
 		else {
 			w *= g_fwDrag;
-			w.m_y -= 0.005f;
+			w.y -= 0.005f;
 		}
 
 		p->GetPosition() = v;

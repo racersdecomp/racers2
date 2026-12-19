@@ -236,9 +236,9 @@ void cCollisionObject::GetOBox(scOBox& p_box) const
 		return;
 	}
 	p_box.m_Centre = model->m_Bounds.m_Max;
-	p_box.m_Centre.m_x += model->m_Bounds.m_Min.m_x;
-	p_box.m_Centre.m_y += model->m_Bounds.m_Min.m_y;
-	p_box.m_Centre.m_z += model->m_Bounds.m_Min.m_z;
+	p_box.m_Centre.x += model->m_Bounds.m_Min.x;
+	p_box.m_Centre.y += model->m_Bounds.m_Min.y;
+	p_box.m_Centre.z += model->m_Bounds.m_Min.z;
 	p_box.m_Centre *= 0.5f;
 
 	Vector* half = &p_box.m_Half;
@@ -275,15 +275,15 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	Matrix rot;
 	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 
-	box->m_Axis[0].m_x = rot.Get(0);
-	box->m_Axis[0].m_y = rot.Get(3);
-	box->m_Axis[0].m_z = rot.Get(6);
-	box->m_Axis[1].m_x = rot.Get(1);
-	box->m_Axis[1].m_y = rot.Get(4);
-	box->m_Axis[1].m_z = rot.Get(7);
-	box->m_Axis[2].m_x = rot.Get(2);
-	box->m_Axis[2].m_y = rot.Get(5);
-	box->m_Axis[2].m_z = rot.Get(8);
+	box->m_Axis[0].x = rot.Get(0);
+	box->m_Axis[0].y = rot.Get(3);
+	box->m_Axis[0].z = rot.Get(6);
+	box->m_Axis[1].x = rot.Get(1);
+	box->m_Axis[1].y = rot.Get(4);
+	box->m_Axis[1].z = rot.Get(7);
+	box->m_Axis[2].x = rot.Get(2);
+	box->m_Axis[2].y = rot.Get(5);
+	box->m_Axis[2].z = rot.Get(8);
 	box->m_Centre = p_pos;
 	box->m_Half = Vector(p_scale, 0.0f, 0.0f);
 

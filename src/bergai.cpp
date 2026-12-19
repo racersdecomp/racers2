@@ -279,9 +279,9 @@ void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 		Vector* dst = &m_Position;
 		Vector* pos = m_pBody->GetPos();
 		*dst = *pos;
-		dst->m_x = m_PositionOffset.m_x + dst->m_x;
-		dst->m_y = m_PositionOffset.m_y + dst->m_y;
-		dst->m_z = m_PositionOffset.m_z + dst->m_z;
+		dst->x = m_PositionOffset.x + dst->x;
+		dst->y = m_PositionOffset.y + dst->y;
+		dst->z = m_PositionOffset.z + dst->z;
 	}
 }
 

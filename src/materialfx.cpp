@@ -65,9 +65,9 @@ int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.m_x += c_unk0x53259c;
-		Rotation.m_y = Rotation.m_y + 0.0025f;
-		Rotation.m_z += c_unk0x532594;
+		Rotation.x += c_unk0x53259c;
+		Rotation.y = Rotation.y + 0.0025f;
+		Rotation.z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 		Intensity = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS * 8) + Intensity;
 		float wave = sinf(Intensity);
@@ -111,9 +111,9 @@ int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.m_x += c_unk0x53259c;
-		Rotation.m_y = Rotation.m_y + 0.0025f;
-		Rotation.m_z += c_unk0x532594;
+		Rotation.x += c_unk0x53259c;
+		Rotation.y = Rotation.y + 0.0025f;
+		Rotation.z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 		Intensity = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS << 4) + Intensity;
 		float wave = sinf(Intensity);
@@ -187,9 +187,9 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 		}
 	}
 	else if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.m_x = Rotation.m_x + 0.03f;
-		Rotation.m_y = Rotation.m_y + 0.05f;
-		Rotation.m_z = Rotation.m_z + 0.02f;
+		Rotation.x = Rotation.x + 0.03f;
+		Rotation.y = Rotation.y + 0.05f;
+		Rotation.z = Rotation.z + 0.02f;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 		ShieldColour = ShieldColour + ShieldColourDelta;
 		sFxRgba colour;
@@ -224,9 +224,9 @@ int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 		}
 	}
 	else if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.m_x = Rotation.m_x + 0.03f;
-		Rotation.m_y = Rotation.m_y + 0.05f;
-		Rotation.m_z = Rotation.m_z + 0.02f;
+		Rotation.x = Rotation.x + 0.03f;
+		Rotation.y = Rotation.y + 0.05f;
+		Rotation.z = Rotation.z + 0.02f;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 	}
 	return 1;
@@ -318,7 +318,7 @@ int NumTankTrackLinks = 0;
 // numbering decides the x87 operand order at both the dot and the caller's scale (X17/X16, x87t2).
 static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 {
-	return p_a.m_x * p_b.m_x + (p_b.m_y * p_a.m_y + p_b.m_z * p_a.m_z);
+	return p_a.x * p_b.x + (p_b.y * p_a.y + p_b.z * p_a.z);
 }
 
 // TRACKS: scrolls a texture along a body's velocity (the table filled by 0x45edf0).
@@ -450,38 +450,38 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								int k;
 								for (k = 0; k < n; k++) {
 										Vector* p = vb->GetVector();
-										if (min.m_x > p->m_x) {
-											min.m_x = p->m_x;
+										if (min.x > p->x) {
+											min.x = p->x;
 										}
-										if (min.m_y > p->m_y) {
-											min.m_y = p->m_y;
+										if (min.y > p->y) {
+											min.y = p->y;
 										}
-										if (min.m_z > p->m_z) {
-											min.m_z = p->m_z;
+										if (min.z > p->z) {
+											min.z = p->z;
 										}
 										p = vb->GetVector();
-										if (max.m_x < p->m_x) {
-											max.m_x = p->m_x;
+										if (max.x < p->x) {
+											max.x = p->x;
 										}
-										if (max.m_y < p->m_y) {
-											max.m_y = p->m_y;
+										if (max.y < p->y) {
+											max.y = p->y;
 										}
-										if (max.m_z < p->m_z) {
-											max.m_z = p->m_z;
+										if (max.z < p->z) {
+											max.z = p->z;
 										}
 										vb->SetNextVertex();
 								}
 								max -= min;
-								max.m_x = 1.0f / max.m_x;
-								max.m_y = 1.0f / max.m_y;
+								max.x = 1.0f / max.x;
+								max.y = 1.0f / max.y;
 								vb->SetVertex(0);
 								n = vb->GetNumVertices();
 								for (k = 0; k < n; k++) {
 										float t[2];
-										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + XOffset) * Scale;
-										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + YOffset) * Scale;
-										uv.U = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
-										uv.V = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
+										t[0] = (((vb->GetVector()->x - min.x) * max.x - 0.5f) + XOffset) * Scale;
+										t[1] = (((vb->GetVector()->y - min.y) * max.y - 0.5f) + YOffset) * Scale;
+										uv.U = Right.x * t[0] + t[1] * Right.y + 0.5f;
+										uv.V = Up.x * t[0] + t[1] * Up.y + 0.5f;
 										vb->SetTextureCoord(0, uv);
 										vb->SetNextVertex();
 								}
@@ -496,9 +496,9 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.m_z += c_unk0x532594;
+		Rotation.z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
-		float spin = Rotation.m_z;
+		float spin = Rotation.z;
 		RotationMatrix2.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
 		Right.Set(RotationMatrix2.m[0][0], RotationMatrix2.m[1][0], RotationMatrix2.m[2][0]);
 		Up.Set(RotationMatrix2.m[0][1], RotationMatrix2.m[1][1], RotationMatrix2.m[2][1]);

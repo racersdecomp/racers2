@@ -70,8 +70,8 @@ void cEffectFlares::Render()
 				}
 
 				Vector screen;
-				cRenderer::Instance()->TransformAndProject(&node->GetPosition(), &screen.m_x);
-				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
+				cRenderer::Instance()->TransformAndProject(&node->GetPosition(), &screen.x);
+				float angle = (screen.x + screen.y) * g_pi * 0.5f;
 				node->Angle = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cRenderer* view = cRenderer::Instance();
 				int depth = view->GetZOrder(&node->GetPosition());

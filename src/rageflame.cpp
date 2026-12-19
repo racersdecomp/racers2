@@ -301,17 +301,17 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			vb->SetTextureCoord(0, uvA);
 			vb->SetNextVertex();
 
-			float ilm = dir.m_x;
-			side.m_x = ilm + point->m_Pos.m_x;
-			side.m_y = height + point->m_Pos.m_y;
-			side.m_z = dir.m_z + point->m_Pos.m_z;
+			float ilm = dir.x;
+			side.x = ilm + point->m_Pos.x;
+			side.y = height + point->m_Pos.y;
+			side.z = dir.z + point->m_Pos.z;
 			vb->SetVector(side);
 			vb->SetColour(colour);
 			vb->SetTextureCoord(0, uvB);
 			vb->SetNextVertex();
 
-			side.m_x = point->m_Pos.m_x - dir.m_x;
-			side.m_z = point->m_Pos.m_z - dir.m_z;
+			side.x = point->m_Pos.x - dir.x;
+			side.z = point->m_Pos.z - dir.z;
 			vb->SetVector(side);
 			vb->SetColour(colour);
 			vb->SetTextureCoord(0, uvB);
@@ -417,14 +417,14 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 
 		// UNSURE: the named z (read before the length, used in the scale below) keeps the inline length's y/z
 		// load order.
-		float z = delta.m_z;
+		float z = delta.z;
 		float len = delta.GetLength();
 		if (len > cEffectFlameTrails::MaxSectionLength) {
 			// The scale is assigned inside its first use; a separate operator*= changes the x87 code.
 			float scale;
-			delta.m_x *= (scale = cEffectFlameTrails::MaxSectionLength / len);
-			delta.m_y *= scale;
-			delta.m_z = z * scale;
+			delta.x *= (scale = cEffectFlameTrails::MaxSectionLength / len);
+			delta.y *= scale;
+			delta.z = z * scale;
 			delta += last->m_Pos;
 			point->m_Pos = delta;
 			point->m_Dist = cEffectFlameTrails::MaxSectionLength;
@@ -532,16 +532,16 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sFlameTrail* p_trail)
 		delta *= inv;
 		Vector* dir = &point->m_Dir;
 		dir->Cross(delta, Vector(0.0f, 1.0f, 0.0f));
-		point->m_Dir.m_y = 0.0f;
+		point->m_Dir.y = 0.0f;
 		*dir *= dir->GetLength() * cEffectFlameTrails::SegWidth;
 		if (p_trail->m_Count == 2) {
 			point[-1].m_Dir = *dir;
 		}
 	}
 	else {
-		delta.m_x = 0.0f;
-		delta.m_y = 0.0f;
-		delta.m_z = 0.0f;
+		delta.x = 0.0f;
+		delta.y = 0.0f;
+		delta.z = 0.0f;
 		point->m_Dir = delta;
 	}
 }

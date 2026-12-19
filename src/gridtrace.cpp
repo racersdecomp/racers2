@@ -98,9 +98,9 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 // FUNCTION: LEGORACERS2 0x4f88c0
 Vector& Vector::AddScaled(float p_scale, const Vector* p_other)
 {
-	m_x += p_scale * p_other->m_x;
-	m_y += p_scale * p_other->m_y;
-	m_z += p_scale * p_other->m_z;
+	x += p_scale * p_other->x;
+	y += p_scale * p_other->y;
+	z += p_scale * p_other->z;
 	return *this;
 }
 

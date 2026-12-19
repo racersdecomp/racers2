@@ -35,15 +35,15 @@ sInitCinematicEvent::sInitCinematicEvent()
 	m_FirstObject = 0;
 	m_SecondObject = 0;
 	m_maxDuration = 0;
-	m_StartOffset.m_x = 0;
-	m_StartOffset.m_y = 0;
-	m_StartOffset.m_z = 0;
-	m_EndOffset.m_x = 0;
-	m_EndOffset.m_y = 0;
-	m_EndOffset.m_z = 0;
-	m_Offset.m_x = 0;
-	m_Offset.m_y = 0;
-	m_Offset.m_z = 0;
+	m_StartOffset.x = 0;
+	m_StartOffset.y = 0;
+	m_StartOffset.z = 0;
+	m_EndOffset.x = 0;
+	m_EndOffset.y = 0;
+	m_EndOffset.z = 0;
+	m_Offset.x = 0;
+	m_Offset.y = 0;
+	m_Offset.z = 0;
 	m_TrackingRate = 16.0f;
 }
 

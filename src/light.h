@@ -209,7 +209,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4fffc0
 	virtual void InitialiseObject()
 	{
-		if (m_Direction.m_x <= 0.5f) {
+		if (m_Direction.x <= 0.5f) {
 			m_Up = Vector(1.0f, 0.0f, 0.0f);
 		}
 		else {

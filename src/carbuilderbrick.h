@@ -49,7 +49,7 @@ public:
 		return GetPos();
 	}
 
-	float FUN_inline_GoalY() { return m_Phase == 1 ? m_Target.m_y : m_DestY; }
+	float FUN_inline_GoalY() { return m_Phase == 1 ? m_Target.y : m_DestY; }
 
 	unsigned int m_State;          // 0xb4 0x10 hidden, 0x20 hide locked, 0x80 shown, 0x100 animating
 	Vector m_Offset;                // 0xb8

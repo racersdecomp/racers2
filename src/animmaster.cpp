@@ -327,20 +327,20 @@ void cAnimMaster::BlendTwoFrames(sAnimFrame& p_a, sAnimFrame& p_b, float p_t, in
 	float u = 1.0f - p_t;
 
 	Vector pos;
-	pos.m_x = p_t * p_a.m_Pos.m_x;
-	pos.m_y = p_t * p_a.m_Pos.m_y;
-	pos.m_z = p_t * p_a.m_Pos.m_z;
-	pos.m_x += u * p_b.m_Pos.m_x;
-	pos.m_y += u * p_b.m_Pos.m_y;
-	pos.m_z += u * p_b.m_Pos.m_z;
+	pos.x = p_t * p_a.m_Pos.x;
+	pos.y = p_t * p_a.m_Pos.y;
+	pos.z = p_t * p_a.m_Pos.z;
+	pos.x += u * p_b.m_Pos.x;
+	pos.y += u * p_b.m_Pos.y;
+	pos.z += u * p_b.m_Pos.z;
 
 	Vector velocity;
-	velocity.m_x = p_t * p_a.m_Velocity.m_x;
-	velocity.m_y = p_t * p_a.m_Velocity.m_y;
-	velocity.m_z = p_t * p_a.m_Velocity.m_z;
-	velocity.m_x += u * p_b.m_Velocity.m_x;
-	velocity.m_y += u * p_b.m_Velocity.m_y;
-	velocity.m_z += u * p_b.m_Velocity.m_z;
+	velocity.x = p_t * p_a.m_Velocity.x;
+	velocity.y = p_t * p_a.m_Velocity.y;
+	velocity.z = p_t * p_a.m_Velocity.z;
+	velocity.x += u * p_b.m_Velocity.x;
+	velocity.y += u * p_b.m_Velocity.y;
+	velocity.z += u * p_b.m_Velocity.z;
 
 	m_Pose.m_Pos = pos;
 	m_Pose.m_Velocity = velocity;

@@ -128,8 +128,8 @@ public:
 			float angle = 0.0f;
 			for (int i = 0; i < m_Count; i++, angle += step) {
 				flare.m_Pos = desc->m_Pos;
-				flare.m_Pos.m_x += cosf(angle) * desc->m_Radius;
-				flare.m_Pos.m_z += sinf(angle) * desc->m_Radius;
+				flare.m_Pos.x += cosf(angle) * desc->m_Radius;
+				flare.m_Pos.z += sinf(angle) * desc->m_Radius;
 				cEffectFlares* list = gTheGameManager.pEffectsManager->m_pFXFlares;
 				m_Handles[i] = list->StartFlare(flare);
 			}

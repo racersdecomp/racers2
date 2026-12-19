@@ -272,18 +272,18 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 	Vector step;
 	int addVertices = grid->m_Vertices;
 	int addIndices = grid->m_Indices;
-	pos.m_y = m_WaveHeight + m_Desc.m_Level;
-	pos.m_z = p_cell->m_pos.m_Z;
+	pos.y = m_WaveHeight + m_Desc.m_Level;
+	pos.z = p_cell->m_pos.m_Z;
 	cTextureUV cellUv = p_cell->m_uv;
-	step.m_x = p_cell->m_size.m_X * grid->m_Step.m_X;
+	step.x = p_cell->m_size.m_X * grid->m_Step.m_X;
 	int columns = grid->m_Columns;
-	step.m_y = p_cell->m_size.m_Z * grid->m_Step.m_Y;
+	step.y = p_cell->m_size.m_Z * grid->m_Step.m_Y;
 	cellUv.U += m_TextureScroll.m_X;
 	cTextureUV uv;
 	uv.V = cellUv.V + m_TextureScroll.m_Y;
 	cTextureUV duv;
-	duv.U = step.m_x * m_TextureScale;
-	duv.V = step.m_y * m_TextureScale;
+	duv.U = step.x * m_TextureScale;
+	duv.V = step.y * m_TextureScale;
 	if (type < 2) {
 		if (p_cell->m_flags & 0x10) {
 			int tileX = p_cell->m_tileX;
@@ -298,12 +298,12 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 				mip = &m_pTerrain->GetGridInfo(tileX + 1, tileY + pass)->m_Mip[2];
 				heights[1] = (sHMapPoint*) mip->m_pData;
 				for (row = 0; row < halfRows; row++) {
-					pos.m_x = p_cell->m_pos.m_X;
+					pos.x = p_cell->m_pos.m_X;
 					uv.U = cellUv.U;
 					for (int half = 0; half < 2; half++, halfColumns++) {
 						sHMapPoint* line = &heights[half][row * stride];
 						for (column = 0; column < halfColumns; column++) {
-							float depth = pos.m_y - (float) line[column].m_Height * m_TerrainHeightScale;
+							float depth = pos.y - (float) line[column].m_Height * m_TerrainHeightScale;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
 								m_VertexColour.Alpha = 0x40;
 							}
@@ -318,13 +318,13 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 							}
 
 							AddVertex(this, pos, uv);
-							pos.m_x += step.m_x;
+							pos.x += step.x;
 							uv.U += duv.U;
 						}
 					}
 
 					halfColumns -= 2;
-					pos.m_z += step.m_y;
+					pos.z += step.y;
 					uv.V += duv.V;
 				}
 
@@ -334,15 +334,15 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 		else {
 			m_VertexColour.Alpha = 0xff;
 			for (row = grid->m_Rows; row > 0; row--) {
-				pos.m_x = p_cell->m_pos.m_X;
+				pos.x = p_cell->m_pos.m_X;
 				uv.U = cellUv.U;
 				for (column = columns; column > 0; column--) {
 					AddVertex(this, pos, uv);
-					pos.m_x += step.m_x;
+					pos.x += step.x;
 					uv.U += duv.U;
 				}
 
-				pos.m_z += step.m_y;
+				pos.z += step.y;
 				uv.V += duv.V;
 			}
 		}
@@ -353,19 +353,19 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 		int dLeft = FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_Step.m_Y);
 		int dRight = FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_Step.m_Y);
 		for (row = grid->m_Rows; row > 0; row--) {
-			pos.m_x = p_cell->m_pos.m_X;
+			pos.x = p_cell->m_pos.m_X;
 			uv.U = cellUv.U;
 			alpha = left;
 			int dAlpha = FloatToInt((float) (right - left) * grid->m_Step.m_X);
 			for (column = columns; column > 0; column--) {
 				m_VertexColour.Alpha = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
-				pos.m_x += step.m_x;
+				pos.x += step.x;
 				alpha += dAlpha;
 				uv.U += duv.U;
 			}
 
-			pos.m_z += step.m_y;
+			pos.z += step.y;
 			left += dLeft;
 			right += dRight;
 			uv.V += duv.V;
@@ -432,9 +432,9 @@ void cSea::CreateRequiredGrids()
 			unsigned int* list =
 				(unsigned int*) cMemorySystem::GetMemorySys()->GetMemoryHigh(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_pTerrain->m_pOcclusion;
-			float seaTop = top + m_pTerrain->GetPos()->m_y;
+			float seaTop = top + m_pTerrain->GetPos()->y;
 			sTerrainTile* tile;
-			m_TerrainHeightScale = m_pTerrain->m_Scale.m_y;
+			m_TerrainHeightScale = m_pTerrain->m_Scale.y;
 
 			// The tiles (in steps of two) that have a corner below the top of the waves.
 			int i;
@@ -504,8 +504,8 @@ void cSea::CreateRequiredGrids()
 					for (i = 0; i < 4; i++) {
 						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, GridVectors);
 						for (int e = 0; e < 8; e++) {
-							if (highest < GridVectors[e].m_y) {
-								highest = GridVectors[e].m_y;
+							if (highest < GridVectors[e].y) {
+								highest = GridVectors[e].y;
 							}
 						}
 					}

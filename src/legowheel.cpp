@@ -41,7 +41,7 @@ const float g_unk0x531ae4 = -0.0001f;
 // HELPER-FIT (tools/helperfit.tsv)
 inline float WheelDot(const Vector& p_a, const Vector& p_b)
 {
-	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
+	return ((p_a.x * p_b.x) + (p_a.z * p_b.z)) + (p_a.y * p_b.y);
 }
 
 // match-only INLINE-PAD: stands in for missing real inline call sites after the nested Dot / GetLength sites.
@@ -97,7 +97,7 @@ inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& g
 			Matrix mat;
 			mat = driver->pRenderObject->Rot;
 			Vector dir = mat.GetColumn(1);
-			if (dir.m_y > 0.25f) {
+			if (dir.y > 0.25f) {
 				((cEffectFlameTrails*) gTheGameManager.pEffectsManager->m_pFlameTrails)->DropTrail(groundPoint, dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
 			}
 		}
@@ -108,7 +108,7 @@ inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& g
 inline void cLegoWheel::ScaleContact(cMaterialPoint* own)
 {
 	Vector local = own->m_Local;
-	local.m_y = local.m_y * m_ContactHeightScale;
+	local.y = local.y * m_ContactHeightScale;
 	own->m_Local = local;
 	own->CacheWorldRelPos();
 }
@@ -219,7 +219,7 @@ int cLegoWheel::UpdatePhysics()
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
 		}
-		force.Set(axis.m_x * f, axis.m_y * f, axis.m_z * f);
+		force.Set(axis.x * f, axis.y * f, axis.z * f);
 	}
 	Vector* normal = &m_ContactNormal;
 	if (force.Dot(*normal) <= 0.0f) {
@@ -251,7 +251,7 @@ int cLegoWheel::UpdatePhysics()
 	m_RollingVelocity *= spin;
 	const Vector& s = m_RollingVelocity; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	rel += s;
-	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	float slip = -(((rel.z * normal->z) + (rel.y * normal->y)) + (rel.x * normal->x));
 	rel.AddScaled(*normal, slip);
 
 	m_SlipSpeed = rel.GetLength();
@@ -266,9 +266,9 @@ int cLegoWheel::UpdatePhysics()
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
 		}
-		sideForce.m_x = (limit = limit / slip) * rel.m_x;
-		sideForce.m_y = rel.m_y * limit;
-		sideForce.m_z = rel.m_z * limit;
+		sideForce.x = (limit = limit / slip) * rel.x;
+		sideForce.y = rel.y * limit;
+		sideForce.z = rel.z * limit;
 		torque = -(WheelDot(sideForce, spinAxis) * m_Radius);
 	}
 
@@ -315,9 +315,9 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	Matrix matrix;
 	matrix = model->Rot;
 	pos *= matrix;
-	pos.m_x = pos.m_x + model->Pos.m_x;
-	pos.m_y = pos.m_y + model->Pos.m_y;
-	pos.m_z = pos.m_z + model->Pos.m_z;
+	pos.x = pos.x + model->Pos.x;
+	pos.y = pos.y + model->Pos.y;
+	pos.z = pos.z + model->Pos.z;
 	cObject::StoreSubFrameState(pos, rot);
 }
 
@@ -332,14 +332,14 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 	if ((!shapeA->IsMobile(1) || !shapeB->IsMobile(1)) && m_ContactFrame != cAtomPhysics::UniqueFrameID) {
 		SetupContactPoints(contact);
 		if (m_SpecialSurfaceFrames == 0) {
-			if (contact->m_Normal.m_y < 0.25f) {
+			if (contact->m_Normal.y < 0.25f) {
 				return;
 			}
 		}
 		else {
 			Vector up = car->m_pRacer->m_MagnaTrack.m_Up;
-			float dy = up.m_y * contact->m_Normal.m_y;
-			if ((up.m_z * contact->m_Normal.m_z + dy) + up.m_x * contact->m_Normal.m_x < 0.7f) {
+			float dy = up.y * contact->m_Normal.y;
+			if ((up.z * contact->m_Normal.z + dy) + up.x * contact->m_Normal.x < 0.7f) {
 				return;
 			}
 		}
@@ -487,9 +487,9 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 		alpha = 0xff;
 	}
 
-	pos.m_x = p_dir.m_x * 0.1f + pos.m_x;
-	pos.m_y = p_dir.m_y * 0.1f + pos.m_y;
-	pos.m_z = p_dir.m_z * 0.1f + pos.m_z;
+	pos.x = p_dir.x * 0.1f + pos.x;
+	pos.y = p_dir.y * 0.1f + pos.y;
+	pos.z = p_dir.z * 0.1f + pos.z;
 
 	unsigned int r = (base.m_r * alpha) >> 8;
 	unsigned int g = (base.m_g * alpha) >> 8;
@@ -570,14 +570,14 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		cMobilePhysics* body = (cMobilePhysics*) contact->m_Objects[0];
 		Vector worldPos = contact->m_PointA;
 		Vector* pos = body->GetPos();
-		worldPos.m_x = worldPos.m_x + pos->m_x;
-		worldPos.m_y = worldPos.m_y + pos->m_y;
-		worldPos.m_z = worldPos.m_z + pos->m_z;
+		worldPos.x = worldPos.x + pos->x;
+		worldPos.y = worldPos.y + pos->y;
+		worldPos.z = worldPos.z + pos->z;
 		if (contact->m_Objects[1] == cObject::pPhysicsObject) {
 			float depth = contact->m_Depth;
-			worldPos.m_x = depth * contact->m_Normal.m_x + worldPos.m_x;
-			worldPos.m_y = depth * contact->m_Normal.m_y + worldPos.m_y;
-			worldPos.m_z = depth * contact->m_Normal.m_z + worldPos.m_z;
+			worldPos.x = depth * contact->m_Normal.x + worldPos.x;
+			worldPos.y = depth * contact->m_Normal.y + worldPos.y;
+			worldPos.z = depth * contact->m_Normal.z + worldPos.z;
 		}
 
 		cLegoCar* car = (cLegoCar*) pParent;

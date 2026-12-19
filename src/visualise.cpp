@@ -46,9 +46,9 @@ fill_done:
 struct sVizVec3 : public Vector {
 	sVizVec3(float p_v)
 	{
-		m_x = p_v;
-		m_y = p_v;
-		m_z = p_v;
+		x = p_v;
+		y = p_v;
+		z = p_v;
 	}
 };
 
@@ -215,16 +215,16 @@ void vizAddMesh(Vector* p_dataA, unsigned short* p_dataB, int p_sizeA, int p_siz
 	vizSetTrianglePack((int) p_dataB, p_sizeB, 6);
 
 	Vector scale;
-	scale.m_x = 1.0f;
-	scale.m_y = 1.0f;
-	scale.m_z = 1.0f;
+	scale.x = 1.0f;
+	scale.y = 1.0f;
+	scale.z = 1.0f;
 	Vector pos;
 	Matrix identity;
 	fmemset(&identity, 0, sizeof(identity));
 	identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 1.0f;
-	pos.m_x = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_z = 0.0f;
+	pos.x = 0.0f;
+	pos.y = 0.0f;
+	pos.z = 0.0f;
 	vizAddMesh(pos, identity, scale, 0);
 	vizSetVertexPack(0, 0, 0);
 	vizSetTrianglePack(0, 0, 0);
@@ -235,13 +235,13 @@ void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius, fl
 {
 	if (vizEnabled()) {
 		Vector scale;
-		scale.m_x = p_radius;
-		scale.m_y = p_height;
-		scale.m_z = p_radius;
+		scale.x = p_radius;
+		scale.y = p_height;
+		scale.z = p_radius;
 		Vector up;
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
+		up.x = 0.0f;
+		up.y = 1.0f;
+		up.z = 0.0f;
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, p_dir);
 		int visible = vizCameraInCylinder(p_pos, p_dir, p_radius, p_height);
@@ -257,9 +257,9 @@ void vizAddSphere(const Vector& p_pos, float p_radius)
 		fmemset(&identity, 0, sizeof(identity));
 		identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 1.0f;
 		Vector scale;
-		scale.m_x = p_radius;
-		scale.m_y = p_radius;
-		scale.m_z = p_radius;
+		scale.x = p_radius;
+		scale.y = p_radius;
+		scale.z = p_radius;
 		int visible = vizCameraInSphere(p_pos, p_radius);
 		AddMesh(&p_pos, &identity, &scale, vzSphereV, vzSphereVnum, vzSphereI, vzSphereInum, visible);
 	}
@@ -311,13 +311,13 @@ int vizCameraInCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius
 
 		Vector local = vizCameraPos;
 		Vector scale;
-		scale.m_x = p_radius;
-		scale.m_y = p_height;
-		scale.m_z = p_radius;
+		scale.x = p_radius;
+		scale.y = p_height;
+		scale.z = p_radius;
 		vzPhysics transform(pos, rotMatrix, scale);
 		transform.InverseTransform(local);
 
-		if (local.m_y >= 0.0f && local.m_y <= 1.0f && local.m_x * local.m_x + local.m_z * local.m_z <= 1.0f) {
+		if (local.y >= 0.0f && local.y <= 1.0f && local.x * local.x + local.z * local.z <= 1.0f) {
 			return 1;
 		}
 	}
@@ -334,16 +334,16 @@ int vizCameraInSphere(const Vector& p_pos, float p_radius)
 
 		Vector local = vizCameraPos;
 		Vector scale;
-		scale.m_x = p_radius;
-		scale.m_y = p_radius;
-		scale.m_z = p_radius;
+		scale.x = p_radius;
+		scale.y = p_radius;
+		scale.z = p_radius;
 		Matrix identity;
 		fmemset(&identity, 0, sizeof(identity));
 		identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 1.0f;
 		vzPhysics transform(pos, identity, scale);
 		transform.InverseTransform(local);
 
-		if (local.m_x * local.m_x + local.m_y * local.m_y + local.m_z * local.m_z <= 1.0f) {
+		if (local.x * local.x + local.y * local.y + local.z * local.z <= 1.0f) {
 			return 1;
 		}
 	}

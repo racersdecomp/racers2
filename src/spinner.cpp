@@ -108,9 +108,9 @@ int cSpinner::UpdateObject(float p_dt)
 
 				Vector p = m_BasePos;
 				float offset = m_Offset;
-				p.m_x = offset * desc->m_Direction.m_x + p.m_x;
-				p.m_y = offset * desc->m_Direction.m_y + p.m_y;
-				p.m_z = offset * desc->m_Direction.m_z + p.m_z;
+				p.x = offset * desc->m_Direction.x + p.x;
+				p.y = offset * desc->m_Direction.y + p.y;
+				p.z = offset * desc->m_Direction.z + p.z;
 				body->SetPos(p);
 			}
 

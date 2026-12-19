@@ -70,10 +70,10 @@ void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 	int cells = m_Cells;
 	int seen = 0;
 
-	p_entry->m_CellX0 = FloatToInt((p_entry->m_minX - m_Origin.m_x) * inv - 0.5f);
-	p_entry->m_CellZ0 = FloatToInt((p_entry->m_minZ - m_Origin.m_z) * inv - 0.5f);
-	p_entry->m_CellX1 = FloatToInt((p_entry->m_maxX - m_Origin.m_x) * inv + 0.5f);
-	p_entry->m_CellZ1 = FloatToInt((p_entry->m_maxZ - m_Origin.m_z) * inv + 0.5f);
+	p_entry->m_CellX0 = FloatToInt((p_entry->m_minX - m_Origin.x) * inv - 0.5f);
+	p_entry->m_CellZ0 = FloatToInt((p_entry->m_minZ - m_Origin.z) * inv - 0.5f);
+	p_entry->m_CellX1 = FloatToInt((p_entry->m_maxX - m_Origin.x) * inv + 0.5f);
+	p_entry->m_CellZ1 = FloatToInt((p_entry->m_maxZ - m_Origin.z) * inv + 0.5f);
 
 	if (p_entry->m_CellX0 < 0) {
 		p_entry->m_CellX0 = 0;
@@ -129,8 +129,8 @@ scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector& p_center, fl
 	m_Size = p_halfSize + p_halfSize;
 	m_invCellSize = p_cells / m_Size;
 	m_Origin = p_center;
-	m_Origin.m_x -= p_halfSize;
-	m_Origin.m_z -= p_halfSize;
+	m_Origin.x -= p_halfSize;
+	m_Origin.z -= p_halfSize;
 	m_Shift = FindPowerOfTwo(p_cells);
 	m_pPool = p_pool;
 	m_pCellArr = new sGridCell[m_Cells * m_Cells];
@@ -142,10 +142,10 @@ void scPartitionerStatic::Add(scPartitionerInfo* p_entry)
 	int cells = m_Cells;
 	float inv = m_invCellSize;
 
-	p_entry->m_CellX0 = FloatToInt((p_entry->m_minX - m_Origin.m_x) * inv - 0.5f);
-	p_entry->m_CellZ0 = FloatToInt((p_entry->m_minZ - m_Origin.m_z) * inv - 0.5f);
-	p_entry->m_CellX1 = FloatToInt((p_entry->m_maxX - m_Origin.m_x) * inv + 0.5f);
-	p_entry->m_CellZ1 = FloatToInt((p_entry->m_maxZ - m_Origin.m_z) * inv + 0.5f);
+	p_entry->m_CellX0 = FloatToInt((p_entry->m_minX - m_Origin.x) * inv - 0.5f);
+	p_entry->m_CellZ0 = FloatToInt((p_entry->m_minZ - m_Origin.z) * inv - 0.5f);
+	p_entry->m_CellX1 = FloatToInt((p_entry->m_maxX - m_Origin.x) * inv + 0.5f);
+	p_entry->m_CellZ1 = FloatToInt((p_entry->m_maxZ - m_Origin.z) * inv + 0.5f);
 
 	if (p_entry->m_CellX0 < 0) {
 		p_entry->m_CellX0 = 0;
@@ -214,12 +214,12 @@ int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector*
 	pMaxStatics = Statics + 0x80;
 
 	RasteriseWorldSegment(
-		p_from->m_x,
-		p_from->m_z,
-		p_to->m_x,
-		p_to->m_z,
-		m_Origin.m_x,
-		m_Origin.m_z,
+		p_from->x,
+		p_from->z,
+		p_to->x,
+		p_to->z,
+		m_Origin.x,
+		m_Origin.z,
 		m_Size,
 		m_Size,
 		m_Cells,
@@ -277,17 +277,17 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		cCollisionInfo* contact = &m_Contacts[m_Count];
 		Vector up;
 
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
+		up.x = 0.0f;
+		up.y = 1.0f;
+		up.z = 0.0f;
 		contact->m_Normal = up;
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
+		up.x = 0.0f;
+		up.y = 1.0f;
+		up.z = 0.0f;
 		contact->m_DepthDir = up;
-		up.m_x = 0.0f;
-		up.m_y = 0.0f;
-		up.m_z = 0.0f;
+		up.x = 0.0f;
+		up.y = 0.0f;
+		up.z = 0.0f;
 		contact->m_PointA = up;
 		contact->m_Depth = 0.0f;
 		contact->m_Objects[0] = p_objA->m_pOwner;
@@ -308,9 +308,9 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	scPhysics* placementA = &m_pA->m_Placement;
 	scPhysics* placementB = &m_pB->m_Placement;
 	scPhysics* rel = &m_Rel;
-	rel->m_Pos.m_x = placementB->m_Pos.m_x - placementA->m_Pos.m_x;
-	rel->m_Pos.m_y = placementB->m_Pos.m_y - placementA->m_Pos.m_y;
-	rel->m_Pos.m_z = placementB->m_Pos.m_z - placementA->m_Pos.m_z;
+	rel->m_Pos.x = placementB->m_Pos.x - placementA->m_Pos.x;
+	rel->m_Pos.y = placementB->m_Pos.y - placementA->m_Pos.y;
+	rel->m_Pos.z = placementB->m_Pos.z - placementA->m_Pos.z;
 	rel->m_Pos.TransposedMatMul(placementA->m_Rot);
 	rel->m_Rot.GetMatMulTransposedFirst(placementA->m_Rot, placementB->m_Rot);
 
@@ -364,9 +364,9 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 	scPhysics* xf = &buffer->m_Rel;
 
 	box.m_Centre *= xf->m_Rot;
-	box.m_Centre.m_x += xf->m_Pos.m_x;
-	box.m_Centre.m_y += xf->m_Pos.m_y;
-	box.m_Centre.m_z += xf->m_Pos.m_z;
+	box.m_Centre.x += xf->m_Pos.x;
+	box.m_Centre.y += xf->m_Pos.y;
+	box.m_Centre.z += xf->m_Pos.z;
 	box.m_Axis[0] *= xf->m_Rot;
 	box.m_Axis[1] *= xf->m_Rot;
 	box.m_Axis[2] *= xf->m_Rot;

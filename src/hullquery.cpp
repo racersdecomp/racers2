@@ -73,18 +73,18 @@ inline int ClipSlab(float p_o, float p_d, float p_lo, float p_hi, float& p_tmin,
 // FUNCTION: LEGORACERS2 0x50ad60
 int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax, const Vector& p_centre, const Vector& p_half)
 {
-	const float* half = &p_half.m_x;
+	const float* half = &p_half.x;
 	float tmax = p_tmax;
 	float tmin = 0.0f;
-	if (!ClipSlab(p_origin.m_x, p_dir.m_x, p_centre.m_x - half[0], p_centre.m_x + half[0], tmin, tmax)) {
+	if (!ClipSlab(p_origin.x, p_dir.x, p_centre.x - half[0], p_centre.x + half[0], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!ClipSlab(p_origin.m_y, p_dir.m_y, p_centre.m_y - half[1], p_centre.m_y + half[1], tmin, tmax)) {
+	if (!ClipSlab(p_origin.y, p_dir.y, p_centre.y - half[1], p_centre.y + half[1], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!ClipSlab(p_origin.m_z, p_dir.m_z, p_centre.m_z - half[2], p_centre.m_z + half[2], tmin, tmax)) {
+	if (!ClipSlab(p_origin.z, p_dir.z, p_centre.z - half[2], p_centre.z + half[2], tmin, tmax)) {
 		return 0;
 	}
 
@@ -109,7 +109,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 		return;
 	}
 
-	RayStackSpace.Reset(m_Box.m_Center.m_x, m_Box.m_Center.m_y, m_Box.m_Center.m_z);
+	RayStackSpace.Reset(m_Box.m_Center.x, m_Box.m_Center.y, m_Box.m_Center.z);
 
 	// e follows the queue's current entry (carried round the loop from the pop); the body also
 	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
@@ -139,9 +139,9 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 				if (bit & mask) {
 					sVec3* o = &out->m_Pos;
 					*o = *pos;
-					o->m_X = step * corner->m_x + o->m_X;
-					o->m_Y = step * corner->m_y + o->m_Y;
-					o->m_Z = step * corner->m_z + o->m_Z;
+					o->m_X = step * corner->x + o->m_X;
+					o->m_Y = step * corner->y + o->m_Y;
+					o->m_Z = step * corner->z + o->m_Z;
 					if (RayCubeIntersect(p_a, p_b, tmax, *(Vector*) o, half)) {
 						out->m_Scale = (unsigned short) scale;
 						out->m_Node = *child + e->m_Node;
@@ -169,29 +169,29 @@ void scAABBtree::FindBranchScale(float p_scale, Vector& p_out) const
 		p_out = *v;
 		return;
 	case eLongAxisX:
-		p_out.m_x = p_scale * v->m_x;
+		p_out.x = p_scale * v->x;
 		return;
 	case eLongAxisY:
-		p_out.m_y = p_scale * v->m_y;
+		p_out.y = p_scale * v->y;
 		return;
 	case eLongAxisZ:
-		p_out.m_z = p_scale * v->m_z;
+		p_out.z = p_scale * v->z;
 		return;
 	case eLongAxisX | eLongAxisY:
-		p_out.m_x = p_scale * v->m_x;
-		p_out.m_y = p_scale * v->m_y;
+		p_out.x = p_scale * v->x;
+		p_out.y = p_scale * v->y;
 		return;
 	case eLongAxisX | eLongAxisZ:
-		p_out.m_x = p_scale * v->m_x;
-		p_out.m_z = p_scale * v->m_z;
+		p_out.x = p_scale * v->x;
+		p_out.z = p_scale * v->z;
 		return;
 	case eLongAxisY | eLongAxisZ:
-		p_out.m_y = p_scale * v->m_y;
-		p_out.m_z = p_scale * v->m_z;
+		p_out.y = p_scale * v->y;
+		p_out.z = p_scale * v->z;
 		return;
 	case eLongAxisX | eLongAxisY | eLongAxisZ:
-		p_out.m_x = p_scale * v->m_x;
-		p_out.m_y = p_scale * v->m_y;
-		p_out.m_z = p_scale * v->m_z;
+		p_out.x = p_scale * v->x;
+		p_out.y = p_scale * v->y;
+		p_out.z = p_scale * v->z;
 	}
 }

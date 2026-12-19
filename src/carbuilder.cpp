@@ -326,49 +326,49 @@ found:
 				if (info->m_Type >= 2 && info->m_Type <= 8) {
 					switch (j) {
 					case 0:
-						pos.m_x = info->m_B.m_x + info->m_A.m_x;
-						pos.m_z = info->m_B.m_z + info->m_A.m_z;
+						pos.x = info->m_B.x + info->m_A.x;
+						pos.z = info->m_B.z + info->m_A.z;
 						break;
 					case 2:
-						pos.m_x = info->m_B.m_x + info->m_A.m_x;
-						pos.m_z = info->m_A.m_z - info->m_B.m_z;
+						pos.x = info->m_B.x + info->m_A.x;
+						pos.z = info->m_A.z - info->m_B.z;
 						break;
 					case 3:
-						pos.m_x = info->m_A.m_x - info->m_B.m_x;
-						pos.m_z = info->m_A.m_z - info->m_B.m_z;
+						pos.x = info->m_A.x - info->m_B.x;
+						pos.z = info->m_A.z - info->m_B.z;
 						break;
 					default:
-						pos.m_x = info->m_A.m_x - info->m_B.m_x;
-						pos.m_z = info->m_B.m_z + info->m_A.m_z;
+						pos.x = info->m_A.x - info->m_B.x;
+						pos.z = info->m_B.z + info->m_A.z;
 						break;
 					}
 				}
 				else {
 					switch (j) {
 					case 1:
-						pos.m_x = info->m_B.m_x + info->m_A.m_x;
-						pos.m_z = info->m_B.m_z + info->m_A.m_z;
+						pos.x = info->m_B.x + info->m_A.x;
+						pos.z = info->m_B.z + info->m_A.z;
 						break;
 					case 2:
-						pos.m_x = info->m_A.m_x - info->m_B.m_x;
-						pos.m_z = info->m_A.m_z - info->m_B.m_z;
+						pos.x = info->m_A.x - info->m_B.x;
+						pos.z = info->m_A.z - info->m_B.z;
 						break;
 					case 3:
-						pos.m_x = info->m_B.m_x + info->m_A.m_x;
-						pos.m_z = info->m_A.m_z - info->m_B.m_z;
+						pos.x = info->m_B.x + info->m_A.x;
+						pos.z = info->m_A.z - info->m_B.z;
 						break;
 					default:
-						pos.m_x = info->m_A.m_x - info->m_B.m_x;
-						pos.m_z = info->m_B.m_z + info->m_A.m_z;
+						pos.x = info->m_A.x - info->m_B.x;
+						pos.z = info->m_B.z + info->m_A.z;
 						break;
 					}
 				}
 
-				pos.m_y = info->m_A.m_y;
+				pos.y = info->m_A.y;
 				pos += m_Origin;
-				pos.m_x = base.m_x + pos.m_x;
-				pos.m_y = base.m_y + pos.m_y;
-				pos.m_z = base.m_z + pos.m_z;
+				pos.x = base.x + pos.x;
+				pos.y = base.y + pos.y;
+				pos.z = base.z + pos.z;
 				cGeneralStatic* peg = m_Pegs[info->m_Type][j];
 				peg->SetPos(pos);
 				if (j & 1) {
@@ -508,9 +508,9 @@ void cBrickManager::MoveSelectedBrick(int p_dx, int p_dy, int p_dz)
 {
 	if (m_Current >= 0 && m_Current != m_Held) {
 		Vector delta;
-		delta.m_x = p_dx * m_CellSize;
-		delta.m_y = p_dy * m_CellHeight;
-		delta.m_z = p_dz * m_CellSize;
+		delta.x = p_dx * m_CellSize;
+		delta.y = p_dy * m_CellHeight;
+		delta.z = p_dz * m_CellSize;
 		m_pCurrentBrick->MoveThisBrick(delta);
 		int y = m_Cells[m_Current].m_Y + p_dy;
 		int z = m_Cells[m_Current].m_Z + p_dz;
@@ -786,9 +786,9 @@ void cBrickManager::GetGridPosFromWorldPos(const Vector& p_pos, sBCDGridVector& 
 	rel -= m_Origin;
 	float invx = 1.0f / m_CellSize;
 	float invy = 1.0f / m_CellHeight;
-	char x = ToCellCoord(rel.m_x, invx);
-	char y = ToCellCoord(rel.m_y, invy);
-	char z = ToCellCoord(rel.m_z, invx);
+	char x = ToCellCoord(rel.x, invx);
+	char y = ToCellCoord(rel.y, invy);
+	char z = ToCellCoord(rel.z, invx);
 	p_cell.m_X = m_OriginCell.m_X + x;
 	p_cell.m_Y = m_OriginCell.m_Y + y;
 	p_cell.m_Z = m_OriginCell.m_Z + z;
@@ -801,9 +801,9 @@ void cBrickManager::GetWorldPosFromGridPos(Vector& p_pos, const sBCDGridVector& 
 	int dy = p_cell.m_Y - m_OriginCell.m_Y;
 	int dz = p_cell.m_Z - m_OriginCell.m_Z;
 	p_pos = m_Origin;
-	p_pos.m_x = (float) dx * m_CellSize + p_pos.m_x;
-	p_pos.m_y = (float) dy * m_CellHeight + p_pos.m_y;
-	p_pos.m_z = (float) dz * m_CellSize + p_pos.m_z;
+	p_pos.x = (float) dx * m_CellSize + p_pos.x;
+	p_pos.y = (float) dy * m_CellHeight + p_pos.y;
+	p_pos.z = (float) dz * m_CellSize + p_pos.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4028b0
@@ -1091,41 +1091,41 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 {
 	Vector lo;
 	Vector hi;
-	lo.m_x = 3.4028235e+38f;
-	lo.m_y = 3.4028235e+38f;
+	lo.x = 3.4028235e+38f;
+	lo.y = 3.4028235e+38f;
 	int n = p_car->ActiveBricks;
-	lo.m_z = 3.4028235e+38f;
-	hi.m_x = -3.4028235e+38f;
-	hi.m_y = -3.4028235e+38f;
-	hi.m_z = -3.4028235e+38f;
+	lo.z = 3.4028235e+38f;
+	hi.x = -3.4028235e+38f;
+	hi.y = -3.4028235e+38f;
+	hi.z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
 		sBrickCreationInfo& info = p_car->BrickData[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		Vector mn = m_pUniqueBricks->m_Bricks[info.UniqueID].m_Variants[info.UniqueRotation].m_Min;
 		mn += info.Position;
 		Vector mx = m_pUniqueBricks->m_Bricks[info.UniqueID].m_Variants[info.UniqueRotation].m_Max;
 		mx += info.Position;
-		if (mn.m_x < lo.m_x) {
-			lo.m_x = mn.m_x;
+		if (mn.x < lo.x) {
+			lo.x = mn.x;
 		}
 
-		if (mn.m_y < lo.m_y) {
-			lo.m_y = mn.m_y;
+		if (mn.y < lo.y) {
+			lo.y = mn.y;
 		}
 
-		if (mn.m_z < lo.m_z) {
-			lo.m_z = mn.m_z;
+		if (mn.z < lo.z) {
+			lo.z = mn.z;
 		}
 
-		if (mx.m_x > hi.m_x) {
-			hi.m_x = mx.m_x;
+		if (mx.x > hi.x) {
+			hi.x = mx.x;
 		}
 
-		if (mx.m_y > hi.m_y) {
-			hi.m_y = mx.m_y;
+		if (mx.y > hi.y) {
+			hi.y = mx.y;
 		}
 
-		if (mx.m_z > hi.m_z) {
-			hi.m_z = mx.m_z;
+		if (mx.z > hi.z) {
+			hi.z = mx.z;
 		}
 	}
 

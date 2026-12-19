@@ -272,7 +272,7 @@ void cLegoRacer::InitialiseObject()
 		cRaceStartPos* start = (cRaceStartPos*) cObject::GetcObject(String24(name), 1, 0);
 		Vector position = start->m_Pos;
 		if (m_RacerType == tRacerTypeMarsBoss) {
-			position.m_y = position.m_y + 10.0f;
+			position.y = position.y + 10.0f;
 		}
 		SetPosition(position, 1);
 		SetOrientation(start->m_Rot, 1);
@@ -471,7 +471,7 @@ int cLegoRacer::UpdateObject(float p_time)
 				up.Set(0.0f, 1.0f, 0.0f);
 				none.Set(0.0f, 0.0f, 0.0f);
 				ai->m_SavedPos2 = t->m_Quads[index].m_Pos;
-				ai->m_SavedPos2.m_y = ai->m_SavedPos2.m_y + 0.5f;
+				ai->m_SavedPos2.y = ai->m_SavedPos2.y + 0.5f;
 				ai->m_SavedRot2.CreateLineOfSightOri(t->m_Quads[index].m_Dir, none, up, 0);
 			}
 		}
@@ -585,17 +585,17 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		}
 		if (m_TopDownView != 0) {
 			Vector dir;
-			dir.m_x = -1.0f;
-			dir.m_y = 0.0f;
-			dir.m_z = 0.0f;
+			dir.x = -1.0f;
+			dir.y = 0.0f;
+			dir.z = 0.0f;
 			if (gpRaceData->RaceType != tRaceTypeBonusGame && gpRaceData->RaceType != tRaceTypeBattle) {
 				int track = gpRaceData->WorldID;
 				if (track == tWorldMars) {
-					dir.m_x = 1.0f;
+					dir.x = 1.0f;
 				}
 				else if (track == tWorldArctic || track == tWorldDino || track == tWorldXalax) {
-					dir.m_x = 0.0f;
-					dir.m_z = 1.0f;
+					dir.x = 0.0f;
+					dir.z = 1.0f;
 				}
 			}
 			Vector target = position;
@@ -604,24 +604,24 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			if (gpRaceData->WorldID == tWorldDino && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
-			target.m_y = target.m_y + p_distance;
+			target.y = target.y + p_distance;
 			p_camera->PointAtThereFromHere(target, position, dir);
 			Matrix* matrix = ((cGeneralMobile*) m_pCurrentMobile)->GetMatrix();
 			Vector right;
 			right.Set(matrix->m[0][0], matrix->m[1][0], matrix->m[2][0]);
-			raise = (right.m_z * p_distance) * 0.5f;
-			right.m_x = (right.m_x * p_distance) * 0.66666f;
+			raise = (right.z * p_distance) * 0.5f;
+			right.x = (right.x * p_distance) * 0.66666f;
 			if (gpRaceData->GameType == tGameTypeSplitScreen) {
 				raise = raise * 0.5f;
-				right.m_x = right.m_x * 0.5f;
+				right.x = right.x * 0.5f;
 			}
 			if ((m_RacerFlags & 0x100) == 0) {
-				target.m_x = target.m_x - raise;
-				target.m_z = target.m_z + right.m_x;
+				target.x = target.x - raise;
+				target.z = target.z + right.x;
 			}
 			else {
-				target.m_x = target.m_x + raise;
-				target.m_z = target.m_z - right.m_x;
+				target.x = target.x + raise;
+				target.z = target.z - right.x;
 			}
 			if (m_SnapCamera != 0) {
 				m_SnapCamera = 0;
@@ -666,9 +666,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	Vector up;
 	up.Set(matrix->m[0][1], matrix->m[1][1], matrix->m[2][1]);
 	Vector lift;
-	lift.m_x = 0.0f;
-	lift.m_y = 1.0f;
-	lift.m_z = 0.0f;
+	lift.x = 0.0f;
+	lift.y = 1.0f;
+	lift.z = 0.0f;
 	if ((m_RacerFlags & 4) != 0) {
 		float s = m_MagnaTrack.m_Fade;
 		if (s == 1.0f) {
@@ -680,26 +680,26 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			lift.Normalise();
 		}
 	}
-	if (!(AbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(AbsBits(lift.m_y - forward.m_y) > 0.0001f)
-		&& !(AbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
+	if (!(AbsBits(lift.x - forward.x) > 0.0001f) && !(AbsBits(lift.y - forward.y) > 0.0001f)
+		&& !(AbsBits(lift.z - forward.z) > 0.0001f)) {
 		forward = Vector(0.0f, 0.0f, -1.0f);
 	}
 	else {
 		m_FollowCamera.m_Forward = forward;
 	}
-	pos.m_x = lift.m_x * 3.0f + pos.m_x;
-	pos.m_y = lift.m_y * 3.0f + pos.m_y;
-	pos.m_z = lift.m_z * 3.0f + pos.m_z;
+	pos.x = lift.x * 3.0f + pos.x;
+	pos.y = lift.y * 3.0f + pos.y;
+	pos.z = lift.z * 3.0f + pos.z;
 	Vector* prev = &m_FollowCamera.m_Eye;
 	int snap = m_SnapCamera;
 	Vector current = *prev;
 	raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
 	Vector want;
-	want.m_x = back * forward.m_x;
-	float tmp_fy = forward.m_y;
-	want.m_y = tmp_fy * back;
-	want.m_z = back * forward.m_z;
+	want.x = back * forward.x;
+	float tmp_fy = forward.y;
+	want.y = tmp_fy * back;
+	want.z = back * forward.z;
 	want.AddScaled(up, raise);
 	want += pos;
 	Vector offset = want;
@@ -739,9 +739,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		want = pos;
 		pos = want;
 		want.AddScaled(lift, 3.0f);
-		pos.m_x = pos.m_x - forward.m_x * 10.0f;
-		pos.m_y = pos.m_y - forward.m_y * 10.0f;
-		pos.m_z = pos.m_z - forward.m_z * 10.0f;
+		pos.x = pos.x - forward.x * 10.0f;
+		pos.y = pos.y - forward.y * 10.0f;
+		pos.z = pos.z - forward.z * 10.0f;
 		p_camera->PointAtThereFromHere(want, pos, lift);
 	}
 	unsigned int cheats = FUN_inline_ActiveCheats();

@@ -19,7 +19,7 @@
 
 // Member inline for squared length in z,y,x order (rule X62/X63: keeps fst [d.m_z] and late pieces).
 struct sShakerVec : Vector {
-	float LengthSqZyx() const { return (m_z * m_z + m_y * m_y) + m_x * m_x; }
+	float LengthSqZyx() const { return (z * z + y * y) + x * x; }
 };
 
 // FUNCTION: LEGORACERS2 0x46fb50
@@ -54,14 +54,14 @@ void cEffectCameraShaker::Update(float p_time)
 		float scale = item->CurrentMag * 0.01f;
 		cRandom* rnd = cRandom::GetRandomWrapper();
 		float r = rnd->m_Float1.rand();
-		item->Shaker.m_x = ((r * scale + r * scale) - scale) + item->Shaker.m_x;
+		item->Shaker.x = ((r * scale + r * scale) - scale) + item->Shaker.x;
 
 		cRandqfloat& f1 = cRandom::GetRandomWrapper()->m_Float1; // named: orders the seed multiply as the original (X16) // UNSURE-REF: reference local reproduces original order; author intent unverified
 		float r2 = (f1.FUN_inline_Next() - 1.0f) * scale;
-		item->Shaker.m_y = ((r2 + r2) - scale) + item->Shaker.m_y;
+		item->Shaker.y = ((r2 + r2) - scale) + item->Shaker.y;
 
 		float r3 = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
-		item->Shaker.m_z = ((r3 + r3) - scale) + item->Shaker.m_z;
+		item->Shaker.z = ((r3 + r3) - scale) + item->Shaker.z;
 
 		item->Shaker *= 0.8f;
 	}
@@ -145,9 +145,9 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c
 		item->CurrentMag = item->InitialMag = p_b;
 		item->Type = tShakeGlobalFading;
 		Vector zero;
-		zero.m_x = 0;
-		zero.m_y = 0;
-		zero.m_z = 0;
+		zero.x = 0;
+		zero.y = 0;
+		zero.z = 0;
 		item->Shaker = zero;
 		item->pExclude = p_c;
 	}
@@ -159,9 +159,9 @@ void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float
 	sCamShake* item = GetNextShake();
 	if (item) {
 		Vector zero;
-		zero.m_x = 0;
-		zero.m_y = 0;
-		zero.m_z = 0;
+		zero.x = 0;
+		zero.y = 0;
+		zero.z = 0;
 		item->Type = p_kind;
 		item->Pos = p_pos;
 		item->TTL = p_a;

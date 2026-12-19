@@ -55,14 +55,14 @@ void cSkyBox::InitialiseObject()
 		buffer->SetVertex(0);
 		for (int i = 0; i < buffer->GetNumVertices(); i++) {
 			Vector* v = buffer->GetVector();
-			if (x < v->m_x) {
-				x = v->m_x;
+			if (x < v->x) {
+				x = v->x;
 			}
-			if (y < v->m_y) {
-				y = v->m_y;
+			if (y < v->y) {
+				y = v->y;
 			}
-			if (z < v->m_z) {
-				z = v->m_z;
+			if (z < v->z) {
+				z = v->z;
 			}
 			buffer->SetNextVertex();
 		}
@@ -81,9 +81,9 @@ void cSkyBox::InitialiseObject()
 			buffer->SetVertex(0);
 			for (int i = 0; i < buffer->GetNumVertices(); i++) {
 				Vector* v = buffer->GetVector();
-				v->m_x = scale * v->m_x;
-				v->m_y = scale * v->m_y;
-				v->m_z = scale * v->m_z;
+				v->x = scale * v->x;
+				v->y = scale * v->y;
+				v->z = scale * v->z;
 				buffer->SetNextVertex();
 			}
 			buffer->Close(1);

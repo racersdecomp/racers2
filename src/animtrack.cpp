@@ -47,9 +47,9 @@ void cAnimPlayer::Activate(sAnimLoaderEntry* p_anim, float p_speed, float p_weig
 // UNSURE-NAME file-local helper: writing it out at the site does not reproduce the original.
 static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s) // HELPER-FIT
 {
-	p_io.m_x = p_s * p_v[0] + p_io.m_x;
-	p_io.m_y = p_s * p_v[1] + p_io.m_y;
-	p_io.m_z = p_s * p_v[2] + p_io.m_z;
+	p_io.x = p_s * p_v[0] + p_io.x;
+	p_io.y = p_s * p_v[1] + p_io.y;
+	p_io.z = p_s * p_v[2] + p_io.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4f68f0
@@ -155,13 +155,13 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				}
 				else {
 					Vector p;
-					p.m_x = w * a->m_x;
-					p.m_y = w * a->m_y;
-					p.m_z = w * a->m_z;
+					p.x = w * a->x;
+					p.y = w * a->y;
+					p.z = w * a->z;
 					float w2 = 1.0f - w;
-					p.m_x = w2 * b->m_x + p.m_x;
-					p.m_y = w2 * b->m_y + p.m_y;
-					p.m_z = w2 * b->m_z + p.m_z;
+					p.x = w2 * b->x + p.x;
+					p.y = w2 * b->y + p.y;
+					p.z = w2 * b->z + p.z;
 					a++;
 					m_Pose.m_Pos = p;
 					m_Pose.m_Velocity = Vector(0.0f, 0.0f, 0.0f);

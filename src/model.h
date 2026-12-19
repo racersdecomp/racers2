@@ -52,12 +52,12 @@ struct cBoundingBox {
 	// cCarBrickManager::InitialiseBody). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
 	void GetExtents(Vector& p_min, Vector& p_max) const  // HELPER-FIT
 	{
-		p_min.m_x = 2147483648.0f;
-		p_min.m_y = 2147483648.0f;
-		p_min.m_z = 2147483648.0f;
-		p_max.m_x = -2147483648.0f;
-		p_max.m_y = -2147483648.0f;
-		p_max.m_z = -2147483648.0f;
+		p_min.x = 2147483648.0f;
+		p_min.y = 2147483648.0f;
+		p_min.z = 2147483648.0f;
+		p_max.x = -2147483648.0f;
+		p_max.y = -2147483648.0f;
+		p_max.z = -2147483648.0f;
 		for (int i = 0; i < 8; i++) {
 			p_min.Min(Corners[i]);
 			p_max.Max(Corners[i]);
@@ -72,8 +72,8 @@ struct cBoundingBox {
 		Vector max;
 		GetExtents(min, max);
 
-		float dx = max.m_x - min.m_x;
-		float dz = max.m_z - min.m_z;
+		float dx = max.x - min.x;
+		float dz = max.z - min.z;
 
 		if (dx < dz) {
 			if (dz > 0.0f && dx / dz > 0.5f) {

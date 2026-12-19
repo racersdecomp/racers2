@@ -69,7 +69,7 @@ void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_spee
 		if (volume >= 0.001f) {
 			p_index--;
 			cSoundInterface::GetSoundSystem(1);
-			m_Voices[p_index]->SetPosition(p_pos->m_x, p_pos->m_y, p_pos->m_z);
+			m_Voices[p_index]->SetPosition(p_pos->x, p_pos->y, p_pos->z);
 			m_Voices[p_index]->SetVol(volume, volume);
 			m_Voices[p_index]->StartSound();
 		}

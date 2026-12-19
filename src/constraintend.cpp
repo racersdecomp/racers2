@@ -109,13 +109,13 @@ void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 	}
 
 	float invMass = body->InvMass;
-	p_out.m_x = invMass * body->F.m_x;
-	p_out.m_y = invMass * body->F.m_y;
-	p_out.m_z = invMass * body->F.m_z;
+	p_out.x = invMass * body->F.x;
+	p_out.y = invMass * body->F.y;
+	p_out.z = invMass * body->F.z;
 	Vector offset = m_WorldRelPos;
-	p_out.m_x = m_AccelVec.m_x + p_out.m_x;
-	p_out.m_y = m_AccelVec.m_y + p_out.m_y;
-	p_out.m_z = m_AccelVec.m_z + p_out.m_z;
+	p_out.x = m_AccelVec.x + p_out.x;
+	p_out.y = m_AccelVec.y + p_out.y;
+	p_out.z = m_AccelVec.z + p_out.z;
 
 	Vector alpha = body->T;
 	alpha *= body->InvI;

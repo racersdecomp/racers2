@@ -80,9 +80,9 @@ int cScriptTrigger::UpdateObject(float p_dt)
 		cTriggerPlayerObj* object = player->m_pCurrentMobile;
 		Vector mine = m_Pos;
 		Vector* pos = object->m_MobilePhysics.GetPos();
-		float dx = mine.m_x - pos->m_x;
-		float dy = mine.m_y - pos->m_y;
-		float dz = mine.m_z - pos->m_z;
+		float dx = mine.x - pos->x;
+		float dy = mine.y - pos->y;
+		float dz = mine.z - pos->z;
 		if (!((dx * dx) + (dy * dy) + (dz * dz) < m_RadiusSq)) {
 			inside = 0;
 		}
@@ -163,7 +163,7 @@ void cScriptTrigger::Render()
 		if ((flags.RenderSleep | flags.EditorSleepAll) == 0) {
 			cObject* object = (cObject*) m_pCutscene1->GetTriggerObject();
 			Vector pos = *object->pPhysicsObject->GetPos();
-			pos.m_y = g_unk0x53325c + pos.m_y;
+			pos.y = g_unk0x53325c + pos.y;
 			cParticle* node = cTriggerManager::Instance()->m_pNode;
 			node->GetPosition() = pos;
 			cRenderer* renderer = gpRenderer;

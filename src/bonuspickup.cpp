@@ -77,7 +77,7 @@ void cBonusPickup::InitialiseObject()
 		child->GetControl().SetNoAutoDelete(1);
 
 		Vector tmp = *GetPos();
-		tmp.m_y += 0.5f;
+		tmp.y += 0.5f;
 		SetPos(tmp);
 	}
 
@@ -140,7 +140,7 @@ void cBonusPickup::StateActive(float p_time)
 	}
 
 	Vector pos = Pos;
-	pos.m_y = sinf(((g_bobRate * g_pi) * m_BobTime) * 2.0f) * k_unk0x534484 + pos.m_y;
+	pos.y = sinf(((g_bobRate * g_pi) * m_BobTime) * 2.0f) * k_unk0x534484 + pos.y;
 	m_pPickupModel->SetPos(pos);
 }
 
@@ -158,10 +158,10 @@ void cBonusPickup::StateInAir(float p_time)
 	float t = m_FlightTime * g_spinRate;
 	Vector pos = m_FlightStart;
 	Vector vel = m_FlightDelta;
-	vel.m_x = vel.m_x * t;
-	vel.m_y = vel.m_y * t;
-	vel.m_z = vel.m_z * t;
-	vel.m_y = sinf(t * g_pi) * k_unk0x53448c + vel.m_y;
+	vel.x = vel.x * t;
+	vel.y = vel.y * t;
+	vel.z = vel.z * t;
+	vel.y = sinf(t * g_pi) * k_unk0x53448c + vel.y;
 	pos += vel;
 	m_pPickupModel->SetPos(pos);
 }
@@ -209,25 +209,25 @@ int cBonusPickup::UpdatePhysics()
 {
 	int result = cMobilePhysics::StandardUpdatePhysics();
 
-	float lo = m_BoundsMin.m_x + 3.0f;
-	if (lo > Pos.m_x) {
-		Pos.m_x = lo;
+	float lo = m_BoundsMin.x + 3.0f;
+	if (lo > Pos.x) {
+		Pos.x = lo;
 	}
 	else {
-		float hi = m_BoundsMax.m_x - 3.0f;
-		if (hi < Pos.m_x) {
-			Pos.m_x = hi;
+		float hi = m_BoundsMax.x - 3.0f;
+		if (hi < Pos.x) {
+			Pos.x = hi;
 		}
 	}
 
-	lo = m_BoundsMin.m_z + 3.0f;
-	if (lo > Pos.m_z) {
-		Pos.m_z = lo;
+	lo = m_BoundsMin.z + 3.0f;
+	if (lo > Pos.z) {
+		Pos.z = lo;
 	}
 	else {
-		float hi = m_BoundsMax.m_z - 3.0f;
-		if (hi < Pos.m_z) {
-			Pos.m_z = hi;
+		float hi = m_BoundsMax.z - 3.0f;
+		if (hi < Pos.z) {
+			Pos.z = hi;
 		}
 	}
 

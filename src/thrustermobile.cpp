@@ -108,9 +108,9 @@ void cThrusterMobile::ShutDownObject()
 int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 {
 	Vector zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	zero.x = 0.0f;
+	zero.y = 0.0f;
+	zero.z = 0.0f;
 	p_out = zero;
 	cModel* model = pRenderObject->pModel;
 	int count = model->pDetailLevels->NumRenderGroups;
@@ -138,9 +138,9 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 			if (n > 0) {
 				do {
 					Vector* v = verts->GetVector();
-					p_out.m_x = p_out.m_x + v->m_x;
-					p_out.m_y = v->m_y + p_out.m_y;
-					p_out.m_z = v->m_z + p_out.m_z;
+					p_out.x = p_out.x + v->x;
+					p_out.y = v->y + p_out.y;
+					p_out.z = v->z + p_out.z;
 					verts->SetNextVertex();
 					left--;
 				} while (left != 0);
@@ -149,9 +149,9 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 			verts->Close(0);
 			gpRenderer->GetMaterial(mesh->Material)->m_Transparency = 2.0f;
 			float scale = 1.0f / (float) n;
-			p_out.m_x = scale * p_out.m_x;
-			p_out.m_y = scale * p_out.m_y;
-			p_out.m_z = scale * p_out.m_z;
+			p_out.x = scale * p_out.x;
+			p_out.y = scale * p_out.y;
+			p_out.z = scale * p_out.z;
 			return 1;
 		}
 	}

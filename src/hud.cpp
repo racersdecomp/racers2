@@ -1329,15 +1329,15 @@ void cHUD::UpdateCPArrow(float p_time)
 			Vector axis;
 			axis.Set(targetMatrix.m[0][2], targetMatrix.m[1][2], targetMatrix.m[2][2]);
 			if (delta.Dot(axis) < 0.0f) {
-				axis.m_x = -axis.m_x;
-				axis.m_y = -axis.m_y;
-				axis.m_z = -axis.m_z;
+				axis.x = -axis.x;
+				axis.y = -axis.y;
+				axis.z = -axis.z;
 			}
-			alignment = (view.m_z * axis.m_z + view.m_y * axis.m_y) + view.m_x * axis.m_x;
+			alignment = (view.z * axis.z + view.y * axis.y) + view.x * axis.x;
 		}
 		else {
 			limit = 0.65f;
-			alignment = (view.m_z * delta.m_z + view.m_y * delta.m_y) + view.m_x * delta.m_x;
+			alignment = (view.z * delta.z + view.y * delta.y) + view.x * delta.x;
 		}
 		if (alignment < limit) {
 			wanted = tHUDArrowAtCar;
@@ -1372,23 +1372,23 @@ void cHUD::UpdateCPArrow(float p_time)
 		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
 			arrowPos.Set(camMatrix.m[0][2], 0.0f, camMatrix.m[2][2]);
 			if (gpRaceData->GameType == tGameTypeSplitScreen) {
-				arrowPos.m_x = arrowPos.m_x * 12.0f;
-				arrowPos.m_z = arrowPos.m_z * 12.0f;
+				arrowPos.x = arrowPos.x * 12.0f;
+				arrowPos.z = arrowPos.z * 12.0f;
 			}
 			else {
-				arrowPos.m_x = arrowPos.m_x * 25.0f;
-				arrowPos.m_z = arrowPos.m_z * 25.0f;
+				arrowPos.x = arrowPos.x * 25.0f;
+				arrowPos.z = arrowPos.z * 25.0f;
 			}
-			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
-			arrowPos.m_y = camPos.m_y;
+			arrowPos.x = camPos.x + arrowPos.x;
+			arrowPos.y = camPos.y;
 		}
 		else {
 			arrowPos *= camMatrix;
-			float cy = camPos.m_y;
-			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
-			arrowPos.m_y = cy + arrowPos.m_y;
+			float cy = camPos.y;
+			arrowPos.x = camPos.x + arrowPos.x;
+			arrowPos.y = cy + arrowPos.y;
 		}
-		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
+		arrowPos.z = camPos.z + arrowPos.z;
 
 		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
 			up = Vector(0.0f, 1.0f, 0.0f);
@@ -1396,24 +1396,24 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			up.Set(camMatrix.m[0][1], camMatrix.m[1][1], camMatrix.m[2][1]);
 		}
-		float dx2 = delta.m_x;
-		float dy2 = delta.m_y;
-		float dz2 = delta.m_z;
+		float dx2 = delta.x;
+		float dy2 = delta.y;
+		float dz2 = delta.z;
 		// PAREN: SUMWALK layers on y and z (x87 term and operand order)
-		float along = dx2 * up.m_x + (dy2 * up.m_y) + (dz2 * up.m_z);
+		float along = dx2 * up.x + (dy2 * up.y) + (dz2 * up.z);
 		Vector offset = up;
 		forward = delta;
 		offset *= along;
 		forward -= offset;
-		if ((forward.m_x * forward.m_x + forward.m_z * forward.m_z) + forward.m_y * forward.m_y > 0.001f) {
+		if ((forward.x * forward.x + forward.z * forward.z) + forward.y * forward.y > 0.001f) {
 			forward.Normalise();
 		}
 		else {
 			forward.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
 		}
-		right.m_z = forward.m_y * up.m_x - forward.m_x * up.m_y;
-		right.m_x = forward.m_z * up.m_y - forward.m_y * up.m_z;
-		right.m_y = forward.m_x * up.m_z - forward.m_z * up.m_x;
+		right.z = forward.y * up.x - forward.x * up.y;
+		right.x = forward.z * up.y - forward.y * up.z;
+		right.y = forward.x * up.z - forward.z * up.x;
 	}
 	else if (state == tHUDArrowAtTarget) {
 		bobSize = g_unk0x530750;
@@ -1423,20 +1423,20 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			arrowPos = CPArrowCPOffset2;
 			arrowPos *= targetMatrix;
-			arrowPos.m_x = targetPos.m_x + arrowPos.m_x;
-			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
-			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
+			arrowPos.x = targetPos.x + arrowPos.x;
+			arrowPos.y = targetPos.y + arrowPos.y;
+			arrowPos.z = targetPos.z + arrowPos.z;
 		}
 		up.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
-		up.m_y = 0.0f;
-		if (up.m_z * up.m_z + up.m_x * up.m_x > 0.001f) {
+		up.y = 0.0f;
+		if (up.z * up.z + up.x * up.x > 0.001f) {
 			up.Normalise();
 		}
 		else {
 			up = Vector(0.0f, 0.0f, 1.0f);
 		}
 		forward = Vector(0.0f, -1.0f, 0.0f);
-		right = Vector(up.m_z, 0.0f, -up.m_x);
+		right = Vector(up.z, 0.0f, -up.x);
 	}
 	else {
 		bob = 0;
@@ -1454,10 +1454,10 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			ChaseOffset(&view, gpRaceData->ViewportSetup);
 			view *= camMatrix;
-			float vx0 = view.m_x;
-			view.m_x = camPos.m_x + vx0;
-			view.m_y = camPos.m_y + view.m_y;
-			view.m_z = camPos.m_z + view.m_z;
+			float vx0 = view.x;
+			view.x = camPos.x + vx0;
+			view.y = camPos.y + view.y;
+			view.z = camPos.z + view.z;
 		}
 		arrowPos = *pCPArrow->GetPos();
 		if (changed) {
@@ -1485,14 +1485,14 @@ void cHUD::UpdateCPArrow(float p_time)
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
 		forward -= *pCPArrow->GetPos();
-		forward.m_y = 0.0f;
-		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x > 0.001f) {
+		forward.y = 0.0f;
+		if (forward.z * forward.z + forward.x * forward.x > 0.001f) {
 			forward.Normalise();
 		}
 		else {
 			forward = Vector(0.0f, 0.0f, 1.0f);
 		}
-		right = Vector(forward.m_z, 0.0f, -forward.m_x);
+		right = Vector(forward.z, 0.0f, -forward.x);
 	}
 
 	Matrix orientation;
@@ -1505,16 +1505,16 @@ void cHUD::UpdateCPArrow(float p_time)
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		Vector offset;
-		offset.m_x = 0.0f;
-		offset.m_y = 0.0f;
+		offset.x = 0.0f;
+		offset.y = 0.0f;
 		ArrowTimer = g_unk0x530748 * p_time + ArrowTimer;
-		offset.m_z = sinf(ArrowTimer) * bobSize;
+		offset.z = sinf(ArrowTimer) * bobSize;
 		Matrix bobMatrix;
 		bobMatrix = rotation;
 		offset *= bobMatrix;
-		arrowPos.m_x = offset.m_x + arrowPos.m_x;
-		arrowPos.m_y = offset.m_y + arrowPos.m_y;
-		arrowPos.m_z = offset.m_z + arrowPos.m_z;
+		arrowPos.x = offset.x + arrowPos.x;
+		arrowPos.y = offset.y + arrowPos.y;
+		arrowPos.z = offset.z + arrowPos.z;
 	}
 	pCPArrow->SetPos(arrowPos);
 	pCPArrow->SetRot(rotation);
@@ -1968,11 +1968,11 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_di
 		transposed.Transpose(*(*pCamera).GetMatrix());
 		Vector local = delta;
 		local *= transposed;
-		if (fabs(local.m_z) >= g_unk0x530938) {
-			float inverse = 1.0f / local.m_z;
-			float x = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatMirrorMode)) ? local.m_x * -1.0f : local.m_x;
+		if (fabs(local.z) >= g_unk0x530938) {
+			float inverse = 1.0f / local.z;
+			float x = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatMirrorMode)) ? local.x * -1.0f : local.x;
 			p_screen.m_X = x * m_ScreenProjectionScaleX * inverse + 0.5f;
-			p_screen.m_Y = 0.5f - local.m_y * m_ScreenProjectionScaleY * inverse;
+			p_screen.m_Y = 0.5f - local.y * m_ScreenProjectionScaleY * inverse;
 			float dist = delta.GetLength();
 			p_distance = dist;
 			return 1;

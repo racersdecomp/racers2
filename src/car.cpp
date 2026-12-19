@@ -39,22 +39,22 @@ inline cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		Matrix rot;
 		rot = desc->m_Body.InitAtomPhys.Q;
 		place.InitAtomPhys.Pos *= rot;
-		place.InitAtomPhys.Pos.m_x += desc->m_Body.InitAtomPhys.Pos.m_x;
-		place.InitAtomPhys.Pos.m_y += desc->m_Body.InitAtomPhys.Pos.m_y;
-		place.InitAtomPhys.Pos.m_z += desc->m_Body.InitAtomPhys.Pos.m_z;
+		place.InitAtomPhys.Pos.x += desc->m_Body.InitAtomPhys.Pos.x;
+		place.InitAtomPhys.Pos.y += desc->m_Body.InitAtomPhys.Pos.y;
+		place.InitAtomPhys.Pos.z += desc->m_Body.InitAtomPhys.Pos.z;
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
 		sInitGeneralMobile head(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0);
 		sInitWheel d(head, Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 		if (i < 2) {
-			d.m_ControlFactors.m_x = 1.0f;
-			d.m_ControlFactors.m_y = 0.0f;
-			d.m_ControlFactors.m_z = 0.0f;
+			d.m_ControlFactors.x = 1.0f;
+			d.m_ControlFactors.y = 0.0f;
+			d.m_ControlFactors.z = 0.0f;
 		}
 		else {
-			d.m_ControlFactors.m_x = 0.0f;
-			d.m_ControlFactors.m_y = 1.0f;
-			d.m_ControlFactors.m_z = 4.0f;
+			d.m_ControlFactors.x = 0.0f;
+			d.m_ControlFactors.y = 1.0f;
+			d.m_ControlFactors.z = 4.0f;
 		}
 
 		cWheel* wheel = new cWheel(&d);

@@ -27,9 +27,9 @@ inline void operator delete(void*, void*) {}
 struct sInitWheel : public sInitGeneralMobile {
 	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_suspensionAxis, const Vector& p_axleAxis) : sInitGeneralMobile(p_head)
 	{
-		m_ControlFactors.m_x = 0.0f;
-		m_ControlFactors.m_y = 0.0f;
-		m_ControlFactors.m_z = 0.0f;
+		m_ControlFactors.x = 0.0f;
+		m_ControlFactors.y = 0.0f;
+		m_ControlFactors.z = 0.0f;
 		m_Radius = 0.375f;
 		m_SpringStiffness = 50000.0f;
 		m_Damping = 7000.0f;

@@ -59,7 +59,7 @@ int cForceContact::UpdatePhysics()
 		GetWorldPositionDiff(sep);
 		dir = &m_unk0xc0;
 		// the grouping of the terms below matters: regrouping changes race behaviour
-		scale = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
+		scale = ((sep.y * dir->y) + (sep.z * dir->z)) + (sep.x * dir->x);
 	}
 	if (scale < 0.0f) {
 		return 0;
@@ -72,7 +72,7 @@ int cForceContact::UpdatePhysics()
 	// UNSURE-REF: reference local reproduces original order; author intent unverified. Reading the normal through
 	// its own reference gives this sum the z, y, x term order.
 	const Vector& normalDir = m_unk0xc0;
-	float v = (rel.m_x * normalDir.m_x) + (rel.m_y * normalDir.m_y) + (rel.m_z * normalDir.m_z);
+	float v = (rel.x * normalDir.x) + (rel.y * normalDir.y) + (rel.z * normalDir.z);
 	Vector normal;
 	normal = normalDir;
 	normal *= v;
@@ -81,7 +81,7 @@ int cForceContact::UpdatePhysics()
 	if (v < cPassiveForceObject::m_MaxContactNormalSpeed) {
 		Vector accel;
 		GetWorldAccelDiff(accel);
-		float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
+		float along = (accel.y * dir->y + accel.z * dir->z) + accel.x * dir->x;
 		if (along < 0.0f) {
 			push = *dir;
 			push *= -along;
@@ -118,9 +118,9 @@ int cForceContact::UpdatePhysics()
 	float lengthSq = rel.GetLengthSquared();
 	if (lengthSq >= 0.001f) {
 		// FP-A1: scale is defined inside its first use (fld st(0); fmul [rel.x])
-		rel.m_x *= (scale = sqrtf(impulse->GetLengthSquared() / lengthSq) * mass0);
-		rel.m_y *= scale;
-		rel.m_z *= scale;
+		rel.x *= (scale = sqrtf(impulse->GetLengthSquared() / lengthSq) * mass0);
+		rel.y *= scale;
+		rel.z *= scale;
 		*impulse -= rel;
 	}
 	ApplyForce(0);

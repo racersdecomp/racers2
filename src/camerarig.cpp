@@ -320,9 +320,9 @@ void cScriptActor::SetOrientation(const Quaternion& p_rot)
 	m_pOwner->SetRot(p_rot);
 
 	Vector forward;
-	forward.m_x = 0.0f;
-	forward.m_y = 0.0f;
-	forward.m_z = 1.0f;
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
 	Matrix matrix;
 	matrix = p_rot;
 	forward *= matrix;

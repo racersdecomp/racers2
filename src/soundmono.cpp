@@ -294,9 +294,9 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 				ObjectGetPositionVector(listener->m_pObject, &listenerPos);
 			}
 
-			pos.m_x = pos.m_x - listenerPos.m_x;
-			pos.m_y = pos.m_y - listenerPos.m_y;
-			pos.m_z = pos.m_z - listenerPos.m_z;
+			pos.x = pos.x - listenerPos.x;
+			pos.y = pos.y - listenerPos.y;
+			pos.z = pos.z - listenerPos.z;
 
 			float ratio = (s_unk0x537048 - pos.Magnitude()) * 0.005f;
 

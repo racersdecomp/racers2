@@ -169,9 +169,9 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				cBGRA orange(0xffff4000);
 				cBGRA yellow(0xffffff00);
 				Vector up;
-				up.m_x = 0;
-				up.m_y = 1.0f;
-				up.m_z = 0;
+				up.x = 0;
+				up.y = 1.0f;
+				up.z = 0;
 				gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateBlastRing(up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, &model->Pos);
 				cBGRA spark(0xffffff00);
 				gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateScreenFlash(spark, &pos, 2.0f, 500.0f);
@@ -225,7 +225,7 @@ void cWeaponShockwave::Render()
 	if (m_State == tWeaponStateInUse && m_SubState != tShockwavePhaseStart) {
 		Vector raw = m_pOwnerRacer->GetCurrentMobile()->pRenderObject->Pos;
 		Vector top = raw;
-		top.m_y = raw.m_y + 1.0f;
+		top.y = raw.y + 1.0f;
 
 		for (int i = 0; i < 6; i++) {
 			float scale = FMUL(FADD(FMUL(FMUL(m_RingRadius[i], 0.0125f), 0.5f), 0.5f), 30.0f);
@@ -356,17 +356,17 @@ void cShockwaveRing::FillRingVertexBuffer(cVertexBuffer* p_vb, float p_radius, f
 		uv.U = 0.0f;
 		for (int i = 0x21; i != 0; i--) {
 			Vector pos;
-			pos.m_x = SineLookup(p_angle) * p_radius;
+			pos.x = SineLookup(p_angle) * p_radius;
 			int j = p_angle + 0x40;
 			if (j > 0xff) {
 				j -= 0x100;
 			}
 
-			pos.m_z = SineLookup(j) * p_radius;
+			pos.z = SineLookup(j) * p_radius;
 			uv.V = 0.0f;
 			float y = p_height;
 			for (int layer = 3; layer != 0; layer--) {
-				pos.m_y = y;
+				pos.y = y;
 				p_vb->SetVector(pos);
 				p_vb->SetTextureCoord(0, uv);
 				p_vb->SetNextVertex();
@@ -424,9 +424,9 @@ float cWeaponShockwave::CalculateRingColour(float p_dist)
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
 static inline void ShockScale(Vector& p_v, const float& p_s)
 {
-	p_v.m_x *= p_s;
-	p_v.m_y *= p_s;
-	p_v.m_z *= p_s;
+	p_v.x *= p_s;
+	p_v.y *= p_s;
+	p_v.z *= p_s;
 }
 
 // FUNCTION: LEGORACERS2 0x48ae20
@@ -450,9 +450,9 @@ void cShockwaveParticles::Initialise(float p_a, float p_b)
 		float a = gRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float b = gRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float speed = gRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
-		v.m_x = FMUL(sinf(b), sinf(a)) * speed;
-		v.m_y = -(cosf(b) * speed);
-		v.m_z = FMUL(sinf(b), cosf(a)) * speed;
+		v.x = FMUL(sinf(b), sinf(a)) * speed;
+		v.y = -(cosf(b) * speed);
+		v.z = FMUL(sinf(b), cosf(a)) * speed;
 		*(Vector*) node->UserFloats = v;
 		node->SetColour(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
@@ -497,7 +497,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			colors[corner] *= fade;
 		}
 
-		m_Rotation.m_y = m_Rotation.m_y + m_SpinRate;
+		m_Rotation.y = m_Rotation.y + m_SpinRate;
 		m_SpinRate = m_SpinRate + 0.0025f;
 		Matrix rot;
 		rot.RotAnglesToMatrix(m_Rotation);
@@ -511,9 +511,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			cParticle* node = nodes[i];
 			Vector* rel = (Vector*) node->UserFloats;
 			*rel -= node->GetVelocity();
-			node->GetPosition().m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
-			node->GetPosition().m_y = rel->m_y;
-			node->GetPosition().m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
+			node->GetPosition().x = axisX.y * rel->y + (axisX.x * rel->x + rel->z * axisX.z);
+			node->GetPosition().y = rel->y;
+			node->GetPosition().z = axisZ.y * rel->y + (axisZ.x * rel->x + (axisZ.z * rel->z));
 			nodes[i]->Colour = colors[i & 3];
 		}
 

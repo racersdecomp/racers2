@@ -71,9 +71,9 @@ void cLegoNormalRacer::InitialiseObject()
 		strcpy(name, Name.Name);
 		strcat(name, " Car");
 		Vector pos;
-		pos.m_x = 0.0f;
-		pos.m_y = 0.0f;
-		pos.m_z = 7.0f;
+		pos.x = 0.0f;
+		pos.y = 0.0f;
+		pos.z = 7.0f;
 		cObject* car = cLegoCar::CreateALegoCar(this, name, pos);
 		m_pCar = (cLegoCar*) car;
 		m_pCurrentMobile = (cGeneralMobile*) car;
@@ -134,9 +134,9 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		Vector* dst = &m_Position;
 		Vector* pos = mover->GetPos();
 		*dst = *pos;
-		dst->m_x = m_PositionOffset.m_x + dst->m_x;
-		dst->m_y = m_PositionOffset.m_y + dst->m_y;
-		dst->m_z = m_PositionOffset.m_z + dst->m_z;
+		dst->x = m_PositionOffset.x + dst->x;
+		dst->y = m_PositionOffset.y + dst->y;
+		dst->z = m_PositionOffset.z + dst->z;
 		mover = m_pMiniFig->m_pBody;
 		Quaternion* dstRot = &m_Orientation;
 		Quaternion* rot = mover->GetRot();
@@ -149,9 +149,9 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		Vector* dst = &m_Position;
 		Vector* pos = mover->GetPos();
 		*dst = *pos;
-		dst->m_x = m_PositionOffset.m_x + dst->m_x;
-		dst->m_y = m_PositionOffset.m_y + dst->m_y;
-		dst->m_z = m_PositionOffset.m_z + dst->m_z;
+		dst->x = m_PositionOffset.x + dst->x;
+		dst->y = m_PositionOffset.y + dst->y;
+		dst->z = m_PositionOffset.z + dst->z;
 		mover = m_pCar;
 		Quaternion* dstRot = &m_Orientation;
 		Quaternion* rot = mover->GetRot();
@@ -219,20 +219,20 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			Matrix m;
 			m = *GetOrientation();
 			Vector aim;
-			aim.m_x = 0.0f;
-			aim.m_y = -0.39f;
-			aim.m_z = 0.91f;
+			aim.x = 0.0f;
+			aim.y = -0.39f;
+			aim.z = 0.91f;
 			Vector pos;
-			pos.m_x = 0.0f;
-			pos.m_y = 0.0f;
-			pos.m_z = 3.0f;
+			pos.x = 0.0f;
+			pos.y = 0.0f;
+			pos.z = 3.0f;
 			aim *= m;
 			m_pHeadlight->SetDirection(aim);
 			pos *= m;
 			Vector* base = GetPosition();
-			pos.m_x = pos.m_x + base->m_x;
-			pos.m_y = pos.m_y + base->m_y;
-			pos.m_z = pos.m_z + base->m_z;
+			pos.x = pos.x + base->x;
+			pos.y = pos.y + base->y;
+			pos.z = pos.z + base->z;
 			m_pHeadlight->m_Position = pos;
 			m_pHeadlight->SetLightInfo();
 			m_pHeadlight->SwitchLight(lit);
@@ -289,9 +289,9 @@ void cLegoNormalRacer::SetPosition(const Vector& p_pos, int p_b)
 		Vector* dst = &m_Position;
 		Vector* pos = m_pCar->GetPos();
 		*dst = *pos;
-		dst->m_x = m_PositionOffset.m_x + dst->m_x;
-		dst->m_y = m_PositionOffset.m_y + dst->m_y;
-		dst->m_z = m_PositionOffset.m_z + dst->m_z;
+		dst->x = m_PositionOffset.x + dst->x;
+		dst->y = m_PositionOffset.y + dst->y;
+		dst->z = m_PositionOffset.z + dst->z;
 	}
 }
 
@@ -433,7 +433,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				case 1: {
 					Vector vel = car->GetVel();
 					vel *= 0.5f;
-					vel.m_y += 20.0f;
+					vel.y += 20.0f;
 					car->SetVelocity(vel);
 					m_HitTimer = m_HitTimer + 2.0f;
 					m_RacerFlags |= 2;
@@ -455,10 +455,10 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				Vector vel = car->GetVel();
 				car->DamageCar(p_b);
 				m_pCar->m_pRacer->TriggerShield(0.0f);
-				vel.m_x = vel.m_x * 0.5f;
+				vel.x = vel.x * 0.5f;
 				cLegoCar* body = m_pCar;
-				vel.m_y = (p_b + p_b) + vel.m_y;
-				vel.m_z = vel.m_z * 0.5f;
+				vel.y = (p_b + p_b) + vel.y;
+				vel.z = vel.z * 0.5f;
 				m_HitTimer = m_HitTimer + 2.0f;
 				body->SetVelocity(vel);
 				return;
@@ -471,10 +471,10 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				p_b = p_b * 0.029297162f;
 				car->DamageCar(p_b * 0.1f);
 				m_pCar->m_pRacer->TriggerShield(0.0f);
-				vel.m_x = vel.m_x * 0.5f;
+				vel.x = vel.x * 0.5f;
 				cLegoCar* body = m_pCar;
-				vel.m_y = (p_b + p_b) + vel.m_y;
-				vel.m_z = vel.m_z * 0.5f;
+				vel.y = (p_b + p_b) + vel.y;
+				vel.z = vel.z * 0.5f;
 				m_HitTimer = m_HitTimer + 2.0f;
 				body->SetVelocity(vel);
 				return;
@@ -486,10 +486,10 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				Vector vel = car->GetVel();
 				car->DamageCar(k_unk0x5317f8);
 				m_pCar->m_pRacer->TriggerShield(0.0f);
-				vel.m_x = vel.m_x * 0.5f;
+				vel.x = vel.x * 0.5f;
 				cLegoCar* body = m_pCar;
-				vel.m_z = vel.m_z * 0.5f;
-				vel.m_y = vel.m_y + 20.0f;
+				vel.z = vel.z * 0.5f;
+				vel.y = vel.y + 20.0f;
 				body->SetVelocity(vel);
 				m_HitTimer = m_HitTimer + 2.0f;
 				m_RacerFlags |= 2;

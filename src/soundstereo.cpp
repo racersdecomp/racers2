@@ -202,31 +202,31 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				ObjectGetOrientMat(listener->m_pObject, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
-				local.m_x = Dot(&delta, &axis[0]);
-				local.m_y = Dot(&delta, &axis[1]);
-				local.m_z = Dot(&delta, &axis[2]);
+				local.x = Dot(&delta, &axis[0]);
+				local.y = Dot(&delta, &axis[1]);
+				local.z = Dot(&delta, &axis[2]);
 				delta = local;
 
-				float pan = local.m_x;
+				float pan = local.x;
 
 				if (pan != 0.0f) {
 					float length = delta.Magnitude();
 
 					if (length != 0.0f) {
 						float scale;
-						delta.m_x *= (scale = 1.0f / length);
-						delta.m_y *= scale;
-						delta.m_z *= scale;
+						delta.x *= (scale = 1.0f / length);
+						delta.y *= scale;
+						delta.z *= scale;
 					}
 
-					pan = delta.m_x;
+					pan = delta.x;
 				}
 
 				buffer->SetPan((long) (fabsf(pan) * pan * 10000.0f));
 
-				pos.m_x = pos.m_x - listenerPos.m_x;
-				pos.m_y = pos.m_y - listenerPos.m_y;
-				pos.m_z = pos.m_z - listenerPos.m_z;
+				pos.x = pos.x - listenerPos.x;
+				pos.y = pos.y - listenerPos.y;
+				pos.z = pos.z - listenerPos.z;
 
 				float dist = pos.Magnitude();
 				float range = p_sound->m_minDistance + p_sound->m_maxDistance;

@@ -10,12 +10,12 @@
 // FUNCTION: LEGORACERS2 0x47b230
 cEffectWind::cEffectWind()
 {
-	m_WindVel.m_x = 0;
-	m_WindVel.m_y = 0;
-	m_WindVel.m_z = 0;
-	m_WindDelta.m_x = 0;
-	m_WindDelta.m_y = 0;
-	m_WindDelta.m_z = 0;
+	m_WindVel.x = 0;
+	m_WindVel.y = 0;
+	m_WindVel.z = 0;
+	m_WindDelta.x = 0;
+	m_WindDelta.y = 0;
+	m_WindDelta.z = 0;
 	m_Strength = 5.0f;
 	m_Swirl = 0.5f;
 	m_TimeBeforeChange = 0;
@@ -36,9 +36,9 @@ void cEffectWind::Update()
 		m_TimeBeforeChange = FUN_inline_NonCriticalScaled(m_Swirl) + 0.3f;
 	}
 	else {
-		m_WindVel.m_x = m_WindDelta.m_x * 0.1f + m_WindVel.m_x;
-		m_WindVel.m_y = m_WindDelta.m_y * 0.1f + m_WindVel.m_y;
-		m_WindVel.m_z = m_WindDelta.m_z * 0.1f + m_WindVel.m_z;
+		m_WindVel.x = m_WindDelta.x * 0.1f + m_WindVel.x;
+		m_WindVel.y = m_WindDelta.y * 0.1f + m_WindVel.y;
+		m_WindVel.z = m_WindDelta.z * 0.1f + m_WindVel.z;
 	}
 }
 
@@ -48,11 +48,11 @@ Vector* cEffectWind::GetGust(float p_scale)
 	float scale = p_scale * 0.003f;
 	Vector v;
 	float rx = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
-	v.m_x = (rx + rx) - scale;
+	v.x = (rx + rx) - scale;
 	float ry = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
-	v.m_y = (ry + ry) - scale;
+	v.y = (ry + ry) - scale;
 	float rz = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * scale;
-	v.m_z = (rz + rz) - scale;
+	v.z = (rz + rz) - scale;
 	m_Gust = v;
 	return &m_Gust;
 }

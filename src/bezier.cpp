@@ -25,9 +25,9 @@ float Factorial(int p_n)
 void GetBezierPoint(const Vector* p_points, int p_count, float p_t, Vector& p_out)
 {
 	Vector zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	zero.x = 0.0f;
+	zero.y = 0.0f;
+	zero.z = 0.0f;
 	int degree = p_count - 1;
 	p_out = zero;
 	for (int i = 0; i < degree + 1; i++) {
@@ -40,8 +40,8 @@ void GetBezierPoint(const Vector* p_points, int p_count, float p_t, Vector& p_ou
 		// `coef * A * B` is reordered by c2 to (coef * B) * A (rule FP-A2, res1; fp2 FP-P2).
 		float w = coef * powf(p_t, i);
 		w = w * powf(1.0f - p_t, degree - i);
-		p_out.m_x = w * p_points[i].m_x + p_out.m_x;
-		p_out.m_y = w * p_points[i].m_y + p_out.m_y;
-		p_out.m_z = w * p_points[i].m_z + p_out.m_z;
+		p_out.x = w * p_points[i].x + p_out.x;
+		p_out.y = w * p_points[i].y + p_out.y;
+		p_out.z = w * p_points[i].z + p_out.z;
 	}
 }

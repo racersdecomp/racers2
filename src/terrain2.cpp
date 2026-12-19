@@ -44,7 +44,7 @@ cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	cAtomPhysics::SetRot(p_desc->m_Placement.Q);
 
 	m_Scale = p_desc->m_Scale;
-	m_invScale = Vector(1.0f / m_Scale.m_x, 1.0f / m_Scale.m_y, 1.0f / m_Scale.m_z);
+	m_invScale = Vector(1.0f / m_Scale.x, 1.0f / m_Scale.y, 1.0f / m_Scale.z);
 	m_TilesX = p_desc->m_TilesX;
 	m_TilesY = p_desc->m_TilesY;
 	m_TileCount = m_TilesY * m_TilesX;
@@ -196,11 +196,11 @@ void cTerrain2::InitialiseObject()
 				}
 			}
 
-			float sy = m_Scale.m_y;
+			float sy = m_Scale.y;
 			float scaleY = g_terrain2HeightScale * sy;
 			m_BaseScale = m_Scale;
-			m_Scale.m_y = scaleY;
-			m_invScale.m_y = 1.0f / scaleY;
+			m_Scale.y = scaleY;
+			m_invScale.y = 1.0f / scaleY;
 			ApplyOffsetHeights();
 
 			Vector normal;
@@ -210,9 +210,9 @@ void cTerrain2::InitialiseObject()
 					CalcSurfaceNormal(normal, x, y);
 					normal *= 127.0f;
 					sHMapPoint* point = GetPoint(x, y);
-					point->m_NormalX = (char) (int) normal.m_x;
-					point->m_NormalY = (char) (int) normal.m_y;
-					point->m_NormalZ = (char) (int) normal.m_z;
+					point->m_NormalX = (char) (int) normal.x;
+					point->m_NormalY = (char) (int) normal.y;
+					point->m_NormalZ = (char) (int) normal.z;
 				}
 			}
 
@@ -263,16 +263,16 @@ void cTerrain2::InitialiseObject()
 			WriteTerrainData();
 		}
 
-		m_invTileSizeX = 1.0f / ((float) (m_TileW - 1) * m_Scale.m_x);
-		m_invTileSizeZ = 1.0f / ((float) (m_TileH - 1) * m_Scale.m_z);
+		m_invTileSizeX = 1.0f / ((float) (m_TileW - 1) * m_Scale.x);
+		m_invTileSizeZ = 1.0f / ((float) (m_TileH - 1) * m_Scale.z);
 		m_Matrix.Transpose(*cObject::pPhysicsObject->GetRotationMat());
-		m_Offset.m_y = 0.0f;
-		m_Offset.m_x = (float) (m_TileW - 1) * m_TilesX * m_Scale.m_x * 0.5f;
-		m_Offset.m_z = (float) (m_TileH - 1) * m_TilesY * m_Scale.m_z * 0.5f;
+		m_Offset.y = 0.0f;
+		m_Offset.x = (float) (m_TileW - 1) * m_TilesX * m_Scale.x * 0.5f;
+		m_Offset.z = (float) (m_TileH - 1) * m_TilesY * m_Scale.z * 0.5f;
 
 		Quaternion* rot = cObject::pPhysicsObject->GetQuaternion();
 		float w = rot->R;
-		int axisAligned = (w == 1.0f && AbsBits(-rot->V.m_x) <= 0.0001f && AbsBits(-rot->V.m_y) <= 0.0001f && AbsBits(-rot->V.m_z) <= 0.0001f) ? 1 : 0;
+		int axisAligned = (w == 1.0f && AbsBits(-rot->V.x) <= 0.0001f && AbsBits(-rot->V.y) <= 0.0001f && AbsBits(-rot->V.z) <= 0.0001f) ? 1 : 0;
 
 		m_Rotated = (axisAligned == 0);
 		if (m_Rotated == 1) {
@@ -431,11 +431,11 @@ void cTerrain2::CalcSurfaceNormal(Vector& p_out, int p_x, int p_y)
 	int dz = down - up;
 	int dx = right - left;
 	// The edge along x is built before the edge along z (the order affects the cross product's load order).
-	Vector edgeX(m_Scale.m_x + m_Scale.m_x, (float) dx * m_Scale.m_y, 0.0f);
-	Vector edgeZ(0.0f, (float) dz * m_Scale.m_y, m_Scale.m_z + m_Scale.m_z);
+	Vector edgeX(m_Scale.x + m_Scale.x, (float) dx * m_Scale.y, 0.0f);
+	Vector edgeZ(0.0f, (float) dz * m_Scale.y, m_Scale.z + m_Scale.z);
 	p_out.Cross(edgeZ, edgeX);
 	p_out.Normalise();
-	if (p_out.m_y < 0.0f) {
+	if (p_out.y < 0.0f) {
 		Fatal("Negative y?");
 	}
 }
@@ -888,9 +888,9 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					GetVertexPos(x, z, point->m_Height, pos);
 					vb->SetVector(pos);
 					Vector normal;
-					normal.m_x = (float) point->m_NormalX * 127.0f;
-					normal.m_y = (float) point->m_NormalY * 127.0f;
-					normal.m_z = (float) point->m_NormalZ * 127.0f;
+					normal.x = (float) point->m_NormalX * 127.0f;
+					normal.y = (float) point->m_NormalY * 127.0f;
+					normal.z = (float) point->m_NormalZ * 127.0f;
 					normal.Normalise();
 					vb->SetNormal(normal);
 					cTextureUV uv;
@@ -932,12 +932,12 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4ca630
 void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_height, Vector& p_out)
 {
-	p_out.m_x = (float) (p_x - (m_Width >> 1));
-	p_out.m_z = (float) (p_y - (m_Height >> 1));
-	p_out.m_y = (float) p_height;
-	p_out.m_x = m_Scale.m_x * p_out.m_x;
-	p_out.m_y = (float) p_height * m_Scale.m_y;
-	p_out.m_z = m_Scale.m_z * p_out.m_z;
+	p_out.x = (float) (p_x - (m_Width >> 1));
+	p_out.z = (float) (p_y - (m_Height >> 1));
+	p_out.y = (float) p_height;
+	p_out.x = m_Scale.x * p_out.x;
+	p_out.y = (float) p_height * m_Scale.y;
+	p_out.z = m_Scale.z * p_out.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4ca6a0
@@ -1002,27 +1002,27 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	p_height = mip->m_Height;
 	p_out->m_pCursor = p_out->m_pData;
 	if (p_level == -1) {
-		*p_out->GetVector() = Vector((float) originX * m_Scale.m_x, (float) mip->m_pData[0].m_Height * m_Scale.m_y, (float) originZ * m_Scale.m_z);
+		*p_out->GetVector() = Vector((float) originX * m_Scale.x, (float) mip->m_pData[0].m_Height * m_Scale.y, (float) originZ * m_Scale.z);
 		p_out->m_pCursor += p_out->m_Stride;
 
 		*p_out->GetVector() = Vector(
-			(float) (originX - 1 + p_width) * m_Scale.m_x,
-			(float) mip->m_pData[p_width - 1].m_Height * m_Scale.m_y,
-			(float) originZ * m_Scale.m_z
+			(float) (originX - 1 + p_width) * m_Scale.x,
+			(float) mip->m_pData[p_width - 1].m_Height * m_Scale.y,
+			(float) originZ * m_Scale.z
 		);
 		p_out->m_pCursor += p_out->m_Stride;
 
 		*p_out->GetVector() = Vector(
-			(float) originX * m_Scale.m_x,
-			(float) mip->m_pData[(p_height - 1) * p_width].m_Height * m_Scale.m_y,
-			(float) (p_height - 1 + originZ) * m_Scale.m_z
+			(float) originX * m_Scale.x,
+			(float) mip->m_pData[(p_height - 1) * p_width].m_Height * m_Scale.y,
+			(float) (p_height - 1 + originZ) * m_Scale.z
 		);
 		p_out->m_pCursor += p_out->m_Stride;
 
 		*p_out->GetVector() = Vector(
-			(float) (p_width - 1 + originX) * m_Scale.m_x,
-			(float) mip->m_pData[p_height * p_width - 1].m_Height * m_Scale.m_y,
-			(float) (p_height - 1 + originZ) * m_Scale.m_z
+			(float) (p_width - 1 + originX) * m_Scale.x,
+			(float) mip->m_pData[p_height * p_width - 1].m_Height * m_Scale.y,
+			(float) (p_height - 1 + originZ) * m_Scale.z
 		);
 		return;
 	}
@@ -1030,7 +1030,7 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	for (int z = 0; z < p_height; z++) {
 		for (int x = 0; x < p_width; x++, points++) {
 			unsigned short height = points->m_Height;
-			*p_out->GetVector() = Vector((float) ((x << level) + originX) * m_Scale.m_x, (float) height * m_Scale.m_y, (float) ((z << level) + originZ) * m_Scale.m_z);
+			*p_out->GetVector() = Vector((float) ((x << level) + originX) * m_Scale.x, (float) height * m_Scale.y, (float) ((z << level) + originZ) * m_Scale.z);
 			p_out->m_pCursor += p_out->m_Stride;
 		}
 	}
@@ -1341,7 +1341,7 @@ void cTerrain2::SetupMipDists()
 			diagonal = len;
 		}
 
-		d.m_y = 0.0f;
+		d.y = 0.0f;
 		len = d.GetLength();
 		if (flat < len) {
 			flat = len;
@@ -1361,7 +1361,7 @@ const float g_terrain2Base = 68.0f;
 // FUNCTION: LEGORACERS2 0x4cb530
 void cTerrain2::SetupDynamicMipDists()
 {
-	float size = gpRenderer->GetProjectedSize(max(m_Scale.m_x, m_Scale.m_z), 1.0f);
+	float size = gpRenderer->GetProjectedSize(max(m_Scale.x, m_Scale.z), 1.0f);
 	int detail = gpRenderer->DetailLevel;
 	float scale;
 	if (detail >= 8) {
@@ -1420,9 +1420,9 @@ void cTerrain2::GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector&
 {
 	Vector local = p_pos;
 	Vector* origin = cObject::pPhysicsObject->GetPos();
-	local.m_x = local.m_x - origin->m_x;
-	local.m_y = local.m_y - origin->m_y;
-	local.m_z = local.m_z - origin->m_z;
+	local.x = local.x - origin->x;
+	local.y = local.y - origin->y;
+	local.z = local.z - origin->z;
 	local.TransposedMatMul(*cObject::pPhysicsObject->GetMatrix());
 	int xMin, zMin, xMax, zMax;
 	if (GetTerrainCoverage(local, p_radius, xMin, zMin, xMax, zMax) != 0) {
@@ -1709,7 +1709,7 @@ void cTerrain2::WriteTerrainData()
 	file.Write(&m_numTexLayers, 4);
 	file.Write(&m_Width, 4);
 	file.Write(&m_Height, 4);
-	float ratio = m_Scale.m_y / m_BaseScale.m_y;
+	float ratio = m_Scale.y / m_BaseScale.y;
 	file.Write(&ratio, 4);
 	file.Write(&m_numMips, 4);
 	file.Write(&m_numLodLevels, 4);
@@ -1821,8 +1821,8 @@ void cTerrain2::ReadTerrainData()
 	float ratio;
 	file.Read(&ratio, 4, 1);
 	m_BaseScale = m_Scale;
-	m_Scale.m_y = ratio * m_Scale.m_y;
-	m_invScale.m_y = 1.0f / m_Scale.m_y;
+	m_Scale.y = ratio * m_Scale.y;
+	m_invScale.y = 1.0f / m_Scale.y;
 	file.Read(&m_numMips, 4, 1);
 	file.Read(&m_numLodLevels, 4, 1);
 	file.Read(&m_numEdgeMips, 4, 1);

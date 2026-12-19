@@ -28,14 +28,14 @@ void ObjectGetPositionVector(cObject* p_object, Vector* p_out)
 {
 	if (ObjectHasPhysics(p_object)) {
 		Vector pos = *p_object->pPhysicsObject->GetPos();
-		p_out->m_x = pos.m_x;
-		p_out->m_y = pos.m_y;
-		p_out->m_z = pos.m_z;
+		p_out->x = pos.x;
+		p_out->y = pos.y;
+		p_out->z = pos.z;
 	}
 	else {
-		p_out->m_x = 0;
-		p_out->m_y = 0;
-		p_out->m_z = 0;
+		p_out->x = 0;
+		p_out->y = 0;
+		p_out->z = 0;
 	}
 }
 
@@ -52,15 +52,15 @@ void ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z
 {
 	if (p_object) {
 		Matrix m = *p_object->pPhysicsObject->GetMatrix();
-		p_x->m_x = m.Get(0);
-		p_x->m_y = m.Get(3);
-		p_x->m_z = m.Get(6);
-		p_y->m_x = m.Get(1);
-		p_y->m_y = m.Get(4);
-		p_y->m_z = m.Get(7);
-		p_z->m_x = m.Get(2);
-		p_z->m_y = m.Get(5);
-		p_z->m_z = m.Get(8);
+		p_x->x = m.Get(0);
+		p_x->y = m.Get(3);
+		p_x->z = m.Get(6);
+		p_y->x = m.Get(1);
+		p_y->y = m.Get(4);
+		p_y->z = m.Get(7);
+		p_z->x = m.Get(2);
+		p_z->y = m.Get(5);
+		p_z->z = m.Get(8);
 	}
 }
 

@@ -133,9 +133,9 @@ void cStartLights::Render()
 
 			for (; normal < end; normal++) {
 				Vector* point = normal + 6;
-				float planeDist = (pos->m_x - point->m_x) * normal->m_x;
-				planeDist += (pos->m_y - point->m_y) * normal->m_y;
-				planeDist += (pos->m_z - point->m_z) * normal->m_z;
+				float planeDist = (pos->x - point->x) * normal->x;
+				planeDist += (pos->y - point->y) * normal->y;
+				planeDist += (pos->z - point->z) * normal->z;
 				if (planeDist <= -10.0f) {
 					return;
 				}
@@ -183,9 +183,9 @@ void cStartLights::Shutdown()
 void cStartLights::SetupLights()
 {
 	Vector ofs;
-	ofs.m_x = 0.0f;
-	ofs.m_y = 0.3f;
-	ofs.m_z = -2.6f;
+	ofs.x = 0.0f;
+	ofs.y = 0.3f;
+	ofs.z = -2.6f;
 
 	int tex = m_pOwner->m_FlareTexture;
 	sRaceData* game = gpRaceData;
@@ -201,24 +201,24 @@ void cStartLights::SetupLights()
 	for (i = 0, node = m_Nodes; i < m_Count; i++, node++) {
 		Vector pos = ofs;
 		if (i & 1) {
-			pos.m_y = ofs.m_y - 0.6f;
+			pos.y = ofs.y - 0.6f;
 		}
 		else {
-			pos.m_y = ofs.m_y + 0.6f;
+			pos.y = ofs.y + 0.6f;
 		}
 
 		if (i < 2) {
-			pos.m_x = pos.m_x - 2.0f;
+			pos.x = pos.x - 2.0f;
 		}
 
 		if (i > 3) {
-			pos.m_x = pos.m_x + 2.0f;
+			pos.x = pos.x + 2.0f;
 		}
 
 		pos *= matrix;
-		pos.m_x = gateCentre.m_x + pos.m_x;
-		pos.m_y = gateCentre.m_y + pos.m_y;
-		pos.m_z = gateCentre.m_z + pos.m_z;
+		pos.x = gateCentre.x + pos.x;
+		pos.y = gateCentre.y + pos.y;
+		pos.z = gateCentre.z + pos.z;
 
 		if (*node) {
 			(*node)->Colour = cBGRA(0, 0, 0, 0);
@@ -371,15 +371,15 @@ void cStartLightsManager::Begin(int p_a)
 
 			Matrix matrix = *m_pStartCheckPoint->cObject::pPhysicsObject->GetMatrix();
 			Vector offset;
-			offset.m_x = 0.0f;
-			offset.m_y = 0.1f;
-			offset.m_z = -2.0f;
+			offset.x = 0.0f;
+			offset.y = 0.1f;
+			offset.z = -2.0f;
 			offset *= matrix;
 
 			Vector* gateCentre = &m_pStartCheckPoint->GetGateCentre();
-			offset.m_x = offset.m_x + gateCentre->m_x;
-			offset.m_y = offset.m_y + gateCentre->m_y;
-			offset.m_z = offset.m_z + gateCentre->m_z;
+			offset.x = offset.x + gateCentre->x;
+			offset.y = offset.y + gateCentre->y;
+			offset.z = offset.z + gateCentre->z;
 			m_pLightSource->m_Position = offset;
 			m_pLightSource->SetLightInfo();
 

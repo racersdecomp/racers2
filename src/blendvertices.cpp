@@ -80,9 +80,9 @@ void cRenderSkin::ProcessBlendVertices()
 		sSkinInfluence* inf = &vertex->m_Inf[0];
 		Matrix& r = rots[inf->m_Bone];
 		Vector& t = trans[inf->m_Bone];
-		out.m_x = (r.Get(0) * inf->m_X) + (r.Get(1) * inf->m_Y) + (r.Get(2) * inf->m_Z) + t.m_x;
-		out.m_y = (r.Get(3) * inf->m_X) + (r.Get(4) * inf->m_Y) + (r.Get(5) * inf->m_Z) + t.m_y;
-		out.m_z = (r.Get(6) * inf->m_X) + (r.Get(7) * inf->m_Y) + (r.Get(8) * inf->m_Z) + t.m_z;
+		out.x = (r.Get(0) * inf->m_X) + (r.Get(1) * inf->m_Y) + (r.Get(2) * inf->m_Z) + t.x;
+		out.y = (r.Get(3) * inf->m_X) + (r.Get(4) * inf->m_Y) + (r.Get(5) * inf->m_Z) + t.y;
+		out.z = (r.Get(6) * inf->m_X) + (r.Get(7) * inf->m_Y) + (r.Get(8) * inf->m_Z) + t.z;
 		if (vertex->m_Count > 1) {
 			float w = (float) inf->m_Weight * 0.00390625f;
 			out *= w;
@@ -92,9 +92,9 @@ void cRenderSkin::ProcessBlendVertices()
 				Matrix& cr = rots[index];
 				Vector& ct = trans[index];
 				Vector v;
-				v.m_x = (cr.Get(0) * inf->m_X) + (cr.Get(1) * inf->m_Y) + (cr.Get(2) * inf->m_Z) + ct.m_x;
-				v.m_y = (cr.Get(3) * inf->m_X) + (cr.Get(4) * inf->m_Y) + (cr.Get(5) * inf->m_Z) + ct.m_y;
-				v.m_z = (cr.Get(6) * inf->m_X) + (cr.Get(7) * inf->m_Y) + (cr.Get(8) * inf->m_Z) + ct.m_z;
+				v.x = (cr.Get(0) * inf->m_X) + (cr.Get(1) * inf->m_Y) + (cr.Get(2) * inf->m_Z) + ct.x;
+				v.y = (cr.Get(3) * inf->m_X) + (cr.Get(4) * inf->m_Y) + (cr.Get(5) * inf->m_Z) + ct.y;
+				v.z = (cr.Get(6) * inf->m_X) + (cr.Get(7) * inf->m_Y) + (cr.Get(8) * inf->m_Z) + ct.z;
 				w = (float) inf->m_Weight * 0.00390625f;
 				out.AddScaled(v, w);
 			}

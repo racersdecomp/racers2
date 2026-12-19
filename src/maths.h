@@ -27,9 +27,9 @@ struct Vector {
 	// FUNCTION: LEGORACERS2 0x404100
 	Vector(float p_x, float p_y, float p_z)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
+		x = p_x;
+		y = p_y;
+		z = p_z;
 	}
 	// The one inline dot product (DOT-NESTED-SHARE, dotvis1/dotland1). Its out-of-line copy is emitted after its
 	// first caller in hud.cpp; it is called where its nested share (GetLength -> GetLengthSquared -> Dot) or the
@@ -37,7 +37,7 @@ struct Vector {
 	// FUNCTION: LEGORACERS2 0x431ef0
 	float Dot(const Vector& p_other) const
 	{
-		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+		return (p_other.x * x) + (p_other.y * y) + (p_other.z * z);
 	}
 	float Normalise();                                             // normalise, returns the old length
 	float Magnitude() const; // length (out of line, double sqrt; sound unit). UNSURE-NAME
@@ -54,25 +54,25 @@ struct Vector {
 	// FUNCTION: LEGORACERS2 0x43d1d0
 	Vector& operator*=(float p_s)
 	{
-		m_x *= p_s;
-		m_y *= p_s;
-		m_z *= p_s;
+		x *= p_s;
+		y *= p_s;
+		z *= p_s;
 		return *this;
 	}
 	// FUNCTION: LEGORACERS2 0x43d200
 	Vector& operator+=(const Vector& p_other)
 	{
-		m_x += p_other.m_x;
-		m_y += p_other.m_y;
-		m_z += p_other.m_z;
+		x += p_other.x;
+		y += p_other.y;
+		z += p_other.z;
 		return *this;
 	}
 	// FUNCTION: LEGORACERS2 0x43d230
 	Vector& operator-=(const Vector& p_other)
 	{
-		m_x -= p_other.m_x;
-		m_y -= p_other.m_y;
-		m_z -= p_other.m_z;
+		x -= p_other.x;
+		y -= p_other.y;
+		z -= p_other.z;
 		return *this;
 	}
 	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
@@ -84,25 +84,25 @@ struct Vector {
 	Vector operator-(const Vector& p_other) const
 	{
 		Vector r;
-		r.m_x = m_x - p_other.m_x;
-		r.m_y = m_y - p_other.m_y;
-		r.m_z = m_z - p_other.m_z;
+		r.x = x - p_other.x;
+		r.y = y - p_other.y;
+		r.z = z - p_other.z;
 		return r;
 	}
 	// this += p_v * p_s (the add-scaled triple; was a file-local twin in nine units, vec2; op65: also animtrack's
 	// float-array accumulate and bloodhound's p += d + d, which is AddScaled(d, 2.0f) byte for byte).
 	void AddScaled(const Vector& p_v, float p_s)
 	{
-		m_x = p_s * p_v.m_x + m_x;
-		m_y = p_s * p_v.m_y + m_y;
-		m_z = p_s * p_v.m_z + m_z;
+		x = p_s * p_v.x + x;
+		y = p_s * p_v.y + y;
+		z = p_s * p_v.z + z;
 	}
 	// this = p_v * p_s (scaled copy; was MbScaled / LinkScale / SkelScale, vec2). UNSURE-NAME
 	void SetScaled(const Vector& p_v, float p_s)
 	{
-		m_x = p_s * p_v.m_x;
-		m_y = p_s * p_v.m_y;
-		m_z = p_s * p_v.m_z;
+		x = p_s * p_v.x;
+		y = p_s * p_v.y;
+		z = p_s * p_v.z;
 	}
 	// |this - p_v|^2 (was GateDistSq / SdDistSq, vec2). UNSURE-NAME
 	float DistanceSquared(const Vector& p_v) const
@@ -119,35 +119,35 @@ struct Vector {
 	// FUNCTION: LEGORACERS2 0x43f1c0
 	void Min(const Vector& p_other)
 	{
-		if (m_x > p_other.m_x) {
-			m_x = p_other.m_x;
+		if (x > p_other.x) {
+			x = p_other.x;
 		}
-		if (m_y > p_other.m_y) {
-			m_y = p_other.m_y;
+		if (y > p_other.y) {
+			y = p_other.y;
 		}
-		if (m_z > p_other.m_z) {
-			m_z = p_other.m_z;
+		if (z > p_other.z) {
+			z = p_other.z;
 		}
 	}
 	// FUNCTION: LEGORACERS2 0x43f200
 	void Max(const Vector& p_other)
 	{
-		if (m_x < p_other.m_x) {
-			m_x = p_other.m_x;
+		if (x < p_other.x) {
+			x = p_other.x;
 		}
-		if (m_y < p_other.m_y) {
-			m_y = p_other.m_y;
+		if (y < p_other.y) {
+			y = p_other.y;
 		}
-		if (m_z < p_other.m_z) {
-			m_z = p_other.m_z;
+		if (z < p_other.z) {
+			z = p_other.z;
 		}
 	}
 	// UNSURE-NAME
 	void Set(float p_x, float p_y, float p_z)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
+		x = p_x;
+		y = p_y;
+		z = p_z;
 	}
 	// PS2 Vector::GetLengthSquared() const (inline). The sum is unparenthesised: VC6 /O2 groups the chain
 	// differently per call site, which the old order-pinned twins (Zyx/Xyz/Xzy) stood in for.
@@ -163,17 +163,17 @@ struct Vector {
 	// FUNCTION: LEGORACERS2 0x4d5be0
 	Vector& Cross(const Vector& p_a, const Vector& p_b)
 	{
-		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-		float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
-		m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-		m_x = x;
-		m_y = y;
+		float crossX = (p_a.y * p_b.z) - (p_a.z * p_b.y);
+		float crossY = (p_a.z * p_b.x) - (p_a.x * p_b.z);
+		z = (p_a.x * p_b.y) - (p_a.y * p_b.x);
+		x = crossX;
+		y = crossY;
 		return *this;
 	}
 
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
+	float x; // 0x00
+	float y; // 0x04
+	float z; // 0x08
 	void PlaneProjection(Vector& p_a, Vector& p_b, Vector& p_c, int p_axis); // PS2, unreferenced (no PC code) (hdr28)
 };
 
@@ -192,9 +192,9 @@ struct Quaternion {
 	// UNSURE-NAME
 	Quaternion& Add(const Quaternion& p_other)
 	{
-		V.m_x = p_other.V.m_x + V.m_x;
-		V.m_y = p_other.V.m_y + V.m_y;
-		V.m_z = p_other.V.m_z + V.m_z;
+		V.x = p_other.V.x + V.x;
+		V.y = p_other.V.y + V.y;
+		V.z = p_other.V.z + V.z;
 		R = p_other.R + R;
 		return *this;
 	}
@@ -212,16 +212,16 @@ struct Quaternion {
 	// the copy of R onto itself stays, as in the original). UNSURE-NAME
 	void Scale(float p_s)
 	{
-		V.m_x *= p_s;
-		V.m_y *= p_s;
-		V.m_z *= p_s;
+		V.x *= p_s;
+		V.y *= p_s;
+		V.z *= p_s;
 		R *= p_s;
 	}
 	Quaternion& SetConjugate(const Quaternion& p_in)
 	{
-		V.m_x = -p_in.V.m_x;
-		V.m_y = -p_in.V.m_y;
-		V.m_z = -p_in.V.m_z;
+		V.x = -p_in.V.x;
+		V.y = -p_in.V.y;
+		V.z = -p_in.V.z;
 		R = p_in.R;
 		return *this;
 	}
@@ -272,9 +272,9 @@ public:
 	void SetElement(int p_row, int p_col, float p_v) { m[p_row][p_col] = p_v; }
 	void SetColumn(int p_col, const Vector& p_v)
 	{
-		SetElement(0, p_col, p_v.m_x);
-		SetElement(1, p_col, p_v.m_y);
-		SetElement(2, p_col, p_v.m_z);
+		SetElement(0, p_col, p_v.x);
+		SetElement(1, p_col, p_v.y);
+		SetElement(2, p_col, p_v.z);
 	}
 	Vector GetColumn(int p_col) const { return Vector(m[0][p_col], m[1][p_col], m[2][p_col]); }
 

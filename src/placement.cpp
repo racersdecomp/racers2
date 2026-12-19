@@ -7,9 +7,9 @@
 // FUNCTION: LEGORACERS2 0x4f50e0
 scPhysics::scPhysics()
 {
-	m_Pos.m_x = 0.0f;
-	m_Pos.m_y = 0.0f;
-	m_Pos.m_z = 0.0f;
+	m_Pos.x = 0.0f;
+	m_Pos.y = 0.0f;
+	m_Pos.z = 0.0f;
 
 	unsigned int j = 0;
 	unsigned int i = 0;

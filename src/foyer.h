@@ -31,9 +31,9 @@ class cFoyerStartPos;
 struct sFoyerVec3Zero : public Vector {
 	sFoyerVec3Zero()
 	{
-		m_x = 0;
-		m_y = 0;
-		m_z = 0;
+		x = 0;
+		y = 0;
+		z = 0;
 	}
 	void operator=(const Vector& p_other)
 	{

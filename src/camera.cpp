@@ -161,8 +161,8 @@ void cCamera::Use()
 float cCamera::GetZOrder(const Vector* p_point)
 {
 	const Vector* pos = GetPos();
-	return (p_point->m_z - pos->m_z) * ZDirection.m_z + (p_point->m_y - pos->m_y) * ZDirection.m_y +
-		   (p_point->m_x - pos->m_x) * ZDirection.m_x;
+	return (p_point->z - pos->z) * ZDirection.z + (p_point->y - pos->y) * ZDirection.y +
+		   (p_point->x - pos->x) * ZDirection.x;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba3b0
@@ -228,9 +228,9 @@ void cCamera::SetCameraActive()
 		Vector point = local->Positions[i];
 		normal *= matrix;
 		point *= matrix;
-		point.m_x += RenderPos.m_x;
-		point.m_y += RenderPos.m_y;
-		point.m_z += RenderPos.m_z;
+		point.x += RenderPos.x;
+		point.y += RenderPos.y;
+		point.z += RenderPos.z;
 		world->Normals[i] = normal;
 		world->Positions[i] = point;
 	}
@@ -248,9 +248,9 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	const Quaternion* rot = &p_rot;
 	Vector pos = p_pos;
-	pos.m_x += m_ShakeDelta.m_x;
-	pos.m_y += m_ShakeDelta.m_y;
-	pos.m_z += m_ShakeDelta.m_z;
+	pos.x += m_ShakeDelta.x;
+	pos.y += m_ShakeDelta.y;
+	pos.z += m_ShakeDelta.z;
 
 	Matrix matrix;
 	matrix = *rot;
@@ -344,12 +344,12 @@ int cCamera::CameraOnPole(cAtomPhysics* p_target)
 	// Written per component like the lines below (the Mul helper's three no-code float entries moved the
 	// 81-entry scheduling window cut, Q25).
 	Vector pos;
-	pos.m_x = dir.m_x * back;
-	pos.m_y = dir.m_y * back;
-	pos.m_z = dir.m_z * back;
-	pos.m_x += up.m_x * height;
-	pos.m_y += up.m_y * height;
-	pos.m_z += up.m_z * height;
+	pos.x = dir.x * back;
+	pos.y = dir.y * back;
+	pos.z = dir.z * back;
+	pos.x += up.x * height;
+	pos.y += up.y * height;
+	pos.z += up.z * height;
 	pos += *p_target->GetPos();
 	SetPos(pos);
 	SetRot(*p_target->GetRot());
@@ -375,15 +375,15 @@ int cCamera::CameraBackAbove(cAtomPhysics* p_target)
 	GetBackAndAboveParams(&back, &height);
 
 	Vector pos;
-	pos.m_x = dir.m_x * back;
-	pos.m_y = dir.m_y * back;
-	pos.m_z = dir.m_z * back;
+	pos.x = dir.x * back;
+	pos.y = dir.y * back;
+	pos.z = dir.z * back;
 	pos.AddScaled(Vector(0.0f, 1.0f, 0.0f), height);
 	pos += *p_target->GetPos();
 	SetPos(pos);
 
 	Vector look = *p_target->GetPos();
-	look.m_y += 0.8f;
+	look.y += 0.8f;
 	const Quaternion& current = *GetRot(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Quaternion rot = current;
 	rot.CreateLineOfSightOri(look, *GetPos(), Vector(0.0f, 1.0f, 0.0f), 0);
@@ -426,8 +426,8 @@ int cCamera::FlyCamera()
 	pos.AddScaled(dir, speed);
 	SetPos(pos);
 
-	RotAngles.m_y -= yaw;
-	RotAngles.m_x += pitch;
+	RotAngles.y -= yaw;
+	RotAngles.x += pitch;
 
 	Matrix euler;
 	euler.RotAnglesToMatrix(RotAngles);
@@ -450,9 +450,9 @@ int cCamera::PointAtObjectFromHost(cAtomPhysics* p_other, cAtomPhysics* p_target
 		Matrix matrix;
 		matrix = *p_other->GetRot();
 		offset *= matrix;
-		pos.m_x = pos.m_x + offset.m_x;
-		pos.m_y += offset.m_y;
-		pos.m_z += offset.m_z;
+		pos.x = pos.x + offset.x;
+		pos.y += offset.y;
+		pos.z += offset.z;
 	}
 
 	SetPos(pos);

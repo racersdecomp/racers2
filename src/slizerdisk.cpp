@@ -191,9 +191,9 @@ void cWeaponSlizer::UseWeapon()
 // UNSURE-NAME file-local helper (writing it out at the site does not reproduce the code).
 static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c) // HELPER-FIT
 {
-	p_out.m_x = p_m->Get(p_c);
-	p_out.m_y = p_m->Get(p_c + 3);
-	p_out.m_z = p_m->Get(p_c + 6);
+	p_out.x = p_m->Get(p_c);
+	p_out.y = p_m->Get(p_c + 3);
+	p_out.z = p_m->Get(p_c + 6);
 }
 
 // FUNCTION: LEGORACERS2 0x48bb00
@@ -328,16 +328,16 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		}
 		m_SpinAngle = (g_slizerSpinRate * g_pi * m_SpinPhase) * 2.0f;
 		Vector* dir = &m_Up;
-		m_Up.m_x = MADD((m_TargetUp.m_x - m_Up.m_x) * p_time, 10.0f, m_Up.m_x);
-		m_Up.m_y = MADD((m_TargetUp.m_y - m_Up.m_y) * p_time, 10.0f, m_Up.m_y);
-		m_Up.m_z = MADD((m_TargetUp.m_z - m_Up.m_z) * p_time, 10.0f, m_Up.m_z);
+		m_Up.x = MADD((m_TargetUp.x - m_Up.x) * p_time, 10.0f, m_Up.x);
+		m_Up.y = MADD((m_TargetUp.y - m_Up.y) * p_time, 10.0f, m_Up.y);
+		m_Up.z = MADD((m_TargetUp.z - m_Up.z) * p_time, 10.0f, m_Up.z);
 		dir->Normalise();
 		float s = (float) sin(m_SpinAngle);
 		float c = (float) cos(m_SpinAngle);
 		Vector w;
-		w.m_z = -(s * dir->m_y);
-		w.m_x = c * dir->m_y;
-		w.m_y = (s * dir->m_z) - (c * dir->m_x);
+		w.z = -(s * dir->y);
+		w.x = c * dir->y;
+		w.y = (s * dir->z) - (c * dir->x);
 		w.Normalise();
 		Matrix mat;
 		Vector side;
@@ -443,9 +443,9 @@ int cWeaponSlizer::PreparePhysics()
 			bodyPos.Normalise();
 			// The scale is assigned inside its first use: c2 keeps the assignment'push value on the FPU stack
 			// (`fld [m]; fld st(0); fmul [bodyPos.x]`) instead of reading the local back (res1, x87 rule FP-A1).
-			m_TargetVel.m_x = bodyPos.m_x * (push = m_Speed);
-			m_TargetVel.m_y = bodyPos.m_y * push;
-			m_TargetVel.m_z = bodyPos.m_z * push;
+			m_TargetVel.x = bodyPos.x * (push = m_Speed);
+			m_TargetVel.y = bodyPos.y * push;
+			m_TargetVel.z = bodyPos.z * push;
 			return 1;
 		}
 		m_TargetVel = Vel;
@@ -550,18 +550,18 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		fwd.Set(mat.m[0][2], mat.m[1][2], mat.m[2][2]);
 		Vector pos = Pos;
 		node->m_userInts[3] = 1;
-		pos.m_y -= 0.5f;
+		pos.y -= 0.5f;
 		pos += fwd;
 		node->GetPosition() = pos;
-		fwd.m_y += 0.81525f;
+		fwd.y += 0.81525f;
 		node->GetVelocity() = fwd;
 		node->UserFloats[0] = g_slizerParticleSize;
 		node->UserFloats[1] = 1.0f;
 	}
 	Vector side;
-	side.m_z = up.m_x * Vel.m_y - up.m_y * Vel.m_x;
-	side.m_x = up.m_y * Vel.m_z - up.m_z * Vel.m_y;
-	side.m_y = up.m_z * Vel.m_x - up.m_x * Vel.m_z;
+	side.z = up.x * Vel.y - up.y * Vel.x;
+	side.x = up.y * Vel.z - up.z * Vel.y;
+	side.y = up.z * Vel.x - up.x * Vel.z;
 	side.Normalise();
 	side *= 1.8f;
 	trail->m_Pos = Pos;
@@ -588,9 +588,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			float step = p_time * 4.0f;
 			Vector move = node->GetVelocity();
 			move *= step;
-			node->GetPosition().m_x = move.m_x + node->GetPosition().m_x;
-			node->GetPosition().m_y = move.m_y + node->GetPosition().m_y;
-			node->GetPosition().m_z = move.m_z + node->GetPosition().m_z;
+			node->GetPosition().x = move.x + node->GetPosition().x;
+			node->GetPosition().y = move.y + node->GetPosition().y;
+			node->GetPosition().z = move.z + node->GetPosition().z;
 			node->Angle = FloatToInt((256.0f / (g_pi + g_pi)) * (m_SpinAngle * 0.2f)) & 0xff;
 		}
 	}
@@ -610,9 +610,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			t->m_Left = t->m_Pos;
 			t->m_Left -= offset;
 			t->m_Right = t->m_Pos;
-			t->m_Right.m_x = offset.m_x + t->m_Right.m_x;
-			t->m_Right.m_y = offset.m_y + t->m_Right.m_y;
-			t->m_Right.m_z = offset.m_z + t->m_Right.m_z;
+			t->m_Right.x = offset.x + t->m_Right.x;
+			t->m_Right.y = offset.y + t->m_Right.y;
+			t->m_Right.z = offset.z + t->m_Right.z;
 		}
 	}
 }
@@ -709,12 +709,12 @@ int cWeaponSensor::PreventCollisionImpulse(cCollisionInfo* p_contact)
 				Matrix rot;
 				rot = inv;
 				dir *= rot;
-				float dist = AbsBits(dir.m_y);
+				float dist = AbsBits(dir.y);
 				if (m_HitDistance > dist) {
 					m_HitDistance = dist;
 					Vector* n = &m_HitNormal;
 					*n = p_contact->m_Normal;
-					if ((m_SweepDir.m_z * n->m_z) + (m_SweepDir.m_y * n->m_y) + (m_SweepDir.m_x * n->m_x) < 0.0f) {
+					if ((m_SweepDir.z * n->z) + (m_SweepDir.y * n->y) + (m_SweepDir.x * n->x) < 0.0f) {
 						*n *= (-1.0f);
 					}
 				}
@@ -746,7 +746,7 @@ int cWeaponSensor::GetSensorInfo(cCollisionInfo* p_out)
 // Dot product as a macro: the PS2 link map has no Vector dot inline in any translation unit (only GetLength /
 // GetLengthSquared), so dot products were written out or done through a macro. The extra outer parentheses change the
 // x87 scheduling here (DOUBLE-PAREN).
-#define VDOT(a, b) (((a).m_x * (b).m_x) + ((a).m_y * (b).m_y) + ((a).m_z * (b).m_z))
+#define VDOT(a, b) (((a).x * (b).x) + ((a).y * (b).y) + ((a).z * (b).z))
 
 // FUNCTION: LEGORACERS2 0x48d8d0
 void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, const Vector& p_vel)

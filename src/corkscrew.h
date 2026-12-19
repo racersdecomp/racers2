@@ -61,9 +61,9 @@ typedef cWeaponSensor cCorkscrewSensor;
 // a matrix column from three by-value floats (the original copies the columns through the FPU).
 inline void FUN_inline_CorkScale(Vector* p_out, const Vector* p_in, float p_s)
 {
-	p_out->m_x = p_in->m_x * p_s;
-	p_out->m_y = p_in->m_y * p_s;
-	p_out->m_z = p_in->m_z * p_s;
+	p_out->x = p_in->x * p_s;
+	p_out->y = p_in->y * p_s;
+	p_out->z = p_in->z * p_s;
 }
 
 inline void FUN_inline_CorkColumn(Matrix& p_m, int p_c, float p_x, float p_y, float p_z)

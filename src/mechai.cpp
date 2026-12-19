@@ -156,9 +156,9 @@ int cMechAIObject::UpdateObject(float p_time)
 	if (m_Tick & 1) {
 		Matrix* matrix = m_pCar->GetMatrix();
 		Vector dir;
-		dir.m_x = matrix->Get(2);
-		dir.m_y = matrix->Get(5);
-		dir.m_z = matrix->Get(8);
+		dir.x = matrix->Get(2);
+		dir.y = matrix->Get(5);
+		dir.z = matrix->Get(8);
 		m_Vel = m_pCar->GetVel();
 		if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
 			m_pLastSection = m_pSection;
@@ -180,12 +180,12 @@ int cMechAIObject::UpdateObject(float p_time)
 
 	if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
 		float limit = m_pSection->m_SpeedLimit;
-		if (m_pCar->GetPos()->m_y < limit) {
+		if (m_pCar->GetPos()->y < limit) {
 			m_pLastSection = m_pSection;
 			m_LastQuad = m_Quad;
 			m_pSupervisor->FindWhereIAm(&m_pSection, &m_Quad, *m_pCar->GetPos());
 			float limit2 = m_pSection->m_SpeedLimit;
-			if (m_pCar->GetPos()->m_y < limit2 - 100.0f) {
+			if (m_pCar->GetPos()->y < limit2 - 100.0f) {
 				PinkMe();
 			}
 		}
@@ -283,11 +283,11 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 
 	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
-	fwd.m_x = matrix->Get(2);
-	fwd.m_y = matrix->Get(5);
-	fwd.m_z = matrix->Get(8);
-	fwd.m_y = 0.0f;
-	target.m_y = 0.0f;
+	fwd.x = matrix->Get(2);
+	fwd.y = matrix->Get(5);
+	fwd.z = matrix->Get(8);
+	fwd.y = 0.0f;
+	target.y = 0.0f;
 	if (FUN_inline_LenXZ(target) < 0.001f) {
 		target = Vector(0.0f, 0.0f, 1.0f);
 	}
@@ -308,10 +308,10 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_pCar->GetMatrix();
-	fwd.m_x = matrix->Get(0);
-	fwd.m_y = matrix->Get(3);
-	fwd.m_z = matrix->Get(6);
-	fwd.m_y = 0.0f;
+	fwd.x = matrix->Get(0);
+	fwd.y = matrix->Get(3);
+	fwd.z = matrix->Get(6);
+	fwd.y = 0.0f;
 	if (FUN_inline_LenXZ(fwd) < 0.001f) {
 		fwd = Vector(1.0f, 0.0f, 0.0f);
 	}
@@ -325,11 +325,11 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 	if (m_State == tAIStateDriving && quad != 0) {
 		fwd = quad->m_Pos;
 		fwd -= *m_pCar->GetPos();
-		fwd.m_y = 0.0f;
+		fwd.y = 0.0f;
 		Vector qdir = quad->m_Dir;
 		if (m_Forward == 0) {
-			qdir.m_x = -qdir.m_x;
-			qdir.m_z = -qdir.m_z;
+			qdir.x = -qdir.x;
+			qdir.z = -qdir.z;
 		}
 
 		Vector perp;
@@ -425,7 +425,7 @@ void cMechAIObject::Recovering()
 		m_SameQuadTime += (FMUL(cMobilePhysics::DeltaTime, 0.2f));
 		m_Dir = quad->m_Pos;
 		Vector carPos = *m_pCar->GetPos();
-		carPos.m_y -= 4.0f;
+		carPos.y -= 4.0f;
 		m_Dir -= carPos;
 		if (m_Dir.GetLengthSquared() < 0.001f) {
 			m_Dir = Vector(0.0f, 0.0f, 1.0f);
@@ -444,12 +444,12 @@ void cMechAIObject::Recovering()
 			fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 			Vector track;
 			m_pSupervisor->GetAverageCurve(&m_pSection, &m_Quad, *m_pCar->GetPos(), m_Forward, track, 0, fwd);
-			track.m_x = (1.0f - dist) * track.m_x;
-			track.m_y = (1.0f - dist) * track.m_y;
-			track.m_z = (1.0f - dist) * track.m_z;
-			m_Dir.m_x = dist * m_Dir.m_x;
-			m_Dir.m_y = dist * m_Dir.m_y;
-			m_Dir.m_z = dist * m_Dir.m_z;
+			track.x = (1.0f - dist) * track.x;
+			track.y = (1.0f - dist) * track.y;
+			track.z = (1.0f - dist) * track.z;
+			m_Dir.x = dist * m_Dir.x;
+			m_Dir.y = dist * m_Dir.y;
+			m_Dir.z = dist * m_Dir.z;
 			m_Dir += track;
 		}
 	}
@@ -540,9 +540,9 @@ int cMechAIObject::DoObstacleAvoid()
 	float gap = 1.0f - d;
 	tp = *m_pTarget->GetPos();
 	Vector* carPos = m_pCar->GetPos();
-	tp.m_x = tp.m_x - carPos->m_x;
-	tp.m_y = tp.m_y - carPos->m_y;
-	tp.m_z = tp.m_z - carPos->m_z;
+	tp.x = tp.x - carPos->x;
+	tp.y = tp.y - carPos->y;
+	tp.z = tp.z - carPos->z;
 	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
 	fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
@@ -556,9 +556,9 @@ int cMechAIObject::DoObstacleAvoid()
 
 	Vector perp;
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 	perp.Cross(up, tp);
 	perp.Normalise();
 	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
@@ -592,27 +592,27 @@ int cMechAIObject::DoCheckpointInteraction()
 	int result = 0;
 	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
-	fwd.m_x = FUN_inline_MGet(matrix, 0, 2);
-	fwd.m_y = FUN_inline_MGet(matrix, 1, 2);
-	fwd.m_z = FUN_inline_MGet(matrix, 2, 2);
+	fwd.x = FUN_inline_MGet(matrix, 0, 2);
+	fwd.y = FUN_inline_MGet(matrix, 1, 2);
+	fwd.z = FUN_inline_MGet(matrix, 2, 2);
 	Vector diff = *m_pTarget->GetPos();
 	diff -= *m_pCar->GetPos();
 	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 		Matrix* targetMatrix = m_pTarget->GetMatrix();
 		Vector tf;
-		tf.m_x = FUN_inline_MGet(targetMatrix, 0, 2);
-		tf.m_y = FUN_inline_MGet(targetMatrix, 1, 2);
-		tf.m_z = FUN_inline_MGet(targetMatrix, 2, 2);
+		tf.x = FUN_inline_MGet(targetMatrix, 0, 2);
+		tf.y = FUN_inline_MGet(targetMatrix, 1, 2);
+		tf.z = FUN_inline_MGet(targetMatrix, 2, 2);
 		if (m_Forward != 0) {
-			tf.m_x = -tf.m_x;
-			tf.m_y = -tf.m_y;
-			tf.m_z = -tf.m_z;
+			tf.x = -tf.x;
+			tf.y = -tf.y;
+			tf.z = -tf.z;
 		}
 
 		Vector negDiff;
-		negDiff.m_x = -diff.m_x;
-		negDiff.m_y = -diff.m_y;
-		negDiff.m_z = -diff.m_z;
+		negDiff.x = -diff.x;
+		negDiff.y = -diff.y;
+		negDiff.z = -diff.z;
 		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 			Vector tp = *m_pTarget->GetPos();
 			float radius = m_pTarget->pOwner->Radius;
@@ -625,9 +625,9 @@ int cMechAIObject::DoCheckpointInteraction()
 			}
 
 			Vector axis;
-			axis.m_x = 0.0f;
-			axis.m_y = 1.0f;
-			axis.m_z = 0.0f;
+			axis.x = 0.0f;
+			axis.y = 1.0f;
+			axis.z = 0.0f;
 			Vector perp;
 			perp.Cross(axis, diff);
 			perp.Normalise();
@@ -668,19 +668,19 @@ void cMechAIObject::PinkMe()
 		if (gTheGameManager.GameState == tGSRace && m_pSupervisor->m_Count > 0 && m_pSection != 0) {
 			sAIQuadRec* quad = &m_pSection->m_Quads[m_Quad];
 			pos = quad->m_Pos;
-			pos.m_y = pos.m_y + 10.0f;
+			pos.y = pos.y + 10.0f;
 			dir = quad->m_Dir;
 			if (m_Forward == 0) {
-				dir.m_x = -dir.m_x;
-				dir.m_y = -dir.m_y;
-				dir.m_z = -dir.m_z;
+				dir.x = -dir.x;
+				dir.y = -dir.y;
+				dir.z = -dir.z;
 			}
 
 			rot.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 		}
 		else {
 			pos = m_SavedPos;
-			pos.m_y = pos.m_y + 2.0f;
+			pos.y = pos.y + 2.0f;
 			rot = m_SavedRot;
 		}
 	}

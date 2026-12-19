@@ -162,9 +162,9 @@ struct sSunFlareColor : public cBGRA {
 
 inline void MultiplyComponents(Vector& p_a, const Vector& p_b)
 {
-	p_a.m_x *= p_b.m_x;
-	p_a.m_y *= p_b.m_y;
-	p_a.m_z *= p_b.m_z;
+	p_a.x *= p_b.x;
+	p_a.y *= p_b.y;
+	p_a.z *= p_b.z;
 }
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::Render()
@@ -172,9 +172,9 @@ void cSunFlare::Render()
 	if (gpRenderer->DetailLevel >= 5 && gpRenderer->QualityLevel >= 4 && m_Time == 1) {
 		float aspect = (float) gpCurrentCamera->WindowCoords.Height / (float) gpCurrentCamera->WindowCoords.Width;
 		Vector dir;
-		dir.m_x = 0.0f;
-		dir.m_y = 0.0f;
-		dir.m_z = 8192.0f;
+		dir.x = 0.0f;
+		dir.y = 0.0f;
+		dir.z = 8192.0f;
 		cOcclusionDeterminer* occlusion = cOcclusionDeterminer::pOcclusionDeter;
 		// x, y and a third float: the original's frame has it, and the original copies it onto itself after
 		// the * 0.5f / * -0.5f below (not reproduced; the two instructions are the rest of the diff).
@@ -197,11 +197,11 @@ void cSunFlare::Render()
 		}
 		m_Visible = 0;
 
-		if (gpRenderer->TransformAndProject(&dir, &screen.m_x) > 0.0f) {
+		if (gpRenderer->TransformAndProject(&dir, &screen.x) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
-			float edge = 1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y)) * 0.5f;
+			float edge = 1.0f - max(AbsBits(screen.x), AbsBits(screen.y)) * 0.5f;
 			if (edge > 0.0f) {
-				if (gpRenderer->SunIsVisibleAt(screen.m_x, screen.m_y, &m_Visible) == 0) {
+				if (gpRenderer->SunIsVisibleAt(screen.x, screen.y, &m_Visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
 					m_Visible = pCollisionSystem->RayIntersect(*camPos, dir, hit) != 1;
 				}
@@ -211,17 +211,17 @@ void cSunFlare::Render()
 
 				if (m_Fade > 0.0f) {
 					edge = edge * m_Fade;
-					float v = max((1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y))) * m_Fade, 0.0f);
+					float v = max((1.0f - max(AbsBits(screen.x), AbsBits(screen.y))) * m_Fade, 0.0f);
 
 					sSunFlareColor scale;
 					scale = sSunFlareColor((unsigned char) FloatToInt(edge * 255.0f));
 					sSunFlareColor scale2((unsigned char) FloatToInt(v * 255.0f));
 
 					MultiplyComponents(screen, Vector(0.5f, -0.5f, 1.0f));
-					sPoint d((screen.m_x * 0.0625f) + (screen.m_x * 0.0625f), (screen.m_y * 0.0625f) + (screen.m_y * 0.0625f));
-					screen.m_x = screen.m_x + 0.5f;
-					screen.m_y = screen.m_y + 0.5f;
-					pos[0] = sPoint(screen.m_x, screen.m_y);
+					sPoint d((screen.x * 0.0625f) + (screen.x * 0.0625f), (screen.y * 0.0625f) + (screen.y * 0.0625f));
+					screen.x = screen.x + 0.5f;
+					screen.y = screen.y + 0.5f;
+					pos[0] = sPoint(screen.x, screen.y);
 					for (i = 1; i < 21; i++) {
 						pos[i] = pos[i - 1];
 						pos[i] -= d;

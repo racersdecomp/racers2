@@ -18,8 +18,8 @@ const float g_wheelMaxForce = 20000.0f;
 
 // FUNCTION: LEGORACERS2 0x4cc820
 cWheel::cWheel(sInitWheel* p_desc)
-	: cGeneralMobileFadable(9, p_desc), m_SteerFactor(p_desc->m_ControlFactors.m_x), m_BrakeFactor(p_desc->m_ControlFactors.m_y),
-	  m_DriveFactor(p_desc->m_ControlFactors.m_z), m_SuspensionAxis(p_desc->m_SuspensionAxis),
+	: cGeneralMobileFadable(9, p_desc), m_SteerFactor(p_desc->m_ControlFactors.x), m_BrakeFactor(p_desc->m_ControlFactors.y),
+	  m_DriveFactor(p_desc->m_ControlFactors.z), m_SuspensionAxis(p_desc->m_SuspensionAxis),
 	  m_AxleAxis(p_desc->m_AxleAxis), m_Radius(p_desc->m_Radius),
 	  m_SpringStiffness(-p_desc->m_SpringStiffness), m_Damping(-p_desc->m_Damping),
 	  m_RestCompression(p_desc->m_RestCompression), m_Friction(p_desc->m_Friction),
@@ -96,7 +96,7 @@ void cWheel::StoreSpecialContact(cCollisionInfo* contact)
 			SetupContactPoints(contact);
 			m_ContactNormal = contact->m_Normal;
 			m_unk0x258 = contact->m_Depth;
-			float y = m_ContactNormal.m_y;
+			float y = m_ContactNormal.y;
 			if (0.25f <= y) {
 				m_ContactFrame = cAtomPhysics::UniqueFrameID;
 			}
@@ -212,9 +212,9 @@ int cWheel::UpdatePhysics()
 		force = 20000.0f;
 	}
 
-	n.m_x = axis.m_x * force;
-	n.m_y = axis.m_y * force;
-	n.m_z = axis.m_z * force;
+	n.x = axis.x * force;
+	n.y = axis.y * force;
+	n.z = axis.z * force;
 	if (n.Dot(m_ContactNormal) <= 0.0f) {
 		n = Vector(0, 0, 0);
 		force = 0.0f;
@@ -240,9 +240,9 @@ int cWheel::UpdatePhysics()
 	rel += m_RollingVelocity;
 
 	float normalPart = -rel.Dot(m_ContactNormal);
-	rel.m_x = normalPart * m_ContactNormal.m_x + rel.m_x;
-	rel.m_y = normalPart * m_ContactNormal.m_y + rel.m_y;
-	rel.m_z = normalPart * m_ContactNormal.m_z + rel.m_z;
+	rel.x = normalPart * m_ContactNormal.x + rel.x;
+	rel.y = normalPart * m_ContactNormal.y + rel.y;
+	rel.z = normalPart * m_ContactNormal.z + rel.z;
 
 	float slip = rel.GetLength();
 	m_SlipSpeed = slip;
@@ -254,14 +254,14 @@ int cWheel::UpdatePhysics()
 		if (slip < 0.25f) {
 			limit = (slip * 4.0f) * limit;
 		}
-		sideForce.m_x = (limit = limit / slip) * rel.m_x;
-		sideForce.m_y = rel.m_y * limit;
-		sideForce.m_z = rel.m_z * limit;
+		sideForce.x = (limit = limit / slip) * rel.x;
+		sideForce.y = rel.y * limit;
+		sideForce.z = rel.z * limit;
 		torque = -(spinAxis.Dot(sideForce) * m_Radius);
 	}
 
 	Vector local = m_Ends[1 - other].m_Local;
-	local.m_y = local.m_y * m_ContactHeightScale;
+	local.y = local.y * m_ContactHeightScale;
 	m_Ends[1 - other].m_Local = local;
 	cMaterialPoint* own = &m_Ends[1 - other];
 	own->CacheWorldRelPos();
@@ -274,9 +274,9 @@ int cWheel::UpdatePhysics()
 	if (limit > 1.0f) {
 		limit = 1.0f;
 	}
-	sideForce.m_x = sideForce.m_x * limit;
-	sideForce.m_y = sideForce.m_y * limit;
-	sideForce.m_z = limit * sideForce.m_z;
+	sideForce.x = sideForce.x * limit;
+	sideForce.y = sideForce.y * limit;
+	sideForce.z = limit * sideForce.z;
 
 	if (m_InContact) {
 		m_Force = n;
@@ -306,9 +306,9 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 		}
 		angle = angle * 0.5f;
 		Vector axis;
-		axis.m_x = 0.0f;
-		axis.m_y = sinf(angle);
-		axis.m_z = 0.0f;
+		axis.x = 0.0f;
+		axis.y = sinf(angle);
+		axis.z = 0.0f;
 		Quaternion q;
 		q.V = axis;
 		q.R = cosf(angle);
@@ -397,9 +397,9 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 void cWheel::ZeroKineticEnergy()
 {
 	Vector zero;
-	zero.m_x = 0;
-	zero.m_y = 0;
-	zero.m_z = 0;
+	zero.x = 0;
+	zero.y = 0;
+	zero.z = 0;
 	w = zero;
 	Vel = zero;
 	L = zero;

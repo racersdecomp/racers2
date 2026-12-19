@@ -58,17 +58,17 @@ sCinematicShot::sCinematicShot()
 	m_ZoomValue = 0;
 	m_pLookAtTarget = 0;
 	m_StartMode = tShotStartDefault;
-	m_StartOffset.m_x = 0;
-	m_StartOffset.m_y = 0;
-	m_StartOffset.m_z = 0;
-	m_EndOffset.m_x = 0;
-	m_EndOffset.m_y = 0;
-	m_EndOffset.m_z = 0;
+	m_StartOffset.x = 0;
+	m_StartOffset.y = 0;
+	m_StartOffset.z = 0;
+	m_EndOffset.x = 0;
+	m_EndOffset.y = 0;
+	m_EndOffset.z = 0;
 	m_pFollowTarget = 0;
 	m_TrackingRate = 16.0f;
-	m_Offset.m_x = 0;
-	m_Offset.m_y = 0;
-	m_Offset.m_z = 0;
+	m_Offset.x = 0;
+	m_Offset.y = 0;
+	m_Offset.z = 0;
 	m_pSpline = 0;
 	m_pLookAtSpline = 0;
 	m_pCamera = 0;
@@ -79,9 +79,9 @@ cCinematicOperator::cCinematicOperator() : m_pCamera(0), m_unk0x08(0)
 {
 	m_ReplaySpeed = 1.0f;
 	m_Forward.Set(0, 0, 1.0f);
-	m_TargetForward.m_x = 0;
-	m_TargetForward.m_y = 0;
-	m_TargetForward.m_z = 1.0f;
+	m_TargetForward.x = 0;
+	m_TargetForward.y = 0;
+	m_TargetForward.z = 1.0f;
 }
 
 // Behaviour tables indexed by the entry's mode (0x1c) and field of view mode (0x24).
@@ -314,9 +314,9 @@ float cCinematicOperator::FixedValueZoom(float p_unused)
 int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 {
 	Vector up;
-	up.m_x = 0;
-	up.m_y = 1.0f;
-	up.m_z = 0;
+	up.x = 0;
+	up.y = 1.0f;
+	up.z = 0;
 	m_pCamera->PointAtThereFromHere(m_Entry.m_pCamera->m_Position, m_Entry.m_pCamera->m_LookAtPos, up);
 	SetCameraFov(m_pCamera, m_BaseFov);
 	return TimeCondition(p_dt);
@@ -326,15 +326,15 @@ int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 inline void AimAtTarget(cCinematicOperator* p_op, const Vector& p_from)
 {
 	Vector v;
-	v.m_x = 0;
-	v.m_y = 1.0f;
-	v.m_z = 0;
+	v.x = 0;
+	v.y = 1.0f;
+	v.z = 0;
 	p_op->m_pCamera->PointAtThereFromHere(p_from, p_op->m_LookAtPos, v);
 	v = p_op->m_LookAtPos;
-	float dx = v.m_x - p_from.m_x;
-	float dy = v.m_y - p_from.m_y;
-	float dz = v.m_z - p_from.m_z;
-	v.m_z = dz;
+	float dx = v.x - p_from.x;
+	float dy = v.y - p_from.y;
+	float dz = v.z - p_from.z;
+	v.z = dz;
 	p_op->SetZoom(sqrtf(dx * dx + dy * dy + dz * dz));
 }
 
@@ -399,9 +399,9 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	dir -= eye;
 	dir.Normalise();
 	float back;
-	eye.m_x += dir.m_x * (back = m_LookAtRadius);
-	eye.m_y += dir.m_y * back;
-	eye.m_z += dir.m_z * back;
+	eye.x += dir.x * (back = m_LookAtRadius);
+	eye.y += dir.y * back;
+	eye.z += dir.z * back;
 	m_pCamera->PointAtThereFromHere(eye, target, Vector(0.0f, 1.0f, 0.0f));
 	SetCameraFov(m_pCamera, m_BaseFov);
 	return TimeCondition(p_dt);
@@ -468,9 +468,9 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	delta -= *smooth;
 	float rate = m_SmoothRate;
 	delta *= rate;
-	smooth->m_x = delta.m_x * p_dt + smooth->m_x;
-	smooth->m_y = delta.m_y * p_dt + smooth->m_y;
-	smooth->m_z = delta.m_z * p_dt + smooth->m_z;
+	smooth->x = delta.x * p_dt + smooth->x;
+	smooth->y = delta.y * p_dt + smooth->y;
+	smooth->z = delta.z * p_dt + smooth->z;
 	if (m_HasOffset != 0) {
 		Vector offset = m_Entry.m_Offset;
 		offset *= *target->GetMatrix();
@@ -485,9 +485,9 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 // Nonzero when the offset is not (near) zero.
 static inline int CineMoving(const Vector& p_v)
 {
-	if (AbsBits(-p_v.m_x) <= 0.0001f) {
-		if (AbsBits(-p_v.m_y) <= 0.0001f) {
-			if (AbsBits(-p_v.m_z) <= 0.0001f) {
+	if (AbsBits(-p_v.x) <= 0.0001f) {
+		if (AbsBits(-p_v.y) <= 0.0001f) {
+			if (AbsBits(-p_v.z) <= 0.0001f) {
 				return 0;
 			}
 		}
@@ -511,35 +511,35 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 	p_out = *m_Entry.m_pLookAtTarget->GetPos();
 	Matrix* m = m_Entry.m_pLookAtTarget->GetMatrix();
 	Vector fwd(m->Get(2), m->Get(5), m->Get(8));
-	if (fwd.m_y < 0.8f) {
+	if (fwd.y < 0.8f) {
 		m_TargetForward = fwd;
 	}
 	if (m_FirstUpdate != 0) {
 		m_Forward = fwd;
 		m_TargetForward = fwd;
 	}
-	m_Forward.m_x = (m_TargetForward.m_x - m_Forward.m_x) * c_cineTwo * p_dt + m_Forward.m_x;
-	m_Forward.m_y = (m_TargetForward.m_y - m_Forward.m_y) * c_cineTwo * p_dt + m_Forward.m_y;
-	m_Forward.m_z = (m_TargetForward.m_z - m_Forward.m_z) * c_cineTwo * p_dt + m_Forward.m_z;
+	m_Forward.x = (m_TargetForward.x - m_Forward.x) * c_cineTwo * p_dt + m_Forward.x;
+	m_Forward.y = (m_TargetForward.y - m_Forward.y) * c_cineTwo * p_dt + m_Forward.y;
+	m_Forward.z = (m_TargetForward.z - m_Forward.z) * c_cineTwo * p_dt + m_Forward.z;
 	m_Forward.Normalise();
-	m_CamOffset.m_x = p_dt * ((m_CamEndOffset.m_x - m_CamOffset.m_x) * m_CamOffsetRate) + m_CamOffset.m_x;
-	m_CamOffset.m_y = p_dt * ((m_CamEndOffset.m_y - m_CamOffset.m_y) * m_CamOffsetRate) + m_CamOffset.m_y;
-	m_CamOffset.m_z = p_dt * ((m_CamEndOffset.m_z - m_CamOffset.m_z) * m_CamOffsetRate) + m_CamOffset.m_z;
+	m_CamOffset.x = p_dt * ((m_CamEndOffset.x - m_CamOffset.x) * m_CamOffsetRate) + m_CamOffset.x;
+	m_CamOffset.y = p_dt * ((m_CamEndOffset.y - m_CamOffset.y) * m_CamOffsetRate) + m_CamOffset.y;
+	m_CamOffset.z = p_dt * ((m_CamEndOffset.z - m_CamOffset.z) * m_CamOffsetRate) + m_CamOffset.z;
 	if (gTheGameManager.GameState != tGSBonus) {
-		Vector side(m_Forward.m_z, 0.0f, -m_Forward.m_x);
+		Vector side(m_Forward.z, 0.0f, -m_Forward.x);
 		Vector t;
-		t.SetScaled(m_Forward, m_CamOffset.m_z);
-		t.AddScaled(side, m_CamOffset.m_x);
-		t.m_y = m_CamOffset.m_y;
+		t.SetScaled(m_Forward, m_CamOffset.z);
+		t.AddScaled(side, m_CamOffset.x);
+		t.y = m_CamOffset.y;
 		p_out += t;
 	}
 	else {
 		Vector side(m->Get(0), m->Get(3), m->Get(6));
 		Vector up(m->Get(1), m->Get(4), m->Get(7));
 		Vector t;
-		t.SetScaled(m_Forward, m_CamOffset.m_z);
-		t.AddScaled(up, m_CamOffset.m_y);
-		t.AddScaled(side, m_CamOffset.m_x);
+		t.SetScaled(m_Forward, m_CamOffset.z);
+		t.AddScaled(up, m_CamOffset.y);
+		t.AddScaled(side, m_CamOffset.x);
 		p_out += t;
 	}
 }
@@ -552,7 +552,7 @@ void cCinematicOperator::DoFirstPersonView()
 	scShape& shape = target->pCollObject->m_pModel->m_Shape; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float len;
 	if (shape.m_numBoxes != 0) {
-		len = shape.m_pBoxes->m_Half.m_z;
+		len = shape.m_pBoxes->m_Half.z;
 	}
 	else {
 		len = 2.0f;
@@ -561,17 +561,17 @@ void cCinematicOperator::DoFirstPersonView()
 	Matrix* mat = m_Entry.m_pLookAtTarget->GetMatrix();
 	Vector fwd(mat->m[0][2], mat->m[1][2], mat->m[2][2]);
 	Vector up(mat->m[0][1], mat->m[1][1], mat->m[2][1]);
-	eye.m_x = up.m_x * 3.0f + eye.m_x;
-	eye.m_y = up.m_y * 3.0f + eye.m_y;
-	eye.m_z = up.m_z * 3.0f + eye.m_z;
+	eye.x = up.x * 3.0f + eye.x;
+	eye.y = up.y * 3.0f + eye.y;
+	eye.z = up.z * 3.0f + eye.z;
 	len = len * 1.25f;
-	eye.m_x = fwd.m_x * len + eye.m_x;
-	eye.m_y = fwd.m_y * len + eye.m_y;
-	eye.m_z = fwd.m_z * len + eye.m_z;
+	eye.x = fwd.x * len + eye.x;
+	eye.y = fwd.y * len + eye.y;
+	eye.z = fwd.z * len + eye.z;
 	Vector lookAt = eye;
-	lookAt.m_x = fwd.m_x * 10.0f + lookAt.m_x;
-	lookAt.m_y = fwd.m_y * 10.0f + lookAt.m_y;
-	lookAt.m_z = fwd.m_z * 10.0f + lookAt.m_z;
+	lookAt.x = fwd.x * 10.0f + lookAt.x;
+	lookAt.y = fwd.y * 10.0f + lookAt.y;
+	lookAt.z = fwd.z * 10.0f + lookAt.z;
 	// The world up is eye temporary (PS2: const Vector& parameters); its slot is the dead column's.
 	m_pCamera->PointAtThereFromHere(eye, lookAt, Vector(0.0f, 1.0f, 0.0f));
 	SetCameraFov(m_pCamera, m_BaseFov);

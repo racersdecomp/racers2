@@ -314,9 +314,9 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 				dev->RemoveConstantForce();
 			}
 			SetPos(m_Pos);
-			vel.m_x = 0.0f;
-			vel.m_y = 0.0f;
-			vel.m_z = 0.0f;
+			vel.x = 0.0f;
+			vel.y = 0.0f;
+			vel.z = 0.0f;
 			SetVelocity(vel);
 			hit = RadiusCollisionCheck(m_State, FloatToInt(m_Fade * 255.0f));
 		}
@@ -415,9 +415,9 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 			int j = 0;
 			do {
 				Vector pos;
-				pos.m_x = sinf((float) j * g_ringStep) * ring;
-				pos.m_y = -(cosf(g_ringLatitudeStep * fi) * p_radius);
-				pos.m_z = -(cosf((float) j * g_ringStep) * ring);
+				pos.x = sinf((float) j * g_ringStep) * ring;
+				pos.y = -(cosf(g_ringLatitudeStep * fi) * p_radius);
+				pos.z = -(cosf((float) j * g_ringStep) * ring);
 				vb->SetVector(pos);
 				pos.Normalise();
 				vb->SetNormal(pos);
@@ -471,9 +471,9 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				} else {
 					scale = (float) k * step + (p_radius - shrink);
 				}
-				pos.m_x = pos.m_x * scale;
-				pos.m_y = pos.m_y * scale;
-				pos.m_z = pos.m_z * scale;
+				pos.x = pos.x * scale;
+				pos.y = pos.y * scale;
+				pos.z = pos.z * scale;
 				vb->SetVector(pos);
 				vb->SetNextVertex();
 				phase++;

@@ -27,9 +27,9 @@ static const float k_unk0x52f2f0 = 0.0f;
 
 static inline Vector Add(Vector p_a, const Vector& p_b)
 {
-	p_a.m_x = p_a.m_x + p_b.m_x;
-	p_a.m_y = p_a.m_y + p_b.m_y;
-	p_a.m_z = p_a.m_z + p_b.m_z;
+	p_a.x = p_a.x + p_b.x;
+	p_a.y = p_a.y + p_b.y;
+	p_a.z = p_a.z + p_b.z;
 	return p_a;
 }
 
@@ -41,9 +41,9 @@ static inline void AddTo(Vector* p_v, const Vector& p_o)
 
 static inline void Scale(Vector* p_dest, float p_s, const Vector& p_v)
 {
-	p_dest->m_x = p_s * p_v.m_x;
-	p_dest->m_y = p_s * p_v.m_y;
-	p_dest->m_z = p_s * p_v.m_z;
+	p_dest->x = p_s * p_v.x;
+	p_dest->y = p_s * p_v.y;
+	p_dest->z = p_s * p_v.z;
 }
 
 // FUNCTION: LEGORACERS2 0x452460
@@ -150,9 +150,9 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 
 	if (m_AlignRotation != 0) {
 		Vector zero;
-		zero.m_x = 0.0f;
-		zero.m_y = 0.0f;
-		zero.m_z = 0.0f;
+		zero.x = 0.0f;
+		zero.y = 0.0f;
+		zero.z = 0.0f;
 		Quaternion q;
 		q.CreateLineOfSightOri(m_ForwardDir, zero, m_UpDir, 0);
 		SetRot(q);
@@ -170,11 +170,11 @@ void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion& p_rot)
 	Matrix matrix;
 	matrix = p_rot;
 	float x = matrix.m[0][2];
-	m_ForwardDir.m_x = x;
+	m_ForwardDir.x = x;
 	float y = matrix.m[1][2];
-	m_ForwardDir.m_y = y;
+	m_ForwardDir.y = y;
 	float z = matrix.m[2][2];
-	m_ForwardDir.m_z = z;
+	m_ForwardDir.z = z;
 }
 
 // FUNCTION: LEGORACERS2 0x452a80
@@ -241,9 +241,9 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	}
 	m_LastGroundContact = *GetPos();
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 	if (m_pRacer && (m_pRacer->m_RacerFlags & 4)) {
 		up = m_SurfaceNormal;
 	}
@@ -283,7 +283,7 @@ int cWalkerSkeleton::PreparePhysics()
 	Vector force = m_UpDir;
 	force *= gravity * mass;
 	F += force;
-	F.m_y = (1.0f - mass) * gravity + F.m_y;
+	F.y = (1.0f - mass) * gravity + F.y;
 	return 0;
 }
 

@@ -160,11 +160,11 @@ void cWeaponOilslick::Render()
 // UNSURE-NAME file-local cross product; writing it out at the site does not reproduce the original.
 static inline void OilCross(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-	float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
-	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	p_out.m_x = x;
-	p_out.m_y = y;
+	float x = (p_a.y * p_b.z) - (p_a.z * p_b.y);
+	float y = (p_a.z * p_b.x) - (p_a.x * p_b.z);
+	p_out.z = (p_a.x * p_b.y) - (p_a.y * p_b.x);
+	p_out.x = x;
+	p_out.y = y;
 }
 
 // FUNCTION: LEGORACERS2 0x488d90
@@ -194,13 +194,13 @@ int cWeaponOilslick::DropASplat()
 	*pos = n;
 	m_Centre *= 0.1f;
 	m_Centre += hit;
-	w.m_x = 0.0f;
-	w.m_z = 1.0f;
-	w.m_y = 0.0f;
+	w.x = 0.0f;
+	w.z = 1.0f;
+	w.y = 0.0f;
 	m_unk0x214 = n;
-	if (n.m_y == 0.0f) {
-		w.m_y = 1.0f;
-		w.m_z = 0.0f;
+	if (n.y == 0.0f) {
+		w.y = 1.0f;
+		w.z = 0.0f;
 	}
 
 	u.Cross(w, n);

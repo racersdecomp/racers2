@@ -411,8 +411,8 @@ found:
 	m_pScoreSound->StartSound();
 	Vector from = *m_pRacer->GetPosition();
 	Vector to = m_vTargetPos;
-	from.m_y = from.m_y + 2.0f;
-	to.m_y = to.m_y + 6.0f;
+	from.y = from.y + 2.0f;
+	to.y = to.y + 6.0f;
 	pickup->SetState(tBonusPickupStateInAir, &from, &to);
 	m_numCarriedItems--;
 	m_Score++;
@@ -434,18 +434,18 @@ void cBonusGameManager::DropAllPickups()
 				Matrix m;
 				m = *m_pRacer->m_pCar->GetRot();
 				up *= m;
-				spawn.m_x += up.m_x;
-				spawn.m_y += up.m_y;
-				spawn.m_z += up.m_z;
+				spawn.x += up.x;
+				spawn.y += up.y;
+				spawn.z += up.z;
 				pickup->SetPos(spawn);
 
 				Vector velocity;
 				float vy = c_unk0x534570;
-				velocity.m_y = vy;
+				velocity.y = vy;
 				float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 				float rx = r - 1.0f;
-				velocity.m_x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.m_z = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.z = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
 				pickup->cMobilePhysics::P = velocity;
 				pickup->GetVel() = velocity;
 				m_numCarriedItems--;
@@ -590,10 +590,10 @@ void cBonusGameManager::InitMapHUDItems()
 
 		cTerrain2* bounds;
 	bounds = gpRaceData->m_pBaseTerrain;
-	m_TerrainMinx = bounds->GetPmin().m_x;
-	m_TerrainMinz = bounds->GetPmin().m_z;
-	m_invTerrainSizex = 1.0f / (bounds->GetPmax().m_x - m_TerrainMinx);
-	m_invTerrainSizez = 1.0f / (bounds->GetPmax().m_z - m_TerrainMinz);
+	m_TerrainMinx = bounds->GetPmin().x;
+	m_TerrainMinz = bounds->GetPmin().z;
+	m_invTerrainSizex = 1.0f / (bounds->GetPmax().x - m_TerrainMinx);
+	m_invTerrainSizez = 1.0f / (bounds->GetPmax().z - m_TerrainMinz);
 	LoadPickups();
 }
 
@@ -777,11 +777,11 @@ void cBonusGameManager::LoadPickups()
 // FUNCTION: LEGORACERS2 0x4981d0
 void cBonusGameManager::GetMapDotPosition(sPoint& p_out, const Vector& p_pos)
 {
-	float z = (1.0f - (p_pos.m_z - m_TerrainMinz) * m_invTerrainSizez) - 0.5f;
+	float z = (1.0f - (p_pos.z - m_TerrainMinz) * m_invTerrainSizez) - 0.5f;
 	z = -z;
 	z = (z + 0.5f) * 0.8f + 0.05f;
 	float a = z * m_MapSize.m_X;
-	float x = (((p_pos.m_x - m_TerrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
+	float x = (((p_pos.x - m_TerrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
 	x = x * 0.8f + 0.05f;
 	float b = x * m_MapSize.m_Y;
 	sPoint off(a, b);

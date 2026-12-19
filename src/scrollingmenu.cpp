@@ -331,7 +331,7 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 		}
 
 		item->m_Scale = scale * item->m_Scale;
-		item->m_Offset.m_y = p_desc.m_OffsetY + item->m_Offset.m_y;
+		item->m_Offset.y = p_desc.m_OffsetY + item->m_Offset.y;
 		m_HasObjects = 1;
 	}
 	else {
@@ -350,9 +350,9 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 
 		float y = p_desc.m_OffsetY;
 		Vector offset;
-		offset.m_x = 0.0f;
-		offset.m_y = y;
-		offset.m_z = 0.0f;
+		offset.x = 0.0f;
+		offset.y = y;
+		offset.z = 0.0f;
 		item->m_Offset = offset;
 		m_HasCarDisplays = 1;
 	}
@@ -1253,23 +1253,23 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 				m_numObjects++;
 				obj->pRenderObject->pModel = p_item->m_pModel;
 				Vector pos = IconObjectCentrePos;
-				pos.m_z = IconObjectCentrePos.m_z - fx * c_unk0x532698;
-				pos.m_y -= c_unk0x532698 * p_y;
+				pos.z = IconObjectCentrePos.z - fx * c_unk0x532698;
+				pos.y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_pCamera;
 				v -= *camera->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * p_item->m_Scale - 1.0f;
-				float wx = w.m_x;
-				w.m_x = wx * s;
-				w.m_y = w.m_y * s;
-				w.m_z = s * w.m_z;
-				pos.m_x = pos.m_x + w.m_x;
-				pos.m_y = w.m_y + pos.m_y;
-				pos.m_z = w.m_z + pos.m_z;
-				pos.m_x = pos.m_x + p_item->m_Offset.m_x;
-				pos.m_y = pos.m_y + p_item->m_Offset.m_y;
-				pos.m_z = pos.m_z + p_item->m_Offset.m_z;
+				float wx = w.x;
+				w.x = wx * s;
+				w.y = w.y * s;
+				w.z = s * w.z;
+				pos.x = pos.x + w.x;
+				pos.y = w.y + pos.y;
+				pos.z = w.z + pos.z;
+				pos.x = pos.x + p_item->m_Offset.x;
+				pos.y = pos.y + p_item->m_Offset.y;
+				pos.z = pos.z + p_item->m_Offset.z;
 				obj->SetPos(pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_Rotation);
@@ -1295,48 +1295,48 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 							if (entry->m_Type >= 2 && entry->m_Type <= 8) {
 								switch (i) {
 								case 0:
-									wv.m_x = entry->m_B.m_x + entry->m_A.m_x;
-									wv.m_z = entry->m_B.m_z + entry->m_A.m_z;
+									wv.x = entry->m_B.x + entry->m_A.x;
+									wv.z = entry->m_B.z + entry->m_A.z;
 									break;
 								case 2:
-									wv.m_x = entry->m_B.m_x + entry->m_A.m_x;
-									wv.m_z = entry->m_A.m_z - entry->m_B.m_z;
+									wv.x = entry->m_B.x + entry->m_A.x;
+									wv.z = entry->m_A.z - entry->m_B.z;
 									break;
 								case 3:
-									wv.m_x = entry->m_A.m_x - entry->m_B.m_x;
-									wv.m_z = entry->m_A.m_z - entry->m_B.m_z;
+									wv.x = entry->m_A.x - entry->m_B.x;
+									wv.z = entry->m_A.z - entry->m_B.z;
 									break;
 								default:
-									wv.m_x = entry->m_A.m_x - entry->m_B.m_x;
-									wv.m_z = entry->m_B.m_z + entry->m_A.m_z;
+									wv.x = entry->m_A.x - entry->m_B.x;
+									wv.z = entry->m_B.z + entry->m_A.z;
 								}
 							}
 							else {
 								switch (i) {
 								case 1:
-									wv.m_x = entry->m_B.m_x + entry->m_A.m_x;
-									wv.m_z = entry->m_B.m_z + entry->m_A.m_z;
+									wv.x = entry->m_B.x + entry->m_A.x;
+									wv.z = entry->m_B.z + entry->m_A.z;
 									break;
 								case 2:
-									wv.m_x = entry->m_A.m_x - entry->m_B.m_x;
-									wv.m_z = entry->m_A.m_z - entry->m_B.m_z;
+									wv.x = entry->m_A.x - entry->m_B.x;
+									wv.z = entry->m_A.z - entry->m_B.z;
 									break;
 								case 3:
-									wv.m_x = entry->m_B.m_x + entry->m_A.m_x;
-									wv.m_z = entry->m_A.m_z - entry->m_B.m_z;
+									wv.x = entry->m_B.x + entry->m_A.x;
+									wv.z = entry->m_A.z - entry->m_B.z;
 									break;
 								default:
-									wv.m_x = entry->m_A.m_x - entry->m_B.m_x;
-									wv.m_z = entry->m_B.m_z + entry->m_A.m_z;
+									wv.x = entry->m_A.x - entry->m_B.x;
+									wv.z = entry->m_B.z + entry->m_A.z;
 								}
 							}
-							wv.m_y = entry->m_A.m_y;
+							wv.y = entry->m_A.y;
 							Matrix matrix;
 							matrix = quat;
 							wv *= matrix;
-							wv.m_x = wv.m_x + pos.m_x;
-							wv.m_y = wv.m_y + pos.m_y;
-							wv.m_z = wv.m_z + pos.m_z;
+							wv.x = wv.x + pos.x;
+							wv.y = wv.y + pos.y;
+							wv.z = wv.z + pos.z;
 							obj->SetPos(wv);
 							if (i & 1) obj->SetRot(quat);
 							else obj->SetRot(flip);
@@ -1355,8 +1355,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 				float fx = x - 0.5f;
 				m_numCarDisplays++;
 				Vector pos = IconObjectCentrePos;
-				pos.m_z = IconObjectCentrePos.m_z - fx * c_unk0x532698;
-				pos.m_y -= c_unk0x532698 * p_y;
+				pos.z = IconObjectCentrePos.z - fx * c_unk0x532698;
+				pos.y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_pCamera;
 				v -= *camera->GetPos();
@@ -1364,19 +1364,19 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 				FindCarDisplayOffset((sBrickCreationWrapper*) p_item->m_Creation, center);
 				Vector w = v;
 				float s = ((1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * 8.0f) * p_item->m_Scale - 1.0f;
-				float wx = w.m_x;
-				w.m_x = wx * s;
-				w.m_y = w.m_y * s;
-				w.m_z = s * w.m_z;
-				pos.m_x = pos.m_x + w.m_x;
-				pos.m_y = w.m_y + pos.m_y;
-				pos.m_z = w.m_z + pos.m_z;
-				pos.m_x = center.m_x + pos.m_x;
-				pos.m_y = center.m_y + pos.m_y;
-				pos.m_z = pos.m_z + center.m_z;
-				pos.m_x = pos.m_x + p_item->m_Offset.m_x;
-				pos.m_y = pos.m_y + p_item->m_Offset.m_y;
-				pos.m_z = pos.m_z + p_item->m_Offset.m_z;
+				float wx = w.x;
+				w.x = wx * s;
+				w.y = w.y * s;
+				w.z = s * w.z;
+				pos.x = pos.x + w.x;
+				pos.y = w.y + pos.y;
+				pos.z = w.z + pos.z;
+				pos.x = center.x + pos.x;
+				pos.y = center.y + pos.y;
+				pos.z = pos.z + center.z;
+				pos.x = pos.x + p_item->m_Offset.x;
+				pos.y = pos.y + p_item->m_Offset.y;
+				pos.z = pos.z + p_item->m_Offset.z;
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_Rotation);
 				effect->SetNewCar((sBrickCreationWrapper*) p_item->m_Creation, pos, quat, 0);
@@ -1549,12 +1549,12 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItemInternal* p_item)
 {
 	Vector min;
 	Vector max;
-	min.m_x = 3.4028235e+38f;
-	min.m_y = 3.4028235e+38f;
-	min.m_z = 3.4028235e+38f;
-	max.m_x = -3.4028235e+38f;
-	max.m_y = -3.4028235e+38f;
-	max.m_z = -3.4028235e+38f;
+	min.x = 3.4028235e+38f;
+	min.y = 3.4028235e+38f;
+	min.z = 3.4028235e+38f;
+	max.x = -3.4028235e+38f;
+	max.y = -3.4028235e+38f;
+	max.z = -3.4028235e+38f;
 
 	int meshes = p_model->pDetailLevels->NumRenderGroups;
 	for (int i = 0; i < meshes; i++) {
@@ -1565,29 +1565,29 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItemInternal* p_item)
 		for (vert = 0; vert < count; vert++) {
 			vb->SetVertex(vert);
 			float* pos = (float*) vb->GetVector();
-			if (pos[0] > max.m_x) {
-				max.m_x = pos[0];
+			if (pos[0] > max.x) {
+				max.x = pos[0];
 			}
-			if (pos[0] < min.m_x) {
-				min.m_x = pos[0];
+			if (pos[0] < min.x) {
+				min.x = pos[0];
 			}
-			if (pos[1] > max.m_y) {
-				max.m_y = pos[1];
+			if (pos[1] > max.y) {
+				max.y = pos[1];
 			}
-			if (pos[1] < min.m_y) {
-				min.m_y = pos[1];
+			if (pos[1] < min.y) {
+				min.y = pos[1];
 			}
-			if (pos[2] > max.m_z) {
-				max.m_z = pos[2];
+			if (pos[2] > max.z) {
+				max.z = pos[2];
 			}
-			if (pos[2] < min.m_z) {
-				min.m_z = pos[2];
+			if (pos[2] < min.z) {
+				min.z = pos[2];
 			}
 		}
 		vb->Close(0);
 	}
 
-	float height = max.m_y - min.m_y;
+	float height = max.y - min.y;
 	if (height > 0.24f) {
 		p_item->m_Scale = height * 4.166667f;
 	}
@@ -1603,12 +1603,12 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItemInternal* p_item)
 void cScrollingMenu::FindCarDisplayOffset(sBrickCreationWrapper* p_box, Vector& p_out)
 {
 	p_out = p_box->CarMinBound;
-	p_out.m_x = p_box->CarMaxBound.m_x + p_out.m_x;
-	p_out.m_y = p_box->CarMaxBound.m_y + p_out.m_y;
-	p_out.m_z = p_box->CarMaxBound.m_z + p_out.m_z;
-	p_out.m_x = p_out.m_x * 0.5f;
-	p_out.m_z = p_out.m_z * 0.5f;
-	p_out.m_y = p_out.m_y * -0.5f;
+	p_out.x = p_box->CarMaxBound.x + p_out.x;
+	p_out.y = p_box->CarMaxBound.y + p_out.y;
+	p_out.z = p_box->CarMaxBound.z + p_out.z;
+	p_out.x = p_out.x * 0.5f;
+	p_out.z = p_out.z * 0.5f;
+	p_out.y = p_out.y * -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x4635c0

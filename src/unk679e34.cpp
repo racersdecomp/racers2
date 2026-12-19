@@ -44,18 +44,18 @@ void cCollisionInfo::SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysi
 	if (!p_offset) {
 		offset = *p_a->GetPos();
 		const Vector* pb = p_b->GetPos();
-		offset.m_x = offset.m_x - pb->m_x;
-		offset.m_y = offset.m_y - pb->m_y;
-		offset.m_z = offset.m_z - pb->m_z;
+		offset.x = offset.x - pb->x;
+		offset.y = offset.y - pb->y;
+		offset.z = offset.z - pb->z;
 	}
 	else {
 		offset = *p_offset;
 	}
 
 	float depth = m_Depth;
-	m_PointA.m_x = depth * m_DepthDir.m_x + m_PointA.m_x;
-	m_PointA.m_y = depth * m_DepthDir.m_y + m_PointA.m_y;
-	m_PointA.m_z = depth * m_DepthDir.m_z + m_PointA.m_z;
+	m_PointA.x = depth * m_DepthDir.x + m_PointA.x;
+	m_PointA.y = depth * m_DepthDir.y + m_PointA.y;
+	m_PointA.z = depth * m_DepthDir.z + m_PointA.z;
 	m_DepthDir *= -1.0f;
 	m_Normal *= -1.0f;
 	m_PointA += offset;

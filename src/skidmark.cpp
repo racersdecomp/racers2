@@ -12,7 +12,7 @@
 // FUNCTION: LEGORACERS2 0x479bc0
 int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 {
-	Vector edge = Vector(m_Pos[3].m_x - m_Pos[0].m_x, m_Pos[3].m_y - m_Pos[0].m_y, m_Pos[3].m_z - m_Pos[0].m_z);
+	Vector edge = Vector(m_Pos[3].x - m_Pos[0].x, m_Pos[3].y - m_Pos[0].y, m_Pos[3].z - m_Pos[0].z);
 	if (edge.GetLengthSquared() < 0.0001f) {
 		return 0;
 	}
@@ -45,28 +45,28 @@ int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, V
 {
 	p_delta = p_pos;
 	p_delta -= Pos;
-	float x = (p_dir.m_z * p_delta.m_y) - (p_delta.m_z * p_dir.m_y);
-	float y = (p_delta.m_z * p_dir.m_x) - (p_dir.m_z * p_delta.m_x);
-	p_side.m_z = (p_delta.m_x * p_dir.m_y) - (p_dir.m_x * p_delta.m_y);
-	p_side.m_x = x;
-	p_side.m_y = y;
-	float len = (float) sqrt(x * x + y * y + p_side.m_z * p_side.m_z);
+	float x = (p_dir.z * p_delta.y) - (p_delta.z * p_dir.y);
+	float y = (p_delta.z * p_dir.x) - (p_dir.z * p_delta.x);
+	p_side.z = (p_delta.x * p_dir.y) - (p_dir.x * p_delta.y);
+	p_side.x = x;
+	p_side.y = y;
+	float len = (float) sqrt(x * x + y * y + p_side.z * p_side.z);
 	if (len < 0.0001f) {
 		return 0;
 	}
 	len = 1.0f / len;
 	x = len * x;
-	p_side.m_x = x;
+	p_side.x = x;
 	y = len * y;
-	p_side.m_y = y;
-	p_side.m_z = len * p_side.m_z;
+	p_side.y = y;
+	p_side.z = len * p_side.z;
 	float half = TrackWidth * 0.5f;
 	float hx = x;
 	float hy = y;
-	p_side.m_x = hx * half;
-	p_side.m_y = hy * half;
-	p_side.m_z = p_side.m_z * half;
-	if (Side.m_x * Side.m_x + Side.m_y * Side.m_y + Side.m_z * Side.m_z < 0.00001f) {
+	p_side.x = hx * half;
+	p_side.y = hy * half;
+	p_side.z = p_side.z * half;
+	if (Side.x * Side.x + Side.y * Side.y + Side.z * Side.z < 0.00001f) {
 		Position[0] = Pos;
 		Position[1] = Pos;
 		Position[0] -= p_side;
@@ -208,9 +208,9 @@ void cEffectSkidmarks::Reset()
 		vb->SetVertex(0);
 		for (int i = count; i > 0; i--) {
 			Vector pos;
-			pos.m_x = 0;
-			pos.m_y = 0;
-			pos.m_z = 0;
+			pos.x = 0;
+			pos.y = 0;
+			pos.z = 0;
 			vb->SetVector(pos);
 			cBGRA color;
 			color.Blue = 0;

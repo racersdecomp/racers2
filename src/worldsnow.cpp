@@ -179,12 +179,12 @@ int cWorldSnow::Update()
 
 	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_Intensity * 255.0f));
 
-	hi.m_x += 25.0f;
-	hi.m_y += 25.0f;
-	hi.m_z += 25.0f;
-	lo.m_x -= 25.0f;
-	lo.m_y -= 25.0f;
-	lo.m_z -= 25.0f;
+	hi.x += 25.0f;
+	hi.y += 25.0f;
+	hi.z += 25.0f;
+	lo.x -= 25.0f;
+	lo.y -= 25.0f;
+	lo.z -= 25.0f;
 
 	if (m_GustTimer == -300) {
 		if (cRandom::GetRandomWrapper()->FUN_inline_Rand() > 0.995f) {
@@ -212,23 +212,23 @@ int cWorldSnow::Update()
 		for (i = 0; i < m_numFlakes; i++, flake++) {
 			// (*flake)-> at every use (the original reloads the pointer after each store); the velocity
 			// update goes through a local because the original does not reload between -= and +=.
-			if ((*flake)->GetPosition().m_x > hi.m_x) {
-				(*flake)->GetPosition().m_x = (*flake)->GetPosition().m_x - 50.0f;
+			if ((*flake)->GetPosition().x > hi.x) {
+				(*flake)->GetPosition().x = (*flake)->GetPosition().x - 50.0f;
 			}
-			else if ((*flake)->GetPosition().m_x < lo.m_x) {
-				(*flake)->GetPosition().m_x = (*flake)->GetPosition().m_x + 50.0f;
+			else if ((*flake)->GetPosition().x < lo.x) {
+				(*flake)->GetPosition().x = (*flake)->GetPosition().x + 50.0f;
 			}
-			if ((*flake)->GetPosition().m_y > hi.m_y) {
-				(*flake)->GetPosition().m_y = (*flake)->GetPosition().m_y - 50.0f;
+			if ((*flake)->GetPosition().y > hi.y) {
+				(*flake)->GetPosition().y = (*flake)->GetPosition().y - 50.0f;
 			}
-			else if ((*flake)->GetPosition().m_y < lo.m_y) {
-				(*flake)->GetPosition().m_y = (*flake)->GetPosition().m_y + 50.0f;
+			else if ((*flake)->GetPosition().y < lo.y) {
+				(*flake)->GetPosition().y = (*flake)->GetPosition().y + 50.0f;
 			}
-			if ((*flake)->GetPosition().m_z > hi.m_z) {
-				(*flake)->GetPosition().m_z = (*flake)->GetPosition().m_z - 50.0f;
+			if ((*flake)->GetPosition().z > hi.z) {
+				(*flake)->GetPosition().z = (*flake)->GetPosition().z - 50.0f;
 			}
-			else if ((*flake)->GetPosition().m_z < lo.m_z) {
-				(*flake)->GetPosition().m_z = (*flake)->GetPosition().m_z + 50.0f;
+			else if ((*flake)->GetPosition().z < lo.z) {
+				(*flake)->GetPosition().z = (*flake)->GetPosition().z + 50.0f;
 			}
 
 			// Replace the old wind in the flake's velocity with the new one, then move it.
@@ -245,9 +245,9 @@ int cWorldSnow::Update()
 		Vector delta = *m_pOwner->GetPos();
 		delta -= m_PrevPos;
 		m_PrevPos = *m_pOwner->GetPos();
-		float dx = delta.m_x;
-		float dy = delta.m_y;
-		float dz = delta.m_z;
+		float dx = delta.x;
+		float dy = delta.y;
+		float dz = delta.z;
 		// match-only DOUBLE-PAREN: likely a length macro. op59: PS2 has the same statement (delta in registers,
 		// x*x + y*y + z*z, sqrt); the +1 record's real source is not identified. Each layer is one expression record; with the
 		// (*flake)-> spellings above they put the function at the original's temp-pool count, which is what
@@ -257,14 +257,14 @@ int cWorldSnow::Update()
 		Vector fwd = m.GetColumn(2);
 
 		if (speed > 0.005f) {
-			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
+			if ((dy * fwd.y + dz * fwd.z) + dx * fwd.x > 0.0f) {
 				float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if ((fwd.m_z * m_Vel.m_z + fwd.m_y * m_Vel.m_y) + fwd.m_x * m_Vel.m_x < 0.0f) {
+		else if ((fwd.z * m_Vel.z + fwd.y * m_Vel.y) + fwd.x * m_Vel.x < 0.0f) {
 			if (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f > 0.95f) {
 				spawn = 1;
 			}

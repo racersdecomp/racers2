@@ -191,7 +191,7 @@ void cWeaponNemesis::UseWeapon()
 	m_WhorlSize = 0.0f;
 	m_SwayAngle = 0.0f;
 	m_RingAngle = 0.0f;
-	m_Centre.m_y = m_Centre.m_y + 2.0f;
+	m_Centre.y = m_Centre.y + 2.0f;
 	m_BobAngle = 0.0f;
 	m_FrameTime = 0.0f;
 	m_Frame = 0;
@@ -321,10 +321,10 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		m_pLoopSound->SetVol(p_time, p_time);
 		Vector pos = m_Centre;
 		float s = m_WhorlSize * 0.5f;
-		pos.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_x;
+		pos.x = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.x;
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_WhorlSize * 1.5f) + pos.m_y;
-		pos.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_z;
+		pos.y = rnd->FUN_inline_RandRange(0.0f, m_WhorlSize * 1.5f) + pos.y;
+		pos.z = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.z;
 		gTheGameManager.pEffectsManager->m_pFXCarSmoke->MakeSmokeMask(pos, m_WhorlSize * 1.5f, 0xffff9030);
 		SetPos(m_Centre);
 		return 1;
@@ -360,16 +360,16 @@ int cWeaponNemesis::PreparePhysics()
 					stun = 1.0f;
 				}
 				float mag = (cWeaponNemesis::m_EffectRadius - sqrtf(dist2)) * cWeaponNemesis::m_OneOverEffectRadius;
-				float tx = d.m_z;
-				d.m_y = 0.0f;
-				d.m_z = -d.m_x;
-				d.m_x = tx;
+				float tx = d.z;
+				d.y = 0.0f;
+				d.z = -d.x;
+				d.x = tx;
 				d.Normalise();
 				force.m_kind = 0;
 				force.m_mag = mag * 0.8f;
-				force.m_dir.m_x = d.m_x;
-				force.m_dir.m_y = d.m_y;
-				force.m_dir.m_z = d.m_z;
+				force.m_dir.x = d.x;
+				force.m_dir.y = d.y;
+				force.m_dir.z = d.z;
 				racer->HitRacerWithWeapon(m_Kind, 0, &force);
 			}
 		}
@@ -409,15 +409,15 @@ int cWeaponNemesis::PreparePhysics()
 					if (t < 0.0f) {
 						t = 0.0f;
 					}
-					v.m_y = 0.0f;
+					v.y = 0.0f;
 					v /= len;
 					v /= cMobilePhysics::DeltaTime;
 					Vector w = v;
 					v *= t;
 					v *= -10.0f;
-					float wz = w.m_z;
-					w.m_z = -w.m_x;
-					w.m_x = wz;
+					float wz = w.z;
+					w.z = -w.x;
+					w.x = wz;
 					w *= f;
 					w *= 2.0f;
 					v += w;
@@ -427,7 +427,7 @@ int cWeaponNemesis::PreparePhysics()
 					}
 					v *= 0.2f;
 					float y = Mass;
-					v.m_y = -(y * cMobilePhysics::AccelDueToGravity);
+					v.y = -(y * cMobilePhysics::AccelDueToGravity);
 					other->FUN_inline_GetForce() += v;
 				}
 			}
@@ -477,9 +477,9 @@ void cWeaponNemesis::Render()
 		float kf = (float) j;
 		float scale = (float) (j + 1) * ratio * 0.2f;
 		float ang = kf * 0.6f + m_SwayAngle;
-		WhorlCentreLevels[j].m_x = cosf(ang) * scale;
-		WhorlCentreLevels[j].m_z = sinf(ang) * scale;
-		WhorlCentreLevels[j].m_y = kf * m_WhorlSize * 0.8f;
+		WhorlCentreLevels[j].x = cosf(ang) * scale;
+		WhorlCentreLevels[j].z = sinf(ang) * scale;
+		WhorlCentreLevels[j].y = kf * m_WhorlSize * 0.8f;
 		WhorlCentreLevels[j] += pos;
 	}
 	float size = m_WhorlSize;
@@ -492,9 +492,9 @@ void cWeaponNemesis::Render()
 		float a2 = m_BobAngle;
 		Vector* w = WhorlPoints[k];
 		for (j = 0; j < 16; j++, w++) {
-			w->m_x = cosf(a1) * radius + c->m_x;
-			w->m_y = cosf(a2) * radius * 0.1f + c->m_y;
-			w->m_z = sinf(a1) * radius + c->m_z;
+			w->x = cosf(a1) * radius + c->x;
+			w->y = cosf(a2) * radius * 0.1f + c->y;
+			w->z = sinf(a1) * radius + c->z;
 			a1 = cWeaponNemesis::m_WhorlCircleAngle + a1;
 			a2 = a2 + cWeaponNemesis::m_WhorlCircleAngle;
 		}
@@ -507,12 +507,12 @@ void cWeaponNemesis::Render()
 			float step = g_pi * 0.0055555557f;
 			step = step * 15.0f;
 			for (j = 0; j < 7; j++) {
-				v->m_x = cosf(b1) * rad * 1.1f + c->m_x;
-				v->m_y = cosf(b2) * rad * 0.1f + c->m_y;
-				v->m_z = sinf(b1) * rad * 1.1f + c->m_z;
+				v->x = cosf(b1) * rad * 1.1f + c->x;
+				v->y = cosf(b2) * rad * 0.1f + c->y;
+				v->z = sinf(b1) * rad * 1.1f + c->z;
 				v++;
 				*v = v[-1];
-				v->m_y += lift;
+				v->y += lift;
 				v++;
 				b1 = step + b1;
 				b2 = step + b2;

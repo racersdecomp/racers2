@@ -148,9 +148,9 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector&
 	p_out *= m_invMassMatrix;
 	Vector response = p_out;
 	float scale = p_target.Dot(p_dir) / response.Dot(p_dir);
-	p_out.m_x = scale * p_dir.m_x;
-	p_out.m_y = scale * p_dir.m_y;
-	p_out.m_z = scale * p_dir.m_z;
+	p_out.x = scale * p_dir.x;
+	p_out.y = scale * p_dir.y;
+	p_out.z = scale * p_dir.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdd00

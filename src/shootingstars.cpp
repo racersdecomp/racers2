@@ -136,9 +136,9 @@ int cShootingStars::UpdateObject(float p_time)
 				Vector dir = m_Dir;
 				star->m_Time = cAtomPhysics::PhysicsDeltaMS + star->m_Time;
 				if (star->m_Time < 250.0f) {
-					star->m_End.m_x = dir.m_x * star->m_Speed + star->m_End.m_x;
-					star->m_End.m_y = dir.m_y * star->m_Speed + star->m_End.m_y;
-					star->m_End.m_z = dir.m_z * star->m_Speed + star->m_End.m_z;
+					star->m_End.x = dir.x * star->m_Speed + star->m_End.x;
+					star->m_End.y = dir.y * star->m_Speed + star->m_End.y;
+					star->m_End.z = dir.z * star->m_Speed + star->m_End.z;
 				}
 				if (star->m_Time >= 1250.0f) {
 					star->m_Time = -1.0f;
@@ -155,40 +155,40 @@ int cShootingStars::UpdateObject(float p_time)
 					side *= 5.0f;
 
 					p = star->m_Pos;
-					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
-					p.m_x = p.m_x - side.m_x;
-					p.m_y = p.m_y - side.m_y;
-					p.m_z = p.m_z - side.m_z;
+					p.y = FSUM(StarDrop(p.x), StarDrop(p.z)) + p.y;
+					p.x = p.x - side.x;
+					p.y = p.y - side.y;
+					p.z = p.z - side.z;
 					vb->SetVector(p);
 					vb->SetColour(m_Color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					p = star->m_Pos;
-					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
-					p.m_x = side.m_x + p.m_x;
-					p.m_y = side.m_y + p.m_y;
-					p.m_z = side.m_z + p.m_z;
+					p.y = FSUM(StarDrop(p.x), StarDrop(p.z)) + p.y;
+					p.x = side.x + p.x;
+					p.y = side.y + p.y;
+					p.z = side.z + p.z;
 					vb->SetVector(p);
 					vb->SetColour(m_Color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					p = star->m_End;
-					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
-					p.m_x = p.m_x - side.m_x;
-					p.m_y = p.m_y - side.m_y;
-					p.m_z = p.m_z - side.m_z;
+					p.y = FSUM(StarDrop(p.x), StarDrop(p.z)) + p.y;
+					p.x = p.x - side.x;
+					p.y = p.y - side.y;
+					p.z = p.z - side.z;
 					vb->SetVector(p);
 					vb->SetColour(m_Color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					p = star->m_End;
-					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
-					p.m_x = side.m_x + p.m_x;
-					p.m_y = side.m_y + p.m_y;
-					p.m_z = side.m_z + p.m_z;
+					p.y = FSUM(StarDrop(p.x), StarDrop(p.z)) + p.y;
+					p.x = side.x + p.x;
+					p.y = side.y + p.y;
+					p.z = side.z + p.z;
 					vb->SetVector(p);
 					vb->SetColour(m_Color);
 					vb->SetTextureCoord(0, uv);
@@ -213,9 +213,9 @@ int cShootingStars::UpdateObject(float p_time)
 		float twoPi = g_pi + g_pi;
 		float angle = rnd->m_Float1.rand() * twoPi;
 		float dist = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
-		freeStar->m_Pos.m_y = 1536.0f;
-		freeStar->m_Pos.m_x = sinf(angle) * dist;
-		freeStar->m_Pos.m_z = cosf(angle) * dist;
+		freeStar->m_Pos.y = 1536.0f;
+		freeStar->m_Pos.x = sinf(angle) * dist;
+		freeStar->m_Pos.z = cosf(angle) * dist;
 		freeStar->m_End = freeStar->m_Pos;
 	}
 
@@ -239,9 +239,9 @@ void cShootingStars::RenderDirectly(void* p_unused)
 {
 	if ((unsigned short) m_pMesh->NumFaces > 0) {
 		Vector pos;
-		pos.m_z = 0.0f;
-		pos.m_y = 0.0f;
-		pos.m_x = 0.0f;
+		pos.z = 0.0f;
+		pos.y = 0.0f;
+		pos.x = 0.0f;
 		Quaternion rot;
 		rot.V = pos;
 		rot.R = 1.0f;

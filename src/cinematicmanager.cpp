@@ -206,30 +206,30 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCinematicShot* p_ent
 			continue;
 		}
 		Vector ahead;
-		ahead.m_x = pos.m_x;
-		ahead.m_y = pos.m_y;
-		ahead.m_z = pos.m_z;
+		ahead.x = pos.x;
+		ahead.y = pos.y;
+		ahead.z = pos.z;
 		if (target->IsMobile(0)) {
 			// a mobile body is a cMobilePhysics
-			ahead.m_x = ((cMobilePhysics*) target)->Vel.m_x * 1.5f + ahead.m_x;
-			ahead.m_y = ((cMobilePhysics*) target)->Vel.m_y * 1.5f + ahead.m_y;
-			ahead.m_z = ((cMobilePhysics*) target)->Vel.m_z * 1.5f + ahead.m_z;
+			ahead.x = ((cMobilePhysics*) target)->Vel.x * 1.5f + ahead.x;
+			ahead.y = ((cMobilePhysics*) target)->Vel.y * 1.5f + ahead.y;
+			ahead.z = ((cMobilePhysics*) target)->Vel.z * 1.5f + ahead.z;
 			if (!camera->CanFilmPosition(ahead)) {
 				continue;
 			}
 		}
 
 		Vector c = camera->m_Position;
-		float dx = c.m_x - pos.m_x;
-		float dy = c.m_y - pos.m_y;
-		float dz = c.m_z - pos.m_z;
+		float dx = c.x - pos.x;
+		float dy = c.y - pos.y;
+		float dz = c.z - pos.z;
 		float dist = dx * dx + dy * dy + dz * dz;
 		if (dist < bestDist) {
 			bestDist = dist;
 			c = camera->m_Position;
-			dx = c.m_x - ahead.m_x;
-			dy = c.m_y - ahead.m_y;
-			dz = c.m_z - ahead.m_z;
+			dx = c.x - ahead.x;
+			dy = c.y - ahead.y;
+			dz = c.z - ahead.z;
 			best = camera;
 			bestAhead = dx * dx + dy * dy + dz * dz;
 		}

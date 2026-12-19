@@ -27,12 +27,12 @@ void cCinematicSpline::SetLastCPPosition()
 	Vector pos = *m_pLastCPPhysics->GetPos();
 	sCineSpline* spline = m_pSpline;
 	int last = n - 1;
-	pos.m_y += 2.0f;
+	pos.y += 2.0f;
 	Vector dir;
 	dir.Set(m.Get(2), m.Get(5), m.Get(8));
-	float ox = dir.m_x * -7.0f;
-	float oy = 2.0f - dir.m_y * 7.0f;
-	float oz = dir.m_z * -7.0f;
+	float ox = dir.x * -7.0f;
+	float oy = 2.0f - dir.y * 7.0f;
+	float oz = dir.z * -7.0f;
 	Vector off;
 	off.Set(ox, oy, oz);
 	pos += off;

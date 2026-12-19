@@ -131,16 +131,16 @@ int cClouds::UpdateObject(float p_time)
 	sCloud* cloud = m_pClouds;
 	for (int i = 0; i < m_Total; i++) {
 		cloud[i].m_Pos += cloud[i].m_Vel;
-		if (-m_Desc.m_Extent > cloud[i].m_Pos.m_x) {
-			cloud[i].m_Pos.m_x = twice + cloud[i].m_Pos.m_x;
-		} else if (cloud[i].m_Pos.m_x > m_Desc.m_Extent) {
-			cloud[i].m_Pos.m_x = cloud[i].m_Pos.m_x - twice;
+		if (-m_Desc.m_Extent > cloud[i].m_Pos.x) {
+			cloud[i].m_Pos.x = twice + cloud[i].m_Pos.x;
+		} else if (cloud[i].m_Pos.x > m_Desc.m_Extent) {
+			cloud[i].m_Pos.x = cloud[i].m_Pos.x - twice;
 		}
 
-		if (-m_Desc.m_Extent > cloud[i].m_Pos.m_z) {
-			cloud[i].m_Pos.m_z = twice + cloud[i].m_Pos.m_z;
-		} else if (cloud[i].m_Pos.m_z > m_Desc.m_Extent) {
-			cloud[i].m_Pos.m_z = cloud[i].m_Pos.m_z - twice;
+		if (-m_Desc.m_Extent > cloud[i].m_Pos.z) {
+			cloud[i].m_Pos.z = twice + cloud[i].m_Pos.z;
+		} else if (cloud[i].m_Pos.z > m_Desc.m_Extent) {
+			cloud[i].m_Pos.z = cloud[i].m_Pos.z - twice;
 		}
 	}
 
@@ -161,12 +161,12 @@ void cClouds::Render()
 	sCloud* cloud = m_pClouds;
 	for (; i < m_Total; i++, cloud++) {
 		Vector d;
-		d.m_x = cloud->m_Pos.m_x - FUN_inline_CameraPos()->m_x;
-		d.m_z = cloud->m_Pos.m_z - FUN_inline_CameraPos()->m_z;
-		float distSq = d.m_z * d.m_z + d.m_x * d.m_x;
+		d.x = cloud->m_Pos.x - FUN_inline_CameraPos()->x;
+		d.z = cloud->m_Pos.z - FUN_inline_CameraPos()->z;
+		float distSq = d.z * d.z + d.x * d.x;
 		if (distSq < rangeSq) {
 			float alpha = (1.0f - (1.0f / rangeSq) * distSq) * 350.0f;
-			float height = max(cloud->m_Pos.m_y - FUN_inline_CameraPos()->m_y, 0.0f);
+			float height = max(cloud->m_Pos.y - FUN_inline_CameraPos()->y, 0.0f);
 			if (height < 100.0f) {
 				float cap = (height * 0.02f) * 175.0f;
 				if (alpha > cap) {
@@ -187,18 +187,18 @@ void cClouds::Render()
 				verts[1].m_Color = color;
 				verts[2].m_Color = color;
 				verts[3].m_Color = color;
-				cloud->m_Mesh.m_Verts[0].m_Pos.m_x = cloud->m_Pos.m_x - cloud->m_HalfWidth;
-				cloud->m_Mesh.m_Verts[1].m_Pos.m_x = cloud->m_HalfWidth + cloud->m_Pos.m_x;
-				cloud->m_Mesh.m_Verts[2].m_Pos.m_x = cloud->m_Pos.m_x - cloud->m_HalfWidth;
-				cloud->m_Mesh.m_Verts[3].m_Pos.m_x = cloud->m_HalfWidth + cloud->m_Pos.m_x;
-				cloud->m_Mesh.m_Verts[0].m_Pos.m_z = cloud->m_Pos.m_z - cloud->m_HalfHeight;
-				cloud->m_Mesh.m_Verts[1].m_Pos.m_z = cloud->m_Pos.m_z - cloud->m_HalfHeight;
-				cloud->m_Mesh.m_Verts[2].m_Pos.m_z = cloud->m_Pos.m_z + cloud->m_HalfHeight;
-				cloud->m_Mesh.m_Verts[3].m_Pos.m_z = cloud->m_Pos.m_z + cloud->m_HalfHeight;
+				cloud->m_Mesh.m_Verts[0].m_Pos.x = cloud->m_Pos.x - cloud->m_HalfWidth;
+				cloud->m_Mesh.m_Verts[1].m_Pos.x = cloud->m_HalfWidth + cloud->m_Pos.x;
+				cloud->m_Mesh.m_Verts[2].m_Pos.x = cloud->m_Pos.x - cloud->m_HalfWidth;
+				cloud->m_Mesh.m_Verts[3].m_Pos.x = cloud->m_HalfWidth + cloud->m_Pos.x;
+				cloud->m_Mesh.m_Verts[0].m_Pos.z = cloud->m_Pos.z - cloud->m_HalfHeight;
+				cloud->m_Mesh.m_Verts[1].m_Pos.z = cloud->m_Pos.z - cloud->m_HalfHeight;
+				cloud->m_Mesh.m_Verts[2].m_Pos.z = cloud->m_Pos.z + cloud->m_HalfHeight;
+				cloud->m_Mesh.m_Verts[3].m_Pos.z = cloud->m_Pos.z + cloud->m_HalfHeight;
 				for (int v = 0; v < 4; v++) {
-					float vx = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.m_x, FUN_inline_CameraPos()->m_x);
-					float vz = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.m_z, FUN_inline_CameraPos()->m_z);
-					cloud->m_Mesh.m_Verts[v].m_Pos.m_y = vz * vz * k + vx * vx * k + cloud->m_Pos.m_y;
+					float vx = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.x, FUN_inline_CameraPos()->x);
+					float vz = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.z, FUN_inline_CameraPos()->z);
+					cloud->m_Mesh.m_Verts[v].m_Pos.y = vz * vz * k + vx * vx * k + cloud->m_Pos.y;
 				}
 
 				int light = cRenderer::Instance()->GetZOrder(&cloud->m_Pos);

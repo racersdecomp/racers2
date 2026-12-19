@@ -212,27 +212,27 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBlockData* p_brick, int p_rot)
 			Vector* normal = vb->GetNormal();
 			switch (p_rot) {
 			case 3: {
-				float oldZ = pos->m_z;
-				pos->m_z = pos->m_x;
-				pos->m_x = -oldZ;
-				oldZ = normal->m_z;
-				normal->m_z = normal->m_x;
-				normal->m_x = -oldZ;
+				float oldZ = pos->z;
+				pos->z = pos->x;
+				pos->x = -oldZ;
+				oldZ = normal->z;
+				normal->z = normal->x;
+				normal->x = -oldZ;
 				break;
 			}
 			case 2:
-				pos->m_x = -pos->m_x;
-				pos->m_z = -pos->m_z;
-				normal->m_x = -normal->m_x;
-				normal->m_z = -normal->m_z;
+				pos->x = -pos->x;
+				pos->z = -pos->z;
+				normal->x = -normal->x;
+				normal->z = -normal->z;
 				break;
 			case 1: {
-				float oldZ = pos->m_z;
-				pos->m_z = -pos->m_x;
-				pos->m_x = oldZ;
-				oldZ = normal->m_z;
-				normal->m_z = -normal->m_x;
-				normal->m_x = oldZ;
+				float oldZ = pos->z;
+				pos->z = -pos->x;
+				pos->x = oldZ;
+				oldZ = normal->z;
+				normal->z = -normal->x;
+				normal->x = oldZ;
 				break;
 			}
 			}
@@ -279,39 +279,39 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBlockData* p_brick, int p_rot)
 	Vector max = p_brick->m_Variants[0].m_Max;
 	switch (p_rot) {
 	case 3: {
-		float oldZ = min.m_z;
-		min.m_z = min.m_x;
-		min.m_x = -oldZ;
-		oldZ = max.m_z;
-		max.m_z = max.m_x;
-		max.m_x = -oldZ;
+		float oldZ = min.z;
+		min.z = min.x;
+		min.x = -oldZ;
+		oldZ = max.z;
+		max.z = max.x;
+		max.x = -oldZ;
 		break;
 	}
 	case 2:
-		min.m_x = -min.m_x;
-		min.m_z = -min.m_z;
-		max.m_x = -max.m_x;
-		max.m_z = -max.m_z;
+		min.x = -min.x;
+		min.z = -min.z;
+		max.x = -max.x;
+		max.z = -max.z;
 		break;
 	case 1: {
-		float oldZ = min.m_z;
-		min.m_z = -min.m_x;
-		min.m_x = oldZ;
-		oldZ = max.m_z;
-		max.m_z = -max.m_x;
-		max.m_x = oldZ;
+		float oldZ = min.z;
+		min.z = -min.x;
+		min.x = oldZ;
+		oldZ = max.z;
+		max.z = -max.x;
+		max.x = oldZ;
 		break;
 	}
 	}
 	// The original copies the whole upper corner before ordering the two (its y is never read).
 	Vector old = max;
-	if (min.m_x > max.m_x) {
-		max.m_x = min.m_x;
-		min.m_x = old.m_x;
+	if (min.x > max.x) {
+		max.x = min.x;
+		min.x = old.x;
 	}
-	if (min.m_z > max.m_z) {
-		max.m_z = min.m_z;
-		min.m_z = old.m_z;
+	if (min.z > max.z) {
+		max.z = min.z;
+		min.z = old.z;
 	}
 	p_brick->m_Variants[p_rot].m_Min = min;
 	p_brick->m_Variants[p_rot].m_Max = max;
@@ -324,9 +324,9 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_ro
 {
 	float invGrid = 1.0f / m_GridWidth;
 	Vector shift;
-	shift.m_x = 0.0f;
-	shift.m_y = 0.0f;
-	shift.m_z = 0.0f;
+	shift.x = 0.0f;
+	shift.y = 0.0f;
+	shift.z = 0.0f;
 	cModel* model = p_brick->m_Variants[p_rot].m_pModel;
 	int meshCount = model->pDetailLevels->NumRenderGroups;
 	Vector min = p_brick->m_Variants[p_rot].m_Min;
@@ -337,7 +337,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_ro
 	// Dead in the original too (the result is never read), but the compiler kept the loop.
 	int remainder[2];
 	for (int axis = 0; axis < 2; axis++) {
-		float comp = axis == 0 ? size.m_x : size.m_z;
+		float comp = axis == 0 ? size.x : size.z;
 		if ((float) FloatToInt(comp * invGrid) * m_GridWidth != comp) {
 			remainder[axis] = 0;
 		}
@@ -345,9 +345,9 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_ro
 
 	Vector centre = size;
 	centre *= 0.5f;
-	centre.m_y = min.m_y;
-	centre.m_x += min.m_x;
-	centre.m_z += min.m_z;
+	centre.y = min.y;
+	centre.x += min.x;
+	centre.z += min.z;
 
 	int found = 0;
 	Vector base;
@@ -355,12 +355,12 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_ro
 		cRenderGroup* mesh = &model->pDetailLevels->pRenderGroups[meshIndex];
 		Vector pos;
 		if (UniquePinTypeTextureExists(mesh) && GetPointOnGridFromRenderGroup(mesh, pos)) {
-			pos.m_x = pos.m_x - centre.m_x;
-			pos.m_y = pos.m_y - min.m_y;
-			pos.m_z = pos.m_z - centre.m_z;
-			float cellX = pos.m_x * invGrid;
-			float cellY = pos.m_y * invHeight;
-			float cellZ = pos.m_z * invGrid;
+			pos.x = pos.x - centre.x;
+			pos.y = pos.y - min.y;
+			pos.z = pos.z - centre.z;
+			float cellX = pos.x * invGrid;
+			float cellY = pos.y * invHeight;
+			float cellZ = pos.z * invGrid;
 			int indexX = FloatToInt(cellX);
 			int indexY = FloatToInt(cellY);
 			int indexZ = FloatToInt(cellZ);
@@ -379,72 +379,72 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_ro
 			if (fracZ > 0.0f) {
 				fracZ = fracZ - 1.0f;
 			}
-			shift.m_x = fracX * m_GridWidth;
-			shift.m_y = fracY * m_GridHeight;
-			shift.m_z = fracZ * m_GridWidth;
+			shift.x = fracX * m_GridWidth;
+			shift.y = fracY * m_GridHeight;
+			shift.z = fracZ * m_GridWidth;
 			found = 1;
 			break;
 		}
 	}
 	if (!found) {
-		float sx = size.m_x * invGrid;
+		float sx = size.x * invGrid;
 		if (FloatToInt(sx) & 1) {
-			shift.m_x = -(m_GridWidth * 0.5f);
+			shift.x = -(m_GridWidth * 0.5f);
 		}
-		float sz = size.m_z * invGrid;
+		float sz = size.z * invGrid;
 		if (FloatToInt(sz) & 1) {
-			shift.m_z = -(m_GridWidth * 0.5f);
+			shift.z = -(m_GridWidth * 0.5f);
 		}
 	}
 
 	if (p_brick->m_Category == 0 && FindSeatPosition(p_brick->m_Id, p_rot, base, 0)) {
-		float height = (base.m_y - min.m_y) * invHeight;
+		float height = (base.y - min.y) * invHeight;
 		float rounded = (float) FloatToInt(height + 0.49f);
-		shift.m_y = -((rounded - height) * m_GridHeight);
+		shift.y = -((rounded - height) * m_GridHeight);
 	}
 
 	// The snapped box: `lo` is the new minimum corner, `pos` (a new variable, F3) the new maximum corner.
 	float minX;
 	Vector lo = centre;
-	lo.m_x = minX = lo.m_x + shift.m_x;
-	lo.m_z += shift.m_z;
-	float limit = p_brick->m_Variants[p_rot].m_Min.m_x + 0.01f;
-	if (limit < lo.m_x) {
+	lo.x = minX = lo.x + shift.x;
+	lo.z += shift.z;
+	float limit = p_brick->m_Variants[p_rot].m_Min.x + 0.01f;
+	if (limit < lo.x) {
 		do {
-			lo.m_x -= m_GridWidth;
-		} while (lo.m_x > limit);
+			lo.x -= m_GridWidth;
+		} while (lo.x > limit);
 	}
-	float limitZ = p_brick->m_Variants[p_rot].m_Min.m_z + 0.01f;
-	while (lo.m_z > limitZ) {
-		lo.m_z -= m_GridWidth;
+	float limitZ = p_brick->m_Variants[p_rot].m_Min.z + 0.01f;
+	while (lo.z > limitZ) {
+		lo.z -= m_GridWidth;
 	}
 	p_brick->m_Variants[p_rot].m_Min = lo;
 	Vector pos = centre;
-	pos.m_x = minX;
-	pos.m_z += shift.m_z;
-	float limitMaxX = p_brick->m_Variants[p_rot].m_Max.m_x - 0.01f;
-	if (limitMaxX > pos.m_x) {
+	pos.x = minX;
+	pos.z += shift.z;
+	float limitMaxX = p_brick->m_Variants[p_rot].m_Max.x - 0.01f;
+	if (limitMaxX > pos.x) {
 		do {
-			pos.m_x += m_GridWidth;
-		} while (pos.m_x < limitMaxX);
+			pos.x += m_GridWidth;
+		} while (pos.x < limitMaxX);
 	}
-	while (pos.m_y < p_brick->m_Variants[p_rot].m_Max.m_y) {
-		pos.m_y += m_GridHeight;
+	while (pos.y < p_brick->m_Variants[p_rot].m_Max.y) {
+		pos.y += m_GridHeight;
 	}
-	float limitMaxZ = p_brick->m_Variants[p_rot].m_Max.m_z - 0.01f;
-	while (pos.m_z < limitMaxZ) {
-		pos.m_z += m_GridWidth;
+	float limitMaxZ = p_brick->m_Variants[p_rot].m_Max.z - 0.01f;
+	while (pos.z < limitMaxZ) {
+		pos.z += m_GridWidth;
 	}
 	p_brick->m_Variants[p_rot].m_Max = pos;
 
-	int cellsX = FloatToInt((pos.m_x - lo.m_x) * invGrid);
-	int cellsZ = FloatToInt((pos.m_z - lo.m_z) * invGrid);
+	int cellsX = FloatToInt((pos.x - lo.x) * invGrid);
+	int cellsZ = FloatToInt((pos.z - lo.z) * invGrid);
 	p_brick->m_Variants[p_rot].m_Offset = lo;
-	p_brick->m_Variants[p_rot].m_Offset.m_x =
-		(float) (cellsX >> 1) * m_GridWidth + p_brick->m_Variants[p_rot].m_Offset.m_x;
-	p_brick->m_Variants[p_rot].m_Offset.m_y = shift.m_y + p_brick->m_Variants[p_rot].m_Offset.m_y;
-	p_brick->m_Variants[p_rot].m_Offset.m_z =
-		(float) (cellsZ >> 1) * m_GridWidth + p_brick->m_Variants[p_rot].m_Offset.m_z;
+	p_brick->m_Variants[p_rot].m_Offset.x =
+		(float) (cellsX >> 1) * m_GridWidth + p_brick->m_Variants[p_rot].m_Offset.x;
+	p_brick->m_Variants[p_rot].m_Offset.y = shift.y + p_brick->m_Variants[p_rot].m_Offset.y;
+	p_brick->m_Variants[p_rot].m_Offset.z =
+		(float) (cellsZ >> 1) * m_GridWidth + p_brick->m_Variants[p_rot].m_Offset.z;
 	p_brick->m_Variants[p_rot].m_Offset *= -1.0f;
 }
 
@@ -454,12 +454,12 @@ void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBlockData* p_brick)
 {
 	Vector min;
 	Vector max;
-	min.m_x = 9999.9f;
-	min.m_y = 9999.9f;
-	min.m_z = 9999.9f;
-	max.m_x = -9999.9f;
-	max.m_y = -9999.9f;
-	max.m_z = -9999.9f;
+	min.x = 9999.9f;
+	min.y = 9999.9f;
+	min.z = 9999.9f;
+	max.x = -9999.9f;
+	max.y = -9999.9f;
+	max.z = -9999.9f;
 
 	cModel* model = p_brick->m_Variants[0].m_pModel;
 	int meshCount = model->pDetailLevels->NumRenderGroups;
@@ -471,23 +471,23 @@ void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBlockData* p_brick)
 			for (int n = vb->GetNumVertices(); n > 0; n--) {
 				{
 					Vector* vertex = vb->GetVector();
-					if (vertex->m_x < min.m_x) {
-						min.m_x = vertex->m_x;
+					if (vertex->x < min.x) {
+						min.x = vertex->x;
 					}
-					if (vertex->m_x > max.m_x) {
-						max.m_x = vertex->m_x;
+					if (vertex->x > max.x) {
+						max.x = vertex->x;
 					}
-					if (vertex->m_y < min.m_y) {
-						min.m_y = vertex->m_y;
+					if (vertex->y < min.y) {
+						min.y = vertex->y;
 					}
-					if (vertex->m_y > max.m_y) {
-						max.m_y = vertex->m_y;
+					if (vertex->y > max.y) {
+						max.y = vertex->y;
 					}
-					if (vertex->m_z < min.m_z) {
-						min.m_z = vertex->m_z;
+					if (vertex->z < min.z) {
+						min.z = vertex->z;
 					}
-					if (vertex->m_z > max.m_z) {
-						max.m_z = vertex->m_z;
+					if (vertex->z > max.z) {
+						max.z = vertex->z;
 					}
 					vb->SetNextVertex();
 				}
@@ -547,34 +547,34 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vecto
 	int n = vb->GetNumVertices();
 	if (n != 0) {
 		Vector min;
-		min.m_x = 3.4028235e+38f;
-		min.m_y = 3.4028235e+38f;
-		min.m_z = 3.4028235e+38f;
+		min.x = 3.4028235e+38f;
+		min.y = 3.4028235e+38f;
+		min.z = 3.4028235e+38f;
 		Vector max;
-		max.m_x = -3.4028235e+38f;
-		max.m_y = -3.4028235e+38f;
-		max.m_z = -3.4028235e+38f;
+		max.x = -3.4028235e+38f;
+		max.y = -3.4028235e+38f;
+		max.z = -3.4028235e+38f;
 		vb->Open(0, n, 0, 0);
 		for (int i = 0; i < n; i++) {
 			vb->SetVertex(i);
 			Vector* vertex = vb->GetVector();
-			if (vertex->m_x < min.m_x) {
-				min.m_x = vertex->m_x;
+			if (vertex->x < min.x) {
+				min.x = vertex->x;
 			}
-			if (vertex->m_y < min.m_y) {
-				min.m_y = vertex->m_y;
+			if (vertex->y < min.y) {
+				min.y = vertex->y;
 			}
-			if (vertex->m_z < min.m_z) {
-				min.m_z = vertex->m_z;
+			if (vertex->z < min.z) {
+				min.z = vertex->z;
 			}
-			if (vertex->m_x > max.m_x) {
-				max.m_x = vertex->m_x;
+			if (vertex->x > max.x) {
+				max.x = vertex->x;
 			}
-			if (vertex->m_y > max.m_y) {
-				max.m_y = vertex->m_y;
+			if (vertex->y > max.y) {
+				max.y = vertex->y;
 			}
-			if (vertex->m_z > max.m_z) {
-				max.m_z = vertex->m_z;
+			if (vertex->z > max.z) {
+				max.z = vertex->z;
 			}
 		}
 		vb->Close(0);
@@ -585,32 +585,32 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vecto
 		Vector size = max;
 		size -= min;
 
-		float cellsX = (1.0f / m_GridWidth) * size.m_x;
+		float cellsX = (1.0f / m_GridWidth) * size.x;
 		if (cellsX < 0.02f) {
 			return 0;
 		}
 		if (cellsX < 0.9f) {
-			p_out.m_x = m_GridWidth * 0.5f + centre.m_x;
+			p_out.x = m_GridWidth * 0.5f + centre.x;
 		}
 		else {
 			if (fabs(cellsX - (float) FloatToInt(cellsX)) >= 0.05f) {
 				return 0;
 			}
-			p_out.m_x = min.m_x;
+			p_out.x = min.x;
 		}
-		p_out.m_y = max.m_y;
-		float cellsZ = (1.0f / m_GridWidth) * size.m_z;
+		p_out.y = max.y;
+		float cellsZ = (1.0f / m_GridWidth) * size.z;
 		if (cellsZ < 0.02f) {
 			return 0;
 		}
 		if (cellsZ < 0.9f) {
-			p_out.m_z = m_GridWidth * 0.5f + centre.m_z;
+			p_out.z = m_GridWidth * 0.5f + centre.z;
 			return 1;
 		}
 		if (fabs(cellsZ - (float) FloatToInt(cellsZ)) >= 0.05f) {
 			return 0;
 		}
-		p_out.m_z = min.m_z;
+		p_out.z = min.z;
 		return 1;
 	}
 	return 0;
@@ -641,28 +641,28 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector& p_out, i
 			vb->SetVertex(0);
 			for (int i = 0; i < n; i++) {
 				Vector* vertex = vb->GetVector();
-				p_out.m_x = p_out.m_x + vertex->m_x;
-				p_out.m_y = p_out.m_y + vertex->m_y;
-				p_out.m_z = vertex->m_z + p_out.m_z;
-				if (vertex->m_y > highest) {
-					highest = vertex->m_y;
+				p_out.x = p_out.x + vertex->x;
+				p_out.y = p_out.y + vertex->y;
+				p_out.z = vertex->z + p_out.z;
+				if (vertex->y > highest) {
+					highest = vertex->y;
 				}
 				vb->SetNextVertex();
 			}
 			vb->Close(0);
 			float inverse = 1.0f / (float) n;
-			p_out.m_y = highest;
-			p_out.m_x = inverse * p_out.m_x;
-			p_out.m_z = inverse * p_out.m_z;
+			p_out.y = highest;
+			p_out.x = inverse * p_out.x;
+			p_out.z = inverse * p_out.z;
 			break;
 		}
 	}
 
 	if (p_flag && found) {
 		Vector offset = m_Bricks[p_brick].m_Variants[p_rot].m_Offset;
-		p_out.m_x = offset.m_x + p_out.m_x;
-		p_out.m_y = offset.m_y + p_out.m_y;
-		p_out.m_z = offset.m_z + p_out.m_z;
+		p_out.x = offset.x + p_out.x;
+		p_out.y = offset.y + p_out.y;
+		p_out.z = offset.z + p_out.z;
 	}
 	return found;
 }

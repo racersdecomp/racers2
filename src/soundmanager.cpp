@@ -38,7 +38,7 @@ int cSoundInterface::GetReverbType();
 // FUNCTION: LEGORACERS2 0x4af2b0
 float Vector::Magnitude() const
 {
-	return sqrt(m_x * m_x + m_y * m_y + m_z * m_z);
+	return sqrt(x * x + y * y + z * z);
 }
 
 
@@ -433,9 +433,9 @@ void cPS2SoundInterface::UpdateVoices()
 
 			Vector listener;
 			GetNearestListenerPosition(&pos, &listener);
-			pos.m_x -= listener.m_x;
-			pos.m_y -= listener.m_y;
-			pos.m_z -= listener.m_z;
+			pos.x -= listener.x;
+			pos.y -= listener.y;
+			pos.z -= listener.z;
 
 			voice->m_Distance = pos.Magnitude();
 			if (voice->m_maxDistance + 50.0f < voice->m_Distance) {
@@ -647,7 +647,7 @@ cSoundVoice::cSoundVoice()
 // Zeroes a vector. UNSURE-NAME file-local helper.
 static inline void ZeroVector(Vector& p_v) // HELPER-FIT
 {
-	p_v.m_x = p_v.m_y = p_v.m_z = 0.0f;
+	p_v.x = p_v.y = p_v.z = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4b03b0
@@ -731,25 +731,25 @@ int cSoundVoice::GetSoundIndex()
 // FUNCTION: LEGORACERS2 0x4b0560
 void cSoundVoice::SetPosition(float p_x, float p_y, float p_z)
 {
-	m_Position.m_x = p_x;
-	m_Position.m_y = p_y;
-	m_Position.m_z = p_z;
+	m_Position.x = p_x;
+	m_Position.y = p_y;
+	m_Position.z = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0580
 void cSoundVoice::SetVelocity(float p_x, float p_y, float p_z)
 {
-	m_Velocity.m_x = p_x;
-	m_Velocity.m_y = p_y;
-	m_Velocity.m_z = p_z;
+	m_Velocity.x = p_x;
+	m_Velocity.y = p_y;
+	m_Velocity.z = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05a0
 void cSoundVoice::SetDirection(float p_x, float p_y, float p_z)
 {
-	m_Direction.m_x = p_x;
-	m_Direction.m_y = p_y;
-	m_Direction.m_z = p_z;
+	m_Direction.x = p_x;
+	m_Direction.y = p_y;
+	m_Direction.z = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05c0
@@ -1164,9 +1164,9 @@ void cPS2SoundInterface::GetNearestListenerPosition(const Vector* p_pos, Vector*
 		if (m_Listeners[i].m_Active != 0 && m_Listeners[i].m_Paused == 0 && m_Listeners[i].m_pObject != 0) {
 			Vector listener;
 			ObjectGetPositionVector(m_Listeners[i].m_pObject, &listener);
-			float dx = pos.m_x - listener.m_x;
-			float dy = pos.m_y - listener.m_y;
-			float dz = pos.m_z - listener.m_z;
+			float dx = pos.x - listener.x;
+			float dy = pos.y - listener.y;
+			float dz = pos.z - listener.z;
 			float distance = dx * dx + dy * dy + dz * dz;
 			if (distance < nearest) {
 				best = listener;
@@ -1188,9 +1188,9 @@ void cPS2SoundInterface::FindNearestListener(const Vector* p_pos, cSoundUnk0x34*
 		if (m_Listeners[i].m_Active != 0 && m_Listeners[i].m_Paused == 0 && m_Listeners[i].m_pObject != 0) {
 			Vector listener;
 			ObjectGetPositionVector(m_Listeners[i].m_pObject, &listener);
-			float dx = pos.m_x - listener.m_x;
-			float dy = pos.m_y - listener.m_y;
-			float dz = pos.m_z - listener.m_z;
+			float dx = pos.x - listener.x;
+			float dy = pos.y - listener.y;
+			float dz = pos.z - listener.z;
 			float distance = dx * dx + dy * dy + dz * dz;
 			if (distance < nearest) {
 				nearest = distance;

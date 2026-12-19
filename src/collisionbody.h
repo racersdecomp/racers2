@@ -168,7 +168,7 @@ struct scBoundingVolume : public sBoundingVolumeData {
 	scBoundingVolume()
 	{
 		m_Radius = 0;
-		m_Min.m_x = m_Max.m_x = m_Min.m_y = m_Max.m_y = m_Min.m_z = m_Max.m_z = 0;
+		m_Min.x = m_Max.x = m_Min.y = m_Max.y = m_Min.z = m_Max.z = 0;
 	}
 	scBoundingVolume(const Vector& p_min, const Vector& p_max)
 	{
@@ -196,9 +196,9 @@ struct scBoundingVolume : public sBoundingVolumeData {
 		};
 		for (int i = 0; i < 8; i++) {
 			Vector c = centre;
-			c.m_x += half.m_x * corners[i].m_x;
-			c.m_y += half.m_y * corners[i].m_y;
-			c.m_z += half.m_z * corners[i].m_z;
+			c.x += half.x * corners[i].x;
+			c.y += half.y * corners[i].y;
+			c.z += half.z * corners[i].z;
 			float d = c.GetLengthSquared();
 			if (d > maxSq) {
 				maxSq = d;
@@ -241,9 +241,9 @@ public:
 inline Vector MakeVector(float p_x, float p_y, float p_z)
 {
 	Vector v;
-	v.m_x = p_x;
-	v.m_y = p_y;
-	v.m_z = p_z;
+	v.x = p_x;
+	v.y = p_y;
+	v.z = p_z;
 	return v;
 }
 

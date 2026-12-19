@@ -105,7 +105,7 @@ static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b) // HELPER-F
 
 static inline float GateDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	return FADD(FADD(p_a.m_x * p_b.m_x, p_a.m_y * p_b.m_y), p_a.m_z * p_b.m_z);
+	return FADD(FADD(p_a.x * p_b.x, p_a.y * p_b.y), p_a.z * p_b.z);
 }
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
@@ -135,9 +135,9 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	if (da == 0.0f) {
 		if (db == 0.0f) {
 			hit = p;
-			hit.m_x = p.m_x + cur.m_x;
-			hit.m_y += cur.m_y;
-			hit.m_z += cur.m_z;
+			hit.x = p.x + cur.x;
+			hit.y += cur.y;
+			hit.z += cur.z;
 			hit *= 0.5f;
 		}
 		else {
@@ -319,9 +319,9 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				Vector& dir = racer->NearestCPDir; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				dir = m_CheckPoints[best - 1]->m_Gate.m_Centre;
 				Vector* pos = racer->pObject->GetPos();
-				dir.m_x -= pos->m_x;
-				dir.m_y -= pos->m_y;
-				dir.m_z -= pos->m_z;
+				dir.x -= pos->x;
+				dir.y -= pos->y;
+				dir.z -= pos->z;
 				cCheckPointObjectInfo* state = racer;
 				state->NearestCPDirNormalised = 0;
 				state->LapLinePos = CalculateLapLinePos(from, best, state->NearestCPDist, crossed);
@@ -542,12 +542,12 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 					Vector a = from;
 					a -= to;
-					float distSq = a.m_x * a.m_x + (a.m_y * a.m_y + a.m_z * a.m_z);
+					float distSq = a.x * a.x + (a.y * a.y + a.z * a.z);
 
 					if (distSq >= 0.01f) {
-						to.m_x -= from.m_x;
-						to.m_y -= from.m_y;
-						to.m_z -= from.m_z;
+						to.x -= from.x;
+						to.y -= from.y;
+						to.z -= from.z;
 						to.Normalise();
 						vizAddCylinder(from, to, 0.2f, sqrtf(distSq));
 					}
@@ -578,9 +578,9 @@ Vector* cCheckPointObjectInfo::GetCPDir()
 		}
 		else {
 			Vector up;
-			up.m_x = 0;
-			up.m_y = 0;
-			up.m_z = 1.0f;
+			up.x = 0;
+			up.y = 0;
+			up.z = 1.0f;
 			NearestCPDirNormalised = 1;
 			NearestCPDir = up;
 		}
@@ -597,9 +597,9 @@ void cCheckPointObjectInfo::ResetInfo()
 	}
 
 	Vector zero;
-	zero.m_x = 0;
-	zero.m_y = 0;
-	zero.m_z = 0;
+	zero.x = 0;
+	zero.y = 0;
+	zero.z = 0;
 	CurrentCPIndex = 0;
 	NearestCPDir = zero;
 	NearestCPDist = 0;

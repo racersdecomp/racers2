@@ -49,9 +49,9 @@ struct sInitCinematicCamera : public sInitCObject {
 	sInitCinematicCamera(const String24& p_name, const String24& p_parent)
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &p_name, &p_parent)
 	{
-		m_pos.m_x = 0;
-		m_pos.m_y = 0;
-		m_pos.m_z = 0;
+		m_pos.x = 0;
+		m_pos.y = 0;
+		m_pos.z = 0;
 		m_rot.V = Vector(0.0f, 0.0f, 0.0f);
 		m_rot.R = 1.0f;
 		m_noRegister = 1;
@@ -76,7 +76,7 @@ cCinematicCamera::cCinematicCamera(sInitCinematicCamera* p_desc)
 	m_Position = pos;
 	m_LookAtPos = pos;
 	m_LookAtPos += m_Direction;
-	m_Direction.m_y = 0;
+	m_Direction.y = 0;
 	m_Direction.Normalise();
 	GetControl().SetUpdateSleep(1);
 	GetControl().SetRenderSleep(1);
@@ -126,7 +126,7 @@ int cCinematicCamera::CanFilmPosition(const Vector& p_pos)
 	delta -= m_Position;
 	float lengthSq = delta.GetLengthSquared();
 	if (lengthSq <= cCinematicCamera::MAX_DISTANCE_TO_CAMERA && lengthSq >= cCinematicCamera::MIN_DISTANCE_TO_CAMERA) {
-		delta.m_y = 0;
+		delta.y = 0;
 		delta.Normalise();
 		if (delta.Dot(m_Direction) >= 0) {
 			return 1;

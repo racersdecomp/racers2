@@ -118,9 +118,9 @@ void cDirectionalLight::SetLightInfo()
 	GetDisplay()->GetLightData(InternalID, &light);
 	FillD3DLight(light, this);
 	light->Type = D3DLIGHT_DIRECTIONAL;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	zero.x = 0.0f;
+	zero.y = 0.0f;
+	zero.z = 0.0f;
 	GetDisplay()->SetLightTransform(InternalID, &zero, &Direction, 2147483648.0f);
 }
 
@@ -136,9 +136,9 @@ void cSpotLight::SetLightInfo()
 	light->Attenuation0 = 0.0f;
 	light->Attenuation1 = m_RangeAttenuation.Blue;
 	light->Attenuation2 = 0.0f;
-	light->Theta = m_Cone.m_x;
-	light->Phi = m_Cone.m_y;
-	light->Falloff = m_Cone.m_z;
+	light->Theta = m_Cone.x;
+	light->Phi = m_Cone.y;
+	light->Falloff = m_Cone.z;
 	GetDisplay()->SetLightTransform(InternalID, &m_Position, &m_Direction, m_RangeAttenuation.Red);
 }
 
@@ -178,8 +178,8 @@ void cDisplay::FreeLight(int p_id)
 // UNSURE-NAME
 static inline int VectorsMatch(const Vector& p_a, const Vector& p_b)
 {
-	return AbsBits(p_b.m_x - p_a.m_x) <= 0.0001f && AbsBits(p_b.m_y - p_a.m_y) <= 0.0001f
-		&& AbsBits(p_b.m_z - p_a.m_z) <= 0.0001f;
+	return AbsBits(p_b.x - p_a.x) <= 0.0001f && AbsBits(p_b.y - p_a.y) <= 0.0001f
+		&& AbsBits(p_b.z - p_a.z) <= 0.0001f;
 }
 
 // Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
@@ -282,9 +282,9 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 
 	if (p_computeDir == 1) {
 		if (VectorsMatch(sum, Vector(0.0f, 0.0f, 0.0f))) {
-			fallback.m_x = 0.35f;
-			fallback.m_y = -1.0f;
-			fallback.m_z = 0.35f;
+			fallback.x = 0.35f;
+			fallback.y = -1.0f;
+			fallback.z = 0.35f;
 			sum = fallback;
 		}
 

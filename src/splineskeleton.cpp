@@ -54,9 +54,9 @@ void cSplineSkeleton::InitialiseObject()
 				ResetAnimParams();
 			}
 			Vector zero;
-			zero.m_x = 0;
-			zero.m_y = 0;
-			zero.m_z = 0;
+			zero.x = 0;
+			zero.y = 0;
+			zero.z = 0;
 			m_Drift = zero;
 			return;
 		}
@@ -112,11 +112,11 @@ int cSplineSkeleton::UpdateObject(float p_time)
 
 	// x, y: sideways drift speeds; z: speed along the spline
 	Vector drift = m_pTarget->m_Velocity;
-	m_Speed = drift.m_z;
-	m_Drift.m_x = drift.m_x * p_time + m_Drift.m_x;
-	m_Drift.m_y = drift.m_y * p_time + m_Drift.m_y;
+	m_Speed = drift.z;
+	m_Drift.x = drift.x * p_time + m_Drift.x;
+	m_Drift.y = drift.y * p_time + m_Drift.y;
 
-	float distance = drift.m_z * p_time + m_Distance;
+	float distance = drift.z * p_time + m_Distance;
 	if (distance >= m_Length) {
 		if (m_unk0x9c & 2) {
 			distance = distance - m_Length;
@@ -152,8 +152,8 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	rot.CreateLineOfSightOri(tangent, origin, up, 0);
 
 	Vector offset = m_Drift;
-	offset.m_x = offset.m_x + m_OffsetX;
-	offset.m_y = offset.m_y + m_OffsetY;
+	offset.x = offset.x + m_OffsetX;
+	offset.y = offset.y + m_OffsetY;
 	Matrix matrix;
 	matrix = rot;
 	offset *= matrix;

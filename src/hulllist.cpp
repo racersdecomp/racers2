@@ -59,28 +59,28 @@ scAABBtree::~scAABBtree()
 // FUNCTION: LEGORACERS2 0x508ee0
 void scAABBtree::GetSubdivisionInfo()
 {
-	m_Min.m_x = m_Box.m_Center.m_x - m_Box.m_HalfExtents.m_x;
-	m_Min.m_y = m_Box.m_Center.m_y - m_Box.m_HalfExtents.m_y;
-	m_Min.m_z = m_Box.m_Center.m_z - m_Box.m_HalfExtents.m_z;
-	m_Max.m_x = m_Box.m_HalfExtents.m_x + m_Box.m_Center.m_x;
-	m_Max.m_y = m_Box.m_HalfExtents.m_y + m_Box.m_Center.m_y;
-	m_Max.m_z = m_Box.m_HalfExtents.m_z + m_Box.m_Center.m_z;
+	m_Min.x = m_Box.m_Center.x - m_Box.m_HalfExtents.x;
+	m_Min.y = m_Box.m_Center.y - m_Box.m_HalfExtents.y;
+	m_Min.z = m_Box.m_Center.z - m_Box.m_HalfExtents.z;
+	m_Max.x = m_Box.m_HalfExtents.x + m_Box.m_Center.x;
+	m_Max.y = m_Box.m_HalfExtents.y + m_Box.m_Center.y;
+	m_Max.z = m_Box.m_HalfExtents.z + m_Box.m_Center.z;
 
 	float largest;
 
-	if (m_Box.m_HalfExtents.m_x > m_Box.m_HalfExtents.m_y) {
-		largest = m_Box.m_HalfExtents.m_x;
+	if (m_Box.m_HalfExtents.x > m_Box.m_HalfExtents.y) {
+		largest = m_Box.m_HalfExtents.x;
 	} else {
-		largest = m_Box.m_HalfExtents.m_y;
+		largest = m_Box.m_HalfExtents.y;
 	}
 
-	if (largest < m_Box.m_HalfExtents.m_z) {
-		largest = m_Box.m_HalfExtents.m_z;
+	if (largest < m_Box.m_HalfExtents.z) {
+		largest = m_Box.m_HalfExtents.z;
 	}
 
-	int longX = largest / m_Box.m_HalfExtents.m_x < 6.0f;
-	int longY = largest / m_Box.m_HalfExtents.m_y < 6.0f;
-	int longZ = largest / m_Box.m_HalfExtents.m_z < 6.0f;
+	int longX = largest / m_Box.m_HalfExtents.x < 6.0f;
+	int longY = largest / m_Box.m_HalfExtents.y < 6.0f;
+	int longZ = largest / m_Box.m_HalfExtents.z < 6.0f;
 
 	m_LongAxisMask = 0;
 	m_unk0x98 = 0;
@@ -109,36 +109,36 @@ void scAABBtree::GetSubdivisionInfo()
 		return; // orig: case 0 is in the jump table (no `dec eax`)
 	case eLongAxisX | eLongAxisY:
 		m_numCorners = 4;
-		m_Corners[0] = Vector(-h.m_x, -h.m_y, 0.0f);
-		m_Corners[1] = Vector(h.m_x, -h.m_y, 0.0f);
-		m_Corners[2] = Vector(-h.m_x, h.m_y, 0.0f);
-		m_Corners[3] = Vector(h.m_x, h.m_y, 0.0f);
-		m_FlatCorners[0] = scFlatCorner(-h.m_x, -h.m_y);
-		m_FlatCorners[1] = scFlatCorner(h.m_x, -h.m_y);
-		m_FlatCorners[2] = scFlatCorner(-h.m_x, h.m_y);
-		m_FlatCorners[3] = scFlatCorner(h.m_x, h.m_y);
+		m_Corners[0] = Vector(-h.x, -h.y, 0.0f);
+		m_Corners[1] = Vector(h.x, -h.y, 0.0f);
+		m_Corners[2] = Vector(-h.x, h.y, 0.0f);
+		m_Corners[3] = Vector(h.x, h.y, 0.0f);
+		m_FlatCorners[0] = scFlatCorner(-h.x, -h.y);
+		m_FlatCorners[1] = scFlatCorner(h.x, -h.y);
+		m_FlatCorners[2] = scFlatCorner(-h.x, h.y);
+		m_FlatCorners[3] = scFlatCorner(h.x, h.y);
 		break;
 	case eLongAxisX | eLongAxisZ:
 		m_numCorners = 4;
-		m_Corners[0] = Vector(-h.m_x, 0.0f, -h.m_z);
-		m_Corners[1] = Vector(h.m_x, 0.0f, -h.m_z);
-		m_Corners[2] = Vector(-h.m_x, 0.0f, h.m_z);
-		m_Corners[3] = Vector(h.m_x, 0.0f, h.m_z);
-		m_FlatCorners[0] = scFlatCorner(-h.m_x, -h.m_z);
-		m_FlatCorners[1] = scFlatCorner(h.m_x, -h.m_z);
-		m_FlatCorners[2] = scFlatCorner(-h.m_x, h.m_z);
-		m_FlatCorners[3] = scFlatCorner(h.m_x, h.m_z);
+		m_Corners[0] = Vector(-h.x, 0.0f, -h.z);
+		m_Corners[1] = Vector(h.x, 0.0f, -h.z);
+		m_Corners[2] = Vector(-h.x, 0.0f, h.z);
+		m_Corners[3] = Vector(h.x, 0.0f, h.z);
+		m_FlatCorners[0] = scFlatCorner(-h.x, -h.z);
+		m_FlatCorners[1] = scFlatCorner(h.x, -h.z);
+		m_FlatCorners[2] = scFlatCorner(-h.x, h.z);
+		m_FlatCorners[3] = scFlatCorner(h.x, h.z);
 		break;
 	case eLongAxisY | eLongAxisZ:
 		m_numCorners = 4;
-		m_Corners[0] = Vector(0.0f, -h.m_y, -h.m_z);
-		m_Corners[1] = Vector(0.0f, h.m_y, -h.m_z);
-		m_Corners[2] = Vector(0.0f, -h.m_y, h.m_z);
-		m_Corners[3] = Vector(0.0f, h.m_y, h.m_z);
-		m_FlatCorners[0] = scFlatCorner(-h.m_y, -h.m_z);
-		m_FlatCorners[1] = scFlatCorner(h.m_y, -h.m_z);
-		m_FlatCorners[2] = scFlatCorner(-h.m_y, h.m_z);
-		m_FlatCorners[3] = scFlatCorner(h.m_y, h.m_z);
+		m_Corners[0] = Vector(0.0f, -h.y, -h.z);
+		m_Corners[1] = Vector(0.0f, h.y, -h.z);
+		m_Corners[2] = Vector(0.0f, -h.y, h.z);
+		m_Corners[3] = Vector(0.0f, h.y, h.z);
+		m_FlatCorners[0] = scFlatCorner(-h.y, -h.z);
+		m_FlatCorners[1] = scFlatCorner(h.y, -h.z);
+		m_FlatCorners[2] = scFlatCorner(-h.y, h.z);
+		m_FlatCorners[3] = scFlatCorner(h.y, h.z);
 		break;
 	case eLongAxisZ:
 	case eLongAxisY:
@@ -146,14 +146,14 @@ void scAABBtree::GetSubdivisionInfo()
 	case eLongAxisX | eLongAxisY | eLongAxisZ:
 		m_LongAxisMask = eLongAxisX | eLongAxisY | eLongAxisZ;
 		m_numCorners = 8;
-		m_Corners[0] = Vector(-h.m_x, -h.m_y, -h.m_z);
-		m_Corners[1] = Vector(h.m_x, -h.m_y, -h.m_z);
-		m_Corners[2] = Vector(-h.m_x, h.m_y, -h.m_z);
-		m_Corners[3] = Vector(h.m_x, h.m_y, -h.m_z);
-		m_Corners[4] = Vector(-h.m_x, -h.m_y, h.m_z);
-		m_Corners[5] = Vector(h.m_x, -h.m_y, h.m_z);
-		m_Corners[6] = Vector(-h.m_x, h.m_y, h.m_z);
-		m_Corners[7] = Vector(h.m_x, h.m_y, h.m_z);
+		m_Corners[0] = Vector(-h.x, -h.y, -h.z);
+		m_Corners[1] = Vector(h.x, -h.y, -h.z);
+		m_Corners[2] = Vector(-h.x, h.y, -h.z);
+		m_Corners[3] = Vector(h.x, h.y, -h.z);
+		m_Corners[4] = Vector(-h.x, -h.y, h.z);
+		m_Corners[5] = Vector(h.x, -h.y, h.z);
+		m_Corners[6] = Vector(-h.x, h.y, h.z);
+		m_Corners[7] = Vector(h.x, h.y, h.z);
 		break;
 	}
 }

@@ -71,20 +71,20 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 	Vector off = p_pos;
 	if (p_d != 0) {
 		Vector centre = p_data->CarMinBound;
-		centre.m_x += p_data->CarMaxBound.m_x;
-		centre.m_z += p_data->CarMaxBound.m_z;
-		centre.m_x *= 0.5f;
-		centre.m_z *= 0.5f;
-		off.m_x -= centre.m_x;
-		off.m_y -= p_data->CarMinBound.m_y;
-		off.m_z -= centre.m_z;
+		centre.x += p_data->CarMaxBound.x;
+		centre.z += p_data->CarMaxBound.z;
+		centre.x *= 0.5f;
+		centre.z *= 0.5f;
+		off.x -= centre.x;
+		off.y -= p_data->CarMinBound.y;
+		off.z -= centre.z;
 	}
 	else {
 		sBrickCreationInfo* last = &p_data->BrickData[p_data->ActiveBricks - 1];
 		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_Bricks[last->UniqueID].m_Variants[last->UniqueRotation].m_Offset;
-		off.m_x = centre.m_x + off.m_x;
-		off.m_y = centre.m_y + off.m_y;
-		off.m_z = centre.m_z + off.m_z;
+		off.x = centre.x + off.x;
+		off.y = centre.y + off.y;
+		off.z = centre.z + off.z;
 	}
 
 	int i;
@@ -97,9 +97,9 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 		Matrix matrix;
 		matrix = p_rot;
 		pos *= matrix;
-		pos.m_x += off.m_x;
-		pos.m_y += off.m_y;
-		pos.m_z += off.m_z;
+		pos.x += off.x;
+		pos.y += off.y;
+		pos.z += off.z;
 		brick->SetPos(pos);
 		brick->SetRot(p_rot);
 		brick->Activate();
@@ -128,51 +128,51 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 			if (info->m_Type >= 2 && info->m_Type <= 8) {
 				switch (j) {
 				case 0:
-					pos.m_x = info->m_B.m_x + info->m_A.m_x;
-					pos.m_z = info->m_B.m_z + info->m_A.m_z;
+					pos.x = info->m_B.x + info->m_A.x;
+					pos.z = info->m_B.z + info->m_A.z;
 					break;
 				case 2:
-					pos.m_x = info->m_B.m_x + info->m_A.m_x;
-					pos.m_z = info->m_A.m_z - info->m_B.m_z;
+					pos.x = info->m_B.x + info->m_A.x;
+					pos.z = info->m_A.z - info->m_B.z;
 					break;
 				case 3:
-					pos.m_x = info->m_A.m_x - info->m_B.m_x;
-					pos.m_z = info->m_A.m_z - info->m_B.m_z;
+					pos.x = info->m_A.x - info->m_B.x;
+					pos.z = info->m_A.z - info->m_B.z;
 					break;
 				default:
-					pos.m_x = info->m_A.m_x - info->m_B.m_x;
-					pos.m_z = info->m_B.m_z + info->m_A.m_z;
+					pos.x = info->m_A.x - info->m_B.x;
+					pos.z = info->m_B.z + info->m_A.z;
 					break;
 				}
 			}
 			else {
 				switch (j) {
 				case 1:
-					pos.m_x = info->m_B.m_x + info->m_A.m_x;
-					pos.m_z = info->m_B.m_z + info->m_A.m_z;
+					pos.x = info->m_B.x + info->m_A.x;
+					pos.z = info->m_B.z + info->m_A.z;
 					break;
 				case 2:
-					pos.m_x = info->m_A.m_x - info->m_B.m_x;
-					pos.m_z = info->m_A.m_z - info->m_B.m_z;
+					pos.x = info->m_A.x - info->m_B.x;
+					pos.z = info->m_A.z - info->m_B.z;
 					break;
 				case 3:
-					pos.m_x = info->m_B.m_x + info->m_A.m_x;
-					pos.m_z = info->m_A.m_z - info->m_B.m_z;
+					pos.x = info->m_B.x + info->m_A.x;
+					pos.z = info->m_A.z - info->m_B.z;
 					break;
 				default:
-					pos.m_x = info->m_A.m_x - info->m_B.m_x;
-					pos.m_z = info->m_B.m_z + info->m_A.m_z;
+					pos.x = info->m_A.x - info->m_B.x;
+					pos.z = info->m_B.z + info->m_A.z;
 					break;
 				}
 			}
 
-			pos.m_y = info->m_A.m_y;
+			pos.y = info->m_A.y;
 			Matrix matrix;
 			matrix = p_rot;
 			pos *= matrix;
-			pos.m_x += off.m_x;
-			pos.m_y += off.m_y;
-			pos.m_z += off.m_z;
+			pos.x += off.x;
+			pos.y += off.y;
+			pos.z += off.z;
 			cGeneralStatic* peg = (cGeneralStatic*) m_Objs[info->m_Type][j];
 			peg->SetPos(pos);
 			if (j & 1) {

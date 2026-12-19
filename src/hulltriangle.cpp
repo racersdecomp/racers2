@@ -68,7 +68,7 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 			if (inv * side * side > rem) {
 				return 0;
 			}
-			float dot = rel.m_x * edge.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z; // x operands as in the original
+			float dot = rel.x * edge.x + edge.y * rel.y + edge.z * rel.z; // x operands as in the original
 			if (dot < 0.0f) {
 				return AddCornerContact(this, p_sphere, rel, m_Verts[prev], p_coll);
 			}
@@ -250,13 +250,13 @@ inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, co
 inline int scVertex::Interpolate(scVertex* p_v0, scVertex* p_v1, float p_t)
 {
 	float inv = 1.0f - p_t;
-	m_Position.m_x = p_t * p_v1->m_Position.m_x + inv * p_v0->m_Position.m_x;
-	m_Position.m_y = p_t * p_v1->m_Position.m_y + inv * p_v0->m_Position.m_y;
-	m_Position.m_z = p_t * p_v1->m_Position.m_z + inv * p_v0->m_Position.m_z;
-	float bx = p_t * p_v1->m_Normal.m_x;
-	m_Normal.m_x = inv * p_v0->m_Normal.m_x + bx;
-	m_Normal.m_y = p_t * p_v1->m_Normal.m_y + inv * p_v0->m_Normal.m_y;
-	m_Normal.m_z = p_t * p_v1->m_Normal.m_z + inv * p_v0->m_Normal.m_z;
+	m_Position.x = p_t * p_v1->m_Position.x + inv * p_v0->m_Position.x;
+	m_Position.y = p_t * p_v1->m_Position.y + inv * p_v0->m_Position.y;
+	m_Position.z = p_t * p_v1->m_Position.z + inv * p_v0->m_Position.z;
+	float bx = p_t * p_v1->m_Normal.x;
+	m_Normal.x = inv * p_v0->m_Normal.x + bx;
+	m_Normal.y = p_t * p_v1->m_Normal.y + inv * p_v0->m_Normal.y;
+	m_Normal.z = p_t * p_v1->m_Normal.z + inv * p_v0->m_Normal.z;
 	return 1;
 }
 
@@ -415,16 +415,16 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 scVertex* scTriangle::FindMin(const Vector& p_dir) const
 {
 	scVertex* v0 = m_Verts[0];
-	float d0 = v0->m_Position.m_x * p_dir.m_x + v0->m_Position.m_y * p_dir.m_y + v0->m_Position.m_z * p_dir.m_z;
+	float d0 = v0->m_Position.x * p_dir.x + v0->m_Position.y * p_dir.y + v0->m_Position.z * p_dir.z;
 	scVertex* best = v0;
 	scVertex* v1 = m_Verts[1];
-	float d1 = v1->m_Position.m_x * p_dir.m_x + v1->m_Position.m_y * p_dir.m_y + v1->m_Position.m_z * p_dir.m_z;
+	float d1 = v1->m_Position.x * p_dir.x + v1->m_Position.y * p_dir.y + v1->m_Position.z * p_dir.z;
 	if (d1 < d0) {
 		best = v1;
 		d0 = d1;
 	}
 	scVertex* v2 = m_Verts[2];
-	if (v2->m_Position.m_x * p_dir.m_x + v2->m_Position.m_y * p_dir.m_y + v2->m_Position.m_z * p_dir.m_z < d0) {
+	if (v2->m_Position.x * p_dir.x + v2->m_Position.y * p_dir.y + v2->m_Position.z * p_dir.z < d0) {
 		return v2;
 	}
 	return best;
@@ -537,7 +537,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 				p_coll.FreeEdgeCollision(rec);
 				rec = 0;
 			} else {
-				t = (cornerDot - (cr.m_x * vb->m_Position.m_x + cr.m_y * vb->m_Position.m_y + cr.m_z * vb->m_Position.m_z)) / t;
+				t = (cornerDot - (cr.x * vb->m_Position.x + cr.y * vb->m_Position.y + cr.z * vb->m_Position.z)) / t;
 			}
 			if (rec == 0) {
 				return 0;
@@ -633,9 +633,9 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	for (; i < 13; i++, axis++) {
 		float sum = axis->m_Max + axis->m_Radius;
 		float diff = axis->m_Radius - axis->m_Min;
-		float z = axis->m_Axis.m_z;
-		float y = axis->m_Axis.m_y;
-		float x = axis->m_Axis.m_x;
+		float z = axis->m_Axis.z;
+		float y = axis->m_Axis.y;
+		float x = axis->m_Axis.x;
 		float lenSq = ((z * z) + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
@@ -652,9 +652,9 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 				if (depth < p_depth - 0.01f) {
 					p_index = i;
 					p_depth = depth;
-					axis->m_Axis.m_x = inv * axis->m_Axis.m_x;
-					axis->m_Axis.m_y = inv * axis->m_Axis.m_y;
-					axis->m_Axis.m_z = inv * axis->m_Axis.m_z;
+					axis->m_Axis.x = inv * axis->m_Axis.x;
+					axis->m_Axis.y = inv * axis->m_Axis.y;
+					axis->m_Axis.z = inv * axis->m_Axis.z;
 				}
 			}
 		}
@@ -695,20 +695,20 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 	const Vector* A1 = &p_box.m_Axis[1];
 	const Vector* A2 = &p_box.m_Axis[2];
 	float d = p_d;
-	float nx = p_normal.m_x;
-	float ny = p_normal.m_y;
-	float nz = p_normal.m_z;
-	float c0 = AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
-	float c1 = AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
-	float c2 = AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
-	p_out->m_Radius = ((p_box.m_Half.m_x * c0) + (p_box.m_Half.m_z * c2)) + (p_box.m_Half.m_y * c1);
-	p_out->m_Min = d - (nz * p_box.m_Centre.m_z + (nx * p_box.m_Centre.m_x + ny * p_box.m_Centre.m_y));
+	float nx = p_normal.x;
+	float ny = p_normal.y;
+	float nz = p_normal.z;
+	float c0 = AbsBits(ny * A0->y + (nz * A0->z + nx * A0->x));
+	float c1 = AbsBits(nz * A1->z + (ny * A1->y + nx * A1->x));
+	float c2 = AbsBits(nz * A2->z + (ny * A2->y + nx * A2->x));
+	p_out->m_Radius = ((p_box.m_Half.x * c0) + (p_box.m_Half.z * c2)) + (p_box.m_Half.y * c1);
+	p_out->m_Min = d - (nz * p_box.m_Centre.z + (nx * p_box.m_Centre.x + ny * p_box.m_Centre.y));
 	if (AbsBits(p_out->m_Min) > p_out->m_Radius) {
 		return 1;
 	}
-	p_out->m_Axis.m_x = nx;
-	p_out->m_Axis.m_y = ny;
-	p_out->m_Axis.m_z = nz;
+	p_out->m_Axis.x = nx;
+	p_out->m_Axis.y = ny;
+	p_out->m_Axis.z = nz;
 	p_out->m_Max = p_out->m_Min;
 	return 0;
 }
@@ -729,37 +729,37 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	}
 	p_out++;
 
-	float bx = m_Verts[0]->m_Position.m_x;
-	float by = m_Verts[0]->m_Position.m_y;
-	float bz = m_Verts[0]->m_Position.m_z;
+	float bx = m_Verts[0]->m_Position.x;
+	float by = m_Verts[0]->m_Position.y;
+	float bz = m_Verts[0]->m_Position.z;
 	const Vector* p1 = &m_Verts[1]->m_Position;
 	const Vector* p2 = &m_Verts[2]->m_Position;
-	float e01x = p1->m_x - bx;
-	float e01y = p1->m_y - by;
-	float e01z = p1->m_z - bz;
-	float e02x = p2->m_x - bx;
-	float e02y = p2->m_y - by;
-	float e02z = p2->m_z - bz;
-	Vector rel(bx - p_box.m_Centre.m_x, by - p_box.m_Centre.m_y, bz - p_box.m_Centre.m_z);
+	float e01x = p1->x - bx;
+	float e01y = p1->y - by;
+	float e01z = p1->z - bz;
+	float e02x = p2->x - bx;
+	float e02y = p2->y - by;
+	float e02z = p2->z - bz;
+	Vector rel(bx - p_box.m_Centre.x, by - p_box.m_Centre.y, bz - p_box.m_Centre.z);
 
 	// UNSURE-REF: reference local reproduces original order; author intent unverified (x term first, as in the
 	// original).
 	const Vector& a0 = *A0;
-	float e01a0 = (e01y * a0.m_y + e01x * a0.m_x) + e01z * a0.m_z;
-	float e02a0 = (e02y * a0.m_y + e02x * a0.m_x) + e02z * a0.m_z;
-	if (p_out->BoxAxis(A0, p_box.m_Half.m_x, &rel, e01a0, e02a0)) {
+	float e01a0 = (e01y * a0.y + e01x * a0.x) + e01z * a0.z;
+	float e02a0 = (e02y * a0.y + e02x * a0.x) + e02z * a0.z;
+	if (p_out->BoxAxis(A0, p_box.m_Half.x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
-	float e01a1 = (e01y * A1->m_y + e01z * A1->m_z) + e01x * A1->m_x;
-	float e02a1 = (e02y * A1->m_y + e02z * A1->m_z) + e02x * A1->m_x;
-	if (p_out->BoxAxis(A1, p_box.m_Half.m_y, &rel, e01a1, e02a1)) {
+	float e01a1 = (e01y * A1->y + e01z * A1->z) + e01x * A1->x;
+	float e02a1 = (e02y * A1->y + e02z * A1->z) + e02x * A1->x;
+	if (p_out->BoxAxis(A1, p_box.m_Half.y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
-	float e01a2 = (e01x * A2->m_x + e01y * A2->m_y) + e01z * A2->m_z;
-	float e02a2 = (e02x * A2->m_x + e02y * A2->m_y) + e02z * A2->m_z;
-	if (p_out->BoxAxis(A2, p_box.m_Half.m_z, &rel, e01a2, e02a2)) {
+	float e01a2 = (e01x * A2->x + e01y * A2->y) + e01z * A2->z;
+	float e02a2 = (e02x * A2->x + e02y * A2->y) + e02z * A2->z;
+	if (p_out->BoxAxis(A2, p_box.m_Half.z, &rel, e01a2, e02a2)) {
 		return 0;
 	}
 	p_out++;
@@ -768,13 +768,13 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	*(unsigned int*) &e01a2 &= 0x7fffffff;
 	Vector f01(e01x, e01y, e01z);
 	Vector f02(e02x, e02y, e02z);
-	if (p_out->EdgeAxis(A0, &f01, (e01a1 * p_box.m_Half.m_z) + e01a2 * p_box.m_Half.m_y, &rel, &f02)) {
+	if (p_out->EdgeAxis(A0, &f01, (e01a1 * p_box.m_Half.z) + e01a2 * p_box.m_Half.y, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 	*(unsigned int*) &e02a1 &= 0x7fffffff;
 	*(unsigned int*) &e02a2 &= 0x7fffffff;
-	if (p_out->EdgeAxis(A0, &f02, (e02a1 * p_box.m_Half.m_z) + e02a2 * p_box.m_Half.m_y, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &f02, (e02a1 * p_box.m_Half.z) + e02a2 * p_box.m_Half.y, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -782,33 +782,33 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	e12 -= f01;
 	float e12a2 = AbsBits(e12.Dot(*A2));
 	float e12a1 = AbsBits(e12.Dot(*A1));
-	if (p_out->EdgeAxis(A0, &e12, (e12a1 * p_box.m_Half.m_z) + e12a2 * p_box.m_Half.m_y, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &e12, (e12a1 * p_box.m_Half.z) + e12a2 * p_box.m_Half.y, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 	*(unsigned int*) &e01a0 &= 0x7fffffff;
 	*(unsigned int*) &e02a0 &= 0x7fffffff;
-	if (p_out->EdgeAxis(A1, &f01, (e01a0 * p_box.m_Half.m_z) + e01a2 * p_box.m_Half.m_x, &rel, &f02)) {
+	if (p_out->EdgeAxis(A1, &f01, (e01a0 * p_box.m_Half.z) + e01a2 * p_box.m_Half.x, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A1, &f02, (e02a0 * p_box.m_Half.m_z) + e02a2 * p_box.m_Half.m_x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A1, &f02, (e02a0 * p_box.m_Half.z) + e02a2 * p_box.m_Half.x, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 	float e12a0 = AbsBits(e12.Dot(*A0));
-	if (p_out->EdgeAxis(A1, &e12, (e12a0 * p_box.m_Half.m_z) + e12a2 * p_box.m_Half.m_x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A1, &e12, (e12a0 * p_box.m_Half.z) + e12a2 * p_box.m_Half.x, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A2, &f01, (e01a0 * p_box.m_Half.m_y) + e01a1 * p_box.m_Half.m_x, &rel, &f02)) {
+	if (p_out->EdgeAxis(A2, &f01, (e01a0 * p_box.m_Half.y) + e01a1 * p_box.m_Half.x, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A2, &f02, (e02a0 * p_box.m_Half.m_y) + e02a1 * p_box.m_Half.m_x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A2, &f02, (e02a0 * p_box.m_Half.y) + e02a1 * p_box.m_Half.x, &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].EdgeAxis(A2, &e12, (e12a0 * p_box.m_Half.m_y) + e12a1 * p_box.m_Half.m_x, &rel, &f01);
+	return !p_out[1].EdgeAxis(A2, &e12, (e12a0 * p_box.m_Half.y) + e12a1 * p_box.m_Half.x, &rel, &f01);
 }
 
 // FUNCTION: LEGORACERS2 0x50d740

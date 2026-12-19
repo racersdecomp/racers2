@@ -90,9 +90,9 @@ int cEffectCarSmoke::Update()
 		}
 
 		slot++;
-		node->GetPosition().m_x = node->GetVelocity().m_x + node->GetPosition().m_x;
-		node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
-		node->GetPosition().m_z = node->GetVelocity().m_z + node->GetPosition().m_z;
+		node->GetPosition().x = node->GetVelocity().x + node->GetPosition().x;
+		node->GetPosition().y = node->GetVelocity().y + node->GetPosition().y;
+		node->GetPosition().z = node->GetVelocity().z + node->GetPosition().z;
 	}
 
 	return 1;
@@ -155,7 +155,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 	cEffectsManager* effects = gTheGameManager.pEffectsManager;
 	Vector* offset = effects->m_pFXWind->GetGust(3.0f);
 	Vector v = *offset;
-	v.m_y = v.m_y + 0.01f;
+	v.y = v.y + 0.01f;
 	node->GetVelocity() = v;
 
 	if (p_life == 0.0f) {
@@ -180,8 +180,8 @@ void cEffectCarSmoke::MakeSmokeCloud(Vector& p_center)
 	float step = (g_pi + g_pi) * 0.015625f;
 	for (int i = 0x40; i != 0; i--) {
 		Vector pos = p_center;
-		pos.m_x = sinf(angle) * 3.0f + pos.m_x;
-		pos.m_z = cosf(angle) * 3.0f + pos.m_z;
+		pos.x = sinf(angle) * 3.0f + pos.x;
+		pos.z = cosf(angle) * 3.0f + pos.z;
 		StartSmokeParticle(pos, 0.0f, 0x7f7f7f7f);
 		angle = step + angle;
 	}

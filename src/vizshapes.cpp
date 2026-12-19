@@ -249,9 +249,9 @@ int VizArrowGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_in
 	VizCubeGeneric(boxVertices, boxVertexCount, boxIndices, boxIndexCount);
 	p_vertexCount = 0;
 	for (i = 0; i < coneVertexCount; i++) {
-		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
-		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
-		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
+		coneVertices[i].x = coneVertices[i].x * 0.05f;
+		coneVertices[i].y = coneVertices[i].y * 0.2f;
+		coneVertices[i].z = coneVertices[i].z * 0.05f;
 		coneVertices[i] += Vector(0.0f, 0.8f, 0.0f);
 		p_vertices[*&p_vertexCount] = coneVertices[i];
 		(p_vertexCount)++;
@@ -259,9 +259,9 @@ int VizArrowGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_in
 
 	int boxBase = p_vertexCount;
 	for (i = 0; i < boxVertexCount; i++) {
-		boxVertices[i].m_x = boxVertices[i].m_x * 0.01f;
-		boxVertices[i].m_y = boxVertices[i].m_y * 0.4f;
-		boxVertices[i].m_z = boxVertices[i].m_z * 0.01f;
+		boxVertices[i].x = boxVertices[i].x * 0.01f;
+		boxVertices[i].y = boxVertices[i].y * 0.4f;
+		boxVertices[i].z = boxVertices[i].z * 0.01f;
 		boxVertices[i] += Vector(0.0f, 0.4f, 0.0f);
 		p_vertices[*&p_vertexCount] = boxVertices[i];
 		(p_vertexCount)++;
@@ -462,13 +462,13 @@ vzPhysics::vzPhysics(const Vector& p_translation, const Matrix& p_rotation, cons
 // FUNCTION: LEGORACERS2 0x502b80
 void vzPhysics::Transform(Vector& p_vector, Matrix& p_matrix)
 {
-	p_vector.m_x = m_Scale.m_x * p_vector.m_x;
-	p_vector.m_y = m_Scale.m_y * p_vector.m_y;
-	p_vector.m_z = m_Scale.m_z * p_vector.m_z;
+	p_vector.x = m_Scale.x * p_vector.x;
+	p_vector.y = m_Scale.y * p_vector.y;
+	p_vector.z = m_Scale.z * p_vector.z;
 	p_vector *= m_Rotation;
-	p_vector.m_x = p_vector.m_x + m_Translation.m_x;
-	p_vector.m_y = m_Translation.m_y + p_vector.m_y;
-	p_vector.m_z = m_Translation.m_z + p_vector.m_z;
+	p_vector.x = p_vector.x + m_Translation.x;
+	p_vector.y = m_Translation.y + p_vector.y;
+	p_vector.z = m_Translation.z + p_vector.z;
 	Matrix copy = p_matrix;
 	p_matrix.GetMatMul(m_Rotation, copy);
 }
@@ -476,25 +476,25 @@ void vzPhysics::Transform(Vector& p_vector, Matrix& p_matrix)
 // FUNCTION: LEGORACERS2 0x502bf0
 void vzPhysics::InverseTransform(Vector& p_vector)
 {
-	p_vector.m_x = p_vector.m_x - m_Translation.m_x;
-	p_vector.m_y = p_vector.m_y - m_Translation.m_y;
-	p_vector.m_z = p_vector.m_z - m_Translation.m_z;
+	p_vector.x = p_vector.x - m_Translation.x;
+	p_vector.y = p_vector.y - m_Translation.y;
+	p_vector.z = p_vector.z - m_Translation.z;
 	p_vector.TransposedMatMul(m_Rotation);
-	p_vector.m_x = p_vector.m_x / m_Scale.m_x;
-	p_vector.m_y = p_vector.m_y / m_Scale.m_y;
-	p_vector.m_z = p_vector.m_z / m_Scale.m_z;
+	p_vector.x = p_vector.x / m_Scale.x;
+	p_vector.y = p_vector.y / m_Scale.y;
+	p_vector.z = p_vector.z / m_Scale.z;
 }
 
 // FUNCTION: LEGORACERS2 0x502c40
 void vzPhysics::Transform(Vector* p_vector)
 {
-	p_vector->m_x = m_Scale.m_x * p_vector->m_x;
-	p_vector->m_y = m_Scale.m_y * p_vector->m_y;
-	p_vector->m_z = m_Scale.m_z * p_vector->m_z;
+	p_vector->x = m_Scale.x * p_vector->x;
+	p_vector->y = m_Scale.y * p_vector->y;
+	p_vector->z = m_Scale.z * p_vector->z;
 	*p_vector *= m_Rotation;
-	p_vector->m_x = p_vector->m_x + m_Translation.m_x;
-	p_vector->m_y = m_Translation.m_y + p_vector->m_y;
-	p_vector->m_z = m_Translation.m_z + p_vector->m_z;
+	p_vector->x = p_vector->x + m_Translation.x;
+	p_vector->y = m_Translation.y + p_vector->y;
+	p_vector->z = m_Translation.z + p_vector->z;
 }
 
 // FUNCTION: LEGORACERS2 0x502c90

@@ -408,9 +408,9 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 			seg->UpdateUVCoords(0, i, m_Frame, amplitude);
 			m_pGridMesh->FUN_inline_SetVertices(seg->m_pVertices);
 			Vector zero;
-			zero.m_z = 0.0f;
-			zero.m_y = 0.0f;
-			zero.m_x = 0.0f;
+			zero.z = 0.0f;
+			zero.y = 0.0f;
+			zero.x = 0.0f;
 			Quaternion rot(zero, 1.0f);
 			gpRenderer->SetWorldMatrix(&rot, &seg->m_Centre);
 			gpRenderer->ProcessAndRenderGeometry(*m_pGridMesh);
@@ -420,9 +420,9 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 	m_pGridMesh->FUN_inline_SetVertices(0);
 	if (cApplication::GetApp()->IsEditor()) {
 		Vector zero;
-		zero.m_z = 0.0f;
-		zero.m_y = 0.0f;
-		zero.m_x = 0.0f;
+		zero.z = 0.0f;
+		zero.y = 0.0f;
+		zero.x = 0.0f;
 		Quaternion rot(zero, 1.0f);
 		gpRenderer->SetWorldMatrix(&rot, &m_Desc.m_Origin);
 		gpRenderer->ProcessAndRenderGeometry(*m_pPathMesh);
@@ -435,9 +435,9 @@ void cWaterCourse::GetBezierPoint(sInitWaterCourse& p_desc, Vector& p_pos, float
 {
 	int n = p_desc.m_numPoints - 1;
 	Vector zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	zero.x = 0.0f;
+	zero.y = 0.0f;
+	zero.z = 0.0f;
 	p_pos = zero;
 	p_width = 0.0f;
 	// The counter starts after the two stores, and the binomial is one local divided in place (not one expression):
@@ -449,9 +449,9 @@ void cWaterCourse::GetBezierPoint(sInitWaterCourse& p_desc, Vector& p_pos, float
 		float weight = binomial * powf(p_t, i);
 		weight *= powf(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
-		p_pos.m_x = weight * p_desc.m_Points[i].m_Pos.m_x + p_pos.m_x;
-		p_pos.m_y = weight * p_desc.m_Points[i].m_Pos.m_y + p_pos.m_y;
-		p_pos.m_z = weight * p_desc.m_Points[i].m_Pos.m_z + p_pos.m_z;
+		p_pos.x = weight * p_desc.m_Points[i].m_Pos.x + p_pos.x;
+		p_pos.y = weight * p_desc.m_Points[i].m_Pos.y + p_pos.y;
+		p_pos.z = weight * p_desc.m_Points[i].m_Pos.z + p_pos.z;
 		p_width = weight * p_desc.m_Points[i].m_Width + p_width;
 	}
 }
@@ -496,14 +496,14 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 	}
 
 	dir.Normalise();
-	dir = Vector(dir.m_z, 0.0f, -dir.m_x);
+	dir = Vector(dir.z, 0.0f, -dir.x);
 	dir *= HALF(width);
 	p_edges[1] = pts[0];
 	p_edges[0] = pts[0];
 	p_edges[0] -= dir;
 	p_edges[1] += dir;
-	p_edges[1].m_y = pts[0].m_y;
-	p_edges[0].m_y = pts[0].m_y;
+	p_edges[1].y = pts[0].y;
+	p_edges[0].y = pts[0].y;
 }
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
@@ -512,40 +512,40 @@ void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 {
 	Vector min;
 	Vector max;
-	min.m_x = 2147483648.0f;
-	min.m_y = 2147483648.0f;
-	min.m_z = 2147483648.0f;
-	max.m_x = -2147483648.0f;
-	max.m_y = -2147483648.0f;
-	max.m_z = -2147483648.0f;
+	min.x = 2147483648.0f;
+	min.y = 2147483648.0f;
+	min.z = 2147483648.0f;
+	max.x = -2147483648.0f;
+	max.y = -2147483648.0f;
+	max.z = -2147483648.0f;
 
 	int count = m_pVertices->GetNumVertices();
 	if (m_pVertices->Open(0, 0, 0, 0) == 1) {
 		m_pVertices->SetVertex(0);
 		for (int n = count; n > 0; n--) {
 			Vector* vertex = m_pVertices->GetVector();
-			if (min.m_x > vertex->m_x) {
-				min.m_x = vertex->m_x;
+			if (min.x > vertex->x) {
+				min.x = vertex->x;
 			}
 
-			if (min.m_y > vertex->m_y) {
-				min.m_y = vertex->m_y;
+			if (min.y > vertex->y) {
+				min.y = vertex->y;
 			}
 
-			if (min.m_z > vertex->m_z) {
-				min.m_z = vertex->m_z;
+			if (min.z > vertex->z) {
+				min.z = vertex->z;
 			}
 
-			if (max.m_x < vertex->m_x) {
-				max.m_x = vertex->m_x;
+			if (max.x < vertex->x) {
+				max.x = vertex->x;
 			}
 
-			if (max.m_y < vertex->m_y) {
-				max.m_y = vertex->m_y;
+			if (max.y < vertex->y) {
+				max.y = vertex->y;
 			}
 
-			if (max.m_z < vertex->m_z) {
-				max.m_z = vertex->m_z;
+			if (max.z < vertex->z) {
+				max.z = vertex->z;
 			}
 
 			m_pVertices->SetNextVertex();
@@ -558,21 +558,21 @@ void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 		m_pVertices->SetVertex(0);
 		for (int n = count; n > 0; n--) {
 			Vector* vertex = m_pVertices->GetVector();
-			vertex->m_x = vertex->m_x - min.m_x;
-			vertex->m_y = vertex->m_y - min.m_y;
-			vertex->m_z = vertex->m_z - min.m_z;
+			vertex->x = vertex->x - min.x;
+			vertex->y = vertex->y - min.y;
+			vertex->z = vertex->z - min.z;
 			m_pVertices->SetNextVertex();
 		}
 
 		for (int i = 0; i < m_Grid; i++) {
-			m_pHeights[i] = m_pVertices->GetVector(m_Grid * i)->m_y;
+			m_pHeights[i] = m_pVertices->GetVector(m_Grid * i)->y;
 		}
 
 		Vector* centre = &m_Centre;
 		*centre = min;
-		centre->m_x = centre->m_x + p_offset.m_x;
-		centre->m_y = p_offset.m_y + centre->m_y;
-		centre->m_z = p_offset.m_z + centre->m_z;
+		centre->x = centre->x + p_offset.x;
+		centre->y = p_offset.y + centre->y;
+		centre->z = p_offset.z + centre->z;
 		m_Radius = max.GetLength() * 1.2f;
 		m_pVertices->Close(1);
 	}

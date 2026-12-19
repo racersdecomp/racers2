@@ -10,10 +10,10 @@
 // FUNCTION: LEGORACERS2 0x509600
 int scSphere::Intersect(scSphere& p_other)
 {
-	float delta = m_Centre.m_x - p_other.m_Centre.m_x;
-	float dy = m_Centre.m_y - p_other.m_Centre.m_y;
+	float delta = m_Centre.x - p_other.m_Centre.x;
+	float dy = m_Centre.y - p_other.m_Centre.y;
 	float distSq = delta * delta + dy * dy;
-	delta = m_Centre.m_z - p_other.m_Centre.m_z;
+	delta = m_Centre.z - p_other.m_Centre.z;
 	distSq = delta * delta + distSq;
 	float sum = p_other.m_Radius + m_Radius;
 
@@ -50,11 +50,11 @@ int scSphere::Intersect(scSphere& p_other)
 int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_contact)
 {
 	Vector d = p_origin;
-	float dx = d.m_x - m_Centre.m_x;
-	float dy = d.m_y - m_Centre.m_y;
-	float dz = d.m_z - m_Centre.m_z;
+	float dx = d.x - m_Centre.x;
+	float dy = d.y - m_Centre.y;
+	float dz = d.z - m_Centre.z;
 	float a = p_dir.GetLengthSquared();
-	float b = ((dz * p_dir.m_z) + (dx * p_dir.m_x)) + (dy * p_dir.m_y);
+	float b = ((dz * p_dir.z) + (dx * p_dir.x)) + (dy * p_dir.y);
 	b = b + b;
 	// the original sums the squares as (dz^2 + dy^2) + dx^2
 	float disc = (b * b) - ((((dz * dz) + (dy * dy)) + (dx * dx)) - m_RadiusSq) * a * 4.0f;
@@ -72,9 +72,9 @@ int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisi
 	p_contact.m_FeatureFlags &= 0xfffd;
 	p_contact.m_Depth = t;
 	p_contact.m_PointA = p_origin;
-	p_contact.m_PointA.m_x = (t * p_dir.m_x) + p_contact.m_PointA.m_x;
-	p_contact.m_PointA.m_y = (t * p_dir.m_y) + p_contact.m_PointA.m_y;
-	p_contact.m_PointA.m_z = (t * p_dir.m_z) + p_contact.m_PointA.m_z;
+	p_contact.m_PointA.x = (t * p_dir.x) + p_contact.m_PointA.x;
+	p_contact.m_PointA.y = (t * p_dir.y) + p_contact.m_PointA.y;
+	p_contact.m_PointA.z = (t * p_dir.z) + p_contact.m_PointA.z;
 	p_contact.m_Normal = p_contact.m_PointA;
 	p_contact.m_Normal -= m_Centre;
 	// original: the radius read into a named float first; m_radius is loaded before the 1.0f (X59 named scalar, X87-NAMED-ACCUM)
@@ -89,11 +89,11 @@ int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisi
 float scSphere::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const
 {
 	Vector centre = m_Centre;
-	float dx = centre.m_x - p_origin.m_x;
-	float dy = centre.m_y - p_origin.m_y;
-	float dz = centre.m_z - p_origin.m_z;
-	float a = (p_dir.m_z * p_dir.m_z) + (p_dir.m_y * p_dir.m_y) + (p_dir.m_x * p_dir.m_x);
-	float b = ((dz * p_dir.m_z) + (dx * p_dir.m_x)) + (dy * p_dir.m_y);
+	float dx = centre.x - p_origin.x;
+	float dy = centre.y - p_origin.y;
+	float dz = centre.z - p_origin.z;
+	float a = (p_dir.z * p_dir.z) + (p_dir.y * p_dir.y) + (p_dir.x * p_dir.x);
+	float b = ((dz * p_dir.z) + (dx * p_dir.x)) + (dy * p_dir.y);
 	b = b + b;
 	float disc = (b * b) - ((((dz * dz) + (dx * dx)) + (dy * dy)) - m_RadiusSq) * a * 4.0f;
 

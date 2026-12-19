@@ -51,8 +51,8 @@ int scMesh::Intersect(scSphere& p_sphere, const scList16& p_cell, scColl& p_coll
 	if (node != p_cell.m_pEnd) {
 		do {
 			scTriangle* tri = &m_pTris[node[0]];
-			float dist = tri->m_Normal.m_z * p_sphere.m_Centre.m_z + tri->m_Normal.m_y * p_sphere.m_Centre.m_y +
-					  tri->m_Normal.m_x * p_sphere.m_Centre.m_x - tri->m_D;
+			float dist = tri->m_Normal.z * p_sphere.m_Centre.z + tri->m_Normal.y * p_sphere.m_Centre.y +
+					  tri->m_Normal.x * p_sphere.m_Centre.x - tri->m_D;
 			float absDist = dist;
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
@@ -98,10 +98,10 @@ int scMesh::Intersect(scSphere& p_sphere, scColl& p_coll)
 	int hit = 0;
 	scTriangle* end = tri + m_numTris;
 	if (tri != end) {
-		float* plane = &tri->m_Normal.m_y;
+		float* plane = &tri->m_Normal.y;
 		do {
 			float nz = plane[1];
-			float dist = nz * p_sphere.m_Centre.m_z + plane[-1] * p_sphere.m_Centre.m_x + plane[0] * p_sphere.m_Centre.m_y - plane[2];
+			float dist = nz * p_sphere.m_Centre.z + plane[-1] * p_sphere.m_Centre.x + plane[0] * p_sphere.m_Centre.y - plane[2];
 			float absDist = dist;
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;

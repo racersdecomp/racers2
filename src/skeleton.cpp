@@ -146,9 +146,9 @@ void cSkeleton::InitialiseObject()
 		Vector axis(matrix.m[0][0], matrix.m[1][0], matrix.m[2][0]);
 
 		Quaternion parentInv = root->m_pParent->m_WorldRot;
-		parentInv.V.m_x = -parentInv.V.m_x;
-		parentInv.V.m_y = -parentInv.V.m_y;
-		parentInv.V.m_z = -parentInv.V.m_z;
+		parentInv.V.x = -parentInv.V.x;
+		parentInv.V.y = -parentInv.V.y;
+		parentInv.V.z = -parentInv.V.z;
 		Matrix parentMatrix;
 		parentMatrix = parentInv;
 		axis *= parentMatrix;
@@ -248,9 +248,9 @@ int cSkeleton::UpdatePhysics()
 	vel *= matrix;
 	float scale = cMobilePhysics::DeltaTime;
 	vel *= scale;
-	pos.m_x += vel.m_x;
-	pos.m_y += vel.m_y;
-	pos.m_z += vel.m_z;
+	pos.x += vel.x;
+	pos.y += vel.y;
+	pos.z += vel.z;
 	cObject::pPhysicsObject->SetPos(pos);
 	return 1;
 }
@@ -300,9 +300,9 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	target -= *GetPos();
 
 	Quaternion inv = *GetRot();
-	inv.V.m_x = -inv.V.m_x;
-	inv.V.m_y = -inv.V.m_y;
-	inv.V.m_z = -inv.V.m_z;
+	inv.V.x = -inv.V.x;
+	inv.V.y = -inv.V.y;
+	inv.V.z = -inv.V.z;
 	Matrix matrix;
 	matrix = inv;
 	target *= matrix;
@@ -310,9 +310,9 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	Quaternion result(Vector(0, 0, 0), 1.0f);
 
 	Quaternion parentInv = parent->m_WorldRot;
-	parentInv.V.m_x = -parentInv.V.m_x;
-	parentInv.V.m_y = -parentInv.V.m_y;
-	parentInv.V.m_z = -parentInv.V.m_z;
+	parentInv.V.x = -parentInv.V.x;
+	parentInv.V.y = -parentInv.V.y;
+	parentInv.V.z = -parentInv.V.z;
 	matrix = parentInv;
 	target *= matrix;
 	target.Normalise();
@@ -375,9 +375,9 @@ void cSkeleton::GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot)
 	matrix = bodyRot;
 	offset *= matrix;
 	Vector* pos = GetPos();
-	offset.m_x += pos->m_x;
-	offset.m_y += pos->m_y;
-	offset.m_z += pos->m_z;
+	offset.x += pos->x;
+	offset.y += pos->y;
+	offset.z += pos->z;
 
 	Matrix headMatrix;
 	headMatrix = combined;

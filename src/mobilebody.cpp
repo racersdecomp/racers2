@@ -192,31 +192,31 @@ void cMobilePhysics::UpdateVelAndw()
 	float invMass = InvMass;
 	Vector& ang = L; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Vector& angVel = w; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	Vel.m_x = invMass * P.m_x;
-	Vel.m_y = invMass * P.m_y;
-	Vel.m_z = invMass * P.m_z;
+	Vel.x = invMass * P.x;
+	Vel.y = invMass * P.y;
+	Vel.z = invMass * P.z;
 	angVel = ang;
 	angVel *= InvI;
 
-	float speed = Vel.m_z * Vel.m_z + Vel.m_y * Vel.m_y + Vel.m_x * Vel.m_x;
+	float speed = Vel.z * Vel.z + Vel.y * Vel.y + Vel.x * Vel.x;
 	if (speed > MaxPhysicsSpeedSq) {
 		float scale = sqrtf(MaxPhysicsSpeedSq / speed);
-		P.m_x = scale * P.m_x;
-		P.m_y = scale * P.m_y;
-		P.m_z = scale * P.m_z;
-		Vel.m_x = scale * Vel.m_x;
-		Vel.m_y = scale * Vel.m_y;
-		Vel.m_z = scale * Vel.m_z;
+		P.x = scale * P.x;
+		P.y = scale * P.y;
+		P.z = scale * P.z;
+		Vel.x = scale * Vel.x;
+		Vel.y = scale * Vel.y;
+		Vel.z = scale * Vel.z;
 	}
-	float spin = angVel.m_z * angVel.m_z + angVel.m_y * angVel.m_y + angVel.m_x * angVel.m_x;
+	float spin = angVel.z * angVel.z + angVel.y * angVel.y + angVel.x * angVel.x;
 	if (spin > MaxPhysicsAngSpeedSq) {
 		float scale = sqrtf(MaxPhysicsAngSpeedSq / spin);
-		ang.m_x = scale * ang.m_x;
-		ang.m_y = scale * ang.m_y;
-		ang.m_z = scale * ang.m_z;
-		angVel.m_x = scale * angVel.m_x;
-		angVel.m_y = scale * angVel.m_y;
-		angVel.m_z = scale * angVel.m_z;
+		ang.x = scale * ang.x;
+		ang.y = scale * ang.y;
+		ang.z = scale * ang.z;
+		angVel.x = scale * angVel.x;
+		angVel.y = scale * angVel.y;
+		angVel.z = scale * angVel.z;
 	}
 }
 
@@ -243,7 +243,7 @@ int cMobilePhysics::StandardPreparePhysics()
 	}
 	T.SetScaled(L, PhysicsDampingConst);
 	F.SetScaled(P, PhysicsDampingConst);
-	F.m_y = AccelDueToGravity * Mass + F.m_y;
+	F.y = AccelDueToGravity * Mass + F.y;
 	if (PathedMobile) {
 		T = Vector(0.0f, 0.0f, 0.0f);
 		F = Vector(0.0f, 0.0f, 0.0f);
@@ -392,9 +392,9 @@ Vector* cMobilePhysics::GetAttachedPos() const
 	Vector rel = OffsetPos;
 	rel *= *pParentPhys->GetMatrix();
 	Vector* parentPos = pParentPhys->GetPos();
-	rel.m_x = rel.m_x + parentPos->m_x;
-	rel.m_y = rel.m_y + parentPos->m_y;
-	rel.m_z = rel.m_z + parentPos->m_z;
+	rel.x = rel.x + parentPos->x;
+	rel.y = rel.y + parentPos->y;
+	rel.z = rel.z + parentPos->z;
 	static Vector ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
 	ReturnPos = rel;
 	return &ReturnPos;
@@ -413,9 +413,9 @@ void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 {
 	Vector r;
 	if (!pParentPhys->IsMobile(0)) {
-		r.m_x = 0.0f;
-		r.m_y = 0.0f;
-		r.m_z = 0.0f;
+		r.x = 0.0f;
+		r.y = 0.0f;
+		r.z = 0.0f;
 		p_out = r;
 		return;
 	}
@@ -423,14 +423,14 @@ void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 	r = p_rel;
 	r *= *parent->GetMatrix();
 	// p_out = parent velocity + parent angular velocity x r
-	float x = r.m_z * parent->w.m_y - r.m_y * parent->w.m_z;
-	float y = r.m_x * parent->w.m_z - r.m_z * parent->w.m_x;
-	p_out.m_z = r.m_y * parent->w.m_x - r.m_x * parent->w.m_y;
-	p_out.m_x = x;
-	p_out.m_y = y;
-	p_out.m_x = p_out.m_x + parent->Vel.m_x;
-	p_out.m_y = p_out.m_y + parent->Vel.m_y;
-	p_out.m_z = parent->Vel.m_z + p_out.m_z;
+	float x = r.z * parent->w.y - r.y * parent->w.z;
+	float y = r.x * parent->w.z - r.z * parent->w.x;
+	p_out.z = r.y * parent->w.x - r.x * parent->w.y;
+	p_out.x = x;
+	p_out.y = y;
+	p_out.x = p_out.x + parent->Vel.x;
+	p_out.y = p_out.y + parent->Vel.y;
+	p_out.z = parent->Vel.z + p_out.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0

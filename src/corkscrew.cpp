@@ -187,9 +187,9 @@ void cWeaponCorkScrew::InitialiseObject()
 	}
 
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 	m_TrailDir = up;
 	m_Skidmark = -1;
 	InitEngineEffect();
@@ -265,9 +265,9 @@ void cWeaponCorkScrew::UseWeapon()
 	m_pSensor->GetControl().SetPhysicsSleep(0);
 	m_pSensor->GetControl().SetUpdateSleep(0);
 
-	m_KartOffset.m_z = 0.0f;
-	m_KartOffset.m_x = 0.0f;
-	m_KartOffset.m_y = 2.0f;
+	m_KartOffset.z = 0.0f;
+	m_KartOffset.x = 0.0f;
+	m_KartOffset.y = 2.0f;
 
 	Matrix mat;
 	mat = *m_pOwnerRacer->GetOrientation();
@@ -383,7 +383,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 		Vector* ownerPos = m_pOwnerRacer->GetPosition();
 		Pos += *ownerPos;
-		m_KartOffset.m_y = m_KartOffset.m_y + 0.1f;
+		m_KartOffset.y = m_KartOffset.y + 0.1f;
 
 		result = 1;
 		if (m_FlightTime < 0.5f) {
@@ -394,9 +394,9 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			device->ApplyJolt(0.5f);
 		}
 
-		P.m_x = p_time * m_Thrust.m_x + P.m_x;
-		P.m_y = p_time * m_Thrust.m_y + P.m_y;
-		P.m_z = p_time * m_Thrust.m_z + P.m_z;
+		P.x = p_time * m_Thrust.x + P.x;
+		P.y = p_time * m_Thrust.y + P.y;
+		P.z = p_time * m_Thrust.z + P.z;
 		Vector* vel = &Vel;
 		FUN_inline_CorkScale(vel, &P, InvMass);
 		m_CorkState = tCorkScrewStateFly;
@@ -404,9 +404,9 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		m_Hit = 0;
 
 		Vector probe = Pos;
-		probe.m_x = p_time * vel->m_x + probe.m_x;
-		probe.m_y = p_time * vel->m_y + probe.m_y;
-		probe.m_z = p_time * vel->m_z + probe.m_z;
+		probe.x = p_time * vel->x + probe.x;
+		probe.y = p_time * vel->y + probe.y;
+		probe.z = p_time * vel->z + probe.z;
 		m_pSensor->SetSensorPosition(probe, m_Heading, *vel);
 	}
 		// fall through
@@ -414,9 +414,9 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		cControlData* input = m_pOwnerRacer->GetControlData(0);
 		unsigned int keys = input->m_Buttons[1] | (input->m_Buttons[0] << 8);
 
-		m_Heading.m_x = (m_WantedHeading.m_x - m_Heading.m_x) * p_time * 10.0f + m_Heading.m_x;
-		m_Heading.m_y = (m_WantedHeading.m_y - m_Heading.m_y) * p_time * 10.0f + m_Heading.m_y;
-		m_Heading.m_z = (m_WantedHeading.m_z - m_Heading.m_z) * p_time * 10.0f + m_Heading.m_z;
+		m_Heading.x = (m_WantedHeading.x - m_Heading.x) * p_time * 10.0f + m_Heading.x;
+		m_Heading.y = (m_WantedHeading.y - m_Heading.y) * p_time * 10.0f + m_Heading.y;
+		m_Heading.z = (m_WantedHeading.z - m_Heading.z) * p_time * 10.0f + m_Heading.z;
 		Vector* dir = &m_Heading;
 		dir->Normalise();
 
@@ -424,7 +424,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		// orientation from it.
 		Matrix mat = *this->GetMatrix();
 		dir->TransposedMatMul(mat);
-		dir->m_x = 0.0f;
+		dir->x = 0.0f;
 		*dir *= mat;
 		dir->Normalise();
 
@@ -435,9 +435,9 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 		Vector up;
 		up.Cross(side, *dir);
-		FUN_inline_CorkColumn(mat, 0, side.m_x, side.m_y, side.m_z);
-		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
-		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
+		FUN_inline_CorkColumn(mat, 0, side.x, side.y, side.z);
+		FUN_inline_CorkColumn(mat, 1, dir->x, dir->y, dir->z);
+		FUN_inline_CorkColumn(mat, 2, up.x, up.y, up.z);
 
 		Quaternion rot;
 		rot = mat;
@@ -448,15 +448,15 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				Quaternion saved = *this->GetRot();
 
 				Vector back;
-				back.m_x = 0.0f;
-				back.m_y = 0.0f;
-				back.m_z = -2.0f;
+				back.x = 0.0f;
+				back.y = 0.0f;
+				back.z = -2.0f;
 				back *= mat;
 
 				Vector* pos = this->GetPos();
-				back.m_x = back.m_x + pos->m_x;
-				back.m_y = back.m_y + pos->m_y;
-				back.m_z = back.m_z + pos->m_z;
+				back.x = back.x + pos->x;
+				back.y = back.y + pos->y;
+				back.z = back.z + pos->z;
 				m_pOwnerRacer->SetPosition(back, 0);
 				m_pOwnerRacer->SetOrientation(saved, 0);
 			}
@@ -474,7 +474,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateFireball(Pos, 1.0f);
 
 			if (m_Hit && gpRenderer->DetailLevel >= 4) {
-				gTheGameManager.pEffectsManager->m_pExplosionManager->Initiate(Vector(Pos.m_x, Pos.m_y + 1.0f, Pos.m_z), 1.0f, 0x10);
+				gTheGameManager.pEffectsManager->m_pExplosionManager->Initiate(Vector(Pos.x, Pos.y + 1.0f, Pos.z), 1.0f, 0x10);
 			}
 
 			m_Sounds[2]->StartSound();
@@ -580,40 +580,40 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 
 		quad->m_Texture = m_TrailTextures[m_TrailFrame >> 1];
 
-		corner.m_x = -half;
-		corner.m_y = half;
-		corner.m_z = depth;
+		corner.x = -half;
+		corner.y = half;
+		corner.z = depth;
 		corner *= mat;
-		corner.m_x = corner.m_x + Pos.m_x;
-		corner.m_y = corner.m_y + Pos.m_y;
-		corner.m_z = corner.m_z + Pos.m_z;
+		corner.x = corner.x + Pos.x;
+		corner.y = corner.y + Pos.y;
+		corner.z = corner.z + Pos.z;
 		quad->m_Verts[0].m_Pos = corner;
 
-		corner.m_x = half;
-		corner.m_y = half;
-		corner.m_z = depth;
+		corner.x = half;
+		corner.y = half;
+		corner.z = depth;
 		corner *= mat;
-		corner.m_x = corner.m_x + Pos.m_x;
-		corner.m_y = corner.m_y + Pos.m_y;
-		corner.m_z = corner.m_z + Pos.m_z;
+		corner.x = corner.x + Pos.x;
+		corner.y = corner.y + Pos.y;
+		corner.z = corner.z + Pos.z;
 		quad->m_Verts[1].m_Pos = corner;
 
-		corner.m_x = -half;
-		corner.m_y = -half;
-		corner.m_z = depth;
+		corner.x = -half;
+		corner.y = -half;
+		corner.z = depth;
 		corner *= mat;
-		corner.m_x = corner.m_x + Pos.m_x;
-		corner.m_y = corner.m_y + Pos.m_y;
-		corner.m_z = corner.m_z + Pos.m_z;
+		corner.x = corner.x + Pos.x;
+		corner.y = corner.y + Pos.y;
+		corner.z = corner.z + Pos.z;
 		quad->m_Verts[2].m_Pos = corner;
 
-		corner.m_x = half;
-		corner.m_y = -half;
-		corner.m_z = depth;
+		corner.x = half;
+		corner.y = -half;
+		corner.z = depth;
 		corner *= mat;
-		corner.m_x = corner.m_x + Pos.m_x;
-		corner.m_y = corner.m_y + Pos.m_y;
-		corner.m_z = corner.m_z + Pos.m_z;
+		corner.x = corner.x + Pos.x;
+		corner.y = corner.y + Pos.y;
+		corner.z = corner.z + Pos.z;
 		quad->m_Verts[3].m_Pos = corner;
 
 		depth = depth - step;
@@ -685,7 +685,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 		P = Vel;
 
 		Vector smoke = Pos;
-		smoke.m_y = smoke.m_y - 0.5f;
+		smoke.y = smoke.y - 0.5f;
 		gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(smoke, cBGRA(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		Vector ahead = Pos;

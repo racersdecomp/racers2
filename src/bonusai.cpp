@@ -102,18 +102,18 @@ int cBonusAIObject::UpdateObject(float p_time)
 			Matrix* matrix = m_pCar->GetMatrix();
 			Vector dir;
 			float fx = matrix->m[0][2];
-			dir.m_x = fx;
+			dir.x = fx;
 			float fy = matrix->m[1][2];
-			dir.m_y = fy;
+			dir.y = fy;
 			float fz = matrix->m[2][2];
-			dir.m_z = fz;
+			dir.z = fz;
 			m_pSupervisor->FindNextPoint(&m_pSection, &m_Quad,
 													   *m_pCar->GetPos(), dir, 1, 0, 0);
 		}
 		else {
 			Vector velocity = m_pCar->GetVel();
 			// the parentheses round the y product set the order of the float terms
-			if (velocity.m_x * velocity.m_x + (velocity.m_y * velocity.m_y) + velocity.m_z * velocity.m_z <
+			if (velocity.x * velocity.x + (velocity.y * velocity.y) + velocity.z * velocity.z <
 				0.001f) {
 				m_CarSpeed = 0;
 			}
@@ -178,11 +178,11 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	}
 
 	m = m_pCar->GetMatrix();
-	heading.m_x = m->Get(2);
-	heading.m_y = m->Get(5);
-	heading.m_z = m->Get(8);
-	heading.m_y = 0.0f;
-	target.m_y = 0.0f;
+	heading.x = m->Get(2);
+	heading.y = m->Get(5);
+	heading.z = m->Get(8);
+	heading.y = 0.0f;
+	target.y = 0.0f;
 	if (cAIObject::FUN_inline_LenXZ(target) < 0.001f) {
 		target = Vector(0.0f, 0.0f, 1.0f);
 	}
@@ -202,10 +202,10 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	steer = steer / ((g_pi * 0.0055555557f) * 90.0f);
 
 	m = m_pCar->GetMatrix();
-	heading.m_x = m->Get(0);
-	heading.m_y = m->Get(3);
-	heading.m_z = m->Get(6);
-	heading.m_y = 0.0f;
+	heading.x = m->Get(0);
+	heading.y = m->Get(3);
+	heading.z = m->Get(6);
+	heading.y = 0.0f;
 	if (cAIObject::FUN_inline_LenXZ(heading) < 0.001f) {
 		heading = Vector(1.0f, 0.0f, 0.0f);
 	}
@@ -217,7 +217,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	if (m_CarState == tCarAIStateDriving) {
 		heading = node->m_Pos;
 		heading -= *m_pCar->GetPos();
-		heading.m_y = 0.0f;
+		heading.y = 0.0f;
 		Vector side;
 		cAIObject::FUN_inline_Perp(side, node->m_Dir);
 		side.Normalise();
@@ -290,11 +290,11 @@ void cBonusAIObject::Following(float p_time)
 	Matrix* matrix = m_pCar->GetMatrix();
 	Vector fwd;
 	float fx = matrix->m[0][2];
-	fwd.m_x = fx;
+	fwd.x = fx;
 	float fy = matrix->m[1][2];
-	fwd.m_y = fy;
+	fwd.y = fy;
 	float fz = matrix->m[2][2];
-	fwd.m_z = fz;
+	fwd.z = fz;
 	m_Dir = *m_pTarget->GetPos();
 	m_Dir -= *m_pCar->GetPos();
 	if (m_Dir.GetLengthSquared() < 0.001f) {
@@ -308,9 +308,9 @@ void cBonusAIObject::Following(float p_time)
 	int quadrant;
 	{
 		Vector up;
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
+		up.x = 0.0f;
+		up.y = 1.0f;
+		up.z = 0.0f;
 		quadrant = FindQuadrant(fwd, m_Dir, up);
 	}
 	if (m_BonusStateTimer < 0.0f || quadrant) {
@@ -337,11 +337,11 @@ void cBonusAIObject::ChaseStuff()
 			Matrix* matrix = m_pCar->GetMatrix();
 			Vector fwd;
 			float fx = matrix->m[0][2];
-			fwd.m_x = fx;
+			fwd.x = fx;
 			float fy = matrix->m[1][2];
-			fwd.m_y = fy;
+			fwd.y = fy;
 			float fz = matrix->m[2][2];
-			fwd.m_z = fz;
+			fwd.z = fz;
 			toTarget = *m_pTarget->GetPos();
 			toTarget -= *m_pCar->GetPos();
 			if (FindQuadrant(fwd, toTarget, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
@@ -359,7 +359,7 @@ void cBonusAIObject::PinkMe()
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	sAIQuadRec* node = &m_pSection->m_Quads[m_Quad];
 	m_SavedPos = node->m_Pos;
-	m_SavedPos.m_y += 2.0f;
+	m_SavedPos.y += 2.0f;
 	Vector dir = node->m_Dir;
 	m_SavedRot.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 1.0f, 0.0f), 0);
 	pos = m_SavedPos;

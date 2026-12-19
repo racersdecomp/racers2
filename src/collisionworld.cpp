@@ -127,9 +127,9 @@ int scPartitioner::RayIntersect(const Vector& p_start, const Vector& p_end, cCol
 {
 	scPartitionerInfo volume(p_start, p_end);
 	Vector dir = p_end;
-	dir.m_x -= p_start.m_x;
-	dir.m_y -= p_start.m_y;
-	dir.m_z -= p_start.m_z;
+	dir.x -= p_start.x;
+	dir.y -= p_start.y;
+	dir.z -= p_start.z;
 	p_result.m_Depth = 1.0f;
 	int hitMobile = m_pMobile->RayIntersect(&volume, p_start, dir, p_result);
 	int hitStatic = m_pStatic->RayIntersect(&volume, &p_start, &dir, p_result);

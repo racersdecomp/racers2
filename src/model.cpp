@@ -45,10 +45,10 @@ static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRende
 static inline Vector OffsetPosition(const cRenderObject& p_inst, const Vector* p_offset)
 {
 	Vector result;
-	result.m_x = p_inst.Pos.m_x;
-	result.m_x += p_offset->m_x;
-	result.m_y = p_offset->m_y + p_inst.Pos.m_y;
-	result.m_z = p_offset->m_z + p_inst.Pos.m_z;
+	result.x = p_inst.Pos.x;
+	result.x += p_offset->x;
+	result.y = p_offset->y + p_inst.Pos.y;
+	result.z = p_offset->z + p_inst.Pos.z;
 	return result;
 }
 
@@ -451,50 +451,50 @@ cModel* cModel::Read(const char* p_name, int p_collision, int p_unique, int p_un
 				Vector* corners = model->pBoundingBox->Corners;
 				Vector min;
 				Vector max;
-				min.m_x = 2147483648.0f;
-				min.m_y = 2147483648.0f;
-				min.m_z = 2147483648.0f;
-				max.m_x = -2147483648.0f;
-				max.m_y = -2147483648.0f;
-				max.m_z = -2147483648.0f;
+				min.x = 2147483648.0f;
+				min.y = 2147483648.0f;
+				min.z = 2147483648.0f;
+				max.x = -2147483648.0f;
+				max.y = -2147483648.0f;
+				max.z = -2147483648.0f;
 
 				int i;
 				for (i = 0; i < 8; i++) {
-					if (min.m_x > corners[i].m_x) {
-						min.m_x = corners[i].m_x;
+					if (min.x > corners[i].x) {
+						min.x = corners[i].x;
 					}
-					if (min.m_y > corners[i].m_y) {
-						min.m_y = corners[i].m_y;
+					if (min.y > corners[i].y) {
+						min.y = corners[i].y;
 					}
-					if (min.m_z > corners[i].m_z) {
-						min.m_z = corners[i].m_z;
+					if (min.z > corners[i].z) {
+						min.z = corners[i].z;
 					}
-					if (max.m_x < corners[i].m_x) {
-						max.m_x = corners[i].m_x;
+					if (max.x < corners[i].x) {
+						max.x = corners[i].x;
 					}
-					if (max.m_y < corners[i].m_y) {
-						max.m_y = corners[i].m_y;
+					if (max.y < corners[i].y) {
+						max.y = corners[i].y;
 					}
-					if (max.m_z < corners[i].m_z) {
-						max.m_z = corners[i].m_z;
+					if (max.z < corners[i].z) {
+						max.z = corners[i].z;
 					}
 				}
 
 				Vector centre = max;
-				centre.m_x -= min.m_x;
-				centre.m_y -= min.m_y;
-				centre.m_z -= min.m_z;
-				centre.m_x *= 0.5f;
-				centre.m_y *= 0.5f;
-				centre.m_z *= 0.5f;
-				centre.m_x += min.m_x;
-				centre.m_y += min.m_y;
-				centre.m_z += min.m_z;
+				centre.x -= min.x;
+				centre.y -= min.y;
+				centre.z -= min.z;
+				centre.x *= 0.5f;
+				centre.y *= 0.5f;
+				centre.z *= 0.5f;
+				centre.x += min.x;
+				centre.y += min.y;
+				centre.z += min.z;
 
 				for (i = 0; i < 8; i++) {
-					corners[i].m_x -= centre.m_x;
-					corners[i].m_y -= centre.m_y;
-					corners[i].m_z -= centre.m_z;
+					corners[i].x -= centre.x;
+					corners[i].y -= centre.y;
+					corners[i].z -= centre.z;
 				}
 			}
 			break;
@@ -577,14 +577,14 @@ struct sModelBoundsRecord {
 // Builds the eight corners, the centre and the radius from a box rotated by the matrix and translated.
 inline void cBoundingBox::SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
 {
-	Corners[0] = Vector(p_min.m_x, p_max.m_y, p_min.m_z);
-	Corners[1] = Vector(p_min.m_x, p_min.m_y, p_min.m_z);
-	Corners[2] = Vector(p_max.m_x, p_max.m_y, p_min.m_z);
-	Corners[3] = Vector(p_max.m_x, p_min.m_y, p_min.m_z);
-	Corners[4] = Vector(p_min.m_x, p_max.m_y, p_max.m_z);
-	Corners[5] = Vector(p_min.m_x, p_min.m_y, p_max.m_z);
-	Corners[6] = Vector(p_max.m_x, p_max.m_y, p_max.m_z);
-	Corners[7] = Vector(p_max.m_x, p_min.m_y, p_max.m_z);
+	Corners[0] = Vector(p_min.x, p_max.y, p_min.z);
+	Corners[1] = Vector(p_min.x, p_min.y, p_min.z);
+	Corners[2] = Vector(p_max.x, p_max.y, p_min.z);
+	Corners[3] = Vector(p_max.x, p_min.y, p_min.z);
+	Corners[4] = Vector(p_min.x, p_max.y, p_max.z);
+	Corners[5] = Vector(p_min.x, p_min.y, p_max.z);
+	Corners[6] = Vector(p_max.x, p_max.y, p_max.z);
+	Corners[7] = Vector(p_max.x, p_min.y, p_max.z);
 
 	for (int i = 0; i < 8; i++) {
 		Corners[i] *= p_matrix;
@@ -941,11 +941,11 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	if (0) {
 		MyPrintf("Model %s: format %c, radius %f, fading %d", p_name, (char) (ModelID >> 24), Radius, AllowFading);
 		if (pBoundingBox) {
-			MyPrintf("  bounds centre (%f, %f, %f) radius %f", pBoundingBox->Centre.m_x, pBoundingBox->Centre.m_y,
-				pBoundingBox->Centre.m_z, pBoundingBox->Radius);
+			MyPrintf("  bounds centre (%f, %f, %f) radius %f", pBoundingBox->Centre.x, pBoundingBox->Centre.y,
+				pBoundingBox->Centre.z, pBoundingBox->Radius);
 			for (int corner = 0; corner < 8; corner++) {
-				MyPrintf("  corner %d (%f, %f, %f)", corner, pBoundingBox->Corners[corner].m_x, pBoundingBox->Corners[corner].m_y,
-					pBoundingBox->Corners[corner].m_z);
+				MyPrintf("  corner %d (%f, %f, %f)", corner, pBoundingBox->Corners[corner].x, pBoundingBox->Corners[corner].y,
+					pBoundingBox->Corners[corner].z);
 			}
 		}
 		MyPrintf("  %d textures, %d materials", Resources.NumTextureIndices, Resources.NumMaterialIndices);
@@ -969,8 +969,8 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->NumVertices,
 					rg->pVertexBuffer, rg->pPrimitiveBuffer, rg->pBumpData);
 				if (detail->pPositions) {
-					MyPrintf("      at (%f, %f, %f)", detail->pPositions[index].m_x, detail->pPositions[index].m_y,
-						detail->pPositions[index].m_z);
+					MyPrintf("      at (%f, %f, %f)", detail->pPositions[index].x, detail->pPositions[index].y,
+						detail->pPositions[index].z);
 				}
 				for (int layer = 0; layer < rg->TextureBlends.NumEffects; layer++) {
 					cTextureBlend* blend = &rg->TextureBlends.Blends[layer];
@@ -1074,8 +1074,8 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 	fmemcpy(this, &p_other, 0x3c);
 
 	if (pVertexBuffer) {
-		if (AbsBits(-p_offset.m_x) <= 0.0001f && AbsBits(-p_offset.m_y) <= 0.0001f &&
-			AbsBits(-p_offset.m_z) <= 0.0001f) {
+		if (AbsBits(-p_offset.x) <= 0.0001f && AbsBits(-p_offset.y) <= 0.0001f &&
+			AbsBits(-p_offset.z) <= 0.0001f) {
 			pVertexBuffer = CloneVertexBuffer(this);
 			pVertexBuffer->AddVertices(*p_other.pVertexBuffer, 0);
 		}
@@ -1088,9 +1088,9 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 				pVertices->SetVertex(0);
 				for (int i = 0; i < pVertexBuffer->GetNumVertices(); i++) {
 					Vector* v = pVertexBuffer->GetVector();
-					v->m_x += p_offset.m_x;
-					v->m_y += p_offset.m_y;
-					v->m_z += p_offset.m_z;
+					v->x += p_offset.x;
+					v->y += p_offset.y;
+					v->z += p_offset.z;
 					pVertexBuffer->SetNextVertex();
 				}
 				pVertexBuffer->Close(1);
@@ -1123,9 +1123,9 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 cRenderGroup& cRenderGroup::operator=(const cRenderGroup& p_other)
 {
 	Vector offset;
-	offset.m_x = 0.0f;
-	offset.m_y = 0.0f;
-	offset.m_z = 0.0f;
+	offset.x = 0.0f;
+	offset.y = 0.0f;
+	offset.z = 0.0f;
 	return CopyWithOffset(p_other, offset);
 }
 

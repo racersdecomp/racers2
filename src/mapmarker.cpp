@@ -65,18 +65,18 @@ void cHUDManager::CalcMapParameters()
 	Vector a;
 	Vector b;
 	Vector c;
-	a.m_x = 0.0f;
-	b.m_x = 1.0f;
-	a.m_z = 0.0f;
-	b.m_z = 1.0f;
-	c.m_x = 2.0f;
-	c.m_z = 2.0f;
+	a.x = 0.0f;
+	b.x = 1.0f;
+	a.z = 0.0f;
+	b.z = 1.0f;
+	c.x = 2.0f;
+	c.z = 2.0f;
 	cTerrain2* bounds = gpRaceData->m_pBaseTerrain;
 	if (bounds) {
 		a = bounds->GetPmin();
 		c = bounds->GetPmax();
-		b.m_x = a.m_x;
-		b.m_z = c.m_z;
+		b.x = a.x;
+		b.z = c.z;
 	}
 
 	if (markers[0]) {
@@ -91,15 +91,15 @@ void cHUDManager::CalcMapParameters()
 		c = markers[2]->m_Pos;
 	}
 
-	a.m_y = 0.0f;
-	b.m_y = 0.0f;
-	c.m_y = 0.0f;
-	MapOrigin.m_X = a.m_x;
-	MapOrigin.m_Y = a.m_z;
+	a.y = 0.0f;
+	b.y = 0.0f;
+	c.y = 0.0f;
+	MapOrigin.m_X = a.x;
+	MapOrigin.m_Y = a.z;
 	float lenBC = GroundDistance(c, b);
 	float lenAB = GroundDistance(a, b);
-	float dx = c.m_x - a.m_x;
-	float dz = c.m_z - a.m_z;
+	float dx = c.x - a.x;
+	float dz = c.z - a.z;
 	float inv = 1.0f / (dz * dz + dx * dx);
 	CosTheta = (dx * lenBC - dz * lenAB) * inv;
 	SinTheta = (dx * lenAB + dz * lenBC) * inv;
@@ -138,7 +138,7 @@ void cHUDManager::CalcMapParameters()
 // FUNCTION: LEGORACERS2 0x42d5f0
 void cHUDManager::CalcMapPosition(Vector& p_pos, sPoint& p_out)
 {
-	FUN_inline_Rotate(p_pos.m_x, p_pos.m_y, p_pos.m_z, &p_out);
+	FUN_inline_Rotate(p_pos.x, p_pos.y, p_pos.z, &p_out);
 	p_out.m_X = MapScaleX * p_out.m_X;
 	p_out.m_Y = MapScaleY * p_out.m_Y;
 

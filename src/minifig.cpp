@@ -639,7 +639,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 void cLegoMiniFig::TellMiniFigAboutCarHit(Vector* p_vec)
 {
 	Vector dir = *p_vec;
-	if (dir.m_z > 0.0f) {
+	if (dir.z > 0.0f) {
 		m_CrashBlendStep = 0.2f;
 		m_CrashTime = 0.2f;
 	}
@@ -676,9 +676,9 @@ void cLegoMiniFig::ModeInitBuilder()
 	float lookX = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 
 	Vector target;
-	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
-	target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
-	target.m_z = 1.0f;
+	target.x = (lookX - 1.0f) * 0.5f - 0.25f;
+	target.y = (lookY - 1.0f) * 0.3f - 0.25f;
+	target.z = 1.0f;
 	m_pBody->FUN_inline_SetHeadTarget(target);
 	cCollisionObject* collision = m_pBody->GetCollisionObject();
 	cCollisionSystem::DisableCollisions(collision);
@@ -734,9 +734,9 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		float lookY = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_NextL();
 		float lookX = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_NextL();
 		Vector target;
-		target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
-		target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
-		target.m_z = 1.0f;
+		target.x = (lookX - 1.0f) * 0.5f - 0.25f;
+		target.y = (lookY - 1.0f) * 0.3f - 0.25f;
+		target.z = 1.0f;
 		m_pBody->FUN_inline_SetHeadTarget(target);
 		m_LookDelay = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
 	}
@@ -782,9 +782,9 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	anim->SetManualParameters(2, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(3, 1.0f, 0.0f, 0);
 	Vector pos;
-	pos.m_x = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_z = 0.0f;
+	pos.x = 0.0f;
+	pos.y = 0.0f;
+	pos.z = 0.0f;
 	m_pBody->SetPos(pos);
 	PositionFigHead();
 	cCollisionSystem::DisableCollisions(m_pBody->GetCollisionObject());
@@ -799,7 +799,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 	Vector driverPos;
 	FUN_inline_SecondaryManager()->pCarBuilder->GetDriverPos(driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
-	driverPos.m_z -= 0.1f;
+	driverPos.z -= 0.1f;
 	m_pBody->SetPos(driverPos);
 	PositionFigHead();
 }
@@ -819,24 +819,24 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_RunBlend = 0;
 	m_TurnAmount = 0;
 	Vector pos = *m_pRacer->GetPosition();
-	pos.m_y += 1.0f;
+	pos.y += 1.0f;
 	m_pBody->SetPos(pos);
 	Quaternion rot = *m_pRacer->GetOrientation();
 	Matrix matrix;
 	matrix = rot;
 	Vector dir;
 	dir.Set(matrix.m[0][2], 0.0f, matrix.m[2][2]);
-	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
-		dir.m_z = 1.0f;
+	if (dir.x == 0.0f && dir.z == 0.0f) {
+		dir.z = 1.0f;
 	}
 
 	dir.Normalise();
 	m_pBody->m_ForwardDir = dir;
 	m_pBody->m_SkeletonDisplayOff |= 0x60000;
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 20000.0f;
-	up.m_z = 0.0f;
+	up.x = 0.0f;
+	up.y = 20000.0f;
+	up.z = 0.0f;
 	m_pBody->SetExternalForce(up);
 	m_pBody->GetVel() = Vector(0.0f, 0.0f, 0.0f);
 	m_pBody->P = Vector(0.0f, 0.0f, 0.0f);
@@ -934,9 +934,9 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			matrix = m_pBody->pRenderObject->Rot;
 			Vector dir;
 			dir.Set(matrix.m[0][1], matrix.m[1][1], matrix.m[2][1]);
-			if (dir.m_y > 0.25f) {
+			if (dir.y > 0.25f) {
 				Vector pos = m_FootContactPos;
-				pos.m_y += 0.2f;
+				pos.y += 0.2f;
 				gTheGameManager.pEffectsManager->m_pFlameTrails->DropTrail(pos, dir, pPhysicsObject, 1);
 			}
 		}
@@ -1259,25 +1259,25 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 
 		Vector point = contact->m_RelPos;
 		Vector* pos = mine->GetPos();
-		point.m_x = point.m_x + pos->m_x;
-		point.m_y = point.m_y + pos->m_y;
-		point.m_z = point.m_z + pos->m_z;
+		point.x = point.x + pos->x;
+		point.y = point.y + pos->y;
+		point.z = point.z + pos->z;
 		other->GetSurfacePropsAtPos(params, point, 1.0f);
 		Vector* normal = &contact->m_Impact;
 		gpLegoCollisionEffects->SpawnSparks(&point, normal->GetLength(), params.m_Colour, params.m_EffectScale);
 		if (m_pMiniFig) {
 			if (other->IsMobile(0)
-				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x
+				&& normal->z * contact->m_unk0x0c.z + normal->y * contact->m_unk0x0c.y + contact->m_unk0x0c.x * normal->x
 					< -10.0f) {
 				m_pMiniFig->TriggerShield(5.0f);
 			}
 
-			if (contact->m_RelPos.m_y < g_unk0x531c8c) {
+			if (contact->m_RelPos.y < g_unk0x531c8c) {
 				Vector contactPos = *contact->m_pMobileA->GetPos();
 				cLegoMiniFig* owner = m_pMiniFig;
-				contactPos.m_x += contact->m_RelPos.m_x;
-				contactPos.m_y += contact->m_RelPos.m_y;
-				contactPos.m_z += contact->m_RelPos.m_z;
+				contactPos.x += contact->m_RelPos.x;
+				contactPos.y += contact->m_RelPos.y;
+				contactPos.z += contact->m_RelPos.z;
 				owner->m_FootContactPos = contactPos;
 			}
 		}

@@ -19,7 +19,7 @@ const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 // its result first and the dot's sum is not Vector::Dot's, so no Vector member reproduces these two (open).
 static inline float ImpulseDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
+	return (p_a.z * p_b.z + p_a.y * p_b.y) + p_a.x * p_b.x;
 }
 
 static inline Vector CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FIT
@@ -27,13 +27,13 @@ static inline Vector CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FI
 	Vector r;
 	// original: the result is cleared in member order before the z, x, y products; the dead stores number its
 	// pieces first, so the dot of the result leads with z (X87-DOT-AFTER-CROSS)
-	r.m_x = 0.0f;
-	r.m_y = 0.0f;
-	r.m_z = 0.0f;
+	r.x = 0.0f;
+	r.y = 0.0f;
+	r.z = 0.0f;
 	// match-only DOUBLE-PAREN: doubled product brackets, all six products alike
-	r.m_z = ((p_a.m_x * p_b.m_y)) - ((p_a.m_y * p_b.m_x));
-	r.m_x = ((p_a.m_y * p_b.m_z)) - ((p_a.m_z * p_b.m_y));
-	r.m_y = ((p_a.m_z * p_b.m_x)) - ((p_a.m_x * p_b.m_z));
+	r.z = ((p_a.x * p_b.y)) - ((p_a.y * p_b.x));
+	r.x = ((p_a.y * p_b.z)) - ((p_a.z * p_b.y));
+	r.y = ((p_a.z * p_b.x)) - ((p_a.x * p_b.z));
 	return r;
 }
 
@@ -41,9 +41,9 @@ static inline Vector CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FI
 // both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
 static inline void CrossZxy(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
-	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_out.z = p_a.x * p_b.y - p_a.y * p_b.x;
+	p_out.x = (p_a.y * p_b.z) - (p_a.z * p_b.y);
+	p_out.y = (p_a.z * p_b.x) - (p_a.x * p_b.z);
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
@@ -160,13 +160,13 @@ void cCollisionPhysics::MoveEmbeddedMobiles(cMobilePhysics* p_bodyA, cMobilePhys
 		Vector moveA = *p_bodyA->GetPos();
 		Vector moveB = *p_bodyB->GetPos();
 		float push = weightA * p_contact.m_Depth * 0.5f;
-		moveA.m_x = push * p_contact.m_DepthDir.m_x + moveA.m_x;
-		moveA.m_y = push * p_contact.m_DepthDir.m_y + moveA.m_y;
-		moveA.m_z = push * p_contact.m_DepthDir.m_z + moveA.m_z;
+		moveA.x = push * p_contact.m_DepthDir.x + moveA.x;
+		moveA.y = push * p_contact.m_DepthDir.y + moveA.y;
+		moveA.z = push * p_contact.m_DepthDir.z + moveA.z;
 		push = weightB * p_contact.m_Depth * -0.5f;
-		moveB.m_x = push * p_contact.m_DepthDir.m_x + moveB.m_x;
-		moveB.m_y = push * p_contact.m_DepthDir.m_y + moveB.m_y;
-		moveB.m_z = push * p_contact.m_DepthDir.m_z + moveB.m_z;
+		moveB.x = push * p_contact.m_DepthDir.x + moveB.x;
+		moveB.y = push * p_contact.m_DepthDir.y + moveB.y;
+		moveB.z = push * p_contact.m_DepthDir.z + moveB.z;
 		p_bodyA->SetPos(moveA);
 		p_bodyB->SetPos(moveB);
 	}
@@ -180,9 +180,9 @@ void cCollisionPhysics::MoveEmbeddedObject(cMobilePhysics* p_body, cCollisionInf
 		bounce = EmbeddedPushFraction(bounce);
 		Vector move = *p_body->GetPos();
 		float push = bounce * p_contact.m_Depth;
-		move.m_x = push * p_contact.m_DepthDir.m_x + move.m_x;
-		move.m_y = push * p_contact.m_DepthDir.m_y + move.m_y;
-		move.m_z = push * p_contact.m_DepthDir.m_z + move.m_z;
+		move.x = push * p_contact.m_DepthDir.x + move.x;
+		move.y = push * p_contact.m_DepthDir.y + move.y;
+		move.z = push * p_contact.m_DepthDir.z + move.z;
 		p_body->SetPos(move);
 	}
 }

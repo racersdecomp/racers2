@@ -15,43 +15,43 @@ int g_sineTableReady;
 // FUNCTION: LEGORACERS2 0x4a4c80
 float Vector::Normalise()
 {
-	float len = sqrtf(m_x * m_x + m_y * m_y + m_z * m_z);
+	float len = sqrtf(x * x + y * y + z * z);
 	if (len == 0.0f) {
 		return 0.0f;
 	}
 
 	float inv = 1.0f / len;
-	m_x = inv * m_x;
-	m_y = inv * m_y;
-	m_z = inv * m_z;
+	x = inv * x;
+	y = inv * y;
+	z = inv * z;
 	return len;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4ce0
 void Vector::LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t)
 {
-	m_x = p_t * p_a.m_x;
-	m_y = p_t * p_a.m_y;
-	m_z = p_t * p_a.m_z;
+	x = p_t * p_a.x;
+	y = p_t * p_a.y;
+	z = p_t * p_a.z;
 	p_t = 1.0f - p_t;
-	m_x = p_t * p_b.m_x + m_x;
-	m_y = p_t * p_b.m_y + m_y;
-	m_z = p_t * p_b.m_z + m_z;
+	x = p_t * p_b.x + x;
+	y = p_t * p_b.y + y;
+	z = p_t * p_b.z + z;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4d30
 Matrix& Matrix::operator=(const Quaternion& p_rot)
 {
-	float xx = (p_rot.V.m_x * p_rot.V.m_x) * 2.0f;
-	float yy = (p_rot.V.m_y * p_rot.V.m_y) * 2.0f;
-	float zz = (p_rot.V.m_z * p_rot.V.m_z) * 2.0f;
+	float xx = (p_rot.V.x * p_rot.V.x) * 2.0f;
+	float yy = (p_rot.V.y * p_rot.V.y) * 2.0f;
+	float zz = (p_rot.V.z * p_rot.V.z) * 2.0f;
 	float w2 = p_rot.R * 2.0f;
-	float wx = w2 * p_rot.V.m_x;
-	float wy = w2 * p_rot.V.m_y;
-	float wz = w2 * p_rot.V.m_z;
-	float xy = (p_rot.V.m_x * p_rot.V.m_y) * 2.0f;
-	float xz = (p_rot.V.m_x * p_rot.V.m_z) * 2.0f;
-	float yz = (p_rot.V.m_y * p_rot.V.m_z) * 2.0f;
+	float wx = w2 * p_rot.V.x;
+	float wy = w2 * p_rot.V.y;
+	float wz = w2 * p_rot.V.z;
+	float xy = (p_rot.V.x * p_rot.V.y) * 2.0f;
+	float xz = (p_rot.V.x * p_rot.V.z) * 2.0f;
+	float yz = (p_rot.V.y * p_rot.V.z) * 2.0f;
 
 	m[0][0] = 1.0f - yy - zz;
 	m[0][1] = xy - wz;
@@ -68,24 +68,24 @@ Matrix& Matrix::operator=(const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x4a4e00
 Vector& Vector::operator*=(const Matrix& p_m)
 {
-	float x = (p_m.m[0][0] * m_x) + (p_m.m[0][1] * m_y) + (p_m.m[0][2] * m_z);
-	float y = (p_m.m[1][0] * m_x) + (p_m.m[1][1] * m_y) + (p_m.m[1][2] * m_z);
-	float z = (p_m.m[2][0] * m_x) + (p_m.m[2][1] * m_y) + (p_m.m[2][2] * m_z);
-	m_z = z;
-	m_y = y;
-	m_x = x;
+	float tx = (p_m.m[0][0] * x) + (p_m.m[0][1] * y) + (p_m.m[0][2] * z);
+	float ty = (p_m.m[1][0] * x) + (p_m.m[1][1] * y) + (p_m.m[1][2] * z);
+	float tz = (p_m.m[2][0] * x) + (p_m.m[2][1] * y) + (p_m.m[2][2] * z);
+	z = tz;
+	y = ty;
+	x = tx;
 	return *this;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4e50
 Vector& Vector::TransposedMatMul(const Matrix& p_m)
 {
-	float x = (p_m.m[0][0] * m_x) + (p_m.m[1][0] * m_y) + (p_m.m[2][0] * m_z);
-	float y = (p_m.m[0][1] * m_x) + (p_m.m[1][1] * m_y) + (p_m.m[2][1] * m_z);
-	float z = (p_m.m[0][2] * m_x) + (p_m.m[1][2] * m_y) + (p_m.m[2][2] * m_z);
-	m_z = z;
-	m_y = y;
-	m_x = x;
+	float tx = (p_m.m[0][0] * x) + (p_m.m[1][0] * y) + (p_m.m[2][0] * z);
+	float ty = (p_m.m[0][1] * x) + (p_m.m[1][1] * y) + (p_m.m[2][1] * z);
+	float tz = (p_m.m[0][2] * x) + (p_m.m[1][2] * y) + (p_m.m[2][2] * z);
+	z = tz;
+	y = ty;
+	x = tx;
 	return *this;
 }
 
@@ -126,12 +126,12 @@ Matrix& Matrix::GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b)
 // FUNCTION: LEGORACERS2 0x4a4f60
 Matrix& Matrix::RotAnglesToMatrix(const Vector& p_angles)
 {
-	float sx = sinf(p_angles.m_x);
-	float cx = cosf(p_angles.m_x);
-	float sy = sinf(p_angles.m_y);
-	float cy = cosf(p_angles.m_y);
-	float sz = sinf(p_angles.m_z);
-	float cz = cosf(p_angles.m_z);
+	float sx = sinf(p_angles.x);
+	float cx = cosf(p_angles.x);
+	float sy = sinf(p_angles.y);
+	float cy = cosf(p_angles.y);
+	float sz = sinf(p_angles.z);
+	float cz = cosf(p_angles.z);
 	float sysx = sy * sx;
 	float sycx = sy * cx;
 
@@ -161,12 +161,12 @@ Matrix& Matrix::Transpose(const Matrix& p_m)
 // FUNCTION: LEGORACERS2 0x4a5080
 Matrix& Matrix::CreateSkewSymTransSquared(const Vector& p_v)
 {
-	float xx = p_v.m_x * p_v.m_x;
-	float yy = p_v.m_y * p_v.m_y;
-	float zz = p_v.m_z * p_v.m_z;
-	float xy = -(p_v.m_y * p_v.m_x);
-	float xz = -(p_v.m_z * p_v.m_x);
-	float yz = -(p_v.m_z * p_v.m_y);
+	float xx = p_v.x * p_v.x;
+	float yy = p_v.y * p_v.y;
+	float zz = p_v.z * p_v.z;
+	float xy = -(p_v.y * p_v.x);
+	float xz = -(p_v.z * p_v.x);
+	float yz = -(p_v.z * p_v.y);
 
 	m[0][0] = yy + zz;
 	m[1][1] = xx + zz;
@@ -243,15 +243,15 @@ Matrix& Matrix::TransposedDiagMatMul(const MatDiag& p_d, const Matrix& p_m)
 // FUNCTION: LEGORACERS2 0x4a5310
 float Quaternion::Normalise()
 {
-	float len = sqrtf(((V.m_x * V.m_x) + (V.m_y * V.m_y) + (V.m_z * V.m_z)) + (R * R));
+	float len = sqrtf(((V.x * V.x) + (V.y * V.y) + (V.z * V.z)) + (R * R));
 	if (len == 0.0f) {
 		return 0.0f;
 	}
 
 	float inv = 1.0f / len;
-	V.m_x = inv * V.m_x;
-	V.m_y = inv * V.m_y;
-	V.m_z = inv * V.m_z;
+	V.x = inv * V.x;
+	V.y = inv * V.y;
+	V.z = inv * V.z;
 	R = inv * R;
 	return len;
 }
@@ -261,9 +261,9 @@ float Quaternion::Normalise()
 // FUNCTION: LEGORACERS2 0x4a5380
 cCompressedQuat& cCompressedQuat::operator=(const Quaternion& p_quat)
 {
-	m_X = FloatToInt(p_quat.V.m_x * 511.0f);
-	m_Y = FloatToInt(p_quat.V.m_y * 511.0f);
-	m_Z = FloatToInt(p_quat.V.m_z * 511.0f);
+	m_X = FloatToInt(p_quat.V.x * 511.0f);
+	m_Y = FloatToInt(p_quat.V.y * 511.0f);
+	m_Z = FloatToInt(p_quat.V.z * 511.0f);
 	m_NegW = p_quat.R < 0.0f;
 	return *this;
 }
@@ -271,11 +271,11 @@ cCompressedQuat& cCompressedQuat::operator=(const Quaternion& p_quat)
 // FUNCTION: LEGORACERS2 0x4a5440
 Quaternion& Quaternion::operator=(const cCompressedQuat& p_packed)
 {
-	V.m_x = p_packed.m_X * (1.0f / 511.0f);
-	V.m_y = p_packed.m_Y * (1.0f / 511.0f);
-	V.m_z = p_packed.m_Z * (1.0f / 511.0f);
+	V.x = p_packed.m_X * (1.0f / 511.0f);
+	V.y = p_packed.m_Y * (1.0f / 511.0f);
+	V.z = p_packed.m_Z * (1.0f / 511.0f);
 
-	float w = 1.0f - (V.m_x * V.m_x + V.m_y * V.m_y + V.m_z * V.m_z);
+	float w = 1.0f - (V.x * V.x + V.y * V.y + V.z * V.z);
 	if (w <= 0.0f) {
 		w = 0.0f;
 	}
@@ -297,7 +297,7 @@ Quaternion& Quaternion::operator*=(const Quaternion& p_other)
 	Vector b = V;
 	a *= R;
 	b *= p_other.R;
-	R = (p_other.R * R) - ((V.m_x * p_other.V.m_x) + (V.m_y * p_other.V.m_y) + (V.m_z * p_other.V.m_z));
+	R = (p_other.R * R) - ((V.x * p_other.V.x) + (V.y * p_other.V.y) + (V.z * p_other.V.z));
 	V.Cross(V, p_other.V);
 	V += a;
 	V += b;
@@ -314,9 +314,9 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 		float s = sqrtf(trace + 1.0f);
 		R = s * 0.5f;
 		s = 0.5f / s;
-		V.m_x = (m[2][1] - m[1][2]) * s;
-		V.m_y = (m[0][2] - m[2][0]) * s;
-		V.m_z = (m[1][0] - m[0][1]) * s;
+		V.x = (m[2][1] - m[1][2]) * s;
+		V.y = (m[0][2] - m[2][0]) * s;
+		V.z = (m[1][0] - m[0][1]) * s;
 	}
 	else {
 		int i = 0;
@@ -332,28 +332,28 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 		switch (i) {
 		case 0: {
 			float s = sqrtf((m[0][0]) - (m[1][1] + m[2][2]) + 1.0f);
-			V.m_x = s * 0.5f;
+			V.x = s * 0.5f;
 			s = 0.5f / s;
-			V.m_y = (m[1][0] + m[0][1]) * s;
-			V.m_z = (m[2][0] + m[0][2]) * s;
+			V.y = (m[1][0] + m[0][1]) * s;
+			V.z = (m[2][0] + m[0][2]) * s;
 			R = (m[2][1] - m[1][2]) * s;
 			break;
 		}
 		case 1: {
 			float s = sqrtf((m[1][1]) - (m[0][0] + m[2][2]) + 1.0f);
-			V.m_y = s * 0.5f;
+			V.y = s * 0.5f;
 			s = 0.5f / s;
-			V.m_z = (m[2][1] + m[1][2]) * s;
-			V.m_x = (m[1][0] + m[0][1]) * s;
+			V.z = (m[2][1] + m[1][2]) * s;
+			V.x = (m[1][0] + m[0][1]) * s;
 			R = (m[0][2] - m[2][0]) * s;
 			break;
 		}
 		case 2: {
 			float s = sqrtf((p_m.m[2][2]) - (p_m.m[0][0] + p_m.m[1][1]) + 1.0f);
-			V.m_z = s * 0.5f;
+			V.z = s * 0.5f;
 			s = 0.5f / s;
-			V.m_x = (p_m.m[2][0] + p_m.m[0][2]) * s;
-			V.m_y = (p_m.m[2][1] + p_m.m[1][2]) * s;
+			V.x = (p_m.m[2][0] + p_m.m[0][2]) * s;
+			V.y = (p_m.m[2][1] + p_m.m[1][2]) * s;
 			R = (p_m.m[1][0] - p_m.m[0][1]) * s;
 			break;
 		}
@@ -366,10 +366,10 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 void Quaternion::LinearInterpolatation(const Quaternion& p_a, const Quaternion& p_b, float p_t)
 {
 	Quaternion b = p_b;
-	if (((b.V.m_x * p_a.V.m_x) + (b.V.m_y * p_a.V.m_y) + (b.V.m_z * p_a.V.m_z)) + (b.R * p_a.R) < 0.0f) {
-		b.V.m_x *= -1.0f;
-		b.V.m_y *= -1.0f;
-		b.V.m_z *= -1.0f;
+	if (((b.V.x * p_a.V.x) + (b.V.y * p_a.V.y) + (b.V.z * p_a.V.z)) + (b.R * p_a.R) < 0.0f) {
+		b.V.x *= -1.0f;
+		b.V.y *= -1.0f;
+		b.V.z *= -1.0f;
 		b.R *= -1.0f;
 	}
 
@@ -414,9 +414,9 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		if (len == 0.0f) {
 			return;
 		}
-		side.m_x = side.m_x * (len = 1.0f / len);
-		side.m_y = side.m_y * len;
-		side.m_z = side.m_z * len;
+		side.x = side.x * (len = 1.0f / len);
+		side.y = side.y * len;
+		side.z = side.z * len;
 	}
 	else {
 		side.Cross(p_up, p_dir);
@@ -424,9 +424,9 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		if (len == 0.0f) {
 			return;
 		}
-		side.m_x = side.m_x * (len = 1.0f / len);
-		side.m_y = side.m_y * len;
-		side.m_z = side.m_z * len;
+		side.x = side.x * (len = 1.0f / len);
+		side.y = side.y * len;
+		side.z = side.z * len;
 
 		p_up.Cross(p_dir, side);
 		len = p_up.GetLength();
@@ -437,9 +437,9 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	}
 
 	Matrix m;
-	m.SetColumn(0, side.m_x, side.m_y, side.m_z);
-	m.SetColumn(1, p_up.m_x, p_up.m_y, p_up.m_z);
-	m.SetColumn(2, p_dir.m_x, p_dir.m_y, p_dir.m_z);
+	m.SetColumn(0, side.x, side.y, side.z);
+	m.SetColumn(1, p_up.x, p_up.y, p_up.z);
+	m.SetColumn(2, p_dir.x, p_dir.y, p_dir.z);
 	*this = m;
 }
 
@@ -447,7 +447,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 {
 	Vector axis;
-	float d = (p_a.m_x * p_b.m_x) + (p_a.m_y * p_b.m_y) + (p_a.m_z * p_b.m_z);
+	float d = (p_a.x * p_b.x) + (p_a.y * p_b.y) + (p_a.z * p_b.z);
 	float c2 = (d + 1.0f) * 0.5f;
 	float c = sqrt(c2);
 	float s = sqrt(1.0f - c2);
@@ -471,9 +471,9 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 	}
 
 	R = c;
-	V.m_x = axis.m_x * s;
-	V.m_y = axis.m_y * s;
-	V.m_z = axis.m_z * s;
+	V.x = axis.x * s;
+	V.y = axis.y * s;
+	V.z = axis.z * s;
 }
 
 // FUNCTION: LEGORACERS2 0x4a5d20
@@ -486,9 +486,9 @@ void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, uns
 
 	float half = p_angle * 0.5f;
 	float s = sinf(half);
-	axis.m_x *= s;
-	axis.m_y *= s;
-	axis.m_z *= s;
+	axis.x *= s;
+	axis.y *= s;
+	axis.z *= s;
 	Quaternion q;
 	q.V = axis;
 	q.R = cosf(half);

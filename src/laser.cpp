@@ -228,16 +228,16 @@ void cVectorRing::Build(const Vector& p_centre, const Vector& p_axis, float p_ra
 	PerpendicularVector(start, p_axis);
 	Vector* point = m_Pts;
 	for (int i = 0; i < 8; i++, point++) {
-		float* pointZ = &point->m_z;
+		float* pointZ = &point->z;
 		*point = start;
 		RotVectorAroundAnAxis(*point, p_axis, (float) i * step, 0);
-		point->m_x = p_radius * point->m_x;
+		point->x = p_radius * point->x;
 		pointZ[-1] = p_radius * pointZ[-1];
 		pointZ[0] = p_radius * pointZ[0];
-		point->m_x = point->m_x + p_centre.m_x;
+		point->x = point->x + p_centre.x;
 		float y = pointZ[-1];
-		pointZ[-1] = y + p_centre.m_y;
-		pointZ[0] = p_centre.m_z + pointZ[0];
+		pointZ[-1] = y + p_centre.y;
+		pointZ[0] = p_centre.z + pointZ[0];
 	}
 }
 
@@ -253,28 +253,28 @@ static inline float LaserLenSq(float p_x, float p_y, float p_z)
 void PerpendicularVector(Vector& p_out, const Vector& p_axis)
 {
 	Vector unit;
-	unit.m_x = 0.0f;
-	unit.m_y = 0.0f;
-	unit.m_z = 0.0f;
-	float* pick = &unit.m_x;
-	float smallest = p_axis.m_x;
-	if (p_axis.m_y < smallest) {
-		smallest = p_axis.m_y;
-		pick = &unit.m_y;
+	unit.x = 0.0f;
+	unit.y = 0.0f;
+	unit.z = 0.0f;
+	float* pick = &unit.x;
+	float smallest = p_axis.x;
+	if (p_axis.y < smallest) {
+		smallest = p_axis.y;
+		pick = &unit.y;
 	}
-	if (p_axis.m_z < smallest) {
-		pick = &unit.m_z;
+	if (p_axis.z < smallest) {
+		pick = &unit.z;
 	}
 	*pick = 1.0f;
-	float inv = 1.0f / LaserLenSq(p_axis.m_x, p_axis.m_y, p_axis.m_z);
-	float dot = unit.m_y * p_axis.m_y;
-	dot += unit.m_z * p_axis.m_z;
-	dot += unit.m_x * p_axis.m_x;
+	float inv = 1.0f / LaserLenSq(p_axis.x, p_axis.y, p_axis.z);
+	float dot = unit.y * p_axis.y;
+	dot += unit.z * p_axis.z;
+	dot += unit.x * p_axis.x;
 	float scale = dot * inv * inv;
 	Vector along;
-	along.m_x = scale * p_axis.m_x;
-	along.m_y = scale * p_axis.m_y;
-	along.m_z = scale * p_axis.m_z;
+	along.x = scale * p_axis.x;
+	along.y = scale * p_axis.y;
+	along.z = scale * p_axis.z;
 	p_out = unit;
 	p_out -= along;
 	p_out.Normalise();

@@ -102,9 +102,9 @@ public:
 	virtual void ZeroKineticEnergy()
 	{
 		Vector zero;
-		zero.m_x = 0.0f;
-		zero.m_y = 0.0f;
-		zero.m_z = 0.0f;
+		zero.x = 0.0f;
+		zero.y = 0.0f;
+		zero.z = 0.0f;
 		P = L = Vel = w = zero;
 	}
 	virtual ~cMobilePhysics() {}                       // 0x48

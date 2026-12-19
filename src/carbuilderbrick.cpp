@@ -132,7 +132,7 @@ void cLegoBrickObject::Render()
 			model->RenderDirectly(*inst);
 
 			Vector pos = m_Target;
-			pos.m_y = m_CurY;
+			pos.y = m_CurY;
 
 			for (i = 0; i < model->NumDetailLevels; i++) {
 				int count = model->pDetailLevels[i].NumRenderGroups;
@@ -195,9 +195,9 @@ void cLegoBrickObject::StartFadingWireframeEffect(const Vector& p_target, const 
 {
 	m_State |= 0x100;
 	m_Target = p_target;
-	m_Target.m_y = m_Offset.m_y + m_Target.m_y;
-	m_CurY = m_Target.m_y;
-	m_DestY = p_from.m_y + m_Offset.m_y;
+	m_Target.y = m_Offset.y + m_Target.y;
+	m_CurY = m_Target.y;
+	m_DestY = p_from.y + m_Offset.y;
 	m_NewWireframeEffectPos = p_unk;
 	m_Phase = -1;
 	m_Timer = g_brickMoveTime;
@@ -208,8 +208,8 @@ void cLegoBrickObject::StartFadingWireframeEffect(const Vector& p_target, const 
 void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Vector& p_from, int p_unk)
 {
 	m_Target = p_target;
-	m_Target.m_y = m_Offset.m_y + m_Target.m_y;
-	m_DestY = p_from.m_y + m_Offset.m_y;
+	m_Target.y = m_Offset.y + m_Target.y;
+	m_DestY = p_from.y + m_Offset.y;
 	m_NewWireframeEffectPos = p_unk;
 
 	float scale;

@@ -312,27 +312,27 @@ int cWorldRain::Update()
 	int i;
 	Vector* drop = m_pDrops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		if (drop->m_x > hi.m_x) {
-			drop->m_x = drop->m_x - 20.0f;
+		if (drop->x > hi.x) {
+			drop->x = drop->x - 20.0f;
 		}
-		else if (drop->m_x < lo.m_x) {
-			drop->m_x = drop->m_x + 20.0f;
+		else if (drop->x < lo.x) {
+			drop->x = drop->x + 20.0f;
 		}
-		if (drop->m_y > hi.m_y) {
-			drop->m_y = drop->m_y - 20.0f;
+		if (drop->y > hi.y) {
+			drop->y = drop->y - 20.0f;
 		}
-		else if (drop->m_y < lo.m_y) {
-			drop->m_y = drop->m_y + 20.0f;
+		else if (drop->y < lo.y) {
+			drop->y = drop->y + 20.0f;
 		}
-		if (drop->m_z > hi.m_z) {
-			drop->m_z = drop->m_z - 20.0f;
+		if (drop->z > hi.z) {
+			drop->z = drop->z - 20.0f;
 		}
-		else if (drop->m_z < lo.m_z) {
-			drop->m_z = drop->m_z + 20.0f;
+		else if (drop->z < lo.z) {
+			drop->z = drop->z + 20.0f;
 		}
-		drop->m_x += m_Vel.m_x;
-		drop->m_y += m_Vel.m_y;
-		drop->m_z += m_Vel.m_z;
+		drop->x += m_Vel.x;
+		drop->y += m_Vel.y;
+		drop->z += m_Vel.z;
 	}
 
 	if (m_pOwner != 0) {
@@ -463,9 +463,9 @@ void cWorldRain::RenderDirectly(void* p_a)
 	Matrix* matrix = m_pOwner->GetMatrix();
 	Vector fwd;
 	fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
-	fwd.m_x *= 10.0f;
-	fwd.m_y *= 10.0f;
-	fwd.m_z *= 10.0f;
+	fwd.x *= 10.0f;
+	fwd.y *= 10.0f;
+	fwd.z *= 10.0f;
 
 	Vector* camPos = m_pOwner->GetPos();
 	Vector cpos = *camPos;
@@ -499,8 +499,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
 	side -= *pos;
-	side.m_y = 0.0f;
-	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
+	side.y = 0.0f;
+	if (side.x * side.x + side.z * side.z == 0.0f) {
 		side = Vector(1.0f, 0.0f, 1.0f);
 	}
 	if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
@@ -509,7 +509,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	side.Normalise();
 
 	float s = m_Speed < 0.5f ? m_Speed : 0.5f;
-	d.m_y = 0.0f;
+	d.y = 0.0f;
 	side *= s;
 	Vector vel = m_Vel;
 	vel *= 1.5f;
@@ -524,44 +524,44 @@ void cWorldRain::RenderDirectly(void* p_a)
 		int stride = vb->GetVertexSize();
 		Vector* drop = m_pDrops;
 		for (int i = 0; i < m_numDrops; i++, drop++) {
-			d.m_x = drop->m_x - cpos.m_x;
-			d.m_z = drop->m_z - cpos.m_z;
-			if (d.m_y * d.m_y + (d.m_x * d.m_x + d.m_z * d.m_z) >= 2.25f) {
+			d.x = drop->x - cpos.x;
+			d.z = drop->z - cpos.z;
+			if (d.y * d.y + (d.x * d.x + d.z * d.z) >= 2.25f) {
 				Vector* v = (Vector*) out;
 				*v = *drop;
 				out += stride;
 
 				v = (Vector*) out;
-				v->m_x = side.m_x + drop->m_x;
-				v->m_y = side.m_y + drop->m_y;
-				v->m_z = side.m_z + drop->m_z;
+				v->x = side.x + drop->x;
+				v->y = side.y + drop->y;
+				v->z = side.z + drop->z;
 				out += stride;
 
 				if (m_Detail) {
 					Vector p;
 					Vector q;
-					p.m_y = q.m_y = dir.m_y + drop->m_y;
-					float x = dir.m_x + drop->m_x;
-					p.m_x = x;
-					float z = dir.m_z + drop->m_z;
+					p.y = q.y = dir.y + drop->y;
+					float x = dir.x + drop->x;
+					p.x = x;
+					float z = dir.z + drop->z;
 
-					p.m_z = z - 0.015f;
+					p.z = z - 0.015f;
 					v = (Vector*) out;
 					*v = p;
 					out += stride;
 
-					q.m_x = x - 0.015f;
-					q.m_z = z;
+					q.x = x - 0.015f;
+					q.z = z;
 					v = (Vector*) out;
 					*v = q;
 					out += stride;
 
-					p.m_z += 0.03f;
+					p.z += 0.03f;
 					v = (Vector*) out;
 					*v = p;
 					out += stride;
 
-					q.m_x += 0.03f;
+					q.x += 0.03f;
 					v = (Vector*) out;
 					*v = q;
 					out += stride;

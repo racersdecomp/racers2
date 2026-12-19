@@ -187,9 +187,9 @@ int cGoldenBrick::UpdateObject(float p_time)
 				float sinTheta = sinf(theta);
 
 				Vector offset;
-				offset.m_x = (sinf(phi) * sinTheta) * 1.5f;
-				offset.m_y = (cosf(theta) * -1.5f);
-				offset.m_z = (cosf(phi) * sinTheta) * 1.5f;
+				offset.x = (sinf(phi) * sinTheta) * 1.5f;
+				offset.y = (cosf(theta) * -1.5f);
+				offset.z = (cosf(phi) * sinTheta) * 1.5f;
 
 				offset += *GetPos();
 
@@ -257,7 +257,7 @@ void cGoldenBrick::Render()
 			pRenderObject->Render();
 
 			Vector base = *GetPos();
-			base.m_y = cGoldenBrick::m_ShardOffsetY + base.m_y;
+			base.y = cGoldenBrick::m_ShardOffsetY + base.y;
 			Vector offset(0.0f, 0.0f, cGoldenBrick::m_ShardRadius);
 
 			Matrix matrix;
@@ -271,7 +271,7 @@ void cGoldenBrick::Render()
 			do {
 				Vector shardPos = base;
 				shardPos += offset;
-				shardPos.m_y = sinf(angle) * cGoldenBrick::m_ShardBounceSize + shardPos.m_y;
+				shardPos.y = sinf(angle) * cGoldenBrick::m_ShardBounceSize + shardPos.y;
 
 				Quaternion shardRot = q;
 				shardRot *= m_Tilt;

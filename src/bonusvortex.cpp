@@ -143,7 +143,7 @@ void cBonusVortex::InitialiseObject()
 	}
 
 	m_Pos = *GetPos();
-	m_Pos.m_y -= 3.5f;
+	m_Pos.y -= 3.5f;
 	m_Scale = c_unk0x530b98;
 	m_Phase = 0.0f;
 	m_Frame = 0;
@@ -273,9 +273,9 @@ void cBonusVortex::Render()
 		float fi = (float) i;
 		float r = (float) (i + 1) * 0.2f;
 		float a = fi * 0.6f + m_AngleA;
-		WhorlCentreLevels[i].m_x = cosf(a) * r;
-		WhorlCentreLevels[i].m_z = sinf(a) * r;
-		WhorlCentreLevels[i].m_y = fi * m_Scale * 0.8f;
+		WhorlCentreLevels[i].x = cosf(a) * r;
+		WhorlCentreLevels[i].z = sinf(a) * r;
+		WhorlCentreLevels[i].y = fi * m_Scale * 0.8f;
 		WhorlCentreLevels[i] += centre;
 	}
 
@@ -291,9 +291,9 @@ void cBonusVortex::Render()
 		Vector* p = WhorlPoints[i];
 		int n;
 		for (n = 0; n < 16; n++) {
-			p->m_x = cosf(aB) * radius + c->m_x;
-			p->m_y = cosf(aC) * radius * 0.1f + c->m_y;
-			p->m_z = sinf(aB) * radius + c->m_z;
+			p->x = cosf(aB) * radius + c->x;
+			p->y = cosf(aC) * radius * 0.1f + c->y;
+			p->z = sinf(aB) * radius + c->z;
 			p++;
 			aB = cBonusVortex::m_WhorlCircleAngle + aB;
 			aC = aC + cBonusVortex::m_WhorlCircleAngle;
@@ -307,12 +307,12 @@ void cBonusVortex::Render()
 			float lift = r2 * 0.2f;
 			float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
 			for (n = 0; n < 7; n++) {
-				p->m_x = cosf(aW) * r2 * 1.1f + c->m_x;
-				p->m_y = cosf(aY) * r2 * 0.1f + c->m_y;
-				p->m_z = sinf(aW) * r2 * 1.1f + c->m_z;
+				p->x = cosf(aW) * r2 * 1.1f + c->x;
+				p->y = cosf(aY) * r2 * 0.1f + c->y;
+				p->z = sinf(aW) * r2 * 1.1f + c->z;
 				p++;
 				*p = p[-1];
-				p->m_y = lift + p->m_y;
+				p->y = lift + p->y;
 				p++;
 				aW = step + aW;
 				aY = step + aY;

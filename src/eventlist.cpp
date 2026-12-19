@@ -248,7 +248,7 @@ void cEventList::KeywordActor()
 			desc.m_pList = this;
 			desc.m_pActor = &m_pActors[actor];
 			desc.m_pMobile = (cGeneralMobile*) GetObject(1);
-			GetVector(&desc.m_Offset.m_x);
+			GetVector(&desc.m_Offset.x);
 			__NewEvent(new cActorLinkEvent(desc));
 			break;
 		}
@@ -296,13 +296,13 @@ void cEventList::KeywordCinematic()
 			break;
 		case tEventKeywordStartRelative:
 			desc.m_StartMode = tShotStartRelative;
-			GetVector(&desc.m_StartOffset.m_x);
+			GetVector(&desc.m_StartOffset.x);
 			break;
 		case tEventKeywordEndRelative:
-			GetVector(&desc.m_EndOffset.m_x);
+			GetVector(&desc.m_EndOffset.x);
 			break;
 		case tEventKeywordTargetOffset:
-			GetVector(&desc.m_Offset.m_x);
+			GetVector(&desc.m_Offset.x);
 			break;
 		default:
 			Barf();
@@ -310,8 +310,8 @@ void cEventList::KeywordCinematic()
 		}
 	}
 
-	if (AbsBits(-desc.m_EndOffset.m_x) <= 0.0001f && AbsBits(-desc.m_EndOffset.m_y) <= 0.0001f
-		&& AbsBits(-desc.m_EndOffset.m_z) <= 0.0001f) {
+	if (AbsBits(-desc.m_EndOffset.x) <= 0.0001f && AbsBits(-desc.m_EndOffset.y) <= 0.0001f
+		&& AbsBits(-desc.m_EndOffset.z) <= 0.0001f) {
 		desc.m_EndOffset = desc.m_StartOffset;
 	}
 
@@ -336,11 +336,11 @@ void cEventList::KeywordGlobal()
 			Matrix matrix;
 			matrix = m_pCarPosition->m_Rot;
 			float x = matrix.m[0][2];
-			m_CarDirection.m_x = x;
+			m_CarDirection.x = x;
 			float y = matrix.m[1][2];
-			m_CarDirection.m_y = y;
+			m_CarDirection.y = y;
 			float z = matrix.m[2][2];
-			m_CarDirection.m_z = z;
+			m_CarDirection.z = z;
 			break;
 		}
 		case tEventKeywordFigPosition:

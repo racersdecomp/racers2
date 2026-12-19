@@ -243,7 +243,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		mat->m_Ambient = material;
 	}
 
-	SetVertexScale(p_terrain->m_Scale.m_x, p_terrain->m_Scale.m_y, p_terrain->m_Scale.m_z);
+	SetVertexScale(p_terrain->m_Scale.x, p_terrain->m_Scale.y, p_terrain->m_Scale.z);
 	g_vertexOffsetZ = 0;
 	int width = p_terrain->m_TileW;
 	int height = p_terrain->m_TileH;
@@ -303,7 +303,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					int lod = maxLod;
 					float* f = thresholds;
 
-					TransformVector(&cursor->m_Centre.m_x, distance);
+					TransformVector(&cursor->m_Centre.x, distance);
 					float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
 					while (distSq < *f) {
@@ -887,8 +887,8 @@ static inline void RaiseTo(float& p_max, float p_v)
 // Moves a point into the terrain's grid space (x and z only).
 static inline void SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 {
-	p_v.m_x -= p_offset.m_x;
-	p_v.m_z -= p_offset.m_z;
+	p_v.x -= p_offset.x;
+	p_v.z -= p_offset.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4eb9d0
@@ -900,12 +900,12 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	Vector min;
 	Vector max;
 
-	min.m_x = 2147483648.0f;
-	min.m_y = 2147483648.0f;
-	min.m_z = 2147483648.0f;
-	max.m_x = -2147483648.0f;
-	max.m_y = -2147483648.0f;
-	max.m_z = -2147483648.0f;
+	min.x = 2147483648.0f;
+	min.y = 2147483648.0f;
+	min.z = 2147483648.0f;
+	max.x = -2147483648.0f;
+	max.y = -2147483648.0f;
+	max.z = -2147483648.0f;
 
 	Vector scale = p_terrain->m_Scale;
 	cVertexBuffer* source = p_group.pVertexBuffer;
@@ -929,23 +929,23 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 			v = p_points[i];
 			TerrainLocal(p_terrain, v);
 
-			LowerTo(min.m_x, v.m_x);
+			LowerTo(min.x, v.x);
 
-			LowerTo(min.m_y, v.m_y);
+			LowerTo(min.y, v.y);
 
-			LowerTo(min.m_z, v.m_z);
+			LowerTo(min.z, v.z);
 
-			RaiseTo(max.m_x, v.m_x);
+			RaiseTo(max.x, v.x);
 
-			RaiseTo(max.m_y, v.m_y);
+			RaiseTo(max.y, v.y);
 
-			RaiseTo(max.m_z, v.m_z);
+			RaiseTo(max.z, v.z);
 		}
 	}
 
 	int lowInside = 1;
-	int x0 = FloatToInt(min.m_x * p_terrain->m_invTileSizeX - 0.5f);
-	int z0 = FloatToInt(min.m_z * p_terrain->m_invTileSizeZ - 0.5f);
+	int x0 = FloatToInt(min.x * p_terrain->m_invTileSizeX - 0.5f);
+	int z0 = FloatToInt(min.z * p_terrain->m_invTileSizeZ - 0.5f);
 
 	if (x0 < 0) {
 		x0 = 0;
@@ -966,11 +966,11 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	}
 
 	int highInside = 1;
-	int x1 = FloatToInt(max.m_x * p_terrain->m_invTileSizeX - 0.5f);
+	int x1 = FloatToInt(max.x * p_terrain->m_invTileSizeX - 0.5f);
 	// The height lift of the centre point: 0.01 once a tile is processed; when none is (all hidden)
 	// the original reads the stack slot it shares with this conversion's argument.
 	float lift;
-	int z1 = FloatToInt(max.m_z * p_terrain->m_invTileSizeZ - 0.5f);
+	int z1 = FloatToInt(max.z * p_terrain->m_invTileSizeZ - 0.5f);
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -1002,10 +1002,10 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		float oy;
 		float vz;
 
-		centre.m_x = max.m_x + centre.m_x;
-		centre.m_z += max.m_z;
-		centre.m_x *= 0.5f;
-		centre.m_z *= 0.5f;
+		centre.x = max.x + centre.x;
+		centre.z += max.z;
+		centre.x *= 0.5f;
+		centre.z *= 0.5f;
 		SubOffsetXZ(min, p_terrain->m_Offset);
 		SubOffsetXZ(max, p_terrain->m_Offset);
 
@@ -1028,10 +1028,10 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 				sMapGrid* mip = &tile->m_Mip[level];
 				lastX = mip->m_Width - 1;
 				lastZ = mip->m_Height - 1;
-				cx0 = FloatToInt((((min.m_x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX) - 0.5f);
-				cz0 = FloatToInt((((min.m_z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ) - 0.5f);
-				int cx1 = FloatToInt((((max.m_x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX) + 0.5f);
-				int cz1 = FloatToInt((((max.m_z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ) + 0.5f);
+				cx0 = FloatToInt((((min.x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX) - 0.5f);
+				cz0 = FloatToInt((((min.z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ) - 0.5f);
+				int cx1 = FloatToInt((((max.x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX) + 0.5f);
+				int cz1 = FloatToInt((((max.z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ) + 0.5f);
 
 				lift = 0.01f;
 
@@ -1079,7 +1079,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 							mov t, eax
 							fild t
 							fadd oy
-							fmul scale.m_z
+							fmul scale.z
 							fstp vz
 							mov edx, vertex
 							mov ebx, xFirst
@@ -1090,10 +1090,10 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 							fild t
 							fadd ox
 							fild word ptr [ecx]
-							fmul scale.m_y
+							fmul scale.y
 							fadd lift
 							fstp dword ptr [edx + 4]
-							fmul scale.m_x
+							fmul scale.x
 							fstp dword ptr [edx]
 							mov dword ptr [edx + 8], eax
 							add ebx, step
@@ -1180,8 +1180,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		p_group.NumFaces = (unsigned short) ((out - indices) / 3);
 		p_group.NumVertices = (unsigned short) vertexCount;
 
-		int cx = FloatToInt(centre.m_x * p_terrain->m_invTileSizeX - 0.5f);
-		int cz = FloatToInt(centre.m_z * p_terrain->m_invTileSizeZ - 0.5f);
+		int cx = FloatToInt(centre.x * p_terrain->m_invTileSizeX - 0.5f);
+		int cz = FloatToInt(centre.z * p_terrain->m_invTileSizeZ - 0.5f);
 
 		if (cx < 0) {
 			cx = 0;
@@ -1201,8 +1201,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		SubOffsetXZ(centre, p_terrain->m_Offset);
 		lastX = tile->m_Mip[0].m_Width - 1;
 		lastZ = tile->m_Mip[0].m_Height - 1;
-		cx0 = FloatToInt(((centre.m_x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX);
-		cz0 = FloatToInt(((centre.m_z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ);
+		cx0 = FloatToInt(((centre.x - tile->m_Corner[0].m_Pos.m_X) * invX) * (float) lastX);
+		cz0 = FloatToInt(((centre.z - tile->m_Corner[0].m_Pos.m_Z) * invZ) * (float) lastZ);
 		ox = (float) (tile->m_OriginX - halfWidth);
 		oy = (float) (tile->m_OriginY - halfHeight);
 
@@ -1228,7 +1228,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		__asm {
 			fild cz0
 			fadd oy
-			fmul scale.m_z
+			fmul scale.z
 			fstp vz
 			mov edx, p_out
 			mov ecx, point
@@ -1236,10 +1236,10 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 			fild cx0
 			fadd ox
 			fild word ptr [ecx]
-			fmul scale.m_y
+			fmul scale.y
 			fadd lift
 			fstp dword ptr [edx + 4]
-			fmul scale.m_x
+			fmul scale.x
 			fstp dword ptr [edx]
 			mov dword ptr [edx + 8], eax
 		}

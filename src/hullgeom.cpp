@@ -65,28 +65,28 @@ void scShape::Reset()
 // FUNCTION: LEGORACERS2 0x4f9170
 void GetMinVector(Vector& p_a, const Vector& p_b)
 {
-	if (p_b.m_x < p_a.m_x) {
-		p_a.m_x = p_b.m_x;
+	if (p_b.x < p_a.x) {
+		p_a.x = p_b.x;
 	}
-	if (p_b.m_y < p_a.m_y) {
-		p_a.m_y = p_b.m_y;
+	if (p_b.y < p_a.y) {
+		p_a.y = p_b.y;
 	}
-	if (p_b.m_z < p_a.m_z) {
-		p_a.m_z = p_b.m_z;
+	if (p_b.z < p_a.z) {
+		p_a.z = p_b.z;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f91b0
 void GetMaxVector(Vector& p_a, const Vector& p_b)
 {
-	if (p_b.m_x > p_a.m_x) {
-		p_a.m_x = p_b.m_x;
+	if (p_b.x > p_a.x) {
+		p_a.x = p_b.x;
 	}
-	if (p_b.m_y > p_a.m_y) {
-		p_a.m_y = p_b.m_y;
+	if (p_b.y > p_a.y) {
+		p_a.y = p_b.y;
 	}
-	if (p_b.m_z > p_a.m_z) {
-		p_a.m_z = p_b.m_z;
+	if (p_b.z > p_a.z) {
+		p_a.z = p_b.z;
 	}
 }
 
@@ -94,16 +94,16 @@ void GetMaxVector(Vector& p_a, const Vector& p_b)
 Vector scShape::GetPmin() const
 {
 	Vector min;
-	min.m_x = 1e8f;
-	min.m_y = 1e8f;
-	min.m_z = 1e8f;
+	min.x = 1e8f;
+	min.y = 1e8f;
+	min.z = 1e8f;
 	int i;
 
 	// UNSURE-SCOPE: `corner` has its own block round the hull test so the later call temporaries share its slot.
 	for (i = 0; i < m_numSpheres; i++) {
 		scSphere* sphere = &m_pSpheres[i];
 		Vector extent;
-		extent.Set(sphere->m_Centre.m_x - sphere->m_Radius, sphere->m_Centre.m_y - sphere->m_Radius, sphere->m_Centre.m_z - sphere->m_Radius);
+		extent.Set(sphere->m_Centre.x - sphere->m_Radius, sphere->m_Centre.y - sphere->m_Radius, sphere->m_Centre.z - sphere->m_Radius);
 		GetMinVector(min, extent);
 	}
 	for (i = 0; i < m_numBoxes; i++) {
@@ -129,16 +129,16 @@ Vector scShape::GetPmin() const
 Vector scShape::GetPmax() const
 {
 	Vector max;
-	max.m_x = -1e8f;
-	max.m_y = -1e8f;
-	max.m_z = -1e8f;
+	max.x = -1e8f;
+	max.y = -1e8f;
+	max.z = -1e8f;
 	int i;
 
 	// UNSURE-SCOPE: as GetPmin.
 	for (i = 0; i < m_numSpheres; i++) {
 		scSphere* sphere = &m_pSpheres[i];
 		Vector extent;
-		extent.Set(sphere->m_Centre.m_x + sphere->m_Radius, sphere->m_Centre.m_y + sphere->m_Radius, sphere->m_Centre.m_z + sphere->m_Radius);
+		extent.Set(sphere->m_Centre.x + sphere->m_Radius, sphere->m_Centre.y + sphere->m_Radius, sphere->m_Centre.z + sphere->m_Radius);
 		GetMaxVector(max, extent);
 	}
 	for (i = 0; i < m_numBoxes; i++) {
@@ -252,9 +252,9 @@ int scShape::Intersect(scShape* p_other)
 				scPhysics* rel = &pCollisionManager->m_Rel;
 				local = *box;
 				local.m_Centre *= rel->m_Rot;
-				local.m_Centre.m_x += rel->m_Pos.m_x;
-				local.m_Centre.m_y += rel->m_Pos.m_y;
-				local.m_Centre.m_z += rel->m_Pos.m_z;
+				local.m_Centre.x += rel->m_Pos.x;
+				local.m_Centre.y += rel->m_Pos.y;
+				local.m_Centre.z += rel->m_Pos.z;
 				local.m_Axis[0] *= rel->m_Rot;
 				local.m_Axis[1] *= rel->m_Rot;
 				local.m_Axis[2] *= rel->m_Rot;
@@ -488,11 +488,11 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollision
 static inline void SweepSphere(scSphere* p_sphere, const Vector* p_start, const Vector* p_dir, const scOBox* p_box)
 {
 	p_sphere->m_Centre = *p_start;
-	p_sphere->m_Radius = p_box->m_Half.m_x * 0.5f;
-	p_sphere->m_Centre.m_x = p_sphere->m_Radius * p_dir->m_x + p_sphere->m_Centre.m_x;
-	p_sphere->m_Centre.m_y = p_sphere->m_Radius * p_dir->m_y + p_sphere->m_Centre.m_y;
-	p_sphere->m_Centre.m_z = p_sphere->m_Radius * p_dir->m_z + p_sphere->m_Centre.m_z;
-	float len = p_box->m_Half.m_x;
+	p_sphere->m_Radius = p_box->m_Half.x * 0.5f;
+	p_sphere->m_Centre.x = p_sphere->m_Radius * p_dir->x + p_sphere->m_Centre.x;
+	p_sphere->m_Centre.y = p_sphere->m_Radius * p_dir->y + p_sphere->m_Centre.y;
+	p_sphere->m_Centre.z = p_sphere->m_Radius * p_dir->z + p_sphere->m_Centre.z;
+	float len = p_box->m_Half.x;
 	p_sphere->m_RadiusSq = len * len;
 }
 
@@ -504,7 +504,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out)
 	// UNSURE-REF: reference local reproduces original order; author intent unverified (it puts the x term first in
 	// the three extent sums below).
 	const scOBox& box = p_box;
-	float len = box.m_Half.m_x;
+	float len = box.m_Half.x;
 	Vector* dir = &p_box.m_Axis[0];
 	Vector sweep = *dir;
 	p_out.m_Depth = 1.0f;
@@ -533,17 +533,17 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out)
 	}
 
 	if (m_pTree != 0) {
-		float ex = AbsBits(dir->m_x) * p_box.m_Half.m_x + AbsBits(p_box.m_Axis[1].m_x) * p_box.m_Half.m_y + AbsBits(p_box.m_Axis[2].m_x) * p_box.m_Half.m_z;
-		float ey = AbsBits(dir->m_y) * p_box.m_Half.m_x +AbsBits(p_box.m_Axis[1].m_y) * p_box.m_Half.m_y + AbsBits(p_box.m_Axis[2].m_y) * p_box.m_Half.m_z;
-		float ez = AbsBits(dir->m_z) * p_box.m_Half.m_x +AbsBits(p_box.m_Axis[1].m_z) * p_box.m_Half.m_y + AbsBits(p_box.m_Axis[2].m_z) * p_box.m_Half.m_z;
+		float ex = AbsBits(dir->x) * p_box.m_Half.x + AbsBits(p_box.m_Axis[1].x) * p_box.m_Half.y + AbsBits(p_box.m_Axis[2].x) * p_box.m_Half.z;
+		float ey = AbsBits(dir->y) * p_box.m_Half.x +AbsBits(p_box.m_Axis[1].y) * p_box.m_Half.y + AbsBits(p_box.m_Axis[2].y) * p_box.m_Half.z;
+		float ez = AbsBits(dir->z) * p_box.m_Half.x +AbsBits(p_box.m_Axis[1].z) * p_box.m_Half.y + AbsBits(p_box.m_Axis[2].z) * p_box.m_Half.z;
 		Vector hi = p_box.m_Centre;
 		Vector lo = p_box.m_Centre;
-		lo.m_x -= ex;
-		lo.m_y -= ey;
-		lo.m_z -= ez;
-		hi.m_x += ex;
-		hi.m_y += ey;
-		hi.m_z += ez;
+		lo.x -= ex;
+		lo.y -= ey;
+		lo.z -= ez;
+		hi.x += ex;
+		hi.y += ey;
+		hi.z += ez;
 		if (m_pTree->Intersect(lo, hi) && m_pTree->m_Mesh.RayIntersect(box.m_Centre, sweep, p_out, scAABBtree::TriList)) {
 			hit = 1;
 		}

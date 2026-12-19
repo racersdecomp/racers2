@@ -75,9 +75,9 @@ cSpline::cSpline(sInitSpline* p_desc)
 		}
 
 		Vector zero;
-		zero.m_x = 0;
-		zero.m_y = 0;
-		zero.m_z = 0;
+		zero.x = 0;
+		zero.y = 0;
+		zero.z = 0;
 		CreateRenderObject(g_splineModelName, &zero, &g_splineIdentity, 1);
 		cModel* model = new cModel;
 		m_pModel = model;
@@ -463,7 +463,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 		pos = end;
 		pos -= delta;
 		pos *= p_t;
-		float length = sqrtf(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
+		float length = sqrtf(pos.y * pos.y + pos.z * pos.z + pos.x * pos.x);
 		if (p_store != 0) {
 			point->m_Length = length;
 		}
@@ -497,7 +497,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				delta = cur;
 				delta -= pos;
 				pos = cur;
-				float seg = sqrtf(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
+				float seg = sqrtf(delta.y * delta.y + delta.z * delta.z + delta.x * delta.x);
 				total = seg + total;
 				if (inRange) {
 					m_Cache[i] = cur;
@@ -632,57 +632,57 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
-	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.x + p_pos.x, side.y + p_pos.y, side.z + p_pos.z);
 	source.SetVector(0, t);
 	source.SetNormal(0, p_up);
-	t.m_x = 0.0f;
-	t.m_y = 1.0f;
+	t.x = 0.0f;
+	t.y = 1.0f;
 	source.SetTextureCoord(0, *(const sPoint*) &t);
-	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.x + p_pos.x, side.y + p_pos.y, side.z + p_pos.z);
 	source.SetVector(1, t);
-	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.x, -p_up.y, -p_up.z);
 	source.SetNormal(1, t);
-	t.m_x = 0.89f;
-	t.m_y = 0.88f;
+	t.x = 0.89f;
+	t.y = 0.88f;
 	source.SetTextureCoord(1, *(const sPoint*) &t);
-	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.x + p_pos.x, side.y + p_pos.y, side.z + p_pos.z);
 	source.SetVector(2, t);
 	source.SetNormal(2, p_up);
-	t.m_x = 0.0f;
-	t.m_y = 0.0f;
+	t.x = 0.0f;
+	t.y = 0.0f;
 	source.SetTextureCoord(2, *(const sPoint*) &t);
-	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.x + p_pos.x, side.y + p_pos.y, side.z + p_pos.z);
 	source.SetVector(3, t);
-	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.x, -p_up.y, -p_up.z);
 	source.SetNormal(3, t);
-	t.m_x = 0.88f;
-	t.m_y = 0.88f;
+	t.x = 0.88f;
+	t.y = 0.88f;
 	source.SetTextureCoord(3, *(const sPoint*) &t);
-	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.x - side.x, p_pos.y - side.y, p_pos.z - side.z);
 	source.SetVector(4, t);
 	source.SetNormal(4, p_up);
-	t.m_x = 1.0f;
-	t.m_y = 1.0f;
+	t.x = 1.0f;
+	t.y = 1.0f;
 	source.SetTextureCoord(4, *(const sPoint*) &t);
-	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.x - side.x, p_pos.y - side.y, p_pos.z - side.z);
 	source.SetVector(5, t);
-	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.x, -p_up.y, -p_up.z);
 	source.SetNormal(5, t);
-	t.m_x = 0.89f;
-	t.m_y = 0.89f;
+	t.x = 0.89f;
+	t.y = 0.89f;
 	source.SetTextureCoord(5, *(const sPoint*) &t);
-	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.x - side.x, p_pos.y - side.y, p_pos.z - side.z);
 	source.SetVector(6, t);
 	source.SetNormal(6, p_up);
-	t.m_x = 1.0f;
-	t.m_y = 0.0f;
+	t.x = 1.0f;
+	t.y = 0.0f;
 	source.SetTextureCoord(6, *(const sPoint*) &t);
-	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.x - side.x, p_pos.y - side.y, p_pos.z - side.z);
 	source.SetVector(7, t);
-	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.x, -p_up.y, -p_up.z);
 	source.SetNormal(7, t);
-	t.m_x = 0.88f;
-	t.m_y = 0.89f;
+	t.x = 0.88f;
+	t.y = 0.89f;
 	source.SetTextureCoord(7, *(const sPoint*) &t);
 
 	(m_pModel->pDetailLevels->pRenderGroups[0].pVertexBuffer)->AddVertices(source, p_cursor);
@@ -802,7 +802,7 @@ void cSpline::MakeModel(cModel* p_model)
 			uv.V = 0.0f;
 			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv);
 			(mesh->FUN_inline_GetVertices())->SetNextVertex();
-			Vector end(m_pPoints[k].m_Up.m_x + m_pPoints[k].m_Pos.m_x, m_pPoints[k].m_Up.m_y + m_pPoints[k].m_Pos.m_y, m_pPoints[k].m_Up.m_z + m_pPoints[k].m_Pos.m_z);
+			Vector end(m_pPoints[k].m_Up.x + m_pPoints[k].m_Pos.x, m_pPoints[k].m_Up.y + m_pPoints[k].m_Pos.y, m_pPoints[k].m_Up.z + m_pPoints[k].m_Pos.z);
 			(mesh->FUN_inline_GetVertices())->SetVector(end);
 			Vector normal2(0.0f, 0.0f, 1.0f);
 			(mesh->FUN_inline_GetVertices())->SetNormal(normal2);

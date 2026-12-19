@@ -454,9 +454,9 @@ public:
 struct sDisplayLightDir : public Vector {
 	sDisplayLightDir()
 	{
-		m_x = 0.0f;
-		m_y = -1.0f;
-		m_z = 0.0f;
+		x = 0.0f;
+		y = -1.0f;
+		z = 0.0f;
 	}
 
 	sDisplayLightDir& operator=(const Vector& p_v)

@@ -20,20 +20,20 @@ scPartitionerInfo::scPartitionerInfo(cCollisionObject* p_owner)
 scPartitionerInfo::scPartitionerInfo(const Vector& p_a, const Vector& p_b)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
-	m_minX = p_a.m_x < p_b.m_x ? p_a.m_x : p_b.m_x;
-	m_minZ = p_a.m_z < p_b.m_z ? p_a.m_z : p_b.m_z;
-	m_maxX = p_a.m_x > p_b.m_x ? p_a.m_x : p_b.m_x;
-	m_maxZ = p_a.m_z > p_b.m_z ? p_a.m_z : p_b.m_z;
+	m_minX = p_a.x < p_b.x ? p_a.x : p_b.x;
+	m_minZ = p_a.z < p_b.z ? p_a.z : p_b.z;
+	m_maxX = p_a.x > p_b.x ? p_a.x : p_b.x;
+	m_maxZ = p_a.z > p_b.z ? p_a.z : p_b.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb610
 scPartitionerInfo::scPartitionerInfo(const Vector& p_centre, float p_radius)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
-	m_minX = p_centre.m_x - p_radius;
-	m_minX = p_centre.m_z - p_radius;
-	m_maxX = p_radius + p_centre.m_x;
-	m_maxZ = p_radius + p_centre.m_z;
+	m_minX = p_centre.x - p_radius;
+	m_minX = p_centre.z - p_radius;
+	m_maxX = p_radius + p_centre.x;
+	m_maxZ = p_radius + p_centre.z;
 }
 
 // The destructor removes the entry from the collision world: 0x4fb680 is `jmp 0x4fb690`. It was an empty
@@ -74,10 +74,10 @@ void scPartitionerInfo::Disable()
 void scPartitionerInfo::CalculateBoundingSquare()
 {
 	cCollisionObject* o = m_pBody;
-	m_minX = o->m_Placement.m_Pos.m_x - o->GetRadius();
-	m_minZ = o->m_Placement.m_Pos.m_z - o->GetRadius();
-	m_maxX = o->GetRadius() + o->m_Placement.m_Pos.m_x;
-	m_maxZ = o->GetRadius() + o->m_Placement.m_Pos.m_z;
+	m_minX = o->m_Placement.m_Pos.x - o->GetRadius();
+	m_minZ = o->m_Placement.m_Pos.z - o->GetRadius();
+	m_maxX = o->GetRadius() + o->m_Placement.m_Pos.x;
+	m_maxZ = o->GetRadius() + o->m_Placement.m_Pos.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb710

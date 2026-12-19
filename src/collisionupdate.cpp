@@ -246,9 +246,9 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyB);
 							b->P += bodyB.m_LinearImpulse;
-							b->L.m_x = bodyB.m_AngularImpulse.m_x + b->L.m_x;
-							b->L.m_y = bodyB.m_AngularImpulse.m_y + b->L.m_y;
-							b->L.m_z = bodyB.m_AngularImpulse.m_z + b->L.m_z;
+							b->L.x = bodyB.m_AngularImpulse.x + b->L.x;
+							b->L.y = bodyB.m_AngularImpulse.y + b->L.y;
+							b->L.z = bodyB.m_AngularImpulse.z + b->L.z;
 							b->UpdateVelAndw();
 						}
 						else {
@@ -267,12 +267,12 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 						a->CollisionCallBack(c, bodyA);
 					}
 
-					a->P.m_x = bodyA.m_LinearImpulse.m_x + a->P.m_x;
-					a->P.m_y = bodyA.m_LinearImpulse.m_y + a->P.m_y;
-					a->P.m_z = bodyA.m_LinearImpulse.m_z + a->P.m_z;
-					a->L.m_x = bodyA.m_AngularImpulse.m_x + a->L.m_x;
-					a->L.m_y = bodyA.m_AngularImpulse.m_y + a->L.m_y;
-					a->L.m_z = bodyA.m_AngularImpulse.m_z + a->L.m_z;
+					a->P.x = bodyA.m_LinearImpulse.x + a->P.x;
+					a->P.y = bodyA.m_LinearImpulse.y + a->P.y;
+					a->P.z = bodyA.m_LinearImpulse.z + a->P.z;
+					a->L.x = bodyA.m_AngularImpulse.x + a->L.x;
+					a->L.y = bodyA.m_AngularImpulse.y + a->L.y;
+					a->L.z = bodyA.m_AngularImpulse.z + a->L.z;
 					a->UpdateVelAndw();
 
 					a->pOwner->GetControl().SetPhysicsSleep(0);

@@ -29,7 +29,7 @@ struct sLightningTexture {
 inline void PickReferenceAxis(Vector& p_ref, const Vector& p_dir)
 {
 	p_ref = Vector(0.0f, 0.0f, 1.0f);
-	float z = p_dir.m_z;
+	float z = p_dir.z;
 	if (AbsBits(z) > 0.9f) {
 		p_ref = Vector(0.0f, 1.0f, 0.0f);
 	}
@@ -146,9 +146,9 @@ void cLightningThread::UpdateBezier(int p_init)
 		float extent = m_pDesc->m_ControlExtent;
 		float half = extent * 0.5f;
 		for (int point = 0; point < 8; point++) {
-			ControlPoints[point].m_x = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * extent - half;
-			ControlPoints[point].m_y = 0.0f;
-			ControlPoints[point].m_z = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * extent - half;
+			ControlPoints[point].x = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * extent - half;
+			ControlPoints[point].y = 0.0f;
+			ControlPoints[point].z = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * extent - half;
 		}
 
 		m_NewerCurve ^= 1;
@@ -172,9 +172,9 @@ void cLightningThread::UpdateBezier(int p_init)
 		for (int i = 0; i < m_pDesc->m_numPoints; i++, newer++, older++) {
 			GetBezierPoint(ControlPoints, 8, t, *newer);
 			m_Offsets[i] = *older;
-			m_OffsetSteps[i].m_x = (newer->m_x - older->m_x) * invPeriod;
-			m_OffsetSteps[i].m_y = 0.0f;
-			m_OffsetSteps[i].m_z = (newer->m_z - older->m_z) * invPeriod;
+			m_OffsetSteps[i].x = (newer->x - older->x) * invPeriod;
+			m_OffsetSteps[i].y = 0.0f;
+			m_OffsetSteps[i].z = (newer->z - older->z) * invPeriod;
 			t += step;
 		}
 
@@ -192,9 +192,9 @@ void cLightningThread::UpdateBezier(int p_init)
 // p_out = p_a x p_b. UNSURE-NAME
 static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_out.z = (p_a.x * p_b.y) - (p_a.y * p_b.x);
+	p_out.x = (p_a.y * p_b.z) - (p_a.z * p_b.y);
+	p_out.y = (p_a.z * p_b.x) - (p_a.x * p_b.z);
 }
 
 // FUNCTION: LEGORACERS2 0x4fce60
@@ -225,17 +225,17 @@ int cLightningThread::Update()
 			{
 				r = cRandom::GetRandomWrapper();
 				w = m_pDesc->m_Scatter;
-				m_Points[i].m_x = ((r->m_Float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
+				m_Points[i].x = ((r->m_Float1.FUN_inline_Next() - 1.0f) * w + pos.x) - half;
 			}
 			{
 				r = cRandom::GetRandomWrapper();
 				w = m_pDesc->m_Scatter;
-				m_Points[i].m_y = ((r->m_Float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
+				m_Points[i].y = ((r->m_Float1.FUN_inline_Next() - 1.0f) * w + pos.y) - half;
 			}
 			{
 				r = cRandom::GetRandomWrapper();
 				w = m_pDesc->m_Scatter;
-				m_Points[i].m_z = ((r->m_Float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
+				m_Points[i].z = ((r->m_Float1.FUN_inline_Next() - 1.0f) * w + pos.z) - half;
 			}
 			i++;
 		} while (i < m_pDesc->m_numPoints - 1);
@@ -259,9 +259,9 @@ int cLightningThread::Update()
 	int phaseStep = 0x800000 / (n - 1);
 	half = m_WavePhase;		// `half` is reused for the wave phase
 	Vector base;
-	base.m_x = m_pDesc->m_WaveAmplitude;
-	base.m_y = 0.0f;
-	base.m_z = 0.0f;
+	base.x = m_pDesc->m_WaveAmplitude;
+	base.y = 0.0f;
+	base.z = 0.0f;
 	i = 0;
 	if (0 < n) {
 		do {
@@ -269,14 +269,14 @@ int cLightningThread::Update()
 			phaseIndex += phaseStep;
 			half += m_WavePointStep;
 			// The wave's offset of the point; keep the multiply and the add written per component.
-			offset.m_x = (base.m_x + m_Offsets[i].m_x) * wave;
-			offset.m_y = (base.m_y + m_Offsets[i].m_y) * wave;
-			offset.m_z = (base.m_z + m_Offsets[i].m_z) * wave;
+			offset.x = (base.x + m_Offsets[i].x) * wave;
+			offset.y = (base.y + m_Offsets[i].y) * wave;
+			offset.z = (base.z + m_Offsets[i].z) * wave;
 			offset *= m_Basis;
 			Vector& pt = m_Points[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-			pt.m_x += offset.m_x;
-			pt.m_y += offset.m_y;
-			pt.m_z += offset.m_z;
+			pt.x += offset.x;
+			pt.y += offset.y;
+			pt.z += offset.z;
 			i++;
 		} while (i < m_pDesc->m_numPoints);
 	}
@@ -310,21 +310,21 @@ void cLightningThread::UpdateVertexBuffer()
 			Vector* point = m_Points;
 			if (0 < n) {
 				do {
-					*(float*) out = point->m_x + m_Side.m_x;
-					*(float*) (out + 4) = m_Side.m_y + point->m_y;
-					*(float*) (out + 8) = point->m_z + m_Side.m_z;
+					*(float*) out = point->x + m_Side.x;
+					*(float*) (out + 4) = m_Side.y + point->y;
+					*(float*) (out + 8) = point->z + m_Side.z;
 					out += stride;
-					*(float*) out = point->m_x - m_Side.m_x;
-					*(float*) (out + 4) = point->m_y - m_Side.m_y;
-					*(float*) (out + 8) = point->m_z - m_Side.m_z;
+					*(float*) out = point->x - m_Side.x;
+					*(float*) (out + 4) = point->y - m_Side.y;
+					*(float*) (out + 8) = point->z - m_Side.z;
 					out += stride;
-					*(float*) out = point->m_x + m_Up.m_x;
-					*(float*) (out + 4) = m_Up.m_y + point->m_y;
-					*(float*) (out + 8) = point->m_z + m_Up.m_z;
+					*(float*) out = point->x + m_Up.x;
+					*(float*) (out + 4) = m_Up.y + point->y;
+					*(float*) (out + 8) = point->z + m_Up.z;
 					out += stride;
-					*(float*) out = point->m_x - m_Up.m_x;
-					*(float*) (out + 4) = point->m_y - m_Up.m_y;
-					*(float*) (out + 8) = point->m_z - m_Up.m_z;
+					*(float*) out = point->x - m_Up.x;
+					*(float*) (out + 4) = point->y - m_Up.y;
+					*(float*) (out + 8) = point->z - m_Up.z;
 					out += stride;
 					point++;
 					n--;

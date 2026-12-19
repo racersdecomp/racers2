@@ -114,18 +114,18 @@ void cWeaponIcespikes::InitialiseObject()
 			sIceShardDirs* dirs = cWeaponIcespikes::m_ShardPositions;
 			Vector p1;
 			Vector p2;
-			p1.m_y = 0.0f;
-			p2.m_y = 0.0f;
+			p1.y = 0.0f;
+			p2.y = 0.0f;
 			float a = 0.0f;
 
 			for (int i = 16; i != 0; i--) {
 				dirs->m_Centre = up;
-				p1.m_x = cosf(a) * cWeaponIcespikes::m_ShardBaseRadius;
+				p1.x = cosf(a) * cWeaponIcespikes::m_ShardBaseRadius;
 				float b = a;
 				b += ((g_pi + g_pi) * 0.0625f);
-				p2.m_x = cosf(b) * cWeaponIcespikes::m_ShardBaseRadius;
-				p1.m_z = sinf(a) * cWeaponIcespikes::m_ShardBaseRadius;
-				p2.m_z = sinf(b) * cWeaponIcespikes::m_ShardBaseRadius;
+				p2.x = cosf(b) * cWeaponIcespikes::m_ShardBaseRadius;
+				p1.z = sinf(a) * cWeaponIcespikes::m_ShardBaseRadius;
+				p2.z = sinf(b) * cWeaponIcespikes::m_ShardBaseRadius;
 				dirs->m_Outer1 = p1;
 				dirs->m_Outer2 = p2;
 				dirs->m_Inner = Vector(cosf(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (cWeaponIcespikes::m_ShardBaseRadius * 0.5f), cWeaponIcespikes::m_MaxHeight * 0.5f, sinf(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (cWeaponIcespikes::m_ShardBaseRadius * 0.5f));
@@ -192,7 +192,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 
 	if (m_State >= tWeaponStateReleased) {
 		m_SpikePosition = m_BasePosition;
-		m_SpikePosition.m_y = m_HeightOffset + m_SpikePosition.m_y;
+		m_SpikePosition.y = m_HeightOffset + m_SpikePosition.y;
 
 		int state = m_SubState;
 		switch (state) {
@@ -208,8 +208,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				m_HeightOffset = cWeaponIcespikes::m_MaxHeight;
 			}
 
-			m_BasePosition.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_BasePosition.m_x;
-			m_BasePosition.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_BasePosition.m_z;
+			m_BasePosition.x = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_BasePosition.x;
+			m_BasePosition.z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_BasePosition.z;
 			break;
 		}
 		case tIceSpikeStateHolding: {
@@ -275,9 +275,9 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				for (int j = 0; j < 3; j++) {
 					Vector relative = vertices[j].m_Pos;
 					relative -= shard->m_Centre;
-					float y = relative.m_y;
-					relative.m_y = y * cosA - relative.m_z * sinA;
-					relative.m_z = relative.m_z * cosA + y * sinA;
+					float y = relative.y;
+					relative.y = y * cosA - relative.z * sinA;
+					relative.z = relative.z * cosA + y * sinA;
 					relative += pivot;
 					relative += *vel;
 					vertices[j].m_Pos = relative;
@@ -285,7 +285,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 
 				shard->m_Centre += *vel;
 				float fall = cMobilePhysics::AccelDueToGravity * p_time;
-				shard->m_Velocity.m_y = fall + shard->m_Velocity.m_y;
+				shard->m_Velocity.y = fall + shard->m_Velocity.y;
 				int colour = m_ShardColour;
 				vertices[0].m_Color = colour;
 				vertices[1].m_Color = colour;
@@ -334,9 +334,9 @@ void cWeaponIcespikes::Render()
 struct sIceStaticVec : public Vector {
 	sIceStaticVec(float p_x, float p_y, float p_z)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
+		x = p_x;
+		y = p_y;
+		z = p_z;
 	}
 	~sIceStaticVec() {}
 };
@@ -356,12 +356,12 @@ int cWeaponIcespikes::DropASpike()
 	Vector delta = position;
 	delta -= spikePos;
 
-	if (delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z > 64.0f) {
+	if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > 64.0f) {
 		return 0;
 	}
 
 	m_BasePosition = spikePos;
-	m_BasePosition.m_y = m_BasePosition.m_y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
+	m_BasePosition.y = m_BasePosition.y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
 	m_HeightOffset = 0.0f;
 	SetPos(m_BasePosition);
 
@@ -402,16 +402,16 @@ void cWeaponIcespikes::ShatterSpike()
 				break;
 			}
 
-			local.m_x = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.m_x;
-			local.m_y = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.m_y;
-			local.m_z = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.m_z;
+			local.x = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.x;
+			local.y = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.y;
+			local.z = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.z;
 			local += m_SpikePosition;
 			shard->FUN_inline_Vertices()[j].m_Pos = local;
 		}
 
-		shard->m_Velocity.m_x = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
-		shard->m_Velocity.m_y = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax + cWeaponIcespikes::m_ShardVelMax);
-		shard->m_Velocity.m_z = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
+		shard->m_Velocity.x = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
+		shard->m_Velocity.y = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax + cWeaponIcespikes::m_ShardVelMax);
+		shard->m_Velocity.z = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
 		float spin = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardMaxRot);
 		shard->m_SpinSin = sinf(spin);
 		shard->m_SpinCos = cosf(spin);

@@ -138,8 +138,8 @@ inline void cCarBrickManager::InitialiseBody(sBrickCreationInfo* p_entry, cLegoU
 	Vector lo;
 	Vector hi;
 	model->pBoundingBox->GetExtents(lo, hi);
-	float width = hi.m_x - lo.m_x;
-	float depth = hi.m_z - lo.m_z;
+	float width = hi.x - lo.x;
+	float depth = hi.z - lo.z;
 	if (width < 2.0f) {
 		width = 2.0f;
 	}
@@ -368,11 +368,11 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	brick->PhysicsGroup = t + 2;
 	Vector v;
 	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
-	v.m_x = rx - 0.5f;
-	v.m_y = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
-	v.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
+	v.x = rx - 0.5f;
+	v.y = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
+	v.z = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	brick->m_OverrideVelocity = m_pCar->GetVel();
-	v.m_z -= 0.5f;
+	v.z -= 0.5f;
 	v *= 8000.0f;
 	brick->m_OverrideForce = v;
 	brick->m_OverrideFlags |= 3;
@@ -541,9 +541,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		Matrix matrix;
 		matrix = rot;
 		pos *= matrix;
-		pos.m_x = base.m_x + pos.m_x;
-		pos.m_y = base.m_y + pos.m_y;
-		pos.m_z = base.m_z + pos.m_z;
+		pos.x = base.x + pos.x;
+		pos.y = base.y + pos.y;
+		pos.z = base.z + pos.z;
 		if (m_pInitPosition->UniqueRotation != 0) {
 			rot *= BrickRots[m_pInitPosition->UniqueRotation];
 		}
@@ -557,20 +557,20 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		t = m_ReturnTime;
 		Vector offset;
 		float rise = t * 1.5f;
-		offset.m_y = rise;
+		offset.y = rise;
 		float angle = (g_pi * 0.0055555557f) * (t * 360.0f);
-		offset.m_x = ((float) cos(angle) * 1.3f) * t;
-		offset.m_z = (sinf(angle) * 1.3f) * t;
+		offset.x = ((float) cos(angle) * 1.3f) * t;
+		offset.z = (sinf(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
 		spin.V = Vector(0.0f, sinf(half), 0.0f);
 		spin.R = cosf(half);
-		float px = pos.m_x;
-		float py = pos.m_y;
-		float pz = pos.m_z;
-		pos.m_x = px + offset.m_x;
-		pos.m_y = py + offset.m_y;
-		pos.m_z = pz + offset.m_z;
+		float px = pos.x;
+		float py = pos.y;
+		float pz = pos.z;
+		pos.x = px + offset.x;
+		pos.y = py + offset.y;
+		pos.z = pz + offset.z;
 		spin *= rot;
 		rot = spin;
 		SetPos(pos);
@@ -668,9 +668,9 @@ void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 	cMobilePhysics* other = contact->m_pMobileB;
 	Vector point = contact->m_RelPos;
 	Vector* pos = mine->GetPos();
-	point.m_x = point.m_x + pos->m_x;
-	point.m_y = point.m_y + pos->m_y;
-	point.m_z = point.m_z + pos->m_z;
+	point.x = point.x + pos->x;
+	point.y = point.y + pos->y;
+	point.z = point.z + pos->z;
 	if (contact->m_pMobileB == (cMobilePhysics*) cObject::pPhysicsObject) {
 		other = contact->m_pMobileA;
 	}
@@ -705,9 +705,9 @@ void cLegoCollisionEffects::SpawnSparks(const Vector* p_pos, float p_strength, c
 		}
 		p_colour *= p_scale * 0.4f;
 		Vector at = *p_pos;
-		at.m_x += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
-		at.m_z += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
-		at.m_y = p_strength * 0.5f + at.m_y;
+		at.x += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.z += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.y = p_strength * 0.5f + at.y;
 		gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(at, p_colour, p_strength, 0.0f);
 	}
 }

@@ -148,12 +148,12 @@ void cKillBox::InitialiseObject()
 			memcpy(m_pVerts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
 
 			for (int i = 0; i < 8; i++) {
-				float hx = m_Size.m_x * 0.5f;
-				m_pVerts[i].m_x *= hx;
-				float hy = m_Size.m_y * 0.5f;
-				m_pVerts[i].m_y *= hy;
-				float hz = m_Size.m_z * 0.5f;
-				m_pVerts[i].m_z *= hz;
+				float hx = m_Size.x * 0.5f;
+				m_pVerts[i].x *= hx;
+				float hy = m_Size.y * 0.5f;
+				m_pVerts[i].y *= hy;
+				float hz = m_Size.z * 0.5f;
+				m_pVerts[i].z *= hz;
 				Vector* v = &m_pVerts[i];
 				*v += m_Pos;
 			}
@@ -210,22 +210,22 @@ int cKillBox::UpdateObject(float p_time)
 int cKillBox::PointInBox(const Vector& p_pos)
 {
 	Vector offset = p_pos;
-	offset.m_x -= m_Pos.m_x;
-	offset.m_y -= m_Pos.m_y;
-	offset.m_z -= m_Pos.m_z;
-	if (offset.m_x < 0.0f) {
-		offset.m_x = -offset.m_x;
+	offset.x -= m_Pos.x;
+	offset.y -= m_Pos.y;
+	offset.z -= m_Pos.z;
+	if (offset.x < 0.0f) {
+		offset.x = -offset.x;
 	}
 
-	if (offset.m_y < 0.0f) {
-		offset.m_y = -offset.m_y;
+	if (offset.y < 0.0f) {
+		offset.y = -offset.y;
 	}
 
-	if (offset.m_z < 0.0f) {
-		offset.m_z = -offset.m_z;
+	if (offset.z < 0.0f) {
+		offset.z = -offset.z;
 	}
 
-	if (offset.m_x < m_HalfSize.m_x && offset.m_y < m_HalfSize.m_y && offset.m_z < m_HalfSize.m_z) {
+	if (offset.x < m_HalfSize.x && offset.y < m_HalfSize.y && offset.z < m_HalfSize.z) {
 		return 1;
 	}
 
@@ -498,9 +498,9 @@ void cAIQuad::MakeModel()
 	cSourceVertexBuffer source(0xb, 4, 1, 4);
 
 	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 
 	source.SetVector(0, m_Corners[0]);
 	source.SetNormal(0, up);
@@ -674,7 +674,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, const Vec
 		}
 
 		// written out: the x87 term order depends on these operand orders
-		if (d.m_x * t.m_x + t.m_y * d.m_y + t.m_z * d.m_z < 0.0f) {
+		if (d.x * t.x + t.y * d.y + t.z * d.z < 0.0f) {
 			break;
 		}
 
@@ -734,16 +734,16 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 				float z;
 				if (p_forward != 0) {
 					dir = candidate->m_Quads[0].m_Dir;
-					x = dir.m_x;
-					z = dir.m_z;
+					x = dir.x;
+					z = dir.z;
 				}
 				else {
 					dir = candidate->m_Quads[7].m_Dir;
-					x = -dir.m_x;
-					z = -dir.m_z;
+					x = -dir.x;
+					z = -dir.z;
 				}
 
-				float dot = x * p_dir.m_x + (dir.m_y * p_dir.m_y + z * p_dir.m_z);
+				float dot = x * p_dir.x + (dir.y * p_dir.y + z * p_dir.z);
 				if (dot < 0.0f) {
 					dot = 0.0f;
 				}
@@ -886,8 +886,8 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 
 	sum *= 0.2f;
 	if (p_forward == 0) {
-		sum.m_x = -sum.m_x;
-		sum.m_z = -sum.m_z;
+		sum.x = -sum.x;
+		sum.z = -sum.z;
 	}
 
 	p_out = sum;
@@ -1094,10 +1094,10 @@ void cAIObject::PerceiveEnvironment()
 
 	Matrix* matrix = m_pCar->GetMatrix();
 	Vector forward;
-	forward.m_x = matrix->Get(2);
-	forward.m_y = matrix->Get(5);
-	forward.m_z = matrix->Get(8);
-	if (forward.m_x == 0.0f && forward.m_z == 0.0f) {
+	forward.x = matrix->Get(2);
+	forward.y = matrix->Get(5);
+	forward.z = matrix->Get(8);
+	if (forward.x == 0.0f && forward.z == 0.0f) {
 		forward = Vector(0.0f, 0.0f, 1.0f);
 	}
 	else {
@@ -1111,11 +1111,11 @@ void cAIObject::PerceiveEnvironment()
 			cAtomPhysics* body = nearCar->m_pBody;
 			Vector offset = *body->GetPos();
 			offset -= carPos;
-			if (offset.m_x == 0.0f && offset.m_z == 0.0f) {
+			if (offset.x == 0.0f && offset.z == 0.0f) {
 				nearCar->m_Dot = 0.0f;
 			}
 			else {
-				float dot = (offset.m_y * forward.m_y + offset.m_z * forward.m_z) + offset.m_x * forward.m_x;
+				float dot = (offset.y * forward.y + offset.z * forward.z) + offset.x * forward.x;
 				float length = sqrtf(offset.GetLengthSquared());
 				dot = dot / length;
 				if (dot > 1.0f) {
@@ -1142,19 +1142,19 @@ float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 	float radius = rhalf + chalf;
 	Vector offset = p_target;
 	Vector* pos = m_pCar->GetPos();
-	offset.m_x = offset.m_x - pos->m_x;
-	offset.m_y = offset.m_y - pos->m_y;
-	offset.m_z = offset.m_z - pos->m_z;
-	if (offset.m_x == 0.0f && offset.m_z == 0.0f) {
+	offset.x = offset.x - pos->x;
+	offset.y = offset.y - pos->y;
+	offset.z = offset.z - pos->z;
+	if (offset.x == 0.0f && offset.z == 0.0f) {
 		return 255.0f;
 	}
 
 	Vector velocity = m_pCar->GetVel();
-	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.Normalise() < 1.0f) {
+	if ((velocity.x == 0.0f && velocity.z == 0.0f) || velocity.Normalise() < 1.0f) {
 		return 255.0f;
 	}
 
-	float dot = velocity.m_y * offset.m_y + velocity.m_z * offset.m_z + velocity.m_x * offset.m_x;
+	float dot = velocity.y * offset.y + velocity.z * offset.z + velocity.x * offset.x;
 	float length = offset.Normalise();
 	if (dot < 0.0f) {
 		return 255.0f;
@@ -1181,8 +1181,8 @@ int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vect
 	left = direction;
 	RotVectorAroundAnAxis(left, p_axis, angle, 0);
 	RotVectorAroundAnAxis(right, p_axis, -angle, 0);
-	float dotLeft = left.m_z * p_dir.m_z + left.m_y * p_dir.m_y + left.m_x * p_dir.m_x;
-	float dotRight = right.m_z * p_dir.m_z + right.m_y * p_dir.m_y + right.m_x * p_dir.m_x;
+	float dotLeft = left.z * p_dir.z + left.y * p_dir.y + left.x * p_dir.x;
+	float dotRight = right.z * p_dir.z + right.y * p_dir.y + right.x * p_dir.x;
 	if (dotLeft > 0.0f) {
 		if (dotRight > 0.0f) {
 			return tAIQuadrantAhead;
