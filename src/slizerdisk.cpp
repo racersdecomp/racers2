@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "slizerdisk.h"
+#include "mathmacros.h"
 
 #include "maths.h"
 #include "descinit.h"
@@ -327,9 +328,9 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		}
 		m_SpinAngle = (g_slizerSpinRate * g_pi * m_SpinPhase) * 2.0f;
 		Vector* dir = &m_Up;
-		m_Up.m_x = (((m_TargetUp.m_x - m_Up.m_x) * p_time) * 1e+01f) + m_Up.m_x;
-		m_Up.m_y = (((m_TargetUp.m_y - m_Up.m_y) * p_time) * 1e+01f) + m_Up.m_y;
-		m_Up.m_z = (((m_TargetUp.m_z - m_Up.m_z) * p_time) * 1e+01f) + m_Up.m_z;
+		m_Up.m_x = MADD((m_TargetUp.m_x - m_Up.m_x) * p_time, 10.0f, m_Up.m_x);
+		m_Up.m_y = MADD((m_TargetUp.m_y - m_Up.m_y) * p_time, 10.0f, m_Up.m_y);
+		m_Up.m_z = MADD((m_TargetUp.m_z - m_Up.m_z) * p_time, 10.0f, m_Up.m_z);
 		dir->Normalise();
 		float s = (float) sin(m_SpinAngle);
 		float c = (float) cos(m_SpinAngle);
