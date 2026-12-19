@@ -51,12 +51,12 @@ void cShootingStars::InitialiseObject()
 	m_Material = gpRenderer->LoadMaterial(material, 1);
 
 	m_pMesh = new cRenderGroup;
-	int count = m_Params.m_Count;
-	int numIndices = count * 6;
+	int numIndices = m_Params.m_Count * 6;
+	int numVertices = m_Params.m_Count * 4;
 	m_pMesh->FUN_inline_SetMaterial(m_Material);
 	m_pMesh->FUN_inline_SetNumPrims(0);
 	m_pMesh->FUN_inline_SetNumVertices(0);
-	m_pMesh->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xd, count * 4, 1, 1));
+	m_pMesh->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xd, numVertices, 1, 1));
 	m_pMesh->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
 
 	// One layer: id 0, no texture.

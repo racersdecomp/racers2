@@ -765,8 +765,8 @@ void cTextString::Render(cTextureBlends& p_blends)
 {
 	sOverlayProps quad;
 	cFont* font = Desc.m_font;
-	float lineHeight = (font->GetHeight()); // UNSURE-PAREN
-	float spaceWidth = (font->GetSpaceWidth()); // UNSURE-PAREN
+	float lineHeight = font->GetHeight();
+	float spaceWidth = font->GetSpaceWidth();
 	float digitWidth = font->GetNumberWidth();
 	int next = -1;
 	sPoint pen = Desc.Position;
