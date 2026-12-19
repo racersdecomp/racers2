@@ -337,19 +337,13 @@ inline cBrickManager::~cBrickManager()
 void cCarBuilderManager::LoadWheelModels()
 {
 	m_ppWheelModels = (cModel**) cMemorySystem::GetMemorySys()->GetMemory(0x38, "Stored wheel models for car builder");
-	int i = 0;
-	char* name = g_unk0x56d998[0];
-	do {
-		if (*name) {
-			cModel* model = cModel::Read(name, 0, 0, 0);
-			m_ppWheelModels[i] = model;
-		}
-		else {
+	for (int i = 0; i < 14; i++) {
+		if (g_unk0x56d998[i][0]) {
+			m_ppWheelModels[i] = cModel::Read(g_unk0x56d998[i], 0, 0, 0);
+		} else {
 			m_ppWheelModels[i] = 0;
 		}
-		name += 0x80;
-		i++;
-	} while ((int) name < (int) g_unk0x56d998[14]);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x467e50
