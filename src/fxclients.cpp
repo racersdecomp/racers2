@@ -102,7 +102,11 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		cBGRA col;
 		col.Red = col.Green = col.Blue = col.Alpha = FloatToInt(255.0f);
 		m_pNode->SetColour(col);
-		m_pNode->GetPosition() = m_Pos;
+		Vector& pos = m_pNode->GetPosition(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		const Vector& src = m_Pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		pos.m_x = src.m_x;
+		pos.m_y = src.m_y;
+		pos.m_z = src.m_z;
 		m_pNode->Texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 		m_pNode->Transparency = tSaturativeColour;
 		m_pNode->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);

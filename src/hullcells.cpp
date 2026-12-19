@@ -352,6 +352,9 @@ unsigned int scAABBtree::GetOctantMask(float* p_pos, float p_x0, float p_x1, flo
 // FUNCTION: LEGORACERS2 0x50abf0
 void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
+	// UNSURE-INIT (KILLED-DEF-KEY): hit is declared first with an initialiser that is never read, and read from
+	// the tree after the mask is known (as bit in CollectTriangles3D).
+	unsigned int hit = 0;
 	unsigned int mask = 7;
 	float x = p_entry->m_Pos.m_X;
 	if (x < p_lo) {
@@ -361,9 +364,9 @@ void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQ
 	}
 
 	unsigned short* tree = m_pNodes;
-	unsigned int hit = tree[p_entry->m_Node];
-	mask &= hit;
-	if (mask != 0) {
+	hit = tree[p_entry->m_Node];
+	unsigned int both = hit & mask;
+	if (both != 0) {
 		// child is computed before scale (register order).
 		unsigned short* child = &tree[p_entry->m_Node + 1];
 		int scale = p_entry->m_Scale << 1;
@@ -374,7 +377,7 @@ void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQ
 		sNodeEntry* out = p_queue->m_pNext;
 		do {
 			if (hit & bit) {
-				if (mask & bit) {
+				if (both & bit) {
 					sVec3* pos = &out->m_Pos;
 					pos->m_X = off[0] * factor + p_entry->m_Pos.m_X;
 					out->m_Scale = (unsigned short) scale;
