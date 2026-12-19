@@ -185,37 +185,24 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 	case 2:
 	case 4: {
 		int axis = mask == 1 ? 0 : (mask != 2) + 1;
-		float sgn;
 		const Vector* axes = m_Axis;
-		if (rel.z * axes[axis].z + rel.y * axes[axis].y + rel.x * axes[axis].x > 0.0f) {
+		float sgn;
+		if (axes[axis].Dot(rel) > 0.0f) {
 			sgn = -1.0f;
 		}
 		else {
 			sgn = 1.0f;
 		}
-		float* depth = &pen[axis];
-		c->m_Depth = *depth;
-		Vector* n0 = &c->m_Normal;
-		*n0 = axes[axis];
-		Vector* n1 = &c->m_DepthDir;
-		n0->x = sgn * n0->x;
-		n0->y = sgn * n0->y;
-		n0->z = sgn * n0->z;
-		*n1 = *n0;
+		c->m_Depth = pen[axis];
+		c->m_Normal = axes[axis];
+		c->m_Normal *= sgn;
+		c->m_DepthDir = c->m_Normal;
 		c->m_PointA = p_sphere.m_Centre;
 		c->m_FeatureFlags &= 0xfffd;
-		float r = radius - *depth;
-		c->m_PointA.x = r * n0->x + c->m_PointA.x;
-		c->m_PointA.y = r * n0->y + c->m_PointA.y;
-		c->m_PointA.z = r * n0->z + c->m_PointA.z;
+		c->m_PointA.AddScaled(c->m_Normal, radius - pen[axis]);
 		if (p_flag != 0) {
-			float d = c->m_Depth;
-			c->m_PointA.x = d * n1->x + c->m_PointA.x;
-			c->m_PointA.y = d * n1->y + c->m_PointA.y;
-			c->m_PointA.z = d * n1->z + c->m_PointA.z;
-			n0->x = n0->x * -1.0f;
-			n0->y = n0->y * -1.0f;
-			n0->z = n0->z * -1.0f;
+			c->m_PointA.AddScaled(c->m_DepthDir, c->m_Depth);
+			c->m_Normal *= -1.0f;
 			c->m_DepthDir = c->m_Normal;
 		}
 		pCollisionManager->CountContact(); // PS2: each case counts its own contact (two inline copies, op47)
@@ -226,56 +213,35 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 	case 6:
 	case 7: {
 		// outside an edge or a corner: push out along the offset from the nearest point
-		float vx = 0.0f;
-		rel.y = 0.0f;
-		rel.z = 0.0f;
+		Vector v(0.0f, 0.0f, 0.0f);
 		if (mask & 1) {
-			float s = SignBit(dist[0]) ? radius - pen[0] : -(radius - pen[0]);
-			vx = s * m_Axis[0].x;
-			rel.y = s * m_Axis[0].y;
-			rel.z = s * m_Axis[0].z;
+			float s = SignBit(dist[0]) ? (radius - pen[0]) : -(radius - pen[0]);
+			v.Set(s * m_Axis[0].x, s * m_Axis[0].y, s * m_Axis[0].z);
 		}
 		if (mask & 2) {
-			float s = SignBit(dist[1]) ? radius - pen[1] : -(radius - pen[1]);
-			vx = s * m_Axis[1].x + vx;
-			rel.y = s * m_Axis[1].y + rel.y;
-			rel.z = s * m_Axis[1].z + rel.z;
+			float s = SignBit(dist[1]) ? (radius - pen[1]) : -(radius - pen[1]);
+			v.AddScaled(m_Axis[1], s);
 		}
 		if (mask & 4) {
-			float s = SignBit(dist[2]) ? radius - pen[2] : -(radius - pen[2]);
-			vx = s * m_Axis[2].x + vx;
-			rel.y = s * m_Axis[2].y + rel.y;
-			rel.z = s * m_Axis[2].z + rel.z;
+			float s = SignBit(dist[2]) ? (radius - pen[2]) : -(radius - pen[2]);
+			v.AddScaled(m_Axis[2], s);
 		}
-		float lenSq = (rel.z * rel.z + rel.y * rel.y) + vx * vx;
+		float lenSq = v.GetLengthSquared();
 		if (lenSq > p_sphere.m_RadiusSq) {
 			return 0;
 		}
 		float len = sqrtf(lenSq);
-		float inv = 1.0f / len;
-		rel.x = vx * inv;
-		rel.y *= inv;
-		rel.z *= inv;
-		Vector* n0 = &c->m_Normal;
-		*n0 = rel;
+		v.SetScaled(v, 1.0f / len);
 		float depth = radius - len;
 		c->m_Depth = depth;
-		Vector* n1 = &c->m_DepthDir;
-		*n1 = rel;
+		c->m_Normal = v;
+		c->m_DepthDir = v;
 		c->m_PointA = p_sphere.m_Centre;
-		float r = radius;
-		r -= depth;
-		c->m_PointA.x = r * n1->x + c->m_PointA.x;
-		c->m_PointA.y = r * n1->y + c->m_PointA.y;
-		c->m_PointA.z = r * n1->z + c->m_PointA.z;
+		c->m_PointA.AddScaled(c->m_DepthDir, radius - c->m_Depth);
 		c->m_FeatureFlags &= 0xfffd;
 		if (p_flag != 0) {
-			c->m_PointA.x = depth * n1->x + c->m_PointA.x;
-			c->m_PointA.y = depth * n1->y + c->m_PointA.y;
-			c->m_PointA.z = depth * n1->z + c->m_PointA.z;
-			n0->x = n0->x * -1.0f;
-			n0->y = n0->y * -1.0f;
-			n0->z = n0->z * -1.0f;
+			c->m_PointA.AddScaled(c->m_DepthDir, c->m_Depth);
+			c->m_Normal *= -1.0f;
 			c->m_DepthDir = c->m_Normal;
 		}
 		pCollisionManager->CountContact();

@@ -1289,7 +1289,7 @@ void cLegoSkeleton::SetFeedback(float p_speed)
 {
 	if (m_pMiniFig) {
 		cLegoRacer* car = m_pMiniFig->m_pRacer;
-		if (car && car->m_RacerControl == tRacerControlHuman) {
+		if (car && car->GetRacerControl() == tRacerControlHuman) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
 				cInputDevice* device = record->GetRealDevice();

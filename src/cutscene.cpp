@@ -555,11 +555,8 @@ void cEventList::StartSound(int p_slot) const
 // FUNCTION: LEGORACERS2 0x47fe60
 void cEventList::ProcessFastForward(float& p_time)
 {
-	float u;
-	float t;
 	float f;
-	float q;
-	unsigned int bit = FUN_inline_SecondaryManager()->pControls->ReadButtons() & 1;
+	int bit = (unsigned char) (FUN_inline_SecondaryManager()->pControls->ReadButtons() & 1); // UNSURE-FORM: a (bool) cast gives the same code
 	switch (m_FastForwardState) {
 	case tFastForwardOff:
 		if (bit != 0) {
@@ -574,10 +571,8 @@ void cEventList::ProcessFastForward(float& p_time)
 			return;
 		}
 
-		u = m_FastForwardTime;
-		u += p_time;
-		m_FastForwardTime = u;
-		if (u > g_unk0x5332dc) {
+		m_FastForwardTime += p_time;
+		if (m_FastForwardTime > g_unk0x5332dc) {
 			m_FastForwardState = tFastForwardOn;
 			m_FastForwardTime = 0;
 			cTriggerManager::Instance()->SetFFEffectEnabled(1);
@@ -592,13 +587,9 @@ void cEventList::ProcessFastForward(float& p_time)
 			return;
 		}
 
-		t = m_FastForwardTime;
-		t += p_time;
-		m_FastForwardTime = t;
-		if (t < g_ffRampTime) {
-			f = t / g_ffRampTime;
-			f *= g_ffMaxSpeed - 1.0f;
-			f += 1.0f;
+		m_FastForwardTime += p_time;
+		if (m_FastForwardTime < g_ffRampTime) {
+			f = m_FastForwardTime / g_ffRampTime * (g_ffMaxSpeed - 1.0f) + 1.0f;
 		}
 		else {
 			f = g_ffMaxSpeed;

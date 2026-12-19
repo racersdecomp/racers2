@@ -66,7 +66,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		m_NextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_RacerControl == tRacerControlHuman) {
+			if (gpRaceData->FUN_inline_Racer(i)->GetRacerControl() == tRacerControlHuman) {
 				gTheGameManager.pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}

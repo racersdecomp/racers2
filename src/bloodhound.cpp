@@ -500,6 +500,15 @@ void cWeaponBloodhound::Render()
 	}
 }
 
+// Copies column p_col of a matrix into a vector (UNSURE-NAME). The index is a const reference: the read can
+// then alias an escaped local, which orders the caller's position copy before it.
+inline void CopyColumn(const Matrix& p_matrix, const int& p_col, Vector& p_out)
+{
+	p_out.x = p_matrix.Get(p_col);
+	p_out.y = p_matrix.Get(p_col + 3);
+	p_out.z = p_matrix.Get(p_col + 6);
+}
+
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
@@ -514,9 +523,9 @@ int cWeaponBloodhound::TrackTarget()
 		}
 	}
 
-	Vector dir;
-	dir.Set(m_matrix.Get(2), m_matrix.Get(5), m_matrix.Get(8));
 	Vector pos = *GetPos();
+	Vector dir;
+	CopyColumn(m_matrix, 2, dir);
 	ai->FindNextPoint(&m_pTrackSection, &m_TrackQuad, pos, dir, 1, 0, target);
 	sAIQuadRec* node = &m_pTrackSection->m_Quads[m_TrackQuad];
 	Vector aim = node->m_Pos;
