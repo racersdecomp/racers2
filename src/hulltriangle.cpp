@@ -19,18 +19,14 @@
 // would cost inliner budget).
 
 // The sphere touches a corner (p_rel = centre - corner): adds the corner contact. Shared by both corner cases.
-// The squared length is computed here, not by the caller.
-inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, scVertex* p_vertex, scColl& p_coll)
+// The caller tests the squared length and passes the length; the vertex is fetched here, from the corner index.
+inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, float p_len, int p_i, scColl& p_coll)
 {
-	float r2 = p_rel.Dot(p_rel);
-	if (r2 > p_sphere.m_RadiusSq) {
+	scVertex* p_vertex = p_tri->m_Verts[p_i];
+	if (p_len < 0.0001f) {
 		return 0;
 	}
-	float len = sqrtf(r2);
-	if (len < 0.0001f) {
-		return 0;
-	}
-	p_rel *= -1.0f / len;
+	p_rel *= -1.0f / p_len;
 	cCollisionInfo* rec = p_coll.AddPointCollision(p_vertex);
 	if (rec == 0) {
 		return 0;
@@ -59,24 +55,31 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 		Vector edge = m_Verts[i]->m_Position;
 		edge -= m_Verts[prev]->m_Position;
 		Vector c;
-		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		c.Cross(edge, m_Normal);
-		float side = rel.Dot(c);
+		float side = c.Dot(rel);
 		if (side > 0.0f) {
 			float lenSq = edge.GetLengthSquared();
 			float inv = 1.0f / lenSq;
 			if (inv * side * side > rem) {
 				return 0;
 			}
-			float dot = rel.m_x * edge.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z; // x operands as in the original
+			float dot = rel.Dot(edge);
 			if (dot < 0.0f) {
-				return AddCornerContact(this, p_sphere, rel, m_Verts[prev], p_coll);
+				float r2 = rel.GetLengthSquared();
+				if (r2 > p_sphere.m_RadiusSq) {
+					return 0;
+				}
+				return AddCornerContact(this, p_sphere, rel, sqrtf(r2), prev, p_coll);
 			}
 			float dotSq = dot * dot;
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				return AddCornerContact(this, p_sphere, rel, m_Verts[i], p_coll);
+				float r2 = rel.GetLengthSquared();
+				if (r2 > p_sphere.m_RadiusSq) {
+					return 0;
+				}
+				return AddCornerContact(this, p_sphere, rel, sqrtf(r2), i, p_coll);
 			}
 			float r2 = rel.GetLengthSquared();
 			if (r2 - proj > p_sphere.m_RadiusSq) {
