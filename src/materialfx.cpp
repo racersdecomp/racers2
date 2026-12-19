@@ -426,7 +426,6 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static float YAngle = 0.0f;
 	static float XOffset = 0.0f;
 	static float YOffset = 0.0f;
-	cTextureUV uv;
 
 	if (p_mode == tMaterialCallbackDraw) {
 		cModel* model = gpRenderer->pLastRenderObject->pModel;
@@ -435,7 +434,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		for (int i = 0; i < groups; i++) {
 			cRenderGroup* mesh = model->pDetailLevels[i].pRenderGroups;
 			int count = model->pDetailLevels[i].NumRenderGroups;
-			for (int j = 0; j < count; j++) {
+			for (; count > 0; count--) {
 						cMaterial* material = gpRenderer->GetMaterial(mesh->Material);
 						if (material != 0 && strcmp(material->m_AnimName, name) == 0) {
 							cVertexBuffer* vb = mesh->pVertexBuffer;
@@ -447,8 +446,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								min = Vector(2147483648.0f, 2147483648.0f, 2147483648.0f);
 								max = Vector(-2147483648.0f, -2147483648.0f, -2147483648.0f);
 								int n = vb->GetNumVertices();
-								int k;
-								for (k = 0; k < n; k++) {
+								for (; n > 0; n--) {
 										Vector* p = vb->GetVector();
 										if (min.x > p->x) {
 											min.x = p->x;
@@ -475,9 +473,10 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								max.x = 1.0f / max.x;
 								max.y = 1.0f / max.y;
 								vb->SetVertex(0);
-								n = vb->GetNumVertices();
-								for (k = 0; k < n; k++) {
+								int left = vb->GetNumVertices();
+								for (; left > 0; left--) {
 										float t[2];
+										cTextureUV uv;
 										t[0] = (((vb->GetVector()->x - min.x) * max.x - 0.5f) + XOffset) * Scale;
 										t[1] = (((vb->GetVector()->y - min.y) * max.y - 0.5f) + YOffset) * Scale;
 										uv.U = Right.x * t[0] + t[1] * Right.y + 0.5f;
