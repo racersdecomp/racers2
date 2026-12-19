@@ -1078,6 +1078,18 @@ int cLegoRacer2Application::IsNTSCBuild()
 // LIBRARY: LEGORACERS2 0x51d2c9
 // __check_range_exit
 
+// __pi_by_2_to_61: orig address derived, the 0x40 bytes at 0x53788a are identical to ours at 0x537e4a
+// GLOBAL: LEGORACERS2 0x53788a
+extern double __pi_by_2_to_61;
+
+// __piby2 sits at the same address in both images after the liblink data alignment
+// GLOBAL: LEGORACERS2 0x54e66a
+extern long double __piby2;
+
+// __fptrap: the pointer cell 0x54e640 holds this address in the original
+// LIBRARY: LEGORACERS2 0x5232d0
+// __fptrap
+
 // LIBRARY: LEGORACERS2 0x5207df
 // ___old_sbh_decommit_pages
 
