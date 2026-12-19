@@ -98,7 +98,7 @@ public:
 		eEngineUfo = 5,         // mars ufo02 / blueeng
 		eEngineLandYacht = 6    // landyat / gravel
 	};
-	static cObject* CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos); // 0x443360 (PS2 cLegoCar::CreateALegoCar)
+	static cLegoCar* CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos); // 0x443360 (PS2 cLegoCar::CreateALegoCar)
 	static const float m_CloseCamDist; // PS2 cLegoCar::m_CloseCamDist (0x531590)
 	static const float m_TurboCamDist; // PS2 cLegoCar::m_TurboCamDist (0x531594)
 	static const float m_CMaxPitTimer; // PS2 cLegoCar::m_cMaxPitTimer (0x531598)

@@ -3542,15 +3542,9 @@ struct sFeWideName {
 	void FUN_inline_Set(const wchar_t* p_text)
 	{
 		wchar_t* dst = m_chars;
-		const wchar_t* src = p_text;
-
-		while (*src != 0) {
-			*dst = *src;
-			dst++;
-			src++;
-		}
-
-		*dst = *src;
+		do {
+			*dst++ = *p_text;
+		} while (*p_text++ != 0);
 	}
 	void FUN_inline_Set(const char* p_text)
 	{
@@ -3594,10 +3588,9 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 	}
 	int matched = 0;
 	cNetworkControl* state = FE_NET;
-	const sNetSessionInfo* record = state->m_Sessions;
-	for (int i = 0; i < 5; i++, record++) {
-		const char* name = record->m_Name;
-		if (i >= state->m_maxSessions || record == 0) {
+	for (int i = 0; i < 5; i++) {
+		const char* name = i < state->m_maxSessions ? state->m_Sessions[i].m_Name : 0;
+		if (name == 0) {
 			name = g_emptySessionName;
 		}
 		wide.FUN_inline_Set(name);

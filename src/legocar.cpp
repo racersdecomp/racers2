@@ -857,7 +857,7 @@ struct scHandling : public Vector {
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
 // statics, so the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
-cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
+cLegoCar* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
 	static sPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sInitMobilePhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
@@ -873,7 +873,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	CarInit.m_DriveValues.m_maxEngineTorque = 10000.0f;
 	LegoCarInit.m_pBricks = entry;
 	LegoCarInit.m_pRacer = p_params;
-	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), sizeof(sInitLegoCar), &LegoCarInit, 1);
+	return (cLegoCar*) g_objectFactoryList.ObjectFactory(String24("cLegoCar"), sizeof(sInitLegoCar), &LegoCarInit, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
