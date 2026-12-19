@@ -102,7 +102,7 @@ void cEffectCameraShaker::Update(float p_time)
 					sum += push;
 
 					// Rumble on the first frame of an entry.
-					if (kart->m_RacerControl == 1) {
+					if (kart->GetRacerControl() == 1) {
 						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();

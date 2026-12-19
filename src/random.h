@@ -117,7 +117,7 @@ public:
 		if (m_CriticalEnabled == 0) {
 			return p_min;
 		}
-		return (m_Float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
+		return m_Float0.GetScaledRand(p_max - p_min) + p_min;
 	}
 
 	// A value in [0, 1) from the cosmetic stream through the out-of-line rand().

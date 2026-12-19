@@ -570,16 +570,6 @@ void cModel::ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size)
 	}
 }
 
-// Whether a model has a bounding box, as 1 or 0 (PS2 compares the same 1 / 0 value with 1). A one-line cModel member in
-// the original, most likely. UNSURE-NAME
-inline int HasBoundingBox(const cModel* p_model)
-{
-	if (p_model->pBoundingBox != 0) {
-		return 1;
-	}
-	return 0;
-}
-
 // Draws the shadow an instance throws on the objects around it (the renderer's list): the shadow
 // quad is projected onto each object's mesh, darker the closer the object is below the instance.
 // FUNCTION: LEGORACERS2 0x4c6fe0
@@ -638,7 +628,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			cModel* model = p_inst.pModel;
 			float topY;
 			float botY;
-			if (HasBoundingBox(model) == 1) {
+			if (model->HasBoundingBox() == 1) {
 				float y0 = model->pBoundingBox->Corners[0].y;
 				topY = y0 + pos.y;
 				float y1 = model->pBoundingBox->Corners[1].y;

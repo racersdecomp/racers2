@@ -250,6 +250,7 @@ public:
 	int m_NetworkID;                        // 0x5c network player id; PS2 sInitRacerData::NetworkID
 	int m_PhysicsGroup;                     // 0x60 physics group given to the car, driver figure and detached bricks; UNSURE-NAME
 	int m_RacerType;                        // 0x64 eRacerType; PS2 sInitRacerData::RacerType
+	int GetRacerControl() { return m_RacerControl; }
 	int m_RacerControl;                     // 0x68 who drives now (eRacerControl); PS2 SetRacerControl(int) writes it
 	int m_ControlType;                      // 0x6c who drives according to the race setup (eRacerControl); PS2 sInitRacerData::ControlType
 	float m_FadeValue;                      // 0x70 fade of the car and driver models (ghost playback writes 1.0 / 0.75); UNSURE-NAME

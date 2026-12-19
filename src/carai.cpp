@@ -268,9 +268,9 @@ void cCarAIObject::StartSequenceInitiated()
 static inline int NotDriven(cGeneralMobile* p_car)
 {
 	if (IsCar(p_car)) {
-		return ((cLegoCar*) p_car)->m_pRacer->m_RacerControl != tRacerControlComputer;
+		return ((cLegoCar*) p_car)->m_pRacer->GetRacerControl() != tRacerControlComputer;
 	}
-	return ((cLegoSkeleton*) p_car)->m_pMiniFig->m_pRacer->m_RacerControl != tRacerControlComputer;
+	return ((cLegoSkeleton*) p_car)->m_pMiniFig->m_pRacer->GetRacerControl() != tRacerControlComputer;
 }
 
 

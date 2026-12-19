@@ -437,7 +437,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 			}
 		}
 
-		if (p_racer->m_RacerControl == tRacerControlComputer) {
+		if (p_racer->GetRacerControl() == tRacerControlComputer) {
 			p_out.m_Prob[3] += p_out.m_Prob[1];
 			p_out.m_Prob[1] = 0.0f;
 		}

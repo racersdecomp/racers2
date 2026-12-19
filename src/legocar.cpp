@@ -530,7 +530,7 @@ int cLegoCar::UpdateObject(float p_time)
 	m_CarFlags &= 0xfffffffc;
 	int changed = 0;
 	// The engine timer is spelled at each use: a `float&` local would change the order of the compare and stores.
-	if (m_EngineTime >= 4.0f || m_pRacer->m_RacerControl != tRacerControlComputer
+	if (m_EngineTime >= 4.0f || m_pRacer->GetRacerControl() != tRacerControlComputer
 		|| gTheGameManager.pRaceManager == 0) {
 		m_EngineTime = 5.0f;
 	}
@@ -1435,7 +1435,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				}
 				touching = 1;
 			}
-			if (GetGameState() == tGSBonus && m_pRacer->m_RacerControl == tRacerControlHuman) {
+			if (GetGameState() == tGSBonus && m_pRacer->GetRacerControl() == tRacerControlHuman) {
 				if (touching) {
 					other->pOwner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
