@@ -791,9 +791,8 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->GetPosition() = off;
 	node->MaxSize = 0.5f;
 	node->Transparency = tSaturativeColour;
-	cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
-	float random = rf->FUN_inline_Next();
-	node->GetVelocity() = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
+	float random = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
+	node->GetVelocity() = Vector(0.0f, -(random * 0.03f), 0.0f);
 	node->m_userInts[0] = 0;
 	float shade = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 	node->m_userInts[1] = FloatToInt((shade - 1.0f) * 127.0f + 128.0f);
