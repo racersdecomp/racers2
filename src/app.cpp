@@ -733,6 +733,9 @@ int cLegoRacer2Application::IsNTSCBuild()
 // LIBRARY: LEGORACERS2 0x51d017
 // __trandisp2
 
+// LIBRARY: LEGORACERS2 0x51d0a3
+// __rttospopde
+
 // LIBRARY: LEGORACERS2 0x51d268
 // __checkTOS_withFB
 
@@ -1368,6 +1371,9 @@ extern long double __piby2;
 
 // LIBRARY: LEGORACERS2 0x52ca30
 // ?EncodeBlockAlpha3@@YAXQAUS3TC_COLOR@@PAUS3TCBlockAlpha3@@@Z
+
+// GLOBAL: LEGORACERS2 0x52cb90
+extern char _c_rgodfDIMouse[112];
 
 // LIBRARY: LEGORACERS2 0x52c2d7
 // ?EncodeBlockRGBColorKey@@YAXQAUS3TC_COLOR@@PAUS3TCBlockRGB@@U1@2@Z
