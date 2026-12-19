@@ -758,10 +758,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	cPrimitiveBuffer* ib = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
-	int written = 0;
-	unsigned short* p = indices;
 	int v0 = 0;
 	int v1 = cols;
+	int written = 0;
+	unsigned short* p = indices;
 	for (a = rows >> 1; a > 0; a--) {
 		for (int i = 0; i < cols; i++) {
 			*p++ = (short) v0;
@@ -799,10 +799,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	}
 
 	ib->Open(0, 0, 1);
-	int bytes = indexCount * 2;
-	unsigned short* dest = ib->m_pCurrentIndices;
-	COPY_VARS(dest, indices, bytes, copyIndices);
-	ib->m_pCurrentIndices += indexCount;
+	ib->FUN_inline_AddIndices(indices, indexCount);
 	ib->Close(1, 1);
 	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
@@ -901,15 +898,12 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					Vector pos;
 					Vector normal;
 					cTextureUV uv;
-					void* dp = &pos;
-					COPY_VARS(dp, cursor, 0xc, copyPos);
-					cursor += 0xc;
-					void* dn = &normal;
-					COPY_VARS(dn, cursor, 0xc, copyNormal);
-					cursor += 0xc;
-					void* du = &uv;
-					COPY_VARS(du, cursor, 8, copyUv);
-					cursor += 8;
+					fmemcpy(&pos, cursor, sizeof(Vector));
+					cursor += sizeof(Vector);
+					fmemcpy(&normal, cursor, sizeof(Vector));
+					cursor += sizeof(Vector);
+					fmemcpy(&uv, cursor, sizeof(cTextureUV));
+					cursor += sizeof(cTextureUV);
 					vb->SetVector(pos);
 					vb->SetNormal(normal);
 					vb->SetTextureCoord(0, uv);
@@ -1149,20 +1143,20 @@ void cTerrain2::CreateMipEdges()
 			break;
 		}
 
-		int x = tiles->m_Mip[i].m_Width;
+		int width = tiles->m_Mip[i].m_Width;
 		int height = tiles->m_Mip[i].m_Height;
 		// Each tile's edge buffer holds four runs: the X edge (height entries), the Z edge (width entries) and the
 		// same two again for the next mip. The Z edge starts at height; the fine and the coarse pair are width +
 		// height entries each.
 		int zEdge = tiles->m_Mip[i].m_Height; // UNSURE-FORM: second read of m_height (start of the Z edge run)
-		int level = x + height;
-		int coarse = x + height; // UNSURE-FORM: second local with the same sum (entries of the coarse pair)
+		int level = width + height;
+		int coarse = width + height; // UNSURE-FORM: second local with the same sum (entries of the coarse pair)
 		int perTile = level + coarse;
 		int count = m_TileCount;
 		unsigned short* edges =
 			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
-		for (x = 0; x < m_TilesX; x++) {
+		for (int x = 0; x < m_TilesX; x++) {
 			for (int y = 0; y < m_TilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_pTiles[tileIndex];
 				GetGridInfo(x, y);
@@ -1177,14 +1171,14 @@ void cTerrain2::CreateMipEdges()
 				}
 
 				sMapGrid* mip = &tile->m_Mip[i];
-				mip->m_maxZEdge = zEdge;
 				mip->m_minZCoarseEdge = -1;
 				mip->m_minXCoarseEdge = -1;
 				mip->m_minZEdge = -1;
 				mip->m_minXEdge = -1;
 				mip->m_pEdges = &edges[tileIndex * perTile];
-				mip->m_maxXCoarseEdge = level;
 				mip->m_maxXEdge = 0;
+				mip->m_maxZEdge = zEdge;
+				mip->m_maxXCoarseEdge = level;
 				mip->m_maxZCoarseEdge = coarse + height;
 				if (left) {
 					mip->m_minXEdge = &left->m_pEdges[left->m_maxXEdge] - mip->m_pEdges;
