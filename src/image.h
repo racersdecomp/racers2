@@ -75,7 +75,7 @@ struct cBitmap {
 			p_bytes = m_Bpp >> 3;
 		}
 		for (int i = 0; i < levels; i++) {
-			size += (m_Width >> (short) i) * (m_Height >> (short) i) * p_bytes;
+			size += (m_Width >> i) * (m_Height >> i) * p_bytes;
 		}
 		return size;
 	}
@@ -90,7 +90,7 @@ struct cBitmap {
 		if (m_Levels > 1) {
 			int offset = 0;
 			for (int i = 0; i < p_level; i++) {
-				offset += (m_Height >> (short) i) * (m_Width >> (short) i) * p_bytes;
+				offset += (m_Height >> i) * (m_Width >> i) * p_bytes;
 			}
 			return m_pData + offset;
 		}
