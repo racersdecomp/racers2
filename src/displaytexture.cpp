@@ -563,20 +563,20 @@ int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_
 {
 	// Uploads the image into every mip level of the texture (or of cube face p_mode). When no
 	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
-	int srcWidth = p_source->GetWidth();
 	cBitmap image = *p_source;
 	int levels = p_source->GetLevels();
 	int start = 0;
-	int srcHeight = p_source->GetHeight();
+	int srcWidth = p_source->GetWidth();
 	if (p_texture->D3d.m_Bit5 == 1) {
 		start = 1;
 	}
+	int srcHeight = p_source->GetHeight();
 
 	short width = p_texture->Width;
 	if (width != srcWidth >> start || p_texture->Height != srcHeight >> start) {
 		int i;
 		for (i = 0; i < levels; i++) {
-			if (width == p_source->GetWidth() >> (start + i) && p_texture->Height == p_source->GetHeight() >> (start + i)) {
+			if (width == srcWidth >> (start + i) && p_texture->Height == srcHeight >> (start + i)) {
 				start += i;
 				break;
 			}
@@ -586,8 +586,7 @@ int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_
 			image.m_Width = width << start;
 			image.m_Height = p_texture->Height << start;
 			int n = 0;
-			// Reads the copy's stored short fields directly, not through GetWidth() / GetHeight().
-			for (int s = image.m_Width < image.m_Height ? image.m_Width : image.m_Height; s > 0; s >>= 1) {
+			for (int s = image.GetWidth() < image.GetHeight() ? image.GetWidth() : image.GetHeight(); s > 0; s >>= 1) {
 				n++;
 			}
 

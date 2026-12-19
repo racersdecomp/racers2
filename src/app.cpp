@@ -733,6 +733,9 @@ int cLegoRacer2Application::IsNTSCBuild()
 // LIBRARY: LEGORACERS2 0x51d017
 // __trandisp2
 
+// LIBRARY: LEGORACERS2 0x51d0a3
+// __rttospopde
+
 // LIBRARY: LEGORACERS2 0x51d268
 // __checkTOS_withFB
 
@@ -1078,6 +1081,18 @@ int cLegoRacer2Application::IsNTSCBuild()
 // LIBRARY: LEGORACERS2 0x51d2c9
 // __check_range_exit
 
+// __pi_by_2_to_61: orig address derived, the 0x40 bytes at 0x53788a are identical to ours at 0x537e4a
+// GLOBAL: LEGORACERS2 0x53788a
+extern double __pi_by_2_to_61;
+
+// __piby2 sits at the same address in both images after the liblink data alignment
+// GLOBAL: LEGORACERS2 0x54e66a
+extern long double __piby2;
+
+// __fptrap: the pointer cell 0x54e640 holds this address in the original
+// LIBRARY: LEGORACERS2 0x5232d0
+// __fptrap
+
 // LIBRARY: LEGORACERS2 0x5207df
 // ___old_sbh_decommit_pages
 
@@ -1281,6 +1296,72 @@ int cLegoRacer2Application::IsNTSCBuild()
 
 // LIBRARY: LEGORACERS2 0x52b6ef
 // ?Decode@CD3DXCodecDXT@@UAEXIIPAUD3DXCOLOR@@@Z
+
+// LIBRARY: LEGORACERS2 0x528735
+// ??1CD3DXCodec@@UAE@XZ
+
+// LIBRARY: LEGORACERS2 0x528a93
+// ??GD3DXCOLOR@@QBE?AU0@ABU0@@Z
+
+// LIBRARY: LEGORACERS2 0x528cf7
+// ?ColorKey@CD3DXCodec@@IAEXPAUD3DXCOLOR@@@Z
+
+// LIBRARY: LEGORACERS2 0x52abc6
+// ?Fetch@CD3DXCodecYUV@@QAEJIIH@Z
+
+// LIBRARY: LEGORACERS2 0x52b3c2
+// ?Fetch@CD3DXCodecDXT@@QAEJIIH@Z
+
+// LIBRARY: LEGORACERS2 0x52b763
+// ??1CD3DXCodec_W11V11U10@@UAE@XZ
+
+// LIBRARY: LEGORACERS2 0x52b784
+// ??1CD3DXCodecYUV@@UAE@XZ
+
+// LIBRARY: LEGORACERS2 0x52b7c9
+// ??1CD3DXCodecDXT@@UAE@XZ
+
+// LIBRARY: LEGORACERS2 0x52be81
+// ??1CD3DXCodec_YUY2@@UAE@XZ
+
+// LIBRARY: LEGORACERS2 0x52be86
+// ??1CD3DXCodec_DXT1@@UAE@XZ
+
+// LIBRARY: LEGORACERS2 0x52a9d3
+// ?Commit@CD3DXCodecYUV@@QAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52b095
+// ?Commit@CD3DXCodecDXT@@QAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52bf10
+// ?XXDecodeBlockRGB@@YAXPAUS3TCBlockRGB@@QAUS3TC_COLOR@@@Z
+
+// LIBRARY: LEGORACERS2 0x52c857
+// ?DecodeBlockAlpha4@@YAXPAUS3TCBlockAlpha4@@QAUS3TC_COLOR@@@Z
+
+// LIBRARY: LEGORACERS2 0x52c8a5
+// ?DecodeBlockAlpha3@@YAXPAUS3TCBlockAlpha3@@QAUS3TC_COLOR@@@Z
+
+// LIBRARY: LEGORACERS2 0x52bea7
+// ?XXEncodeBlockRGB@@YAXQAUS3TC_COLOR@@PAUS3TCBlockRGB@@@Z
+
+// LIBRARY: LEGORACERS2 0x52c76e
+// ?DecodeBlockRGB@@YAXPAUS3TCBlockRGB@@QAUS3TC_COLOR@@@Z
+
+// LIBRARY: LEGORACERS2 0x52c9d7
+// ?EncodeBlockAlpha4@@YAXQAUS3TC_COLOR@@PAUS3TCBlockAlpha4@@@Z
+
+// LIBRARY: LEGORACERS2 0x52ca30
+// ?EncodeBlockAlpha3@@YAXQAUS3TC_COLOR@@PAUS3TCBlockAlpha3@@@Z
+
+// GLOBAL: LEGORACERS2 0x52cb90
+extern char _c_rgodfDIMouse[112];
+
+// LIBRARY: LEGORACERS2 0x52c2d7
+// ?EncodeBlockRGBColorKey@@YAXQAUS3TC_COLOR@@PAUS3TCBlockRGB@@U1@2@Z
+
+// LIBRARY: LEGORACERS2 0x52c9a5
+// ?EncodeBlockRGB@@YAXQAUS3TC_COLOR@@PAUS3TCBlockRGB@@@Z
 
 // LIBRARY: LEGORACERS2 0x528795
 // ?Decode@CD3DXCodec_V8U8@@UAEXIIPAUD3DXCOLOR@@@Z
