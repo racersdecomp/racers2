@@ -30,9 +30,10 @@ static inline Vector CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FI
 	r.m_x = 0.0f;
 	r.m_y = 0.0f;
 	r.m_z = 0.0f;
-	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
-	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
+	// match-only DOUBLE-PAREN: doubled product brackets, all six products alike
+	r.m_z = ((p_a.m_x * p_b.m_y)) - ((p_a.m_y * p_b.m_x));
+	r.m_x = ((p_a.m_y * p_b.m_z)) - ((p_a.m_z * p_b.m_y));
+	r.m_y = ((p_a.m_z * p_b.m_x)) - ((p_a.m_x * p_b.m_z));
 	return r;
 }
 
@@ -61,12 +62,14 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 	float dot = ImpulseDot(c->m_Normal, c->m_RelVel);
 	if (dot < 0.0f) {
 		float t = -((p_body.m_CoR + 1.0f) * dot);
-		Vector u = CrossZxy(c->m_PointA, c->m_Normal);
+		Vector r;
+		CrossZxy(r, c->m_PointA, c->m_Normal);
+		Vector u = r;
 		u *= *p_body.m_pInvInertia;
 		float k = t / (CrossZxy(u, c->m_PointA).Dot(c->m_Normal) + p_body.m_invMass);
 		*lin = c->m_Normal;
-		p_body.m_LinearImpulse *= k;
-		ang->Cross(c->m_PointA, *lin);
+		*lin *= k;
+		ang->Cross(c->m_PointA, p_body.m_LinearImpulse);
 	}
 }
 
@@ -92,23 +95,16 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 		float t = -((p_a.m_CoR * p_b.m_CoR + 1.0f) * dot);
 		Vector r;
 		Vector u;
-
-		float termA;
-		{
-			CrossZxy(r, c->m_PointA, c->m_Normal);
-			u = r;
-			u *= *p_a.m_pInvInertia;
-			termA = ImpulseDot(CrossZxy(u, c->m_PointA), c->m_Normal) + p_a.m_invMass;
-		}
+		CrossZxy(r, c->m_PointA, c->m_Normal);
+		u = r;
+		u *= *p_a.m_pInvInertia;
+		float termA = ImpulseDot(CrossZxy(u, c->m_PointA), c->m_Normal) + p_a.m_invMass;
 		Vector* rb = &c->m_PointB;
-		float k;
-		{
-			CrossZxy(r, *rb, c->m_Normal);
-			u = r;
-			u *= *p_b.m_pInvInertia;
-			float termB = ImpulseDot(CrossZxy(u, *rb), c->m_Normal) + p_b.m_invMass;
-			k = t / (termA + termB);
-		}
+		CrossZxy(r, *rb, c->m_Normal);
+		u = r;
+		u *= *p_b.m_pInvInertia;
+		float termB = ImpulseDot(CrossZxy(u, *rb), c->m_Normal) + p_b.m_invMass;
+		float k = t / (termA + termB);
 
 		Vector j = c->m_Normal;
 		j *= k;
