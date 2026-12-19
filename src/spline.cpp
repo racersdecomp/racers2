@@ -445,7 +445,8 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 
 	m_CacheSegment = p_index;
 	sSplinePoint* point = &m_pPoints[p_index];
-	Vector delta = point->m_Pos;
+	Vector delta; // UNSURE-INIT
+	delta = point->m_Pos;
 	int next = GetNextIndex(p_index);
 
 	if (next == p_index) {
@@ -456,12 +457,15 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 		return 0.0f;
 	}
 
-	Vector end = m_pPoints[next].m_Pos;
-	if (point->m_Flags & 1) {
+	Vector end; // UNSURE-INIT
+	end = m_pPoints[next].m_Pos;
+	// flag bit of a point whose segment to the next is straight
+	const unsigned k_linearFlag = 1;
+	if (point->m_Flags & k_linearFlag) {
 		Vector dir = end;
 		dir -= delta;
 		dir *= p_t;
-		float length = sqrtf(dir.y * dir.y + dir.z * dir.z + dir.x * dir.x);
+		float length = dir.GetLength();
 		if (p_store != 0) {
 			m_pPoints[p_index].m_Length = length;
 		}
@@ -470,11 +474,14 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	}
 
 	// A curve: summed in steps, the steps of the last query are cached.
-	const float k_step = 0.0625f; // the static below is initialised at run time from this constant
+	// number of steps per unit of curve parameter
+	const int k_numSteps = 16;
+	const float k_step = 1.0f / (float)k_numSteps; // the static below is initialised at run time from this constant
 	static float step = k_step;
 	float total = 0.0f;
 	float s = p_t0;
-	Vector pos = delta;
+	Vector pos; // UNSURE-INIT
+	pos = delta;
 	int i = 0;
 	int inRange = 1;
 	if (p_t0 < p_t) {
