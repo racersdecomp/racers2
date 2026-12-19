@@ -43,7 +43,7 @@ class cBattleManager : public cObject {
 public:
 	cBattleManager(sInitBattleManager* p_desc);        // 0x406040
 	virtual ~cBattleManager();                        // 0x4060a0
-	void InitialiseObject() { cObject::InitialiseObject(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
+	void InitialiseObject();  // slot 4, 0x43a3c0 (shared jmp thunk)
 	virtual int UpdateObject(float p_dt);               // VTable0x18: slot 6, 0x4060b0: the state machine
 	// FUNCTION: LEGORACERS2 0x406070
 	virtual int GetObjectSize() { return sizeof(*this); }

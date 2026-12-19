@@ -68,6 +68,13 @@ float cCamera::GetTargetInterpolant() const
 	return 0.0f;
 }
 
+// Out of line in the original: the slot points at the extern body shared with GetTargetInterpolant (D39).
+// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+float cCamera::GetRequiredQuatInterpolant()
+{
+	return 0.0f;
+}
+
 // 0x4ba140: scalar deleting destructor (compiler-generated).
 
 // SYNTHETIC: LEGORACERS2 0x4ba140

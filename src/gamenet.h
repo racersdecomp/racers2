@@ -132,7 +132,7 @@ enum eNetClientState {
 // SIZE 0x2b0c
 class cNetworkControl : public cObject {
 public:
-	void InitialiseObject() { cObject::InitialiseObject(); } // slot 4, 0x43a3c0 (shared jmp thunk; PS2 body)
+	void InitialiseObject(); // slot 4, 0x43a3c0 (shared jmp thunk; PS2 body)
 	virtual void ShutDownObject(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14

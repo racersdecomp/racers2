@@ -1285,12 +1285,6 @@ extern long double __piby2;
 // VTABLE: LEGORACERS2 0x5386b0
 // class CD3DXCodec_DXT5
 
-// LIBRARY: LEGORACERS2 0x52873c
-// ?Decode@CD3DXCodec@@UAEXIIPAUD3DXCOLOR@@@Z
-
-// LIBRARY: LEGORACERS2 0x528cdb
-// ??_ECD3DXCodec@@UAEPAXI@Z
-
 // LIBRARY: LEGORACERS2 0x52ae97
 // ?Encode@CD3DXCodecYUV@@UAEXIIPAUD3DXCOLOR@@@Z
 
@@ -1302,18 +1296,6 @@ extern long double __piby2;
 
 // LIBRARY: LEGORACERS2 0x52b6ef
 // ?Decode@CD3DXCodecDXT@@UAEXIIPAUD3DXCOLOR@@@Z
-
-// LIBRARY: LEGORACERS2 0x52be2d
-// ??_GCD3DXCodecYUV@@UAEPAXI@Z
-
-// LIBRARY: LEGORACERS2 0x52be49
-// ??_ECD3DXCodecDXT@@UAEPAXI@Z
-
-// LIBRARY: LEGORACERS2 0x52be65
-// ??_GCD3DXCodec_UYVY@@UAEPAXI@Z
-
-// LIBRARY: LEGORACERS2 0x52be8b
-// ??_ECD3DXCodec_DXT1@@UAEPAXI@Z
 
 // LIBRARY: LEGORACERS2 0x528735
 // ??1CD3DXCodec@@UAE@XZ
@@ -1513,9 +1495,6 @@ extern char _c_rgodfDIMouse[112];
 // LIBRARY: LEGORACERS2 0x52a879
 // ?Decode@CD3DXCodec_A4L4@@UAEXIIPAUD3DXCOLOR@@@Z
 
-// LIBRARY: LEGORACERS2 0x52b768
-// ??_ECD3DXCodec_A4R4G4B4@@UAEPAXI@Z
-
 // LIBRARY: LEGORACERS2 0x528af2
 // ??0CD3DXCodec@@IAE@PAUD3DX_BLT@@IK@Z
 
@@ -1569,4 +1548,11 @@ void cLegoRacer2Application::PerformPreEngineInit()
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cLegoRacer2Application::PerformPostEngineInit()
 {
+}
+
+// Out of line in the original: the slot points at the extern return-0.0f body (D39).
+// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+float cApplication::GetVersionNumber() const
+{
+	return 0.0f;
 }
