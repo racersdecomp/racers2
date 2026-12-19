@@ -449,10 +449,12 @@ int cLegoRacer::UpdateObject(float p_time)
 		else {
 			bit2 = 0;
 		}
-		cGeneralMobile* car = (cGeneralMobile*) m_pCurrentMobile;
-		cLegoAIObject* ai = (cLegoAIObject*) m_pAiSupervisor->GetAIObject(car);
-		Quaternion* rotation = ((cGeneralMobile*) m_pCurrentMobile)->GetRot();
-		Vector* position = car->GetPos();
+		cLegoAIObject* ai = (cLegoAIObject*) m_pAiSupervisor->GetAIObject(GetCurrentMobile());
+		// UNSURE-FORM: one pointer per call, both read after GetAIObject.
+		cGeneralMobile* car = GetCurrentMobile();
+		cGeneralMobile* body = GetCurrentMobile();
+		Quaternion* rotation = car->GetRot();
+		Vector* position = body->GetPos();
 		ai->m_SavedPos2 = *position;
 		ai->m_SavedRot2 = *rotation;
 		cAISection** track = &ai->m_pSection;
