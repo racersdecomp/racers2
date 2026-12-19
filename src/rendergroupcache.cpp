@@ -228,7 +228,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 	if (p_entry.m_Type == tRenderGroup) {
 		inst = (cRenderObject*) p_entry.m_pTransform;
 		mesh = (cRenderGroup*) p_entry.m_pData;
-		mesh->SetNoClipping(~(inst->Flags >> 3) & 1);
+		mesh->SetNoClipping(~inst->Bit3);
 		::SetRenderPipeline(this, tGenericRendering);
 
 		if (pLastRenderObject != inst) {
@@ -238,9 +238,8 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 			SetupLights(&inst->Pos, radius, inst->pModel->GlobalLight, inst->Lights);
 		}
 
-		if ((inst->Flags & 0x10) == 0) {
-			// The original tests the fade's bits (cmp dword, 0), not a float compare.
-			if (*(int*) &inst->Fade == 0) {
+		if (!inst->Bit4) {
+			if (!inst->IsFading()) {
 				ProcessAndRenderGeometry(*mesh);
 				return;
 			}
@@ -286,7 +285,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 				material->m_Transparency = opacity;
 			}
 
-			if ((inst->Flags & 0x20) == 0x20) {
+			if (inst->Bit5 == 1) {
 				ProcessAndRenderGeometry(*mesh);
 			}
 
@@ -314,7 +313,8 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 		}
 
 		if (inst->IsFading()) {
-			material->m_TransparencyType = oldBlend;
+			eTransparencyType& type = material->m_TransparencyType; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			type = oldBlend;
 			material->m_Transparency = oldOpacity;
 		}
 	}
