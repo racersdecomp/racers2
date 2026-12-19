@@ -269,7 +269,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float c01 = AbsBits(B[1].Dot(A[0]));
 	float c02 = AbsBits(B[2].Dot(A[0]));
 	*p_axes = A[0];
-	*p_depths = (c00 * p_other.m_Half.x + c01 * p_other.m_Half.y + c02 * p_other.m_Half.z) + m_Half.x - AbsBits(p_rel.Dot(*p_axes));
+	*p_depths = ((c01 * p_other.m_Half.y + c02 * p_other.m_Half.z) + c00 * p_other.m_Half.x) + m_Half.x - AbsBits(p_rel.Dot(*p_axes));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
