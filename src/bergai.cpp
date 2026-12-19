@@ -304,3 +304,15 @@ void cLegoBergRacer::StopPlayerMoving(int p_flag)
 void cLegoBergRacer::KillPlayerMotion()
 {
 }
+
+// Out of line in the original: the slots point at the extern fold groups (D39).
+// FUNCTION: LEGORACERS2 0x446630 FOLDED
+void cLegoBergRacer::SetIgnorePlayerInputs(int p_flag)
+{
+	SetIgnoreControllerInputs(p_flag);
+}
+
+// FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
+void cLegoBergRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
+{
+}
