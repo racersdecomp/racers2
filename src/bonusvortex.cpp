@@ -127,7 +127,8 @@ void cBonusVortex::InitialiseObject()
 	for (ring = 0; ring < 5; ring++) {
 		sOilQuad* q = &m_Cone[ring * 6];
 		for (i = 0; i < 6; i++, q++) {
-			q->SetTextureRect(cTextureRect(m_ConeTex[i], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
+			cTextureRect rect(m_ConeTex[i], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
+			q->SetTextureRect(rect);
 			q->m_Blend = 2;
 			q->SetColour(colB);
 			if (i == 0) {
