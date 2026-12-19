@@ -57,21 +57,6 @@ int cBonusVortex::GetObjectSize()
 	return sizeof(*this);
 }
 
-// The quad's texture and the two corners of its uv rectangle (PS2 expands it at both sites from a cTextureRect
-// temporary). Belongs in sOilQuad beside SetColour (quadprim.h is frozen). UNSURE-NAME
-static inline void SetTextureRect(sOilQuad* q, const cTextureRect& r)
-{
-	q->m_Texture = r.Page;
-	q->m_V[0].m_Uv[0].m_X = r.Uv[0].U;
-	q->m_V[1].m_Uv[0].m_X = r.Uv[1].U;
-	q->m_V[2].m_Uv[0].m_X = r.Uv[0].U;
-	q->m_V[3].m_Uv[0].m_X = r.Uv[1].U;
-	q->m_V[0].m_Uv[0].m_Y = r.Uv[0].V;
-	q->m_V[1].m_Uv[0].m_Y = r.Uv[0].V;
-	q->m_V[2].m_Uv[0].m_Y = r.Uv[1].V;
-	q->m_V[3].m_Uv[0].m_Y = r.Uv[1].V;
-}
-
 // FUNCTION: LEGORACERS2 0x439680
 void cBonusVortex::InitialiseObject()
 {
@@ -123,7 +108,7 @@ void cBonusVortex::InitialiseObject()
 	int n;
 	for (ring = 0; ring < 5; ring++) {
 		for (n = 0; n < 16; n++) {
-			SetTextureRect(&m_Funnel[ring * 16 + n], cTextureRect(m_FunnelTex[0], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
+			m_Funnel[ring * 16 + n].SetTextureRect(cTextureRect(m_FunnelTex[0], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			m_Funnel[ring * 16 + n].m_Blend = 1;
 			m_Funnel[ring * 16 + n].SetColour(colA);
 		}
@@ -142,7 +127,7 @@ void cBonusVortex::InitialiseObject()
 	for (ring = 0; ring < 5; ring++) {
 		sOilQuad* q = &m_Cone[ring * 6];
 		for (i = 0; i < 6; i++, q++) {
-			SetTextureRect(q, cTextureRect(m_ConeTex[i], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
+			q->SetTextureRect(cTextureRect(m_ConeTex[i], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			q->m_Blend = 2;
 			q->SetColour(colB);
 			if (i == 0) {
