@@ -469,144 +469,148 @@ void cWorldRain::RenderDirectly(void* p_a)
 
 	Vector* camPos = m_pOwner->GetPos();
 	Vector cpos = *camPos;
-	Vector side = *camPos;
-	side += fwd;
+	// UNSURE-SCOPE: side is declared in a block opened after camPos is read; it is address-taken below, and in the
+	// outer block the copy from camPos would be ordered as if the two could overlap.
+	{
+		Vector side = *camPos;
+		side += fwd;
 
-	Vector* pos = &m_Pos;
-	Vector d = *pos;
-	*pos = side;
-	d -= side;
-	if (d.GetLength() > 5.0f) {
-		SetupRainDrops();
-	}
+		Vector* pos = &m_Pos;
+		Vector d = *pos;
+		*pos = side;
+		d -= side;
+		if (d.GetLength() > 5.0f) {
+			SetupRainDrops();
+		}
 
-	if (m_Intensity <= 0.0f) {
-		return;
-	}
+		if (m_Intensity <= 0.0f) {
+			return;
+		}
 
-	int drawn = 0;
-	cActiveLights lights;
-	cMaterial* material = gpRenderer->GetMaterial(m_Material);
+		int drawn = 0;
+		cActiveLights lights;
+		cMaterial* material = gpRenderer->GetMaterial(m_Material);
 
-	sColour color(0.75f, 0.75f, 1.0f, 1.0f);
-	Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	Vector zero(0.0f, 0.0f, 0.0f);
-	gpRenderer->SetWorldMatrix(&identity, &zero);
+		sColour color(0.75f, 0.75f, 1.0f, 1.0f);
+		Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		Vector zero(0.0f, 0.0f, 0.0f);
+		gpRenderer->SetWorldMatrix(&identity, &zero);
 
-	lights.LightMask = 0;
-	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
+		lights.LightMask = 0;
+		gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 
-	// Horizontal direction from the point ahead to the camera.
-	side = cpos;
-	side -= *pos;
-	side.y = 0.0f;
-	if (side.x * side.x + side.z * side.z == 0.0f) {
-		side = Vector(1.0f, 0.0f, 1.0f);
-	}
-	if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
-		side = Vector(0.0f, -1.0f, 0.0f);
-	}
-	side.Normalise();
+		// Horizontal direction from the point ahead to the camera.
+		side = cpos;
+		side -= *pos;
+		side.y = 0.0f;
+		if (side.x * side.x + side.z * side.z == 0.0f) {
+			side = Vector(1.0f, 0.0f, 1.0f);
+		}
+		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatTopDown)) {
+			side = Vector(0.0f, -1.0f, 0.0f);
+		}
+		side.Normalise();
 
-	float s = m_Speed < 0.5f ? m_Speed : 0.5f;
-	d.y = 0.0f;
-	side *= s;
-	Vector vel = m_Vel;
-	vel *= 1.5f;
-	side += vel;
-	Vector dir = side;
-	dir *= 0.8f;
+		float s = m_Speed < 0.5f ? m_Speed : 0.5f;
+		d.y = 0.0f;
+		side *= s;
+		Vector vel = m_Vel;
+		vel *= 1.5f;
+		side += vel;
+		Vector dir = side;
+		dir *= 0.8f;
 
-	cVertexBuffer* vb = m_pLines->FUN_inline_GetVertices();
-	vb->SetDirectAccess(1);
-	if (vb->Open(0, 0, 1, 1) == 1) {
-		char* out = vb->GetVertexOffset(0) + vb->GetVectorOffset();
-		int stride = vb->GetVertexSize();
-		Vector* drop = m_pDrops;
-		for (int i = 0; i < m_numDrops; i++, drop++) {
-			d.x = drop->x - cpos.x;
-			d.z = drop->z - cpos.z;
-			if (d.y * d.y + (d.x * d.x + d.z * d.z) >= 2.25f) {
-				Vector* v = (Vector*) out;
-				*v = *drop;
-				out += stride;
+		cVertexBuffer* vb = m_pLines->FUN_inline_GetVertices();
+		vb->SetDirectAccess(1);
+		if (vb->Open(0, 0, 1, 1) == 1) {
+			char* out = vb->GetVertexOffset(0) + vb->GetVectorOffset();
+			int stride = vb->GetVertexSize();
+			Vector* drop = m_pDrops;
+			for (int i = 0; i < m_numDrops; i++, drop++) {
+				d.x = drop->x - cpos.x;
+				d.z = drop->z - cpos.z;
+				if (d.y * d.y + (d.x * d.x + d.z * d.z) >= 2.25f) {
+					Vector* v = (Vector*) out;
+					*v = *drop;
+					out += stride;
 
-				v = (Vector*) out;
-				v->x = side.x + drop->x;
-				v->y = side.y + drop->y;
-				v->z = side.z + drop->z;
-				out += stride;
+					v = (Vector*) out;
+					v->x = side.x + drop->x;
+					v->y = side.y + drop->y;
+					v->z = side.z + drop->z;
+					out += stride;
 
+					if (m_Detail) {
+						Vector p;
+						Vector q;
+						p.y = q.y = dir.y + drop->y;
+						float x = dir.x + drop->x;
+						p.x = x;
+						float z = dir.z + drop->z;
+
+						p.z = z - 0.015f;
+						v = (Vector*) out;
+						*v = p;
+						out += stride;
+
+						q.x = x - 0.015f;
+						q.z = z;
+						v = (Vector*) out;
+						*v = q;
+						out += stride;
+
+						p.z += 0.03f;
+						v = (Vector*) out;
+						*v = p;
+						out += stride;
+
+						q.x += 0.03f;
+						v = (Vector*) out;
+						*v = q;
+						out += stride;
+					}
+					else {
+						out += stride * 4;
+					}
+					drawn++;
+				}
+			}
+			vb->Close(1);
+		}
+		vb->SetDirectAccess(0);
+
+		m_pLines->FUN_inline_SetNumPrims(drawn);
+		m_pLines->FUN_inline_SetNumVertices(drawn * 6);
+		if (drawn > 0) {
+			if (m_LineMode) {
+				float f = m_Intensity;
 				if (m_Detail) {
-					Vector p;
-					Vector q;
-					p.y = q.y = dir.y + drop->y;
-					float x = dir.x + drop->x;
-					p.x = x;
-					float z = dir.z + drop->z;
-
-					p.z = z - 0.015f;
-					v = (Vector*) out;
-					*v = p;
-					out += stride;
-
-					q.x = x - 0.015f;
-					q.z = z;
-					v = (Vector*) out;
-					*v = q;
-					out += stride;
-
-					p.z += 0.03f;
-					v = (Vector*) out;
-					*v = p;
-					out += stride;
-
-					q.x += 0.03f;
-					v = (Vector*) out;
-					*v = q;
-					out += stride;
+					f *= 0.125f;
 				}
 				else {
-					out += stride * 4;
+					f *= 0.25f;
 				}
-				drawn++;
+				sColour c = color;
+				c *= f;
+				material->m_Emissive = c;
+				gpRenderer->ProcessAndRenderGeometry(*m_pLines);
 			}
-		}
-		vb->Close(1);
-	}
-	vb->SetDirectAccess(0);
 
-	m_pLines->FUN_inline_SetNumPrims(drawn);
-	m_pLines->FUN_inline_SetNumVertices(drawn * 6);
-	if (drawn > 0) {
-		if (m_LineMode) {
-			float f = m_Intensity;
 			if (m_Detail) {
-				f *= 0.125f;
+				m_pQuads->FUN_inline_SetNumPrims(drawn * 4);
+				m_pQuads->FUN_inline_SetNumVertices(drawn * 6);
+				float f = m_Intensity;
+				if (m_LineMode) {
+					f *= 0.125f;
+				}
+				else {
+					f *= 0.25f;
+				}
+				sColour c = color;
+				c *= f;
+				material->m_Emissive = c;
+				gpRenderer->ProcessAndRenderGeometry(*m_pQuads);
 			}
-			else {
-				f *= 0.25f;
-			}
-			sColour c = color;
-			c *= f;
-			material->m_Emissive = c;
-			gpRenderer->ProcessAndRenderGeometry(*m_pLines);
-		}
-
-		if (m_Detail) {
-			m_pQuads->FUN_inline_SetNumPrims(drawn * 4);
-			m_pQuads->FUN_inline_SetNumVertices(drawn * 6);
-			float f = m_Intensity;
-			if (m_LineMode) {
-				f *= 0.125f;
-			}
-			else {
-				f *= 0.25f;
-			}
-			sColour c = color;
-			c *= f;
-			material->m_Emissive = c;
-			gpRenderer->ProcessAndRenderGeometry(*m_pQuads);
 		}
 	}
 }
