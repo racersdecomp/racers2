@@ -114,46 +114,50 @@ inline void cCarBrickManager::InitialiseBody(sBrickCreationInfo* p_entry, cLegoU
 	char* shadow = 0;
 	m_CarModel = (int) inst->pModel;
 	inst->pModel = model;
-	int index = length;
-	while (index >= 0 && name->Name[index] != '\\') {
-		index--;
+	int index;
+	for (index = length; index >= 0; index--) {
+		if (name->Name[index] == '\\') {
+			break;
+		}
 	}
 	if ((unsigned int) (length - index) < 0x20) {
 		char base[0x20];
 		strcpy(base, name->Name + index + 1);
 		strlwr(base);
-		int i = 0;
-		while (i < NumHoverChassis) {
+		int i;
+		for (i = 0; i < NumHoverChassis; i++) {
 			if (strcmp(base, HoverChassis[i]) == 0) {
-				if (i < NumHoverChassis) {
-					shadow = "game data\\common\\effects\\shadow\\fly_shadow.tga";
-				}
 				break;
 			}
-			i++;
+		}
+		if (i < NumHoverChassis) {
+			shadow = "game data\\common\\effects\\shadow\\fly_shadow.tga";
 		}
 	}
 	inst->SetShadowable(1, shadow, 1);
 
-	Vector lo;
-	Vector hi;
-	model->pBoundingBox->GetExtents(lo, hi);
-	float width = hi.x - lo.x;
-	float depth = hi.z - lo.z;
-	if (width < 2.0f) {
-		width = 2.0f;
+	{
+		// UNSURE-SCOPE: the corners live in a block opened after the model pointer is read.
+		Vector lo;
+		Vector hi;
+		model->pBoundingBox->GetExtents(lo, hi);
+		float width = hi.x - lo.x;
+		float depth = hi.z - lo.z;
+		if (width < 2.0f) {
+			width = 2.0f;
+		}
+		else if (width > 5.0f) {
+			width = 5.0f;
+		}
+		if (depth < 2.0f) {
+			depth = 2.0f;
+		}
+		else if (depth > 5.0f) {
+			depth = 5.0f;
+		}
+		model->pShadowFaceInfo->SetDimensions(*model->pBoundingBox, 2.0f - (width - 2.0f) / 3.0f,
+									  1.5f - 0.5f * ((depth - 2.0f) / 3.0f));
 	}
-	else if (width > 5.0f) {
-		width = 5.0f;
-	}
-	if (depth < 2.0f) {
-		depth = 2.0f;
-	}
-	else if (depth > 5.0f) {
-		depth = 5.0f;
-	}
-	model->pShadowFaceInfo->SetDimensions(*model->pBoundingBox, 2.0f - (width - 2.0f) * 0.33333334f,
-								  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // the cast keeps both multiplies
 }
 
 // FUNCTION: LEGORACERS2 0x43eb90
@@ -176,7 +180,7 @@ void cCarBrickManager::InitialiseObject()
 		if (count > 0) {
 			for (int n = 0; n < count; n++, bricks++) {
 				sBrickCreationInfo* entry = &m_pLayout->BrickData[n];
-				if (entry == &m_pLayout->BrickData[m_pLayout->ActiveBricks - 1]) {
+				if (entry == m_pLayout->GetLastBrick()) {
 					// the car body: show the shell model on the car and give it a shadow
 					InitialiseBody(entry, unique);
 				}
@@ -209,7 +213,7 @@ void cCarBrickManager::InitialiseObject()
 	int count = m_pLayout->ActiveBricks;
 	cLegoCarBrick** bricks = m_ppBricks;
 	for (int i = 0; i < count; i++, bricks++) {
-		if (&m_pLayout->BrickData[i] != &m_pLayout->BrickData[m_pLayout->ActiveBricks - 1]) {
+		if (&m_pLayout->BrickData[i] != m_pLayout->GetLastBrick()) {
 			cLegoCarBrick* b = *bricks;
 			b->InitialiseObject();
 			b->m_State = 0;
@@ -231,7 +235,7 @@ void cCarBrickManager::ShutDownObject()
 	cLegoCarBrick** slots = m_ppBricks;
 	int i;
 	for (i = last; i >= 0; i--) {
-		if (&m_pLayout->BrickData[i] != &m_pLayout->BrickData[m_pLayout->ActiveBricks - 1]) {
+		if (&m_pLayout->BrickData[i] != m_pLayout->GetLastBrick()) {
 			cLegoCarBrick* brick = slots[i];
 			cRenderObject* inst = brick->pRenderObject;
 			cModel* model = inst->pModel;
@@ -263,7 +267,7 @@ void cCarBrickManager::ShutDownObject()
 			int remaining = last + 1;
 			do {
 				sBrickCreationInfo* entry = (sBrickCreationInfo*) ((char*) m_pLayout->BrickData + offset);
-				if (entry == &m_pLayout->BrickData[m_pLayout->ActiveBricks - 1]) {
+				if (entry == m_pLayout->GetLastBrick()) {
 					unsigned int brickId = entry->UniqueID;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					model->SetShadowable(0, 0, 1);
