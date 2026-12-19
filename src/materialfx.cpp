@@ -428,7 +428,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static float YOffset = 0.0f;
 
 	if (p_mode == tMaterialCallbackDraw) {
-		cTextureUV uv;
+		cTextureUV uv; // UNSURE-SCOPE: opened before the vertex buffer is read
 		cModel* model = gpRenderer->pLastRenderObject->pModel;
 		int groups = model->NumDetailLevels;
 		char name[] = "PORTAL";
@@ -436,7 +436,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 			cRenderGroup* mesh = model->pDetailLevels[i].pRenderGroups;
 			int count = model->pDetailLevels[i].NumRenderGroups;
 			for (; count > 0; count--) {
-						p_material = gpRenderer->GetMaterial(mesh->Material);
+						p_material = gpRenderer->GetMaterial(mesh->Material); // UNSURE-FORM: parameter reused
 						if (p_material != 0 && strcmp(p_material->m_AnimName, name) == 0) {
 							cVertexBuffer* vb = mesh->pVertexBuffer;
 							mesh->Effects.m_Word |= 0x20;
