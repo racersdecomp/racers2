@@ -5,7 +5,7 @@
 
 #include "maths.h"
 
-// Compilation unit 0x4fc030 - 0x4fc750 (0x4fc050 and 0x4fc1f0 are not decompiled yet). Starts with
+// Compilation unit 0x4fc030 - 0x4fc750. Starts with
 // the compiler-generated initialiser of this unit's DOUBLE_PI (0x6f99cc) at 0x4fc030 / 0x4fc040.
 
 // GLOBAL: LEGORACERS2 0x533b9c
@@ -14,36 +14,11 @@ const float g_unk0x533b9c = 0.06666667f;
 // GLOBAL: LEGORACERS2 0x537234
 const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
-// The unit's inline vector helpers. The cross product by value stores z, x, y; the dot product sums
-// ((z + y) + x). op65: the in-place cross is Vector::Cross (out-of-line copy 0x4d5be0); the by-value cross clears
-// its result first and the dot's sum is not Vector::Dot's, so no Vector member reproduces these two (open).
+// The approach-speed dot: the products carry no brackets here, unlike Vector::Dot's. Every cross product below is
+// Vector::Cross on a local; the last one (rj) is past the inline budget and is called (0x4d5be0) (op238).
 static inline float ImpulseDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	return (p_a.z * p_b.z + p_a.y * p_b.y) + p_a.x * p_b.x;
-}
-
-static inline Vector CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FIT
-{
-	Vector r;
-	// original: the result is cleared in member order before the z, x, y products; the dead stores number its
-	// pieces first, so the dot of the result leads with z (X87-DOT-AFTER-CROSS)
-	r.x = 0.0f;
-	r.y = 0.0f;
-	r.z = 0.0f;
-	// match-only DOUBLE-PAREN: doubled product brackets, all six products alike
-	r.z = ((p_a.x * p_b.y)) - ((p_a.y * p_b.x));
-	r.x = ((p_a.y * p_b.z)) - ((p_a.z * p_b.y));
-	r.y = ((p_a.z * p_b.x)) - ((p_a.x * p_b.z));
-	return r;
-}
-
-// The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
-// both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
-static inline void CrossZxy(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
-{
-	p_out.z = p_a.x * p_b.y - p_a.y * p_b.x;
-	p_out.x = (p_a.y * p_b.z) - (p_a.z * p_b.y);
-	p_out.y = (p_a.z * p_b.x) - (p_a.x * p_b.z);
+	return p_a.x * p_b.x + p_a.y * p_b.y + p_a.z * p_b.z;
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
@@ -53,23 +28,22 @@ static inline void CrossZxy(Vector& p_out, const Vector& p_a, const Vector& p_b)
 void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisionInfo& p_contact)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
-	Vector* lin = &p_body.m_LinearImpulse;
-	*lin = zero;
-	Vector* ang = &p_body.m_AngularImpulse;
-	*ang = zero;
-	cCollisionInfo* c = &p_contact;
-
-	float dot = ImpulseDot(c->m_Normal, c->m_RelVel);
+	p_body.m_LinearImpulse = zero;
+	p_body.m_AngularImpulse = zero;
+	float dot = ImpulseDot(p_contact.m_Normal, p_contact.m_RelVel);
 	if (dot < 0.0f) {
-		float t = -dot * (1.0f + p_body.m_CoR);
+		float scale = 1.0f + p_body.m_CoR;
+		float t = -(dot * scale);
 		Vector r;
-		CrossZxy(r, c->m_PointA, c->m_Normal);
-		Vector u = r;
+		Vector u;
+		u = r.Cross(p_contact.m_PointA, p_contact.m_Normal);
 		u *= *p_body.m_pInvInertia;
-		float k = t / (CrossZxy(u, c->m_PointA).Dot(c->m_Normal) + p_body.m_invMass);
-		*lin = c->m_Normal;
-		*lin *= k;
-		ang->Cross(c->m_PointA, p_body.m_LinearImpulse);
+		r.Cross(u, p_contact.m_PointA);
+		float spin = p_contact.m_Normal.Dot(r);
+		float k = t / (spin + p_body.m_invMass);
+		p_body.m_LinearImpulse = p_contact.m_Normal;
+		p_body.m_LinearImpulse *= k;
+		p_body.m_AngularImpulse.Cross(p_contact.m_PointA, p_body.m_LinearImpulse);
 	}
 }
 
@@ -81,39 +55,38 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCollInfo& p_b, cCollisionInfo& p_contact)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
-	Vector* linA = &p_a.m_LinearImpulse;
-	*linA = zero;
-	Vector* angA = &p_a.m_AngularImpulse;
-	*angA = zero;
-	Vector* linB = &p_b.m_LinearImpulse;
-	*linB = zero;
-	Vector* angB = &p_b.m_AngularImpulse;
-	*angB = zero;
+	p_a.m_LinearImpulse = zero;
+	p_a.m_AngularImpulse = zero;
+	p_b.m_LinearImpulse = zero;
+	p_b.m_AngularImpulse = zero;
 	cCollisionInfo* c = &p_contact;
 	float dot = ImpulseDot(c->m_Normal, c->m_RelVel);
 	if (dot < 0.0f) {
-		float t = -((p_a.m_CoR * p_b.m_CoR + 1.0f) * dot);
+		float restitution = p_a.m_CoR * p_b.m_CoR;
+		float t = -(dot * (1.0f + restitution));
 		Vector r;
 		Vector u;
-		CrossZxy(r, c->m_PointA, c->m_Normal);
+		Vector w;
+		r.Cross(c->m_PointA, c->m_Normal);
 		u = r;
 		u *= *p_a.m_pInvInertia;
-		float termA = ImpulseDot(CrossZxy(u, c->m_PointA), c->m_Normal) + p_a.m_invMass;
-		Vector* rb = &c->m_PointB;
-		CrossZxy(r, *rb, c->m_Normal);
+		w.Cross(u, c->m_PointA);
+		float termA = (w.Dot(c->m_Normal)) + p_a.m_invMass;
+		r.Cross(c->m_PointB, c->m_Normal);
 		u = r;
 		u *= *p_b.m_pInvInertia;
-		float termB = ImpulseDot(CrossZxy(u, *rb), c->m_Normal) + p_b.m_invMass;
+		w.Cross(u, c->m_PointB);
+		float termB = (w.Dot(c->m_Normal)) + p_b.m_invMass;
 		float k = t / (termA + termB);
 
 		Vector j = c->m_Normal;
 		j *= k;
-		*linA = j;
-		angA->Cross(c->m_PointA, j);
-		*linB -= j;
+		p_a.m_LinearImpulse = j;
+		p_a.m_AngularImpulse.Cross(c->m_PointA, j);
+		p_b.m_LinearImpulse -= j;
 		Vector rj;
-		rj.Cross(*rb, j);
-		*angB -= rj;
+		rj.Cross(c->m_PointB, j);
+		p_b.m_AngularImpulse -= rj;
 	}
 }
 
