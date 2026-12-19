@@ -44,7 +44,7 @@ public:
 	virtual void StopPlayerMoving(int p_on);
 	virtual void KillPlayerMotion();
 	// VTable0x7c: the same code as cLegoMechRacer's slot.
-	virtual void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); }
+	virtual void SetIgnorePlayerInputs(int p_flag);
 	virtual void HitRacerWithWeapon(int p_kind, float p_scale, void* p_data);
 
 	void SetModeOnFoot();   // the mini-figure becomes the driven mobile

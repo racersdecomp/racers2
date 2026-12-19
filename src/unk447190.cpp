@@ -531,3 +531,10 @@ void cLegoNormalRacer::SetWeaponFiredTimer()
 		return;
 	}
 }
+
+// Out of line in the original: the slot points at the extern fold group shared with cLegoMechRacer (D39).
+// FUNCTION: LEGORACERS2 0x446630 FOLDED
+void cLegoNormalRacer::SetIgnorePlayerInputs(int p_flag)
+{
+	SetIgnoreControllerInputs(p_flag);
+}
