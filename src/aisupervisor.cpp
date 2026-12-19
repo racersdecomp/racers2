@@ -739,9 +739,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		want = pos;
 		pos = want;
 		want.AddScaled(lift, 3.0f);
-		pos.x = pos.x - forward.x * 10.0f;
-		pos.y = pos.y - forward.y * 10.0f;
-		pos.z = pos.z - forward.z * 10.0f;
+		pos.AddScaled(forward, -10.0f);
 		p_camera->PointAtThereFromHere(want, pos, lift);
 	}
 	unsigned int cheats = FUN_inline_ActiveCheats();
