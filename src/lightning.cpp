@@ -300,7 +300,7 @@ int cLightningThread::Update()
 void cLightningThread::UpdateVertexBuffer()
 {
 	if (m_VerticesValid == 0) {
-		cVertexBuffer* vertices = m_pMesh->m_pVertexBuffer;
+		cVertexBuffer* vertices = m_pMesh->pVertexBuffer;
 		m_Side *= m_pDesc->m_unk0x54;
 		m_Up *= m_pDesc->m_unk0x54;
 		if (vertices->Open(0, 0, 1, 0) == 1) {

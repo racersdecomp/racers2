@@ -95,7 +95,7 @@ void cEffectFlameTrails::Initialise()
 	pRenderGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	pRenderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_Tex[0], 0, 3);
 
-	pRenderGroup->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(0xd, 0x30, 1, 1);
+	pRenderGroup->pVertexBuffer = gpRenderer->CreateVertexBuffer(0xd, 0x30, 1, 1);
 	pRenderGroup->pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0xb4);
 	if (pRenderGroup->pPrimitiveBuffer->Open(0, 0, 1) == 1) {
 		int base = 0;
@@ -236,7 +236,7 @@ void cEffectFlameTrails::Render()
 // FUNCTION: LEGORACERS2 0x476220
 void cEffectFlameTrails::RenderDirectly(void* p_a)
 {
-	cVertexBuffer* vb = pRenderGroup->m_pVertexBuffer;
+	cVertexBuffer* vb = pRenderGroup->pVertexBuffer;
 	cActiveLights lights;
 	cTextureUV uvA;
 	cTextureUV uvB;

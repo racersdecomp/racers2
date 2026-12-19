@@ -130,7 +130,7 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 		String24 base;
 		file.GetSmallerName(base);
 		if (strcmp(p_name, base.Name) == 0) {
-			cVertexBuffer* verts = mesh->m_pVertexBuffer;
+			cVertexBuffer* verts = mesh->pVertexBuffer;
 			int n = verts->GetNumVertices();
 			verts->Open(0, n, 0, 0);
 			verts->SetVertex(0);

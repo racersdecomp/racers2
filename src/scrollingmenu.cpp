@@ -1558,7 +1558,7 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItemInternal* p_item)
 
 	int meshes = p_model->pDetailLevels->NumRenderGroups;
 	for (int i = 0; i < meshes; i++) {
-		cVertexBuffer* vb = p_model->pDetailLevels->pRenderGroups[i].m_pVertexBuffer;
+		cVertexBuffer* vb = p_model->pDetailLevels->pRenderGroups[i].pVertexBuffer;
 		int count = vb->GetNumVertices();
 		vb->Open(0, count, 0, 0);
 		int vert;

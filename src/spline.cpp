@@ -685,7 +685,7 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 	t.m_y = 0.89f;
 	source.SetTextureCoord(7, *(const sPoint*) &t);
 
-	(m_pModel->pDetailLevels->pRenderGroups[0].m_pVertexBuffer)->AddVertices(source, p_cursor);
+	(m_pModel->pDetailLevels->pRenderGroups[0].pVertexBuffer)->AddVertices(source, p_cursor);
 	p_cursor = p_cursor + 8;
 }
 
@@ -790,7 +790,7 @@ void cSpline::MakeModel(cModel* p_model)
 	mesh->FUN_inline_SetNumPrims(m_Count);
 	mesh->FUN_inline_SetNumVertices(m_Count * 2);
 	cVertexBuffer* vertices = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
-	mesh->m_pVertexBuffer = vertices;
+	mesh->pVertexBuffer = vertices;
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		(mesh->FUN_inline_GetVertices())->SetVertex(0);
 		for (k = 0; k < m_Count; k++) {

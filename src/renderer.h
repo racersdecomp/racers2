@@ -555,7 +555,7 @@ struct sModelMeshFlags {
 // SIZE 0x3c
 struct cRenderGroup {
 	// FUNCTION: LEGORACERS2 0x4a8e70
-	cRenderGroup() : NumFaces(0), NumVertices(0), Material(0), pBumpData(0), m_pVertexBuffer(0), pPrimitiveBuffer(0) {}
+	cRenderGroup() : NumFaces(0), NumVertices(0), Material(0), pBumpData(0), pVertexBuffer(0), pPrimitiveBuffer(0) {}
 	~cRenderGroup();
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
@@ -564,9 +564,9 @@ struct cRenderGroup {
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
-	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { m_pVertexBuffer = p_vertices; }
+	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { pVertexBuffer = p_vertices; }
 	void FUN_inline_SetIndices(cPrimitiveBuffer* p_indices) { pPrimitiveBuffer = p_indices; }
-	cVertexBuffer* FUN_inline_GetVertices() { return m_pVertexBuffer; }
+	cVertexBuffer* FUN_inline_GetVertices() { return pVertexBuffer; }
 	cPrimitiveBuffer* FUN_inline_GetIndices() { return pPrimitiveBuffer; }
 	void FUN_inline_SetNumPrims(int p_count) { NumFaces = (short) p_count; }
 	void FUN_inline_SetNumVertices(int p_count) { NumVertices = (short) p_count; }
@@ -614,7 +614,7 @@ struct cRenderGroup {
 	short Material;               // 0x04 material
 	sModelMeshFlags Effects;        // 0x06
 	void* pBumpData;              // 0x08
-	cVertexBuffer* m_pVertexBuffer; // 0x0c
+	cVertexBuffer* pVertexBuffer; // 0x0c
 	cPrimitiveBuffer* pPrimitiveBuffer; // 0x10
 	cTextureBlends TextureBlends;        // 0x14
 	void FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const; // PS2, unreferenced (no PC code)

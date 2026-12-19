@@ -352,7 +352,7 @@ void cDisplay::FinaliseRenderGroup(cRenderGroup& p_group)
 		CreateBumpMapDirections(p_group);
 	}
 
-	if (p_group.m_pVertexBuffer->GetFlags() & 4) {
+	if (p_group.pVertexBuffer->GetFlags() & 4) {
 		p_group.Effects.m_Effects.VertexColour = 1;
 	}
 

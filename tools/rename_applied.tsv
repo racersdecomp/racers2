@@ -6533,3 +6533,4 @@ e:op206	vizshapes.h:vzPhysics::m_translation	m_Translation
 e:op206	vizshapes.h:vzPhysics::m_rotation	m_Rotation
 e:op206	vizshapes.h:vzPhysics::m_scale	m_Scale
 e:son363	sclist32.h:cAxisList::m_owner	m_pOwner
+e:son363	renderer.h:cRenderGroup::m_pVertexBuffer	pVertexBuffer

@@ -243,7 +243,7 @@ void cWaterCourse::ShutDownObject()
 	}
 
 	if (m_pGridMesh) {
-		m_pGridMesh->m_pVertexBuffer = 0;
+		m_pGridMesh->pVertexBuffer = 0;
 		if (m_pGridMesh) {
 			delete m_pGridMesh;
 		}

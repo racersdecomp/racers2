@@ -908,7 +908,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	max.m_z = -2147483648.0f;
 
 	Vector scale = p_terrain->m_Scale;
-	cVertexBuffer* source = p_group.m_pVertexBuffer;
+	cVertexBuffer* source = p_group.pVertexBuffer;
 	cPrimitiveBuffer* indexObject = p_group.pPrimitiveBuffer;
 	int capacity = source->GetNumVertices();
 	int stride = source->GetVertexSize();

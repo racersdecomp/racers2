@@ -329,8 +329,8 @@ void cTerrain2::ShutDownObject()
 		}
 
 		for (i = 0xff; i >= 0; i--) {
-			m_Meshes[i].m_Mesh.m_pVertexBuffer->Delete();
-			m_Meshes[i].m_Mesh.m_pVertexBuffer = 0;
+			m_Meshes[i].m_Mesh.pVertexBuffer->Delete();
+			m_Meshes[i].m_Mesh.pVertexBuffer = 0;
 		}
 
 		gpRenderer->UnloadMaterial(m_MipMaterialId);
@@ -838,14 +838,14 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_MipMaterialId;
 		slot->m_Mesh.Material = material;
 		cRenderGroup* mesh = &slot->m_Mesh;
-		mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->pVertexBuffer = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->pPrimitiveBuffer = ib;
 		mesh->FUN_inline_GetLayers()->Effects = 0;
 		mesh->FUN_inline_GetLayers()->NumEffects = 0;
 		mesh->FUN_inline_GetLayers()->NumCoords = 1;
 		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
-		cVertexBuffer* vb = mesh->m_pVertexBuffer;
+		cVertexBuffer* vb = mesh->pVertexBuffer;
 		vb->Open(0, 0, 1, 0);
 		vb->SetVertex(0);
 		for (int ci = 0; ci < cols; ci++) {
@@ -1779,7 +1779,7 @@ void cTerrain2::WriteTerrainData()
 
 	sTerrainMeshSlot* slot = m_Meshes;
 	for (j = 0x100; j != 0; j--) {
-		cVertexBuffer* vb = slot->m_Mesh.m_pVertexBuffer;
+		cVertexBuffer* vb = slot->m_Mesh.pVertexBuffer;
 		vb->SetVertex(0);
 		int v = 0;
 		if (vb->GetNumVertices() > 0) {

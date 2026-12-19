@@ -47,7 +47,7 @@ void cSkyBox::InitialiseObject()
 	cModel* model = pRenderObject->pModel;
 	sModelGroup* group = model->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->pRenderGroups : 0;
-	cVertexBuffer* buffer = meshes->m_pVertexBuffer;
+	cVertexBuffer* buffer = meshes->pVertexBuffer;
 	group = model->FUN_inline_FindGroup(1);
 	int numMeshes = group ? group->NumRenderGroups : 0;
 
@@ -76,7 +76,7 @@ void cSkyBox::InitialiseObject()
 	for (int m = 0; m < numMeshes; m++) {
 		group = model->FUN_inline_FindGroup(1);
 		meshes = group ? group->pRenderGroups : 0;
-		buffer = meshes[m].m_pVertexBuffer;
+		buffer = meshes[m].pVertexBuffer;
 		if (buffer->Open(0, 0, 0, 0) == 1) {
 			buffer->SetVertex(0);
 			for (int i = 0; i < buffer->GetNumVertices(); i++) {

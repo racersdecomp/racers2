@@ -395,8 +395,8 @@ cRenderGroup::~cRenderGroup()
 		pPrimitiveBuffer->Delete();
 	}
 
-	if (m_pVertexBuffer) {
-		m_pVertexBuffer->Delete();
+	if (pVertexBuffer) {
+		pVertexBuffer->Delete();
 	}
 }
 
@@ -655,7 +655,7 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 
 			file->Read(mesh, 0x3c, 1);
 			mesh->pBumpData = 0;
-			mesh->m_pVertexBuffer = 0;
+			mesh->pVertexBuffer = 0;
 			mesh->pPrimitiveBuffer = 0;
 
 			for (j = 0; j < mesh->TextureBlends.NumEffects; j++) {
@@ -710,7 +710,7 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 			file->Read(&header, 0x28, 1);
 			if (streamed == 1) {
 				file->SeekCurrent(header.m_numVertices * header.m_Stride);
-				mesh->m_pVertexBuffer = 0;
+				mesh->pVertexBuffer = 0;
 				header.m_pData = 0;
 				header.m_Owned = 0;
 			}
@@ -724,8 +724,8 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 				unsigned int format = gpRenderer->GetAdditionalVertexFlags(mask);
 				cSourceVertexBuffer* vh = &header;
 				totalVertices += vh->m_numVertices;
-				mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_Format | format, header.m_numVertices, (signed char) mesh->TextureBlends.NumCoords, unique);
-				FillVertices(mesh->m_pVertexBuffer, &header);
+				mesh->pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_Format | format, header.m_numVertices, (signed char) mesh->TextureBlends.NumCoords, unique);
+				FillVertices(mesh->pVertexBuffer, &header);
 				mm = cMemorySystem::GetMemorySys();
 				mm->FreeMemory(header.m_pData);
 			}
@@ -967,7 +967,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 				MyPrintf("    mesh %d: material %d, %d faces, %d layers, %d coord sets, effects %x", index, rg->Material,
 					rg->NumFaces, rg->TextureBlends.NumEffects, rg->TextureBlends.NumCoords, rg->TextureBlends.Effects);
 				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->NumVertices,
-					rg->m_pVertexBuffer, rg->pPrimitiveBuffer, rg->pBumpData);
+					rg->pVertexBuffer, rg->pPrimitiveBuffer, rg->pBumpData);
 				if (detail->pPositions) {
 					MyPrintf("      at (%f, %f, %f)", detail->pPositions[index].m_x, detail->pPositions[index].m_y,
 						detail->pPositions[index].m_z);
@@ -1050,15 +1050,15 @@ cModel& cModel::operator=(const cModel& p_other)
 // earlier read of m_unk0x0c is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
 static inline cVertexBuffer* NewVertexBufferLike(cRenderGroup* p_group, int p_unique)
 {
-	return gpRenderer->CreateVertexBuffer(p_group->m_pVertexBuffer->GetFlags(), p_group->m_pVertexBuffer->GetNumVertices(), p_group->m_pVertexBuffer->GetNumTextureCoords(), p_unique);
+	return gpRenderer->CreateVertexBuffer(p_group->pVertexBuffer->GetFlags(), p_group->pVertexBuffer->GetNumVertices(), p_group->pVertexBuffer->GetNumTextureCoords(), p_unique);
 }
 
 // The same, keeping the buffer's own m_unk0x04.
 static inline cVertexBuffer* CloneVertexBuffer(cRenderGroup* p_group)
 {
 	return gpRenderer->CreateVertexBuffer(
-		p_group->m_pVertexBuffer->GetFlags(), p_group->m_pVertexBuffer->GetNumVertices(), p_group->m_pVertexBuffer->GetNumTextureCoords(),
-		p_group->m_pVertexBuffer->Modifiable
+		p_group->pVertexBuffer->GetFlags(), p_group->pVertexBuffer->GetNumVertices(), p_group->pVertexBuffer->GetNumTextureCoords(),
+		p_group->pVertexBuffer->Modifiable
 	);
 }
 
@@ -1073,30 +1073,30 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 {
 	fmemcpy(this, &p_other, 0x3c);
 
-	if (m_pVertexBuffer) {
+	if (pVertexBuffer) {
 		if (AbsBits(-p_offset.m_x) <= 0.0001f && AbsBits(-p_offset.m_y) <= 0.0001f &&
 			AbsBits(-p_offset.m_z) <= 0.0001f) {
-			m_pVertexBuffer = CloneVertexBuffer(this);
-			m_pVertexBuffer->AddVertices(*p_other.m_pVertexBuffer, 0);
+			pVertexBuffer = CloneVertexBuffer(this);
+			pVertexBuffer->AddVertices(*p_other.pVertexBuffer, 0);
 		}
 		else {
-			m_pVertexBuffer = NewVertexBufferLike(this, 1);
-			m_pVertexBuffer->AddVertices(*p_other.m_pVertexBuffer, 0);
+			pVertexBuffer = NewVertexBufferLike(this, 1);
+			pVertexBuffer->AddVertices(*p_other.pVertexBuffer, 0);
 
-			if (m_pVertexBuffer->Open(0, m_pVertexBuffer->GetNumVertices(), 0, 0) == 1) {
-				cVertexBuffer* pVertices = m_pVertexBuffer;
+			if (pVertexBuffer->Open(0, pVertexBuffer->GetNumVertices(), 0, 0) == 1) {
+				cVertexBuffer* pVertices = pVertexBuffer;
 				pVertices->SetVertex(0);
-				for (int i = 0; i < m_pVertexBuffer->GetNumVertices(); i++) {
-					Vector* v = m_pVertexBuffer->GetVector();
+				for (int i = 0; i < pVertexBuffer->GetNumVertices(); i++) {
+					Vector* v = pVertexBuffer->GetVector();
 					v->m_x += p_offset.m_x;
 					v->m_y += p_offset.m_y;
 					v->m_z += p_offset.m_z;
-					m_pVertexBuffer->SetNextVertex();
+					pVertexBuffer->SetNextVertex();
 				}
-				m_pVertexBuffer->Close(1);
+				pVertexBuffer->Close(1);
 			}
 
-			m_pVertexBuffer->SetModifiable(m_pVertexBuffer->Modifiable);
+			pVertexBuffer->SetModifiable(pVertexBuffer->Modifiable);
 		}
 	}
 

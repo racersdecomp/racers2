@@ -601,7 +601,7 @@ static inline sColour4 EmissiveColour(cMaterial* p_material)
 // FUNCTION: LEGORACERS2 0x4dd460
 void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 {
-	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_pVertexBuffer;
+	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.pVertexBuffer;
 	cPrimitiveBuffer* indices = p_group.pPrimitiveBuffer;
 	sRenderEffects flags = p_group.GetEffects();
 	m_DrawEffects = *(unsigned short*) &flags;
@@ -664,7 +664,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 // FUNCTION: LEGORACERS2 0x4dd900
 void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 {
-	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_pVertexBuffer;
+	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.pVertexBuffer;
 	cPrimitiveBuffer* indices = p_group.pPrimitiveBuffer;
 	SetGeometry(source, indices);
 	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[indices->m_PrimitiveType];
@@ -1026,7 +1026,7 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 	if (SupportsDotProduct3() == 1) {
 		return;
 	}
-	p_group.m_pVertexBuffer->GetVertexSize();
+	p_group.pVertexBuffer->GetVertexSize();
 	int set;
 	cTextureBlend* stage = 0;
 	for (short i = 0; i < p_group.TextureBlends.NumEffects; i++) {
@@ -1042,7 +1042,7 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 		set = 0xf;
 	}
 	cPrimitiveBuffer* indices = p_group.pPrimitiveBuffer;
-	cVertexBuffer* source = p_group.m_pVertexBuffer;
+	cVertexBuffer* source = p_group.pVertexBuffer;
 	if (indices->m_PrimitiveType != tTriangleListPrimitive || p_group.pBumpData != 0) {
 		return;
 	}
@@ -1094,7 +1094,7 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 			*tangent++ = t;
 			*binormal++ = b;
 		}
-		p_group.m_pVertexBuffer->Close(0);
+		p_group.pVertexBuffer->Close(0);
 	}
 	tangent = (Vector*) faces;
 	binormal = (Vector*) faces + p_group.NumFaces;
@@ -1140,7 +1140,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 {
 	if (SupportsDotProduct3() == 1) {
 		// Colour each vertex by its normal turned by a slowly rotating frame (normal map light).
-		cVertexBuffer* source = p_call->m_pVertexBuffer;
+		cVertexBuffer* source = p_call->pVertexBuffer;
 		// Alpha is never set: the colour keeps whatever byte the local's stack slot holds.
 		cBGRA colour;
 		int count = source->GetNumVertices();
@@ -1203,7 +1203,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 			world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[9]);
 			world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[2], m_Transforms.m_Matrices[1].m_M[6], m_Transforms.m_Matrices[1].m_M[10]);
 		}
-		cVertexBuffer* source = p_call->m_pVertexBuffer;
+		cVertexBuffer* source = p_call->pVertexBuffer;
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
@@ -1241,7 +1241,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 				source->SetTextureCoord(set, uv);
 				source->SetNextVertex();
 			}
-			p_call->m_pVertexBuffer->Close(1);
+			p_call->pVertexBuffer->Close(1);
 		}
 	}
 }

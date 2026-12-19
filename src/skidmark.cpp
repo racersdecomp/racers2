@@ -270,7 +270,7 @@ void cEffectSkidmarks::Initialise()
 	pRenderGroup = new cRenderGroup;
 	int numVerts = MaxQuads * 4;
 	int numIndices = MaxQuads * 6;
-	pRenderGroup->m_pVertexBuffer = cRenderer::Instance()->CreateVertexBuffer(0xd, numVerts, 1, 1);
+	pRenderGroup->pVertexBuffer = cRenderer::Instance()->CreateVertexBuffer(0xd, numVerts, 1, 1);
 	pRenderGroup->pPrimitiveBuffer = cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices);
 	pRenderGroup->FUN_inline_SetMaterial(MaterialIndex);
 	pRenderGroup->FUN_inline_SetFlag(0x40);

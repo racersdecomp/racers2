@@ -249,7 +249,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		}
 
 		m_pMesh = new cRenderGroup;
-		m_pMesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(1, 0x10, 0, 1);
+		m_pMesh->pVertexBuffer = gpRenderer->CreateVertexBuffer(1, 0x10, 0, 1);
 		m_pMesh->pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 	}
 }
@@ -399,7 +399,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 			m_Hidden = 1;
 		}
 		else {
-			cVertexBuffer* vertices = m_pMesh->m_pVertexBuffer;
+			cVertexBuffer* vertices = m_pMesh->pVertexBuffer;
 			cPrimitiveBuffer* indices = m_pMesh->pPrimitiveBuffer;
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);

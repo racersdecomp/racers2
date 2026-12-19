@@ -116,7 +116,7 @@ static inline float StarDrop(float p_d)
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::UpdateObject(float p_time)
 {
-	cVertexBuffer* vb = m_pMesh->m_pVertexBuffer;
+	cVertexBuffer* vb = m_pMesh->pVertexBuffer;
 	int vertices = 0;
 	sShootingStar* freeStar = 0;
 	Vector out;

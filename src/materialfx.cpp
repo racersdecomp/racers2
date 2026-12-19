@@ -438,7 +438,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 			for (int j = 0; j < count; j++) {
 						cMaterial* material = gpRenderer->GetMaterial(mesh->Material);
 						if (material != 0 && strcmp(material->m_AnimName, name) == 0) {
-							cVertexBuffer* vb = mesh->m_pVertexBuffer;
+							cVertexBuffer* vb = mesh->pVertexBuffer;
 							mesh->Effects.m_Word |= 0x20;
 							if (vb->Open(0, 0, 0, 0) == 1) {
 								vb->SetVertex(0);

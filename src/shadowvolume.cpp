@@ -124,7 +124,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			numVerts = 0;
 			vbase = 0;
 			for (meshIndex = 0; meshIndex < GetGroupCount(this, type); meshIndex++) {
-				cVertexBuffer* vb = GetGroupMeshes(this, type)[meshIndex].m_pVertexBuffer;
+				cVertexBuffer* vb = GetGroupMeshes(this, type)[meshIndex].pVertexBuffer;
 				cPrimitiveBuffer* ib = GetGroupMeshes(this, type)[meshIndex].pPrimitiveBuffer;
 				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].NumFaces;
 				int vcount = vb->GetNumVertices();
@@ -593,7 +593,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 		}
 
 		pShadowRenderGroup->FUN_inline_GetLayers()->Blends[0].TextureIndex = (short) texture;
-		cVertexBuffer* vb = pShadowRenderGroup->m_pVertexBuffer;
+		cVertexBuffer* vb = pShadowRenderGroup->pVertexBuffer;
 		cPrimitiveBuffer* ib = pShadowRenderGroup->pPrimitiveBuffer;
 		cTextureUV uv;
 		Matrix matrix;

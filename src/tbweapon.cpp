@@ -391,7 +391,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
-	cVertexBuffer* vb = m_pMesh->m_pVertexBuffer;
+	cVertexBuffer* vb = m_pMesh->pVertexBuffer;
 	m_pParams = (float*) gpRenderer->GetMaterial(m_Material);
 	sColour c = m_Color0;
 	c *= m_Fade;

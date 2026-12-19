@@ -110,7 +110,7 @@ void cRenderSkin::UpdateModel()
 	sBlendVertex* vertex = m_pVertices;
 
 	for (int i = m_numVertices; i > 0; i--, mesh++, vertex++) {
-		cVertexBuffer* vb = mesh->m_pVertexBuffer;
+		cVertexBuffer* vb = mesh->pVertexBuffer;
 		int count = vertex->m_Count;
 		vb->SetDirectAccess(1);
 

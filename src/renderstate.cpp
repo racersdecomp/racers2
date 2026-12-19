@@ -1412,7 +1412,7 @@ int cDisplay::ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int
 	}
 	{
 		cTextureBlends* tex = &p_group->TextureBlends;
-		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->m_pVertexBuffer;
+		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->pVertexBuffer;
 		result = 1;
 		IDirect3DVertexBuffer8* vertexBuffer;
 		IDirect3DIndexBuffer8* indexBuffer;

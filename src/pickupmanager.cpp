@@ -655,7 +655,7 @@ void cBonusPickupRenderer::Initialise()
 	m_pMaterial = gpRenderer->GetMaterial(m_MaterialId);
 	m_TextureId = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", tMapTypeBase, -1, 1, 1);
 	gpRenderer->MakeSphere(m_pGroup, m_MaterialId, m_TextureId, gpRenderer->DetailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
-	cVertexBuffer* vertices = m_pGroup->m_pVertexBuffer;
+	cVertexBuffer* vertices = m_pGroup->pVertexBuffer;
 	if (vertices->Open(0, 0, 0, 0) == 1) {
 		vertices->SetVertex(0);
 		int count = vertices->GetNumVertices();

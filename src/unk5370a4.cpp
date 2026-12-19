@@ -185,7 +185,7 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	sBlendVertex* list = p_skin->m_pVertices;
 	cRenderGroup* mesh = p_skin->m_pModel->pDetailLevels[0].pRenderGroups;
 	for (int m = p_skin->m_numVertices; m > 0; m--, mesh++, list++) {
-		cVertexBuffer* buffer = mesh->m_pVertexBuffer;
+		cVertexBuffer* buffer = mesh->pVertexBuffer;
 		int count = list->m_Count;
 		buffer->SetDirectAccess(1);
 		if (buffer->Open(0, count, 1, 0) == 1) {
