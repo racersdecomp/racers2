@@ -46,8 +46,8 @@ public:
 	void SetForcedTexture(cTextureBlend& p_texture); // PS2 signature
 	void UpdateMaterialFlag(); // flag 0x10 = has a material or texture blend. UNSURE-NAME
 	void SetFading(int p_a);
-	int IsFading() { return *(int*) &Fade != 0; }
-	int HasLayer() { return TextureBlend.Effect != -1; }
+	int IsFading() { if (*(int*) &Fade != 0) { return 1; } return 0; }
+	int HasLayer() { if (TextureBlend.Effect != -1) { return 1; } return 0; }
 	float GetFadeFront() const { return DistanceScalar * Near; } // PS2 FadeFront, scaled (SetDistanceScalar)
 	float GetFadeBack() const { return DistanceScalar * Far; }   // PS2 FadeBack, scaled
 	float GetFadeScalar() const { return FadeScalar; } // PS2 FadeScalar

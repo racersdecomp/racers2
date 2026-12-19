@@ -114,8 +114,8 @@ struct cFont {
 
 	// Scaled metrics: the same products are written at every text layout site (text string, text box,
 	// HUD, special glyphs), i.e. one accessor each.
-	float GetHeight() const { return MaxHeight * YScale; }
-	float GetSpaceWidth() const { return SpaceWidth * XScale; }
+	float GetHeight() const { return (MaxHeight * YScale); } // UNSURE-PAREN
+	float GetSpaceWidth() const { return (SpaceWidth * XScale); } // UNSURE-PAREN
 	float GetNumberWidth() const { return (PixelsBetweenCharacters + MaxNumberWidth) * XScale; }
 
 	int Handle;                       // 0x00
