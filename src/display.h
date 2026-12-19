@@ -291,6 +291,19 @@ class cTextureEntrySub {
 public:
 	void SetFormat(int p_format); // fills the channel masks for a D3DFORMAT
 
+	// Largest green / alpha value of the format. Names not attested (UNSURE-NAME); the returned local is needed for the
+	// reload order in 0x4da240.
+	unsigned int GetGreenMax() const
+	{
+		unsigned int value = m_GMask >> m_GShift;
+		return value;
+	}
+	unsigned int GetAlphaMax() const
+	{
+		unsigned int value = m_AMask >> m_AShift;
+		return value;
+	}
+
 	unsigned char m_RBits; // 0x00 bits lost against 8
 	unsigned char m_RShift; // 0x01
 	unsigned char m_GBits;  // 0x02

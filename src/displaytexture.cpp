@@ -1178,9 +1178,9 @@ search:
 		for (b = bits; b <= 0x20 && bestAlpha == 0; b += 8) {
 			for (i = 0; i < m_numEntries; i++) {
 				cTextureEntrySub* f = &m_Entries[i].m_Sub;
-				if ((f->m_AMask >> f->m_AShift) > 0 && (f->m_AMask >> f->m_AShift) > bestAlpha && f->m_Bpp <= b
-					&& (f->m_AMask >> f->m_AShift) <= f->m_GMask >> f->m_GShift) {
-					bestAlpha = f->m_AMask >> f->m_AShift;
+				if (f->GetAlphaMax() > 0 && f->GetAlphaMax() > bestAlpha && f->m_Bpp <= b
+					&& f->GetAlphaMax() <= f->GetGreenMax()) {
+					bestAlpha = f->GetAlphaMax();
 					index = i;
 				}
 			}
@@ -1192,10 +1192,10 @@ search:
 	for (b = bits; b <= 0x20 && best == 0; b += 8) {
 		for (i = 0; i < m_numEntries; i++) {
 			cTextureEntrySub* f = &m_Entries[i].m_Sub;
-			if (f->m_Bpp <= b && (f->m_GMask >> f->m_GShift) > (unsigned int) best && f->m_AMask != 0
-				&& ((unsigned int) MaskToBits(f->m_GMask >> f->m_GShift) >= 8 || (f->m_AMask >> f->m_AShift) < 0x20)) {
+			if (f->m_Bpp <= b && f->GetGreenMax() > (unsigned int) best && f->m_AMask != 0
+				&& ((unsigned int) MaskToBits(f->GetGreenMax()) >= 8 || f->GetAlphaMax() < 0x20)) {
 				index = i;
-				best = f->m_GMask >> f->m_GShift;
+				best = f->GetGreenMax();
 			}
 		}
 	}
