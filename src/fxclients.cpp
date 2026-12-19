@@ -251,7 +251,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
-// FUNCTION: LEGORACERS2 0x4718c0
+// FUNCTION: LEGORACERS2 0x4718c0 FOLDED
 void cExplosionHotFragments::Shutdown()
 {
 	Reinitialise();

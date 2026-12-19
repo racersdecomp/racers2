@@ -245,7 +245,7 @@ void cD3DVertexBuffer::SetTextureCoord(int p_index, int p_set, const cTextureUV&
 
 // 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and
 // cD3DPrimitiveBuffer::GetHardwareBuffer).
-// FUNCTION: LEGORACERS2 0x4ab850
+// FUNCTION: LEGORACERS2 0x4ab850 FOLDED
 int cD3DVertexBuffer::GetVertexSize()
 {
 	return m_Stride;
