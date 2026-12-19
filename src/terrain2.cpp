@@ -571,17 +571,17 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	}
 
 	int cells = tileH * tileW;
-	tile = m_pTiles;
+	sTerrainTile* dataTile = m_pTiles;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	sHMapPoint* data = (sHMapPoint*) mm->GetMemory(cells * m_TileCount * 8, "Mip0 sHMapPoint Data");
 	m_pMip0Data = data;
 	int total = 0;
-	for (t = 0; t < (unsigned int) m_TileCount; t++, tile++) {
+	for (t = 0; t < (unsigned int) m_TileCount; t++, dataTile++) {
 		int used[16];
 		memset(used, 0, sizeof(used));
 		int l;
-		for (x = tile->m_OriginX; x < tile->m_OriginX + m_TileW; x++) {
-			for (z = tile->m_OriginY; z < tile->m_OriginY + m_TileH; z++) {
+		for (x = dataTile->m_OriginX; x < dataTile->m_OriginX + m_TileW; x++) {
+			for (z = dataTile->m_OriginY; z < dataTile->m_OriginY + m_TileH; z++) {
 				for (l = 0; l < m_numTexLayers; l++) {
 					if (p_levels[l][z * m_Width + x] > 1) {
 						used[l] = 1;
@@ -590,7 +590,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		tile->m_LayerWord = -1;
+		dataTile->m_LayerWord = -1;
 		int count = 0;
 		for (l = 0; l < m_numTexLayers; l++) {
 			if (used[l] != 0) {
@@ -598,7 +598,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 					overflow++;
 				}
 				else {
-					tile->m_Layers[count] = (signed char) l;
+					dataTile->m_Layers[count] = (signed char) l;
 				}
 
 				count++;
@@ -616,15 +616,15 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 		GetSurfaceProps(&alpha, t, count);
 		sHMapPoint* dest = &data[t * cells];
-		tile->m_Mip[0].m_pData = dest;
+		dataTile->m_Mip[0].m_pData = dest;
 		total += count;
-		tile->m_Mip[0].m_Width = (short) m_TileW;
-		tile->m_Mip[0].m_Height = (short) m_TileH;
-		for (z = tile->m_OriginY; z < tile->m_OriginY + m_TileH; z++) {
-			for (x = tile->m_OriginX; x < tile->m_OriginX + m_TileW; x++) {
+		dataTile->m_Mip[0].m_Width = (short) m_TileW;
+		dataTile->m_Mip[0].m_Height = (short) m_TileH;
+		for (z = dataTile->m_OriginY; z < dataTile->m_OriginY + m_TileH; z++) {
+			for (x = dataTile->m_OriginX; x < dataTile->m_OriginX + m_TileW; x++) {
 				*dest = m_pPoints[z * m_Width + x];
 				for (lastX = 0; lastX < 4; lastX++) {		// the layer index reuses the lastX variable
-					int layer = tile->m_Layers[lastX];
+					int layer = dataTile->m_Layers[lastX];
 					if (layer == -1) {
 						break;
 					}
