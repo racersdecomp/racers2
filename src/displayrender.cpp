@@ -1154,16 +1154,18 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		dir.m_z = (float) cos(g_normalColourAngle);
 		dir.Normalise();
 		g_normalColourAngle += 0.02f;
-		Vector up(0.0f, 1.0f, 0.0f);
-		Matrix rot;
-		rot.CreateReorientationMatrix(up, dir);
+		Vector n;
 		Matrix m;
-		m.GetMatMul(rot, world);
+		{
+			Matrix rot;
+			rot.CreateReorientationMatrix(Vector(0.0f, 1.0f, 0.0f), dir);
+			m.GetMatMul(rot, world);
+		}
 		source->SetDirectAccess(1);
 		if (source->Open(0, count, 0, 0) == 1) {
 			source->SetVertex(0);
 			for (; count > 0; count--) {
-				Vector n = *source->GetNormal();
+				n = *source->GetNormal();
 				n *= m;
 				colour.Red = FloatToInt(n.m_x * 127.0f + 128.0f);
 				colour.Green = FloatToInt(n.m_z * 127.0f + 128.0f);
@@ -1190,20 +1192,17 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		}
 		int set;
 		stage = tex->FUN_inline_FindBlend(3);
-		Matrix world;
 		if (stage != 0) {
 			set = stage->CoordIndex & 0xf;
-			world.SetColumn(0, m_Transforms.m_Matrices[1].m_M[0], m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[8]);
-			world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[9]);
-			world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[2], m_Transforms.m_Matrices[1].m_M[6], m_Transforms.m_Matrices[1].m_M[10]);
 		}
 		else {
 			set = 0xf;
-			world.SetColumn(0, m_Transforms.m_Matrices[1].m_M[0], m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[8]);
-			world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[9]);
-			world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[2], m_Transforms.m_Matrices[1].m_M[6], m_Transforms.m_Matrices[1].m_M[10]);
 		}
 		cVertexBuffer* source = p_call->m_pVertexBuffer;
+		Matrix world;
+		world.SetColumn(0, m_Transforms.m_Matrices[1].m_M[0], m_Transforms.m_Matrices[1].m_M[4], m_Transforms.m_Matrices[1].m_M[8]);
+		world.SetColumn(1, m_Transforms.m_Matrices[1].m_M[1], m_Transforms.m_Matrices[1].m_M[5], m_Transforms.m_Matrices[1].m_M[9]);
+		world.SetColumn(2, m_Transforms.m_Matrices[1].m_M[2], m_Transforms.m_Matrices[1].m_M[6], m_Transforms.m_Matrices[1].m_M[10]);
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
@@ -1218,6 +1217,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		cTexture* texture = &m_Textures[m_TextureRedirection[index]];
 		float scaleU = 1.0f / (float) texture->Width;
 		float scaleV = 1.0f / (float) texture->Height;
+		cTextureUV uv;
 		Vector dir;
 		dir.m_x = (float) sin(g_textureScrollAngle);
 		dir.m_y = 1.0f;
@@ -1228,16 +1228,13 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		if (source->Open(0, p_call->FUN_inline_GetNumVertices(), 0, 0) == 1) {
 			source->SetVertex(0);
 			for (unsigned int v = 0; v < p_call->NumVertices; v++) {
-				Vector* a = vectors;
-				vectors++;
-				float s = dir.Dot(*a);
-				Vector* b = vectors;
-				vectors++;
-				float t = dir.Dot(*b);
-				cTextureUV uv = *source->GetTextureCoord(baseSet);
+				float s = dir.Dot(*vectors++);
+				float t = dir.Dot(*vectors++);
+				uv = *source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
-				uv.U = du + uv.U;
-				uv.V = t * scaleV + uv.V;
+				float dv = t * scaleV;
+				uv.U += du;
+				uv.V += dv;
 				source->SetTextureCoord(set, uv);
 				source->SetNextVertex();
 			}
