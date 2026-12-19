@@ -1,4 +1,0 @@
-# address	old	mechanism	evidence of correctness
-# son363 2026-12-18: post-freeze header batch 3
-0x4c3540	98.45	tie: image.h inline GetMipMapData/GetRequiredMemory lose the (short) level casts; includers shift (count/id tie, family G)	fab17: lab n3.cpp a_mem vs b_mem2 identical asm for the inline itself; the cast is not in PS2 (int level)
-0x4c84c0	99.16	tie: same image.h edit; imul operand order swap in terrain2.cpp (counting/tie, no call-shape change)	same; diff = one edx/imul operand swap at 0x4c89c4

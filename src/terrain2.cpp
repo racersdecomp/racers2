@@ -135,10 +135,9 @@ void cTerrain2::InitialiseObject()
 
 		cAtomPhysics* body;
 		if (load != 0) {
-			cCollisionShell* shell = cCollisionSystem::AddTerrain(this);
+			m_pCollisionShell = cCollisionSystem::AddTerrain(this);
 			body = cObject::pPhysicsObject;
-			m_pCollisionShell = shell;
-			body->pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
+			body->pCollObject = cCollisionSystem::Add(m_pCollisionShell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -250,10 +249,9 @@ void cTerrain2::InitialiseObject()
 			CreateMipEdges();
 			CreateMip4Accels(0);
 
-			cCollisionShell* shell = cCollisionSystem::AddTerrain(this);
+			m_pCollisionShell = cCollisionSystem::AddTerrain(this);
 			body = cObject::pPhysicsObject;
-			m_pCollisionShell = shell;
-			body->pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
+			body->pCollObject = cCollisionSystem::Add(m_pCollisionShell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;

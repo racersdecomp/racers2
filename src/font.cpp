@@ -189,8 +189,9 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	float root = sqrtf(w * image.GetHeight());
 	TextureSize = FloatToInt(root);
 	int pow2 = Power2(TextureSize);
-	if (TextureSize < (pow2 >> 3) + (pow2 >> 1)) {
-		TextureSize = pow2 >> 1;
+	int half = pow2 >> 1;
+	if (TextureSize < (pow2 >> 3) + half) {
+		TextureSize = half;
 	}
 	else {
 		TextureSize = pow2;
