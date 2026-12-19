@@ -476,9 +476,9 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								int left = vb->GetNumVertices();
 								for (; left > 0; left--) {
 										float t[2];
-										cTextureUV uv;
 										t[0] = (((vb->GetVector()->x - min.x) * max.x - 0.5f) + XOffset) * Scale;
 										t[1] = (((vb->GetVector()->y - min.y) * max.y - 0.5f) + YOffset) * Scale;
+										cTextureUV uv;
 										uv.U = Right.x * t[0] + t[1] * Right.y + 0.5f;
 										uv.V = Up.x * t[0] + t[1] * Up.y + 0.5f;
 										vb->SetTextureCoord(0, uv);
