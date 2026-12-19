@@ -249,6 +249,7 @@ public:
 	unsigned int GetRealTimeInputFrame();
 	int PollInputDevices(int p_force);
 	void SetPaused(int p_paused); // PS2 name: pause / resume the game clock
+	void SetDigitalCharacteristics(eAxisReturnMode p_mode, float p_ramp, float p_return); // PS2-DECL: no PC code; sets the 0x20-0x28 trio. UNSURE-SIG
 	void StartRetry();                                  // restart the interval timer
 	void GetRetryTime(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed
 	int PollInputDevice(cController* p_record, unsigned int p_frames);
