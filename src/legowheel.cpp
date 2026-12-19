@@ -249,8 +249,7 @@ int cLegoWheel::UpdatePhysics()
 	float spin = m_SpinSpeed * m_Radius;
 	m_RollingVelocity = spinAxis;
 	m_RollingVelocity *= spin;
-	const Vector& s = m_RollingVelocity; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	rel += s;
+	rel += m_RollingVelocity;
 	float slip = -(((rel.z * normal->z) + (rel.y * normal->y)) + (rel.x * normal->x));
 	rel.AddScaled(*normal, slip);
 
