@@ -190,14 +190,17 @@ void cWaterCourse::InitialiseObject()
 				GetCurveNormal(t, edges);
 				Vector delta = edges[1];
 				delta -= edges[0];
-				delta *= 1.0f / (float) (m_Grid - 1);
+				float scale = 1.0f / (float) (m_Grid - 1);
+				delta *= scale;
 				for (int col = 0; col < m_Grid; col++) {
 					vb->SetVector(edges[0]);
 					Vector normal;
 					normal.Set(0.0f, 1.0f, 0.0f);
 					vb->SetNormal(normal);
 					vb->SetNextVertex();
-					edges[0] += delta;
+					edges[0].x = edges[0].x + delta.x;
+					edges[0].y = edges[0].y + delta.y;
+					edges[0].z = edges[0].z + delta.z;
 				}
 
 				prevT = t;

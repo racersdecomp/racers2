@@ -142,8 +142,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 						vb->Close(0);
 					}
 
-					int locked = ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0);
-					if (locked == 1) {
+					if (ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0) == 1) {
 						if (numTris > 0) {
 							for (t = 0; t < numTris; t++) {
 								faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
@@ -207,10 +206,9 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 							}
 
 							if (a == 3) {
-								// UNSURE-REF: reference local reproduces original order; author intent unverified
-								const Vector& ni = faces[i].m_normal;
-								const Vector& nj = faces[j].m_normal;
-								if (ni.x * nj.x + ni.y * nj.y + ni.z * nj.z > 0.0f) {
+								v1 = &faces[i].m_normal;
+								v2 = &faces[j].m_normal;
+								if (v1->Dot(*v2) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}

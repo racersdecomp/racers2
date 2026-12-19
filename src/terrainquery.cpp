@@ -193,7 +193,8 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	}
 
 	p_a = pos;
-	p_a.AddScaled(up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
+	// DOUBLE-PAREN: both dot products bracketed twice, like the arguments of a subtraction macro
+	p_a.AddScaled(up, (((n.Dot(verts[0]))) - ((pos.Dot(n)))) / ny);
 	n.Normalise();
 	p_b = n;
 	TerrainToWorld(terrain, &p_a, &p_b);
