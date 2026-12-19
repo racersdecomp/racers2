@@ -495,12 +495,13 @@ int scOBox::Intersect(scOBox& p_other)
 	case 0:
 	case 1:
 	case 2: {
-		p_other.FindMax(axis, &c->m_PointA);
+		Vector* point = &c->m_PointA;
+		p_other.FindMax(axis, point);
 		c->m_FeatureFlags &= 0xfffd;
 		c->m_Normal = axis;
 		c->m_DepthDir = axis;
 		c->m_Depth = depth;
-		c->m_PointA.AddScaled(c->m_Normal, -depth);
+		point->AddScaled(c->m_Normal, -depth);
 		pCollisionManager->CountContact(); // each case counts its own contact
 		break;
 	}
@@ -527,24 +528,26 @@ int scOBox::Intersect(scOBox& p_other)
 		int ia = k / 3;
 		int ib = k - ia * 3;
 		c->m_FeatureFlags &= 0xfffd;
+		Vector* n = &c->m_Normal;
+		*n = axis;
+		c->m_DepthDir = axis;
+		c->m_Depth = depth;
 		Vector pA;
 		Vector pB;
 
-		c->m_Normal = axis;
-		c->m_DepthDir = axis;
-		c->m_Depth = depth;
-		FindMin(c->m_Normal, &pA);
-		p_other.FindMax(c->m_Normal, &pB);
+		FindMin(*n, &pA);
+		p_other.FindMax(*n, &pB);
 		// Edge against edge: move the support point of this box along its edge axes[ib] until it lies in the plane
 		// through the other box's support point that contains the normal and the other edge oaxes[ia].
 		Vector cross;
-		cross.Cross(c->m_Normal, oaxes[ia]);
-		float denom = axes[ib].Dot(cross);
+		cross.Cross(*n, oaxes[ia]);
+		// UNSURE-PAREN: macro-like paren layers on all three dots (they set the x87 pseudo count of the schedule)
+		float denom = ((axes[ib].Dot(cross)));
 		if (AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c->m_PointA = pA;
-		float t = (pB.Dot(cross) - pA.Dot(cross)) / denom;
+		float t = (((pB.Dot(cross))) - ((pA.Dot(cross)))) / denom;
 		c->m_PointA.AddScaled(axes[ib], t);
 		pCollisionManager->CountContact();
 		return 1;

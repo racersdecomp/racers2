@@ -248,8 +248,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			Vector off;
 			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
-			const Quaternion& rot = *m_pOwnerRacer->GetOrientation();
-			mat = rot;
+			mat = *m_pOwnerRacer->GetOrientation();
 			off *= mat;
 			base += off;
 			m_Centre = base;
