@@ -18,13 +18,14 @@
 // gRegisterSea) are compiler-generated and not annotated.
 
 
-// Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
+// Writes one vertex at the write cursor: position, colour, texture coordinates. The caller advances the cursor.
 static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV& p_uv)
 {
 	*(Vector*) p_sea->m_pVertexCursor = p_pos;
-	*(int*) (p_sea->m_pVertexCursor + p_sea->m_ColourOffset) = *(int*) &p_sea->m_VertexColour;
-	*(cTextureUV*) (p_sea->m_pVertexCursor + p_sea->m_UvOffset) = p_uv;
-	p_sea->m_pVertexCursor += p_sea->m_VertexSize;
+	cBGRA* colour = (cBGRA*) (p_sea->m_pVertexCursor + p_sea->m_ColourOffset);
+	*colour = p_sea->m_VertexColour;
+	cTextureUV* uv = (cTextureUV*) (p_sea->m_pVertexCursor + p_sea->m_UvOffset);
+	*uv = p_uv;
 }
 
 // FUNCTION: LEGORACERS2 0x4fdd30
@@ -270,13 +271,13 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 
 	Vector pos;
 	Vector step;
-	int addVertices = grid->m_Vertices;
+	int columns = grid->m_Columns;
 	int addIndices = grid->m_Indices;
+	int addVertices = grid->m_Vertices;
 	pos.m_y = m_WaveHeight + m_Desc.m_Level;
 	pos.m_z = p_cell->m_pos.m_Z;
 	cTextureUV cellUv = p_cell->m_uv;
 	step.m_x = p_cell->m_size.m_X * grid->m_Step.m_X;
-	int columns = grid->m_Columns;
 	step.m_y = p_cell->m_size.m_Z * grid->m_Step.m_Y;
 	cellUv.U += m_TextureScroll.m_X;
 	cTextureUV uv;
@@ -302,8 +303,8 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 					uv.U = cellUv.U;
 					for (int half = 0; half < 2; half++, halfColumns++) {
 						sHMapPoint* line = &heights[half][row * stride];
-						for (column = 0; column < halfColumns; column++) {
-							float depth = pos.m_y - (float) line[column].m_Height * m_TerrainHeightScale;
+						for (column = halfColumns; column > 0; column--, line++) {
+							float depth = pos.m_y - (float) line->m_Height * m_TerrainHeightScale;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
 								m_VertexColour.Alpha = 0x40;
 							}
@@ -320,6 +321,7 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 							AddVertex(this, pos, uv);
 							pos.m_x += step.m_x;
 							uv.U += duv.U;
+							m_pVertexCursor += m_VertexSize;
 						}
 					}
 
@@ -340,6 +342,7 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 					AddVertex(this, pos, uv);
 					pos.m_x += step.m_x;
 					uv.U += duv.U;
+					m_pVertexCursor += m_VertexSize;
 				}
 
 				pos.m_z += step.m_y;
@@ -363,6 +366,7 @@ void cSea::RenderGrid(cSeaGrid* p_cell)
 				pos.m_x += step.m_x;
 				alpha += dAlpha;
 				uv.U += duv.U;
+				m_pVertexCursor += m_VertexSize;
 			}
 
 			pos.m_z += step.m_y;
