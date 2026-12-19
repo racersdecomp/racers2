@@ -940,17 +940,15 @@ void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 
 	while (i < m_Tiers[p_row].m_Count[p_dir]) {
 		if (item->m_Id == p_id) {
-			unsigned int bit = 1 << p_dir;
-
-			if (p_set != ((item->m_Mask & bit) != 0)) {
+			if (p_set != ((item->m_Mask & (1 << p_dir)) != 0)) {
 				m_Tiers[p_row].m_Active[p_dir] += step;
 			}
 
 			if (p_set) {
-				item->m_Mask |= bit;
+				item->m_Mask |= (1 << p_dir);
 			}
 			else {
-				item->m_Mask &= ~bit;
+				item->m_Mask &= ~(1 << p_dir);
 			}
 		}
 
