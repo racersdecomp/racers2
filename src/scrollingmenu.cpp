@@ -940,7 +940,16 @@ void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 
 	while (i < m_Tiers[p_row].m_Count[p_dir]) {
 		if (item->m_Id == p_id) {
-			if (p_set != ((item->m_Mask & (1 << p_dir)) != 0)) {
+			int enabled;
+
+			if (item->m_Mask & (1 << p_dir)) {
+				enabled = 1;
+			}
+			else {
+				enabled = 0;
+			}
+
+			if (p_set != enabled) {
 				m_Tiers[p_row].m_Active[p_dir] += step;
 			}
 
