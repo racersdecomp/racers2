@@ -758,10 +758,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	cPrimitiveBuffer* ib = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
-	int written = 0;
-	unsigned short* p = indices;
 	int v0 = 0;
 	int v1 = cols;
+	int written = 0;
+	unsigned short* p = indices;
 	for (a = rows >> 1; a > 0; a--) {
 		for (int i = 0; i < cols; i++) {
 			*p++ = (short) v0;
@@ -799,10 +799,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	}
 
 	ib->Open(0, 0, 1);
-	int bytes = indexCount * 2;
-	unsigned short* dest = ib->m_pCurrentIndices;
-	COPY_VARS(dest, indices, bytes, copyIndices);
-	ib->m_pCurrentIndices += indexCount;
+	ib->FUN_inline_AddIndices(indices, indexCount);
 	ib->Close(1, 1);
 	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
@@ -901,15 +898,12 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					Vector pos;
 					Vector normal;
 					cTextureUV uv;
-					void* dp = &pos;
-					COPY_VARS(dp, cursor, 0xc, copyPos);
-					cursor += 0xc;
-					void* dn = &normal;
-					COPY_VARS(dn, cursor, 0xc, copyNormal);
-					cursor += 0xc;
-					void* du = &uv;
-					COPY_VARS(du, cursor, 8, copyUv);
-					cursor += 8;
+					fmemcpy(&pos, cursor, sizeof(Vector));
+					cursor += sizeof(Vector);
+					fmemcpy(&normal, cursor, sizeof(Vector));
+					cursor += sizeof(Vector);
+					fmemcpy(&uv, cursor, sizeof(cTextureUV));
+					cursor += sizeof(cTextureUV);
 					vb->SetVector(pos);
 					vb->SetNormal(normal);
 					vb->SetTextureCoord(0, uv);
