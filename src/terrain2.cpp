@@ -64,11 +64,20 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 // line inside `new cRenderGroup`, as in the original (notes/classes/cTerrain2.md).
 static inline void FUN_inline_PadSites() {}
 
-static inline int MemA(const cObjectControl& c) { if (c.MemAlloced) { return 1; } return 0; }
+// 1 in the editor build, else 0 (UNSURE-NAME): the same test as in aitrack.cpp. The if / return body adds one value
+// number, which the index products of InitialiseObject need.
+inline int InEditor()
+{
+	if (cApplication::GetApp()->IsEditor()) {
+		return 1;
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
-	if (!MemA(GetControl())) {
+	if (!GetControl().GetMemAlloced()) {
 		sFileName path;
 		char name[0x80];
 		pRenderObject = new cRenderTerrain(this, g_emptyName);
@@ -78,7 +87,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_MaterialId);
 
 		int load = 1;
-		if (cApplication::GetApp()->IsEditor()) {
+		if (InEditor()) {
 			load = 0;
 		}
 
@@ -91,7 +100,7 @@ void cTerrain2::InitialiseObject()
 		} else {
 			int found = 1;
 			m_numTexLayers = 0;
-			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); 
+			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_numTexLayers + 1);
 				m_Dir.GetFileName(path, name);
