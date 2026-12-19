@@ -79,3 +79,16 @@ cObjectFactory::cObjectFactory(const char* p_name)
 	m_Name = String24(p_name);
 	g_objectFactoryList.Register(this);
 }
+
+// PS2 cClassRegistration::InsertSpace(char*, unsigned int, char*, unsigned int&, unsigned int), dead-stripped there and
+// uncalled here, so /OPT:REF discards it. A free function until the member declaration lands (objectfactory.h).
+// RECONSTRUCTION: the name and the parameter types are PS2's; the body and the parameter names are inferred. It makes
+// room inside init data that ConvertInitDataToNewFormat grows (p_size and p_bufferSize as there). Its memmove reference
+// is what places memmove.obj after strstr.obj and before crt0dat.obj in the original's LIBCMT pull (op233).
+void InsertSpace(char* p_at, unsigned int p_numBytes, char* p_buffer, unsigned int& p_size, unsigned int p_bufferSize)
+{
+	if (p_size + p_numBytes <= p_bufferSize) {
+		memmove(p_at + p_numBytes, p_at, p_buffer + p_size - p_at);
+		p_size += p_numBytes;
+	}
+}
