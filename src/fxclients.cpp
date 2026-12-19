@@ -102,7 +102,11 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		cBGRA col;
 		col.Red = col.Green = col.Blue = col.Alpha = FloatToInt(255.0f);
 		m_pNode->SetColour(col);
-		m_pNode->GetPosition() = m_Pos;
+		Vector& pos = m_pNode->GetPosition(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		const Vector& src = m_Pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		pos.m_x = src.m_x;
+		pos.m_y = src.m_y;
+		pos.m_z = src.m_z;
 		m_pNode->Texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 		m_pNode->Transparency = tSaturativeColour;
 		m_pNode->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
@@ -247,8 +251,15 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
-// FUNCTION: LEGORACERS2 0x4718c0
+// FUNCTION: LEGORACERS2 0x4718c0 FOLDED
 void cExplosionHotFragments::Shutdown()
+{
+	Reinitialise();
+}
+
+// Out of line in the original: the slot points at the extern body shared with cExplosionHotFragments (D39).
+// FUNCTION: LEGORACERS2 0x4718c0 FOLDED
+void cExplosionFireball::Shutdown()
 {
 	Reinitialise();
 }
@@ -430,11 +441,6 @@ static inline unsigned int FxZeroColor()
 	return *(unsigned int*) &c;
 }
 
-static inline unsigned int FxPacked(const cBGRA& p_c)
-{
-	return *(const unsigned int*) &p_c;
-}
-
 // FUNCTION: LEGORACERS2 0x471f40
 void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
 							cBGRA p_col1, cBGRA p_col2, const Vector* p_follow)
@@ -464,7 +470,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	m_pTextures = p_g;
 	cBGRA inner = p_col1;
 	cBGRA outer = p_col2;
-	if (FxPacked(inner) == FxZeroColor() && FxPacked(outer) == FxZeroColor()) {
+	if (inner.Packed() == FxZeroColor() && outer.Packed() == FxZeroColor()) {
 		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
@@ -487,8 +493,8 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 		}
 	}
 	else {
-		m_InnerColour = FxPacked(inner);
-		m_OuterColour = FxPacked(outer);
+		m_InnerColour = inner.Packed();
+		m_OuterColour = outer.Packed();
 	}
 	Update();
 }

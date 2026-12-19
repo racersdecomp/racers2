@@ -574,13 +574,11 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 // The 2-bit value of (p_x, p_y) in a row of the quad tree table; 3 = look one level down.
 inline unsigned int GetRowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
 {
-	int index = ((p_y >> p_level) << p_row->m_Log2Width) + (p_x >> p_level);
-	unsigned int bits = (p_row->m_pCells[index >> 2] >> ((index & 3) << 1)) & 3;
-	while (bits == tVisibilityMixed) {
+	// One lookup in the loop test, as in the PS2 build (a single copy of the lookup, re-entered after the step down).
+	unsigned int bits;
+	while ((bits = p_row->GetVisibility(p_x >> p_level, p_y >> p_level)) == tVisibilityMixed) {
 		p_level--;
 		p_row--;
-		index = ((p_y >> p_level) << p_row->m_Log2Width) + (p_x >> p_level);
-		bits = (p_row->m_pCells[index >> 2] >> ((index & 3) << 1)) & 3;
 	}
 	return bits;
 }

@@ -121,7 +121,7 @@ cFoyerManager::~cFoyerManager()
 {
 }
 
-// FUNCTION: LEGORACERS2 0x43a3c0
+// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
 void cFoyerManager::InitialiseObject()
 {
 	cObject::InitialiseObject();

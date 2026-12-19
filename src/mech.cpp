@@ -282,7 +282,7 @@ void cLegoMechRacer::InitModeJumping()
 	m_Mode = 8;
 }
 
-// FUNCTION: LEGORACERS2 0x446630
+// FUNCTION: LEGORACERS2 0x446630 FOLDED
 void cLegoMechRacer::SetIgnorePlayerInputs(int p_flag)
 {
 	SetIgnoreControllerInputs(p_flag);

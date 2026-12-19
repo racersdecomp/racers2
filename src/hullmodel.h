@@ -167,20 +167,28 @@ struct scTerrain {
 	scMesh m_Mesh;          // 0x04
 };
 
+// PS2 type (scAABBtree::SubdivideBox(const scAABBox&, scAABBox*)): a box as centre and half extents. SIZE 0x18
+// UNSURE-TYPE: PS2 gives the name; that the tree's 0x18 pair is one is read from the constructor code.
+struct scAABBox {
+	scAABBox() { m_Center = m_HalfExtents = Vector(0.0f, 0.0f, 0.0f); }
+
+	Vector m_Center;      // 0x00
+	Vector m_HalfExtents; // 0x0c
+};
+
+// A corner of a flat box in its plane; starts at 0, 0 (sPoint itself has the empty constructor). SIZE 0x08
+// UNSURE-NAME
+struct scFlatCorner : sPoint {
+	scFlatCorner() { Set(0, 0); }
+	scFlatCorner(float p_x, float p_y) : sPoint(p_x, p_y) {}
+};
+
 // SIZE 0x100
 // UNSURE-NAME: the data members and CollectTriangles2D / CollectTriangles3D / GetOctantMask.
 struct scAABBtree {
-	// Inline (expanded in scShape::Allocate; PS2 Vector(0,0,0) + operator=): box centre and extents zeroed, the
-	// flat-box corners cleared, then Reset.
-	scAABBtree()
-	{
-		Vector& min = m_Center; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		m_HalfExtents = min = Vector(0.0f, 0.0f, 0.0f);
-		for (int i = 0; i < 4; i++) {
-			m_FlatCorners[i].Set(0, 0);
-		}
-		Reset();
-	}
+	// Inline (expanded in scShape::Allocate). The box and the flat corners zero themselves: PS2 runs the box, the
+	// empty Vector[8] loop and the corner loop (member construction) before Reset.
+	scAABBtree() { Reset(); }
 	static scList16 TriList; // PS2 scAABBtree::TriList (.bss, 24 bytes): the triangle ids a query collects
 	char* Read(char* p_base);
 	void GetSubdivisionInfo();
@@ -230,8 +238,7 @@ struct scAABBtree {
 	unsigned short* m_pNodes; // 0x00 the packed cell tree
 	int m_numNodeWords; // 0x04 size of the tree in u16
 	scMesh m_Mesh;       // 0x08
-	Vector m_Center; // 0x18 box centre
-	Vector m_HalfExtents; // 0x24 box half extents
+	scAABBox m_Box; // 0x18 box centre and half extents
 	Vector m_Corners[8]; // 0x30 corners (the first four for a flat box)
 	int m_numCorners; // 0x90 8, or 4 for a flat box
 	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by GetSubdivisionInfo
@@ -244,7 +251,7 @@ struct scAABBtree {
 			Vector m_Max; // box maximum
 		};
 	};
-	sPoint m_FlatCorners[4]; // 0xb4 corners of a flat box in its plane
+	scFlatCorner m_FlatCorners[4]; // 0xb4 corners of a flat box in its plane
 	float m_unk0xd4[2];        // 0xd4 child offsets for one long axis
 	char m_unk0xdc[0x24];      // 0xdc
 };

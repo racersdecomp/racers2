@@ -55,27 +55,28 @@ void TakeScreenShot()
 		GetClientRect(g_appState.m_View, &client);
 		unsigned short windowWidth = GetWindowWidth(g_appState.m_View);
 		unsigned short windowHeight = GetWindowHeight(g_appState.m_View);
-		x0 = (windowWidth - client.right) / 2;
-		int bottom = client.bottom;
-		y0 = windowHeight - bottom - x0;
-		x1 = client.right - x0;
-		y1 = y0 + bottom;
-		int originX = GetWindowLeft(g_appState.m_View) & 0xffff;
-		rect.left = originX + client.left;
+		int border = (windowWidth - client.right) / 2;
+		int title = windowHeight - client.bottom - border;
+		y0 = title;
+		y1 = y0 + client.bottom;
+		x0 = border;
+		x1 = client.right - border;
+		rect.left = (unsigned short) GetWindowLeft(g_appState.m_View) + client.left;
 		rect.right = (unsigned short) GetWindowLeft(g_appState.m_View) + client.right;
 		rect.bottom = (unsigned short) GetWindowTop(g_appState.m_View) + client.bottom;
 		rect.top = (unsigned short) GetWindowTop(g_appState.m_View) + client.top;
 	}
 	else {
-		x1 = gpDisplayChars->m_Width & 0xffff;
+		int width = gpDisplayChars->m_Width;
+		int height = gpDisplayChars->m_Height;
 		y0 = 0;
-		int height = gpDisplayChars->m_Height & 0xffff;
+		y1 = (unsigned short) height;
 		x0 = 0;
+		x1 = (unsigned short) width;
 		rect.left = 0;
-		rect.right = x1;
-		rect.bottom = height;
+		rect.right = (unsigned short) width;
+		rect.bottom = (unsigned short) height;
 		rect.top = 0;
-		y1 = height;
 	}
 
 	D3DLOCKED_RECT locked;
@@ -86,12 +87,11 @@ void TakeScreenShot()
 		return;
 	}
 
-	int width = x1 - x0;
-	unsigned char* pixels = (unsigned char*) malloc((y1 * 3 - y0 * 3) * width);
+	unsigned char* pixels = (unsigned char*) malloc((y1 - y0) * 3 * (x1 - x0));
 	unsigned char* dst = pixels;
 
 	for (int y = y1 - 1; y >= y0; y--) {
-		unsigned int* src = (unsigned int*) ((char*) locked.pBits + locked.Pitch * y + x0 * 4);
+		unsigned int* src = (unsigned int*) ((char*) locked.pBits + locked.Pitch * y) + x0;
 		for (int x = x0; x < x1; x++) {
 			unsigned int pixel = *src++;
 			*(unsigned short*) dst = pixel;
@@ -103,12 +103,12 @@ void TakeScreenShot()
 	BITMAPFILEHEADER fileHeader;
 	BITMAPINFOHEADER infoHeader;
 	fileHeader.bfType = 0x4d42;
-	fileHeader.bfSize = (x1 * 3 - x0 * 3) * (y1 - y0) + 0x36;
+	fileHeader.bfSize = (x1 - x0) * 3 * (y1 - y0) + 0x36;
 	fileHeader.bfReserved1 = 0;
 	fileHeader.bfReserved2 = 0;
 	fileHeader.bfOffBits = 0x36;
 	infoHeader.biSize = 0x28;
-	infoHeader.biWidth = width;
+	infoHeader.biWidth = x1 - x0;
 	infoHeader.biHeight = y1 - y0;
 	infoHeader.biPlanes = 1;
 	infoHeader.biBitCount = 24;

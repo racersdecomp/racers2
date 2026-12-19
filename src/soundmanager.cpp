@@ -1371,3 +1371,9 @@ inline int cPS2SoundInterface::IsSuspended()
 {
 	return m_Suspended;
 }
+
+// Out of line in the original: the slot points at the extern ret-4 body (D39).
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2SoundInterface::FlushCache(int)
+{
+}

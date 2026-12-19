@@ -3,6 +3,7 @@
 
 #include "maths.h"
 #include "vec2.h"
+#include "overlayprops.h" // cTextureRect
 
 // One vertex of a 4-vertex quad primitive handed to the renderer sink (used by cWeaponOilslick and cBonusVortex),
 // 0x18 bytes. Separate from oilslick.h so bonusvortex.h does not pull in its headers.
@@ -41,6 +42,19 @@ struct sOilQuad : public sOilQuadHead {
 		m_V[1].m_Colour = p_col;
 		m_V[2].m_Colour = p_col;
 		m_V[3].m_Colour = p_col;
+	}
+	// The texture and the two corners of its uv rectangle (PS2 expands it from a cTextureRect temporary). UNSURE-NAME
+	void SetTextureRect(const cTextureRect& r)
+	{
+		m_Texture = r.Page;
+		m_V[0].m_Uv[0].m_X = r.Uv[0].U;
+		m_V[1].m_Uv[0].m_X = r.Uv[1].U;
+		m_V[2].m_Uv[0].m_X = r.Uv[0].U;
+		m_V[3].m_Uv[0].m_X = r.Uv[1].U;
+		m_V[0].m_Uv[0].m_Y = r.Uv[0].V;
+		m_V[1].m_Uv[0].m_Y = r.Uv[0].V;
+		m_V[2].m_Uv[0].m_Y = r.Uv[1].V;
+		m_V[3].m_Uv[0].m_Y = r.Uv[1].V;
 	}
 	sOilQuad() : sOilQuadHead(2), m_Flags(0) {}
 

@@ -1,0 +1,2 @@
+# son358 header batch 2 (G10 count / watch-row moves)
+0x439680	100	G10 count: SetTextureRect moved from a file-local static into sOilQuad (quadprim.h, correct form; PS2 member) removes one unit symbol; 100 -> 99.22, class tie, no code change	cmp.sh before/after; bonusvortex.cpp has no pad

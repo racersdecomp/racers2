@@ -59,28 +59,28 @@ scAABBtree::~scAABBtree()
 // FUNCTION: LEGORACERS2 0x508ee0
 void scAABBtree::GetSubdivisionInfo()
 {
-	m_Min.m_x = m_Center.m_x - m_HalfExtents.m_x;
-	m_Min.m_y = m_Center.m_y - m_HalfExtents.m_y;
-	m_Min.m_z = m_Center.m_z - m_HalfExtents.m_z;
-	m_Max.m_x = m_HalfExtents.m_x + m_Center.m_x;
-	m_Max.m_y = m_HalfExtents.m_y + m_Center.m_y;
-	m_Max.m_z = m_HalfExtents.m_z + m_Center.m_z;
+	m_Min.m_x = m_Box.m_Center.m_x - m_Box.m_HalfExtents.m_x;
+	m_Min.m_y = m_Box.m_Center.m_y - m_Box.m_HalfExtents.m_y;
+	m_Min.m_z = m_Box.m_Center.m_z - m_Box.m_HalfExtents.m_z;
+	m_Max.m_x = m_Box.m_HalfExtents.m_x + m_Box.m_Center.m_x;
+	m_Max.m_y = m_Box.m_HalfExtents.m_y + m_Box.m_Center.m_y;
+	m_Max.m_z = m_Box.m_HalfExtents.m_z + m_Box.m_Center.m_z;
 
 	float largest;
 
-	if (m_HalfExtents.m_x > m_HalfExtents.m_y) {
-		largest = m_HalfExtents.m_x;
+	if (m_Box.m_HalfExtents.m_x > m_Box.m_HalfExtents.m_y) {
+		largest = m_Box.m_HalfExtents.m_x;
 	} else {
-		largest = m_HalfExtents.m_y;
+		largest = m_Box.m_HalfExtents.m_y;
 	}
 
-	if (largest < m_HalfExtents.m_z) {
-		largest = m_HalfExtents.m_z;
+	if (largest < m_Box.m_HalfExtents.m_z) {
+		largest = m_Box.m_HalfExtents.m_z;
 	}
 
-	int longX = largest / m_HalfExtents.m_x < 6.0f;
-	int longY = largest / m_HalfExtents.m_y < 6.0f;
-	int longZ = largest / m_HalfExtents.m_z < 6.0f;
+	int longX = largest / m_Box.m_HalfExtents.m_x < 6.0f;
+	int longY = largest / m_Box.m_HalfExtents.m_y < 6.0f;
+	int longZ = largest / m_Box.m_HalfExtents.m_z < 6.0f;
 
 	m_LongAxisMask = 0;
 	m_unk0x98 = 0;
@@ -102,7 +102,7 @@ void scAABBtree::GetSubdivisionInfo()
 
 	// Each corner is assigned from a vector temporary (stack stores, then int moves). The half extents
 	// are read through a reference: the original reloads them for every component (no CSE).
-	const Vector& h = m_HalfExtents; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	const Vector& h = m_Box.m_HalfExtents; // UNSURE-REF: reference local reproduces original order; author intent unverified
 
 	switch (m_LongAxisMask) {
 	case 0:
@@ -113,10 +113,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_Corners[1] = Vector(h.m_x, -h.m_y, 0.0f);
 		m_Corners[2] = Vector(-h.m_x, h.m_y, 0.0f);
 		m_Corners[3] = Vector(h.m_x, h.m_y, 0.0f);
-		m_FlatCorners[0] = sPoint(-h.m_x, -h.m_y);
-		m_FlatCorners[1] = sPoint(h.m_x, -h.m_y);
-		m_FlatCorners[2] = sPoint(-h.m_x, h.m_y);
-		m_FlatCorners[3] = sPoint(h.m_x, h.m_y);
+		m_FlatCorners[0] = scFlatCorner(-h.m_x, -h.m_y);
+		m_FlatCorners[1] = scFlatCorner(h.m_x, -h.m_y);
+		m_FlatCorners[2] = scFlatCorner(-h.m_x, h.m_y);
+		m_FlatCorners[3] = scFlatCorner(h.m_x, h.m_y);
 		break;
 	case eLongAxisX | eLongAxisZ:
 		m_numCorners = 4;
@@ -124,10 +124,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_Corners[1] = Vector(h.m_x, 0.0f, -h.m_z);
 		m_Corners[2] = Vector(-h.m_x, 0.0f, h.m_z);
 		m_Corners[3] = Vector(h.m_x, 0.0f, h.m_z);
-		m_FlatCorners[0] = sPoint(-h.m_x, -h.m_z);
-		m_FlatCorners[1] = sPoint(h.m_x, -h.m_z);
-		m_FlatCorners[2] = sPoint(-h.m_x, h.m_z);
-		m_FlatCorners[3] = sPoint(h.m_x, h.m_z);
+		m_FlatCorners[0] = scFlatCorner(-h.m_x, -h.m_z);
+		m_FlatCorners[1] = scFlatCorner(h.m_x, -h.m_z);
+		m_FlatCorners[2] = scFlatCorner(-h.m_x, h.m_z);
+		m_FlatCorners[3] = scFlatCorner(h.m_x, h.m_z);
 		break;
 	case eLongAxisY | eLongAxisZ:
 		m_numCorners = 4;
@@ -135,10 +135,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_Corners[1] = Vector(0.0f, h.m_y, -h.m_z);
 		m_Corners[2] = Vector(0.0f, -h.m_y, h.m_z);
 		m_Corners[3] = Vector(0.0f, h.m_y, h.m_z);
-		m_FlatCorners[0] = sPoint(-h.m_y, -h.m_z);
-		m_FlatCorners[1] = sPoint(h.m_y, -h.m_z);
-		m_FlatCorners[2] = sPoint(-h.m_y, h.m_z);
-		m_FlatCorners[3] = sPoint(h.m_y, h.m_z);
+		m_FlatCorners[0] = scFlatCorner(-h.m_y, -h.m_z);
+		m_FlatCorners[1] = scFlatCorner(h.m_y, -h.m_z);
+		m_FlatCorners[2] = scFlatCorner(-h.m_y, h.m_z);
+		m_FlatCorners[3] = scFlatCorner(h.m_y, h.m_z);
 		break;
 	case eLongAxisZ:
 	case eLongAxisY:

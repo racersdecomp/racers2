@@ -86,7 +86,7 @@ public:
 	virtual void SetModifiable(int p_modifiable);            // 0x4ab9c0: sets bit 4
 	virtual void SetDirectAccess(int p_direct);              // 0x4e9fa0
 	virtual void Optimise() = 0; // pure in the original (_purecall in the vtable)
-	virtual void* GetHardwareBuffer() { return m_pBuffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
+	virtual void* GetHardwareBuffer(); // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
 
 	int CreateDeviceBuffer();
 	void ReleaseDeviceBuffer();

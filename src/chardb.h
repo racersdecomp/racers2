@@ -66,9 +66,8 @@ public:
 	void InitialiseObject(); // slot 4: 0x44cd00, load the eight lists
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; }          // slot 5: 0x403910
-	void ShutDownObject() { cObject::ShutDownObject(); } // slot 7, 0x4ba270 (shared jmp thunk; PS2 body, op126 F)
-	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	int UpdateObject(float p_time) { return 0; } // slot 6: 0x4047a0
+	void ShutDownObject(); // slot 7, 0x4ba270 (shared jmp thunk; PS2 body, op126 F)
+	int UpdateObject(float p_time); // slot 6: 0x4047a0
 	// PS2 multidef: emitted with the vtable in the Game Manager unit.
 	// FUNCTION: LEGORACERS2 0x407f30
 	virtual int GetObjectSize() { return sizeof(cBodypartManager); } // slot 20

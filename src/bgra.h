@@ -96,6 +96,9 @@ public:
 		Alpha = (Alpha * p_scale) >> 8;
 	}
 
+	// The four channels as one dword in memory order (PS2 compares / stores the colour whole). UNSURE-NAME
+	unsigned int Packed() const { return *(const unsigned int*) this; }
+
 	unsigned char Blue;
 	unsigned char Green;
 	unsigned char Red;

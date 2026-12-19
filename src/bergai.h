@@ -92,9 +92,8 @@ public:
 	virtual void TurboBoost(float p_a); // out of line empty (PS2)
 	virtual void StopPlayerMoving(int p_flag); // out of line empty (PS2)
 	virtual void KillPlayerMotion(); // out of line empty (PS2)
-	void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (shared with cLegoMechRacer)
-	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
-	void HitRacerWithWeapon(int p_a, float p_b, void* p_c) {}
+	void SetIgnorePlayerInputs(int p_flag); // VTable0x7c: 0x446630 (shared with cLegoMechRacer)
+	void HitRacerWithWeapon(int p_a, float p_b, void* p_c);
 
 	cBergBody* m_pBody;    // 0x1f4
 	cAnimMaster* m_pAnim; // 0x1f8

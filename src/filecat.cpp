@@ -397,12 +397,28 @@ int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 	return 1;
 }
 
+// 1 when the file lives inside the archive, 0 for a loose file.
+inline int cFile::IsCatFile()
+{
+	if (m_Size == -1) {
+		return 0;
+	}
+
+	return 1;
+}
+
+// Offset of the file inside the archive. UNSURE-NAME
+static inline int GetFileOffset(cFile* p_file)
+{
+	return p_file->m_Offset;
+}
+
 // FUNCTION: LEGORACERS2 0x4a2ba0
 int cFileCat::ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag)
 {
-	int pos = p_file->m_Offset + p_file->m_Pos;
+	int pos = GetFileOffset(p_file) + p_file->m_Pos;
 
-	if (p_file->m_Size == -1) {
+	if (!p_file->IsCatFile()) {
 		return p_file->InternalRead(p_buf, p_size, pos, p_flag);
 	}
 
@@ -412,14 +428,14 @@ int cFileCat::ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag)
 
 	int result = m_DataFile.InternalRead(p_buf, p_size, pos, p_flag);
 	p_file->m_Pos += p_size;
-	m_DataPos = p_file->m_Offset + p_file->m_Pos;
+	m_DataPos = GetFileOffset(p_file) + p_file->m_Pos;
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c20
 void cFileCat::CloseFile(cFile* p_file)
 {
-	if (p_file->m_Size == -1) {
+	if (!p_file->IsCatFile()) {
 		p_file->InternalCloseFile();
 	}
 }
@@ -427,7 +443,7 @@ void cFileCat::CloseFile(cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4a2c40
 int cFileCat::GetFileSize(cFile* p_file)
 {
-	if (p_file->m_Size == -1) {
+	if (!p_file->IsCatFile()) {
 		return p_file->InternalSize();
 	}
 
@@ -458,17 +474,18 @@ int cFileCat::FileExists(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4a2d20
 int cFileCat::SeekCurrent(cFile* p_file, int p_delta)
 {
-	if (p_file->m_Size == -1) {
+	if (!p_file->IsCatFile()) {
 		return p_file->InternalSeekCurrent(p_delta);
 	}
 
-	int pos = p_file->m_Pos + p_delta + p_file->m_Offset;
+	int pos = p_delta + (GetFileOffset(p_file) + p_file->m_Pos);
 	if (pos != m_DataPos && m_DataFile.m_Compressed == 0) {
 		m_DataFile.Seek(pos);
 	}
 
-	int newPos = p_file->m_Pos += p_delta;
-	m_DataPos = newPos + p_file->m_Offset;
+	int newPos = p_file->m_Pos + p_delta;
+	p_file->m_Pos += p_delta;
+	m_DataPos = GetFileOffset(p_file) + p_file->m_Pos;
 	return newPos;
 }
 

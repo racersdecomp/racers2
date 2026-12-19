@@ -49,7 +49,7 @@ public:
 	void Render();                    // 0x471280
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void RenderDirectly(void* p_a) {}
-	void Shutdown() { Reinitialise(); }     // identical to cExplosionHotFragments::Shutdown: folded at 0x4718c0
+	void Shutdown();     // identical to cExplosionHotFragments::Shutdown: folded at 0x4718c0
 	void Reinitialise();                    // 0x471190
 
 	// Start the effect at p_pos: it lasts p_frames frames of p_speed milliseconds each and loops

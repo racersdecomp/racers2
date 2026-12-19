@@ -45,7 +45,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void SaveConfigFile() {}                       // 0x04: save settings
 	virtual ~cApplication() {}                                 // 0x08
-	virtual float GetVersionNumber() const { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
+	virtual float GetVersionNumber() const;        // 0x0c: 0x4ba130 (folded return-0.0f body)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void DisplayStatus(const char* p_format, ...) const {} // 0x10 PS2 cApplication::DisplayStatus(char*,...) const
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
