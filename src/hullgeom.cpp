@@ -113,8 +113,8 @@ Vector scShape::GetPmin() const
 		Vector corner;
 		scAABBtree* hull = m_pTree;
 		if (hull) {
-			Vector extent = hull->m_Center;
-			extent -= hull->m_HalfExtents;
+			Vector extent = hull->m_Box.m_Center;
+			extent -= hull->m_Box.m_HalfExtents;
 			corner = extent;
 			GetMinVector(min, corner);
 		}
@@ -148,8 +148,8 @@ Vector scShape::GetPmax() const
 		Vector corner;
 		scAABBtree* hull = m_pTree;
 		if (hull) {
-			Vector extent = hull->m_Center;
-			extent += hull->m_HalfExtents;
+			Vector extent = hull->m_Box.m_Center;
+			extent += hull->m_Box.m_HalfExtents;
 			corner = extent;
 			GetMaxVector(max, corner);
 		}

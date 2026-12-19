@@ -99,7 +99,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 
 	switch (m_LongAxisMask) {
 	case eLongAxisX: {
-		float c = m_Center.m_x;
+		float c = m_Box.m_Center.m_x;
 		float hi = p_max.m_x;
 		float lo = p_min.m_x;
 		if (*m_pNodes == 0) {
@@ -122,7 +122,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		return 1;
 	}
 	case eLongAxisY: {
-		float c = m_Center.m_y;
+		float c = m_Box.m_Center.m_y;
 		float hi = p_max.m_y;
 		float lo = p_min.m_y;
 		if (*m_pNodes == 0) {
@@ -145,7 +145,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		return 1;
 	}
 	case eLongAxisZ: {
-		float c = m_Center.m_y;
+		float c = m_Box.m_Center.m_y;
 		// UNSURE-INIT (KILLED-DEF-KEY)
 		float lo = 0.0f, hi = p_max.m_z;
 		lo = p_min.m_z;
@@ -169,17 +169,17 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		return 1;
 	}
 	case eLongAxisX | eLongAxisY:
-		if (CollectTriangles2D(minX, minY, maxX, maxY, m_Center.m_x, m_Center.m_y)) {
+		if (CollectTriangles2D(minX, minY, maxX, maxY, m_Box.m_Center.m_x, m_Box.m_Center.m_y)) {
 			break;
 		}
 		return 0;
 	case eLongAxisX | eLongAxisZ:
-		if (CollectTriangles2D(minX, minZ, maxX, maxZ, m_Center.m_x, m_Center.m_z)) {
+		if (CollectTriangles2D(minX, minZ, maxX, maxZ, m_Box.m_Center.m_x, m_Box.m_Center.m_z)) {
 			break;
 		}
 		return 0;
 	case eLongAxisY | eLongAxisZ:
-		if (CollectTriangles2D(minY, minZ, maxY, maxZ, m_Center.m_y, m_Center.m_z)) {
+		if (CollectTriangles2D(minY, minZ, maxY, maxZ, m_Box.m_Center.m_y, m_Box.m_Center.m_z)) {
 			break;
 		}
 		return 0;
@@ -269,7 +269,7 @@ int scAABBtree::CollectTriangles3D(float p_minx, float p_miny, float p_minz, flo
 		return 1;
 	}
 
-	StackSpace3D.Reset(m_Center.m_x, m_Center.m_y, m_Center.m_z);
+	StackSpace3D.Reset(m_Box.m_Center.m_x, m_Box.m_Center.m_y, m_Box.m_Center.m_z);
 
 	sNodeEntry* e8;
 	e8 = StackSpace3D.m_pCur;

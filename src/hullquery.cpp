@@ -109,7 +109,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 		return;
 	}
 
-	RayStackSpace.Reset(m_Center.m_x, m_Center.m_y, m_Center.m_z);
+	RayStackSpace.Reset(m_Box.m_Center.m_x, m_Box.m_Center.m_y, m_Box.m_Center.m_z);
 
 	// e follows the queue's current entry (carried round the loop from the pop); the body also
 	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
@@ -163,7 +163,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 // FUNCTION: LEGORACERS2 0x50b380
 void scAABBtree::FindBranchScale(float p_scale, Vector& p_out) const
 {
-	const Vector* v = &m_HalfExtents;
+	const Vector* v = &m_Box.m_HalfExtents;
 	switch (m_LongAxisMask) {
 	case 0:
 		p_out = *v;
