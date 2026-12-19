@@ -307,54 +307,50 @@ Quaternion& Quaternion::operator*=(const Quaternion& p_other)
 // FUNCTION: LEGORACERS2 0x4a55f0
 Quaternion& Quaternion::operator=(const Matrix& p_m)
 {
-	const float(*m)[3] = p_m.m;
-	float trace = m[0][0];
-	trace += m[1][1] + m[2][2];
+	float trace = p_m.Get(0) + p_m.Get(4) + p_m.Get(8);
 	if (trace >= 0.0f) {
 		float s = sqrtf(trace + 1.0f);
 		R = s * 0.5f;
 		s = 0.5f / s;
-		V.x = (m[2][1] - m[1][2]) * s;
-		V.y = (m[0][2] - m[2][0]) * s;
-		V.z = (m[1][0] - m[0][1]) * s;
+		V.x = (p_m.Get(7) - p_m.Get(5)) * s;
+		V.y = (p_m.Get(2) - p_m.Get(6)) * s;
+		V.z = (p_m.Get(3) - p_m.Get(1)) * s;
 	}
 	else {
 		int i = 0;
-		float m00 = m[0][0];
-		float m11 = m[1][1];
-		if (m11 > m00) {
+		if (p_m.Get(4) > p_m.Get(0)) {
 			i = 1;
 		}
-		if (((m[2][2])) > ((m[i][i]))) { // paren layers: operand load order of the original compare
+		if (p_m.Get(8) > p_m.Get(i * 4)) {
 			i = 2;
 		}
 
 		switch (i) {
 		case 0: {
-			float s = sqrtf((m[0][0]) - (m[1][1] + m[2][2]) + 1.0f);
+			float s = sqrtf(p_m.Get(0) - (p_m.Get(4) + p_m.Get(8)) + 1.0f);
 			V.x = s * 0.5f;
 			s = 0.5f / s;
-			V.y = (m[1][0] + m[0][1]) * s;
-			V.z = (m[2][0] + m[0][2]) * s;
-			R = (m[2][1] - m[1][2]) * s;
+			V.y = (p_m.Get(3) + p_m.Get(1)) * s;
+			V.z = (p_m.Get(6) + p_m.Get(2)) * s;
+			R = (p_m.Get(7) - p_m.Get(5)) * s;
 			break;
 		}
 		case 1: {
-			float s = sqrtf((m[1][1]) - (m[0][0] + m[2][2]) + 1.0f);
+			float s = sqrtf(p_m.Get(4) - (p_m.Get(0) + p_m.Get(8)) + 1.0f);
 			V.y = s * 0.5f;
 			s = 0.5f / s;
-			V.z = (m[2][1] + m[1][2]) * s;
-			V.x = (m[1][0] + m[0][1]) * s;
-			R = (m[0][2] - m[2][0]) * s;
+			V.z = (p_m.Get(7) + p_m.Get(5)) * s;
+			V.x = (p_m.Get(3) + p_m.Get(1)) * s;
+			R = (p_m.Get(2) - p_m.Get(6)) * s;
 			break;
 		}
 		case 2: {
-			float s = sqrtf((p_m.m[2][2]) - (p_m.m[0][0] + p_m.m[1][1]) + 1.0f);
+			float s = sqrtf(p_m.Get(8) - (p_m.Get(0) + p_m.Get(4)) + 1.0f);
 			V.z = s * 0.5f;
 			s = 0.5f / s;
-			V.x = (p_m.m[2][0] + p_m.m[0][2]) * s;
-			V.y = (p_m.m[2][1] + p_m.m[1][2]) * s;
-			R = (p_m.m[1][0] - p_m.m[0][1]) * s;
+			V.x = (p_m.Get(6) + p_m.Get(2)) * s;
+			V.y = (p_m.Get(7) + p_m.Get(5)) * s;
+			R = (p_m.Get(3) - p_m.Get(1)) * s;
 			break;
 		}
 		}

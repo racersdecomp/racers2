@@ -185,37 +185,24 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 	case 2:
 	case 4: {
 		int axis = mask == 1 ? 0 : (mask != 2) + 1;
-		float sgn;
 		const Vector* axes = m_Axis;
-		if (rel.z * axes[axis].z + rel.y * axes[axis].y + rel.x * axes[axis].x > 0.0f) {
+		float sgn;
+		if (axes[axis].Dot(rel) > 0.0f) {
 			sgn = -1.0f;
 		}
 		else {
 			sgn = 1.0f;
 		}
-		float* depth = &pen[axis];
-		c->m_Depth = *depth;
-		Vector* n0 = &c->m_Normal;
-		*n0 = axes[axis];
-		Vector* n1 = &c->m_DepthDir;
-		n0->x = sgn * n0->x;
-		n0->y = sgn * n0->y;
-		n0->z = sgn * n0->z;
-		*n1 = *n0;
+		c->m_Depth = pen[axis];
+		c->m_Normal = axes[axis];
+		c->m_Normal *= sgn;
+		c->m_DepthDir = c->m_Normal;
 		c->m_PointA = p_sphere.m_Centre;
 		c->m_FeatureFlags &= 0xfffd;
-		float r = radius - *depth;
-		c->m_PointA.x = r * n0->x + c->m_PointA.x;
-		c->m_PointA.y = r * n0->y + c->m_PointA.y;
-		c->m_PointA.z = r * n0->z + c->m_PointA.z;
+		c->m_PointA.AddScaled(c->m_Normal, radius - pen[axis]);
 		if (p_flag != 0) {
-			float d = c->m_Depth;
-			c->m_PointA.x = d * n1->x + c->m_PointA.x;
-			c->m_PointA.y = d * n1->y + c->m_PointA.y;
-			c->m_PointA.z = d * n1->z + c->m_PointA.z;
-			n0->x = n0->x * -1.0f;
-			n0->y = n0->y * -1.0f;
-			n0->z = n0->z * -1.0f;
+			c->m_PointA.AddScaled(c->m_DepthDir, c->m_Depth);
+			c->m_Normal *= -1.0f;
 			c->m_DepthDir = c->m_Normal;
 		}
 		pCollisionManager->CountContact(); // PS2: each case counts its own contact (two inline copies, op47)
@@ -226,56 +213,35 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 	case 6:
 	case 7: {
 		// outside an edge or a corner: push out along the offset from the nearest point
-		float vx = 0.0f;
-		rel.y = 0.0f;
-		rel.z = 0.0f;
+		Vector v(0.0f, 0.0f, 0.0f);
 		if (mask & 1) {
-			float s = SignBit(dist[0]) ? radius - pen[0] : -(radius - pen[0]);
-			vx = s * m_Axis[0].x;
-			rel.y = s * m_Axis[0].y;
-			rel.z = s * m_Axis[0].z;
+			float s = SignBit(dist[0]) ? (radius - pen[0]) : -(radius - pen[0]);
+			v.Set(s * m_Axis[0].x, s * m_Axis[0].y, s * m_Axis[0].z);
 		}
 		if (mask & 2) {
-			float s = SignBit(dist[1]) ? radius - pen[1] : -(radius - pen[1]);
-			vx = s * m_Axis[1].x + vx;
-			rel.y = s * m_Axis[1].y + rel.y;
-			rel.z = s * m_Axis[1].z + rel.z;
+			float s = SignBit(dist[1]) ? (radius - pen[1]) : -(radius - pen[1]);
+			v.AddScaled(m_Axis[1], s);
 		}
 		if (mask & 4) {
-			float s = SignBit(dist[2]) ? radius - pen[2] : -(radius - pen[2]);
-			vx = s * m_Axis[2].x + vx;
-			rel.y = s * m_Axis[2].y + rel.y;
-			rel.z = s * m_Axis[2].z + rel.z;
+			float s = SignBit(dist[2]) ? (radius - pen[2]) : -(radius - pen[2]);
+			v.AddScaled(m_Axis[2], s);
 		}
-		float lenSq = (rel.z * rel.z + rel.y * rel.y) + vx * vx;
+		float lenSq = v.GetLengthSquared();
 		if (lenSq > p_sphere.m_RadiusSq) {
 			return 0;
 		}
 		float len = sqrtf(lenSq);
-		float inv = 1.0f / len;
-		rel.x = vx * inv;
-		rel.y *= inv;
-		rel.z *= inv;
-		Vector* n0 = &c->m_Normal;
-		*n0 = rel;
+		v.SetScaled(v, 1.0f / len);
 		float depth = radius - len;
 		c->m_Depth = depth;
-		Vector* n1 = &c->m_DepthDir;
-		*n1 = rel;
+		c->m_Normal = v;
+		c->m_DepthDir = v;
 		c->m_PointA = p_sphere.m_Centre;
-		float r = radius;
-		r -= depth;
-		c->m_PointA.x = r * n1->x + c->m_PointA.x;
-		c->m_PointA.y = r * n1->y + c->m_PointA.y;
-		c->m_PointA.z = r * n1->z + c->m_PointA.z;
+		c->m_PointA.AddScaled(c->m_DepthDir, radius - c->m_Depth);
 		c->m_FeatureFlags &= 0xfffd;
 		if (p_flag != 0) {
-			c->m_PointA.x = depth * n1->x + c->m_PointA.x;
-			c->m_PointA.y = depth * n1->y + c->m_PointA.y;
-			c->m_PointA.z = depth * n1->z + c->m_PointA.z;
-			n0->x = n0->x * -1.0f;
-			n0->y = n0->y * -1.0f;
-			n0->z = n0->z * -1.0f;
+			c->m_PointA.AddScaled(c->m_DepthDir, c->m_Depth);
+			c->m_Normal *= -1.0f;
 			c->m_DepthDir = c->m_Normal;
 		}
 		pCollisionManager->CountContact();
@@ -502,30 +468,26 @@ int scOBox::Intersect(scOBox& p_other)
 	Vector axis;
 	float depth;
 	int index;
-	Vector* n;
 
 	if (FindMinBoxOverlap(p_other, rel, axis, depth, index) == 0) {
 		return 0;
 	}
+	// Both axis tables are named once here; the edge case below indexes them.
+	Vector* oaxes = p_other.m_Axis;
+	Vector* axes = m_Axis;
 
 	cCollisionInfo* c = &pCollisionManager->m_Contacts[pCollisionManager->m_Count];
 	switch (index) {
 	case 0:
 	case 1:
 	case 2: {
-		// op54 ID-SHIFT (G111 realised as named locals): point / dir / back are 3 user symbols first referenced before
-		// `n`, giving n id&7 = 0 - the X16 tie with the cross product's index-address temp then loads oaxes[ia] first
-		// as the original (98.08 -> 98.85; same score as 3 dead pads at the top).
-		Vector* point = &c->m_PointA;
-		const Vector* dir = &axis;
-		p_other.FindMax(*dir, point);
+		p_other.FindMax(axis, &c->m_PointA);
 		c->m_FeatureFlags &= 0xfffd;
 		c->m_Normal = axis;
 		c->m_DepthDir = axis;
 		c->m_Depth = depth;
-		float back = -depth;
-		c->m_PointA.AddScaled(c->m_Normal, back); // PS2: AddScaled through the stored normal
-		pCollisionManager->CountContact(); // PS2: each case counts its own contact (three inline copies, op47)
+		c->m_PointA.AddScaled(c->m_Normal, -depth);
+		pCollisionManager->CountContact(); // each case counts its own contact
 		break;
 	}
 	case 3:
@@ -551,31 +513,24 @@ int scOBox::Intersect(scOBox& p_other)
 		int ia = k / 3;
 		int ib = k - ia * 3;
 		c->m_FeatureFlags &= 0xfffd;
-		n = &c->m_Normal;
 		Vector pA;
 		Vector pB;
 
-		*n = axis;
+		c->m_Normal = axis;
 		c->m_DepthDir = axis;
 		c->m_Depth = depth;
-		FindMin(*n, &pA);
-		p_other.FindMax(*n, &pB);
-		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
-		// displacement (`lea r,[i+i*2]; [p+r*4+0x10]`); a named element pointer `&m_axis[i]` folds it into the index.
-		// Both locals declared together: the cross product's fmul operand order (X16 temp ids) follows.
-		Vector* oaxes = p_other.m_Axis;
-		Vector* axes = m_Axis;
-		float cx = oaxes[ia].y * n->x - oaxes[ia].x * n->y;
-		float cy = n->y * oaxes[ia].z - oaxes[ia].y * n->z;
-		float cz = oaxes[ia].x * n->z - oaxes[ia].z * n->x;
-		float denom = axes[ib].x * cy + axes[ib].y * cz + axes[ib].z * cx;
+		FindMin(c->m_Normal, &pA);
+		p_other.FindMax(c->m_Normal, &pB);
+		// Edge against edge: move the support point of this box along its edge axes[ib] until it lies in the plane
+		// through the other box's support point that contains the normal and the other edge oaxes[ia].
+		Vector cross;
+		cross.Cross(c->m_Normal, oaxes[ia]);
+		float denom = axes[ib].Dot(cross);
 		if (AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c->m_PointA = pA;
-		// op59: PS2 scOBox::Intersect: the dots are written out x, y, z with the point (and the axis) as the first
-		// operand, pB.c - pA.c then the divide; no Vector dot inline exists on PS2. cx/cy/cz = (n x o).z/.x/.y.
-		float t = ((pB.x * cy + pB.y * cz + pB.z * cx) - (pA.x * cy + pA.y * cz + pA.z * cx)) / denom;
+		float t = (pB.Dot(cross) - pA.Dot(cross)) / denom;
 		c->m_PointA.AddScaled(axes[ib], t);
 		pCollisionManager->CountContact();
 		return 1;

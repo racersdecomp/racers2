@@ -16,18 +16,31 @@ cRenderObject::~cRenderObject()
 {
 }
 
-// Rebuilds m_bounds from the model's box: in Initialise and after a position or rotation change. Initialise calls it
-// too (op92): its charged IL is what leaves CalculateCircular too little budget for Vector::Max (call 0x43f200).
-inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src)
+// Whether a model is loaded. The if / return body matters: it adds a value number in Initialise that a plain comparison
+// does not (matching rule I104).
+// UNSURE-NAME: no PS2 symbol
+inline int HasModel(const cRenderObject* p_object)
+{
+	if (p_object->pModel) {
+		return 1;
+	}
+
+	return 0;
+}
+
+// Places a model's box in the world: turns and moves the corners of p_src, then recomputes centre, radius and shape.
+// Used by Initialise and after a position or rotation change.
+// UNSURE-NAME: no PS2 symbol (MW expands it at all three sites)
+inline void TransformBounds(const Vector& p_pos, const Quaternion& p_rot, const cBoundingBox* p_src, cBoundingBox* p_bounds)
 {
 	Vector* corner = p_bounds->Corners;
 	Matrix matrix;
-	matrix = Rot;
+	matrix = p_rot;
 	const Vector* from = p_src->Corners;
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
 		*corner *= matrix;
-		*corner += Pos;
+		*corner += p_pos;
 	}
 
 	p_bounds->Centre = p_bounds->Corners[6];
@@ -42,7 +55,7 @@ inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingB
 // FUNCTION: LEGORACERS2 0x4a9880
 void cRenderObject::Initialise()
 {
-	if (pModel == 0 && Name.Name[0]) {
+	if (!HasModel(this) && Name.Name[0]) {
 		cModel* model = cModel::Read(Name.Name, 1, Flags & 1, 0);
 		pModel = model;
 
@@ -58,9 +71,8 @@ void cRenderObject::Initialise()
 		}
 
 		if (model->pBoundingBox) {
-			cBoundingBox* bounds = new cBoundingBox;
-			pBounds = bounds;
-			UpdateBounds(bounds, model->pBoundingBox);
+			pBounds = new cBoundingBox;
+			TransformBounds(Pos, Rot, model->pBoundingBox, pBounds);
 		}
 	}
 }
@@ -79,12 +91,12 @@ void cRenderObject::ShutDown()
 	}
 
 	if (Flags & 1) {
-		if (pModel) {
+		if (HasModel(this)) {
 			delete pModel;
 			pModel = 0;
 		}
 	}
-	else if (pModel) {
+	else if (HasModel(this)) {
 		ModelTracker.DeleteModel(pModel);
 		pModel = 0;
 	}
@@ -93,7 +105,7 @@ void cRenderObject::ShutDown()
 // FUNCTION: LEGORACERS2 0x4a9bd0
 void cRenderObject::Render()
 {
-	if (pModel) {
+	if (HasModel(this)) {
 		float distance = Dist;
 		ProjectedRadius = gpRenderer->FUN_inline_Size(distance, pModel->Radius);
 		cModel* model = pModel;
@@ -119,7 +131,7 @@ void cRenderObject::Render()
 // FUNCTION: LEGORACERS2 0x4a9cb0
 void cRenderObject::RenderShadow()
 {
-	if (pModel) {
+	if (HasModel(this)) {
 		float dist = Dist;
 		ProjectedRadius = gpRenderer->FUN_inline_Size(dist, pModel->Radius);
 		if (Bit1 == 1 && ProjectedRadius > 0.026666667f) {
@@ -150,7 +162,7 @@ void cRenderObject::SetPosition(const Vector& p_pos)
 
 	if (bounds) {
 		cBoundingBox* src = pModel->pBoundingBox;
-		UpdateBounds(bounds, src);
+		TransformBounds(Pos, Rot, src, bounds);
 	}
 }
 
@@ -162,7 +174,7 @@ void cRenderObject::SetOrientation(const Quaternion& p_rot)
 
 	if (bounds) {
 		cBoundingBox* src = pModel->pBoundingBox;
-		UpdateBounds(bounds, src);
+		TransformBounds(Pos, Rot, src, bounds);
 	}
 }
 
@@ -171,7 +183,7 @@ void cRenderObject::SetShadowable(int p_a, char* p_b, int p_c)
 {
 	Flags = (Flags & ~2) | ((p_a & 1) << 1);
 
-	if (pModel) {
+	if (HasModel(this)) {
 		pModel->SetShadowable(p_a, p_b, p_c);
 	}
 }

@@ -437,22 +437,18 @@ void cWorldSnow::SetupParticles()
 		int i = 0;
 		if ((m_numFlakes & ~1) > 0) {
 			do {
-				cParticle* node = *flake;
-				GetRandomVelocity(&node->GetVelocity());
+				GetRandomVelocity(&(*flake)->GetVelocity());
 				(*flake)->Colour = color;
 				(*flake)->Transparency = tAdditiveColour;
 				float z = GetRandomPos();
 				float y = GetRandomPos();
 				float x = GetRandomPos();
-				node = *flake;
-				node->GetPosition() = m_Pos;
+				(*flake)->GetPosition() = m_Pos;
+				(*flake)->FUN_inline_SetSize(0.5f, 0.5f);
+				(*flake)->MaxSize = 0.04f;
+				(*flake)->GetPosition() += Vector(x, y, z);
+				(*flake)->Texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 				flake++;
-				node = flake[-1];
-				node->XSize = 0.5f;
-				node->YSize = 0.5f;
-				flake[-1]->MaxSize = 0.04f;
-				flake[-1]->GetPosition() += Vector(x, y, z);
-				flake[-1]->Texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}
