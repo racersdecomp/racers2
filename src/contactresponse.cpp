@@ -5,7 +5,7 @@
 
 #include "maths.h"
 
-// Compilation unit 0x4fc030 - 0x4fc750 (0x4fc050 and 0x4fc1f0 are not decompiled yet). Starts with
+// Compilation unit 0x4fc030 - 0x4fc750. Starts with
 // the compiler-generated initialiser of this unit's DOUBLE_PI (0x6f99cc) at 0x4fc030 / 0x4fc040.
 
 // GLOBAL: LEGORACERS2 0x533b9c
@@ -14,12 +14,11 @@ const float g_unk0x533b9c = 0.06666667f;
 // GLOBAL: LEGORACERS2 0x537234
 const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
-// The unit's inline vector helpers. The cross product by value stores z, x, y; the dot product sums
-// ((z + y) + x). op65: the in-place cross is Vector::Cross (out-of-line copy 0x4d5be0); the by-value cross clears
-// its result first and the dot's sum is not Vector::Dot's, so no Vector member reproduces these two (open).
+// The approach-speed dot: the products carry no brackets here, unlike Vector::Dot's. Every cross product below is
+// Vector::Cross on a local; the last one (rj) is past the inline budget and is called (0x4d5be0) (op238).
 static inline float ImpulseDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	return (p_a.z * p_b.z + p_a.y * p_b.y) + p_a.x * p_b.x;
+	return p_a.x * p_b.x + p_a.y * p_b.y + p_a.z * p_b.z;
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
@@ -31,19 +30,20 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 	Vector zero(0.0f, 0.0f, 0.0f);
 	p_body.m_LinearImpulse = zero;
 	p_body.m_AngularImpulse = zero;
-	cCollisionInfo* c = &p_contact;
-	float dot = ImpulseDot(c->m_Normal, c->m_RelVel);
+	float dot = ImpulseDot(p_contact.m_Normal, p_contact.m_RelVel);
 	if (dot < 0.0f) {
-		float t = -(dot * (1.0f + p_body.m_CoR));
+		float scale = 1.0f + p_body.m_CoR;
+		float t = -(dot * scale);
 		Vector r;
 		Vector u;
-		u = r.Cross(c->m_PointA, c->m_Normal);
+		u = r.Cross(p_contact.m_PointA, p_contact.m_Normal);
 		u *= *p_body.m_pInvInertia;
-		r.Cross(u, c->m_PointA);
-		float k = t / ((r.Dot(c->m_Normal)) + p_body.m_invMass);
-		p_body.m_LinearImpulse = c->m_Normal;
+		r.Cross(u, p_contact.m_PointA);
+		float spin = p_contact.m_Normal.Dot(r);
+		float k = t / (spin + p_body.m_invMass);
+		p_body.m_LinearImpulse = p_contact.m_Normal;
 		p_body.m_LinearImpulse *= k;
-		p_body.m_AngularImpulse.Cross(c->m_PointA, p_body.m_LinearImpulse);
+		p_body.m_AngularImpulse.Cross(p_contact.m_PointA, p_body.m_LinearImpulse);
 	}
 }
 
@@ -62,17 +62,21 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 	cCollisionInfo* c = &p_contact;
 	float dot = ImpulseDot(c->m_Normal, c->m_RelVel);
 	if (dot < 0.0f) {
-		float t = -(dot * (1.0f + (p_a.m_CoR * p_b.m_CoR)));
+		float restitution = p_a.m_CoR * p_b.m_CoR;
+		float t = -(dot * (1.0f + restitution));
 		Vector r;
 		Vector u;
-		u = r.Cross(c->m_PointA, c->m_Normal);
+		Vector w;
+		r.Cross(c->m_PointA, c->m_Normal);
+		u = r;
 		u *= *p_a.m_pInvInertia;
-		r.Cross(u, c->m_PointA);
-		float termA = (r.Dot(c->m_Normal)) + p_a.m_invMass;
-		u = r.Cross(c->m_PointB, c->m_Normal);
+		w.Cross(u, c->m_PointA);
+		float termA = (w.Dot(c->m_Normal)) + p_a.m_invMass;
+		r.Cross(c->m_PointB, c->m_Normal);
+		u = r;
 		u *= *p_b.m_pInvInertia;
-		r.Cross(u, c->m_PointB);
-		float termB = (r.Dot(c->m_Normal)) + p_b.m_invMass;
+		w.Cross(u, c->m_PointB);
+		float termB = (w.Dot(c->m_Normal)) + p_b.m_invMass;
 		float k = t / (termA + termB);
 
 		Vector j = c->m_Normal;
