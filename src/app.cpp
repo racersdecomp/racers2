@@ -719,6 +719,16 @@ extern unsigned int ___xi_a;
 // GLOBAL: LEGORACERS2 0x53df00
 extern unsigned int ___xi_z;
 
+// CRT data operands of __initstdio (the $CRT_C_Initializer(2) entry): our PDB names them, the
+// original has no PDB, so name them at the original's addresses (read from the original's code).
+// GLOBAL: LEGORACERS2 0x703a40
+extern unsigned int __nstream;
+// GLOBAL: LEGORACERS2 0x702a28
+extern unsigned int ___piob;
+// the loop bound is &_iob[_IOB_ENTRIES]; the PDB names that address __sys_errlist
+// GLOBAL: LEGORACERS2 0x551158
+extern unsigned int __sys_errlist;
+
 // LIBRARY: LEGORACERS2 0x51b1b3
 // __exit
 
