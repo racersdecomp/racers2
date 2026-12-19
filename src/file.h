@@ -63,7 +63,17 @@ public:
 	BOOL m_Compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
 	void ChangeFileExtension(const char*, const char*); // PS2 (no PC body; return type assumed)
 	int GetToEndOfFile(); // PS2 (no PC body; return type assumed)
-	int IsCatFile(); // PS2 (no PC body; return type assumed)
+	// 1 when the file lives inside the archive, 0 for a loose file (PS2 declaration; return type assumed).
+	int IsCatFile()
+	{
+		if (m_Size == -1) {
+			return 0;
+		}
+
+		return 1;
+	}
+	// Offset of the file inside the archive. UNSURE-NAME
+	int GetFileOffset() const { return m_Offset; }
 };
 
 // One record of Compress.Inf
