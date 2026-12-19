@@ -341,7 +341,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	m_pOwnerRacer->GetControlData(0);
 
-	if (m_pOwnerRacer->m_RacerControl != tRacerControlHuman) {
+	if (m_pOwnerRacer->GetRacerControl() != tRacerControlHuman) {
 		device = 0;
 	} else {
 		cController* record = gpControlInterface->GetController(m_pOwnerRacer, 0, 0, 1);

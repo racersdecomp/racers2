@@ -580,7 +580,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 						}
 						else {
 							for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
-								if (gpRaceData->m_pRacer[i]->m_RacerControl == tRacerControlNetwork) {
+								if (gpRaceData->m_pRacer[i]->GetRacerControl() == tRacerControlNetwork) {
 									gpRaceData->m_pRacer[i]->SetRacerControl(tRacerControlComputer);
 								}
 							}
