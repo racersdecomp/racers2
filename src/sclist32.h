@@ -206,7 +206,7 @@ public:
 	int CanCollide(scNodePtr* p_a, scNodePtr* p_b); // PS2 name (scXSpanList / scZSpanList)
 	int GetIndex(scNodePtr* p_node);                  // 0x507d00
 
-	scInfoList* m_owner; // 0x10
+	scInfoList* m_pOwner; // 0x10
 };
 
 // Entries sorted by m_minX.

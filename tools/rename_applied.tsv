@@ -6532,3 +6532,4 @@ e:op206	hullmodel.h:scTriangle::m_d	m_D
 e:op206	vizshapes.h:vzPhysics::m_translation	m_Translation
 e:op206	vizshapes.h:vzPhysics::m_rotation	m_Rotation
 e:op206	vizshapes.h:vzPhysics::m_scale	m_Scale
+e:son363	sclist32.h:cAxisList::m_owner	m_pOwner

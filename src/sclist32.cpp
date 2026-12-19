@@ -184,7 +184,7 @@ scPartitionerInfo* scTestList::GetEntry(int p_index)
 // FUNCTION: LEGORACERS2 0x507be0
 scXSpanList::scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool) : cAxisList(p_pool)
 {
-	m_owner = p_owner;
+	m_pOwner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x507c10
@@ -220,7 +220,7 @@ int scZSpanList::Remove(scNodePtr* p_node)
 // FUNCTION: LEGORACERS2 0x507cb0
 scZSpanList::scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool) : cAxisList(p_pool)
 {
-	m_owner = p_owner;
+	m_pOwner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x507ce0
@@ -432,7 +432,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_pOwner;
+			*out++ = m_pOwner->GetCollisionObject(GetIndex(node))->m_pOwner;
 		}
 	}
 
@@ -458,7 +458,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_pOwner;
+			*out++ = m_pOwner->GetCollisionObject(GetIndex(node))->m_pOwner;
 		}
 	}
 
