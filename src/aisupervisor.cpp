@@ -698,15 +698,15 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
 	Vector want;
-	want.x = back * forward.x;
-	float tmp_fy = forward.y;
-	want.y = tmp_fy * back;
-	want.z = back * forward.z;
+	float tmp_fy = forward.y; // UNSURE-FORM: named only for the operand order of the y product
+	want.Set(back * forward.x, tmp_fy * back, back * forward.z);
 	want.AddScaled(up, raise);
 	want += pos;
 	Vector offset = want;
+	// Snap puts the eye at the wanted place; otherwise the eye follows it and is kept within range of the target.
 	if (snap != 0) {
 		m_SnapCamera = 0;
+		current = want;
 	}
 	else {
 		offset -= current;
@@ -730,9 +730,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		}
 		current = pos;
 		current += rel;
-		offset = current;
 	}
-	want = offset;
+	want = current;
 	p_camera->PointAtThereFromHere(want, pos, lift);
 	*prev = *p_camera->GetPos();
 	if ((m_RacerFlags & 0x100) != 0) {
