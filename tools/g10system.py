@@ -619,6 +619,8 @@ def cmd_resolve_pads(rows, dry):
         if had is None:
             print('%-18s %s SKIP: no extern line under the UNIT-COUNT-PAD tag' % (fn, addr))
             continue
+        if head.endswith('\r\n'):    # keep the file's CRLF: a LF-only pad line leaves the integrator dirty after a land
+            nl = [l[:-1].rstrip('\r') + '\r\n' if l.endswith('\n') else l for l in nl]
         open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='').write(''.join(nl))
         cols[3] = '%d symbols (resolve-pads; was %d)' % (new, old)
         tsv[trow[0]] = '\t'.join(cols)
