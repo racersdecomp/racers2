@@ -223,6 +223,8 @@ def main():
             print('pool shifts change the code but none raises the score (changed at %s).' % ','.join('%+d' % k for k in chg))
         else:
             print('NOT an absolute-id tie: no pool shift changes the function.')
+            print('  (op232: not a proof. The shift moves ids 32 at a time; two keys a few ids apart can skip the 0x10000 wrap at'
+                  ' every step, 0x4d9b70. Check the [hash] compares of tiepredict --temps.)')
 
 
 if __name__ == '__main__':
