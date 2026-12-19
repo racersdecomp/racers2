@@ -993,12 +993,11 @@ void cCarBuilderManager::BuildScrollingMenu()
 				m_MenuB.AddItem(desc, mask);
 			}
 
-			int n = last - first + 1;
-			for (first = 0; first < 8; first++, n++) {
-				sBrickCreationWrapper* save = &gpGameData->m_GarageCars[world * 8 + first];
-				MakePreBuiltCarMenuItem(n, first + 0x25, save, desc);
+			for (i = 0; i < 8; i++) {
+				sBrickCreationWrapper* save = &gpGameData->m_GarageCars[world * 8 + i];
+				MakePreBuiltCarMenuItem(last - first + 1 + i, i + 0x25, save, desc);
 				m_MenuB.AddItem(desc, mask);
-				MakeGarageCarMenuItem(first, save, desc);
+				MakeGarageCarMenuItem(i, save, desc);
 				m_MenuB.AddItem(desc, mask);
 			}
 		}

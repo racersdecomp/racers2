@@ -1333,11 +1333,11 @@ void cHUD::UpdateCPArrow(float p_time)
 				axis.y = -axis.y;
 				axis.z = -axis.z;
 			}
-			alignment = (view.z * axis.z + view.y * axis.y) + view.x * axis.x;
+			alignment = view.x * axis.x + view.y * axis.y + view.z * axis.z;
 		}
 		else {
 			limit = 0.65f;
-			alignment = (view.z * delta.z + view.y * delta.y) + view.x * delta.x;
+			alignment = view.x * delta.x + view.y * delta.y + view.z * delta.z;
 		}
 		if (alignment < limit) {
 			wanted = tHUDArrowAtCar;
@@ -1405,7 +1405,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		forward = delta;
 		offset *= along;
 		forward -= offset;
-		if ((forward.x * forward.x + forward.z * forward.z) + forward.y * forward.y > 0.001f) {
+		if (forward.GetLengthSquared() > 0.001f) {
 			forward.Normalise();
 		}
 		else {
@@ -1512,9 +1512,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		Matrix bobMatrix;
 		bobMatrix = rotation;
 		offset *= bobMatrix;
-		arrowPos.x = offset.x + arrowPos.x;
-		arrowPos.y = offset.y + arrowPos.y;
-		arrowPos.z = offset.z + arrowPos.z;
+		arrowPos += offset;
 	}
 	pCPArrow->SetPos(arrowPos);
 	pCPArrow->SetRot(rotation);
