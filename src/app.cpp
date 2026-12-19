@@ -712,6 +712,13 @@ int cLegoRacer2Application::IsNTSCBuild()
 // LIBRARY: LEGORACERS2 0x51b175
 // __cinit
 
+// GLOBAL: LEGORACERS2 0x53dee8
+extern unsigned int ___xc_z;
+// GLOBAL: LEGORACERS2 0x53deec
+extern unsigned int ___xi_a;
+// GLOBAL: LEGORACERS2 0x53df00
+extern unsigned int ___xi_z;
+
 // LIBRARY: LEGORACERS2 0x51b1b3
 // __exit
 
@@ -735,6 +742,12 @@ int cLegoRacer2Application::IsNTSCBuild()
 
 // LIBRARY: LEGORACERS2 0x51d0a3
 // __rttospopde
+
+// LIBRARY: LEGORACERS2 0x51d169
+// __rttosnpopde
+
+// LIBRARY: LEGORACERS2 0x51d173
+// __rtchsifneg
 
 // LIBRARY: LEGORACERS2 0x51d268
 // __checkTOS_withFB
@@ -1322,7 +1335,7 @@ extern long double __piby2;
 // ??1CD3DXCodecDXT@@UAE@XZ
 
 // LIBRARY: LEGORACERS2 0x52be81
-// ??1CD3DXCodec_YUY2@@UAE@XZ
+// ??1CD3DXCodec_UYVY@@UAE@XZ
 
 // LIBRARY: LEGORACERS2 0x52be86
 // ??1CD3DXCodec_DXT1@@UAE@XZ
