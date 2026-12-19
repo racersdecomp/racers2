@@ -153,6 +153,15 @@ inline void SetBodyRecord(cPhysicsCollInfo* p_r, Vector* p_lin, Vector* p_ang, f
 }
 
 
+// The body's veto on the collision (UNSURE-NAME). The if/return body is what the original's temp numbering shows.
+inline int PreventsImpulse(cMobilePhysics* p_body, cCollisionInfo* p_contact)
+{
+	if (p_body->PreventCollisionImpulse(p_contact)) {
+		return 1;
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 {
@@ -162,12 +171,13 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 
 	int count = pCollisionSystem->FindCollision(p_out);
 	cCollisionInfo* contacts = p_out;
-	int i;
+	cMobilePhysics* a;
+	cMobilePhysics* b;
 	if (count > 0) {
-		for (i = count; i != 0; i--, contacts++) {
+		for (int i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_Objects[0];
-			cMobilePhysics* b = (cMobilePhysics*) c->m_Objects[1];
+			a = (cMobilePhysics*) c->m_Objects[0];
+			b = (cMobilePhysics*) c->m_Objects[1];
 			if (!a->IsMobile(1)) {
 				c->SwapObjects(0, a, b);
 				b = a;
@@ -191,10 +201,10 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 			break;
 		}
 
-		for (i = count; i != 0; i--, contacts++) {
+		for (int i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_Objects[0];
-			cMobilePhysics* b = (cMobilePhysics*) c->m_Objects[1];
+			a = (cMobilePhysics*) c->m_Objects[0];
+			b = (cMobilePhysics*) c->m_Objects[1];
 
 			// velocity of the contact point on a, minus that on b
 			c->m_RelVel.Cross(a->w, c->m_PointA);
@@ -220,10 +230,10 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 			}
 
 			int veto = 0;
-			if (a->PreventCollisionImpulse(c)) {
+			if (PreventsImpulse(a, c)) {
 				veto = 1;
 			}
-			if (b->PreventCollisionImpulse(c)) {
+			if (PreventsImpulse(b, c)) {
 				veto = 1;
 			}
 			if (veto) {
@@ -246,9 +256,7 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyB);
 							b->P += bodyB.m_LinearImpulse;
-							b->L.x = bodyB.m_AngularImpulse.x + b->L.x;
-							b->L.y = bodyB.m_AngularImpulse.y + b->L.y;
-							b->L.z = bodyB.m_AngularImpulse.z + b->L.z;
+							b->L += bodyB.m_AngularImpulse;
 							b->UpdateVelAndw();
 						}
 						else {
@@ -267,12 +275,8 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 						a->CollisionCallBack(c, bodyA);
 					}
 
-					a->P.x = bodyA.m_LinearImpulse.x + a->P.x;
-					a->P.y = bodyA.m_LinearImpulse.y + a->P.y;
-					a->P.z = bodyA.m_LinearImpulse.z + a->P.z;
-					a->L.x = bodyA.m_AngularImpulse.x + a->L.x;
-					a->L.y = bodyA.m_AngularImpulse.y + a->L.y;
-					a->L.z = bodyA.m_AngularImpulse.z + a->L.z;
+					a->P += bodyA.m_LinearImpulse;
+					a->L += bodyA.m_AngularImpulse;
 					a->UpdateVelAndw();
 
 					a->pOwner->GetControl().SetPhysicsSleep(0);
