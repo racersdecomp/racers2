@@ -746,6 +746,9 @@ extern unsigned int ___xi_z;
 // LIBRARY: LEGORACERS2 0x51d169
 // __rttosnpopde
 
+// LIBRARY: LEGORACERS2 0x51d173
+// __rtchsifneg
+
 // LIBRARY: LEGORACERS2 0x51d268
 // __checkTOS_withFB
 
