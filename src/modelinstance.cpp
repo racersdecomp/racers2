@@ -16,15 +16,6 @@ cRenderObject::~cRenderObject()
 {
 }
 
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void AddToBounds(Vector* p_this, const Vector* p_other) // HELPER-FIT
-{
-	float x = p_this->m_x;
-	p_this->m_x = x + p_other->m_x;
-	p_this->m_y += p_other->m_y;
-	p_this->m_z += p_other->m_z;
-}
-
 // Rebuilds m_bounds from the model's box: in Initialise and after a position or rotation change. Initialise calls it
 // too (op92): its charged IL is what leaves CalculateCircular too little budget for Vector::Max (call 0x43f200).
 inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src)
@@ -36,7 +27,7 @@ inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingB
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
 		*corner *= matrix;
-		AddToBounds(corner, &Pos);
+		*corner += Pos;
 	}
 
 	p_bounds->Centre = p_bounds->Corners[6];
@@ -67,7 +58,8 @@ void cRenderObject::Initialise()
 		}
 
 		if (model->pBoundingBox) {
-			cBoundingBox* bounds = pBounds = new cBoundingBox;
+			cBoundingBox* bounds = new cBoundingBox;
+			pBounds = bounds;
 			UpdateBounds(bounds, model->pBoundingBox);
 		}
 	}
