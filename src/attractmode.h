@@ -19,9 +19,9 @@ class cDemoManager : public cObject {
 public:
 	cDemoManager();
 	virtual ~cDemoManager();
-	void InitialiseObject() { cObject::InitialiseObject(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
+	void InitialiseObject();  // slot 4, 0x43a3c0 (shared jmp thunk)
 	virtual int UpdateObject(float p_dt);               // VTable0x18: slot 6, 0x406b30
-	void ShutDownObject() { cObject::ShutDownObject(); }  // slot 7, 0x4ba270 (shared jmp thunk)
+	void ShutDownObject();  // slot 7, 0x4ba270 (shared jmp thunk)
 
 	int StateCountdown(float p_dt);  // state 1: count down the timer
 	int StateActive(float p_dt);  // state 2: show or hide the prompt

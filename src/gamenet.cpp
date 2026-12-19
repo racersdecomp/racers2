@@ -801,3 +801,9 @@ void cNetworkControl::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
+// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
+void cNetworkControl::InitialiseObject()
+{
+	cObject::InitialiseObject();
+}
+

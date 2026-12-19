@@ -150,3 +150,16 @@ void cDemoManager::ResetTimer()
 {
 	m_Timer = g_attractDelay;
 }
+
+// Out of line in the original: the slots point at the shared extern thunk groups (D39).
+// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
+void cDemoManager::InitialiseObject()
+{
+	cObject::InitialiseObject();
+}
+
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cDemoManager::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}

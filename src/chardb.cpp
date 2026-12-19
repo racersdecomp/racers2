@@ -504,3 +504,16 @@ void cBodypartManager::TrashAllTheThingsThatNeedTrashing()
 	}
 	ClearHeadCache();
 }
+
+// Out of line in the original: the slots point at the extern fold groups (D39).
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cBodypartManager::UpdateObject(float p_time)
+{
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cBodypartManager::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}
