@@ -72,6 +72,12 @@ PIECE_MADE = 0x10703c88  # FUN_10703ba0: piece record of an aggregate (esi = rec
 SYM_FREE = 0x10706247    # FUN_10706247: records of a symbol go back to the free list (ecx = first; chain at +0xc)
 IL_SITES = {0x1071567e: 'param(first)', 0x10715618: 'param', 0x10714d21: 'local'}
 TEMP_MADE = 0x10707ec6   # inside FUN_10707ebc right after the temp symbol record is taken (eax = record, +0x1c = id)
+# --sums (op226): the n-ary operand list of a commutative node before / after the key sort, and the list the tree
+# linearizer FUN_1070e114 folds left-deep (((t0 op t1) op t2) op t3). register = the node that owns the list.
+SUM_PRE = {0x1070d8f7: 'ebp', 0x1070da85: 'ebx'}
+SUM_LIN = {0x1070e18e: 'ebx'}
+SUM_N = 5                # operands dumped per list
+SUM_D = 17               # dumps per operand
 WHERE = {0x107115dc: 'walk', 0x10711250: 'walk:operand-load', 0x10711676: 'stores', 0x10708c77: 'stores'}
 OPS = {0x16d: '+', 0x16e: '-', 0x16f: '*', 0x14c: 'load', 0x15b: 'store', 0x15d: 'value'}
 
@@ -294,6 +300,77 @@ def ids_line(addr, ds, cur, show):
                 cur[:28], rec[7], 'field', nm(ds[2]), rec[9], rec[8], tn, ds[1][7], when))
 
 
+def sum_tokens(reg):
+    """debugger tokens for one n-ary list: the node, then per operand: the operand, its definition tree (a temp leaf
+    whose symbol +0x14 points to the tree), and kid 1 / kid 2 of the product (node, base node, base symbol, leaf symbol
+    is not needed) read through either form."""
+    out = ['%s+0:12' % reg, 'esp+0:12']
+    op = '[%s+0x18]' % reg
+    for _ in range(SUM_N):
+        tree = '[[%s+0x14]+0x14]' % op
+        out += [op + '+0:12', tree + '+0:12']
+        for t in (op, tree):
+            k = '[%s+0x18]' % t
+            for kid in (k, '[%s+0]' % k):
+                out.append(kid + '+0:12')
+                out.append('[[%s+0x28]+0x14]+0:8' % kid)
+        out.append('[%s+0x14]+0:8' % op)
+        k = '[[%s+0x18]+0x18]' % tree                    # factors under a paren wrapper (op162) of the product
+        for kid in (k, '[%s+0]' % k):
+            out += [kid + '+0:12', '[[%s+0x28]+0x14]+0:8' % kid, '[%s+0x14]+0:8' % kid]
+        op = '[%s+0]' % op
+    return out
+
+
+def sum_line(addr, ds, cur, temps, minops):
+    """--sums: one block per n-ary commutative list"""
+    if len(ds) < 2 + SUM_D * SUM_N or len(ds[0]) < 12:
+        return
+    node = ds[0]
+    terms = []
+    for i in range(SUM_N):
+        o = ds[2 + SUM_D * i:2 + SUM_D * (i + 1)]
+        n = o[0]
+        if not n[1] and not n[2]:
+            break
+
+        def kid(k, bs, ls=()):
+            if k[2] & 0xff in (1, 2) and len(ls) > 7 and ls[7]:
+                tmp = (ls[1] & 0xff) == 3
+                return '%s#%x%s {%08x}' % ('t' if tmp else 'sym', ls[7], '=#%d' % temps[ls[7]][0] if tmp and ls[7] in temps
+                                           else '' if tmp else '(%s)' % LIVE.get(ls[7], '?'), k[3])
+            if k[2] & 0xff != 6 or len(bs) < 8 or not bs[7]:
+                return 'op%x k%d {%08x}' % (k[1], k[2] & 0xff, k[3])
+            tmp = (bs[1] & 0xff) == 3
+            disp = k[9] - (1 << 32) if k[9] & 0x80000000 else k[9]
+            t = '[%s#%x%s%+#x]' % ('tmp' if tmp else 'sym', bs[7], '' if tmp else '(%s)' % LIVE.get(bs[7], '?'), disp)
+            if tmp and bs[7] in temps:
+                t += '=#%d' % temps[bs[7]][0]
+            return '%s {%08x}' % (t, k[3])
+        kind = n[2] & 0xff
+        if 1 << (kind & 31) & 0xffe == 0:                # expression node in place
+            txt = '%s(%s, %s)' % (OPS.get(n[1], 'op%x' % n[1]), kid(o[2], o[3]), kid(o[4], o[5]))
+        elif kind in (1, 2) and o[10][5] and 0x145 <= o[1][1] < 0x200:    # leaf temp with a definition tree (+0x14)
+            txt = '%s<-%s(%s, %s)' % ('t#%x' % o[10][7], OPS.get(o[1][1], 'op%x' % o[1][1]), kid(o[6], o[7]),
+                                      kid(o[8], o[9]))
+            if o[1][1] == 0x162 and len(o[6]) > 2 and o[6][1] in OPS:
+                txt = 't#%x<-(%s(%s, %s))' % (o[10][7], OPS[o[6][1]], kid(*o[11:14]), kid(*o[14:17]))
+            if o[10][7] in temps:
+                txt = '#%d ' % temps[o[10][7]][0] + txt
+        else:
+            txt = '%s' % ('leaf#%x' % o[10][7] if len(o[10]) > 7 else '?')
+        terms.append((n[3], txt))
+        if not n[0]:
+            break
+    if len(terms) < minops or node[1] not in (0x16d, 0x16f):
+        return
+    what = 'linearize (left-deep)' if addr in SUM_LIN else 'pre-sort (keys of this round)'
+    print('%-28s SUM %s%s type %04x %s ret %x' % (cur[:28], '' if temps else 'pre-opt ', OPS.get(node[1], '?'), node[2] >> 16, what,
+                                                next((w for w in ds[1] if 0x10700000 <= w < 0x107b0000), 0)))
+    for i, (k, t) in enumerate(terms):
+        print('    t%d %08x  %s' % (i, k, t))
+
+
 def flip_hint(a, b):
     """a, b = (form, kind, id) of two same-shape operands: which number decides."""
     if not a or not b:
@@ -324,6 +401,10 @@ def main():
                     help='raw debugger token for the comparator breakpoint (tiepredict_dbg.c syntax), e.g. '
                          '`s0=edx@4896 w=s0+0xc=1c008` = save the edx node at hit 4896 and force its key at every later '
                          'hit (node-sticky force; imulorder.py)')
+    ap.add_argument('--sums', type=int, nargs='?', const=3, default=0, metavar='MINOPS',
+                    help='dump every n-ary + / * list of MINOPS (default 3) or more operands: each term with its full key '
+                         'and the keys of its two factors, before the sort and as folded left-deep (op226, '
+                         'vc6_numbering.md 12)')
     ap.add_argument('--hits-shape', action='store_true',
                     help='with --hits: also record the hits of post-optimizer SHAPE compares between two memory operands '
                          '(an RMW `x = [p+d] OP x` with d != 0: the [p+d] address is a height-1 tree; imulorder.py --shape)')
@@ -361,7 +442,9 @@ def main():
         ('%x esi+0:12 edi+0:16 [edi+0x18]+0:10 esp+0:40\n'
          '%x esi+0:12 edi+0:12 [[edi+0]+0x18]+0:10 esp+0:40\n'
          '%x ecx+0:12 [ecx+0xc]+0:12 [[ecx+0xc]+0xc]+0:12 [[[ecx+0xc]+0xc]+0xc]+0:12 esp+0:12\n'
-         % (SYM_MADE, PIECE_MADE, SYM_FREE) if a.ids else ''))
+         % (SYM_MADE, PIECE_MADE, SYM_FREE) if a.ids or a.sums else '') +
+        ''.join('%x %s\n' % (ad, ' '.join(sum_tokens(rg)))
+                for ad, rg in list(SUM_PRE.items()) + list(SUM_LIN.items()) if a.sums))
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log
@@ -396,6 +479,9 @@ def main():
                 continue
         if addr in (SYM_MADE, PIECE_MADE, SYM_FREE):
             ids_line(addr, ds, cur, a.ids and not a.quiet)
+            continue
+        if addr in SUM_PRE or addr in SUM_LIN:
+            sum_line(addr, ds, cur, temps, a.sums)
             continue
         if addr == VN_INSERT:
             regs = dict(x.split('=') for x in head[3:] if '=' in x)

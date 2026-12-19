@@ -125,8 +125,8 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	if (!CalculateDirections(p_pos, p_dir, side, delta)) {
 		return 0;
 	}
-	float len = delta.GetLengthSquared();
-	float t = MADD(FDIV(sqrtf(len), TrackWidth), p_skid->GetTextureAspectRatio(), TextureCoord);
+	float dist = delta.GetLength();
+	float t = dist / TrackWidth * p_skid->GetTextureAspectRatio() + TextureCoord;
 	p_quad.m_Pos[0] = Position[0];
 	p_quad.m_Pos[1] = Position[1];
 	p_quad.m_Pos[2] = p_pos;
