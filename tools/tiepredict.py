@@ -13,6 +13,13 @@ and hash16 of a memory operand [base+disp] is (disp + op - 0x145 + 0x100 * hash(
 hash(user symbol) = id << 5 and hash(optimizer temp) = id << 6 - so between two same-shape memory operands only the
 base symbols' ids MOD 8 (user symbols: params, locals, inline-expansion symbols) or MOD 4 (optimizer temps) decide.
 
+The tool READS each key from c2 at the compare; it does not compute one, so no formula here can be wrong. How c2 builds
+the key (matching_rules I111, FUN_1070da9a): height = the first child's; a later child that is higher gives its height + 1,
+an equal one + 1, a lower one nothing; tuple kind 0x0e adds 7, kind 0x12 adds 5. count (8 bits) = 1 + the children's
+counts, a constant leaf 0. The index register is not hashed. hash16 of an n-ary node = op - 0x145 + sum(key16(child i) << i),
+children in sorted order: a product of two fields a*b (a first) ranks by 32*id(a) + 64*id(b), which WRAPS when
+id(a) + 2*id(b) passes 0x800. So a uniform id shift can reorder the TERMS of a dot without touching any pair (op231).
+
 This tool compiles the unit with the build's real cl.exe and flags under a breakpoint logger (no source change) and
 prints, per function, every operand compare: both keys decoded, the operands (kind, displacement, base symbol and its
 id), the order c2 chose, and for hash-decided compares what id change would flip it. Pick the function with --fn
