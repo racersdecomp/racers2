@@ -21,6 +21,20 @@ cEffectWind::cEffectWind()
 	m_TimeBeforeChange = 0;
 }
 
+// A value in [0, p_scale) from the cosmetic stream (same value as cRandqfloat::GetScaledRand). The generator is the
+// last argument, so the wrapper is fetched before the scale is read. UNSURE-NAME
+inline float WindScaledRand(float p_scale, cRandqfloat* p_stream)
+{
+	return (p_stream->FUN_inline_Next() - 1.0f) * p_scale;
+}
+
+// A value in [-p_scale, p_scale). UNSURE-NAME
+inline float WindSignedRand(float p_scale)
+{
+	float r = 2.0f * WindScaledRand(p_scale, &cRandom::GetRandomWrapper()->m_Float1);
+	return r - p_scale;
+}
+
 // FUNCTION: LEGORACERS2 0x47b260
 void cEffectWind::Update()
 {
@@ -28,9 +42,9 @@ void cEffectWind::Update()
 	m_TimeBeforeChange = m_TimeBeforeChange - cAtomPhysics::PhysicsDeltaTime;
 	if (m_TimeBeforeChange <= 0.0f) {
 		float range = (0.01f * m_Strength) * cAtomPhysics::PhysicsDeltaTime;
-		float gx = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_SignedScale(2.0f * range);
-		float gy = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_SignedScale(range);
-		float gz = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_SignedScale(2.0f * range);
+		float gx = WindSignedRand(2.0f * range);
+		float gy = WindSignedRand(range);
+		float gz = WindSignedRand(2.0f * range);
 		Vector gust(gx, gy, gz);
 		m_WindDelta = gust;
 		m_TimeBeforeChange = FUN_inline_NonCriticalScaled(m_Swirl) + 0.3f;
