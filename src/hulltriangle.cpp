@@ -697,8 +697,8 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 	float c0 = AbsBits(ny * A0->y + (nz * A0->z + nx * A0->x));
 	float c1 = AbsBits(nz * A1->z + (ny * A1->y + nx * A1->x));
 	float c2 = AbsBits(nz * A2->z + (ny * A2->y + nx * A2->x));
-	p_out->m_Radius = ((p_box.m_Half.x * c0) + (p_box.m_Half.z * c2)) + (p_box.m_Half.y * c1);
-	p_out->m_Min = d - (nz * p_box.m_Centre.z + (nx * p_box.m_Centre.x + ny * p_box.m_Centre.y));
+	p_out->m_Radius = (p_box.m_Half.x * c0) + (p_box.m_Half.y * c1) + (p_box.m_Half.z * c2);
+	p_out->m_Min = d - (((nx * p_box.m_Centre.x) + (ny * p_box.m_Centre.y)) + (nz * p_box.m_Centre.z));
 	if (AbsBits(p_out->m_Min) > p_out->m_Radius) {
 		return 1;
 	}
@@ -738,11 +738,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	float e02z = p2->z - bz;
 	Vector rel(bx - p_box.m_Centre.x, by - p_box.m_Centre.y, bz - p_box.m_Centre.z);
 
-	// UNSURE-REF: reference local reproduces original order; author intent unverified (x term first, as in the
-	// original).
-	const Vector& a0 = *A0;
-	float e01a0 = (e01y * a0.y + e01x * a0.x) + e01z * a0.z;
-	float e02a0 = (e02y * a0.y + e02x * a0.x) + e02z * a0.z;
+	float e01a0 = (e01y * A0->y + e01x * A0->x) + e01z * A0->z;
+	float e02a0 = (e02y * A0->y + e02x * A0->x) + e02z * A0->z;
 	if (p_out->BoxAxis(A0, p_box.m_Half.x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
