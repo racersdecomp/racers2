@@ -428,6 +428,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static float YOffset = 0.0f;
 
 	if (p_mode == tMaterialCallbackDraw) {
+		cTextureUV uv; // UNSURE-SCOPE: opened before the vertex buffer is read
 		cModel* model = gpRenderer->pLastRenderObject->pModel;
 		int groups = model->NumDetailLevels;
 		char name[] = "PORTAL";
@@ -435,8 +436,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 			cRenderGroup* mesh = model->pDetailLevels[i].pRenderGroups;
 			int count = model->pDetailLevels[i].NumRenderGroups;
 			for (; count > 0; count--) {
-						cMaterial* material = gpRenderer->GetMaterial(mesh->Material);
-						if (material != 0 && strcmp(material->m_AnimName, name) == 0) {
+						p_material = gpRenderer->GetMaterial(mesh->Material); // UNSURE-FORM: parameter reused
+						if (p_material != 0 && strcmp(p_material->m_AnimName, name) == 0) {
 							cVertexBuffer* vb = mesh->pVertexBuffer;
 							mesh->Effects.m_Word |= 0x20;
 							if (vb->Open(0, 0, 0, 0) == 1) {
@@ -473,12 +474,11 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								max.x = 1.0f / max.x;
 								max.y = 1.0f / max.y;
 								vb->SetVertex(0);
-								int left = vb->GetNumVertices();
-								for (; left > 0; left--) {
+								n = vb->GetNumVertices();
+								for (; n > 0; n--) {
 										float t[2];
 										t[0] = (((vb->GetVector()->x - min.x) * max.x - 0.5f) + XOffset) * Scale;
 										t[1] = (((vb->GetVector()->y - min.y) * max.y - 0.5f) + YOffset) * Scale;
-										cTextureUV uv;
 										uv.U = Right.x * t[0] + t[1] * Right.y + 0.5f;
 										uv.V = Up.x * t[0] + t[1] * Up.y + 0.5f;
 										vb->SetTextureCoord(0, uv);
