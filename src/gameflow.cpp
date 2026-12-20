@@ -1,7 +1,3 @@
-// UNIT-COUNT-PAD: 10 symbols; the file-context tie (G10) of StartFrontEnd 0x4297d0, which only moves with symbols added
-// before the headers (tools/header_pads.tsv). SetRaceData 0x428650 depends on the same count.
-extern int g_tempGameFlowPad0, g_tempGameFlowPad1, g_tempGameFlowPad2, g_tempGameFlowPad3, g_tempGameFlowPad4, g_tempGameFlowPad5, g_tempGameFlowPad6, g_tempGameFlowPad7, g_tempGameFlowPad8, g_tempGameFlowPad9;
-
 #include "speedconv.h"
 #include "display.h"
 #include "window.h"
@@ -890,38 +886,36 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 	pMenuBoxManager->Update(p_time);
 }
 
-// The save image is read through sGameData / sSaveData views (PS2 CopyDataToSaveToBuffer / CopyLoadedDataFromBuffer
-// assign those types). UNSURE-FORM: view pointers as locals here vs a cast at each use is not evidenced (G10 count).
+// The save image is read through sGameData / sSaveData casts directly (PS2 CopyDataToSaveToBuffer /
+// CopyLoadedDataFromBuffer assign those types; casting per use also sets SetRaceData's symbol band without a pad).
 // FUNCTION: LEGORACERS2 0x428540
 void cSecondaryManager::CopyDataToSaveToBuffer()
 {
-	sGameData* gameData = (sGameData*) LoadSaveDataBuffer;
-	sSaveData* storyData = (sSaveData*) (gameData + 1);
-	*gameData = *gpGameData;
-	*storyData = gTheGameManager.pStoryManager->m_Backup;
-	gameData->m_CheckSum = CalculateCheckSum(gameData, 0x7fb8);
-	storyData->m_CheckSum = CalculateCheckSum(storyData, 0x1e30);
+	*((sGameData*) LoadSaveDataBuffer) = *gpGameData;
+	*((sSaveData*) ((sGameData*) LoadSaveDataBuffer + 1)) = gTheGameManager.pStoryManager->m_Backup;
+	((sGameData*) LoadSaveDataBuffer)->m_CheckSum = CalculateCheckSum(LoadSaveDataBuffer, 0x7fb8);
+	((sSaveData*) ((sGameData*) LoadSaveDataBuffer + 1))->m_CheckSum =
+		CalculateCheckSum((sGameData*) LoadSaveDataBuffer + 1, 0x1e30);
 }
 
 // FUNCTION: LEGORACERS2 0x4285a0
 int cSecondaryManager::CopyLoadedDataFromBuffer()
 {
-	sGameData* gameData = (sGameData*) LoadSaveDataBuffer;
-	sSaveData* storyData = (sSaveData*) (gameData + 1);
-	if (gameData->m_MagicNumber != 0xf00cf00c) {
+	if (((sGameData*) LoadSaveDataBuffer)->m_MagicNumber != 0xf00cf00c) {
 		return 0;
 	}
 
-	if (gameData->m_CheckSum != CalculateCheckSum(gameData, 0x7fb8)) {
+	if (((sGameData*) LoadSaveDataBuffer)->m_CheckSum != CalculateCheckSum(LoadSaveDataBuffer, 0x7fb8)) {
 		return 0;
 	}
 
-	*gpGameData = *gameData;
-	if (storyData->m_CheckSum != CalculateCheckSum(storyData, 0x1e30)) {
+	*gpGameData = *((sGameData*) LoadSaveDataBuffer);
+	if (((sSaveData*) ((sGameData*) LoadSaveDataBuffer + 1))->m_CheckSum !=
+		CalculateCheckSum((sGameData*) LoadSaveDataBuffer + 1, 0x1e30)) {
 		return 0;
 	}
 
-	return gTheGameManager.pStoryManager->SetLoadedStoryData(storyData);
+	return gTheGameManager.pStoryManager->SetLoadedStoryData((sSaveData*) ((sGameData*) LoadSaveDataBuffer + 1));
 }
 
 // FUNCTION: LEGORACERS2 0x428620
@@ -975,14 +969,16 @@ void cSecondaryManager::SetRaceData()
 {
 	int humans;
 	int i;
+	// Cached manager pointer (used at foyer, controllers and story) keeps pControllers[i] in strength-reduction round 3.
+	cGameManager* gm = &gTheGameManager;
 	if (HasCommandLineSwitch("/foyer")) {
 		gpRaceData->RaceType = tRaceTypeFoyer;
-		GfFoyer()->m_ExploreRequested = 0;
+		gm->pFoyerManager->m_ExploreRequested = 0;
 	}
 
 	if (HasCommandLineSwitch("/explore")) {
 		gpRaceData->RaceType = tRaceTypeFoyer;
-		GfFoyer()->m_ExploreRequested = 1;
+		gm->pFoyerManager->m_ExploreRequested = 1;
 	}
 
 	if (gpRaceData->GameType == tGameTypeSplitScreen) {
@@ -1087,13 +1083,14 @@ void cSecondaryManager::SetRaceData()
 
 	int pad = 0;
 	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
-		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman && pad < 2) {
-			gpRaceData->RacerData[i].ForceFeedback = gpGameData->m_RumbleOn[pad];
-			gpGameData->m_ControllerMappings[pad].MapController(gTheGameManager.pControllers[i]);
+		sInitRacerData* racer = &gpRaceData->RacerData[i];
+		if (racer->ControlType == tRacerControlHuman && pad < 2) {
+			racer->ForceFeedback = gpGameData->m_RumbleOn[pad];
+			gpGameData->m_ControllerMappings[pad].MapController(gm->pControllers[i]);
 			pad++;
 		}
 		else {
-			gpRaceData->RacerData[i].ForceFeedback = 0;
+			racer->ForceFeedback = 0;
 		}
 	}
 
@@ -1118,7 +1115,7 @@ void cSecondaryManager::SetRaceData()
 		sInitRacerData* player = &gpRaceData->RacerData[i];
 		if (player->ControlType == tRacerControlHuman) {
 			if (gpRaceData->AdventureMode != 0) {
-				cCarUpgradeAwards* sub = &gTheGameManager.pStoryManager->m_Medals;
+				cCarUpgradeAwards* sub = &gm->pStoryManager->m_Medals;
 				player->WheelUpgrade = sub->GetUpgradeValue(tCarUpgradeWheels);
 				player->ShieldUpgrade = sub->GetUpgradeValue(tCarUpgradeShield);
 				player->EngineUpgrade = sub->GetUpgradeValue(tCarUpgradeEngine);
