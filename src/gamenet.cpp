@@ -55,9 +55,6 @@ int cLegoRacer2Application::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wP
 	return 1;
 }
 
-// GLOBAL: LEGORACERS2 0x578070
-static float TotalTime;
-
 // FUNCTION: LEGORACERS2 0x4935b0
 cNetworkControl::cNetworkControl(sInitNetworkControl* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_State(0), m_Mode(eNetControlModeNone), m_ServerState(eNetServerStateNone), m_ClientState(eNetClientStateNone),
@@ -187,6 +184,8 @@ int cNetworkControl::ConnectToServer(int p_index)
 // FUNCTION: LEGORACERS2 0x493a40
 int cNetworkControl::UpdateObject(float p_time)
 {
+	static float TotalTime = 0.0f;
+
 	TotalTime += p_time;
 	if (m_State == 7 && (m_Mode == eNetControlModeServer || m_Mode == eNetControlModeClient)) {
 		gpNetworkManager->Update();
