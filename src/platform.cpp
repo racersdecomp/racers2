@@ -73,6 +73,14 @@ void* AllocAligned(unsigned int p_size, unsigned int p_align)
 	return (void*) (((unsigned int) GlobalAlloc(GMEM_ZEROINIT, p_size + p_align) + p_align - 1) & ~(p_align - 1));
 }
 
+// STAND-IN (op290, research/discarded_imports_1220.md): the original pulls one KERNEL32 import we have no caller for
+// after WinMain and before the C start-up code; this unit (next to BreakIntoDebugger) is in that range. The linker
+// discards it (/OPT:REF). Name, body and the import (OutputDebugStringA) are invented.
+void DebugOutput(const char* p_text)
+{
+	OutputDebugStringA(p_text);
+}
+
 // The LZ decompressor follows in the original unit (0x4e7bb0, inside 0x4e7ad0..0x4e7dd0).
 // Control bits are consumed LSB first from 32-bit little-endian words.
 #define READBITS() (((((src[3] << 8) + src[2]) << 8) + src[1]) << 8) + src[0]
