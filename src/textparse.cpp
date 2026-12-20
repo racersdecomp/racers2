@@ -7,6 +7,11 @@
 // Unit 0x45dc90 - 0x45e010: helpers for reading text configuration files. The unit starts with
 // the 2 pi initialiser pair (0x45dc90/0x45dca0) from maths.h. Names are guesses from behaviour.
 
+// cObjectChecker's statics (PS2 Ascii Parser.cpp; unreferenced, see textparse.h).
+int cObjectChecker::m_NumStored = 0;
+char cObjectChecker::m_Store[0x400];
+void* cObjectChecker::m_Orig[256];
+
 // Skips to the end of the current line; returns 2 for a comment line, 0 when the line held a name
 // character, 1 when it held only blanks and 3 when the end was reached.
 // FUNCTION: LEGORACERS2 0x45dcb0

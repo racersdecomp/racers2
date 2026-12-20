@@ -5,6 +5,8 @@
 #include "maths.h"
 #include "name.h"
 
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 
 // FUNCTION: LEGORACERS2 0x4a2130
@@ -18,4 +20,16 @@ String24::String24(const char* p_name)
 String24::String24()
 {
 	memset(Name, 0, sizeof(Name));
+}
+
+// PS2 MyStringPrintf (Misc.cpp): formats into a static buffer. Nothing calls it, so the function is gone at
+// link time; its buffer stays in this unit's .bss (0x578784, before the 2 pi copy). Size from that layout. UNSURE-SIZE
+char* MyStringPrintf(const char* p_format, ...)
+{
+	static char String[256];
+	va_list args;
+
+	va_start(args, p_format);
+	vsprintf(String, p_format, args);
+	return String;
 }

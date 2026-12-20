@@ -451,6 +451,10 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 // FUNCTION: LEGORACERS2 0x42f600
 void cHUD::EndHUD()
 {
+	// PS2 hud.cpp TextBuffer$2580: an unused text buffer (dead on PS2; 0x80 bytes of the original's hud .bss after
+	// CPArrowCamOffsetHorizontal). The owner is one of EndHUD / ShutDownObject (same D10 window). UNSURE-SCOPE UNSURE-SIZE
+	static char TextBuffer[0x80];
+
 	ClearHUD();
 	HudState = HUDStateInactive;
 }
@@ -776,6 +780,9 @@ void cHUD::SetOverlayCameraType(int p_value)
 // FUNCTION: LEGORACERS2 0x430300
 int cHUD::UpdateObject(float p_time)
 {
+	// PS2 hud.cpp TextBuffer$2977: an unused text buffer (dead on PS2; 52 bytes of the original's hud .bss after
+	// CPArrowCamOffsetSingle). The owner is one of UpdateObject / SetUpHUD (same D10 window). UNSURE-SCOPE UNSURE-SIZE
+	static char TextBuffer[50];
 	int result = 0;
 	int i;
 	switch (HudState) {
