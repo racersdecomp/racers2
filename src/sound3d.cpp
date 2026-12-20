@@ -528,3 +528,20 @@ int cSound3D::Rewind(IDirectSoundBuffer* p_buf)
 
 	return p_buf->SetCurrentPosition(0) == 0;
 }
+
+// STAND-IN (op290, research/discarded_imports_1220.md): the Rich header counts one more DirectX import than our callers
+// explain, and only dsound.lib has unused functions (dinput8.lib and d3d8.lib export just the ones we call). The linker
+// discards this (/OPT:REF). Name, body, unit and the function (DirectSoundEnumerateA, one of 8 that fit) are invented.
+static BOOL CALLBACK CountDevice(GUID* p_guid, LPCSTR p_desc, LPCSTR p_module, void* p_count)
+{
+	(*(int*) p_count)++;
+	return TRUE;
+}
+
+// STAND-IN (op290): see CountDevice.
+int cSound3D::CountDevices()
+{
+	int count = 0;
+	DirectSoundEnumerateA(CountDevice, &count);
+	return count;
+}
