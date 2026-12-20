@@ -16,6 +16,9 @@
 // seen at the DOUBLE-PAREN sites (racemanager 0x40bb20, shootingstars 0x479540, uniquebrickmodels 0x404a40).
 #define FSUM(a, b) ((a + b))
 #define FDIFF(a, b) ((a - b))
+// The product of the same family (cSlider::Begin's arrow half width, cClouds::InitialiseObject's layer velocity).
+// UNSURE-FORM: each layer is one scheduling entry on the product; a float-returning inline does not supply one.
+#define FPROD(a, b) ((a * b))
 #define TWO_PI (g_pi * 2.0f)
 #define FSUB(a, b) ((a) - (b))
 #define FMUL(a, b) ((a) * (b))

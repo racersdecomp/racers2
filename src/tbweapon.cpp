@@ -137,9 +137,9 @@ void cWeaponThunderBall::InitialiseObject()
 		static sFileName fireFile("Game Data\\sounds\\weapons\\tbfire.vag");
 		static sFileName dropFile("Game Data\\sounds\\weapons\\tbdrop.vag");
 		static sFileName chargeFile("Game Data\\sounds\\weapons\\loops\\tbcharge.vag");
-		static sInitSoundEffect fireDesc(fireName, fireFile, Name);
-		static sInitSoundEffect dropDesc(dropName, dropFile, Name);
-		static sInitSoundEffect chargeDesc(chargeName, chargeFile, Name);
+		static sInitSoundEffect fireDesc(fireName, fireFile, GetName());
+		static sInitSoundEffect dropDesc(dropName, dropFile, GetName());
+		static sInitSoundEffect chargeDesc(chargeName, chargeFile, GetName());
 		sm->SfxAddSound(&fireDesc, this, 0);
 		sm->SfxAddSound(&dropDesc, this, 0);
 		sm->SfxAddSound(&chargeDesc, this, 0);

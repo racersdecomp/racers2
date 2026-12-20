@@ -18,17 +18,16 @@ class cPhysicsCollInfo;
 
 // Description of a cLegoCar (PS2 sInitLegoCar): sInitCar plus the driver, the brick set and the handling values.
 class cLegoRacer;
-struct scHandling; // legocar.cpp
 // SIZE 0x110
 struct sInitLegoCar : public sInitCar {
-	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, sBrickCreationWrapper* p_bricks, scHandling* p_handling)
+	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, sBrickCreationWrapper* p_bricks, Vector* p_handling)
 		: sInitCar(p_car), m_pRacer(p_driver), m_pBricks(p_bricks), m_unk0x10c(p_handling)
 	{
 	}
 
 	cLegoRacer* m_pRacer; // 0x104 the driver. UNSURE-NAME
 	sBrickCreationWrapper* m_pBricks; // 0x108 the car's brick set. UNSURE-NAME
-	scHandling* m_unk0x10c;  // 0x10c
+	Vector* m_unk0x10c;  // 0x10c
 };
 
 // VTABLE: LEGORACERS2 0x5315a4

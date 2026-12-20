@@ -536,7 +536,7 @@ cBaseTexture* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
 // FUNCTION: LEGORACERS2 0x4c0a60
 int cRenderer::GetTextureIndex(cBaseTexture* p_object, short p_flags)
 {
-	sModelTextureEntry* entry;
+	cTextureBind* entry;
 	if (p_object == 0) {
 		return -1;
 	}
@@ -557,12 +557,12 @@ int cRenderer::GetTextureIndex(cBaseTexture* p_object, short p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ae0
-sModelTextureEntry* cRenderer::GetTextureBind(int p_id, int p_flags)
+cTextureBind* cRenderer::GetTextureBind(int p_id, int p_flags)
 {
 	int i = 0;
 	int count = NumBaseTextures;
 	if (0 < count) {
-		sModelTextureEntry* entry = pBaseTextures;
+		cTextureBind* entry = pBaseTextures;
 		for (; i < count; i++, entry++) {
 			if (!(entry->m_pObject->m_Id != p_id || entry->m_Flags != p_flags)) {
 				goto found;
@@ -575,12 +575,12 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4c0b30
-sModelTextureEntry* cRenderer::GetTextureBind(cBaseTexture* p_object)
+cTextureBind* cRenderer::GetTextureBind(cBaseTexture* p_object)
 {
 	int i = 0;
 	int count = NumBaseTextures;
 	if (0 < count) {
-		sModelTextureEntry* entry = pBaseTextures;
+		cTextureBind* entry = pBaseTextures;
 		for (; i < count; i++, entry++) {
 			if (!(entry->m_pObject != p_object || entry->m_Flags == 0)) {
 				goto found;
@@ -652,7 +652,7 @@ int cRenderer::LoadTexture(const char* p_name, eMapType p_mapType, int p_b, int 
 void cRenderer::LoadTexture(int p_id)
 {
 	if (p_id != -1) {
-		sModelTextureEntry* entry = GetTextureBind(p_id, 1);
+		cTextureBind* entry = GetTextureBind(p_id, 1);
 		if (entry != 0) {
 			entry->m_Refs++;
 		}
@@ -663,7 +663,7 @@ void cRenderer::LoadTexture(int p_id)
 // FUNCTION: LEGORACERS2 0x4c0ee0
 void cRenderer::UnloadTexture(int p_id, int p_flag)
 {
-	sModelTextureEntry* entry;
+	cTextureBind* entry;
 	if (p_id != -1 && (entry = GetTextureBind(p_id, p_flag)) != 0 && --entry->m_Refs == 0) {
 		cBaseTexture* object = entry->m_pObject;
 		int i;
@@ -693,7 +693,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 			entry = GetTextureBind(p_id, p_flag);
 			entry->m_pObject->m_inUse = 0;
 		}
-		sModelTextureEntry* last = &pBaseTextures[NumBaseTextures - 1];
+		cTextureBind* last = &pBaseTextures[NumBaseTextures - 1];
 		if (entry < last) {
 			*entry = *last;
 			if (last->m_pObject->IsAnimated() != 0) {

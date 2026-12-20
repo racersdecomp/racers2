@@ -101,7 +101,7 @@ public:
 	void Render();                                           // 0x4bd900, not decompiled yet
 };
 
-// cSimpleList (the renderer's m_pShadowTerrains) is declared in memmanager.h.
+// cTerrainList (the renderer's pShadowTerrains) is declared in terrainlist.h.
 
 // MakeSphere (0x4be8d0) is a member of cRenderer (model.h).
 

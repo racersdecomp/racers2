@@ -103,17 +103,6 @@ cLegoCar::~cLegoCar()
 
 
 
-// The sound file names are function-local statics (PS2: sFileName). This type's inline constructors and assignment add
-// 23 inline sites that leave no code. InitialiseObject needs at least 9 such sites after the brick description, so
-// that the cObjectControl nested in sInitCarBrickManager's constructor stays out of line (parent share < 204).
-// UNSURE-TYPE match-only: what the original's sites are is unknown (notes/workers/op209.md).
-// SIZE 0x80
-struct sLcFileName : public sFileName {
-	sLcFileName() {}
-	sLcFileName(const char* p_name) : sFileName(p_name) {}
-	void operator=(const sFileName& p_other) { sFileName::operator=(p_other); }
-};
-
 // FUNCTION: LEGORACERS2 0x4409a0
 void cLegoCar::InitialiseObject()
 {
@@ -172,33 +161,40 @@ void cLegoCar::InitialiseObject()
 			}
 			if (i == 0) {
 				switch (m_pWheelData->m_Type) {
-				case 1:
+				case 1: {
 					m_EngineSound = eEnginePetrol2;
 					break;
+				}
 				case 2:
 				case 3:
 				case 4:
 				case 5:
 				case 6:
-				case 7:
+				case 7: {
 					m_EngineSound = eEnginePetrol1;
 					break;
+				}
 				case 9:
-				case 11:
+				case 11: {
 					m_EngineSound = eEngineTwoStroke;
 					break;
-				case 10:
+				}
+				case 10: {
 					m_EngineSound = eEngineLandYacht;
 					break;
-				case 13:
+				}
+				case 13: {
 					m_EngineSound = eEngineUfo;
 					break;
-				case 12:
+				}
+				case 12: {
 					m_EngineSound = eEngineBigDiesel;
 					break;
-				default:
+				}
+				default: {
 					m_EngineSound = eEngineSmallDiesel;
 					break;
+				}
 				}
 			}
 		}
@@ -217,54 +213,63 @@ void cLegoCar::InitialiseObject()
 		String24 namePitAdd("PitAddBrick");
 		String24 nameLost("BrickLost");
 		String24 nameBroken("ChassisBroken");
-		static sLcFileName Filename1;
-		static sLcFileName Filename2;
+		// Each case of the two engine switches is its own scope: the scope numbers are part of these statics' names
+		// and decide their order in .bss.
+		static sFileName Filename1;
+		static sFileName Filename2;
 		switch (m_EngineSound) {
-		case eEngineTwoStroke:
+		case eEngineTwoStroke: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
 			break;
-		case eEngineSmallDiesel:
+		}
+		case eEngineSmallDiesel: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
 			break;
-		case eEnginePetrol1:
+		}
+		case eEnginePetrol1: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case eEnginePetrol2:
+		}
+		case eEnginePetrol2: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case eEngineUfo:
+		}
+		case eEngineUfo: {
 			Filename1 = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
 			Filename2 = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
 			break;
-		case eEngineLandYacht:
+		}
+		case eEngineLandYacht: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
 			Filename2 = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 			break;
-		default:
+		}
+		default: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
 			break;
 		}
-		static sLcFileName Filename3("Game Data\\sounds\\car effects\\looped\\gravel.vag");
-		static sLcFileName Filename4("Game Data\\sounds\\engines\\looped\\rageloop.vag");
-		static sLcFileName Filename5("Game Data\\sounds\\engines\\looped\\rageboom.vag");
-		static sLcFileName Filename6("Game Data\\sounds\\common\\pitshum.vag");
-		static sLcFileName Filename7("Game Data\\sounds\\front end\\newbrick.vag");
-		static sLcFileName Filename8("Game Data\\sounds\\front end\\newbrick.vag");
-		static sLcFileName Filename9("Game Data\\sounds\\front end\\delete.vag");
-		sInitSoundEffect descRev(nameRev, Filename1, Name);
-		sInitSoundEffect descIdle(nameIdle, Filename2, Name);
-		sInitSoundEffect descSkid(nameSkid, Filename3, Name);
-		sInitSoundEffect descWhoosh(nameWhoosh, Filename4, Name);
-		sInitSoundEffect descBoom(nameBoom, Filename5, Name);
-		sInitSoundEffect descPitHum(namePitHum, Filename6, Name);
-		sInitSoundEffect descPitAdd(namePitAdd, Filename7, Name);
-		sInitSoundEffect descLost(nameLost, Filename8, Name);
-		sInitSoundEffect descBroken(nameBroken, Filename9, Name);
+		}
+		static sFileName Filename3("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+		static sFileName Filename4("Game Data\\sounds\\engines\\looped\\rageloop.vag");
+		static sFileName Filename5("Game Data\\sounds\\engines\\looped\\rageboom.vag");
+		static sFileName Filename6("Game Data\\sounds\\common\\pitshum.vag");
+		static sFileName Filename7("Game Data\\sounds\\front end\\newbrick.vag");
+		static sFileName Filename8("Game Data\\sounds\\front end\\newbrick.vag");
+		static sFileName Filename9("Game Data\\sounds\\front end\\delete.vag");
+		sInitSoundEffect descRev(nameRev, Filename1, GetName());
+		sInitSoundEffect descIdle(nameIdle, Filename2, GetName());
+		sInitSoundEffect descSkid(nameSkid, Filename3, GetName());
+		sInitSoundEffect descWhoosh(nameWhoosh, Filename4, GetName());
+		sInitSoundEffect descBoom(nameBoom, Filename5, GetName());
+		sInitSoundEffect descPitHum(namePitHum, Filename6, GetName());
+		sInitSoundEffect descPitAdd(namePitAdd, Filename7, GetName());
+		sInitSoundEffect descLost(nameLost, Filename8, GetName());
+		sInitSoundEffect descBroken(nameBroken, Filename9, GetName());
 		snd->SfxAddSound(&descRev, this, 0);
 		snd->SfxAddSound(&descIdle, this, 0);
 		snd->SfxAddSound(&descSkid, this, 0);
@@ -832,25 +837,6 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// The handling values are a function-local static (its atexit stub needs no destructor: STATIC-ATEXIT).
-// match-only (UNSURE-TYPE): the wrapper type NAME is a .bss key fit; its real name is not identified (son313, device audit #2).
-// Window: the static's key must hash to a bucket in 06c < b < 360 (between LegoCarInit and WheelIniter in the original's
-// address order, with the unit's other keys as they are now). scHandling = 143 fits; plain Vector (02d), sVec3 (009) and
-// sHandling (030) do not, and a plain Vector static moves the data layout.
-// No empty destructor is needed (STATIC-ATEXIT): removing it changed no byte (full cmp.sh identical, datacheck 0 mismatches).
-// PS2 evidence: the sInitLegoCar ctor is inlined (the map has only cLegoCar::cLegoCar(sInitLegoCar*)); the PS2 static
-// DefaultHandling$3071 is 12 bytes with an init guard (dynamic init of 3 floats) but no PS2 symbol or DWARF type names it.
-// Candidate not tried: a real handling-vector type name once one is evidenced.
-// SIZE 0x0c
-struct scHandling : public Vector {
-	scHandling(float p_x, float p_y, float p_z)
-	{
-		x = p_x;
-		y = p_y;
-		z = p_z;
-	}
-};
-
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
 // statics, so the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
@@ -862,7 +848,9 @@ cLegoCar* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vec
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
-	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
+	// UNSURE-TYPE: the .bss order needs a type key in 1fd..27d; Vector (0a2) does not fit, so the original type name is
+	// still unknown (I184).
+	static Vector DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	sBrickCreationWrapper* entry = &gpRaceData->RacerData[p_params->m_RacerID].Bricks;
 	CarInit.ObjName = String24(p_name);

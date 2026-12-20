@@ -258,7 +258,11 @@ def collect(a):
                         sets_equal=so_ == sr_, same_order=il_o == il_r, only_original=len(so_ - sr_), only_ours=len(sr_ - so_))
     # ---- resources
     ro, rr = resource_list(m.orig), resource_list(m.ours)
-    R['rsrc'] = dict(original=len(ro), ours=len(rr), identical=sum(1 for x in ro if x in rr), trees_equal=ro == rr,
+    rsb = [0, 0]
+    if '.rsrc' in m.ours.secs:
+        (olo, ohi), (rlo, rhi) = m.orig.secs['.rsrc'][:2], m.ours.secs['.rsrc'][:2]
+        rsb = [sum(1 for x, y in zip(m.orig.read(olo, ohi - olo), m.ours.read(rlo, rhi - rlo)) if x == y), ohi - olo]
+    R['rsrc'] = dict(section_bytes=rsb, original=len(ro), ours=len(rr), identical=sum(1 for x in ro if x in rr), trees_equal=ro == rr,
                      section_bytes_equal=(hashlib.sha1(m.orig.read(m.orig.secs['.rsrc'][0], m.orig.secs['.rsrc'][1] - m.orig.secs['.rsrc'][0])).digest()
                                           == hashlib.sha1(m.ours.read(m.ours.secs['.rsrc'][0], m.ours.secs['.rsrc'][1] - m.ours.secs['.rsrc'][0])).digest())
                      if '.rsrc' in m.ours.secs else None)
@@ -312,7 +316,8 @@ def render(R):
               b['adjacent_order_kept'], b['adjacent_pairs'], pct(b['adjacent_order_kept'], b['adjacent_pairs']), b['longest_increasing_run'], b['paired_vars'], b['paired_vars']),
           '| import table | %s | original %d imports / %d DLLs, ours %d / %d; only-original %d, only-ours %d; same order %s | MEASURED |' % (
               'EQUAL' if i['sets_equal'] else 'DIFFERENT', i['original'], i['original_dlls'], i['ours'], i['ours_dlls'], i['only_original'], i['only_ours'], i['same_order']),
-          '| resources | %d / %d identical | tree equal %s; raw .rsrc section equal %s | MEASURED |' % (rs['identical'], rs['original'], rs['trees_equal'], rs['section_bytes_equal']),
+          '| resources | %d / %d identical | tree equal %s; raw .rsrc section equal %s (%d / %d bytes) | MEASURED |' % (
+              rs['identical'], rs['original'], rs['trees_equal'], rs['section_bytes_equal'], *rs['section_bytes']),
           '| PE header fields that differ | %d fields, %d section rows | %s | MEASURED |' % (len(h['field_diffs']), len(h['section_diffs']), '; '.join(h['field_diffs'][:8])),
           '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in h['section_diffs']]
     L += ['', '## Header field differences (orig vs ours)', ''] + ['- ' + x for x in h['field_diffs']]
@@ -363,7 +368,7 @@ def selftest():
          'strings': dict(original=10, present_in_ours=9, ours_total=12, ours_not_in_original=3),
          'bss': dict(original_bytes=20, ours_bytes=24, paired_vars=5, adjacent_pairs=4, adjacent_order_kept=3, longest_increasing_run=4),
          'imports': dict(original=3, ours=3, original_dlls=1, ours_dlls=1, sets_equal=True, same_order=False, only_original=0, only_ours=0),
-         'rsrc': dict(original=2, ours=2, identical=1, trees_equal=False, section_bytes_equal=False),
+         'rsrc': dict(section_bytes=[7, 8], original=2, ours=2, identical=1, trees_equal=False, section_bytes_equal=False),
          'headers': dict(field_diffs=['TimeDateStamp: 1 vs 2'], section_diffs=['.text: vsize 1/2'], orig_sizes={}, ours_sizes={})}
     txt = '\n'.join(render(R))
     assert '| .bss size | ours 0x18 vs original 0x14 | differs by +4 | MEASURED |' in txt, txt

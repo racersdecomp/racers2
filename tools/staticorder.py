@@ -59,9 +59,13 @@ usage:
         class and type names; `#` comments). Prints the order of the named statics under those names, then
         every counter state (one shift for the unit, and per-guard non-decreasing shifts) for which ALL
         paired statics and guards fall into the original's order, with the chance rate of such a fit.
+  python tools/staticorder.py types BUILD PAIRS UNIT.cpp.obj [--type OLD=NEW,NEW2 ...] [--block VAR,VAR[=LO:HI] ...] [-v]
+        wrapper-type test (I184): the original's order of the unit's paired statics vs ours with static type OLD
+        written as NEW (V:NEW = class, NEW = struct); --block VARs share a scope number, swept over LO:HI.
   python tools/staticorder.py solveall BUILD PAIRS [--namesdir DIR] [--range LO:HI]
         `solve` over every unit whose order differs; DIR holds <unit>.names files (missing = current names).
 """
+import itertools
 import os
 import re
 import subprocess
@@ -83,7 +87,7 @@ def bucket(key):
     return ((h >> 16) ^ h) & 0x3ff
 
 
-LOCAL_RE = re.compile(r'^_?(\?(\$?[A-Za-z_0-9]+)@\?(\d+)\?\?(.+?)@4.*)$')
+LOCAL_RE = re.compile(r'^_?(\?(\$?[A-Za-z_0-9]+)@\?(\d|[A-P]+@)\?\?(.+?)@4.*)$')
 
 
 GLOBAL_RE = re.compile(r'^\?([A-Za-z_][A-Za-z_0-9]*)@(?:([A-Za-z_0-9@]*?)@)?@[23].*$|^_([A-Za-z_][A-Za-z_0-9]*)$')
@@ -211,6 +215,108 @@ def report_layout(build, pairs_file, every=False):
         for our, orig, k, n, f in by_orig:
             print('   orig %x  ours %x  bucket %03x  %s in %s' % (orig, our, bucket(k), n, f.split('@')[0]))
     print('%d units whose function-local .bss statics are ordered differently from the original' % nunits)
+
+
+def enc_scope(n):
+    """MSVC number encoding used for the scope block number in a decorated key."""
+    if 1 <= n <= 10:
+        return str(n - 1)
+    s = ''
+    while n:
+        s = 'ABCDEFGHIJKLMNOP'[n & 15] + s
+        n >>= 4
+    return s + '@'
+
+
+def pair_orders(keys):
+    """(ok, total) pair orders of keys listed in the ORIGINAL's ascending address order."""
+    b = [bucket(k) for k in keys]
+    ok = sum(1 for i in range(len(b)) for j in range(i + 1, len(b)) if b[i] < b[j])
+    return ok, len(b) * (len(b) - 1) // 2
+
+
+def key_names(prefix):
+    """The names of a local static's key in first-appearance order: what a back-reference digit points at."""
+    m = re.match(r'\?([$\w]+)@\?(?:\d|[A-P]+@)\?\?([$\w]+)@((?:[A-Za-z_]\w*@)*)@(.*)$', prefix)
+    if not m:
+        return []
+    names = [m.group(1), m.group(2)] + m.group(3).split('@')[:-1]
+    names += re.findall(r'[UVT]([A-Za-z_]\w*)@', m.group(4))
+    return list(dict.fromkeys(names))[:10]
+
+
+def retype(key, old, kind, new):
+    """key with its static type `old` written as `new`; a name already in the key becomes a back-reference."""
+    at = key.rfind('@4')
+    m = re.match(r'@4[UV](\d|[A-Za-z_]\w*@)(@[AB])$', key[at:])
+    if not m:
+        return key
+    names = key_names(key[:at])
+    cur = m.group(1)
+    cur = names[int(cur)] if cur.isdigit() and int(cur) < len(names) else cur.rstrip('@')
+    if cur != old:
+        return key
+    code = str(names.index(new)) if new in names else new + '@'
+    return key[:at] + '@4' + (kind or 'U') + code + m.group(2)
+
+
+def types_test(build, pairs_file, unit, args, verbose=False):
+    rows = layout(build, pairs_file).get(unit)
+    if not rows:
+        print('no function-local .bss statics for', unit)
+        return 1
+    paired = sorted((r for r in rows if r[1] is not None), key=lambda r: r[1])
+    print('%s: %d statics, %d paired with the original' % (unit, len(rows), len(paired)))
+    for r in rows:
+        if r[1] is None:
+            print('   unpaired: %s' % r[2])
+    keys = [r[2] for r in paired]
+    names = [r[3] for r in paired]
+    types = [(None, None)]
+    blocks = []
+    for opt, val in zip(args, args[1:]):
+        if opt == '--type':
+            old, news = val.split('=')
+            types += [(old, n) for n in news.split(',')]
+        elif opt == '--block':
+            vs, _, rng = val.partition('=')
+            lo, hi = (int(x) for x in (rng or '1:60').split(':'))
+            vs = vs.split(',')
+            missing = [v for v in vs if v not in names]
+            if missing:
+                print('--block: no paired static named %s (have %s)' % (missing, names))
+                return 1
+            blocks.append((vs, range(lo, hi + 1)))
+    for old, new in types:
+        ks = keys
+        if old:
+            kind, _, name = new.rpartition(':')
+            ks = [retype(k, old, kind, name) for k in keys]
+            if ks == keys and name != old:
+                print('%s: no static of type %s' % (new, old))
+                continue
+        ok, tot = pair_orders(ks)
+        print('type %-28s current scopes: %d of %d pair orders' % (new or '(as built)', ok, tot))
+        if verbose:
+            for r, k in zip(paired, ks):
+                print('      orig %x  ours %x  bucket %03x  %s' % (r[1], r[0], bucket(k), k))
+        if not blocks:
+            continue
+        results = []
+        for combo in itertools.product(*[r for _, r in blocks]):
+            sw = list(ks)
+            for (vs, _), n in zip(blocks, combo):
+                for j, v in enumerate(names):
+                    if v in vs:
+                        sw[j] = re.sub(r'^(\?[^@]+@\?)(?:\d|[A-P]+@)(\?\?)',
+                                       lambda m: m.group(1) + enc_scope(n) + m.group(2), sw[j])
+            results.append((pair_orders(sw)[0], combo))
+        results.sort(key=lambda r: (-r[0], r[1]))
+        best = results[0][0]
+        hits = [c for o, c in results if o == best]
+        print('   swept scopes, best %d of %d at %d of %d combinations; lowest: %s' % (
+            best, tot, len(hits), len(results), ' '.join(str(c) for c in hits[:8])))
+    return 0
 
 
 def fit_unit(build, pairs_file, unit, words=None):
@@ -566,6 +672,8 @@ def main(argv):
             T, 'variable' if g else 'function-local static', B))
     elif mode == 'layout':
         report_layout(argv[1] if len(argv) > 1 else 'build', argv[2] if len(argv) > 2 else 'build/staticpairs_all.txt')
+    elif mode == 'types':
+        return types_test(argv[1], argv[2], argv[3], argv[4:], verbose='-v' in argv)
     elif mode == 'counter':
         for p_ in argv[1:]:
             if not p_.startswith('-'):
