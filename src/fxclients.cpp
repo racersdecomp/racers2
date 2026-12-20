@@ -315,10 +315,6 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 	Update();
 }
 
-// FUNCTION: LEGORACERS2 0x473b80
-cExplosionBlastRing::cExplosionBlastRing()
-{
-}
 
 // FUNCTION: LEGORACERS2 0x471b80
 void cExplosionBlastRing::Initialise()
