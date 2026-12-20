@@ -77,11 +77,15 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 			return 0;
 		}
 		break;
-	case eLongAxisZ:
-		if (!Intersect1D(p_min.z, p_max.z, m_Box.m_Center.y)) {
+	case eLongAxisZ: {
+		float c = m_Box.m_Center.y;
+		float lo = 0.0f, hi = p_max.z; // UNSURE-INIT (KILLED-DEF-KEY)
+		lo = p_min.z;
+		if (!Intersect1D(lo, hi, c)) {
 			return 0;
 		}
 		break;
+	}
 	case eLongAxisX | eLongAxisY:
 		if (!Intersect2D(p_min.x, p_min.y, p_max.x, p_max.y, m_Box.m_Center.x, m_Box.m_Center.y)) {
 			return 0;
