@@ -205,7 +205,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 			c->m_Normal *= -1.0f;
 			c->m_DepthDir = c->m_Normal;
 		}
-		pCollisionManager->CountContact(); // PS2: each case counts its own contact (two inline copies, op47)
+		pCollisionManager->CountContact(); // PS2: each case counts its own contact
 		return 1;
 	}
 	case 3:
@@ -270,7 +270,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	const float& ax = m_Half.x;
 	const float& ay = m_Half.y;
 	const float& az = m_Half.z;
-	// The A-axis tests name the centre dot and both radii; the others write them in the expression (op270).
+	// The A-axis tests name the centre dot and both radii; the others write them in the expression.
 	float ra, rb; // projected radius of this box / of p_other on the axis
 	float t;      // |p_rel . axis|
 
@@ -447,7 +447,7 @@ int scOBox::FindMinBoxOverlap(const scOBox& p_other, Vector& p_rel, Vector& p_ax
 		float z = axes[i].z;
 		float y = axes[i].y;
 		float x = axes[i].x;
-		float lenSq = ((x * x) + (z * z)) + (y * y); // rt6: the original's grouping (race culprit)
+		float lenSq = ((x * x) + (z * z)) + (y * y);
 		if (lenSq >= 1e-7f) {
 			float len = sqrtf(lenSq);
 			depths[i] /= len;
@@ -565,8 +565,7 @@ void scOBox::GetBoundingSphere(scSphere& p_sphere) const
 
 // 0x506a30 / 0x506b90 (GetPmin / GetPmax): the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
 // (a0 + a2) + a1 only in this spelling (member access, no `float* f` view; explicit parentheses put the three
-// Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
-// AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
+// Abs expansions in the wrong order). The grouping is behaviour.
 // FUNCTION: LEGORACERS2 0x506a30
 Vector scOBox::GetPmin() const
 {
@@ -602,7 +601,6 @@ float scOBox::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) co
 	int found = 0;
 	int i;
 
-	// rt6: every chain is written with the original's grouping
 	for (i = 3; i != 0; i--) {
 		Vector n = *axis;
 		float nx = n.x * dir->x;
@@ -688,7 +686,7 @@ haveBounds:
 		}
 	}
 	if (pmax != 0) {
-		// the original compares hi first (fld hi / fcomp max / test 0x41): a NaN keeps hi
+		// the original compares hi first: a NaN keeps hi
 		if (hi.x > pmax->x) {
 			hi.x = pmax->x;
 		}

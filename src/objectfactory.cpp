@@ -84,7 +84,7 @@ cObjectFactory::cObjectFactory(const char* p_name)
 // uncalled here, so /OPT:REF discards it.
 // RECONSTRUCTION: the name and the parameter types are PS2's; the body and the parameter names are inferred. It makes
 // room inside init data that ConvertInitDataToNewFormat grows (p_size and p_bufferSize as there). Its memmove reference
-// is what places memmove.obj after strstr.obj and before crt0dat.obj in the original's LIBCMT pull (op233).
+// is what places memmove.obj after strstr.obj and before crt0dat.obj in the original's LIBCMT pull.
 void cObjectFactory::InsertSpace(char* p_at, unsigned int p_numBytes, char* p_buffer, unsigned int& p_size, unsigned int p_bufferSize)
 {
 	if (p_size + p_numBytes <= p_bufferSize) {
