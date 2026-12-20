@@ -12,6 +12,7 @@ class cFile;
 class cModel;
 class cSkeleton;
 class cCollisionShell;
+class cModelJointList;
 
 // PS2 eGeometryDetail (cDetailLevel::Type).
 enum eGeometryDetail {
@@ -257,15 +258,9 @@ public:
 		pDetailLevels = new sModelGroup[p_count];
 		pDetailLevels[0].Type = tGeometryNormalDetail;
 	}
-	// Allocates p_count groups numbered 1..p_count; m_numGroups is not stored. Shared by ReadModel and
-	// operator=. UNSURE-NAME: no PS2 symbol (always inlined; PS2-SILENT).
-	void FUN_inline_AllocGroups(int p_count)
-	{
-		pDetailLevels = new sModelGroup[p_count];
-		for (int i = 0; i < p_count; i++) {
-			pDetailLevels[i].Type = (eGeometryDetail) (i + 1);
-		}
-	}
+	// Allocates p_count groups numbered 1..p_count; m_numGroups is not stored. Shared by ReadModel and operator=, so
+	// it is defined inline in model.cpp. UNSURE-NAME: no PS2 symbol (always inlined; PS2-SILENT).
+	void FUN_inline_AllocGroups(int p_count);
 	sModelGroup* GetGroups() const { return pDetailLevels; } // UNSURE-NAME: no PS2 symbol; const because operator= reads p_other through it
 
 	unsigned int ModelID;                // 0x00 "MDL2"
@@ -291,6 +286,7 @@ public:
 	MatDiag UnitInertiaTensor; // 0x34 PS2 UnitInertiaTensor
 	cCollisionShell* pCollData;     // 0x40 collision data
 	unsigned int CollDataLen;      // 0x44 collision data size
+	cModel& operator=(cModelJointList& p_list); // PS2-only declaration (Models.cpp, dead): no PC code. UNSURE-TYPE: return type
 	void CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius); // PS2-only declaration: no PC code
 	void FindSupportVertex(const Vector& p_dir, Vector& p_out) const; // PS2-only declaration: no PC code
 	void ReplaceTexture(const char* p_old, const char* p_new); // PS2-only declaration: no PC code
