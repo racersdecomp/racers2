@@ -240,9 +240,7 @@ int cWheel::UpdatePhysics()
 	rel += m_RollingVelocity;
 
 	float normalPart = -rel.Dot(m_ContactNormal);
-	rel.x = normalPart * m_ContactNormal.x + rel.x;
-	rel.y = normalPart * m_ContactNormal.y + rel.y;
-	rel.z = normalPart * m_ContactNormal.z + rel.z;
+	rel.AddScaled(m_ContactNormal, normalPart);
 
 	float slip = rel.GetLength();
 	m_SlipSpeed = slip;

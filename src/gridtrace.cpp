@@ -34,23 +34,22 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 	edge1 -= p_v1;
 
 	p_normal.Cross(edge0, edge1);
-	// op59: PS2 RayTriangleIntersect stores lo = start.n directly (no separate start-distance copy); the named copy
-	// and the 3 DOUBLE-PAREN layers on s / lo were window-entry devices (98.90 -> 98.35 without them; open: one
-	// window entry before the plane-test cut, see notes/workers/op59.md)
-	float lo = p_start.Dot(p_normal);
+	// s is the one distance that every slab test below works on.
+	float s = p_start.Dot(p_normal);
+	float lo = s;
 	float hi = p_dir.Dot(p_normal);
 	hi *= p_t;
 	hi += lo;
-	float plane = p_v0.Dot(p_normal);
+	s = p_v0.Dot(p_normal);
+	float plane = s;
 	if (lo > hi) {
 		SWAP_BITS(lo, hi);
 	}
 
-	bool inPlane = plane >= lo && plane <= hi;
-	if (inPlane) {
+	if (s >= lo && s <= hi) {
 		Vector axis;
 		axis.Cross(p_dir, edge0);
-		float s = p_start.Dot(axis);
+		s = p_start.Dot(axis);
 		lo = p_v0.Dot(axis);
 		hi = p_v2.Dot(axis);
 		if (lo > hi) {
