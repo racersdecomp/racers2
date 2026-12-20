@@ -80,8 +80,6 @@ public:
 // VTABLE: LEGORACERS2 0x5358d4
 class cSortedRenderCache : public cRenderCache {
 public:
-	// Never flushes itself. UNSURE-FORM: the per-class Initialise is ours (each class fixes the arguments it does not use)
-	void Initialise(int p_tableSize, int p_capacity, int p_shift) { cRenderCache::Initialise(p_tableSize, p_capacity, p_shift, 0); }
 	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
 	void Render();                                           // 0x4bd870
 };
@@ -91,8 +89,6 @@ public:
 // VTABLE: LEGORACERS2 0x5358cc
 class cGroupedRenderCache : public cRenderCache {
 public:
-	// Flushes itself when full and does not shift the key. UNSURE-FORM (see cSortedRenderCache)
-	void Initialise(int p_tableSize, int p_capacity) { cRenderCache::Initialise(p_tableSize, p_capacity, 0, 1); }
 	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
 	void Render();                                           // 0x4bd8c0
 };
@@ -101,8 +97,6 @@ public:
 // VTABLE: LEGORACERS2 0x5358c4
 class cShadowRenderCache : public cRenderCache {
 public:
-	// One list, so the tables stay minimal. UNSURE-FORM (see cSortedRenderCache)
-	void Initialise(int p_capacity) { cRenderCache::Initialise(2, p_capacity, 0, 0); }
 	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
 	void Render();                                           // 0x4bd900, not decompiled yet
 };

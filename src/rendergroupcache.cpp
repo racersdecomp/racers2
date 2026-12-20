@@ -449,6 +449,33 @@ int cRenderer::LoadMaterial(const cShadeProps& p_params, int p_shared)
 	return LoadMaterial(desc, p_shared);
 }
 
+// PS2 has both constructors in Renderer.cpp.
+inline cMaterial::cMaterial()
+{
+	InUse = 0;
+	ReferenceCount = 0;
+}
+
+inline sModelTextureEntry::sModelTextureEntry()
+{
+	m_pObject = 0;
+	m_Refs = 0;
+}
+
+inline void cSimpleList::Initialise(int p_maxElements)
+{
+	m_capacity = p_maxElements;
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_data = (char*) mm->GetMemory(m_elemSize * m_capacity, "Elements in a cSimpleList");
+}
+
+// Allocates the storage of one of the renderer's lists. UNSURE-FORM: the original had inline calls here; which helper is not
+// known.
+static inline void* AllocateList(int p_size, char* p_tag)
+{
+	return cMemorySystem::GetMemorySys()->GetMemory(p_size, p_tag);
+}
+
 // Initialises the renderer's lists: 0x7d materials, 0x340 texture entries, 0x20 animated
 // sequences, the three render group caches (the objects at +4, +0x2c and +0x54) and the list of
 // objects. Returns what the implementation's first virtual returns.
@@ -465,17 +492,17 @@ int cRenderer::InitialiseGeneric()
 
 	pMultiFrameTextures = new cMultiFrameTexture[0x20];
 
-	pAnimatedTextures = (sModelTextureEntry**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated textures");
-	pAnimatedMaterials = (cMaterial**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
-	pMaterialAnimators = (sMaterialHook*) cMemorySystem::GetMemorySys()->GetMemory(0x180, "Material animators");
+	pAnimatedTextures = (sModelTextureEntry**) AllocateList(0x80, "Animated textures");
+	pAnimatedMaterials = (cMaterial**) AllocateList(0x80, "Animated materials");
+	pMaterialAnimators = (sMaterialHook*) AllocateList(0x180, "Material animators");
 	NumMaterialAnimators = 0;
 	NumAnimatedMaterials = 0;
 	NumAnimatedTextures = 0;
 	NumBaseTextures = 0;
 
-	SortedCache.Initialise(0x800, 3000, 2);
-	GroupedCache.Initialise(0x321, 0x200);
-	ShadowCache.Initialise(0x100);
+	SortedCache.Initialise(0x800, 3000, 2, 0);
+	GroupedCache.Initialise(0x321, 0x200, 0, 1);
+	ShadowCache.Initialise(2, 0x100, 0, 0);
 	Caches[0] = &SortedCache;
 	Caches[1] = &GroupedCache;
 	Caches[2] = &ShadowCache;

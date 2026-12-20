@@ -68,12 +68,7 @@ public:
 	}
 
 	// Allocates room for p_maxElements elements. UNSURE-NAME
-	void Initialise(int p_maxElements)
-	{
-		m_capacity = p_maxElements;
-		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_data = (char*) mm->GetMemory(m_elemSize * m_capacity, "Elements in a cSimpleList");
-	}
+	void Initialise(int p_maxElements); // inline, rendergroupcache.cpp
 	void CopyElements(const cSimpleList& p_other); // PS2 name; nothing calls it
 
 	char* m_data;   // 0x00

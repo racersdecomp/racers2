@@ -223,7 +223,7 @@ struct cMaterialProps {
 // SIZE 0x5c
 class cMaterial : public cMaterialProps {
 public:
-	cMaterial() : InUse(0), ReferenceCount(0) {}
+	cMaterial();
 
 	cMaterial* AddRef() // UNSURE-NAME
 	{
@@ -280,7 +280,7 @@ public:
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
 struct sModelTextureEntry {
-	sModelTextureEntry() : m_pObject(0), m_Refs(0) {}
+	sModelTextureEntry();
 
 	cBaseTexture* m_pObject; // 0x00
 	short m_Refs;             // 0x04
