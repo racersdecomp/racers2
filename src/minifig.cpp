@@ -3,7 +3,6 @@
 #include "startlights.h"
 #include "minifig.h"
 #include "descinit.h"
-#include "camerarig.h"
 
 
 #include "flare.h"
