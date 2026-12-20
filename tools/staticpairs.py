@@ -141,6 +141,41 @@ def _sanity(db, pairs, width, EntityType, ImageId):
     return [p for p in pairs if (p[0], p[1]) not in bad]
 
 
+def thunk_equal(md, obytes, oaddr, rbytes, raddr, is_addr, same_ref):
+    """True when two atexit thunks are the same code once relocation is allowed for: the same instructions, byte for
+    byte, except 4-byte address fields and branch targets, which must name the same thing on both sides
+    (same_ref(orig, ours)). is_addr(side, value) says whether a value is an address (side 0 orig, 1 ours)."""
+    if len(obytes) != len(rbytes):
+        return False
+    oi, ri = list(md.disasm(obytes, oaddr)), list(md.disasm(rbytes, raddr))
+    if len(oi) != len(ri) or sum(i.size for i in oi) != len(obytes) or sum(i.size for i in ri) != len(rbytes):
+        return False
+    for o, r in zip(oi, ri):
+        if o.size != r.size or o.mnemonic != r.mnemonic:
+            return False
+        ob, rb = bytearray(o.bytes), bytearray(r.bytes)
+        branch = o.mnemonic.startswith('j') or o.mnemonic in ('call', 'loop', 'loope', 'loopne')
+        if branch and o.imm_size:  # relative target: compare where it goes, not the displacement
+            to, tr = int(o.op_str, 16), int(r.op_str, 16)
+            inside = oaddr <= to < oaddr + len(obytes) or raddr <= tr < raddr + len(rbytes)
+            if (to - oaddr != tr - raddr) if inside else not same_ref(to, tr):
+                return False
+            ob[o.imm_offset:o.imm_offset + o.imm_size] = rb[r.imm_offset:r.imm_offset + r.imm_size] = bytes(o.imm_size)
+        fields = [(o.disp_offset, o.disp_size)] + ([] if branch else [(o.imm_offset, o.imm_size)])
+        for off, size in fields:
+            if size != 4:
+                continue
+            vo = int.from_bytes(ob[off:off + 4], 'little')
+            vr = int.from_bytes(rb[off:off + 4], 'little')
+            if is_addr(0, vo) or is_addr(1, vr):
+                if not same_ref(vo, vr):
+                    return False
+                ob[off:off + 4] = rb[off:off + 4] = bytes(4)
+        if ob != rb:
+            return False
+    return True
+
+
 def run(cmp):
     """cmp: a finished reccmp.compare.core.Compare. Adds entities and matches to cmp._db."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -373,7 +408,7 @@ def run(cmp):
         pairs = _sanity(db, pairs, width, EntityType, ImageId)
 
     stats = defaultdict(int)
-    exact_thunks = []
+    thunks = []  # (orig, ours, size), compared after the batch: their operands name pairs made in it
     with db.batch() as batch:
         for o, r, kind in pairs:
             er = db.get(ImageId.RECOMP, r, exact=True)
@@ -389,22 +424,53 @@ def run(cmp):
                 nm = er.name or er.get('symbol')
                 batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=1)
                 batch.set(ImageId.RECOMP, r, type=EntityType.DATA)
-            else:  # thunk: stays a LABEL in reccmp (regression gate untouched); byte-identical ones are listed in
+            else:  # thunk: stays a LABEL in reccmp (regression gate untouched); identical ones are listed in
                 # staticpairs_thunks.txt, which tools/progress_common.py counts as exact matches (notes/tooling.md)
                 nm = er.best_name()
                 tsz = er.any_size(ImageId.RECOMP) or 0
-                if tsz and same_bytes(o, r, tsz):
-                    exact_thunks.append((o, tsz))
+                if tsz:
+                    thunks.append((o, r, tsz))
                 batch.set(ImageId.ORIG, o, name=nm, computed_name=nm, type=EntityType.LABEL, size=er.any_size(ImageId.RECOMP))
                 batch.set(ImageId.RECOMP, r, type=EntityType.LABEL)
             batch.match(o, r)
             stats[kind] += 1
+
+    def is_addr(side, v):
+        img = (ImageId.ORIG, ImageId.RECOMP)[side]
+        return 0x400000 <= v < 0x800000 and (in_ranges(img, 0, v) or in_ranges(img, 1, v))
+
+    def same_ref(o, r):
+        # The same offset from one matched pair on both sides. An offset into data is a member of a static (its size
+        # is not known here), so it only needs no other entity in between; code must be named exactly.
+        eo, er = db.get(ImageId.ORIG, o, exact=False), db.get(ImageId.RECOMP, r, exact=False)
+        if eo is None or er is None or not eo.matched or not er.matched:
+            return False
+        off = o - eo.orig_addr
+        if eo.recomp_addr != er.recomp_addr or r - er.recomp_addr != off:
+            return False
+        return off == 0 or not in_ranges(ImageId.ORIG, 0, o)
+
+    def thunk_same(o, r, n):
+        if same_bytes(o, r, n):
+            return True
+        try:
+            ob, rb = bytes(orig_bin.read(o, n)), bytes(recomp_bin.read(r, n))
+        except Exception:
+            return False
+        return thunk_equal(md, ob, o, rb, r, is_addr, same_ref)
+
+    exact_thunks = []
+    for o, r, n in thunks:
+        if thunk_same(o, r, n):
+            exact_thunks.append((o, n))
+        else:
+            _log('thunk differs: %x <-> %x' % (o, r))
     try:
         with open(_outpath('staticpairs_thunks.txt'), 'w') as f:
             f.write(''.join('%x %d\n' % t for t in sorted(exact_thunks)))
     except OSError:
         pass
-    _log('%d byte-identical thunk pairs' % len(exact_thunks))
+    _log('%d identical thunk pairs of %d' % (len(exact_thunks), len(thunks)))
     _log('%d functions scanned, pairs %s, %d dropped (ambiguous)' % (nfunc, dict(stats), drop))
 
 
