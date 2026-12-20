@@ -2,6 +2,7 @@
 #include "maths.h"
 
 #include "worldsnow.h"
+#include "mathmacros.h"
 
 #include "memmanager.h"
 #include "model.h"
@@ -248,18 +249,14 @@ int cWorldSnow::Update()
 		float dx = delta.x;
 		float dy = delta.y;
 		float dz = delta.z;
-		// match-only DOUBLE-PAREN (one layer; the other was the bracket inside Vector::Dot, op250). op59: PS2 has the same statement (delta in registers,
-		// x*x + y*y + z*z, sqrt); the +1 record's real source is not identified. The layer is one expression record; with the
-		// (*flake)-> spellings above it puts the function at the original's temp-pool count, which is what
-		// orders the length's square terms (x from memory first: SUM-POOL-WRAP, op55).
-		float speed = (delta.GetLength());
+		float speed = delta.GetLength();
 		Matrix m = *m_pOwner->GetMatrix();
 		Vector fwd = m.GetColumn(2);
 
 		if (speed > 0.005f) {
 			if ((dy * fwd.y + dz * fwd.z) + dx * fwd.x > 0.0f) {
 				float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
-				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
+				if (r > 1.0f - HALF(FMIN(speed, 1.0f))) { // UNSURE-FORM: the clamp and the halving as the shared macros
 					spawn = 1;
 				}
 			}
