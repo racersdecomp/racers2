@@ -56,6 +56,11 @@ void WriteErrorMessage(const char* p_message, int p_fatal)
 // FUNCTION: LEGORACERS2 0x4ab370
 void InitialiseErrorFile()
 {
+	// STAND-IN (op298): PS2 Debug Handling.cpp's InitialiseErrorFile owns a static Buffer$413 (dead-stripped there, no
+	// size). The original's debug.obj .bss starts with 4000 unreferenced bytes before its 2 pi (0x58a194-0x58b134); a
+	// codeless unit cannot hold them (engine.lib pulls none, probe op298). The PS2 Len$414 / init$415 have no room on PC.
+	static char Buffer[4000];
+
 	if (!g_debugFileCleared) {
 		cFile file(gDebugFilename, tFileWrite, NULL);
 		g_debugFileCleared = 1;
