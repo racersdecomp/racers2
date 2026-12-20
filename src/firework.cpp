@@ -164,23 +164,21 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 // FUNCTION: LEGORACERS2 0x474e70
 int cFireWork::Update()
 {
-	cParticle** slot = Particles;
 	int i;
-	if (!*slot) {
+	if (!Particles[0]) {
 		return 0;
 	}
 
 	// w is the sparks' velocity in the last loop. The trail's step is a separate local that shares its slot.
 	Vector w;
 	Vector vel;
-	float velX = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
-	float velZ = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
-	vel.x = (velX * 0.3f) - 0.15f;
+	float velX = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.3f - 0.15f;
+	float velZ = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.3f - 0.15f;
+	vel.x = velX;
 	vel.y = 0.0f;
-	vel.z = (velZ * 0.3f) - 0.15f;
+	vel.z = velZ;
 
-	int state = State;
-	switch (state) {
+	switch (State) {
 	case tFireworkWaiting:
 		if (Delay > 0.0f) {
 			Delay -= cMobilePhysics::DeltaTime;
@@ -227,11 +225,12 @@ int cFireWork::Update()
 			}
 		}
 
-		if (!(RocketVel.y < 0.0f)) {
+		if (RocketVel.y < 0.0f) {
+			State++;
+		}
+		else {
 			break;
 		}
-
-		State++;
 		// fall through
 	case tFireworkExploding: {
 		int burst = 0;
@@ -261,6 +260,7 @@ int cFireWork::Update()
 			float step2 = (g_pi + g_pi) * 0.0625f;
 			float step1 = (g_pi * 0.0625f);
 			cBGRA colour = Colour; // PS2: copied once, before the ring loop
+			cParticle** slot = Particles;
 			for (i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
@@ -279,11 +279,11 @@ int cFireWork::Update()
 						(*slot)->SetColour(colour); // PS2 SetColour (by-value copy, then the store)
 						(*slot)->Position = RocketPos;
 						(*slot)->Velocity = dir;
+						(*slot)->UserFloats[0] = (r - 1.0f) * 2.0f;
+						(*slot)->m_userInts[1] = tSparkBrighten;
+						(*slot)->UserFloats[2] = 0.5f;
+						(*slot)->m_userInts[3] = 1;
 						slot++;
-						slot[-1]->UserFloats[0] = (r - 1.0f) * 2.0f;
-						slot[-1]->m_userInts[1] = tSparkBrighten;
-						slot[-1]->UserFloats[2] = 0.5f;
-						slot[-1]->m_userInts[3] = 1;
 					}
 				}
 			}
@@ -312,8 +312,10 @@ int cFireWork::Update()
 		Vector trailStep = *rp;
 		*rp += RocketVel;
 		Vector v = *rp;
-		float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
-		float size = (r - 1.0f) * 0.3f + 0.2f;
+		cRandom* rnd = cRandom::GetRandomWrapper();
+		float size = rnd->GetNonCriticalRandFloat();
+		size = size * 0.3f;
+		size = size + 0.2f;
 		gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(v, cBGRA(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
 		trailStep -= *rp;
@@ -321,10 +323,10 @@ int cFireWork::Update()
 		trailStep.Normalise();
 		float travelled = 0.0f;
 		if (0.0f < length) {
-			float step = length * 0.25f;
+			float step = length / 4.0f;
 			do {
-				float jitterX = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * 0.3f;
-				float jitterZ = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * 0.3f;
+				float jitterX = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.3f);
+				float jitterZ = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
 				v.x += jitterX - 0.15f;
 				v.z += jitterZ - 0.15f;
@@ -345,7 +347,7 @@ int cFireWork::Update()
 		m_pSFXCrackle->SetVelocity(0.0f, 0.0f, 0.0f);
 	}
 
-	slot = Particles;
+	cParticle** slot = Particles;
 	for (i = 0; i < 0x100; i++, slot++) {
 		cParticle* p = *slot;
 		if (!p || p->m_userInts[1] == tSparkOff) {
@@ -482,9 +484,10 @@ int cFireWork::Update()
 		p->FUN_inline_SetSize(p->UserFloats[2], p->UserFloats[2]);
 		p->GetPosition() = v;
 		p->GetVelocity() = w;
-		p->Colour.Red = (unsigned char) red;
-		p->Colour.Green = (unsigned char) green;
-		p->Colour.Blue = (unsigned char) blue;
+		cBGRA& col = p->Colour; // UNSURE-REF (PS2 0x3495b8)
+		col.Red = (unsigned char) red;
+		col.Green = (unsigned char) green;
+		col.Blue = (unsigned char) blue;
 	}
 
 	return 1;
