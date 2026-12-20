@@ -13,6 +13,10 @@ LINK then loads the command-line objects, adds the entry symbol, and each librar
 list names, front to back (model + measurement: tools/libpull.py, notes/workers/op203.md). Members nothing
 references are NOT linked, exactly as for any library.
 
+The link runs on a private copy of LINK.EXE that uses a 2001-era MSVCRT (tools/oldlink.py, made in <build>/oldlink):
+LINK orders folded functions and import slots with that DLL's qsort, and today's Windows sorts differently.
+LR2_OLDLINK=0 uses the normal linker; so does a toolchain without the old DLL (with a message).
+
 After a successful link the map's "<lib>:" prefixes of these libraries are removed (LIBCMT:x.obj etc. stay), so the
 tools that read LEGORacers2.map keep seeing game objects by their object names; the unedited map is kept as
 LEGORacers2.map.lib. When LAST_CMD_OBJ or a library's first object is missing (LR2_ONLY subset builds) the command
@@ -99,8 +103,14 @@ def main():
     rsp = 'liblink_objects.rsp'
     with open(rsp, 'w') as f:
         f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + libfiles) + '\n')
+    env = None
+    if os.environ.get('LR2_OLDLINK', '1') != '0':
+        import oldlink
+        bindir = oldlink.prepare(os.path.dirname(link), os.path.abspath('oldlink'))
+        link = os.path.join(bindir, os.path.basename(link))
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ.get('PATH', ''))   # CVTRES.EXE
     new = [link] + ['@' + rsp if r is None else r for r in rest]
-    rc = subprocess.call(new)
+    rc = subprocess.call(new, env=env)
     if rc == 0:
         strip_map(new, [n for n, _ in libs])
     return rc
