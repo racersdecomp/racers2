@@ -545,7 +545,7 @@ int cDisplay::Init()
 	int created;
 	MEMORYSTATUS status;
 
-	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
+	sAppGraphicsSettings mode = cApplication::GetApp()->GetGraphicsSettings();
 	width = mode.m_Width;
 	height = mode.m_Height;
 	bpp = mode.m_Bpp;

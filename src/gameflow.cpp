@@ -877,7 +877,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			cFile file(path.Name, tFileWrite, 0);
 			m_LoadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
 			file.CloseFile();
-			cApplication::GetApp()->SetDisplayMode(cApplication::GetApp()->GetDisplayMode(), 1);
+			cApplication::GetApp()->SetGraphicsSettings(cApplication::GetApp()->GetGraphicsSettings(), 1);
 			LoadSaveState = tSecLSFinish;
 			message = m_LoadSaveSuccess ? 0x118 : 0x119;
 		}
@@ -1545,7 +1545,7 @@ void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 }
 
 // FUNCTION: LEGORACERS2 0x429620
-int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
+int cSecondaryManager::SetScreenResolution(const sScreenResStore& p_mode)
 {
 	if (gpDisplayChars->m_Fullscreen == 0) {
 		return 0;
@@ -1561,9 +1561,9 @@ int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
 
 	// One mode variable: the current mode, later the new one handed to the app (the original keeps
 	// it in memory from the start, address taken below); `old` is the copy the retry uses, copied
-	// member by member from `mode` (a struct copy `old = mode` re-reads the GetDisplayMode result).
-	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
-	sDisplayMode old;
+	// member by member from `mode` (a struct copy `old = mode` re-reads the GetGraphicsSettings result).
+	sAppGraphicsSettings mode = cApplication::GetApp()->GetGraphicsSettings();
+	sScreenResStore old;
 	old.m_Width = mode.m_Width;
 	old.m_Height = mode.m_Height;
 	old.m_Bpp = mode.m_Bpp;
@@ -1576,8 +1576,10 @@ int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
 	} else {
 		ResetCameraViewport();
 		if (ok) {
-			mode = p_mode;
-			cApplication::GetApp()->SetDisplayMode(&mode, 0);
+			mode.m_Width = p_mode.m_Width;
+			mode.m_Height = p_mode.m_Height;
+			mode.m_Bpp = p_mode.m_Bpp;
+			cApplication::GetApp()->SetGraphicsSettings(mode, 0);
 		}
 	}
 
@@ -1993,7 +1995,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 	m_NumAvailableScreenReses = 0;
 	int count = gpRenderer->GetNumScreenResolutions();
 	for (int index = 0; index < count; index++) {
-		sDisplayMode mode;
+		sScreenResStore mode;
 		int refresh;
 
 		gpRenderer->GetScreenResolution(index, &mode.m_Width, &mode.m_Height, &mode.m_Bpp, &refresh);
@@ -2018,7 +2020,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 			int found = 0;
 			int j;
 			for (j = 0; j < m_NumAvailableScreenReses; j++) {
-				sDisplayMode* entry = &m_AvailableScreenResTable[j];
+				sScreenResStore* entry = &m_AvailableScreenResTable[j];
 				if (mode.m_Width == entry->m_Width && mode.m_Height == entry->m_Height && mode.m_Bpp == entry->m_Bpp) {
 					found = 1;
 					break;
@@ -2040,8 +2042,8 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 			}
 
 			if (j >= 0 && j < 0x32) {
-				sDisplayMode* dst;
-				sDisplayMode* src;
+				sScreenResStore* dst;
+				sScreenResStore* src;
 				int step;
 				int moves;
 				if (after) {

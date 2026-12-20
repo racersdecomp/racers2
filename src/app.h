@@ -16,8 +16,16 @@
 struct String24;
 struct sFileName;
 
+// The display mode kept by the application and written to LR2.cfg (PS2 name and constructor).
 // SIZE 0x0c
-struct sDisplayMode {
+struct sAppGraphicsSettings {
+	sAppGraphicsSettings(int p_width = 640, int p_height = 480, int p_bpp = 32)
+	{
+		m_Width = p_width;
+		m_Height = p_height;
+		m_Bpp = p_bpp;
+	}
+
 	int m_Width;  // 0x00
 	int m_Height; // 0x04
 	int m_Bpp;    // 0x08
@@ -34,9 +42,6 @@ public:
 	static cApplication* GetApp(); // 0x49a760 (PS2 cApplication::GetApp)
 	cApplication()
 	{
-		m_Mode.m_Width = 640;
-		m_Mode.m_Height = 480;
-		m_Mode.m_Bpp = 32;
 		m_DrawOverdrawMap = 0;
 	}
 
@@ -95,8 +100,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsNTSCBuild() { return 0; }             // VTable0x7c: 0x7c
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
-	virtual sDisplayMode* GetDisplayMode() { return &m_Mode; } // 0x80 (PS2 slot 34 cApplication::GetGraphicsSettings() const, weak/inline there; type sAppGraphicsSettings vs our sDisplayMode, so not renamed: son108/son117)
-	virtual void SetDisplayMode(const sDisplayMode* p_mode, int p_save); // 0x84
+	virtual const sAppGraphicsSettings& GetGraphicsSettings() const { return m_Mode; } // 0x80 (PS2 slot 34, weak there)
+	virtual void SetGraphicsSettings(const sAppGraphicsSettings& p_settings, int p_save); // 0x84
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void DisplayStringToWindow(const char* p_message) {}  // VTable0x88: 0x88: show a MyPrintf message
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
@@ -106,10 +111,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int RenderInBackground() { return 1; }             // VTable0x94: 0x94
 
-	sDisplayMode m_Mode; // 0x04
+	sAppGraphicsSettings m_Mode; // 0x04
 	int m_DrawOverdrawMap;       // 0x10
-public: // PS2 method names
-	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 body copies the struct, returns no value; no PC body (HDR-4: PS2 type, forward only)
 };
 
 // VTABLE: LEGORACERS2 0x534994
@@ -137,7 +140,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int GetInputPhysicsTicks() const { return 1; }                                               // 0x403920
 	int IsNTSCBuild();                                                            // VTable0x7c: 0x486a70, not in this unit
-	void SetDisplayMode(const sDisplayMode* p_mode, int p_save);                 // 0x49b5a0, not in this unit
+	void SetGraphicsSettings(const sAppGraphicsSettings& p_settings, int p_save);                 // 0x49b5a0, not in this unit
 	void RenderingOptions();                                                     // 0x49a800
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int RenderInBackground() { return 0; }                                               // VTable0x94: 0x403910
@@ -218,9 +221,9 @@ inline int cApplication::GetPhysicsFPS() const
 }
 
 // FUNCTION: LEGORACERS2 0x49a740
-inline void cApplication::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
+inline void cApplication::SetGraphicsSettings(const sAppGraphicsSettings& p_settings, int p_save)
 {
-	m_Mode = *p_mode;
+	m_Mode = p_settings;
 }
 
 

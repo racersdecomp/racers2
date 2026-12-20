@@ -1528,9 +1528,9 @@ void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4cbb50
-int FUN_004cbb50(unsigned short* p_value, short p_delta)
+int AddHeightAndOffset(const unsigned short& p_height, short p_offset)
 {
-	int sum = *p_value + p_delta;
+	int sum = p_height + p_offset;
 	if (sum < 0) {
 		return 0;
 	}
@@ -1566,7 +1566,7 @@ void cTerrain2::ApplyOffsetHeights()
 						unsigned short* point;
 						point = &m_pPoints[m_Width * y + x].m_Height;
 						unsigned short value = m_pHeightMods[m_Width * y + x];
-						*point = (unsigned short) FUN_004cbb50(point, value);
+						*point = (unsigned short) AddHeightAndOffset(*point, value);
 						y++;
 					} while (y < m_Height);
 				}
