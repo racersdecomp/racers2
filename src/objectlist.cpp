@@ -597,7 +597,7 @@ void AppMainLoop()
 		list = cObjectList::GetpObjList();
 	}
 
-	cGameLoopTimeController* frameTimer = FUN_inline_GetLoopTimeController();
+	cGameLoopTimeController* frameTimer = GetLoopTimeController();
 
 	InitFpu();
 

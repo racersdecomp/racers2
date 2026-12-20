@@ -98,7 +98,17 @@ public:
 	}
 	cDirectionalLight(sObjectDesc* p_desc, const struct sLightInit* p_init);
 
-	void InitialiseObject(); // 0x42a2e0 (slot 4; in the game flow unit)
+	// FUNCTION: LEGORACERS2 0x42a2e0
+	void InitialiseObject()
+	{
+		if (!(GetControl().GetMemAlloced())) {
+			CreateLight();
+		}
+
+		cObject::InitialiseObject();
+		SetLightInfo();
+		SwitchLight(!(GetControl().EditorSleepAll | GetControl().GetRenderSleep()));
+	}
 
 	void SetLightInfo(); // 0x4bef60
 

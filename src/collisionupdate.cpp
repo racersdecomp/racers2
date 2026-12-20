@@ -27,7 +27,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		return;
 	}
 
-	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetLoopTimeController()->m_Ticks, 10);
+	gTheReplayChecker.DoMobileReplayCheck(GetLoopTimeController()->m_Ticks, 10);
 	cAtomPhysics::UniqueFrameID++;
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
@@ -97,7 +97,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		}
 	}
 
-	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetLoopTimeController()->m_Ticks, 0x14);
+	gTheReplayChecker.DoMobileReplayCheck(GetLoopTimeController()->m_Ticks, 0x14);
 }
 
 // Fills a body record for the impulse solver.

@@ -573,7 +573,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 
 		GetVideoPlayer()->PlayVideo(m_VideoName.Name, 1);
 		sound->Restore();
-		FUN_inline_GetLoopTimeController()->ResetTimer(0);
+		GetLoopTimeController()->ResetTimer(0);
 		if (gpRaceData->AdventureMode) {
 			m_VideoName.Name[0] = 0;
 			int slot = gpRaceData->WorldID;
@@ -1768,22 +1768,8 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	GfSave()->PlayMusic(tMusicMenu, 1);
-	FUN_inline_GetLoopTimeController()->ResetTimer(0);
+	GetLoopTimeController()->ResetTimer(0);
 }
-
-// FUNCTION: LEGORACERS2 0x42a2e0
-void cDirectionalLight::InitialiseObject()
-{
-	if (!(GetControl().GetMemAlloced())) {
-		CreateLight();
-	}
-
-	cObject::InitialiseObject();
-	SetLightInfo();
-	SwitchLight(!(GetControl().EditorSleepAll | GetControl().GetRenderSleep()));
-}
-
-// 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x42a380
 void cSecondaryManager::FinishFrontEnd(int p_a)

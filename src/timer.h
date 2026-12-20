@@ -24,6 +24,10 @@ public:
 	virtual int GetCPURating();                                        // CPU speed score (m_speed)
 
 	__int64 ReadTimeStampCounter(); // rdtsc. UNSURE-NAME
+	// STAND-INs (op290): discarded by the linker; names and bodies invented. The original pulls 2 KERNEL32 imports
+	// between this class's constructor and WinMain (research/discarded_imports_1220.md).
+	void GetLocalDate(struct _SYSTEMTIME* p_time);
+	void GetUniversalDate(struct _SYSTEMTIME* p_time);
 
 	int m_Depth;          // 0x04 entries used in m_stack
 	__int64 m_Stack[10];  // 0x08

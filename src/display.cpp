@@ -402,7 +402,18 @@ int cTexture::UsesDefaultSkyBox()
 	return DefaultSkybox;
 }
 
-// 0x4abe90 (sCounterPair) and 0x4abea0 (sRenderStateNode) are inline constructors emitted here.
+// Inline constructors defined after their user cDisplay::cDisplay: expanded there, and the copy for the
+// array constructor iterator is emitted here.
+// FUNCTION: LEGORACERS2 0x4abe90
+inline sCounterPair::sCounterPair()
+	: m_Count(0), m_unk0x04(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4abea0
+inline sRenderStateNode::sRenderStateNode()
+{
+}
 
 // FUNCTION: LEGORACERS2 0x4abeb0
 sMaterial::sMaterial()

@@ -221,7 +221,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			SetChallengePositions(gTheGameManager.pStoryManager->m_StoryScript);
 		}
 
-		FUN_inline_GetLoopTimeController()->ResetTimer(0);
+		GetLoopTimeController()->ResetTimer(0);
 		return 1;
 	}
 	case tFoyerStateIdle: {

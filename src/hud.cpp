@@ -1186,7 +1186,7 @@ void cHUD::UpdateRacePosition()
 void cHUD::UpdateSpeedo()
 {
 	Vector* velocity = &pRacer->GetCurrentMobile()->GetVel();
-	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
+	float speed = SquareRoot(velocity->GetLengthSquared()) * g_mpsToMph;
 	if (speed < CurrentSpeed) {
 		SchmittTimer = cMobilePhysics::DeltaTime + SchmittTimer;
 	}

@@ -1,8 +1,9 @@
 #ifndef OBJECTLIST_H
 #define OBJECTLIST_H
 
-#include "atomphysics.h"
 #include "objflags.h"
+#include "maths.h"
+class cAtomPhysics;
 class cCamera;
 class cRenderObject;
 struct sFileName;
@@ -33,13 +34,6 @@ public:
 	void FlipLayer(unsigned char p_bit);
 
 	unsigned int Bits[8]; // 0x00
-};
-
-// Object description read from the level files: the sInitCObject head (flags and names, objflags.h), then the
-// placement.
-struct sObjectDesc : public sInitCObject {
-	sPlacementDesc m_Placement; // 0x34
-	char m_unk0x5c[4];          // 0x5c
 };
 
 // Where an object sits in the occlusion map, filled by cOcclusionDeterminer::GetOcclusionLink. It keeps its own
@@ -125,6 +119,15 @@ public:
 	cAtomPhysics* pPhysicsObject;       // 0x54
 };
 
+#include "atomphysics.h"
+
+// Object description read from the level files: the sInitCObject head (flags and names, objflags.h), then the
+// placement.
+struct sObjectDesc : public sInitCObject {
+	sPlacementDesc m_Placement; // 0x34
+	char m_unk0x5c[4];          // 0x5c
+};
+
 // "Main Object List" manager. The list itself lives in statics; the instance only has two flags.
 struct cCollisionInfo; // collisiongrid.h
 
@@ -190,17 +193,17 @@ public:
 	unsigned int m_Ticks;    // 0x10
 };
 
-// The frame timer, shared by cObjectList's frame function, the pause mode and the movement update. A free function
-// rather than a static member: a member's local-static guard would get a separate name in every unit, and there is
-// one shared guard.
-inline cGameLoopTimeController* FUN_inline_GetLoopTimeController()
+// The frame timer, shared by cObjectList's frame function, the pause mode and the movement update. PS2 owns it in
+// cGameLoopTimeController::GetLoopTimeController; here a free function: VC6 gives a static member's local static a
+// per-unit $S guard, and the original has one shared guard.
+inline cGameLoopTimeController* GetLoopTimeController()
 {
 	// The guard of LoopTimeControl.
 	// GLOBAL: LEGORACERS2 0x6ff500
-	// ??_B?1??FUN_inline_GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@51
+	// ??_B?1??GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@51
 
 	// GLOBAL: LEGORACERS2 0x6ff520
-	// ?LoopTimeControl@?1??FUN_inline_GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@4V2@A
+	// ?LoopTimeControl@?1??GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@4V2@A
 	static cGameLoopTimeController LoopTimeControl;
 	return &LoopTimeControl;
 }

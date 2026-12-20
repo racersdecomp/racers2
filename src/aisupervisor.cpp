@@ -746,7 +746,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	unsigned int cheats = FUN_inline_ActiveCheats();
 	if ((cheats & (1 << tLegoCheatWideAngleCam)) != 0 && (cheats & (1 << tLegoCheatTopDown)) == 0) {
 		Vector* v = &((cGeneralMobile*) m_pCurrentMobile)->GetVel();
-		float speed = (v->GetLength() * g_mpsToMph) * 0.0076923077f;
+		float speed = (SquareRoot(v->GetLengthSquared()) * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}

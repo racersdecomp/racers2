@@ -175,16 +175,8 @@ void cExplosionHotFragments::Render()
 		cParticle* node = m_Nodes[0];
 		delta -= node->GetPosition();
 		float size = __max(node->FUN_inline_GetXSize(), node->YSize);
-		float radius = -(delta.GetLength() + size);
-		cCullingPlanes* frustum = &gpCurrentCamera->TransCullingPlanes; // world space
-		for (Vector* normal = frustum->Normals; normal < frustum->pEndNormal; normal++) {
-			Vector* point = normal + 6;
-			float dist = (pos.x - point->x) * normal->x;
-			dist += (pos.y - point->y) * normal->y;
-			dist += (pos.z - point->z) * normal->z;
-			if (dist <= radius) {
-				return;
-			}
+		if (!gpCurrentCamera->TransCullingPlanes.IsSphereInside(&pos, delta.GetLength() + size)) {
+			return;
 		}
 
 		int key = gpRenderer->GetZOrder(&m_Pos);
@@ -315,10 +307,6 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 	Update();
 }
 
-// FUNCTION: LEGORACERS2 0x473b80
-cExplosionBlastRing::cExplosionBlastRing()
-{
-}
 
 // FUNCTION: LEGORACERS2 0x471b80
 void cExplosionBlastRing::Initialise()

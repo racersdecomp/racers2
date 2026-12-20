@@ -1,8 +1,6 @@
 #ifndef GAMEMGR_H
 #define GAMEMGR_H
 
-#include "chardb.h"
-
 #include "terrain.h"
 
 #include "objectlist.h"

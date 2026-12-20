@@ -16,6 +16,7 @@
 #include "aisupervisor.h"
 #include "bonusgame.h"
 #include "pausescreen.h"
+#include "chardb.h"
 #include "reverb.h"
 #include "secondaryfxmanager.h"
 #include "uniquebricks.h"
@@ -291,12 +292,6 @@ void cGameManager::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// FUNCTION: LEGORACERS2 0x407f00
-cPauseModeDetector::cPauseModeDetector(sInitCObject* p_desc)
-	: cObject(tGeneral, p_desc, 0)
-{
-}
-
 // FUNCTION: LEGORACERS2 0x407f40
 void cGameManager::ShutDownObject()
 {
@@ -535,7 +530,7 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSFoyer:
 		if (Waiting == 0) {
 			LoadFoyer();
-			FUN_inline_GetLoopTimeController()->ResetTimer(0);
+			GetLoopTimeController()->ResetTimer(0);
 			gTheGameManager.SetCamerasActive();
 			pFoyerManager->Begin();
 			Waiting = 1;
@@ -596,7 +591,7 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSBattle:
 		if (Waiting == 0) {
 			LoadTrack();
-			FUN_inline_GetLoopTimeController()->ResetTimer(0);
+			GetLoopTimeController()->ResetTimer(0);
 			if (pNetControl->m_Mode == eNetControlModeNone) {
 				pBattleManager->m_State = 0;
 			}
@@ -608,7 +603,7 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSBonus:
 		if (Waiting == 0) {
 			LoadTrack();
-			FUN_inline_GetLoopTimeController()->ResetTimer(0);
+			GetLoopTimeController()->ResetTimer(0);
 			pBonusGameManager->Begin(gpRaceData->TrackID - 1);
 			Waiting = 1;
 		}
@@ -1471,7 +1466,7 @@ void cGameManager::PlayBootVideos()
 		player->PlayVideo(path.Name, i != 0);
 	}
 
-	FUN_inline_GetLoopTimeController()->ResetTimer(0);
+	GetLoopTimeController()->ResetTimer(0);
 	sound->Restore();
 }
 

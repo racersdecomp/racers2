@@ -99,7 +99,7 @@ void cPauseMode::UpdatePauseMode()
 			m_pListener->UpdatePauseMode(dt);
 		}
 
-		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(FUN_inline_GetLoopTimeController()->m_Ticks);
+		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(GetLoopTimeController()->m_Ticks);
 	}
 }
 
