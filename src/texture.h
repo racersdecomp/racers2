@@ -39,8 +39,7 @@ public:
 	unsigned int TimeFrames;   // 0x190
 };
 
-// The original expands this body in 0x4be0a0 but calls the base constructor (0x4be2f0) there: an inline-budget cut
-// (op66: the inline_depth(0) device that forced it is gone, plan 12-13 decision 3).
+// The original expands this body in 0x4be0a0 but calls the base constructor (0x4be2f0) there: an inline-budget cut.
 inline cMultiFrameTexture::cMultiFrameTexture() : cBaseTexture(1), NumFrames(0), Time(0), TimeFrames(0)
 {
 }

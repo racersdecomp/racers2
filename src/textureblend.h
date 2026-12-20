@@ -26,9 +26,9 @@ struct cTextureBlend {
 	}
 
 	// User-defined: the original has an out-of-line copy (0x4e2730, called once from 0x4e24f0's third
-	// KeepKinds expansion), which the implicit assignment never gets (rpt5: no ??4 function is emitted). The body
+	// KeepKinds expansion), which the implicit assignment never gets. The body
 	// copies the object as two ints (every copy in the original is two dword moves; a memberwise copy gives word +
-	// byte moves). inl3: it must be MORE than 40 IL - c2 never refuses a callee of <= 40 IL, so the intrinsic
+	// byte moves). It must be MORE than 40 IL - c2 never refuses a callee of <= 40 IL, so the intrinsic
 	// memcpy body (<= 40) can never give the 0x4e24f0 call; this body is ~57 IL, same code. The exact spelling
 	// among same-code > 40 IL forms (`((int*) this)[i]` ~49, two memcpy halves ~57) is not determined.
 	// FUNCTION: LEGORACERS2 0x4e2730

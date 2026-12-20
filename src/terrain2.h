@@ -263,15 +263,15 @@ public:
 
 	int m_numEdgeMips;                // 0x4ae8 mip levels with edge data (CreateMipEdges). UNSURE-NAME
 	int m_numMips;                    // 0x4aec mip levels (CreateMipLevels). UNSURE-NAME
-	int RayOccludedWorld(const Vector& p_from, const Vector& p_to, float& p_t, Vector& p_point, Vector& p_normal); // PS2, unreferenced (no PC code) (hdr29)
-	void eCreateOcclusion(); // PS2, unreferenced (no PC code) (hdr29)
-	void eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z); // PS2, unreferenced (no PC code) (hdr29)
-	void eGetHeight(int p_x, int p_z, unsigned short& p_height); // PS2, unreferenced (no PC code) (hdr29)
-	void eGetVertPosition(int p_x, int p_z, Vector& p_pos); // PS2, unreferenced (no PC code) (hdr29)
-	void eResetOffsetFlags(); // PS2, unreferenced (no PC code) (hdr29)
-	void eSetHeight(int p_x, int p_z, const unsigned short& p_height); // PS2, unreferenced (no PC code) (hdr29)
-	void eSetOffset(int p_x, int p_z, short p_offset); // PS2, unreferenced (no PC code) (hdr29)
-	void eSetVertPosition(int p_x, int p_z, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr29)
+	int RayOccludedWorld(const Vector& p_from, const Vector& p_to, float& p_t, Vector& p_point, Vector& p_normal); // PS2, unreferenced (no PC code)
+	void eCreateOcclusion(); // PS2, unreferenced (no PC code)
+	void eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z); // PS2, unreferenced (no PC code)
+	void eGetHeight(int p_x, int p_z, unsigned short& p_height); // PS2, unreferenced (no PC code)
+	void eGetVertPosition(int p_x, int p_z, Vector& p_pos); // PS2, unreferenced (no PC code)
+	void eResetOffsetFlags(); // PS2, unreferenced (no PC code)
+	void eSetHeight(int p_x, int p_z, const unsigned short& p_height); // PS2, unreferenced (no PC code)
+	void eSetOffset(int p_x, int p_z, short p_offset); // PS2, unreferenced (no PC code)
+	void eSetVertPosition(int p_x, int p_z, const Vector& p_pos); // PS2, unreferenced (no PC code)
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

@@ -54,9 +54,9 @@ struct cRenderGroup;
 // object head, then the brick list settings as plain data - the original runs no sFileName constructor for
 // it. Built by cGameFlow (0x4297d0: head only, fields stored after) and cGameManager (0x408bf0: everything).
 // The sInitCObject head is the base (PS2 init/desc convention) and cLegoUniqueBlocks takes the one desc pointer,
-// reading the names through AsFileName: both sites byte-identical (op177; replaced the sUniqueBricksInit twin and its
-// cast). The 8-argument ctor is the gamemgr shape: written as head ctor + stores, the two empty-name temporaries are
-// built after the first copy instead of before all copies (0x408bf0 100 -> 81.19, op177).
+// reading the names through AsFileName.
+// The 8-argument ctor is the gamemgr shape: written as head ctor + stores, the two empty-name temporaries are
+// built after the first copy instead of before all copies.
 // SIZE 0x1d4
 struct sInitLegoUniqueBlocks : public sInitCObject {
 	sInitLegoUniqueBlocks(const sInitCObject& p_head) : sInitCObject(p_head) {}
