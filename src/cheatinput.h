@@ -76,6 +76,14 @@ public:
 	int m_LastButtonPressIndex;                       // 0xf4
 	sComboPattern m_LegoCheats[16];     // 0xf8
 	unsigned int m_CheatsActivated;            // 0x178 bit mask of active cheats
+	// Whether a cheat is switched on. UNSURE-NAME: PS2 shows an inline with two returns at every test in UpdateCPArrow.
+	int IsCheatActive(eLegoCheats p_cheat) const
+	{
+		if (m_CheatsActivated & (1 << p_cheat)) {
+			return 1;
+		}
+		return 0;
+	}
 	void ShutDown(); // PS2 (no PC body; return type assumed)
 };
 
