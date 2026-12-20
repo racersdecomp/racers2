@@ -72,7 +72,7 @@ float TimeGateValues[] = {
 // 0x4966a0; the thunks and initialisers are compiler-generated).
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5784a8
-const sPoint g_bonusIconSize(0.02f, 0.026666667f);
+const sPoint g_bonusIconSize(0.02f, 0.02f / 0.75f);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578254
 cBGRA g_playerOverlayColour(0xff, 0xff, 0xff, 0xff);
