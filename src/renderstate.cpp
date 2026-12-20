@@ -503,9 +503,9 @@ void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 	}
 
 	if (DetailLevel < 2) {
-		unsigned int keep = tex->Effects & 0xfffffdff;
-		tex->KeepKinds(keep);
-		tex->KeepKinds(keep & 0xfffffffd);
+		// Low detail drops the reflection layers, then the specular ones.
+		p_group.TextureBlends.KeepKinds(p_group.TextureBlends.Effects & ~(1 << tMapTypeReflect));
+		p_group.TextureBlends.KeepKinds(p_group.TextureBlends.Effects & ~(1 << tMapTypeSpecular));
 	}
 
 	for (;;) {
