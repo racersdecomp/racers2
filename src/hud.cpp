@@ -1002,14 +1002,13 @@ void cHUD::UpdateNetworkRaceResultsText()
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x56bd24
-char HudTextBuffer[0x10];
-
 // FUNCTION: LEGORACERS2 0x4309c0
 int cHUD::UpdateLap()
 {
+	static char TextBuffer[0x10];
+
 	int place = pCPObjectInfo->GetLap();
-	char* out = HudTextBuffer;
+	char* out = TextBuffer;
 	int count = 2;
 	if (gpRaceData->RaceType == tRaceTypeTimeAttack) {
 		count = 1;
@@ -1045,7 +1044,7 @@ int cHUD::UpdateLap()
 		}
 	}
 	*out = 0;
-	pStrings[10]->SetText((unsigned char*) HudTextBuffer, 0xc, 0);
+	pStrings[10]->SetText((unsigned char*) TextBuffer, 0xc, 0);
 	return place;
 }
 

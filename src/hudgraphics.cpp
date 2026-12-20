@@ -21,11 +21,6 @@ extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHud
 
 // The two divisors are defined after their uses so that the initialisers divide at run time.
 
-// GLOBAL: LEGORACERS2 0x56be90
-char EntireName[0x100];
-// GLOBAL: LEGORACERS2 0x56bfb0
-char MapName[0x20];
-
 // Whole texture of one sprite through an element pointer: these stores are independent of each other (not in the
 // alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
 inline void SetFullTexture(cTextureRect* p_sprite)
@@ -51,6 +46,9 @@ cOverlayTextureManager::cOverlayTextureManager() : State(0)
 // FUNCTION: LEGORACERS2 0x4342a0
 void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 {
+	static char EntireName[0x100];
+	static char MapName[0x20];
+
 	int tex;
 
 	if (!(State & 1)) {

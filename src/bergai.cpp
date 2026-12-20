@@ -12,11 +12,6 @@
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
 // derived constants below), 0x43ded0/0x43dee0 (the Berg's description BergInitSkel, descinit.h).
 
-// Per-unit constants (loaded from this unit's .rdata, not folded).
-// The object's own name, an array of this unit (the pooled literal belongs to aicontroller.cpp, D14).
-// GLOBAL: LEGORACERS2 0x542298
-static char AIName[] = "cBergAIObject";
-
 // GLOBAL: LEGORACERS2 0x56cdb8
 sInitSkeleton BergInitSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24(g_emptyName)),
@@ -26,6 +21,7 @@ sInitSkeleton BergInitSkel = sInitSkeleton(
 	"game data\\animation\\theberg\\theberg.bsb",
 	"game data\\animation\\theberg\\theberg.skn");
 
+// Per-unit constants (loaded from this unit's .rdata, not folded).
 // GLOBAL: LEGORACERS2 0x531310
 const float cLegoBergRacer::m_MinRunScale = 0.3f;
 // GLOBAL: LEGORACERS2 0x531314
@@ -48,6 +44,9 @@ cLegoBergRacer::cLegoBergRacer(sInitLegoRacer* p_desc) : cLegoRacer(p_desc)
 // FUNCTION: LEGORACERS2 0x43e100
 void cLegoBergRacer::InitialiseObject()
 {
+	// The object's own name, an array of this unit (the pooled literal belongs to aicontroller.cpp, D14).
+	static char AIName[] = "cBergAIObject";
+
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;

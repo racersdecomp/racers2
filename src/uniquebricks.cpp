@@ -19,10 +19,6 @@ char gBrickDirNames[6][0x18] = {"CHASSIS", "SQUARE", "SLOPED", "WEIRD", "WINDOW"
 // GLOBAL: LEGORACERS2 0x5538c8
 sFileName UniqueBrickNamesFile = sFileName("game data\\objects\\bricks\\UniqueBricks.txt");
 
-// Directory name of the model being parsed, upper-cased.
-// GLOBAL: LEGORACERS2 0x553948
-char g_brickDirectory[0x100];
-
 // FUNCTION: LEGORACERS2 0x404300
 void cLegoUniqueBlocks::InitialiseObject()
 {
@@ -77,6 +73,9 @@ void cLegoUniqueBlocks::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x404450
 int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sUniqueBlockDataFromUBFile* p_out, int p_skip)
 {
+	// Directory name of the model being parsed, upper-cased.
+	static char DirName[0x100];
+
 	if (**p_cursor == '#') {
 		while (**p_cursor != '\n' && *p_cursor < p_end) {
 			(*p_cursor)++;
@@ -121,15 +120,15 @@ int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sUniq
 	if (!p_skip) {
 		int n = 0;
 		for (; dirStart < lastSlash; dirStart++) {
-			g_brickDirectory[n++] = *dirStart;
+			DirName[n++] = *dirStart;
 		}
-		g_brickDirectory[n] = 0;
-		strupr(g_brickDirectory);
+		DirName[n] = 0;
+		strupr(DirName);
 
 		p_out->m_Category = -1;
 
 		for (int k = 0; k < 6; k++) {
-			if (!strcmp(g_brickDirectory, gBrickDirNames[k])) {
+			if (!strcmp(DirName, gBrickDirNames[k])) {
 				p_out->m_Category = k;
 				break;
 			}

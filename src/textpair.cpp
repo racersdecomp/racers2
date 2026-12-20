@@ -15,9 +15,6 @@ static const float k_unk0x5303b8 = 0.6f;
 // GLOBAL: LEGORACERS2 0x5303bc
 static const float k_unk0x5303bc = 0.1f;
 
-// GLOBAL: LEGORACERS2 0x561760
-static wchar_t MessageTextBuffer[0x100];
-
 // FUNCTION: LEGORACERS2 0x4239f0
 cMessageBox::cMessageBox()
 {
@@ -44,6 +41,8 @@ void cMessageBox::End()
 // FUNCTION: LEGORACERS2 0x423a30
 void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 {
+	static wchar_t TextBuffer[0x100];
+
 	cTextString** text = m_Texts;
 	int i = 2;
 	sPoint pos;
@@ -87,7 +86,7 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 				}
 			}
 			wchar_t* src = str;
-			wchar_t* dst = MessageTextBuffer;
+			wchar_t* dst = TextBuffer;
 			int i;
 			for (i = 0; i <= split; i++) {
 				*dst++ = *src++;
@@ -95,7 +94,7 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 			*dst = 0;
 			dst++;
 			m_Texts[0]->SetScale(scale);
-			m_Texts[0]->SetText(MessageTextBuffer, 9, 0);
+			m_Texts[0]->SetText(TextBuffer, 9, 0);
 			float w0 = m_Texts[0]->StringWidth;
 			if (w0 > p_maxWidth) {
 				scale = (p_maxWidth / w0) * scale;
@@ -113,7 +112,7 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 			}
 			m_Texts[0]->SetScale(scale);
 			m_Texts[0]->SetPosition(pos, -1);
-			m_Texts[0]->SetText(MessageTextBuffer, 9, 0);
+			m_Texts[0]->SetText(TextBuffer, 9, 0);
 			pos.m_Y = k_unk0x5303bc * scale + pos.m_Y;
 			m_Texts[1]->SetScale(scale);
 			m_Texts[1]->SetPosition(pos, -1);

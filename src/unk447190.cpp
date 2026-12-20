@@ -31,12 +31,6 @@ struct sRacerHitForce {
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
-// The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp).
-// GLOBAL: LEGORACERS2 0x542c58
-static char AIName[] = "cCarAIObject";
-// GLOBAL: LEGORACERS2 0x542c68
-static char AIName2[] = "cBonusAIObject";
-
 // GLOBAL: LEGORACERS2 0x531808
 const float cLegoNormalRacer::m_WheelieUpTime = 0.5f;
 
@@ -64,6 +58,10 @@ cLegoNormalRacer::cLegoNormalRacer(sInitLegoRacer* p_desc)
 // FUNCTION: LEGORACERS2 0x447300
 void cLegoNormalRacer::InitialiseObject()
 {
+	// The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp).
+	static char AIName[] = "cCarAIObject";
+	static char AIName2[] = "cBonusAIObject";
+
 	if (!(GetControl().GetMemAlloced())) {
 		sInitLegoMiniFig desc(this, 1, 0, 0, 0, NoName);
 		m_pMiniFig = new cLegoMiniFig(desc);
