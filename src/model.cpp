@@ -203,9 +203,8 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 				int material = p_obj.MaterialIndex;
 				int oldMaterial;
 				if (material != -1) {
-					// match-only RETEST (author form unknown): each statement re-tests the member that `material`
-					// copies. c2 keeps both inner branches until the registers are coloured and deletes them with
-					// their compares afterwards, so they leave no instruction; the extra blocks decide the colouring.
+					// UNSURE-FORM: each statement re-tests the member that `material` copies. The inner tests are
+					// redundant under the outer one and leave no instructions, but the match needs them.
 					if (p_obj.MaterialIndex != -1) {
 						oldMaterial = mesh->FUN_inline_GetMaterial();
 					}
