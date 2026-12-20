@@ -144,17 +144,16 @@ void cKillBox::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
 		if (cApplication::GetApp()->IsEditor()) {
-			m_pVerts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
-			memcpy(m_pVerts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
+			// UNSURE-FORM: one vertex count for the allocation, the copy and the loop; PS2 has the folded values
+			int numVerts = 8;
+			m_pVerts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(numVerts * sizeof(Vector), "KillBox Vis Mesh vertices");
+			memcpy(m_pVerts, pBaseVerts.m_v, numVerts * sizeof(Vector));
 
-			for (int i = 0; i < 8; i++) {
+			for (int i = 0; i < numVerts; i++) {
 				// DOUBLE-PAREN: the bracketed products give the original's operand order in the += below
-				float hx = m_Size.x * 0.5f;
-				m_pVerts[i].x = (m_pVerts[i].x * hx);
-				float hy = m_Size.y * 0.5f;
-				m_pVerts[i].y = (m_pVerts[i].y * hy);
-				float hz = m_Size.z * 0.5f;
-				m_pVerts[i].z = (m_pVerts[i].z * hz);
+				m_pVerts[i].x = (m_pVerts[i].x * (m_Size.x / 2.0f));
+				m_pVerts[i].y = (m_pVerts[i].y * (m_Size.y / 2.0f));
+				m_pVerts[i].z = (m_pVerts[i].z * (m_Size.z / 2.0f));
 				Vector* v = &m_pVerts[i];
 				*v += m_Pos;
 			}
