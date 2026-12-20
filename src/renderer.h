@@ -521,12 +521,6 @@ public:
 	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code)
 };
 
-inline float FUN_inline_Abs(float p_value)
-{
-	*(int*) &p_value &= 0x7fffffff;
-	return p_value;
-}
-
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: a member object's constructor keeps this store in order with the mesh constructor's.
 struct sRenderEffects {
