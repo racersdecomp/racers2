@@ -859,17 +859,9 @@ void cDisplay::ExpandBitmapTo32Bit(cBitmap* p_source)
 	int bpp = p_source->GetBitsPerPixel();
 	switch (bpp) {
 	case 24: {
-		int total = 0;
-		int levels = p_source->GetLevels();
-		for (int i = 0; i < levels; i++) {
-			int h = p_source->GetHeight();
-			int w = p_source->GetWidth();
-			total += (w >> (short) i) * (h >> (short) i);
-		}
-		int count;
+		int count = p_source->GetRequiredMemory(1);
 		unsigned char* src;
 		unsigned int* dst;
-		count = total;
 		src = (unsigned char*) p_source->GetMipMapData(0) + count * 3 - 3;
 		dst = (unsigned int*) p_source->GetMipMapData(0) + count - 1;
 		// original hand-written asm
@@ -889,17 +881,9 @@ void cDisplay::ExpandBitmapTo32Bit(cBitmap* p_source)
 		break;
 	}
 	case 16: {
-		int total = 0;
-		int levels = p_source->GetLevels();
-		for (int i = 0; i < levels; i++) {
-			int h = p_source->GetHeight();
-			int w = p_source->GetWidth();
-			total += (w >> (short) i) * (h >> (short) i);
-		}
-		int count;
+		int count = p_source->GetRequiredMemory(1);
 		short* src;
 		unsigned int* dst;
-		count = total;
 		src = (short*) p_source->GetMipMapData(0) + count - 1;
 		dst = (unsigned int*) p_source->GetMipMapData(0) + count - 1;
 		// original hand-written asm
