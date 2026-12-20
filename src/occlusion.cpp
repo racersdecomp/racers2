@@ -57,9 +57,10 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 // Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).
 inline int LevelBytes(int p_width, int p_height, char p_level)
 {
-	int width = p_width >> p_level;
-	Power2Shift(width);
-	return (((p_height >> p_level) * width) + 3) >> 2;
+	p_width >>= p_level;
+	Power2Shift(p_width);
+	p_height >>= p_level;
+	return (p_height * p_width + 3) >> 2;
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
