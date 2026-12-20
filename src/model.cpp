@@ -203,15 +203,13 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 				int material = p_obj.MaterialIndex;
 				int oldMaterial;
 				if (material != -1) {
-					oldMaterial = mesh->Material;
-					mesh->Material = material;
+					oldMaterial = mesh->FUN_inline_GetMaterial();
+					mesh->FUN_inline_SetMaterial(material);
 				}
 
 				if (p_obj.HasLayer()) {
 					saved = *mesh->FUN_inline_GetLayers();
-					mesh->FUN_inline_GetLayers()->Effects = 0;
-					mesh->FUN_inline_GetLayers()->NumEffects = 0;
-					mesh->FUN_inline_GetLayers()->NumCoords = 1;
+					mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 					mesh->FUN_inline_GetLayers()->FUN_inline_Add(p_obj.TextureBlend);
 					gpRenderer->CreateRenderSetup(*mesh);
 				}
@@ -223,7 +221,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 				}
 
 				if (material != -1) {
-					mesh->Material = oldMaterial;
+					mesh->FUN_inline_SetMaterial(oldMaterial);
 				}
 			}
 		}
