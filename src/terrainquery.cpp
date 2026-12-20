@@ -53,7 +53,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 	float z0 = ((float) p_z - m_HalfHeight) * m_Scale.z;
 	float z1 = z0 + m_Scale.z;
 	// The four corners as ONE local array: elements 0, 2 and 3 live in registers, element 1 in its own slot;
-	// the frame keeps all 16 bytes (rule AGG-FRAME).
+	// the frame keeps all 16 bytes.
 	sHMapPoint* corners[4];
 
 	if (tile == 0) {
@@ -322,8 +322,7 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 				float y0 = v00->m_Position.y;
 				float z0 = v00->m_Position.z;
 				// Both triangles bracket every product (cross and plane distance): each bracket around a computed float
-				// is one scheduler entry, and these 2 x 9 put the 81-entry window cuts where the original's are (the
-				// second tri++ is issued last; SCHED-WINDOW-81 natural form, op52).
+				// is one scheduler entry, and these 2 x 9 put the 81-entry window cuts where the original's are.
 				float ax = v10->m_Position.x - x0;
 				float ay = v10->m_Position.y - y0;
 				float az = v10->m_Position.z - z0;

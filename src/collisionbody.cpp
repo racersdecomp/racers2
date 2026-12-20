@@ -91,7 +91,7 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 // drops their code, but their references stay in this object and pull hullnode / hullpack (Read, Write) and
 // hullinst / hullmesh (scTerrain::Build, scMesh::Reset) out of the engine library at this point of the walk - the
 // original's object order gridtrace, physglobals, hullgeom, hullnodelist, hullnode, hullpack, hullinst, hullmesh,
-// broadphaseitem (op207). RECONSTRUCTION: the bodies are modelled on ciCollisionSystem::GenerateBoundingBoxInternal
+// broadphaseitem. The bodies are modelled on ciCollisionSystem::GenerateBoundingBoxInternal
 // (pack into one block, unpack in place) and on scShape(cTerrain2*); only the referenced symbols are evidenced.
 void cCollisionShell::Compact(cCollisionShell*& p_shell, int& p_size)
 {

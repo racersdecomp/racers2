@@ -19,7 +19,7 @@
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
 
 // Defined further down, where the original has its initialiser 0x479b50: its name string follows the
-// strings of the functions before it (D14).
+// strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x5478f8
 cObjectFactory* pRegisterShootingStars = &gRegisterShootingStars;
@@ -106,7 +106,7 @@ void cShootingStars::ShutDownObject()
 }
 
 // The drop of the sky dome at a distance (k * d^2). The named result is a rounding point: without it c2 folds
-// `a + d*d*-k` into `fsubp` with +k (esc1).
+// `a + d*d*-k` into `fsubp` with +k.
 static inline float StarDrop(float p_d)
 {
 	float drop = p_d * p_d * -8.138021e-06f;
@@ -123,7 +123,7 @@ int cShootingStars::UpdateObject(float p_time)
 	Vector p;
 	Vector side;
 
-	// uv after the first call, i before star: the original stores them through the zero register (esc1).
+	// uv after the first call, i before star: the original stores them through the zero register.
 	cTextureUV uv(0.0f, 0.0f);
 	vb->SetDirectAccess(1);
 	if (vb->Open(0, 0, 1, 0) == 1) {

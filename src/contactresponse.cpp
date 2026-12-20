@@ -15,7 +15,7 @@ const float g_unk0x533b9c = 0.06666667f;
 const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
 // Every cross product below is Vector::Cross on a local; the last one (rj) is past the inline budget and is called
-// (0x4d5be0) (op238).
+// (0x4d5be0).
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
 // (the caller has already multiplied the restitution at +0x10 by the other body's). Checked

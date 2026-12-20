@@ -240,8 +240,7 @@ void cWorldRain::Initialise()
 	m_pFlash = g_overlayManager.GetOverlay(desc);
 	m_pFlash->SetVisibility(0);
 
-	// Thunder sounds: names, files and descriptions built once (cr8: the previous names were picked
-	// for their decorated-name hash order, D10; true names unknown, notes/workers/cr8.md).
+	// Thunder sounds: names, files and descriptions built once.
 	static sThunderNames s_names;
 	static sThunderFiles s_files;
 	static sThunderDescs s_descs(s_names, s_files);

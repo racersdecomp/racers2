@@ -32,7 +32,7 @@
 // (0x43a0d0 ...) are compiler generated.
 
 // Unit-local constants (.rdata 0x530c60 - 0x530c78; 0x530c64 / 0x530c68 hold speedconv.h's 2.2374 and 3.6, which
-// no code of the original reads: hdr12 triref).
+// no code of the original reads).
 
 // GLOBAL: LEGORACERS2 0x541c0c
 const char* ScriptNames[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};

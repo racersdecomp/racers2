@@ -42,7 +42,7 @@ const int cWeaponThunderBall::m_NumVectors = (m_XComplexity + 1) * (m_YComplexit
 const float cWeaponThunderBall::m_GV_UDelta = 1.0f / (m_XComplexity + 1);
 // GLOBAL: LEGORACERS2 0x533e84
 const float cWeaponThunderBall::m_GV_VDelta = 1.0f / (m_YComplexity + 1);
-// 0x533f40 (0.98f) and 0x533f44 (0.03125f) are pooled literals; 0x533f44 shared with objectrender.cpp (0x4aa8e0): written as a literal (D2)
+// 0x533f40 (0.98f) and 0x533f44 (0.03125f) are pooled literals; 0x533f44 shared with objectrender.cpp (0x4aa8e0): written as a literal
 
 // Angle steps of the sphere's grid (a sixteenth of a turn / half turn).
 // UNSURE-NAME
@@ -329,7 +329,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		cSoundVoice* charge2 = m_pCharge;
 		if (m_Time < 4.0f) {
 			charge2->SetPitch(m_Time * 0.125f + 0.5f);
-			float t = m_Time * 0.125f; // oa1: the original names this product (one fp-pseudo entry, schedwhy PSEUDO-ORIG)
+			float t = m_Time * 0.125f;
 			m_pFire->SetPitch(t + 0.5f);
 		}
 		else {

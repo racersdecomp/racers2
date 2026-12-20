@@ -54,7 +54,7 @@ const float g_k0x52f798 = 120.0f;
 const float g_k0x52f79c = 1e+11f;
 const float g_k0x52f7a0 = 1.1f;
 // External linkage: slizerdisk.cpp's angle table reads this constant. A plain namespace-scope const is
-// file-local in C++, so that reference used to resolve to a zero autostub (eq1: 0x48be10 stored 0).
+// file-local in C++, so that reference used to resolve to a zero autostub.
 // GLOBAL: LEGORACERS2 0x52f7a8
 const float g_k0x52f7a8 = 99999.9f;
 
@@ -130,7 +130,7 @@ int cRaceManager::UpdateObject(float p_time)
 		cps->m_Laps = gs->NumberOfLaps;
 		cps->m_Loop = loop;
 		m_pWinner = 0;
-		// The mode as an if/else local (a global-pass web, LP5 / fx15): `(m_isReplay != 0) + 1` in the
+		// The mode as an if/else local: `(m_isReplay != 0) + 1` in the
 		// argument is a local round-robin temp and turns the scratch registers of this block.
 		int mode;
 		if (m_IsReplay != 0) {
@@ -840,7 +840,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 		cLapTimer* record = GetRaceState(i)->pTimer;
 		if (slot->ControlType == tRacerControlHuman) {
 			if (record->RaceTime.Frac + record->RaceTime.Sec < best) {
-				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
+				// the time is read again through the new best player
 				bestPlayer = i;
 				best = GetRaceState(bestPlayer)->pTimer->RaceTime.Frac + GetRaceState(bestPlayer)->pTimer->RaceTime.Sec;
 			}

@@ -144,7 +144,7 @@ inline cGfSaveSystem* GfSave()
 }
 
 
-struct sLegoControllerMappings; // PS2 type (hdr28)
+struct sLegoControllerMappings; // PS2 type
 
 // The Game Manager's m_unk0x78 (gTheGameManager.m_pSecondaryManager, ctor 0x426f20); hudwidget.h and the other users
 // reach it through gTheGameManager.m_pSecondaryManager.
@@ -183,8 +183,7 @@ enum eSecLoadSaveState {
 	tSecLSFinish = 10
 };
 
-// PS2 sInitSecondaryManager (cSecondaryManager::cSecondaryManager(sInitSecondaryManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitSecondaryManager (cSecondaryManager::cSecondaryManager(sInitSecondaryManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitSecondaryManager : public sInitCObject {
 	sInitSecondaryManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
@@ -204,10 +203,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cSecondaryManager(sInitSecondaryManager* p_desc);
-	static int CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // 0x42af30 (op152: PS2 returns 0 = not on CD; the PC exits and returns 1 when the exe runs from a CD drive; called without this)
+	static int CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // 0x42af30 (PS2 returns 0 = not on CD; the PC exits and returns 1 when the exe runs from a CD drive; called without this)
 	int IsYesNoSubMenuActive();
 	int GetLastYesNoSubMenuResult();
-	int GetNumberOfRacersForANormalRace(); // PS2 name (op152: PS2 returns int 6; PC 4/6/8 by detail level and /cars)
+	int GetNumberOfRacersForANormalRace(); // PS2 name (PS2 returns int 6; PC 4/6/8 by detail level and /cars)
 	class cLegoRacer* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
 
@@ -225,13 +224,13 @@ public:
 	void StartMenu(eMenuType p_a);
 	void RestartMenu();
 	void StartYesNoSubMenu(const sPoint& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-	void CopyDataToSaveToBuffer(); // PS2 name (op152: PS2 body copies sGameData + story data into the save buffer)
+	void CopyDataToSaveToBuffer(); // PS2 name (PS2 body copies sGameData + story data into the save buffer)
 	int CalculateCheckSum(const void* p_data, int p_size); // PS2 signature
 
-	int CopyLoadedDataFromBuffer(); // PS2 name (op152: PS2 body tests the 0xf00cf00c magic + checksums, returns 0 on failure)
+	int CopyLoadedDataFromBuffer(); // PS2 name (PS2 body tests the 0xf00cf00c magic + checksums, returns 0 on failure)
 	int ReadSaveGameFile(); // UNSURE-NAME (op152): reads the save file into the buffer, CopyLoadedDataFromBuffer, SetUpStuffAfterLoadingGameData
 	void SetUpStuffAfterLoadingGameData();
-	int SetScreenResolution(const sScreenResStore& p_mode); // PS2 SetScreenResolution(const sScreenResStore&) (dead-stripped on PS2; op152)
+	int SetScreenResolution(const sScreenResStore& p_mode); // PS2 SetScreenResolution(const sScreenResStore&)
 	int GetButtonPressed(int p_mask);
 	int GetCamera3D(cCamera*& p_out);
 	void ReturnCamera3D(cCamera*& p_out, int p_id);
@@ -241,10 +240,10 @@ public:
 	void ReturnAmbientLight(cAmbientLight*& p_out, int p_unused);
 	int GetDirectionalLight(cDirectionalLight*& p_out);
 	void ReturnDirectionalLight(cDirectionalLight*& p_out, int p_id);
-	void SaveGame(); // PS2 SaveGame (op152: PS2 body = save state, SaveStoryData, buffer clear, message box; was misnamed LoadGame)
-	void LoadGame(); // PS2 LoadGame (op152: PS2 body = load state, buffer clear, message box)
+	void SaveGame(); // PS2 SaveGame (PS2 body = save state, SaveStoryData, buffer clear, message box)
+	void LoadGame(); // PS2 LoadGame (PS2 body = load state, buffer clear, message box)
 	void CheckMemCardSpace();
-	void SetMemoryCardSlot(int p_slot); // PS2 SetMemoryCardSlot(int) (op152: same one store; PS2 SetScreenResolution is 0x429620)
+	void SetMemoryCardSlot(int p_slot); // PS2 SetMemoryCardSlot(int) (same one store)
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);
 	void SetVideoToPlay(const char* p_name);
@@ -311,8 +310,8 @@ public:
 	eLanguageType m_KeyboardLayoutLanguage; // 0x4cc PS2 m_KeyboardLayoutLanguage
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4
-	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
-public: // PS2 method with no PC body (op152)
+	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC)
+public: // PS2 method with no PC body
 	void BeginLoadGame(); // PS2 map name only (dead-stripped): absent from PS2 function list and from the PC; return type unknown, void kept
 };
 

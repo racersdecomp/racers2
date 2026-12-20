@@ -366,7 +366,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			}
 
 			// written out: through sOverlayProps::IsInClipWindow the inlined `this` (&m_desc) gets its own
-			// register (lea edx,[ebp+4]); the original addresses the sprite directly (91.07 vs 99.11)
+			// register (lea edx,[ebp+4]); the original addresses the sprite directly
 			if (sprite->Desc.Positions[1].m_X < sprite->Desc.ClipWindow[0].m_X ||
 				sprite->Desc.Positions[1].m_Y < sprite->Desc.ClipWindow[0].m_Y ||
 				!(sprite->Desc.Positions[0].m_X <= sprite->Desc.ClipWindow[1].m_X) ||
@@ -839,7 +839,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 			}
 
 			int drawn;
-			int special = 0; // original: one font call site (PS2 cTextString::Render calls cFont::GetCharacter once; tools/ps2/shape.py 0x4b3fd0)
+			int special = 0; // original: one font call site
 			if (index == next) {
 				marker++;
 				if (marker < NumMarkers) {
@@ -866,7 +866,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 				if (scaled) {
 					width = width * xScale;
 					quad.Positions[1] -= quad.Positions[0];
-					quad.Positions[1].m_X *= xScale; // direct field stores: rect[1].x stays resident on the x87 stack (X20)
+					quad.Positions[1].m_X *= xScale; // direct field stores: rect[1].x stays resident on the x87 stack
 					quad.Positions[1].m_Y *= yScale;
 					quad.Positions[1] += quad.Positions[0];
 				}
@@ -881,10 +881,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 					pen.m_X = width + pen.m_X;
 				}
 
-				// The original has two more top-level inline sites after quad than this body: with them the sOverlayProps
-				// ctor sees n >= 13 and refuses cTextureRect's ctor (call 0x40b840) as the original does (--inltrace,
-				// share -3; n = 11 -> 3 = inlined). Any two sites after quad do (top or here); PS2 body read (ps2dis
-				// 0x22f210): no accessor read/call identifiable at any statement.
+				// The original has two more top-level inline sites after quad than this body.
 				FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (window k 2..6 measured, inltrace, op140)
 				if (quad.IsInClipWindow()) {
 					p_blends.Blends[0].TextureIndex = (short) quad.Texture.Page;
@@ -989,4 +986,4 @@ float cTextString::CalcStringWidth()
 
 // cTextString::VTable0x08's pulse (alpha = sin(...) * 95 + 160) multiplies and adds float literals
 // (fmul/fadd dword at 0x535d04 / 0x535d00): float COMDAT constants that the linker folds with sea.cpp's 95.0f
-// (0x4fe700 reads the same 0x535d04), rule G92.
+// (0x4fe700 reads the same 0x535d04).

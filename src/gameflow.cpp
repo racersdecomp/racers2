@@ -243,7 +243,7 @@ void cSecondaryManager::InitialiseObject()
 	pCamera = new cCamera(&desc);
 	pCamera->InitialiseObject();
 	cObjectControl* flags = &pCamera->GetControl();
-	flags->NoAutoDelete = 1; // direct bitfield write (PS2 byte RMW); the SetNoAutoDelete setter adds the one site too many (op77)
+	flags->NoAutoDelete = 1; // direct bitfield write (PS2 byte RMW)
 	pCamera->bViewObjects = 0;
 
 	for (int i = 0; i < 0x2e; i++) {

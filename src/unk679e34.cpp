@@ -8,8 +8,7 @@
 
 // Reverses a contact: the contact point moves along the normal by the penetration depth, both
 // normals are negated, the two bodies are swapped, and the offset between the bodies' positions
-// (p_offset, or computed from the bodies' GetPos, slot 0x14) is added to the point. Checked
-// against the disassembly (review Rv3).
+// (p_offset, or computed from the bodies' GetPos, slot 0x14) is added to the point.
 
 
 // GLOBAL: LEGORACERS2 0x679e30
@@ -123,8 +122,8 @@ void cCollisionSystem::GenerateBoundingBox(cCollisionShell*& p_shell, cCollision
 // FUNCTION: LEGORACERS2 0x4b9900
 cCollisionObject* ciCollisionSystem::ChangeShell(cCollisionObject* p_out, cCollisionShell* p_value)
 {
-	// The original's early exit keeps its own `ret 8` (the `return 0` block existed when the jump optimiser ran,
-	// see notes/vc6_layout.md C): the function returns the pointer. Callers ignore the value.
+	// The original's early exit keeps its own `ret 8` (the `return 0` block existed when the jump optimiser ran):
+	// the function returns the pointer. Callers ignore the value.
 	if (!p_out) {
 		return 0;
 	}

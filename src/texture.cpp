@@ -14,7 +14,7 @@
 #include <string.h>
 
 // The mip file extension: a const array of this unit (.rdata, after its maths constants), read by all
-// four users below. The pooled ".MIP" literal belongs to image.cpp (D14).
+// four users below. The pooled ".MIP" literal belongs to image.cpp.
 // GLOBAL: LEGORACERS2 0x5363c0
 extern const char MIPExtention[] = ".MIP";
 

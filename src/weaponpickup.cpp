@@ -24,7 +24,7 @@ const float cWeaponPickup::m_WaitTime = 10.0f;
 // 0x577078: g_hitAPickup (eventnames.cpp).
 
 // Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
-// strings of the functions before it (D14).
+// strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x575920
 sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("PowerupBrick"), &String24(g_emptyName)),

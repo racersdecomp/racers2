@@ -17,7 +17,7 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, DOUBLE_PI at 0x571c68).
 
-// Member inline for squared length in z,y,x order (rule X62/X63: keeps fst [d.m_z] and late pieces).
+// Member inline for squared length in z,y,x order.
 struct sShakerVec : Vector {
 	float LengthSqZyx() const { return (z * z + y * y) + x * x; }
 };
@@ -56,7 +56,7 @@ void cEffectCameraShaker::Update(float p_time)
 		float r = rnd->m_Float1.rand();
 		item->Shaker.x = ((r * scale + r * scale) - scale) + item->Shaker.x;
 
-		cRandqfloat& f1 = cRandom::GetRandomWrapper()->m_Float1; // named: orders the seed multiply as the original (X16) // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cRandqfloat& f1 = cRandom::GetRandomWrapper()->m_Float1; // named: orders the seed multiply as the original // UNSURE-REF: reference local reproduces original order; author intent unverified
 		float r2 = (f1.FUN_inline_Next() - 1.0f) * scale;
 		item->Shaker.y = ((r2 + r2) - scale) + item->Shaker.y;
 
@@ -72,7 +72,7 @@ void cEffectCameraShaker::Update(float p_time)
 		if (kart) {
 			cCamera* car = kart->m_pCamera;
 			if (car) {
-				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
+				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's
 				Vector sum(0.0f, 0.0f, 0.0f);
 				for (int j = 0; j < m_Count; j++) {
 					sCamShake* item = &m_Items[j];

@@ -14,8 +14,7 @@ struct sBattleSlot {
 	int m_Rank;    // 0x08 1 = best, -1 = not ranked yet
 };
 
-// PS2 sInitBattleManager (cBattleManager::cBattleManager(sInitBattleManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitBattleManager (cBattleManager::cBattleManager(sInitBattleManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitBattleManager : public sInitCObject {
 	sInitBattleManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

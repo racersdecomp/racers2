@@ -403,7 +403,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_ro
 		shift.y = -((rounded - height) * m_GridHeight);
 	}
 
-	// The snapped box: `lo` is the new minimum corner, `pos` (a new variable, F3) the new maximum corner.
+	// The snapped box: `lo` is the new minimum corner, `pos` the new maximum corner.
 	float minX;
 	Vector lo = centre;
 	lo.x = minX = lo.x + shift.x;

@@ -19,7 +19,7 @@
 
 // Description of a cFlare: the sInitCObject head, the position, then the flare's size, colour and texture where a
 // placed object has its rotation. UNSURE-NAME: PS2 names no cFlare ctor or desc type, and sInitFlare is the runtime
-// flare record StartFlare takes (flarelist.h). Was sObjectDesc + the sFlareParams overlay on m_placement.m_rot (op168).
+// flare record StartFlare takes (flarelist.h).
 // SIZE 0x4c
 struct sInitFlareObject : public sInitCObject {
 	Vector m_Pos;        // 0x34

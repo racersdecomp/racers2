@@ -38,8 +38,8 @@
 typedef cLegoNormalRacer cAIObject0x4472c0;
 
 // The active-cheat mask (cLegoCheatDetector::m_active, via the Secondary Manager). UNSURE-NAME (op170): an inline
-// helper here, not a direct read: written out, 0x449750 drops 97.46 -> 94.74 (Vector::Dot gets inlined; the
-// original calls it), so the original read it through one inline at each site. Other units read m_active directly.
+// helper here, not a direct read: written out, the original calls it, so the original read it
+// through one inline at each site. Other units read m_active directly.
 inline unsigned int FUN_inline_ActiveCheats()
 {
 	return gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated;
@@ -568,7 +568,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	if (cCinematicDirector::Instance()->GetViewportState(m_RacerID) == tViewportDirected) {
 		return 0;
 	}
-	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
+	float raise;		// also the sideways offset below: one variable in the original
 	// The car (m_currentMobile) is re-read at every use in the original.
 	if ((FUN_inline_ActiveCheats() & (1 << tLegoCheatTopDown)) != 0) {
 		Vector position = *((cGeneralMobile*) m_pCurrentMobile)->GetPos();

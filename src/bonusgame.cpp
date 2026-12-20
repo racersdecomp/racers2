@@ -320,7 +320,7 @@ int cBonusGameManager::StateIntro(float p_time)
 }
 
 // Returned by value: the original keeps the (dead) store into the return temporary, a 4-byte slot below
-// `state` (notes/vc6_layout.md A).
+// `state`.
 struct sButtonBits {
 	int m_bits;
 };

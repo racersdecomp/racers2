@@ -5,7 +5,7 @@
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
 #include "memmanager.h"
-#include "maths.h" // Vector (the per-vertex writers; op63)
+#include "maths.h" // Vector (the per-vertex writers)
 #include "vec2.h"
 
 struct sSurfaceInfo; // display.h

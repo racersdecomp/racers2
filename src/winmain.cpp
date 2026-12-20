@@ -21,7 +21,7 @@
 sAppState g_appState;
 
 // The unhandled-exception filter is file-local (static): the original keeps it apart from the identical
-// extern `return 1` (ret 4) 0x406cd0 (static and extern COMDATs do not fold, lay5 LINK rule 1).
+// extern `return 1` (ret 4) 0x406cd0.
 static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info);
 
 // FUNCTION: LEGORACERS2 0x4c3020

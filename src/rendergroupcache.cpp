@@ -261,8 +261,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 			return;
 		}
 
-		// savedLayers lives in its own block up to the material restore (xr28: the copies then schedule as in
-		// the original, 97.42 -> 99.74; same scope lever as 0x45ce20, vc6_scheduling 7.4).
+		// savedLayers lives in its own block up to the material restore.
 		{
 			cTextureBlends savedLayers;
 			if (inst->IsFading()) {
@@ -270,8 +269,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 				oldBlend = material->m_TransparencyType;
 				oldOpacity = material->m_Transparency;
 				material->m_TransparencyType = tAdditiveAlpha;
-				// Own if / else here (the else arm is one more block while c2 colours; deep10: 70.45 -> 92.92). The
-				// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
+				// Own if / else here (the else arm is one more block while c2 colours).
 				float opacity;
 				if (oldBlend == tAdditiveAlpha) {
 					// FOLD-LATE: read the fade back through opacity (orig `fld [fade]; fsubr 1.0`, load shared by both arms)
@@ -632,7 +630,7 @@ cBGRA cRenderer::ConvertHSVToBGR(int p_hue, int p_saturation, int p_value)
 	}
 
 	// No default: for a hue of 360 or more the original reads r, g and b from their (never written) home slot,
-	// which is the saturation argument's: the colour local shares that dead parameter slot (F20).
+	// which is the saturation argument's: the colour local shares that dead parameter slot.
 	cBGRA colour;
 	colour.Red = (unsigned char) (r >> 2);
 	colour.Green = (unsigned char) (g >> 2);

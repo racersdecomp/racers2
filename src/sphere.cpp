@@ -74,7 +74,7 @@ int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisi
 	p_contact.m_PointA.z = (t * p_dir.z) + p_contact.m_PointA.z;
 	p_contact.m_Normal = p_contact.m_PointA;
 	p_contact.m_Normal -= m_Centre;
-	// original: the radius read into a named float first; m_radius is loaded before the 1.0f (X59 named scalar, X87-NAMED-ACCUM)
+	// original: the radius read into a named float first; m_radius is loaded before the 1.0f
 	float radius = m_Radius;
 	float inv = 1.0f / radius;
 	p_contact.m_Normal *= inv;

@@ -10,7 +10,7 @@
 
 // The quad set-up is written in the constructor (PS2 inlines the constructor into MakeGameObj with no helper).
 // The original inlines the three column Sets and both half-size scalings, and calls the normal's `*=` and every corner
-// operator after it. notes/vc6_inlining.md.
+// operator after it.
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_Pos(p_desc->m_Placement.Pos),
