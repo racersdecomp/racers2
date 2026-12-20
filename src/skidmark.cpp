@@ -359,7 +359,7 @@ int cEffectSkidmarks::GetRealNumQuads()
 void cEffectSkidmarks::AddSkidmark(int p_index, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color)
 {
 	sSkidQuad quad;
-	if (gpRenderer->DetailLevel > 5 && p_index >= 0) {
+	if (gpRenderer->GetDetailLevel() > 5 && p_index >= 0) {
 		if (WheelTracks[p_index].GenerateStrip(quad, p_pos, p_dir, p_color, this)) {
 			if (quad.SetQuad(pRenderGroup)) {
 				int n = GetRealNumQuads();

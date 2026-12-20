@@ -95,7 +95,7 @@ void cWorldRain::Initialise()
 	m_Aspect = ((float) m_pOwner->WindowCoords.Width / (float) m_pOwner->WindowCoords.Height) * 1.3f;
 	m_Detail = 1;
 	m_LineMode = 1;
-	m_Detail = gpRenderer->DetailLevel > 6;
+	m_Detail = gpRenderer->GetDetailLevel() > 6;
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pDrops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
@@ -693,7 +693,7 @@ cWorldRainManager::cWorldRainManager(sInitRain* p_desc)
 void cWorldRainManager::InitialiseObject()
 {
 	int i;
-	int detail = gpRenderer->DetailLevel;
+	int detail = gpRenderer->GetDetailLevel();
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();

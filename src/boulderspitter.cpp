@@ -31,9 +31,9 @@ void cBoulderSpitter::InitialiseObject()
 	if (!GetControl().GetMemAlloced()) {
 		m_pModel = cModel::Read("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
 		cRenderer* renderer = gpRenderer;
-		if (renderer->DetailLevel < 5) {
+		if (renderer->GetDetailLevel() < 5) {
 			sBoulderSpitterParams* params = &m_Desc2.m_Params;
-			params->m_Rate = (5.0f / (float) renderer->DetailLevel) * params->m_Rate;
+			params->m_Rate = (5.0f / (float) renderer->GetDetailLevel()) * params->m_Rate;
 		}
 	}
 
