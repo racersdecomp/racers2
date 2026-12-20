@@ -8,6 +8,7 @@
 #include "renderer.h"
 #include "random.h"
 #include "collisiongrid.h"
+#include "mobilebody.h" // UNSURE: nothing here uses it; its declarations give Render's static guard the original's .bss place
 
 #include <math.h>
 
@@ -19,22 +20,21 @@
 // This unit's own constants (.rdata 0x530b90 - 0x530b98; loaded, not folded). 0x530b9c (0.0625) is shared and a literal. 0x530c54 (2.6),
 // 0x530c58 (1/180) and 0x530c5c (1.2) are shared with other units and are left as literals.
 // GLOBAL: LEGORACERS2 0x530b98
-const float c_unk0x530b98 = 1.0f;
+const float cBonusVortex::m_WhorlMaxSize = 1.0f;
 
 
 // GLOBAL: LEGORACERS2 0x56cb70
-sVortexColour cBonusVortex::VortexColourHard = sVortexColour(0xa0, 0xa0, 0xff, 0x46);
+cBGRA cBonusVortex::VortexColourUndetermined = cBGRA(0xa0, 0xa0, 0xff, 0x46);
 // GLOBAL: LEGORACERS2 0x56c310
-sVortexColour cBonusVortex::VortexColourEasy = sVortexColour(0xa0, 0xff, 0xa0, 0x46);
+cBGRA cBonusVortex::VortexColourEasy = cBGRA(0xa0, 0xff, 0xa0, 0x46);
 // GLOBAL: LEGORACERS2 0x56c33c
-sVortexColour cBonusVortex::VortexColourUndetermined = sVortexColour(0xff, 0xa0, 0xa0, 0x46);
+cBGRA cBonusVortex::VortexColourHard = cBGRA(0xff, 0xa0, 0xa0, 0x46);
 // GLOBAL: LEGORACERS2 0x56c334
-sVortexColour cBonusVortex::VortexCircleColourHard = sVortexColour(0xff, 0xff, 0x00, 0x80);
-// PS2 cBonusVortex::VortexCircleColourEasy (PS2 __sinit_Bonus Vortex.cpp stores (ff, 00, ff, 80) into it).
+cBGRA cBonusVortex::VortexCircleColourUndetermined = cBGRA(0xff, 0xff, 0x00, 0x80);
 // GLOBAL: LEGORACERS2 0x56cb20
-sVortexColour cBonusVortex::VortexCircleColourEasy = sVortexColour(0xff, 0x00, 0xff, 0x80);
+cBGRA cBonusVortex::VortexCircleColourEasy = cBGRA(0xff, 0x00, 0xff, 0x80);
 // GLOBAL: LEGORACERS2 0x56c344
-sVortexColour cBonusVortex::VortexCircleColourUndetermined = sVortexColour(0x00, 0xff, 0xff, 0x80);
+cBGRA cBonusVortex::VortexCircleColourHard = cBGRA(0x00, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x56c340
 float cBonusVortex::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
@@ -83,26 +83,26 @@ void cBonusVortex::InitialiseObject()
 	int active = r != -2;
 	m_BonusGame = r;
 
-	sOilColour colA;
-	sOilColour colB;
+	cBGRA colA;
+	cBGRA colB;
 	switch (r) {
 	case 1:
-		colB = cBonusVortex::VortexCircleColourUndetermined;
-		colA = cBonusVortex::VortexColourUndetermined;
+		colB = cBonusVortex::VortexCircleColourHard;
+		colA = cBonusVortex::VortexColourHard;
 		break;
 	case 0:
 		colA = cBonusVortex::VortexColourEasy;
 		colB = cBonusVortex::VortexCircleColourEasy;
 		break;
 	default:
-		colA = cBonusVortex::VortexColourHard;
-		colB = cBonusVortex::VortexCircleColourHard;
+		colA = cBonusVortex::VortexColourUndetermined;
+		colB = cBonusVortex::VortexCircleColourUndetermined;
 		break;
 	}
 
 	// The same colour with alpha 0 (the outer edge of the funnel).
-	sOilColour colAClear = colA;
-	colAClear.m_A = 0;
+	cBGRA colAClear = colA;
+	colAClear.Alpha = 0;
 
 	int ring;
 	int n;
@@ -120,9 +120,9 @@ void cBonusVortex::InitialiseObject()
 		m_Funnel[i].m_V[2].m_Colour = colAClear;
 	}
 
-	sOilColour clear;
+	cBGRA clear;
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
-	clear.m_R = clear.m_G = clear.m_B = clear.m_A = zero;
+	clear.Red = clear.Green = clear.Blue = clear.Alpha = zero;
 
 	for (ring = 0; ring < 5; ring++) {
 		sOilQuad* q = &m_Cone[ring * 6];
@@ -144,7 +144,7 @@ void cBonusVortex::InitialiseObject()
 
 	m_Pos = *GetPos();
 	m_Pos.y -= 3.5f;
-	m_Scale = c_unk0x530b98;
+	m_Scale = m_WhorlMaxSize;
 	m_Phase = 0.0f;
 	m_Frame = 0;
 	m_AngleA = 0.0f;

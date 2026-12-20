@@ -46,8 +46,8 @@ void cWeaponOilslick::InitialiseObject()
 	}
 
 	cLegoWeapon::InitialiseObject();
-	sOilColour col;
-	col.m_R = col.m_G = col.m_B = col.m_A = FloatToInt(255.0f);
+	cBGRA col;
+	col.Red = col.Green = col.Blue = col.Alpha = FloatToInt(255.0f);
 	sOilQuad& q = m_Quad; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	q.m_Texture = m_Texture;
 	q.m_V[1].m_Uv[0].m_X = 1.0f;
@@ -111,9 +111,9 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			p_dt = p_dt + m_Timer;
 			m_Timer = p_dt;
 			if (p_dt > cWeaponOilslick::m_MaxOilTime - cWeaponOilslick::m_FadeDownTime) {
-				sOilColour col;
+				cBGRA col;
 				float fade = 1.0f - (1.0f / cWeaponOilslick::m_MaxOilTime) * (p_dt - cWeaponOilslick::m_FadeDownTime);
-				col.m_R = col.m_G = col.m_B = col.m_A = FloatToInt(fade * 255.0f);
+				col.Red = col.Green = col.Blue = col.Alpha = FloatToInt(fade * 255.0f);
 				m_Quad.SetColour(col);
 				if (m_Timer >= cWeaponOilslick::m_MaxOilTime) {
 					DeactivateWeapon();
