@@ -274,13 +274,17 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float t;      // |p_rel . axis|
 
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
-	float c00 = AbsBits(B[0].Dot(A[0]));
-	float c01 = AbsBits(B[1].Dot(A[0]));
-	float c02 = AbsBits(B[2].Dot(A[0]));
+	// The extra parentheses stand for an unknown author construct (a macro-shaped abs or a named dot such as
+	// the afAD[i] of the published box-box test this follows): the A-axis tests name their dot before taking
+	// its magnitude, the B-axis tests do not. Named-local spellings measured worse (notes/workers/fab26.md).
+	float c00 = AbsBits((B[0].Dot(A[0]))); // match-only DOUBLE-PAREN
+	float c01 = AbsBits((B[1].Dot(A[0]))); // match-only DOUBLE-PAREN
+	float c02 = AbsBits((B[2].Dot(A[0]))); // match-only DOUBLE-PAREN
 	*p_axes = A[0];
+	t = (p_rel.Dot(*p_axes)); // match-only DOUBLE-PAREN
+	t = AbsBits(t);
 	ra = ax;
 	rb = c00 * bx + c01 * by + c02 * bz;
-	t = AbsBits(p_rel.Dot(*p_axes));
 	*p_depths = ra + rb - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -288,13 +292,14 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_axes++;
 	p_depths++;
 
-	float c10 = AbsBits(B[0].Dot(A[1]));
-	float c11 = AbsBits(B[1].Dot(A[1]));
-	float c12 = AbsBits(B[2].Dot(A[1]));
+	float c10 = AbsBits((B[0].Dot(A[1]))); // match-only DOUBLE-PAREN
+	float c11 = AbsBits((B[1].Dot(A[1]))); // match-only DOUBLE-PAREN
+	float c12 = AbsBits((B[2].Dot(A[1]))); // match-only DOUBLE-PAREN
 	*p_axes = A[1];
+	t = (p_rel.Dot(*p_axes)); // match-only DOUBLE-PAREN
+	t = AbsBits(t);
 	ra = ay;
 	rb = c10 * bx + c11 * by + c12 * bz;
-	t = AbsBits(p_rel.Dot(*p_axes));
 	*p_depths = ra + rb - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -302,13 +307,14 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_axes++;
 	p_depths++;
 
-	float c20 = AbsBits(B[0].Dot(A[2]));
-	float c21 = AbsBits(B[1].Dot(A[2]));
-	float c22 = AbsBits(B[2].Dot(A[2]));
+	float c20 = AbsBits((B[0].Dot(A[2]))); // match-only DOUBLE-PAREN
+	float c21 = AbsBits((B[1].Dot(A[2]))); // match-only DOUBLE-PAREN
+	float c22 = AbsBits((B[2].Dot(A[2]))); // match-only DOUBLE-PAREN
 	*p_axes = A[2];
+	t = (p_rel.Dot(*p_axes)); // match-only DOUBLE-PAREN
+	t = AbsBits(t);
 	ra = az;
 	rb = c20 * bx + c21 * by + c22 * bz;
-	t = AbsBits(p_rel.Dot(*p_axes));
 	*p_depths = ra + rb - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -317,9 +323,9 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	*p_axes = B[0];
+	t = AbsBits(p_rel.Dot(*p_axes));
 	ra = c00 * ax + c10 * ay + c20 * az;
 	rb = bx;
-	t = AbsBits(p_rel.Dot(*p_axes));
 	*p_depths = ra + rb - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -328,9 +334,9 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	*p_axes = B[1];
+	t = AbsBits(p_rel.Dot(*p_axes));
 	ra = c01 * ax + c11 * ay + c21 * az;
 	rb = by;
-	t = AbsBits(p_rel.Dot(*p_axes));
 	*p_depths = ra + rb - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -339,9 +345,9 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	*p_axes = B[2];
+	t = AbsBits(p_rel.Dot(*p_axes));
 	ra = c02 * ax + c12 * ay + c22 * az;
 	rb = bz;
-	t = AbsBits(p_rel.Dot(*p_axes));
 	*p_depths = ra + rb - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -351,7 +357,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 
 	// cross products A_i x B_j
 	p_axes->Cross(B[0], A[0]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c20 * ay + c10 * az) + (c02 * by + c01 * bz) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -360,7 +367,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[0], A[1]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c20 * ax + c00 * az) + (c12 * by + c11 * bz) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -369,7 +377,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[0], A[2]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c10 * ax + c00 * ay) + (c22 * by + c21 * bz) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -378,7 +387,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[1], A[0]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c21 * ay + c11 * az) + (c02 * bx + c00 * bz) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -387,7 +397,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[1], A[1]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c21 * ax + c01 * az) + (c12 * bx + c10 * bz) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -396,7 +407,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[1], A[2]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c11 * ax + c01 * ay) + (c22 * bx + c20 * bz) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -405,7 +417,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[2], A[0]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c22 * ay + c12 * az) + (c01 * bx + c00 * by) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -414,7 +427,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[2], A[1]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c22 * ax + c02 * az) + (c11 * bx + c10 * by) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -423,7 +437,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	p_axes->Cross(B[2], A[2]);
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	*p_depths = (c12 * ax + c02 * ay) + (c21 * bx + c20 * by) - t;
 	if (*p_depths < 0.0f) {
 		return 0;
