@@ -479,3 +479,20 @@ void cFileCat::SetFlags(unsigned int p_mask, int p_set)
 		m_Flags &= ~p_mask;
 	}
 }
+
+// PS2 cFile::ChangeFileExtension (File Support Generic.cpp): returns the name with its extension replaced, in a
+// static buffer. Nothing calls it, so the function is gone at link time; its buffer stays in this unit's .bss
+// (0x578888, the head of the unit's .bss; the static char* return puts its key first, D10). Size from that layout (one sFileName). UNSURE-SIZE
+char* cFile::ChangeFileExtension(const char* p_name, const char* p_extension)
+{
+	static char OutFileName[0x80];
+	char* dot;
+
+	strcpy(OutFileName, p_name);
+	dot = strrchr(OutFileName, '.');
+	if (dot) {
+		strcpy(dot + 1, p_extension);
+	}
+
+	return OutFileName;
+}
