@@ -34,7 +34,9 @@ shift string at index D as if the scanned tree were the current one. Every landi
                                                          D measured per function, code compared plain
   python tools/g10solve.py --system --resolve-pads [--dry-run]
                                                          set every UNIT-COUNT-PAD (src/, tools/header_pads.tsv) to the
-                                                         smallest size whose class is 100 for its function; confirm with
+                                                         smallest size whose class is 100 for its function (ties: the
+                                                         unit's other rows score best); SKIPs a row whose class the
+                                                         table places wrongly (rescan it); confirm with
                                                          a full tools/cmp.sh (the table can disagree with the build)
   python tools/g10solve.py --system --score              rescore every class (fscore; needs a cmp.sh build and every
                                                          row placed OK, not STALE; pads = scan shift - p) ->
@@ -137,12 +139,13 @@ def headers_seen():
     return closure
 
 
-def fn_rows(scan, cls):
-    """one row per function: the position string that applies to header edits (after if scanned, else top)."""
+def fn_rows(scan, cls, prefer='after'):
+    """one row per function: the position string that applies to header edits (after if scanned, else top); prefer='top'
+    = the string for symbols added above the first include (op256: a pad on line 1 of a unit)."""
     rows = []
     for (u, ad), r in sorted(scan.items()):
-        s = r.get('after') or r.get('top')
-        ps = 'after' if r.get('after') else 'top'
+        ps = 'after' if r.get('after') and (prefer == 'after' or not r.get('top')) else 'top'
+        s = r.get(ps)
         sc = cls.get((u, ad, ps), {})
         hc = {c: h for h, c in r['hashes'].get(ps, {}).items()}
         rows.append(dict(unit=u, addr=ad, name=r['name'], s=s, pos=ps, top_only=not r.get('after'),
@@ -575,12 +578,34 @@ def rewrite_pad(lines, new):
     return out, old, pre
 
 
+def pad_above_includes(lines):
+    """True when the unit's pad tag stands before its first #include (the `top` scan position)."""
+    i, _ = pad_index(lines)
+    k = next((k for k, ln in enumerate(lines) if INC.match(ln)), None)
+    return i is not None and k is not None and i < k
+
+
+def best_sizes(allowed, tot):
+    """the exact shifts where the unit's functions score best together (op256: 0x428650 shares gameflow's pad)."""
+    top = max((tot[d] for d in allowed), default=0)
+    return {d for d in allowed if abs(tot[d] - top) < 1e-6}
+
+
+def code_now(u):
+    """{function name: code hash} of the unit as it stands, one plain compile."""
+    import g10budget as gb
+    return gb.plain_at(u, 0, 'top', {'__all__': ''})
+
+
 def cmd_resolve_pads(rows, dry):
     """plan_1216 2.4: for every UNIT-COUNT-PAD in src/, take the unit's exact residues from this table (the pad's function
-    at 100, every other 100% function of the unit keeping its code), set the pad to the smallest exact size and rewrite
-    the source and tools/header_pads.tsv. --dry-run prints old -> new only. The table can disagree with the build
+    at 100, every other 100% function of the unit keeping its code), set the pad to the smallest exact size among those
+    where the unit's rows score best together, and rewrite the source and tools/header_pads.tsv. op256: the class the
+    table gives for the current tree is checked against a compile first. One anchor cannot place a string whose constants
+    moved against each other (op245's header split: the table said 0x4297d0 exact at pad 1, the build gave 99.85). --dry-run prints old -> new only. The table can disagree with the build
     (op126 renderstate): confirm with a full tools/cmp.sh."""
     ut = unit_table(rows)
+    scan, cls = load_scan(), load_classes()
     tsv = open(PADS_TSV, encoding='utf-8', newline='').read().split('\n')
     changed = 0
     for fn in sorted(os.listdir(SRC)):
@@ -598,14 +623,21 @@ def cmd_resolve_pads(rows, dry):
             continue
         cols = tsv[trow[0]].split('\t')
         addr = cols[0]
+        if pad_above_includes(lines):
+            ut[fn] = unit_table(place(fn_rows({k: v for k, v in scan.items() if k[0] == fn}, cls, 'top')))[fn]
         tgt = [f for f in ut[fn]['fns'] if f['addr'] == addr]
         if not tgt or tgt[0]['state'] != 'OK':
             print('%-18s %s SKIP: target not placed OK (rescan: g10budget.py --scan)' % (fn, addr))
             continue
         f, t = tgt[0], ut[fn]
+        real = f['hashes'].get(code_now(fn).get(f['name']))
+        if real != now_cls(f):
+            print('%-18s %s SKIP: the table says class %s, the compile gives %s (rescan: g10budget.py --scan --units %s)'
+                  % (fn, addr, now_cls(f), real or 'a new class', fn))
+            continue
         allowed = {d for d in range(64) if t['keep'][d] and (score_of(f, cls_at(f, d)) or 0) >= 100}
         old = int(PAD_HEAD.match(head).group(2))
-        new = smallest_pad(old, allowed)
+        new = smallest_pad(old, best_sizes(allowed, t['tot']))
         if new is None:
             print('%-18s %s SKIP: no exact D in the table' % (fn, addr))
             continue
@@ -678,6 +710,13 @@ def selftest():
     # son116: --resolve-pads helpers
     if smallest_pad(16, {50, 56}) != 2 or smallest_pad(30, {0, 36}) != 2 or smallest_pad(5, {0}) != 5:
         print('selftest FAIL smallest_pad')
+        fails += 1
+    if best_sizes({1, 2, 5}, [0, 198, 199, 0, 0, 199]) != {2, 5} or best_sizes(set(), [0]) != set():
+        print('selftest FAIL best_sizes')
+        fails += 1
+    if not pad_above_includes(['// UNIT-COUNT-PAD: 1 symbols; x\n', 'extern int g_aPad0;\n', '#include "a.h"\n']) \
+            or pad_above_includes(['#include "a.h"\n', '// UNIT-COUNT-PAD: 1 symbols; x\n', 'extern int g_aPad0;\n']):
+        print('selftest FAIL pad_above_includes')
         fails += 1
     src = ['// UNIT-COUNT-PAD: 3 symbols; x\n', HISTORY + ' --resolve-pads): was 2\n',
            'extern int g_aPad0, g_aPad1, g_aPad2;\n', 'int y;\n']
