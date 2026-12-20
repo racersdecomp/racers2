@@ -285,29 +285,29 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		p_d = 1000;
 	}
 
+	cParticle** node;
 	int i;
-	for (i = 0; i < p_d; i++) {
-		m_Nodes[i] = gParticleManager.GetParticle();
-		if (m_Nodes[i] == 0) {
+	for (i = 0, node = m_Nodes; i < p_d; i++, node++) {
+		*node = gParticleManager.GetParticle();
+		if (*node == 0) {
 			break;
 		}
 
-		Vector vel;
-		cRandom::GetRandomWrapper()->FUN_inline_RandVec(vel, speed);
-		m_Nodes[i]->FUN_inline_SetSize(p_f, p_f);
-		m_Nodes[i]->MaxSize = 0.05f;
-		m_Nodes[i]->GetPosition() = m_Pos;
-		m_Nodes[i]->Texture = cTextureRect(p_tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
-		m_Nodes[i]->Transparency = tSaturativeColour;
-		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
-		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
+		Vector vel(gRandom()->FUN_inline_Scaled(speed), gRandom()->FUN_inline_Scaled(speed), gRandom()->FUN_inline_Scaled(speed));
+		(*node)->FUN_inline_SetSize(p_f, p_f);
+		(*node)->MaxSize = 0.05f;
+		(*node)->GetPosition() = m_Pos;
+		(*node)->Texture = cTextureRect(p_tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+		(*node)->Transparency = tSaturativeColour;
+		// DOUBLE-PAREN: the layers on both draws place the scheduler window cut (5 entries).
+		float t1 = (gRandom()->m_Float1.GetScaledRand((TWO_PI)));
+		float t2 = (gRandom()->m_Float1.GetScaledRand((TWO_PI)));
 		Vector dir; // sinf(t2) is evaluated twice
 		dir.x = sinf(t1) * sinf(t2) * p_a;
 		dir.y = -cosf(t2) * p_a;
 		dir.z = cosf(t1) * sinf(t2) * p_a;
 		dir += vel;
-		Vector& velocity = m_Nodes[i]->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-		velocity = dir;
+		(*node)->GetVelocity() = dir;
 	}
 
 	m_Count = i;
