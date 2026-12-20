@@ -3,7 +3,6 @@
 
 #include "textureuv.h"
 #include "maths.h"
-#include "memmanager.h"
 #include "vec2.h"
 
 struct Vector;
@@ -12,22 +11,10 @@ class cBGRA;
 class cSourceVertexBuffer {
 public:
 	cSourceVertexBuffer() {}
-	// Lays out the vertex and allocates owned data for p_count vertices.
-	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_texCount, int p_align)
-	{
-		Setup(p_flags, p_count, p_texCount, p_align);
-		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_pData = (char*) mm->GetMemory(m_numVertices * m_Stride, "cSourceVertexBuffer");
-		m_Owned = 1;
-	}
-	// Frees owned data.
-	~cSourceVertexBuffer()
-	{
-		if (m_Owned && m_pData) {
-			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(m_pData);
-		}
-	}
+	// Lays out the vertex and allocates owned data for p_count vertices (inline, d3dbuffer.h).
+	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_texCount, int p_align);
+	// Frees owned data (inline, d3dbuffer.h).
+	~cSourceVertexBuffer();
 
 	// FUNCTION: LEGORACERS2 0x4b5f10
 	void Setup(unsigned int p_flags, int p_count, int p_texCount, int p_align) // lay out the vertex
