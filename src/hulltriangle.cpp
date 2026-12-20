@@ -660,6 +660,13 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	return 1;
 }
 
+// Clears the sign bit of a float in place (the in-place form of maths.h AbsBits). UNSURE-NAME
+static inline void AbsInPlace(float& p_x)
+{
+	unsigned int* bits = (unsigned int*) &p_x;
+	*bits &= 0x7fffffff;
+}
+
 // Sibling of maths.h AbsBits: taking the float by value lets the caller keep hi on the x87 stack
 // across the sign check instead of spilling and reloading it on every inlined edge axis. UNSURE-NAME
 static inline unsigned int SignBit(float p_val)
@@ -695,10 +702,10 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 	float nx = p_normal.x;
 	float ny = p_normal.y;
 	float nz = p_normal.z;
-	p_out->m_Radius = (hx * AbsBits(ny * A0->y + (nz * A0->z + nx * A0->x)))
-		+ (hy * AbsBits(nz * A1->z + (ny * A1->y + nx * A1->x)))
-		+ (hz * AbsBits(nz * A2->z + (ny * A2->y + nx * A2->x)));
-	p_out->m_Min = d - (((nx * p_box.m_Centre.x) + (ny * p_box.m_Centre.y)) + (nz * p_box.m_Centre.z));
+	p_out->m_Radius = (hx * AbsBits(((nz * A0->z) + (nx * A0->x)) + ny * A0->y))
+		+ (hy * AbsBits((ny * A1->y) + (nx * A1->x) + nz * A1->z))
+		+ (hz * AbsBits((ny * A2->y) + (nx * A2->x) + nz * A2->z));
+	p_out->m_Min = d - ((nx * p_box.m_Centre.x) + (ny * p_box.m_Centre.y) + nz * p_box.m_Centre.z);
 	if (AbsBits(p_out->m_Min) > p_out->m_Radius) {
 		return 1;
 	}
@@ -740,36 +747,36 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	float e02z = m_Verts[2]->m_Position.z - bz;
 	Vector rel(bx - p_box.m_Centre.x, by - p_box.m_Centre.y, bz - p_box.m_Centre.z);
 
-	// Product parens keep the original op162 pseudo-entries on axes 2-3 and e12.Dot(*A1). UNSURE-PAREN
+	// UNSURE-PAREN: which products are bracketed is fitted to the original's instruction order.
 	float e01a0 = ((e01y * A0->y) + (e01x * A0->x)) + (e01z * A0->z);
-	float e02a0 = (e02y * A0->y + e02x * A0->x) + e02z * A0->z;
+	float e02a0 = (e02y * A0->y) + (e02x * A0->x) + e02z * A0->z;
 	if (p_out->BoxAxis(A0, p_box.m_Half.x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
-	float e01a1 = ((e01z * A1->z) + (e01y * A1->y)) + e01x * A1->x;
-	float e02a1 = ((e02z * A1->z) + e02y * A1->y) + e02x * A1->x;
+	float e01a1 = (e01z * A1->z) + (e01y * A1->y) + e01x * A1->x;
+	float e02a1 = (e02z * A1->z) + (e02y * A1->y) + e02x * A1->x;
 	if (p_out->BoxAxis(A1, p_box.m_Half.y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
-	float e01a2 = ((e01y * A2->y) + e01x * A2->x) + e01z * A2->z;
-	float e02a2 = ((e02y * A2->y) + e02x * A2->x) + e02z * A2->z;
+	float e01a2 = (e01y * A2->y) + (e01x * A2->x) + e01z * A2->z;
+	float e02a2 = (e02y * A2->y) + (e02x * A2->x) + e02z * A2->z;
 	if (p_out->BoxAxis(A2, p_box.m_Half.z, &rel, e01a2, e02a2)) {
 		return 0;
 	}
 	p_out++;
 
-	*(unsigned int*) &e01a1 &= 0x7fffffff;
-	*(unsigned int*) &e01a2 &= 0x7fffffff;
+	AbsInPlace(e01a1);
+	AbsInPlace(e01a2);
 	Vector f01(e01x, e01y, e01z);
 	Vector f02(e02x, e02y, e02z);
-	if (p_out->EdgeAxis(A0, &f01, e01a1 * hz + e01a2 * hy, &rel, &f02)) {
+	if (p_out->EdgeAxis(A0, &f01, (e01a1 * hz) + (e01a2 * hy), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	*(unsigned int*) &e02a1 &= 0x7fffffff;
-	*(unsigned int*) &e02a2 &= 0x7fffffff;
+	AbsInPlace(e02a1);
+	AbsInPlace(e02a2);
 	if (p_out->EdgeAxis(A0, &f02, e02a1 * hz + e02a2 * hy, &rel, &f01)) {
 		return 0;
 	}
@@ -778,12 +785,12 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	e12 -= f01;
 	float e12a2 = AbsBits(e12.Dot(*A2));
 	float e12a1 = AbsBits(e12.Dot(*A1));
-	if (p_out->EdgeAxis(A0, &e12, e12a1 * hz + e12a2 * hy, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &e12, (e12a1 * hz) + e12a2 * hy, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	*(unsigned int*) &e01a0 &= 0x7fffffff;
-	*(unsigned int*) &e02a0 &= 0x7fffffff;
+	AbsInPlace(e01a0);
+	AbsInPlace(e02a0);
 	if (p_out->EdgeAxis(A1, &f01, e01a0 * hz + e01a2 * hx, &rel, &f02)) {
 		return 0;
 	}
@@ -804,7 +811,11 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	if (p_out->EdgeAxis(A2, &f02, e02a0 * hy + e02a1 * hx, &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].EdgeAxis(A2, &e12, e12a0 * hy + e12a1 * hx, &rel, &f01);
+	p_out++;
+	if (p_out->EdgeAxis(A2, &e12, e12a0 * hy + e12a1 * hx, &rel, &f01)) {
+		return 0;
+	}
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x50d740
@@ -812,8 +823,9 @@ inline int sSatAxis::Separated()
 {
 	if (m_Radius < m_Min || -m_Radius > m_Max) {
 		return 1;
+	} else {
+		return 0;
 	}
-	return 0;
 }
 
 // this = the axis a x b; its extents are the projections of p_p and p_q (ordered).
@@ -825,13 +837,11 @@ inline int sSatAxis::EdgeAxis(const Vector* p_u, const Vector* p_v, float p_radi
 	float lo = p_p->Dot(m_Axis);
 	float hi = p_q->Dot(m_Axis);
 	unsigned int neg = SignBit(hi);
-	float sum = hi;
-	sum += lo;
 	if (neg) {
-		m_Min = sum;
+		m_Min = hi + lo;
 		m_Max = lo;
 	} else {
-		m_Max = sum;
+		m_Max = hi + lo;
 		m_Min = lo;
 	}
 	return Separated();

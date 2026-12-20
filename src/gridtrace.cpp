@@ -37,9 +37,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 	// s is the one distance that every slab test below works on.
 	float s = p_start.Dot(p_normal);
 	float lo = s;
-	float hi = p_dir.Dot(p_normal);
-	hi *= p_t;
-	hi += lo;
+	float hi = (p_dir.Dot(p_normal) * p_t) + lo;
 	s = p_v0.Dot(p_normal);
 	float plane = s;
 	if (lo > hi) {

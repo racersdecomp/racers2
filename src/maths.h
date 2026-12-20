@@ -43,11 +43,12 @@ struct Vector {
 	}
 	// The one inline dot product (DOT-NESTED-SHARE, dotvis1/dotland1). Its out-of-line copy is emitted after its
 	// first caller in hud.cpp; it is called where its nested share (GetLength -> GetLengthSquared -> Dot) or the
-	// caller's remaining budget falls below its size.
+	// caller's remaining budget falls below its size. The bracket around the whole sum is the author's: the inlined
+	// copies show it and the called ones do not (op250).
 	// FUNCTION: LEGORACERS2 0x431ef0
 	float Dot(const Vector& p_other) const
 	{
-		return (x * p_other.x) + (y * p_other.y) + (z * p_other.z);
+		return ((x * p_other.x) + (y * p_other.y) + (z * p_other.z));
 	}
 	float Normalise();                                             // normalise, returns the old length
 	float Magnitude() const; // length (out of line, double sqrt; sound unit). UNSURE-NAME
