@@ -30,60 +30,6 @@
 
 
 
-// Idle clients (vtables 0x532d98 and 0x532d68): every slot does nothing and the update ends the
-// effect.
-// VTABLE: LEGORACERS2 0x532d98
-class cFxIdleA : public cExplosionRenderer {
-public:
-	cFxIdleA() {} // PS2 multidef cExplosionCampFire::cExplosionCampFire()
-	void Initialise();
-	int Update();
-	void Render();
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
-	void Shutdown();
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
-};
-
-// Out of line in the original: slots 0, 4, 8 and 0x10 point at the extern empty / return-0 bodies (0x479030, 0x473140),
-// not at the inline COMDAT ones (0x4038d0, 0x403910); RenderDirectly and Reinitialise stay inline. (D39)
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cFxIdleA::Initialise() {}
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-int cFxIdleA::Update() { return 0; }
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cFxIdleA::Render() {}
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cFxIdleA::Shutdown() {}
-
-// A sibling of cFxIdleA, not a subclass: the original's pool 0x6c element construction stores only this vptr
-// after the cExplosionRenderer constructor (no 0x532d98 store in between), and PS2 has a separate class per pool.
-// VTABLE: LEGORACERS2 0x532d68
-class cFxIdleB : public cExplosionRenderer {
-public:
-	cFxIdleB() {} // PS2 multidef cExplosionSparks::cExplosionSparks()
-	void Initialise();
-	int Update();
-	void Render();
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
-	void Shutdown();
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
-};
-
-// Out of line in the original: slots 0, 4, 8 and 0x10 point at the extern empty / return-0 bodies (0x479030, 0x473140),
-// not at the inline COMDAT ones (0x4038d0, 0x403910); RenderDirectly and Reinitialise stay inline. (D39)
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cFxIdleB::Initialise() {}
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-int cFxIdleB::Update() { return 0; }
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cFxIdleB::Render() {}
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cFxIdleB::Shutdown() {}
-
 // Own-unit constants.
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x473150 thunk, 0x473160).
@@ -166,14 +112,14 @@ void cExplosionManager::Initialise()
 		pool = &ExplosionBlastRings;
 		pool->Init(new cExplosionBlastRing[8], 0xac8, 8);
 
-		ExplosionCampFires.Init(new cFxIdleA[0x10], 8, 0x10);
+		ExplosionCampFires.Init(new cExplosionCampFire[0x10], 8, 0x10);
 
 		ExplosionSmokingDebris.Init(new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
 		// One flash, new[1] as on PS2 (with SD called, the flash ctor gets the original cut: inline, base called).
 		ExplosionScreenFlash.Init(new cExplosionScreenFlash[1], 0x28, 1);
 
-		ExplosionSparks.Init(new cFxIdleB[8], 8, 8);
+		ExplosionSparks.Init(new cExplosionSparks[8], 8, 8);
 
 		// cRenderer::Instance()->LoadTexture (same accessor as Shutdown's UnloadTexture calls; neo1: supplies 4
 		// of the 5 inline sites after the pools that replace the 3 former FUN_inline_PadPool pads and restore
