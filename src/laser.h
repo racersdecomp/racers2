@@ -63,7 +63,6 @@ public:
 	~cLaserEffect();
 
 	void InitialiseObject();
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	void Render();

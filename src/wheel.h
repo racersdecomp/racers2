@@ -73,7 +73,6 @@ class cWheel : public cGeneralMobileFadable, public cPassiveForceObject {
 public:
 	cWheel(sInitWheel* p_desc); // 0x4cc820, out of line
 
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int CanBePutToSleep() { return 0; }   // cMobilePhysics slot 0x08 (0x403910)
 	virtual void YouveBeenLinked();             // VTable0x08: 0x4cca10: remember the parent and its offset
