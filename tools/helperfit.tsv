@@ -9,7 +9,6 @@ CrossInPlace	carai.cpp	cross, other store order
 GateSub	checkpoint.cpp	difference by value (derived return type)
 GateDot	checkpoint.cpp	Dot, other grouping
 RandomOffset	fxclients.cpp	random offset, z drawn last
-WheelDot	legowheel.cpp	Dot summed (x + z) + y
 BoltCross	lightning.cpp	cross, other store order
 BoxDot	obb.cpp	Dot, other operand order
 OilCross	oilslick.cpp	Vector::Cross statement for statement, as a free function

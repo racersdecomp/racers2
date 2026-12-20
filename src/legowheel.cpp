@@ -37,13 +37,6 @@ const float g_unk0x531ae4 = -0.0001f;
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
 
-// The suspension's own dot: it sums (x + z) + y, not Vector::Dot's order, and the race depends on it. UNSURE-NAME
-// HELPER-FIT (tools/helperfit.tsv)
-inline float WheelDot(const Vector& p_a, const Vector& p_b)
-{
-	return ((p_a.x * p_b.x) + (p_a.z * p_b.z)) + (p_a.y * p_b.y);
-}
-
 // match-only INLINE-PAD: stands in for missing real inline call sites after the nested Dot / GetLength sites.
 static inline void FUN_inline_PadDot() {}
 
@@ -146,8 +139,7 @@ int cLegoWheel::UpdatePhysics()
 		return 1;
 	}
 
-	Vector force;
-	force.Set(0.0f, 0.0f, 0.0f);
+	Vector force(0.0f, 0.0f, 0.0f);
 	cMobilePhysics* body = (cMobilePhysics*) pParent->pPhysicsObject;
 	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_SuspensionAxis;
@@ -190,12 +182,12 @@ int cLegoWheel::UpdatePhysics()
 	Vector p = m_MountPos;
 	p *= *bodyMatrix;
 
-	// The original's grouping: (x + z) + y.
+	// The spring's compression: the mount point above the ground point, along the suspension axis.
 	Vector v = p;
 	v += carPos;
 	float limit; // also the friction scale further down: one variable is reused
-	Vector d = v - groundPoint;
-	float compression = WheelDot(d, axis);
+	v -= groundPoint;
+	float compression = v.Dot(axis);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -206,20 +198,21 @@ int cLegoWheel::UpdatePhysics()
 		}
 	}
 
-	// The velocity of the wheel's point: w x p plus the body's velocity (taken as a copy).
-	v.Cross(body->FUN_inline_MobileBody()->w, p);
+	// The velocity of the wheel's point against the ground: w x p plus the body's velocity (taken as a copy).
+	Vector pointVel;
+	pointVel.Cross(body->FUN_inline_MobileBody()->w, p);
 	Vector vel = body->FUN_inline_MobileBody()->GetVel();
-	v += vel;
+	pointVel += vel;
 	Vector groundVel;
 	ground->GetWorldVel(groundVel);
 
-	Vector dv = v - groundVel;
-	float f = ((compression - m_RestCompression) * m_SpringStiffness) + (WheelDot(dv, axis) * m_Damping);
+	pointVel -= groundVel;
+	float f = (compression - m_RestCompression) * m_SpringStiffness + (pointVel.Dot(axis) * m_Damping);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
 		}
-		force.Set(axis.x * f, axis.y * f, axis.z * f);
+		force.SetScaled(axis, f);
 	}
 	Vector* normal = &m_ContactNormal;
 	if (force.Dot(*normal) <= 0.0f) {
@@ -246,35 +239,30 @@ int cLegoWheel::UpdatePhysics()
 	Vector spinAxis;
 	spinAxis.Cross(m_AxleAxis, m_SuspensionAxis);
 	spinAxis *= m;
-	float spin = m_SpinSpeed * m_Radius;
 	m_RollingVelocity = spinAxis;
-	m_RollingVelocity *= spin;
+	m_RollingVelocity *= m_SpinSpeed * m_Radius;
 	rel += m_RollingVelocity;
-	float slip = -(((rel.z * normal->z) + (rel.y * normal->y)) + (rel.x * normal->x));
-	rel.AddScaled(*normal, slip);
+	rel.AddScaled(m_ContactNormal, -rel.Dot(m_ContactNormal));
 
 	m_SlipSpeed = rel.GetLength();
-	Vector& sideForce = v; // the original keeps the side force in v's slot
-	sideForce.Set(0.0f, 0.0f, 0.0f);
+	Vector sideForce(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
-	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (k window 20..26+)
+	float slip = rel.GetLength();
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x12 (k window 12..30+)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_pRacer->m_TorqueScale;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
 		}
-		sideForce.x = (limit = limit / slip) * rel.x;
-		sideForce.y = rel.y * limit;
-		sideForce.z = rel.z * limit;
-		torque = -(WheelDot(sideForce, spinAxis) * m_Radius);
+		sideForce.SetScaled(rel, limit / slip);
+		torque = -(sideForce.Dot(spinAxis) * m_Radius);
 	}
 
 	ScaleContact(own);
 
 	int rear = m_WheelBit == tWheelBitRear0 || m_WheelBit == tWheelBitRear1;
-	ApplyWheelForce(car, force, v);
+	ApplyWheelForce(car, force, sideForce);
 
 	TyreMarks(car, groundPoint, normal, rear);
 
