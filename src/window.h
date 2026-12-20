@@ -31,6 +31,18 @@ BOOL CALLBACK AddChildWindowBounds(HWND p_wnd, LPARAM p_rect);
 void FitWindowToChildren(HWND p_wnd);
 int ScreenRectToClient(HWND p_wnd, RECT* p_rect);
 
+// STAND-INs (op290): discarded by the linker; names and bodies invented, imports placed by the original's import
+// order (research/discarded_imports_1220.md). SetWindowRect and RedrawWholeWindow have no declaration here: g10solve
+// shows this header takes at most 8 more declarations (+9 changes gameflow.cpp 0x4297d0 from 100%).
+HWND GetWindowParent(HWND p_wnd);
+int SetWindowLeft(HWND p_wnd, int p_left);
+int SetWindowTop(HWND p_wnd, int p_top);
+HWND SetWindowParent(HWND p_wnd, HWND p_parent);
+LONG SetWindowStyleBits(HWND p_wnd, LONG p_style);
+int GetWindowTitle(HWND p_wnd, char* p_title, int p_size);
+int SetWindowTitle(HWND p_wnd, const char* p_title);
+int TranslateMainAccelerator(MSG* p_msg);
+
 // Main window and application state (g_appState, 0x67a4a0), defined in winmain.cpp. UNSURE-NAME
 // SIZE 0x64
 struct sAppState {
