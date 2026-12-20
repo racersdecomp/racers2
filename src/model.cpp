@@ -7,7 +7,7 @@
 #include "memmanager.h"
 #include "carbuilderwheel.h"
 #include "file.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "camera.h"
 #include "debug.h"
 #include "d3dbuffer.h" // cSourceVertexBuffer (the per-mesh vertex header of the model file)
@@ -1083,13 +1083,10 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 			pVertexBuffer->AddVertices(*p_other.pVertexBuffer, 0);
 
 			if (pVertexBuffer->Open(0, pVertexBuffer->GetNumVertices(), 0, 0) == 1) {
-				cVertexBuffer* pVertices = pVertexBuffer;
-				pVertices->SetVertex(0);
+				pVertexBuffer->SetVertex(0);
 				for (int i = 0; i < pVertexBuffer->GetNumVertices(); i++) {
 					Vector* v = pVertexBuffer->GetVector();
-					v->x += p_offset.x;
-					v->y += p_offset.y;
-					v->z += p_offset.z;
+					*v += p_offset;
 					pVertexBuffer->SetNextVertex();
 				}
 				pVertexBuffer->Close(1);

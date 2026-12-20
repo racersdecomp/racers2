@@ -9,7 +9,7 @@
 #pragma comment(linker, "/include:?g_unitCube@@3UsUnk0x4f8f30@@A")
 
 #include "carbuilderwheel.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
 
