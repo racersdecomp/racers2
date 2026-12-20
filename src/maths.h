@@ -37,7 +37,7 @@ struct Vector {
 	// FUNCTION: LEGORACERS2 0x431ef0
 	float Dot(const Vector& p_other) const
 	{
-		return (p_other.x * x) + (p_other.y * y) + (p_other.z * z);
+		return (x * p_other.x) + (y * p_other.y) + (z * p_other.z);
 	}
 	float Normalise();                                             // normalise, returns the old length
 	float Magnitude() const; // length (out of line, double sqrt; sound unit). UNSURE-NAME

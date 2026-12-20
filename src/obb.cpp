@@ -273,13 +273,10 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float ra, rb; // projected radius of this box / of p_other on the axis
 	float t;      // |p_rel . axis|
 
-	// dot products of A's axes with B's axes, then their absolute values: cNM = |A_n . B_m|
-	float c00 = B[0].Dot(A[0]);
-	c00 = AbsBits(c00);
-	float c01 = B[1].Dot(A[0]);
-	c01 = AbsBits(c01);
-	float c02 = B[2].Dot(A[0]);
-	c02 = AbsBits(c02);
+	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
+	float c00 = AbsBits((B[0].Dot(A[0])));
+	float c01 = AbsBits((B[1].Dot(A[0])));
+	float c02 = AbsBits((B[2].Dot(A[0])));
 	*p_axes = A[0];
 	t = p_rel.Dot(*p_axes);
 	t = AbsBits(t);
@@ -292,12 +289,9 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_axes++;
 	p_depths++;
 
-	float c10 = B[0].Dot(A[1]);
-	c10 = AbsBits(c10);
-	float c11 = B[1].Dot(A[1]);
-	c11 = AbsBits(c11);
-	float c12 = B[2].Dot(A[1]);
-	c12 = AbsBits(c12);
+	float c10 = AbsBits((B[0].Dot(A[1])));
+	float c11 = AbsBits((B[1].Dot(A[1])));
+	float c12 = AbsBits((B[2].Dot(A[1])));
 	*p_axes = A[1];
 	t = p_rel.Dot(*p_axes);
 	t = AbsBits(t);
@@ -310,12 +304,9 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_axes++;
 	p_depths++;
 
-	float c20 = B[0].Dot(A[2]);
-	c20 = AbsBits(c20);
-	float c21 = B[1].Dot(A[2]);
-	c21 = AbsBits(c21);
-	float c22 = B[2].Dot(A[2]);
-	c22 = AbsBits(c22);
+	float c20 = AbsBits((B[0].Dot(A[2])));
+	float c21 = AbsBits((B[1].Dot(A[2])));
+	float c22 = AbsBits((B[2].Dot(A[2])));
 	*p_axes = A[2];
 	t = p_rel.Dot(*p_axes);
 	t = AbsBits(t);
