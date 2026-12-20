@@ -205,7 +205,7 @@ int cWaterSheet::UpdateObject(float p_time)
 {
 	if (m_NeedsUpdate != 0) {
 		m_NeedsUpdate = 0;
-		if (gpRenderer->DetailLevel > 2) {
+		if (gpRenderer->GetDetailLevel() > 2) {
 			int w = m_Desc.m_GridW;
 			if (m_Desc.m_DropInterval != 0) {
 				m_DropCounter++;

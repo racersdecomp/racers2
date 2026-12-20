@@ -277,7 +277,7 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 	m_Time = 0.0f;
 	m_Phase = 0.0f;
 	m_PhaseStep = (g_pi * 4.0f) * cAtomPhysics::PhysicsDeltaTime;
-	int detail = gpRenderer->DetailLevel;
+	int detail = gpRenderer->GetDetailLevel();
 	if (detail < 8) {
 		p_d = FloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
 	}

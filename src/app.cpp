@@ -296,7 +296,7 @@ void cLegoWorld::InitialiseObject()
 		next += descSize;
 
 		int drop = !strcmp(header->m_Name.Name, "cAIQuad") ||
-			(((sObjectDesc*) dst)->State.EyeCandyness && gpRenderer->DetailLevel <= 1);
+			(((sObjectDesc*) dst)->State.EyeCandyness && gpRenderer->GetDetailLevel() <= 1);
 		if (drop) {
 			((sObjectDesc*) dst)->State.StripInGame = 1;
 		}
