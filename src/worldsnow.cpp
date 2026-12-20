@@ -248,11 +248,11 @@ int cWorldSnow::Update()
 		float dx = delta.x;
 		float dy = delta.y;
 		float dz = delta.z;
-		// match-only DOUBLE-PAREN: likely a length macro. op59: PS2 has the same statement (delta in registers,
-		// x*x + y*y + z*z, sqrt); the +1 record's real source is not identified. Each layer is one expression record; with the
-		// (*flake)-> spellings above they put the function at the original's temp-pool count, which is what
+		// match-only DOUBLE-PAREN (one layer; the other was the bracket inside Vector::Dot, op250). op59: PS2 has the same statement (delta in registers,
+		// x*x + y*y + z*z, sqrt); the +1 record's real source is not identified. The layer is one expression record; with the
+		// (*flake)-> spellings above it puts the function at the original's temp-pool count, which is what
 		// orders the length's square terms (x from memory first: SUM-POOL-WRAP, op55).
-		float speed = ((delta.GetLength()));
+		float speed = (delta.GetLength());
 		Matrix m = *m_pOwner->GetMatrix();
 		Vector fwd = m.GetColumn(2);
 
