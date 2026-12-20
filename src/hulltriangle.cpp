@@ -684,8 +684,9 @@ inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector*
 }
 
 // Axis 0 (triangle face normal) of the box-triangle SAT; PS2 keeps it as an inline returning 0/1
-// matching BoxAxis and EdgeAxis. UNSURE-NAME
-static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, const scOBox& p_box)
+// matching BoxAxis and EdgeAxis. Passing the half extents by value gives each an op162 so VC6
+// loads m_Half before multiplying the abs-dot (avoiding lower_x87_tuple's indirect-src0 swap). UNSURE-NAME
+static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, const scOBox& p_box, float hx, float hy, float hz)
 {
 	const Vector* A0 = &p_box.m_Axis[0];
 	const Vector* A1 = &p_box.m_Axis[1];
@@ -694,10 +695,9 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 	float nx = p_normal.x;
 	float ny = p_normal.y;
 	float nz = p_normal.z;
-	float c0 = AbsBits(ny * A0->y + (nz * A0->z + nx * A0->x));
-	float c1 = AbsBits(nz * A1->z + (ny * A1->y + nx * A1->x));
-	float c2 = AbsBits(nz * A2->z + (ny * A2->y + nx * A2->x));
-	p_out->m_Radius = (p_box.m_Half.x * c0) + (p_box.m_Half.y * c1) + (p_box.m_Half.z * c2);
+	p_out->m_Radius = (hx * AbsBits(ny * A0->y + (nz * A0->z + nx * A0->x)))
+		+ (hy * AbsBits(nz * A1->z + (ny * A1->y + nx * A1->x)))
+		+ (hz * AbsBits(nz * A2->z + (ny * A2->y + nx * A2->x)));
 	p_out->m_Min = d - (((nx * p_box.m_Centre.x) + (ny * p_box.m_Centre.y)) + (nz * p_box.m_Centre.z));
 	if (AbsBits(p_out->m_Min) > p_out->m_Radius) {
 		return 1;
@@ -716,42 +716,45 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 // FUNCTION: LEGORACERS2 0x50cdb0
 int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 {
-	const Vector* A0 = &p_box.m_Axis[0];
-	const Vector* A1 = &p_box.m_Axis[1];
-	const Vector* A2 = &p_box.m_Axis[2];
-
-	if (PlaneAxis(p_out, m_Normal, m_D, p_box)) {
+	if (PlaneAxis(p_out, m_Normal, m_D, p_box, p_box.m_Half.x, p_box.m_Half.y, p_box.m_Half.z)) {
 		return 0;
 	}
 	p_out++;
 
+	// PS2 0x22c9e4-0x22c9ec holds &p_box.m_Half.x/y/z in registers alongside the box axes. UNSURE-REF
+	const float& hx = p_box.m_Half.x;
+	const float& hy = p_box.m_Half.y;
+	const float& hz = p_box.m_Half.z;
+	const Vector* A0 = &p_box.m_Axis[0];
+	const Vector* A1 = &p_box.m_Axis[1];
+	const Vector* A2 = &p_box.m_Axis[2];
+
 	float bx = m_Verts[0]->m_Position.x;
 	float by = m_Verts[0]->m_Position.y;
 	float bz = m_Verts[0]->m_Position.z;
-	const Vector* p1 = &m_Verts[1]->m_Position;
-	const Vector* p2 = &m_Verts[2]->m_Position;
-	float e01x = p1->x - bx;
-	float e01y = p1->y - by;
-	float e01z = p1->z - bz;
-	float e02x = p2->x - bx;
-	float e02y = p2->y - by;
-	float e02z = p2->z - bz;
+	float e01x = m_Verts[1]->m_Position.x - bx;
+	float e01y = m_Verts[1]->m_Position.y - by;
+	float e01z = m_Verts[1]->m_Position.z - bz;
+	float e02x = m_Verts[2]->m_Position.x - bx;
+	float e02y = m_Verts[2]->m_Position.y - by;
+	float e02z = m_Verts[2]->m_Position.z - bz;
 	Vector rel(bx - p_box.m_Centre.x, by - p_box.m_Centre.y, bz - p_box.m_Centre.z);
 
-	float e01a0 = (e01y * A0->y + e01x * A0->x) + e01z * A0->z;
+	// Product parens keep the original op162 pseudo-entries on axes 2-3 and e12.Dot(*A1). UNSURE-PAREN
+	float e01a0 = ((e01y * A0->y) + (e01x * A0->x)) + (e01z * A0->z);
 	float e02a0 = (e02y * A0->y + e02x * A0->x) + e02z * A0->z;
 	if (p_out->BoxAxis(A0, p_box.m_Half.x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
-	float e01a1 = (e01y * A1->y + e01z * A1->z) + e01x * A1->x;
-	float e02a1 = (e02y * A1->y + e02z * A1->z) + e02x * A1->x;
+	float e01a1 = ((e01z * A1->z) + (e01y * A1->y)) + e01x * A1->x;
+	float e02a1 = ((e02z * A1->z) + e02y * A1->y) + e02x * A1->x;
 	if (p_out->BoxAxis(A1, p_box.m_Half.y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
-	float e01a2 = (e01x * A2->x + e01y * A2->y) + e01z * A2->z;
-	float e02a2 = (e02x * A2->x + e02y * A2->y) + e02z * A2->z;
+	float e01a2 = ((e01y * A2->y) + e01x * A2->x) + e01z * A2->z;
+	float e02a2 = ((e02y * A2->y) + e02x * A2->x) + e02z * A2->z;
 	if (p_out->BoxAxis(A2, p_box.m_Half.z, &rel, e01a2, e02a2)) {
 		return 0;
 	}
@@ -761,13 +764,13 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	*(unsigned int*) &e01a2 &= 0x7fffffff;
 	Vector f01(e01x, e01y, e01z);
 	Vector f02(e02x, e02y, e02z);
-	if (p_out->EdgeAxis(A0, &f01, (e01a1 * p_box.m_Half.z) + e01a2 * p_box.m_Half.y, &rel, &f02)) {
+	if (p_out->EdgeAxis(A0, &f01, e01a1 * hz + e01a2 * hy, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 	*(unsigned int*) &e02a1 &= 0x7fffffff;
 	*(unsigned int*) &e02a2 &= 0x7fffffff;
-	if (p_out->EdgeAxis(A0, &f02, (e02a1 * p_box.m_Half.z) + e02a2 * p_box.m_Half.y, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &f02, e02a1 * hz + e02a2 * hy, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -775,33 +778,33 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	e12 -= f01;
 	float e12a2 = AbsBits(e12.Dot(*A2));
 	float e12a1 = AbsBits(e12.Dot(*A1));
-	if (p_out->EdgeAxis(A0, &e12, (e12a1 * p_box.m_Half.z) + e12a2 * p_box.m_Half.y, &rel, &f01)) {
+	if (p_out->EdgeAxis(A0, &e12, e12a1 * hz + e12a2 * hy, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 	*(unsigned int*) &e01a0 &= 0x7fffffff;
 	*(unsigned int*) &e02a0 &= 0x7fffffff;
-	if (p_out->EdgeAxis(A1, &f01, (e01a0 * p_box.m_Half.z) + e01a2 * p_box.m_Half.x, &rel, &f02)) {
+	if (p_out->EdgeAxis(A1, &f01, e01a0 * hz + e01a2 * hx, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A1, &f02, (e02a0 * p_box.m_Half.z) + e02a2 * p_box.m_Half.x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A1, &f02, e02a0 * hz + e02a2 * hx, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 	float e12a0 = AbsBits(e12.Dot(*A0));
-	if (p_out->EdgeAxis(A1, &e12, (e12a0 * p_box.m_Half.z) + e12a2 * p_box.m_Half.x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A1, &e12, e12a0 * hz + e12a2 * hx, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A2, &f01, (e01a0 * p_box.m_Half.y) + e01a1 * p_box.m_Half.x, &rel, &f02)) {
+	if (p_out->EdgeAxis(A2, &f01, e01a0 * hy + e01a1 * hx, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->EdgeAxis(A2, &f02, (e02a0 * p_box.m_Half.y) + e02a1 * p_box.m_Half.x, &rel, &f01)) {
+	if (p_out->EdgeAxis(A2, &f02, e02a0 * hy + e02a1 * hx, &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].EdgeAxis(A2, &e12, (e12a0 * p_box.m_Half.y) + e12a1 * p_box.m_Half.x, &rel, &f01);
+	return !p_out[1].EdgeAxis(A2, &e12, e12a0 * hy + e12a1 * hx, &rel, &f01);
 }
 
 // FUNCTION: LEGORACERS2 0x50d740
