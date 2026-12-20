@@ -354,7 +354,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 			::SetRenderPipeline(this, tPolygonRendering);
 
 			pLastRenderObject = 0;
-			RenderPolygon((sPrimitive*) data);
+			RenderPolygon(*(cPolygon*) data);
 			break;
 		}
 		case tGenericObject: {

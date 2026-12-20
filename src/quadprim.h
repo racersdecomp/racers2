@@ -30,11 +30,11 @@ struct sOilVertex {
 struct sOilQuadHead {
 	sOilQuadHead(int p_type) : m_Type(p_type) {}
 
-	int m_Type;  // 0x00 eRenderPrimitive (display.h sPrimitive). UNSURE-NAME
+	int m_Type;  // 0x00 eRenderPrimitive (display.h cPolygon). UNSURE-NAME
 	int m_Blend; // 0x04 eTransparencyType. UNSURE-NAME
 };
 
-// The quad handed to the render cache as a tPolygon entry (drawn as display.h's sPrimitive), 0x70 bytes.
+// The quad handed to the render cache as a tPolygon entry (drawn as display.h's cPolygon), 0x70 bytes.
 struct sOilQuad : public sOilQuadHead {
 	void SetColour(sOilColour p_col) // UNSURE-NAME
 	{
@@ -58,7 +58,7 @@ struct sOilQuad : public sOilQuadHead {
 	}
 	sOilQuad() : sOilQuadHead(2), m_Flags(0) {}
 
-	short m_Flags;     // 0x08 sPrimitive::m_flags (bit 7: m_texture is a raw slot). UNSURE-NAME
+	short m_Flags;     // 0x08 cPolygon::m_flags (bit 7: m_texture is a raw slot). UNSURE-NAME
 	int m_Texture;     // 0x0c texture handle. UNSURE-NAME
 	sOilVertex m_V[4]; // 0x10
 };
