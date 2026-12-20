@@ -464,7 +464,6 @@ void cWeaponNemesis::Render()
 		const Quaternion& rot = *m_pOwnerRacer->GetOrientation();
 		mat = rot;
 		off *= mat;
-		// base = off + base and pos = off + base measured 88.48 (son327); natural += lands at 92.89 (was 94.36 written out)
 		base += off;
 		pos = base;
 	}
