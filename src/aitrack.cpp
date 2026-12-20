@@ -82,15 +82,6 @@ const float g_aiTurnDegrees = 45.0f;
 // Defined further down, where the original has its initialiser 0x4b6c60: its name string follows the
 // strings of the functions before it (D14).
 
-// 1 in the editor build, else 0 (UNSURE-NAME).
-inline int InEditor()
-{
-	if (cApplication::GetApp()->IsEditor()) {
-		return 1;
-	}
-	return 0;
-}
-
 // The development-build sphere / box volumes register with this by name.
 #define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) cObject::GetcObject(String24("KillSphereSupervisor"), 0, 0))
 
@@ -102,7 +93,7 @@ inline int InEditor()
 void cKillSphere::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
-		if (!InEditor()) {
+		if (!cApplication::GetApp()->IsEditor()) {
 			GetControl().SetUpdateSleep(1);
 
 			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
@@ -121,7 +112,7 @@ void cKillSphere::InitialiseObject()
 void cKillSphere::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!InEditor()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->RemoveSphere(this);
@@ -132,7 +123,7 @@ void cKillSphere::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4b50f0
 int cKillSphere::UpdateObject(float p_time)
 {
-	if (InEditor()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!GetControl().GetEditorSleepAll()) {
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
@@ -152,7 +143,7 @@ int cKillSphere::UpdateObject(float p_time)
 void cKillBox::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
-		if (InEditor()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			m_pVerts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
 			memcpy(m_pVerts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
 
@@ -171,7 +162,7 @@ void cKillBox::InitialiseObject()
 			GetControl().SetUpdateSleep(0);
 		}
 
-		if (!InEditor()) {
+		if (!cApplication::GetApp()->IsEditor()) {
 			GetControl().SetUpdateSleep(1);
 
 			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
@@ -188,14 +179,14 @@ void cKillBox::InitialiseObject()
 void cKillBox::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!InEditor()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->RemoveBox(this);
 		}
 	}
 
-	if (InEditor() && m_pVerts) {
+	if (cApplication::GetApp()->IsEditor() && m_pVerts) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_pVerts);
 	}
@@ -204,7 +195,7 @@ void cKillBox::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4b5330
 int cKillBox::UpdateObject(float p_time)
 {
-	if (InEditor()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!GetControl().GetEditorSleepAll()) {
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
@@ -383,7 +374,7 @@ void cAISection::InitialiseObject()
 		m_Quads[i] = desc->m_Quads[i];
 	}
 
-	if (!InEditor()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		unsigned char group = desc->State.LayerNumber;
 		cLayerMask mask;
 		unsigned int fill = 0;
@@ -428,7 +419,7 @@ cAIQuad::cAIQuad(sInitAIQuad* p_desc) : cObject(tGeneral, p_desc, 0), m_pModel(0
 // FUNCTION: LEGORACERS2 0x4b5880
 void cAIQuad::InitialiseObject()
 {
-	if (InEditor()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		sInitAIQuad* desc = (sInitAIQuad*) pDesc;
 		for (int i = 0; i < 4; i++) {
 			(Vector&) m_Corners[i] = desc->m_Corners[i];
@@ -458,7 +449,7 @@ void cAIQuad::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4b59f0
 void cAIQuad::ShutDownObject()
 {
-	if (InEditor() && pRenderObject) {
+	if (cApplication::GetApp()->IsEditor() && pRenderObject) {
 		pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
