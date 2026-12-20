@@ -201,8 +201,9 @@ def compile_unit(unit, variant=None, li=None):
                             '%x esi+0:1\n' % POP +
                             '%x esp+0:1 ecx+0x24:1' % PRIO_ENTRY + os.environ.get('REGPRIO_PE', '') + '\n' +   # op71: R (round count)
                             '%x ebp+0x6c:1 esp+0x24:1' % PRIO_NB + os.environ.get('REGPRIO_NBW', '') + '\n' +   # op71: N<blk>:<d> (regsplit --nb)
-                            '%x eax+0x18:1\n' % PRIO_DIES +
-                            '%x eax+0x18:1\n' % PRIO_LIVE +
+                            # fab32: also the symbol + value node, so a record is labelled at first sight
+                            '%x eax+0x18:1 [eax+0]+0:16 [[eax+0]+0x28]+0:8\n' % PRIO_DIES +
+                            '%x eax+0x18:1 [eax+0]+0:16 [[eax+0]+0x28]+0:8\n' % PRIO_LIVE +
                             '%x eax+0:1\n' % PRIO_THRU +
                             '%x ebx+0x1c:1\n' % RESCUE +
                             ''.join('%x %s+0x1c:1\n' % (ad, rg) for ad, rg in (
@@ -343,6 +344,11 @@ def parse(tmp, filt, keep_asm=False):
                 bi = len(rnd['blocks']) - 1
                 kind = {PRIO_DIES: 'd', PRIO_LIVE: 'r', PRIO_THRU: 't'}[addr]
                 rnd['terms'].setdefault(key, []).append((bi, kind, -nw if addr == PRIO_THRU else nw * cost, cost))
+                if addr != PRIO_THRU and len(ds) >= 3 and len(ds[1]) > 7:
+                    # fab32: label the record where the priority pass first references it. A record that never enters
+                    # the list in this round (a once-used constant) used to take the label of a LATER reuse of the
+                    # same record (fab31: two extra 'const 0' / 'const 1' that were 16 and 15).
+                    rnd.setdefault('seen', {}).setdefault(key, range_desc(ds[1], ds[2]))
             continue
         if addr == RESCUE:
             rescued[regs.get('edi', '?').lstrip('0')] = ds[0][0] if ds and ds[0] else 0
@@ -561,9 +567,9 @@ def print_nb(res, a):
             for bi, (b, d, w, nb) in enumerate(r['blocks']):
                 if b != bn:
                     continue
-                vals = [(r['ins'].get(k, (None, descs.get(k, '?')))[1], t[3], t[1]) for k, ts in r['terms'].items()
+                vals = [((r.get('seen', {}).get(k) or r['ins'].get(k, (None, descs.get(k, '?')))[1]), t[3], t[1]) for k, ts in r['terms'].items()
                         for t in ts if t[0] == bi and t[1] != 't']
-                thru = [r['ins'].get(k, (None, descs.get(k, '?')))[1] for k, ts in r['terms'].items()
+                thru = [(r.get('seen', {}).get(k) or r['ins'].get(k, (None, descs.get(k, '?')))[1]) for k, ts in r['terms'].items()
                         for t in ts if t[0] == bi and t[1] == 't']
                 print('#   block %d(d%d): N_b=%d = %d candidates referenced [%s] + %d others (temporaries / evicted / not '
                       'candidates); live through: [%s]' % (
@@ -572,6 +578,7 @@ def print_nb(res, a):
                           nb - len(vals), ', '.join(thru)))
         for key, terms in r['terms'].items():
             pri, desc = r['ins'].get(key, (None, descs.get(key, '?')))
+            desc = r.get('seen', {}).get(key) or desc
             if a.who and not any(w in desc for w in a.who):
                 continue
             if not a.who and pri is None:
