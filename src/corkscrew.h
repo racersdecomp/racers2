@@ -31,7 +31,7 @@ struct sCorkVertex {
 	float m_V;              // 0x14
 };
 
-// The head of a trail quad: the first words of an sPrimitive (display.h), which the renderer reads it as.
+// The head of a trail quad: the first words of an cPolygon (display.h), which the renderer reads it as.
 // They sit in a base with its own constructor, which the store order needs; the split is a guess.
 struct sCorkQuadHead {
 	sCorkQuadHead(int p_type) : m_Type(p_type) {}

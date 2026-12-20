@@ -1239,12 +1239,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 						flow->m_AvailableScreenResTable[modeIndex].m_Height, flow->m_AvailableScreenResTable[modeIndex].m_Bpp);
 				}
 				int found;
-				sDisplayMode cur;
+				sScreenResStore cur;
 				cur.m_Width = gpDisplayChars->m_Width;
 				cur.m_Height = gpDisplayChars->m_Height;
 				cur.m_Bpp = gpDisplayChars->m_Bpp;
 				for (modeIndex = 0; modeIndex < count; modeIndex++) {
-					sDisplayMode* entry = &flow->m_AvailableScreenResTable[modeIndex];
+					sScreenResStore* entry = &flow->m_AvailableScreenResTable[modeIndex];
 					if (entry->m_Width >= cur.m_Width) {
 						if (entry->m_Width != cur.m_Width) {
 							break;
@@ -3367,8 +3367,8 @@ void cMenuManager::SaveMenuData()
 		int count = gTheGameManager.pSecondaryManager->m_NumAvailableScreenReses;
 		if (count > 1) {
 			int index = FloatToInt(GetSliderValue(3) * (count - 1));
-			sDisplayMode* entry = &gTheGameManager.pSecondaryManager->m_AvailableScreenResTable[index];
-			sDisplayMode cur;
+			sScreenResStore* entry = &gTheGameManager.pSecondaryManager->m_AvailableScreenResTable[index];
+			sScreenResStore cur;
 			cur.m_Width = gpDisplayChars->m_Width;
 			cur.m_Height = gpDisplayChars->m_Height;
 			cur.m_Bpp = gpDisplayChars->m_Bpp;

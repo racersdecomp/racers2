@@ -522,9 +522,9 @@ void cLegoWorld::ShutdownGameObjects()
 }
 
 // FUNCTION: LEGORACERS2 0x49b5a0
-void cLegoRacer2Application::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
+void cLegoRacer2Application::SetGraphicsSettings(const sAppGraphicsSettings& p_settings, int p_save)
 {
-	m_Mode = *p_mode;
+	m_Mode = p_settings;
 
 	if (p_save) {
 		SaveConfigFile();
@@ -533,26 +533,8 @@ void cLegoRacer2Application::SetDisplayMode(const sDisplayMode* p_mode, int p_sa
 
 // The record that is written to LR2.cfg (a function-local static in the original).
 struct sAppSettingsRecord {
-	sAppSettingsRecord()
-	{
-		m_mode.m_Width = 640;
-		m_mode.m_Height = 480;
-		m_mode.m_Bpp = 32;
-	}
-
 	int m_magic;
-	sDisplayMode m_mode;
-};
-
-// A display mode built in one expression (the original assigns a temporary: the constants pass through
-// registers and the temporary's own stores are forwarded away).
-struct sModeInit : sDisplayMode {
-	sModeInit(int p_width, int p_height, int p_bpp)
-	{
-		m_Width = p_width;
-		m_Height = p_height;
-		m_Bpp = p_bpp;
-	}
+	sAppGraphicsSettings m_mode;
 };
 
 // Loads the display mode from <user directory>\<cLegoRacer2Application::m_pConfigFileDirName>\LR2.cfg: a 16-byte record (magic,
@@ -560,7 +542,7 @@ struct sModeInit : sDisplayMode {
 // FUNCTION: LEGORACERS2 0x49b5d0
 void cLegoRacer2Application::LoadConfigFile()
 {
-	m_Mode = sModeInit(640, 480, 16);
+	m_Mode = sAppGraphicsSettings(640, 480, 16);
 
 	cFileCat::GetFileCat()->SetFlags(1, 1);
 

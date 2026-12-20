@@ -130,7 +130,7 @@ struct sSpriteVertex {
 	float m_V;           // 0x1c
 };
 
-// Vertex of an untransformed single-texture primitive (sPrimitive types 0, 2, 4, 6).
+// Vertex of an untransformed single-texture primitive (cPolygon types 0, 2, 4, 6).
 // SIZE 0x18
 struct sPrimVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
@@ -144,7 +144,7 @@ struct sPrimVertex {
 	float m_V;       // 0x14
 };
 
-// Vertex of a two-texture primitive (sPrimitive types 1, 3, 5, 7).
+// Vertex of a two-texture primitive (cPolygon types 1, 3, 5, 7).
 // SIZE 0x20
 struct sPrimVertex2 {
 	float m_X;       // 0x00
@@ -188,7 +188,7 @@ struct sScreenVertex2 {
 	float m_v1;      // 0x20
 };
 
-// sPrimitive::m_type (names ours, from what RenderPolygon draws). UNSURE-NAME
+// cPolygon::m_type (names ours, from what RenderPolygon draws). UNSURE-NAME
 enum eRenderPrimitive {
 	tPrimTriangle,
 	tPrimTriangleTwoTextures,
@@ -204,8 +204,9 @@ enum eRenderPrimitive {
 // sPrimVertex, D3DFVF 0x142); 1 / 3 the same with two textures (sPrimitive2); 4 / 6 and 5 / 7 the
 // same in screen space (z is turned into a depth and 1/z with the projection).
 // SIZE 0x70
-struct sPrimitive {
-	sPrimitive() : m_Type(tPrimQuad), m_Flags(0) {}
+class cPolygon {
+public:
+	cPolygon() : m_Type(tPrimQuad), m_Flags(0) {}
 
 	int m_Type;                  // 0x00
 	eTransparencyType m_Blend;                 // 0x04 SetTransparency mode
@@ -599,7 +600,7 @@ public:
 	virtual UINT GetMaxTextureSize();                                   // 0x134: 0x4ac0a0
 	virtual void RenderLineList(const void*, int);                                         // 0x138: 0x4e02d0
 	virtual void RenderTriangleList(const void*, int);                                         // 0x13c: 0x4e03d0
-	virtual void RenderPolygon(sPrimitive* p_prim);                       // 0x140: 0x4e0db0
+	virtual void RenderPolygon(cPolygon& p_poly);                       // 0x140: 0x4e0db0
 	virtual void SetupParticleRendering(int, eTransparencyType, float, float);                                         // 0x144: 0x4df6b0
 	virtual void RenderParticle(cParticle& p_particle);                                // 0x148: 0x4df7d0 PS2 RenderParticle
 	virtual void RenderParticleSetup(cParticle& p_particle);                                // 0x14c: 0x4df6e0 PS2 RenderParticleSetup
