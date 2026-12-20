@@ -95,9 +95,8 @@ struct sNodeEntry {
 	sVec3 m_Pos;             // 0x04 ctor-free: the queue globals need no dynamic initialiser (UNSURE-TYPE)
 };
 
-// Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
-// two axes (0x700560) and three axes (0x6ff540).
-// UNSURE-NAME: Reset, Pop, Advance.
+// Ring queue of 256 entries (0x1014 bytes). Each search function keeps its own static one (StackSpace).
+// UNSURE-NAME: Reset, Pop, Advance, IsEmpty, IsFull, GetCurrent, Push.
 struct sNodeQueue {
 	inline void Reset(float p_a, float p_b, float p_c); // reset and push the root entry (hullcells.h; PS2 scStack, always inlined there)
 	int IsEmpty() const { return m_Head == m_Tail; }
@@ -221,8 +220,8 @@ struct scAABBtree {
 	inline int Intersect1D(float p_min, float p_max, float p_c) const;
 	inline int Intersect2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
 	inline int Intersect3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
-	inline unsigned int GetQuadrantMask(const float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1) const;
-	inline unsigned int GetOctantMask(const float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
+	inline unsigned int GetQuadrantMask(const sVec3& p_pos, float p_x0, float p_x1, float p_y0, float p_y1) const;
+	inline unsigned int GetOctantMask(const sVec3& p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
 	inline void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
 	inline void Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // two long axes (hullcells.h)
 	inline void Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scBranch = sNodeEntry, scStack = sNodeQueue)

@@ -21,7 +21,8 @@ inline int scAABBtree::OverlapsBounds(const Vector& p_min, const Vector& p_max) 
 	return 1;
 }
 
-// One long axis.
+// One long axis: walks the tree from the root (at p_c), adding the triangles of every leaf that reaches
+// p_min .. p_max to TriList. Returns early when the queue is nearly full.
 inline int scAABBtree::Intersect1D(float p_min, float p_max, float p_c) const
 {
 	static sNodeQueue StackSpace;
@@ -52,7 +53,7 @@ inline int scAABBtree::Intersect1D(float p_min, float p_max, float p_c) const
 }
 
 // Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list is a set
-// (m_unique). An ordinary function, not inline: every search calls it out of line at its root leaf.
+// (m_unique).
 // FUNCTION: LEGORACERS2 0x50a110
 inline void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 {
@@ -114,9 +115,7 @@ inline sNodeEntry* sNodeQueue::Pop()
 	return m_pCur = &m_Ring[m_Head & 0xff];
 }
 
-// Adds a leaf's triangle ids (count first, then the ids) to the list. It repeats the body of
-// scList16::InsertSortedArray instead of calling it: the searches call that out of line at their root leaf but
-// expand this at the leaves of the walk. PC-only; PS2 calls InsertSortedArray at every leaf.
+// Adds a leaf's triangle ids (count first, then the ids) to the list.
 // FUNCTION: LEGORACERS2 0x50a300
 inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell)
 {
@@ -125,18 +124,31 @@ inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell)
 	p_cell->InsertSortedArray(items, count);
 }
 
+// Which halves of a node at p_x can reach p_lo .. p_hi (bit 0 = the low side).
+// UNSURE-NAME: GetHalfMask, GetQuadrantMask, GetOctantMask, OverlapsBounds.
+inline unsigned int GetHalfMask(float p_x, float p_lo, float p_hi)
+{
+	unsigned int mask = 7;
+	if (p_x < p_lo) {
+		mask = 6;
+	} else if (p_x > p_hi) {
+		mask = 5;
+	}
+	return mask;
+}
+
 // Which quarters of a node at p_pos can reach the box.
-inline unsigned int scAABBtree::GetQuadrantMask(const float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1) const
+inline unsigned int scAABBtree::GetQuadrantMask(const sVec3& p_pos, float p_x0, float p_x1, float p_y0, float p_y1) const
 {
 	unsigned int mask = 0x1f;
-	if (p_pos[0] < p_x0) {
+	if (p_pos.m_X < p_x0) {
 		mask = 0x1a;
-	} else if (p_pos[0] > p_x1) {
+	} else if (p_pos.m_X > p_x1) {
 		mask = 0x15;
 	}
-	if (p_pos[1] < p_y0) {
+	if (p_pos.m_Y < p_y0) {
 		mask &= 0x1c;
-	} else if (p_pos[1] > p_y1) {
+	} else if (p_pos.m_Y > p_y1) {
 		mask &= 0x13;
 	}
 	return mask;
@@ -146,25 +158,23 @@ inline unsigned int scAABBtree::GetQuadrantMask(const float* p_pos, float p_x0, 
 // PS2 scAABBtree::Subdivide2D(float, float, float, float, const scBranch*, scStack*) const (multidef = inline).
 inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
-	// PS2 order: the mask first, then the node's child bits; the tree is read directly, without node locals. PC keeps
-	// the masked bits in a separate `both` (as Intersect3D and Subdivide1D).
-	unsigned int hit = 0; // UNSURE-INIT (KILLED-DEF-KEY)
-	unsigned int mask = GetQuadrantMask(&p_entry->m_Pos.m_X, p_min1, p_max1, p_min2, p_max2);
-	hit = m_pNodes[p_entry->m_Node];
+	const sVec3& pos = p_entry->m_Pos;
+	unsigned int mask = GetQuadrantMask(pos, p_min1, p_max1, p_min2, p_max2);
+	unsigned int hit = m_pNodes[p_entry->m_Node];
 	unsigned int both = hit & mask;
 	if (both != 0) {
 		const sPoint* off = m_FlatCorners;
-		int scale = p_entry->m_Scale << 1;
-		sNodeEntry* out = p_queue->m_pNext;
 		unsigned short* child = &m_pNodes[p_entry->m_Node + 1];
-		int bit = 1;
+		sNodeEntry* out = p_queue->m_pNext;
+		int scale = p_entry->m_Scale << 1;
 		float factor = 1.0f / (float) scale;
-		for (int k = 4; k != 0; k--) {
+		int bit = 1;
+		for (int k = 4; k > 0; k--) {
 			if (hit & bit) {
 				if (both & bit) {
-					sVec3* pos = &out->m_Pos;
-					pos->m_X = factor * off->m_X + p_entry->m_Pos.m_X;
-					pos->m_Y = factor * off->m_Y + p_entry->m_Pos.m_Y;
+					sVec3* o = &out->m_Pos;
+					o->m_X = factor * off->m_X + pos.m_X;
+					o->m_Y = factor * off->m_Y + pos.m_Y;
 					out->m_Scale = (unsigned short) scale;
 					out->m_Node = *child + p_entry->m_Node;
 					out = p_queue->Advance();
@@ -179,8 +189,8 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 	}
 }
 
-// Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
-// p_c2 are the root node's position.
+// Two long axes: the same walk with entries that carry two coordinates. p_c1 and p_c2 are the root node's
+// position.
 // FUNCTION: LEGORACERS2 0x50a470
 inline int scAABBtree::Intersect2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const
 {
@@ -299,7 +309,7 @@ inline sNodeEntry* sNodeQueue::Advance()
 
 inline void scAABBtree::Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
-	const float* pos = &p_entry->m_Pos.m_X;
+	const sVec3& pos = p_entry->m_Pos;
 	unsigned int mask = GetOctantMask(pos, p_min1, p_max1, p_min2, p_max2, p_min3, p_max3);
 	unsigned int hit = m_pNodes[p_entry->m_Node];
 	unsigned int both = hit & mask;
@@ -310,17 +320,13 @@ inline void scAABBtree::Subdivide3D(float p_min1, float p_min2, float p_min3, fl
 		sNodeEntry* out = p_queue->m_pNext;
 		int scale = p_entry->m_Scale << 1;
 		float factor = 1.0f / (float) scale;
-		int k;
-		// UNSURE-INIT (KILLED-DEF-KEY): bit keeps its initialiser and is set again here. The first value is
-		// never read; it makes bit live from the top of the block, and the store that is emitted is this one.
-		for (bit = 1, k = 8; k != 0; k--) {
+		for (int k = 8; k > 0; k--) {
 			if (hit & bit) {
 				if (both & bit) {
-					// child cell origin: base + k * offset
-					sVec3* o = &out->m_Pos; // own pointer: the position stores stay above the scale store
-					o->m_X = factor * off->x + pos[0];
-					o->m_Y = factor * off->y + pos[1];
-					o->m_Z = factor * off->z + pos[2];
+					sVec3* o = &out->m_Pos;
+					o->m_X = factor * off->x + pos.m_X;
+					o->m_Y = factor * off->y + pos.m_Y;
+					o->m_Z = factor * off->z + pos.m_Z;
 					out->m_Scale = (unsigned short) scale;
 					out->m_Node = *child + p_entry->m_Node;
 					out = p_queue->Advance();
@@ -341,29 +347,27 @@ inline void scAABBtree::Subdivide3D(float p_min1, float p_min2, float p_min3, fl
 inline int scAABBtree::Intersect3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const
 {
 	static sNodeQueue StackSpace;
-	unsigned short* root = m_pNodes;
-	if (*root == 0) {
+	if (*m_pNodes == 0) {
 		InsertSortedLeaf(m_pNodes + 1, &TriList);
 		return 1;
 	}
 
 	StackSpace.Reset(m_Box.m_Center.x, m_Box.m_Center.y, m_Box.m_Center.z);
 
-	sNodeEntry* e8;
-	e8 = StackSpace.GetCurrent();
+	sNodeEntry* e = StackSpace.GetCurrent();
 	while (!StackSpace.IsEmpty()) {
-		if (m_pNodes[e8->m_Node] == 0) {
-			InsertSortedLeaf(&m_pNodes[e8->m_Node + 1], &TriList);
+		if (m_pNodes[e->m_Node] == 0) {
+			InsertSortedLeaf(&m_pNodes[e->m_Node + 1], &TriList);
 		}
 		else {
 			if (StackSpace.IsFull()) {
 				return 1;
 			}
 
-			Subdivide3D(p_minx, p_miny, p_minz, p_maxx, p_maxy, p_maxz, e8, &StackSpace);
+			Subdivide3D(p_minx, p_miny, p_minz, p_maxx, p_maxy, p_maxz, e, &StackSpace);
 		}
 
-		e8 = StackSpace.Pop();
+		e = StackSpace.Pop();
 	}
 
 	return 1;
@@ -372,22 +376,22 @@ inline int scAABBtree::Intersect3D(float p_minx, float p_miny, float p_minz, flo
 // Which children of a node at p_pos can reach the box p_x0 .. p_x1 etc.: a mask of the eight
 // octants (bit 0 = the low side on every axis).
 // FUNCTION: LEGORACERS2 0x50ab60
-inline unsigned int scAABBtree::GetOctantMask(const float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const
+inline unsigned int scAABBtree::GetOctantMask(const sVec3& p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const
 {
 	unsigned int mask = 0x1ff;
-	if (p_pos[0] < p_x0) {
+	if (p_pos.m_X < p_x0) {
 		mask = 0x1aa;
-	} else if (p_pos[0] > p_x1) {
+	} else if (p_pos.m_X > p_x1) {
 		mask = 0x155;
 	}
-	if (p_pos[1] < p_y0) {
+	if (p_pos.m_Y < p_y0) {
 		mask &= 0x1cc;
-	} else if (p_pos[1] > p_y1) {
+	} else if (p_pos.m_Y > p_y1) {
 		mask &= 0x133;
 	}
-	if (p_pos[2] < p_z0) {
+	if (p_pos.m_Z < p_z0) {
 		mask &= 0x1f0;
-	} else if (p_pos[2] > p_z1) {
+	} else if (p_pos.m_Z > p_z1) {
 		mask &= 0x10f;
 	}
 	return mask;
@@ -397,46 +401,32 @@ inline unsigned int scAABBtree::GetOctantMask(const float* p_pos, float p_x0, fl
 // FUNCTION: LEGORACERS2 0x50abf0
 inline void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
-	// UNSURE-INIT (KILLED-DEF-KEY): hit is declared first with an initialiser that is never read, and read from
-	// the tree after the mask is known (as bit in Intersect3D).
-	unsigned int hit = 0;
-	unsigned int mask = 7;
-	float x = p_entry->m_Pos.m_X;
-	if (x < p_lo) {
-		mask = 6;
-	} else if (x > p_hi) {
-		mask = 5;
-	}
-
-	unsigned short* tree = m_pNodes;
-	hit = tree[p_entry->m_Node];
+	unsigned int mask = GetHalfMask(p_entry->m_Pos.m_X, p_lo, p_hi);
+	unsigned int hit = m_pNodes[p_entry->m_Node];
 	unsigned int both = hit & mask;
 	if (both != 0) {
-		// child is computed before scale (register order).
-		unsigned short* child = &tree[p_entry->m_Node + 1];
-		int scale = p_entry->m_Scale << 1;
 		const float* off = m_unk0xd4;
+		unsigned short* child = &m_pNodes[p_entry->m_Node + 1];
+		sNodeEntry* out = p_queue->m_pNext;
+		int scale = p_entry->m_Scale << 1;
 		float factor = 1.0f / (float) scale;
 		int bit = 1;
-		int k = 2;
-		sNodeEntry* out = p_queue->m_pNext;
-		do {
+		for (int k = 2; k > 0; k--) {
 			if (hit & bit) {
 				if (both & bit) {
-					sVec3* pos = &out->m_Pos;
-					pos->m_X = off[0] * factor + p_entry->m_Pos.m_X;
+					sVec3* o = &out->m_Pos;
+					o->m_X = factor * *off + p_entry->m_Pos.m_X;
 					out->m_Scale = (unsigned short) scale;
-					out->m_Node = p_entry->m_Node + *child;
-					p_queue->m_Tail++;
-					p_queue->m_pNext = &p_queue->m_Ring[p_queue->m_Tail & 0xff];
-					out = p_queue->m_pNext;
+					out->m_Node = *child + p_entry->m_Node;
+					out = p_queue->Advance();
 				}
+
 				child++;
 			}
+
 			off++;
 			bit <<= 1;
-			k--;
-		} while (k != 0);
+		}
 	}
 }
 

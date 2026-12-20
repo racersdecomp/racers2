@@ -56,7 +56,6 @@ int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
-// Compiled with inlining off: it calls every helper, and those copies are emitted right after it.
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
@@ -69,40 +68,40 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 
 	switch (m_LongAxisMask) {
 	case eLongAxisX:
-		if (Intersect1D(p_min.x, p_max.x, m_Box.m_Center.x)) {
-			break;
+		if (!Intersect1D(p_min.x, p_max.x, m_Box.m_Center.x)) {
+			return 0;
 		}
-		return 0;
+		break;
 	case eLongAxisY:
-		if (Intersect1D(p_min.y, p_max.y, m_Box.m_Center.y)) {
-			break;
+		if (!Intersect1D(p_min.y, p_max.y, m_Box.m_Center.y)) {
+			return 0;
 		}
-		return 0;
+		break;
 	case eLongAxisZ:
-		if (Intersect1D(p_min.z, p_max.z, m_Box.m_Center.y)) {
-			break;
+		if (!Intersect1D(p_min.z, p_max.z, m_Box.m_Center.y)) {
+			return 0;
 		}
-		return 0;
+		break;
 	case eLongAxisX | eLongAxisY:
-		if (Intersect2D(p_min.x, p_min.y, p_max.x, p_max.y, m_Box.m_Center.x, m_Box.m_Center.y)) {
-			break;
+		if (!Intersect2D(p_min.x, p_min.y, p_max.x, p_max.y, m_Box.m_Center.x, m_Box.m_Center.y)) {
+			return 0;
 		}
-		return 0;
+		break;
 	case eLongAxisX | eLongAxisZ:
-		if (Intersect2D(p_min.x, p_min.z, p_max.x, p_max.z, m_Box.m_Center.x, m_Box.m_Center.z)) {
-			break;
+		if (!Intersect2D(p_min.x, p_min.z, p_max.x, p_max.z, m_Box.m_Center.x, m_Box.m_Center.z)) {
+			return 0;
 		}
-		return 0;
+		break;
 	case eLongAxisY | eLongAxisZ:
-		if (Intersect2D(p_min.y, p_min.z, p_max.y, p_max.z, m_Box.m_Center.y, m_Box.m_Center.z)) {
-			break;
+		if (!Intersect2D(p_min.y, p_min.z, p_max.y, p_max.z, m_Box.m_Center.y, m_Box.m_Center.z)) {
+			return 0;
 		}
-		return 0;
+		break;
 	case eLongAxisX | eLongAxisY | eLongAxisZ:
-		if (Intersect3D(p_min.x, p_min.y, p_min.z, p_max.x, p_max.y, p_max.z)) {
-			break;
+		if (!Intersect3D(p_min.x, p_min.y, p_min.z, p_max.x, p_max.y, p_max.z)) {
+			return 0;
 		}
-		return 0;
+		break;
 	default:
 		return 0;
 	}
