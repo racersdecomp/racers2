@@ -7,17 +7,6 @@
 
 struct cCollisionInfo;
 
-// A vertex colour, stored b, g, r, a; derived from sOilColour, the type of the vertex colours it is written into.
-struct sVortexColour : public sOilColour {
-	sVortexColour(int p_r, int p_g, int p_b, int p_a)
-	{
-		m_B = p_b;
-		m_G = p_g;
-		m_R = p_r;
-		m_A = p_a;
-	}
-};
-
 // cBonusVortex is a whirlwind effect that a golden-brick style object shows in the world: five rings of 16 quads
 // (the funnel) and five cones of 6 quads (the whisps), animated by a few phase angles. It is a cGeneralStatic with a
 // collision part at +0x58 that tells the other body "HIT A GOLDEN BRICK" while m_active is 1.
@@ -37,15 +26,17 @@ struct sInitBonusVortex : public sInitGeneralStatic {
 // VTABLE: LEGORACERS2 0x530c00 cObject
 // VTABLE: LEGORACERS2 0x530bb0 cAtomPhysics
 class cBonusVortex : public cGeneralStatic {
-public:
+	// Private, by their .bss keys. Memory order blue, green, red, alpha, as in the PS2 build.
+	static cBGRA VortexColourUndetermined;
+	static cBGRA VortexColourEasy;
+	static cBGRA VortexColourHard;
+	static cBGRA VortexCircleColourUndetermined;
+	static cBGRA VortexCircleColourEasy;
+	static cBGRA VortexCircleColourHard;
 	static float m_WhorlCircleAngle; // spin of the whorl circle
-	static const float m_WhorlMaxSize; // declared only: no PC code uses it
-	static sVortexColour VortexColourUndetermined;
-	static sVortexColour VortexColourEasy;
-	static sVortexColour VortexColourHard;
-	static sVortexColour VortexCircleColourUndetermined;
-	static sVortexColour VortexCircleColourEasy;
-	static sVortexColour VortexCircleColourHard;
+	static const float m_WhorlMaxSize; // the starting scale
+
+public:
 	cBonusVortex(sInitBonusVortex* p_desc); // called from the factory
 
 	void InitialiseObject();            // slot 4: load the textures, build the quads

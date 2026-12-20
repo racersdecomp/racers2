@@ -1,27 +1,20 @@
 #ifndef QUADPRIM_H
 #define QUADPRIM_H
 
+#include "bgra.h"
 #include "maths.h"
 #include "vec2.h"
 #include "overlayprops.h" // cTextureRect
 
 // One vertex of a 4-vertex quad primitive handed to the renderer sink (used by cWeaponOilslick and cBonusVortex),
 // 0x18 bytes. Separate from oilslick.h so bonusvortex.h does not pull in its headers.
-// 32-bit colour, 0xAARRGGBB.
-struct sOilColour {
-	unsigned char m_B; // 0x00
-	unsigned char m_G; // 0x01
-	unsigned char m_R; // 0x02
-	unsigned char m_A; // 0x03
-};
-
 struct sOilVertex {
 	// Written out so that the folded empty constructor has source lines when the linker keeps this copy.
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sOilVertex() {}
 
 	Vector m_Pos;        // 0x00
-	sOilColour m_Colour; // 0x0c
+	cBGRA m_Colour; // 0x0c
 	sPoint m_Uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
 };
 
@@ -36,7 +29,7 @@ struct sOilQuadHead {
 
 // The quad handed to the render cache as a tPolygon entry (drawn as display.h's cPolygon), 0x70 bytes.
 struct sOilQuad : public sOilQuadHead {
-	void SetColour(sOilColour p_col) // UNSURE-NAME
+	void SetColour(cBGRA p_col) // UNSURE-NAME
 	{
 		m_V[0].m_Colour = p_col;
 		m_V[1].m_Colour = p_col;
