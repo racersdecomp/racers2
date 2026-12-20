@@ -60,20 +60,6 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 {
 }
 
-// match-only INLINE-PAD: stands in for missing real inline sites; with them cTextureBlend's constructor stays out of
-// line inside `new cRenderGroup`, as in the original (notes/classes/cTerrain2.md).
-static inline void FUN_inline_PadSites() {}
-
-// 1 in the editor build, else 0 (UNSURE-NAME): the same test as in aitrack.cpp. The if / return body adds one value
-// number, which the index products of InitialiseObject need.
-inline int InEditor()
-{
-	if (cApplication::GetApp()->IsEditor()) {
-		return 1;
-	}
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -82,31 +68,30 @@ void cTerrain2::InitialiseObject()
 		char name[0x80];
 		pRenderObject = new cRenderTerrain(this, g_emptyName);
 
-		m_MaterialId = gpRenderer->LoadMaterial(m_Material, 1);
+		m_MaterialId = cRenderer::Instance()->LoadMaterial(m_Material, 1);
 		m_unk0x4a08 = new cRenderGroup;
 		m_unk0x4a08->FUN_inline_SetMaterial(m_MaterialId);
 
 		int load = 1;
-		if (InEditor()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			load = 0;
 		}
 
-		if (DataFileExists() == 0) {
+		if (!DataFileExists()) {
 			load = 0;
 		}
 
-		if (load != 0) {
+		if (load) {
 			ReadTerrainData();
 		} else {
 			int found = 1;
 			m_numTexLayers = 0;
-			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4
-			while (1) {
+			while (found) {
 				sprintf(name, "Texture%i.tga", m_numTexLayers + 1);
 				m_Dir.GetFileName(path, name);
 				cFile(path.Name, tFileRead, &found);
 
-				if (found == 0) {
+				if (!found) {
 					break;
 				}
 
@@ -114,7 +99,7 @@ void cTerrain2::InitialiseObject()
 				m_Dir.GetFileName(path, name);
 				cFile(path.Name, tFileRead, &found);
 
-				if (found == 0) {
+				if (!found) {
 					break;
 				}
 
@@ -127,12 +112,12 @@ void cTerrain2::InitialiseObject()
 		}
 
 		m_Dir.GetFileName(path, "DRILLER_ROCK.TGA");
-		m_RockTextureId = gpRenderer->LoadTexture(path.Name, tMapTypeBase, -1, 1, 1);
+		m_RockTextureId = cRenderer::Instance()->LoadTexture(path.Name, tMapTypeBase, -1, 1, 1);
 
 		for (int i = 0; i < m_numTexLayers; i++) {
 			sprintf(name, "Texture%i.tga", i + 1);
 			m_Dir.GetFileName(path, name);
-			m_LayerIds[i] = gpRenderer->LoadTexture(path.Name, tMapTypeBase, -1, 1, 1);
+			m_LayerIds[i] = cRenderer::Instance()->LoadTexture(path.Name, tMapTypeBase, -1, 1, 1);
 		}
 
 		m_unk0x4a08->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_LayerIds[0], 0, 0);
@@ -140,14 +125,13 @@ void cTerrain2::InitialiseObject()
 		cAtomPhysics* body;
 		if (load != 0) {
 			m_pCollisionShell = cCollisionSystem::AddTerrain(this);
-			body = cObject::pPhysicsObject;
+			body = pPhysicsObject;
 			body->pCollObject = cCollisionSystem::Add(m_pCollisionShell, body);
-			cObject::UpdateCollObjectPosition();
+			UpdateCollObjectPosition();
 
 			sFileName occName;
 			m_Dir.GetFileName(occName, "Occlusion Data");
-			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.Name, *this, 0x20, 0);
-			m_pOcclusion = occ;
+			m_pOcclusion = new cOcclusionDeterminer(occName.Name, *this, 0x20, 0);
 			SetupMipDists();
 		}
 		else {
@@ -168,7 +152,6 @@ void cTerrain2::InitialiseObject()
 				int y;
 				for (y = 0; y < m_Height; y++) {
 					int sum = 0;
-					int height = m_Height;
 					int dx;
 					for (dx = -1; dx < 2; dx++) {
 						int cx = dx + x;
@@ -185,17 +168,15 @@ void cTerrain2::InitialiseObject()
 							if (cy < 0) {
 								cy = 0;
 							}
-							if (cy >= height) {
-								cy = height - 1;
+							if (cy >= m_Height) {
+								cy = m_Height - 1;
 							}
 
-							sum += pixels[cy * height + cx];
+							sum += pixels[cy * m_Height + cx];
 						}
 					}
 
-					float average = (float) sum * 7.138562f;
-					int h = FloatToInt(average);
-					GetPoint(x, y)->m_Height = (unsigned short) (h + 0x1fff);
+					GetPoint(x, y)->m_Height = FloatToInt((float) sum * 7.138562f) + 0x1fff;
 				}
 			}
 
@@ -211,9 +192,9 @@ void cTerrain2::InitialiseObject()
 					CalcSurfaceNormal(normal, x, y);
 					normal *= 127.0f;
 					sHMapPoint* point = GetPoint(x, y);
-					point->m_NormalX = (char) (int) normal.x;
-					point->m_NormalY = (char) (int) normal.y;
-					point->m_NormalZ = (char) (int) normal.z;
+					point->m_NormalX = (char) normal.x;
+					point->m_NormalY = (char) normal.y;
+					point->m_NormalZ = (char) normal.z;
 				}
 			}
 
@@ -221,27 +202,20 @@ void cTerrain2::InitialiseObject()
 
 			unsigned char* levels[16];
 			int size = m_Height * m_Width;
-			int k = 16;
-			unsigned char** level = levels;
-			do {
-				*level = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "Temp Alpha Levels");
-				level++;
-				k--;
-			} while (k != 0);
+			int k;
+			for (k = 0; k < 16; k++) {
+				levels[k] = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "Temp Alpha Levels");
+			}
 
 			CreateLayerAlphaTempInf(levels);
 			CreateGridInfo(levels);
 			m_numLodLevels = 1;
 			eInitEditorData();
 
-			level = &levels[15];
-			k = 16;
-			do {
+			for (k = 15; k >= 0; k--) {
 				mm = cMemorySystem::GetMemorySys();
-				mm->FreeMemory(*level);
-				level--;
-				k--;
-			} while (k != 0);
+				mm->FreeMemory(levels[k]);
+			}
 
 			mm = cMemorySystem::GetMemorySys();
 			mm->FreeMemory(m_pPoints);
@@ -252,33 +226,31 @@ void cTerrain2::InitialiseObject()
 			CreateMip4Accels(0);
 
 			m_pCollisionShell = cCollisionSystem::AddTerrain(this);
-			body = cObject::pPhysicsObject;
+			body = pPhysicsObject;
 			body->pCollObject = cCollisionSystem::Add(m_pCollisionShell, body);
-			cObject::UpdateCollObjectPosition();
+			UpdateCollObjectPosition();
 
 			sFileName occName;
 			m_Dir.GetFileName(occName, "Occlusion Data");
-			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.Name, *this, 0x20, 0);
-			m_pOcclusion = occ;
+			m_pOcclusion = new cOcclusionDeterminer(occName.Name, *this, 0x20, 0);
 			WriteTerrainData();
 		}
 
 		m_invTileSizeX = 1.0f / ((float) (m_TileW - 1) * m_Scale.x);
 		m_invTileSizeZ = 1.0f / ((float) (m_TileH - 1) * m_Scale.z);
-		m_Matrix.Transpose(*cObject::pPhysicsObject->GetRotationMat());
+		m_Matrix.Transpose(*pPhysicsObject->GetRotationMat());
 		m_Offset.y = 0.0f;
 		m_Offset.x = (float) (m_TileW - 1) * m_TilesX * m_Scale.x * 0.5f;
 		m_Offset.z = (float) (m_TileH - 1) * m_TilesY * m_Scale.z * 0.5f;
 
-		m_Rotated = !(*cObject::pPhysicsObject->GetQuaternion() == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+		m_Rotated = !(*pPhysicsObject->GetQuaternion() == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		if (m_Rotated == 1) {
 			m_Origin = m_Offset;
-			gpRenderer->AddTerrainToShadowList(this);
+			cRenderer::Instance()->AddTerrainToShadowList(this);
 		} else {
-			Vector* pos = cObject::pPhysicsObject->GetPosition();
-			m_Origin = *pos;
+			m_Origin = *pPhysicsObject->GetPosition();
 			m_Origin -= m_Offset;
-			gpRenderer->AddTerrainToShadowList(this);
+			cRenderer::Instance()->AddTerrainToShadowList(this);
 		}
 	}
 
@@ -306,7 +278,7 @@ void cTerrain2::ShutDownObject()
 {
 	cObject::ShutDownObject();
 	if (!GetControl().GetNeedsIniting()) {
-		gpRenderer->RemoveTerrainFromShadowList(this);
+		cRenderer::Instance()->RemoveTerrainFromShadowList(this);
 		sTerrainFreed* shell = m_pOcclusion;
 		if (shell != 0) {
 			delete shell;
@@ -329,7 +301,7 @@ void cTerrain2::ShutDownObject()
 			m_Meshes[i].m_Mesh.pVertexBuffer = 0;
 		}
 
-		gpRenderer->UnloadMaterial(m_MipMaterialId);
+		cRenderer::Instance()->UnloadMaterial(m_MipMaterialId);
 		m_Meshes[0].m_Mesh.pPrimitiveBuffer->Delete();
 		m_Meshes[0].m_Mesh.pPrimitiveBuffer = 0;
 		int& cnt = m_numEdgeMips; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -349,10 +321,10 @@ void cTerrain2::ShutDownObject()
 		mm->FreeMemory(m_pMip0Data);
 		delete[] m_pTiles;
 		for (i = m_numTexLayers - 1; i >= 0; i--) {
-			gpRenderer->UnloadTexture(m_LayerIds[i], 1);
+			cRenderer::Instance()->UnloadTexture(m_LayerIds[i], 1);
 		}
 
-		gpRenderer->UnloadTexture(m_RockTextureId, 1);
+		cRenderer::Instance()->UnloadTexture(m_RockTextureId, 1);
 		if (m_pPreOffsetHeights != 0) {
 			if (m_unk0x4ad8 != 0) {
 				eWriteDataToDisk(0);
@@ -374,7 +346,7 @@ void cTerrain2::ShutDownObject()
 			delete mesh;
 		}
 
-		gpRenderer->UnloadMaterial(m_MaterialId);
+		cRenderer::Instance()->UnloadMaterial(m_MaterialId);
 	}
 
 	DeleteRenderObject();
@@ -774,7 +746,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int rows = ((m_Height / 16) / 8) + 1;
 	sTerrainMeshSlot* slot = m_Meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
-	cPrimitiveBuffer* ib = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
+	cPrimitiveBuffer* ib = cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int v0 = 0;
@@ -830,7 +802,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	params.m_Emissive = 0.0f;
 	params.m_Power = 0.0f;
 	params.m_Opacity = 0.0f;
-	m_MipMaterialId = gpRenderer->LoadMaterial(params, 0);
+	m_MipMaterialId = cRenderer::Instance()->LoadMaterial(params, 0);
 
 	char fileName[0x80];
 	strcpy(fileName, "TerrainMipped.tga");
@@ -854,7 +826,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_MipMaterialId;
 		slot->m_Mesh.Material = material;
 		cRenderGroup* mesh = &slot->m_Mesh;
-		mesh->pVertexBuffer = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->pVertexBuffer = cRenderer::Instance()->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->pPrimitiveBuffer = ib;
 		mesh->FUN_inline_GetLayers()->Effects = 0;
 		mesh->FUN_inline_GetLayers()->NumEffects = 0;
@@ -933,7 +905,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		}
 
 		vb->Close(1);
-		gpRenderer->FinaliseRenderGroup(*mesh);
+		cRenderer::Instance()->FinaliseRenderGroup(*mesh);
 		slot++;
 	}
 
@@ -1372,8 +1344,8 @@ const float g_terrain2Base = 68.0f;
 // FUNCTION: LEGORACERS2 0x4cb530
 void cTerrain2::SetupDynamicMipDists()
 {
-	float size = gpRenderer->GetProjectedSize(max(m_Scale.x, m_Scale.z), 1.0f);
-	int detail = gpRenderer->DetailLevel;
+	float size = cRenderer::Instance()->GetProjectedSize(max(m_Scale.x, m_Scale.z), 1.0f);
+	int detail = cRenderer::Instance()->GetDetailLevel();
 	float scale;
 	if (detail >= 8) {
 		scale = (detail - 8) * 30.0f + g_terrain2Base; // 0x53156c (legocar.cpp)

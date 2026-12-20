@@ -362,7 +362,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 		for (i = 0; i < NumTankTrackLinks; i++, track++) {
 			if (track->m_key == instance) {
 				int param = track->m_param;
-				sModelTextureEntry* entry = gpRenderer->GetTextureBind(param, 1);
+				cTextureBind* entry = gpRenderer->GetTextureBind(param, 1);
 				if (entry != 0) {
 					entry->m_pObject->SetAnimationFrame(track->m_acc);
 					return 1;
