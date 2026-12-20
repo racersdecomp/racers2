@@ -4,7 +4,6 @@
 #include "debug.h"
 #include "file.h"
 #include "memmanager.h"
-#include "objectaccess.h"
 #include "objectlist.h"
 #include "sound3d.h"
 #include "sounddevice.h"
