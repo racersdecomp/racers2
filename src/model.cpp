@@ -616,6 +616,14 @@ static inline void FillVertices(cVertexBuffer* const& p_buffer, cSourceVertexBuf
 	p_buffer->AddVertices(*p_header, 0);
 }
 
+inline void cModel::FUN_inline_AllocGroups(int p_count)
+{
+	pDetailLevels = new sModelGroup[p_count];
+	for (int i = 0; i < p_count; i++) {
+		pDetailLevels[i].Type = (eGeometryDetail) (i + 1);
+	}
+}
+
 // The geometry chunk (GEO0 / GEO1): the detail levels and their render groups. UNSURE-NAME (no PS2 symbol: MW inlines it).
 // An inline member working on ReadModel's own locals (references) - op91, c2replay force --inltrace: the original refuses
 // the sModelGroup and cRenderGroup ctors inside the expanded new[] iterators, which no flat ReadModel can give for any
