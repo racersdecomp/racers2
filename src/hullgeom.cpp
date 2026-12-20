@@ -273,8 +273,8 @@ int scShape::Intersect(scShape* p_other)
 // p_pos, and runs scColl::RemoveSpuriousCollisions (PS2 multidef = inline). Shared identically by
 // scShape::Intersect(scSphere&) and scShape::Intersect(scOBox&); its ~693 IL body drops both callers below
 // VC6's 500-IL floor (budget 1000), leaving ~307 IL inside this helper so the first five Vector::Dot calls
-// expand, the sixth (edge contact plane dot) calls 0x431ef0, and RemoveSpuriousCollisions is refused and
-// emitted as the COMDAT copy at 0x4f9cb0 right between the two Intersect methods. UNSURE-NAME
+// expand, the sixth (edge contact plane dot) calls 0x431ef0, and RemoveSpuriousCollisions (an ordinary function,
+// 0x4f9cb0, defined between the two Intersect methods) is called. UNSURE-NAME
 static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 {
 	// UNSURE-FORM: a member of scColl (this in place of hits) gives the same bytes
@@ -376,10 +376,10 @@ int scShape::Intersect(scSphere& p_sphere)
 	return result;
 }
 
-// PS2 multidef scColl::RemoveSpuriousCollisions(cCollisionInfo*, int&) (scShape.cpp 0x2629b0); refused by VC6
-// inside ProcessContacts and emitted as this COMDAT copy directly between 0x4f97f0 and 0x4f9d50.
+// PS2 multidef scColl::RemoveSpuriousCollisions(cCollisionInfo*, int&) (scShape.cpp 0x2629b0, inline there). On PC an
+// ordinary function: hullgeom.cpp is built without /Gy and the original has it between 0x4f97f0 and 0x4f9d50.
 // FUNCTION: LEGORACERS2 0x4f9cb0
-inline void scColl::RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_count)
+void scColl::RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_count)
 {
 	int i = 0;
 	while (i < p_count) {

@@ -1,3 +1,7 @@
 # address	old	mechanism	evidence of correctness
 # op291 2026-12-20: sCounterPair / sRenderStateNode constructors become inline definitions in display.cpp (layout evidence); header bodies removed -> G10 count.
 0x428650	100	tie (G10 header count: display.h / renderstate.h lose two in-class bodies); function unchanged	full cmp.sh: only g10watch rows 0x4297d0 0x4e2850 move besides it; 0x428650 left g10watch at op212
+# op291 batch 3: cSourceVertexBuffer moves from d3dbuffer.h to vertexbuffer.h (layout 0x4b5f10 before 0x4b5fd0; PS2 platform-neutral class): $S guard numbering / .bss neighbour names move
+0x439bd0	100	tie (header count, $S guard numbering: end-of-array compare names another .bss symbol); function unchanged	full cmp.sh; data-symbol diff only
+0x4882e0	100	tie (header count, $S guard numbering: cmp edi, end of array names MF_IntoRunBlend instead of $S183); function unchanged	full cmp.sh; data-symbol diff only
+0x4c5bb0	100	tie (header count, $S guard numbering; left g10watch at op212); function unchanged	full cmp.sh; data-symbol diff only

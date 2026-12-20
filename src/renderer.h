@@ -175,6 +175,37 @@ inline void SetBGRA(sColour& p_dst, const cBGRA& p_c)
 	p_dst.Alpha = p_c.Alpha * (1.0f / 255.0f);
 }
 
+// Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
+// display.h, vtable 0x5358e4) and of the 0x20 animated sequences
+// (cMultiFrameTexture, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
+// (0x403930 `ret 4`, 0x403910 `return 0`), as in the PS2 cBaseTexture.
+// VTABLE: LEGORACERS2 0x53570c
+class cBaseTexture {
+public:
+	cBaseTexture() {}
+	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
+	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
+	// FUNCTION: LEGORACERS2 0x4be2f0
+	cBaseTexture(int p_flags) { m_inUse = 0; m_delayed = 0; m_type = p_flags; m_nameHash = 0; }
+
+	virtual int Initialise(const char* p_name) = 0;         // init (0x49a640 / 0x4c0070)
+	virtual int Load() = 0;                                 // load (0x4bfd70 / 0x4c00c0)
+	virtual void Update() = 0;                              // VTable0x08: per-frame update (- / 0x4c03c0)
+	virtual void Remove() = 0;                              // release (0x4c0050 / 0x4c0450)
+	virtual int IsAnimated() = 0;                           // VTable0x10: animated (0 / 1)
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	virtual void SetAnimationFrame(unsigned int p_pos) {}   // VTable0x14: set the position (default: nothing)
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	virtual int UsesDefaultSkyBox() { return 0; }           // VTable0x18
+
+	short m_Id; // 0x04
+	unsigned short m_inUse : 1;    // 0x06 bit 0: slot in use
+	unsigned short m_delayed : 1;  // 0x06 bit 1: load delayed (Load runs when it is cleared)
+	unsigned short m_type : 4;     // 0x06 bits 2-5: texture type (constructor argument)
+	unsigned short m_nameHash : 8; // 0x06 bits 6-13: name hash (renderer hash table index)
+	char m_Name[0x80]; // 0x08
+};
+
 // Material description handed to the renderer's LoadMaterial (create a material): a
 // D3DMATERIAL8 (0x44 bytes) followed by the opacity, the blend flag, a name and a callback. The
 // callers build it on the stack (0x58 bytes); the inline constructor clears the three fields
@@ -245,37 +276,6 @@ public:
 struct sMaterialHook {
 	tMaterialCallback m_Callback; // 0x00
 	char m_Name[8];               // 0x04
-};
-
-// Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
-// display.h, vtable 0x5358e4) and of the 0x20 animated sequences
-// (cMultiFrameTexture, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
-// (0x403930 `ret 4`, 0x403910 `return 0`), as in the PS2 cBaseTexture.
-// VTABLE: LEGORACERS2 0x53570c
-class cBaseTexture {
-public:
-	cBaseTexture() {}
-	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
-	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
-	// FUNCTION: LEGORACERS2 0x4be2f0
-	cBaseTexture(int p_flags) { m_inUse = 0; m_delayed = 0; m_type = p_flags; m_nameHash = 0; }
-
-	virtual int Initialise(const char* p_name) = 0;         // init (0x49a640 / 0x4c0070)
-	virtual int Load() = 0;                                 // load (0x4bfd70 / 0x4c00c0)
-	virtual void Update() = 0;                              // VTable0x08: per-frame update (- / 0x4c03c0)
-	virtual void Remove() = 0;                              // release (0x4c0050 / 0x4c0450)
-	virtual int IsAnimated() = 0;                           // VTable0x10: animated (0 / 1)
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void SetAnimationFrame(unsigned int p_pos) {}   // VTable0x14: set the position (default: nothing)
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int UsesDefaultSkyBox() { return 0; }           // VTable0x18
-
-	short m_Id; // 0x04
-	unsigned short m_inUse : 1;    // 0x06 bit 0: slot in use
-	unsigned short m_delayed : 1;  // 0x06 bit 1: load delayed (Load runs when it is cleared)
-	unsigned short m_type : 4;     // 0x06 bits 2-5: texture type (constructor argument)
-	unsigned short m_nameHash : 8; // 0x06 bits 6-13: name hash (renderer hash table index)
-	char m_Name[0x80]; // 0x08
 };
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
