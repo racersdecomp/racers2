@@ -9,8 +9,8 @@
 #include "gamemanager.h"
 
 // The quad set-up is written in the constructor (PS2 inlines the constructor into MakeGameObj with no helper).
-// The original inlines the normal's Set and calls its `*=` and every corner operator after it; the column reads
-// go through Matrix::Get per element. notes/vc6_inlining.md.
+// The original inlines the three column Sets and both half-size scalings, and calls the normal's `*=` and every corner
+// operator after it. notes/vc6_inlining.md.
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_Pos(p_desc->m_Placement.Pos),
@@ -21,18 +21,15 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	m = p_desc->m_Placement.Q;
 
 	Vector c0;
-	c0.Set(m.Get(0), m.Get(3), m.Get(6));
+	c0.Set(m.m[0][0], m.m[1][0], m.m[2][0]);
 	float halfWidth = p_desc->m_Placement.CoF * 0.5f;
-	c0 *= halfWidth;
+	c0.SetScaled(c0, halfWidth);
 	Vector c1;
-	c1.Set(m.Get(1), m.Get(4), m.Get(7));
+	c1.Set(m.m[0][1], m.m[1][1], m.m[2][1]);
 	float halfHeight = p_desc->m_Placement.CoR * 0.5f;
-	c1 *= halfHeight;
+	c1.SetScaled(c1, halfHeight);
 
-	Vector& n = m_Normal; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	n.x = m.Get(2);
-	n.y = m.Get(5);
-	n.z = m.Get(8);
+	m_Normal.Set(m.m[0][2], m.m[1][2], m.m[2][2]);
 	m_Normal *= -1.0f;
 
 	m_Corners[0] = m_Pos;
