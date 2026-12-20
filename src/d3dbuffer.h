@@ -13,6 +13,23 @@ struct sSurfaceInfo; // display.h
 
 // Direct3D 8 vertex and index buffer management. Class names are ours. UNSURE-NAME
 
+// cSourceVertexBuffer (vertexbuffer.h): the members that use the memory system.
+inline cSourceVertexBuffer::cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_texCount, int p_align)
+{
+	Setup(p_flags, p_count, p_texCount, p_align);
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_pData = (char*) mm->GetMemory(m_numVertices * m_Stride, "cSourceVertexBuffer");
+	m_Owned = 1;
+}
+
+inline cSourceVertexBuffer::~cSourceVertexBuffer()
+{
+	if (m_Owned && m_pData) {
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		mm->FreeMemory(m_pData);
+	}
+}
+
 // A block of system memory that index data is carved out of, 0x14 bytes; freed with its last user.
 struct sD3DAlloc {
 	sD3DAlloc() : m_pBase(0) {}
