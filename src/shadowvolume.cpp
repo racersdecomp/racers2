@@ -100,7 +100,8 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		}
 
 		for (i = 0, numFaces = 0; i < GetGroupCount(this, type); i++) {
-			numFaces += (unsigned short) GetGroupMeshes(this, type)[i].NumFaces;
+			cRenderGroup* mesh = &GetGroupMeshes(this, type)[i];
+			numFaces += (unsigned short) mesh->NumFaces;
 		}
 
 		if (numFaces > 1000) {
@@ -122,21 +123,20 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].NumFaces;
 				int vcount = vb->GetNumVertices();
 				if (ib->m_PrimitiveType == tTriangleListPrimitive) {
-					if (vb->Open(0, vcount, 0, 0) == 1) {
+					int opened = vb->Open(0, vcount, 0, 0);
+					if (opened == 1) {
 						vb->SetVertex(0);
-						if (vcount > 0) {
-							for (n = 0; n < vcount; n++) {
-								vectors[numVerts] = *vb->GetVector();
-								numVerts++;
-								vb->SetNextVertex();
-							}
+						for (n = 0; n < vcount; n++) {
+							vectors[numVerts] = *vb->GetVector();
+							numVerts++;
+							vb->SetNextVertex();
 						}
 
 						vb->Close(0);
 					}
 
-					if (ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0) == 1) {
-						if (numTris > 0) {
+					int locked = ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0);
+					if (locked == 1) {
 							for (t = 0; t < numTris; t++) {
 								faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
 								faces[numFaces].m_idx[1] = ib->m_pVertexIndices[t * 3 + 1] + vbase;
@@ -153,7 +153,6 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 								faces[numFaces].m_flag = 1;
 								numFaces++;
 							}
-						}
 
 						ib->Close(0, 1);
 					}
@@ -219,7 +218,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 								&& edges[j].m_count < 8) {
 								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[c];
 								edges[j].m_faces[edges[j].m_count] = (short) i;
-								edges[j].m_count++;
+								edges[j].m_count = edges[j].m_count + 1;
 								break;
 							}
 						}
@@ -227,9 +226,10 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 						if (j == numEdges) {
 							edges[numEdges].m_flips[0] = 0;
 							edges[numEdges].m_v[0] = faces[i].m_idx[c];
-							edges[numEdges++].m_v[1] = faces[i].m_idx[next];
-							edges[numEdges - 1].m_faces[0] = (short) i;
-							edges[numEdges - 1].m_count = 1;
+							edges[numEdges].m_v[1] = faces[i].m_idx[next];
+							edges[numEdges].m_faces[0] = (short) i;
+							edges[numEdges].m_count = 1;
+							numEdges++;
 						}
 					}
 				}
@@ -271,16 +271,16 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		int kept = 0;
 		for (i = 0; i < numFaces; i++) {
 			if (faces[i].m_flag == 1) {
-				retry = 0;
+				int found = 0;
 				for (j = 0; j < numEdges; j++) {
 					for (k = 0; k < edges[j].m_count; k++) {
 						if (edges[j].m_faces[k] == i) {
-							retry = 1;
+							found = 1;
 						}
 					}
 				}
 
-				if (retry == 1) {
+				if (found == 1) {
 					int index;
 					for (j = 0; j < kept; j++) {
 						if (i != j && faces[i].m_normal == faces[j].m_normal) {
