@@ -91,7 +91,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		m_Height -= excess;
 	}
 	m_unk0xec = p_terrain.m_TilesY - 1;
-	m_Log2Height = Power2Shift(p_terrain.m_TilesY);
+	int tilesY = p_terrain.m_TilesY;
+	m_Log2Height = Power2Shift(tilesY);
 	int tilesX = p_terrain.m_TilesX;
 	m_Log2TilesPerCell = Power2Shift(tilesX) - Power2Shift(m_Width);
 
