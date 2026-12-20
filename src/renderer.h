@@ -69,7 +69,7 @@ class Matrix;
 struct Quaternion;
 struct cRenderGroup;
 struct cRenderLink;
-class cSimpleList;
+class cTerrainList;
 struct cActiveLights;
 struct cModelResources;
 struct sColour3;
@@ -512,7 +512,7 @@ public:
 	int ShadowMaterialIndex;                 // 0x4b8 its material
 	int ShadowTextureIndex;                  // 0x4bc its texture
 	int NumProjectedShadows;                 // 0x4c0 reference count
-	cSimpleList* pShadowTerrains;            // 0x4c4 list of objects
+	cTerrainList* pShadowTerrains;           // 0x4c4 list of objects
 	eRenderPipeline LastRenderPipeState;     // 0x4c8 current draw mode
 	cRenderObject* pLastRenderObject;        // 0x4cc instance being drawn
 	int DetailLevel;                         // 0x4d0 detail level

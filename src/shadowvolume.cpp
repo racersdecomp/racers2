@@ -7,6 +7,7 @@
 #include "modelinstance.h"
 #include "objectlist.h"
 #include "rendergroupcache.h"
+#include "terrainlist.h"
 
 // Shadow code of the models: the unit starts at 0x4c5b90 with the maths.h 2 pi initialiser (the
 // DOUBLE_PI at 0x67b638), builds the shadow data of a model from its triangles (0x4c5bb0), draws the
@@ -637,7 +638,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			q = ox;
 			vb->SetDirectAccess(1);
 			ib->SetDirectAccess(1);
-			cSimpleList* list = pShadowTerrains;
+			cTerrainList* list = pShadowTerrains;
 			int index = 0;
 			if (list->m_count > 0) {
 				do {
