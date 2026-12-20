@@ -482,26 +482,13 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	}
 }
 
-// Nonzero when the offset is not (near) zero.
-static inline int CineMoving(const Vector& p_v)
-{
-	if (AbsBits(-p_v.x) <= 0.0001f) {
-		if (AbsBits(-p_v.y) <= 0.0001f) {
-			if (AbsBits(-p_v.z) <= 0.0001f) {
-				return 0;
-			}
-		}
-	}
-	return 1;
-}
-
 // FUNCTION: LEGORACERS2 0x45d5c0
 void cCinematicOperator::InitializeCamTargetPosition()
 {
 	if (m_Entry.m_pFollowTarget != 0) {
 		m_SmoothPos = *m_Entry.m_pFollowTarget->GetPos();
 		m_SmoothRate = m_Entry.m_TrackingRate;
-		m_HasOffset = CineMoving(m_Entry.m_Offset);
+		m_HasOffset = m_Entry.m_Offset != Vector(0.0f, 0.0f, 0.0f);
 	}
 }
 

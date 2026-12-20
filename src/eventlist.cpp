@@ -310,8 +310,7 @@ void cEventList::KeywordCinematic()
 		}
 	}
 
-	if (AbsBits(-desc.m_EndOffset.x) <= 0.0001f && AbsBits(-desc.m_EndOffset.y) <= 0.0001f
-		&& AbsBits(-desc.m_EndOffset.z) <= 0.0001f) {
+	if (desc.m_EndOffset == Vector(0.0f, 0.0f, 0.0f)) {
 		desc.m_EndOffset = desc.m_StartOffset;
 	}
 
