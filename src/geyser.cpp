@@ -81,12 +81,8 @@ int cGeyserObject::Update()
 {
 	cParticle** part = pParticles;
 	float gust = cRandom::GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
-	cRandomInt& intRand = cRandom::GetRandomWrapper()->m_Int1; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	int rnd = intRand.FUN_inline_Next() & 0x7f;
-	Vector up;
-	up.x = 0.0f;
-	up.z = 0.0f;
-	up.y = m_BuildCount * m_Size;
+	int rnd = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f;
+	Vector up(0.0f, m_BuildCount * m_Size, 0.0f);
 	int spawned = 0;
 
 	if (*part == 0) {
@@ -98,7 +94,7 @@ int cGeyserObject::Update()
 	switch (Status) {
 	case tGeyserStateDying:
 		if (m_BuildCount > 0.0f) {
-			m_BuildCount = m_BuildCount - 0.005f;
+			m_BuildCount -= 0.005f;
 		}
 		else {
 			Status = tGeyserStateIdle;
@@ -106,7 +102,7 @@ int cGeyserObject::Update()
 		}
 		break;
 	case tGeyserStateFull:
-		EffectTime = EffectTime - cMobilePhysics::DeltaTime;
+		EffectTime -= cMobilePhysics::DeltaTime;
 		if (rnd > 0x78) {
 			m_BuildCount = m_BuildCount > gust ? gust : m_BuildCount;
 		}
@@ -118,7 +114,7 @@ int cGeyserObject::Update()
 		}
 	case tGeyserStateRising:
 		if (m_BuildCount < 1.0f) {
-			m_BuildCount = m_BuildCount + 0.01f;
+			m_BuildCount += 0.01f;
 		}
 		else {
 			Status = tGeyserStateFull;
@@ -137,7 +133,7 @@ int cGeyserObject::Update()
 		cParticle* p = *part;
 
 		if (p->UserFloats[1] > 0.0f) {
-			p->UserFloats[0] = cMobilePhysics::DeltaTime + p->UserFloats[0];
+			p->UserFloats[0] += cMobilePhysics::DeltaTime;
 			if (p->UserFloats[0] < m_ParticleLife) {
 				cBGRA c = p->Colour;
 				if (c.Red > 0) {
@@ -151,12 +147,17 @@ int cGeyserObject::Update()
 				}
 				p->SetColour(c);
 
-				Vector oldPos = p->GetPosition();
-				Vector& pos = p->GetPosition() += p->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+				// UNSURE-REF: reference locals reproduce original order; author intent unverified
+				Vector& vel = p->GetVelocity();
+				Vector& pos = p->GetPosition();
+				Vector oldPos = pos;
+				pos += vel;
+				Vector delta = pos;
+				delta -= oldPos;
 				p->GetPosition() = pos;
-				float lenSq = p->GetPosition().DistanceSquared(oldPos);
+				float len = delta.GetLength();
 				p->XSize = (4.0f - p->UserFloats[0]) * 0.2857143f;
-				p->YSize = sqrtf(lenSq) * 3.0f;
+				p->YSize = len * 3.0f;
 
 				// The wind pushes the velocity.
 				cEffectWind* wind = gTheGameManager.pEffectsManager->m_pFXWind;
@@ -176,7 +177,7 @@ int cGeyserObject::Update()
 
 				if (p->GetVelocity().y < (Status != tGeyserStateDying ? p->UserFloats[4] : 1.0f) * 0.8f) {
 					if (p->UserFloats[1] <= 1.0f) {
-						p->UserFloats[1] = p->UserFloats[1] + 0.05f;
+						p->UserFloats[1] += 0.05f;
 					}
 					float side = p->UserFloats[2];
 					p->GetVelocity().x = side * p->UserFloats[1];
@@ -190,11 +191,12 @@ int cGeyserObject::Update()
 		}
 		else if (!spawned && Status != tGeyserStateIdle) {
 			Vector pos = Pos;
-			pos.y = pos.y - p->UserFloats[3];
+			pos.y -= p->UserFloats[3];
 			p->GetPosition() = pos;
 
 			cBGRA c = p->GetColourStore();
-			c.Blue = (cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f) + 0x80;
+			int blue = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f;
+			c.Blue = blue + 0x80;
 			p->SetColour(c);
 
 			if ((i & 0xf) == 0) {
@@ -206,8 +208,8 @@ int cGeyserObject::Update()
 			p->Texture = m_GeyserTexture[TextureIndex & 3];
 			p->UserFloats[0] = 0.0f;
 			p->UserFloats[1] = 0.1f;
-			p->UserFloats[2] = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.2f - 0.1f;
-			p->UserFloats[3] = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->UserFloats[2] = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * 0.2f - 0.1f;
+			p->UserFloats[3] = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * 0.2f - 0.1f;
 			p->UserFloats[4] = m_BuildCount;
 			spawned = 1;
 		}

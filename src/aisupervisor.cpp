@@ -682,8 +682,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			lift.Normalise();
 		}
 	}
-	if (!(AbsBits(lift.x - forward.x) > 0.0001f) && !(AbsBits(lift.y - forward.y) > 0.0001f)
-		&& !(AbsBits(lift.z - forward.z) > 0.0001f)) {
+	if (forward == lift) {
 		forward = Vector(0.0f, 0.0f, -1.0f);
 	}
 	else {
