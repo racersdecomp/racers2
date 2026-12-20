@@ -17,7 +17,7 @@ cController::FUN_00479030() -  # 0x479030 is the shared bare ret, annotated as c
 cHudWidget::cHudWidget(int) 0x4196f0
 cWeaponIcespikes::ActivateWeapon(int) -  # 0x488b00 is cWeaponOilslick::ActivateWeapon (oilslick.cpp).
 cInputManager::Initialise() 0x4aed30
-cLegoRacer2Application::SetDisplayMode(const sDisplayMode*, int) 0x49b5a0
+cLegoRacer2Application::SetGraphicsSettings(const sAppGraphicsSettings&, int) 0x49b5a0
 cLegoRacer2Application::LoadConfigFile() 0x49b5d0
 cLegoRacer2Application::SaveConfigFile() 0x49b780
 cLegoRacer2Application::PerformPreEngineInit() -  # Placeholder virtual functions (unannotated, see above). cLegoRacer2Application slots whose functions (0x479030, 0x486a70) are shared with other classes.

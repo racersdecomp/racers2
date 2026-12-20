@@ -138,6 +138,9 @@ struct cBitmap {
 // The renderer's upload slots 0xe0 / 0xec take it (PS2 UploadTexture / UploadCubeTexture).
 // SIZE 0x14
 struct cTGABitmap : public cBitmap {
+	// The file-name constructor makes the default one explicit (PS2 emits cTGABitmap() in Terrain Generic.cpp).
+	cTGABitmap() {}
+	cTGABitmap(const char* p_name); // PS2, unreferenced (TGA Reader.cpp): no PC code
 	~cTGABitmap(); // 0x4f5a00: ReleaseBitmap (compiled to a jmp)
 
 	void ReleaseBitmap(); // PS2 name: free the pixels and the palette

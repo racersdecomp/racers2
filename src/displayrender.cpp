@@ -99,14 +99,10 @@ const float g_unk0x536bc4 = 400.0f;
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_d3dPrimitiveTypes[6] = {4, 5, 6, 2, 3, 1}; // D3DPRIMITIVETYPE per our primitive type. UNSURE-NAME
 
-// UNSURE-NAME
-// GLOBAL: LEGORACERS2 0x67bc78
-sDisplayStats g_displayStats;
-
 // original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
 // end compares of RenderPolygon's vertex loops name 0x67bd58).
-// Four bytes at 0x67bd54 that no code references. RenderPolygon's flatVerts[3] runs 0x67bd00-0x67bd54
+// Four bytes at 0x67bd54 that no code references. RenderPolygon's projectedVerts[3] runs 0x67bd00-0x67bd54
 // (push 0x67bd00, 3 x 0x1c) and its loop ends on 0x67bd58, so the original unit declares one more
 // variable here: a global that nothing uses, or one only compiled-out debug code used. Its name and
 // type cannot be recovered. It is real storage, not a code pad.
@@ -251,8 +247,8 @@ int cDisplay::SkyBoxClearsZBuffer()
 }
 
 // Vertex of a primitive (the original reaches the vertices through an inline accessor: these sites exhaust the
-// nested inline share of sPrimitive's constructor, so its vertex array is built by the vector constructor iterator).
-static inline sPrimVertex& PrimVertex(sPrimitive& p_prim, int p_index)
+// nested inline share of cPolygon's constructor, so its vertex array is built by the vector constructor iterator).
+static inline sPrimVertex& PrimVertex(cPolygon& p_prim, int p_index)
 {
 	return p_prim.m_Vertices[p_index];
 }
@@ -263,7 +259,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 	if (p_flags & 8) {
 		IDirect3DSurface8* target;
 		// Clear by drawing a black screen-space quad over the whole render target.
-		sPrimitive prim;
+		cPolygon prim;
 		D3DSURFACE_DESC desc;
 		m_pDevice->GetRenderTarget(&target);
 		target->GetDesc(&desc);
@@ -309,7 +305,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		PrimVertex(prim, 1).m_V = 0.0f;
 		PrimVertex(prim, 2).m_V = 0.0f;
 		PrimVertex(prim, 3).m_V = 0.0f;
-		RenderPolygon(&prim);
+		RenderPolygon(prim);
 		SetZBuffer(1);
 		SetRenderPipeline(tUndoPolygonRendering);
 	}
@@ -480,34 +476,36 @@ void cDisplay::FinishRendering()
 // FUNCTION: LEGORACERS2 0x4dd240
 void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 {
+	// static local at 0x67bc78 (not a reccmp GLOBAL: D8); only this function uses the record. UNSURE-NAME
+	static sDisplayStats stats;
 	DWORD now = timeGetTime();
 	if (g_lastStatsTime == 0) {
-		FILL_MEMORY_GLOBAL(g_displayStats, 0, 0x18, fill)
+		FILL_MEMORY_GLOBAL(stats, 0, 0x18, fill)
 	}
 	if (now - g_lastStatsTime > 1000) {
 		if (g_lastStatsTime != 0) {
-			g_displayStats.m_Rates[0] = (float) (m_unk0x04 - m_unk0x5b4);
+			stats.m_Rates[0] = (float) (m_unk0x04 - m_unk0x5b4);
 			float count = (float) (m_unk0x00 - m_unk0x5b0);
-			g_displayStats.m_Rates[1] = count;
-			if (g_displayStats.m_Rates[0] > 0.0f) {
-				count /= g_displayStats.m_Rates[0];
+			stats.m_Rates[1] = count;
+			if (stats.m_Rates[0] > 0.0f) {
+				count /= stats.m_Rates[0];
 			}
-			g_displayStats.m_Rates[2] = count;
+			stats.m_Rates[2] = count;
 			unsigned int sum = 0;
 			for (int i = 0; i < 8; i++) {
 				sum += m_unk0x568[i].m_Count - m_unk0xb18[i].m_Count;
 			}
-			if (g_displayStats.m_Rates[0] > 0.0f) {
-				g_displayStats.m_Rates[3] = sum / g_displayStats.m_Rates[0];
+			if (stats.m_Rates[0] > 0.0f) {
+				stats.m_Rates[3] = sum / stats.m_Rates[0];
 			}
 			else {
-				g_displayStats.m_Rates[3] = sum;
+				stats.m_Rates[3] = sum;
 			}
-			if (g_displayStats.m_Rates[0] > 0.0f) {
-				g_displayStats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count) / g_displayStats.m_Rates[0];
+			if (stats.m_Rates[0] > 0.0f) {
+				stats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count) / stats.m_Rates[0];
 			}
 			else {
-				g_displayStats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count);
+				stats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count);
 			}
 		}
 		m_unk0x5b0 = m_unk0x00;
@@ -517,7 +515,7 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 		COPY_MEMORY2(&m_unk0xb58, &m_unk0x5a8, 8, copy3)
 		g_lastStatsTime = now;
 	}
-	*p_out = g_displayStats;
+	*p_out = stats;
 }
 
 // Applies the draw call's render-state overrides. Must stay an inline helper.
@@ -2056,23 +2054,24 @@ inline void cDisplay::SetStageTexture(int p_stage, int p_index)
 	}
 }
 
+// The names of the four static vertex arrays are ours; they keep the original .bss order. UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x4e0db0
-void cDisplay::RenderPolygon(sPrimitive* p_prim)
+void cDisplay::RenderPolygon(cPolygon& p_poly)
 {
-	sPrimitive2* prim2 = (sPrimitive2*) p_prim;
+	sPrimitive2* prim2 = (sPrimitive2*) &p_poly;
 	int pass;
 	int i;
-	switch (p_prim->m_Type) {
+	switch (p_poly.m_Type) {
 	case tPrimTriangle:
-		if (p_prim->m_Flags & 0x80) {
-			SetStageTexture(0, p_prim->m_Texture);
+		if (p_poly.m_Flags & 0x80) {
+			SetStageTexture(0, p_poly.m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_Blend);
-			SetClampedTexture(p_prim->m_Texture);
+			SetTransparency(p_poly.m_Blend);
+			SetClampedTexture(p_poly.m_Texture);
 		}
 		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_prim->m_Vertices, sizeof(sPrimVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_poly.m_Vertices, sizeof(sPrimVertex));
 		return;
 	case tPrimTriangleTwoTextures:
 		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
@@ -2094,15 +2093,15 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		}
 		break;
 	case tPrimQuad:
-		if (p_prim->m_Flags & 0x80) {
-			SetStageTexture(0, p_prim->m_Texture);
+		if (p_poly.m_Flags & 0x80) {
+			SetStageTexture(0, p_poly.m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_Blend);
-			SetClampedTexture(p_prim->m_Texture);
+			SetTransparency(p_poly.m_Blend);
+			SetClampedTexture(p_poly.m_Texture);
 		}
 		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_prim->m_Vertices, sizeof(sPrimVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_poly.m_Vertices, sizeof(sPrimVertex));
 		return;
 	case tPrimQuadTwoTextures:
 		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
@@ -2124,47 +2123,47 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		}
 		break;
 	case tPrimScreenTriangle: {
-		static sScreenVertex flatVerts[3];
-		if (p_prim->m_Flags & 0x80) {
-			SetStageTexture(0, p_prim->m_Texture);
+		static sScreenVertex projectedVerts[3];
+		if (p_poly.m_Flags & 0x80) {
+			SetStageTexture(0, p_poly.m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_Blend);
-			SetClampedTexture(p_prim->m_Texture);
+			SetTransparency(p_poly.m_Blend);
+			SetClampedTexture(p_poly.m_Texture);
 		}
 		SetVertexFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 3; i++) {
-			sPrimVertex* in = &p_prim->m_Vertices[i];
-			flatVerts[i].m_X = in->m_X;
-			flatVerts[i].m_Y = in->m_Y;
-			flatVerts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
-			flatVerts[i].m_Rhw = 1.0f / in->m_Z;
-			flatVerts[i].m_Colour = in->m_Colour;
-			flatVerts[i].m_U = in->m_U;
-			flatVerts[i].m_V = in->m_V;
+			sPrimVertex* in = &p_poly.m_Vertices[i];
+			projectedVerts[i].m_X = in->m_X;
+			projectedVerts[i].m_Y = in->m_Y;
+			projectedVerts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			projectedVerts[i].m_Rhw = 1.0f / in->m_Z;
+			projectedVerts[i].m_Colour = in->m_Colour;
+			projectedVerts[i].m_U = in->m_U;
+			projectedVerts[i].m_V = in->m_V;
 		}
-		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, flatVerts, sizeof(sScreenVertex));
+		m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, projectedVerts, sizeof(sScreenVertex));
 		return;
 	}
 	case tPrimScreenTriangleTwoTextures: {
-		static sScreenVertex2 triVerts[3];
+		static sScreenVertex2 verts[3];
 		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 3; i++) {
 			sPrimVertex2* in = &prim2->m_Vertices[i];
-			triVerts[i].m_X = in->m_X;
-			triVerts[i].m_Y = in->m_Y;
-			triVerts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
-			triVerts[i].m_Rhw = 1.0f / in->m_Z;
-			triVerts[i].m_Colour = in->m_Colour;
-			triVerts[i].m_U0 = in->m_U0;
-			triVerts[i].m_v0 = in->m_v0;
-			triVerts[i].m_U1 = in->m_U1;
-			triVerts[i].m_v1 = in->m_v1;
+			verts[i].m_X = in->m_X;
+			verts[i].m_Y = in->m_Y;
+			verts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			verts[i].m_Rhw = 1.0f / in->m_Z;
+			verts[i].m_Colour = in->m_Colour;
+			verts[i].m_U0 = in->m_U0;
+			verts[i].m_v0 = in->m_v0;
+			verts[i].m_U1 = in->m_U1;
+			verts[i].m_v1 = in->m_v1;
 		}
 		if (prim2->m_Flags & 0x80) {
 			SetStageTexture(0, prim2->m_Texture0);
 			SetStageTexture(1, prim2->m_Texture1);
-			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, verts, sizeof(sScreenVertex2));
 			return;
 		}
 		SetTransparency(prim2->m_Blend);
@@ -2174,23 +2173,23 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		pass = 1;
 		if (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
-				m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
+				m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, verts, sizeof(sScreenVertex2));
 			} while (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	}
 	case tPrimScreenQuad: {
 		static sScreenVertex vertices[4];
-		if (p_prim->m_Flags & 0x80) {
-			SetStageTexture(0, p_prim->m_Texture);
+		if (p_poly.m_Flags & 0x80) {
+			SetStageTexture(0, p_poly.m_Texture);
 		}
 		else {
-			SetTransparency(p_prim->m_Blend);
-			SetClampedTexture(p_prim->m_Texture);
+			SetTransparency(p_poly.m_Blend);
+			SetClampedTexture(p_poly.m_Texture);
 		}
 		SetVertexFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 4; i++) {
-			sPrimVertex* in = &p_prim->m_Vertices[i];
+			sPrimVertex* in = &p_poly.m_Vertices[i];
 			vertices[i].m_X = in->m_X;
 			vertices[i].m_Y = in->m_Y;
 			vertices[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
@@ -2203,24 +2202,24 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		return;
 	}
 	case tPrimScreenQuadTwoTextures: {
-		static sScreenVertex2 quadStrip[4];
+		static sScreenVertex2 verts[4];
 		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 4; i++) {
 			sPrimVertex2* in = &prim2->m_Vertices[i];
-			quadStrip[i].m_X = in->m_X;
-			quadStrip[i].m_Y = in->m_Y;
-			quadStrip[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
-			quadStrip[i].m_Rhw = 1.0f / in->m_Z;
-			quadStrip[i].m_Colour = in->m_Colour;
-			quadStrip[i].m_U0 = in->m_U0;
-			quadStrip[i].m_v0 = in->m_v0;
-			quadStrip[i].m_U1 = in->m_U1;
-			quadStrip[i].m_v1 = in->m_v1;
+			verts[i].m_X = in->m_X;
+			verts[i].m_Y = in->m_Y;
+			verts[i].m_Z = (1.0f - m_Transforms.m_Near / in->m_Z) * m_Transforms.m_Matrices[3].m_M[10];
+			verts[i].m_Rhw = 1.0f / in->m_Z;
+			verts[i].m_Colour = in->m_Colour;
+			verts[i].m_U0 = in->m_U0;
+			verts[i].m_v0 = in->m_v0;
+			verts[i].m_U1 = in->m_U1;
+			verts[i].m_v1 = in->m_v1;
 		}
 		if (prim2->m_Flags & 0x80) {
 			SetStageTexture(0, prim2->m_Texture0);
 			SetStageTexture(1, prim2->m_Texture1);
-			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sScreenVertex2));
 			return;
 		}
 		SetTransparency(prim2->m_Blend);
@@ -2229,7 +2228,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		FUN_inline_TexSet()->Blends[1].Effect = prim2->m_Effect1;
 		pass = 0;
 		while (m_MaterialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1) {
-			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
+			m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sScreenVertex2));
 		}
 		break;
 	}

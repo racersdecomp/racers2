@@ -72,7 +72,7 @@
 0x409190 ??0Vector@@QAE@XZ FOLDED   # 15 members
 0x40b340 ?Initialise@cEffectScreenFades@@QAEXXZ FOLDED   # 3 members
 0x40ba10 ??_EcRaceManager@@UAEPAXI@Z FOLDED   # 2 members
-0x40ec90 ?GetDisplayMode@cApplication@@UAEPAUsDisplayMode@@XZ FOLDED   # 2 members
+0x40ec90 ?GetGraphicsSettings@cApplication@@UBEABUsAppGraphicsSettings@@XZ FOLDED   # 2 members
 0x40ed50 ?GetObjectSize@cDirectionalObj@@UAEHXZ FOLDED   # 2 members
 0x40f3a0 ??_EcStartLightsManager@@UAEPAXI@Z FOLDED   # 2 members
 0x410390 ??_EcStartOfRace@@UAEPAXI@Z FOLDED   # 2 members

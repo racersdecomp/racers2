@@ -16,7 +16,7 @@ struct sIceVecPair {
 	Vector m_unk0x0c;
 };
 
-// The primitive header of a shard (display.h sPrimitive): the renderer reads type, blend mode,
+// The primitive header of a shard (display.h cPolygon): the renderer reads type, blend mode,
 // flags and texture.
 // SIZE 0x10
 struct sIceShardHead {

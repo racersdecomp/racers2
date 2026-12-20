@@ -34,14 +34,14 @@ struct sBhVertex {
 struct sBhQuadHead {
 	sBhQuadHead(int p_type) : m_Type(p_type) {}
 
-	int m_Type;           // 0x00 sPrimitive type (UNSURE-NAME)
+	int m_Type;           // 0x00 cPolygon type (UNSURE-NAME)
 	int m_Blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
 };
 // One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
 struct sBhQuad : public sBhQuadHead {
 	sBhQuad() : sBhQuadHead(0), m_Flags(0) {}
 
-	short m_Flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
+	short m_Flags;        // 0x08 cPolygon flags, 0 (UNSURE-NAME)
 	short m_unk0x0a;      // 0x0a
 	int m_Texture;        // 0x0c
 	sBhVertex m_V[3];     // 0x10

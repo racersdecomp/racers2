@@ -23,15 +23,16 @@ struct cPolygonVertex {
 };
 
 // A quad handed to the renderer's RenderPolygon (PS2 cPS2Renderer::RenderPolygon(cPolygon&); the clouds and the
-// laser's cQuadRing use it). The constructor is out of line (0x46ae60). display.h sPrimitive / sPrimVertex are the
+// laser's cQuadRing use it). The constructor is out of line (0x46ae60). display.h cPolygon / sPrimVertex are the
 // same records seen from the renderer (open twin).
 // SIZE 0x70
-struct cPolygon {
+class cPolygon {
+public:
 	cPolygon(); // 0x46ae60
 
-	int m_Type;              // 0x00 2 (as sPrimitive). UNSURE-NAME
+	int m_Type;              // 0x00 2 (as display.h cPolygon). UNSURE-NAME
 	int m_Blend;             // 0x04 transparency mode: 6 when the description's flag is set, else 2. UNSURE-NAME
-	short m_Flags;           // 0x08 0 (as sPrimitive). UNSURE-NAME
+	short m_Flags;           // 0x08 0 (as display.h cPolygon). UNSURE-NAME
 	int m_Texture;           // 0x0c
 	cPolygonVertex m_Verts[4]; // 0x10
 };
