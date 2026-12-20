@@ -249,10 +249,6 @@ cLegoWorld::cLegoWorld(sFileName& p_name)
 {
 }
 
-// Memory tag of the world file buffers ("Loading world <file>").
-// GLOBAL: LEGORACERS2 0x57865c
-static char LoadingMessage[MAX_PATH];
-
 // Loads the world file: reads it whole into a temporary block, drops the records the game does
 // not want (every cAIQuad, and the detail objects when the detail level is low), copies the
 // others into one buffer, then creates and initialises the layer manager. The other objects are
@@ -260,6 +256,9 @@ static char LoadingMessage[MAX_PATH];
 // FUNCTION: LEGORACERS2 0x49ae80
 void cLegoWorld::InitialiseObject()
 {
+	// Memory tag of the world file buffers ("Loading world <file>").
+	static char LoadingMessage[MAX_PATH];
+
 	if (!(GetControl().GetMemAlloced())) {
 		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		ppLoadedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");

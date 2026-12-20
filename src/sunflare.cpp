@@ -27,22 +27,6 @@ public:
 
 // Time scale of the fade.
 
-// Size of each flare (screen fraction) and the texture it uses.
-// GLOBAL: LEGORACERS2 0x5471a0
-static float c_sunFlareSize[21] = {
-	0.33333334f, 0.06666667f, 0.055555556f, 0.0f, 0.013333334f, 0.05f, 0.06666667f,
-	0.06666667f, 0.05f, 0.013333334f, 0.0f, 0.055555556f, 0.06666667f, 0.04f,
-	0.0f, 0.05f, 0.013333334f, 0.04f, 0.025f, 0.0f, 0.013333334f,
-};
-
-// GLOBAL: LEGORACERS2 0x5471f4
-static int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
-
-// Defined further down, where the original has its initialiser 0x46f6d0: its name string follows the
-// strings of the functions before it.
-
-// GLOBAL: LEGORACERS2 0x547248
-cObjectFactory* pRegisterSunFlare = &gRegisterSunFlare;
 
 // FUNCTION: LEGORACERS2 0x46ebc0
 cSunFlare::cSunFlare(sInitSunFlare* p_desc) : cObject(tGeneralP4, p_desc, 0)
@@ -58,6 +42,12 @@ void cSunFlare::InitialiseObject()
 
 	cObjectList* list = cObjectList::GetpObjList();
 
+	// Size of each flare (screen fraction), its colour and the texture it uses.
+	static float FlareSizes[21] = {
+		0.33333334f, 0.06666667f, 0.055555556f, 0.0f, 0.013333334f, 0.05f, 0.06666667f,
+		0.06666667f, 0.05f, 0.013333334f, 0.0f, 0.055555556f, 0.06666667f, 0.04f,
+		0.0f, 0.05f, 0.013333334f, 0.04f, 0.025f, 0.0f, 0.013333334f,
+	};
 	static cBGRA FlareColours[21] = {
 		cBGRA(0xffffff80), cBGRA(0xffd08040), cBGRA(0xffa08040),
 		cBGRA(0, 0, 0, 0), cBGRA(0xffffffb0), cBGRA(0xffc08040),
@@ -67,6 +57,7 @@ void cSunFlare::InitialiseObject()
 		cBGRA(0xff808040), cBGRA(0xffffffb0), cBGRA(0xff808040),
 		cBGRA(0xff808020), cBGRA(0, 0, 0, 0), cBGRA(0xff808040),
 	};
+	static int FlareTextures[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
 
 	cObject::InitialiseObject();
 
@@ -76,7 +67,7 @@ void cSunFlare::InitialiseObject()
 	m_Texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", tMapTypeBase, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
-		m_Size[i] = sPoint(c_sunFlareSize[i], c_sunFlareSize[i]);
+		m_Size[i] = sPoint(FlareSizes[i], FlareSizes[i]);
 		m_Color[i] = FlareColours[i];
 
 		desc.Angle = 0.0f;
@@ -85,7 +76,7 @@ void cSunFlare::InitialiseObject()
 		desc.Colour = cBGRA(0, 0, 0, 0);
 		desc.OverlayFlags = tOverlayFlagCentred;
 		desc.Transparency = tSaturativeColour;
-		desc.Texture.Page = m_Texture[c_sunFlareTexture[i]];
+		desc.Texture.Page = m_Texture[FlareTextures[i]];
 		desc.Texture.Uv[0] = cTextureUV(0.0f, 0.0f);
 		desc.Texture.Uv[1] = cTextureUV(1.0f, 1.0f);
 		m_Sprite[i] = g_overlayManager.GetOverlay(desc);
@@ -109,6 +100,11 @@ void cSunFlare::InitialiseObject()
 	m_Visible = 0;
 	m_Time = list->GetNumWorldCameras();
 }
+
+// The factory itself is defined further down, where the original has its initialiser 0x46f6d0: its name string
+// follows the strings of the functions before it.
+// GLOBAL: LEGORACERS2 0x547248
+cObjectFactory* pRegisterSunFlare = &gRegisterSunFlare;
 
 // 0x46f090 (compiler-generated, so no annotation: a marker here has no function under it): the empty
 // atexit destructor of the static colour table in InitialiseObject.

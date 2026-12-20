@@ -13,6 +13,7 @@
 0x4b19f0:0x653b50 cNetworkManager: function-local static 0x10 after the previous object (orig) vs 8 (ours): .bss layout of netsession.cpp's function statics/guards (compiler-numbered); row became 100 via the _wcscpy LIBRARY annotation (b244), the layout difference predates it
 0x496860:0x578380 cBonusGame: function-local sound statics in another .bss order than the original (D10 hash order; real names needed, notes/workers/b250.md job 2); no runtime effect. b250
 0x496860:0x5784d0 cBonusGame: same (second static of the trio). b250
+0x4a3ed0:0x578ca0 cMemorySystem: pMemSys (now a local static, PS2 owner) +0x30 after MemSys (orig) vs +0x3c (ours): the unit was already out of order (ours MemSys before g_lastAllocatedBlock/g_memoryHighWater and the $S8 guard; the original keys of those globals and of gpCurr/MemorySystemOK are not ours: gpCurr 32a > MemorySystemOK 2fb yet first in the original); pMemSys is last in both. op294
 0x4819f0:0x573348 cWeaponBloodhound: function-local sound statics / guards of InitialiseObject in another .bss order than the original (compiler-numbered statics); predates the uv-constant closure that made the row 100 (deep4)
 0x4819f0:0x573468 cWeaponBloodhound: same .bss static order as 0x573348 (deep4)
 0x491ab0:0x577190 cLegoStomperMech: InitialiseObject's function-local sInitSoundEffect statics / guards in another .bss order than the original (compiler-numbered statics, as 0x4819f0); predates b342's 0x491ab0 closure

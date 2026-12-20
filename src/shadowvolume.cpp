@@ -375,15 +375,14 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 }
 
 
-// The dot product of the light with each face normal while a shadow volume is drawn (1000 faces).
-// GLOBAL: LEGORACERS2 0x67a698
-float Facing[1000];
-
 // Draws the shadow volume of an instance: for every edge on the silhouette (one face towards the
 // light, the other away) a quad from the edge to the edge pushed 50 units along the light.
 // FUNCTION: LEGORACERS2 0x4c6980
 void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 {
+	// The dot product of the light with each face normal while a shadow volume is drawn (1000 faces).
+	static float Facing[1000];
+
 	Matrix matrix;
 	Quaternion* rot = &p_inst.Rot;
 	matrix = *rot;

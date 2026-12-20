@@ -24,11 +24,6 @@ static float g_halfSafeMargin = (1.0f - g_safeAreaScale) * 0.5f;
 // GLOBAL: LEGORACERS2 0x56bb48
 static sPoint g_safeAreaOffset(g_halfSafeMargin, g_halfSafeMargin);
 
-// GLOBAL: LEGORACERS2 0x56bb58
-char SplitScreen[16];
-// GLOBAL: LEGORACERS2 0x56bb68
-char Language[16];
-
 // FUNCTION: LEGORACERS2 0x42d9c0
 void cHUDPositions::InitialiseHUDPositions()
 {
@@ -40,6 +35,9 @@ void cHUDPositions::InitialiseHUDPositions()
 // FUNCTION: LEGORACERS2 0x42da00
 void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 {
+	static char SplitScreen[16] = "";
+	static char Language[16] = "";
+
 	SplitScreen[0] = 0;
 	Language[0] = 0;
 

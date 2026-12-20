@@ -1326,7 +1326,7 @@ int cLegoSkeleton::UpdatePhysics()
 			car = m_pMiniFig->m_pRacer;
 			if (car) {
 				Vector* velocity = &((cGeneralMobile*) car->GetCurrentMobile())->GetVel();
-				float speed = (float) sqrt(velocity->GetLengthSquared());
+				float speed = velocity->GetLength();
 				SetFeedback(speed * g_mpsToMph);
 			}
 		}

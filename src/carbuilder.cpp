@@ -69,10 +69,6 @@ inline char ToCellCoord(float p_v, float p_inv)
 	return (char) FloatToInt(p_v * p_inv);
 }
 
-// The footprint scratch map of the collision test (14 x 30 bytes).
-// GLOBAL: LEGORACERS2 0x553640
-unsigned char XZGridFlags[0x1a4];
-
 // The 36 "peg" objects are plain static objects with the wheel models (legocar.cpp).
 
 // WheelData: carbuilderentry.h (sCarBuilderEntry[41], the same 0x28-byte layout)
@@ -731,6 +727,9 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBCDGridVect
 // FUNCTION: LEGORACERS2 0x402470
 int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBCDGridVector& p_cellA, int p_brickB, int p_rotB, const sBCDGridVector& p_cellB)
 {
+	// The footprint scratch map of the collision test (14 x 30 bytes).
+	static unsigned char XZGridFlags[0x1a4];
+
 	cBrickCollisionData* collision = m_pUniqueBricks->m_pCollision;
 	memset(XZGridFlags, 0, sizeof(XZGridFlags));
 

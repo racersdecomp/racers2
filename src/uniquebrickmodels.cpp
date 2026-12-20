@@ -20,10 +20,6 @@
 // offset from the grid. 0x404a20 (jmp thunk) / 0x404a30 is the maths.h 2 pi initialiser (not
 // annotated; the DOUBLE_PI copy at 0x553a4c). 0x405f40 onward are the initialisers of the next unit.
 
-// One word per brick: bit 0 = used, bit n = used turned by n quarter turns; 0xf = all.
-// GLOBAL: LEGORACERS2 0x553a50
-int BlockMask[0x200];
-
 
 // Loads the models of the bricks that are used (the mask is made from the world's lists and the
 // lists of the cLegoUniqueBlocks description), makes the turned copies of the ones that can turn and
@@ -31,6 +27,9 @@ int BlockMask[0x200];
 // FUNCTION: LEGORACERS2 0x404a40
 void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 {
+	// One word per brick: bit 0 = used, bit n = used turned by n quarter turns; 0xf = all.
+	static int BlockMask[0x200];
+
 	float range = FDIFF(m_ProgressEnd, m_ProgressStart);
 	cLoadingScreensManager* progress = 0;
 	if (m_ProgressStart >= 0.0f && m_ProgressEnd >= 0.0f) {
