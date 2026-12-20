@@ -253,6 +253,14 @@ public:
 	virtual void MediaStreamInit(int p_format) = 0;
 	virtual void MediaStreamShutdown() = 0;
 	virtual void MediaStreamSample(const void* p_data, int p_size, int p_unused) = 0;
+	// The sound code's view of the game objects (objectaccess.cpp; PS2 Sound Engine External.cpp, same order). Static:
+	// the callers pass no this.
+	static cObject* ObjectGetFromName(String24 p_name);
+	static int ObjectHasPhysics(cObject* p_object);
+	static void ObjectGetPositionVector(cObject* p_object, Vector* p_out); // zero if no physics part
+	static void ObjectGetVelocityVector(cObject* p_object, Vector* p_out);
+	static void ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z); // matrix columns
+	static float GetSecondsPerFrame(); // 1 / physics FPS
 	void ObjectIsMobile(void*); // PS2 (no PC body; return type assumed)
 };
 

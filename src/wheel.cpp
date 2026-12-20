@@ -204,7 +204,8 @@ int cWheel::UpdatePhysics()
 
 	Vector relVel = bodyVel;
 	relVel -= groundVel;
-	float force = (compression - m_RestCompression) * m_SpringStiffness + relVel.Dot(axis) * m_Damping;
+	// UNSURE-PAREN: one bracket is needed somewhere above the spin axis cross product; its place here is a choice.
+	float force = ((compression - m_RestCompression) * m_SpringStiffness + relVel.Dot(axis) * m_Damping);
 	if (force < 0.0f) {
 		force = 0.0f;
 	}
