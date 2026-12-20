@@ -315,7 +315,7 @@ int NumTankTrackLinks = 0;
 
 // Dot product of a direction with a frame axis. As a helper, the pieces of p_a and p_b are first
 // referenced inside the expansion (after the caller's own symbols), in the order written here: that
-// numbering decides the x87 operand order at both the dot and the caller's scale (X17/X16, x87t2).
+// numbering decides the x87 operand order at both the dot and the caller's scale.
 static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 {
 	return p_a.x * p_b.x + (p_b.y * p_a.y + p_b.z * p_a.z);

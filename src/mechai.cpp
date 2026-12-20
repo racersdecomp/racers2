@@ -4,7 +4,7 @@
 #include "mechai.h"
 #include "mathmacros.h"
 
-#include "aitrack.h" // (u12's aisupervisor.h)
+#include "aitrack.h"
 #include "terrain.h"
 
 #include <math.h>

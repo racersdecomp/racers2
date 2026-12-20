@@ -40,7 +40,7 @@ const float g_unk0x5353e8 = 999999.875f; // masses above this are fixed
 int cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin; // body group counter
 // GLOBAL: LEGORACERS2 0x549bb4
 int cMobilePhysics::NextMobileGroup = 1; // body serial number
-// PS2 cAtomPhysics::UniqueFrameID (Rigid Physics.cpp .data; PC: between 0x549bb4 and 0x549bc0, gtu1)
+// PS2 cAtomPhysics::UniqueFrameID (Rigid Physics.cpp .data; PC: between 0x549bb4 and 0x549bc0)
 // GLOBAL: LEGORACERS2 0x549bb8
 unsigned int cAtomPhysics::UniqueFrameID = 0x40000000; // frame counter
 // PS2 cAtomPhysics::RewindFrameID: nothing reads it, but the PC keeps the unreferenced .data word

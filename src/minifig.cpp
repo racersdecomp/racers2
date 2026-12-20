@@ -1234,7 +1234,7 @@ void cLegoMiniFig::TriggerShield(float p_duration)
 }
 
 // cAtomPhysics::`scalar deleting destructor' (0x451600) is an ICF fold group: paired through the fold pin in
-// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.
+// third_party/strmbase/library_folds.txt, whichever copy the linker keeps.
 
 // The sparks spawner and the pointer the callbacks use. Its cAtomPhysics is initialised by 0x4515c0 and destroyed
 // by 0x451630.

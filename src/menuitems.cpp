@@ -16,8 +16,8 @@
 
 #include <stdio.h>
 
-// The slider delta keeps one x87 temporary in the original (devhist cr9): the macro's
-// outer layer is that temp. A fully parenthesised ((a) - (b)) adds a second entry (97.00).
+// The slider delta keeps one x87 temporary in the original: the macro's
+// outer layer is that temp. A fully parenthesised ((a) - (b)) adds a second entry.
 #define DIFF(a, b) (a - b)
 
 // Compilation unit 0x4196d0 - 0x41c000: menu widgets. It starts with the maths.h 2 pi initialiser
@@ -513,7 +513,7 @@ void cSlider::Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, 
 	int i;
 	for (i = 0; i < 4; i++) {
 		m_Sprites[i] = g_overlayManager.GetOverlay(desc);
-		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
+		// the original copies from table + 0xd60 = entry 0xab.
 		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
 		m_Sprites[i]->SetLayer((i == 3) + 9);
 		m_Sprites[i]->SetVisibility(1);
@@ -761,7 +761,7 @@ float cSlider::FindMouseSliderVal()
 	return (mouse.m_X - left) / (right - left);
 }
 
-// 1.001f at 0x530258 is a linker-folded literal shared with objectlist.cpp (G92): written as a literal.
+// 1.001f at 0x530258 is a linker-folded literal shared with objectlist.cpp: written as a literal.
 
 // FUNCTION: LEGORACERS2 0x41abf0
 int cSlider::FindNearestNotchValue(float p_value, float& p_out)
