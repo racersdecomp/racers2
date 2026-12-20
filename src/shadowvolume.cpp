@@ -126,6 +126,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].NumFaces;
 				int vcount = vb->GetNumVertices();
 				if (ib->m_PrimitiveType == tTriangleListPrimitive) {
+					// UNSURE-FORM: mesh above, opened and locked are named here; the code needs the three symbols, not these names.
 					int opened = vb->Open(0, vcount, 0, 0);
 					if (opened == 1) {
 						vb->SetVertex(0);
@@ -139,22 +140,22 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 
 					int locked = ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0);
 					if (locked == 1) {
-							for (t = 0; t < numTris; t++) {
-								faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
-								faces[numFaces].m_idx[1] = ib->m_pVertexIndices[t * 3 + 1] + vbase;
-								faces[numFaces].m_idx[2] = ib->m_pVertexIndices[t * 3 + 2] + vbase;
-								v0 = &vectors[faces[numFaces].m_idx[0]];
-								v1 = &vectors[faces[numFaces].m_idx[1]];
-								v2 = &vectors[faces[numFaces].m_idx[2]];
-								Vector a = *v0;
-								a -= *v1;
-								Vector b = *v1;
-								b -= *v2;
-								faces[numFaces].m_normal.Cross(a, b);
-								faces[numFaces].m_normal.Normalise();
-								faces[numFaces].m_flag = 1;
-								numFaces++;
-							}
+						for (t = 0; t < numTris; t++) {
+							faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
+							faces[numFaces].m_idx[1] = ib->m_pVertexIndices[t * 3 + 1] + vbase;
+							faces[numFaces].m_idx[2] = ib->m_pVertexIndices[t * 3 + 2] + vbase;
+							v0 = &vectors[faces[numFaces].m_idx[0]];
+							v1 = &vectors[faces[numFaces].m_idx[1]];
+							v2 = &vectors[faces[numFaces].m_idx[2]];
+							Vector a = *v0;
+							a -= *v1;
+							Vector b = *v1;
+							b -= *v2;
+							faces[numFaces].m_normal.Cross(a, b);
+							faces[numFaces].m_normal.Normalise();
+							faces[numFaces].m_flag = 1;
+							numFaces++;
+						}
 
 						ib->Close(0, 1);
 					}
