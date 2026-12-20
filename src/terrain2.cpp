@@ -555,14 +555,14 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[0].m_Pos));
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[1].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[2].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[3].m_Pos));
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[4].m_Pos));
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[5].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[6].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[7].m_Pos));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[0]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[1]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[2]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[3]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[4]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[5]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[6]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[7]));
 		GetVertexPos(m_TileW / 2 + tile->m_OriginX, m_TileH / 2 + tile->m_OriginY, (minH + maxH) / 2, tile->m_Centre);
 	}
 
@@ -669,9 +669,8 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	unsigned int k;
 	for (i = 0; i < (unsigned int) m_TileCount - 1; i++) {
 		sTerrainTile* previous = m_ppTextureOrder[i];
-		unsigned int next = i + 1;
 		unsigned int b;
-		for (b = next; b < (unsigned int) m_TileCount; b++) {
+		for (b = i + 1; b < (unsigned int) m_TileCount; b++) {
 			sTerrainTile* other = m_ppTextureOrder[b];
 			for (k = 0; k < 4; k++) {
 				if (previous->m_Layers[k] != other->m_Layers[k]) {
@@ -684,9 +683,9 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		if (b < (unsigned int) m_TileCount && b != next) {
-			sTerrainTile* swap = m_ppTextureOrder[next];
-			m_ppTextureOrder[next] = m_ppTextureOrder[b];
+		if (b < (unsigned int) m_TileCount && b != i + 1) {
+			sTerrainTile* swap = m_ppTextureOrder[i + 1];
+			m_ppTextureOrder[i + 1] = m_ppTextureOrder[b];
 			m_ppTextureOrder[b] = swap;
 		}
 	}
