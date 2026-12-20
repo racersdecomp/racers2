@@ -70,27 +70,28 @@ struct cBitmap {
 	int GetRequiredMemory(int p_bytes)
 	{
 		int size = 0;
-		int levels = m_Levels;
+		int levels = GetLevels();
 		if (p_bytes == 0) {
-			p_bytes = m_Bpp >> 3;
+			p_bytes = GetBitsPerPixel() >> 3;
 		}
 		for (int i = 0; i < levels; i++) {
-			size += (m_Width >> i) * (m_Height >> i) * p_bytes;
+			size += (GetWidth() >> i) * (GetHeight() >> i) * p_bytes;
 		}
 		return size;
 	}
 
 	// Pixels of mip level p_level, p_bytes per pixel, 0 = from m_bpp (PS2 cBitmap::GetMipMapData(int, int), TGA
 	// Reader.cpp: the body below; 0x4d8950 expands it).
+	// Sizes through the getters as in GetBitmapData; m_pData directly (a getter there rearranges 0x4c3540's frame).
 	unsigned char* GetMipMapData(int p_level, int p_bytes = 0) const
 	{
 		if (p_bytes == 0) {
-			p_bytes = m_Bpp >> 3;
+			p_bytes = GetBitsPerPixel() >> 3;
 		}
-		if (m_Levels > 1) {
+		if (GetLevels() > 1) {
 			int offset = 0;
 			for (int i = 0; i < p_level; i++) {
-				offset += (m_Height >> i) * (m_Width >> i) * p_bytes;
+				offset += (GetHeight() >> i) * (GetWidth() >> i) * p_bytes;
 			}
 			return m_pData + offset;
 		}
