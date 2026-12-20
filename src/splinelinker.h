@@ -36,7 +36,6 @@ public:
 
 	void InitialiseObject();           // 0x4d6c00
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int ReInitialisable() { return 1; } // VTable0x14
 	int UpdateObject(float p_time);  // VTable0x18: 0x4d6e30
 
 	void FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_target, float p_time); // advance along the spline

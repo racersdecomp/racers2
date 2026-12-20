@@ -117,7 +117,6 @@ public:
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int ReInitialisable() { return 1; } // VTable0x14
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	void ProcessMessage(String24& p_name, void* p_data); // event handler

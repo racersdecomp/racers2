@@ -143,7 +143,6 @@ public:
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int ReInitialisable() { return 1; } // VTable0x14
 	int UpdateObject(float p_time); // VTable0x18: 0x43a480: the state machine
 	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // 0x4954a0 (shared)
