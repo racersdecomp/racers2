@@ -28,7 +28,7 @@ int NumCarBuilderMenuTiers = 12;
 
 // The file names of the header model and the five brick-type logos. Plain (non-const) pointers: the item
 // table reads them, so everything from the first of them on is stored by the dynamic initialiser 0x4654e0
-// (compiler-generated, paired by tools/initpairs.py). The seventh slot is null in the image.
+// (compiler-generated). The seventh slot is null in the image.
 // GLOBAL: LEGORACERS2 0x545c34
 const char* BrickTypeIconFileNames[7] = {
 	"Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\car icon.MD2",

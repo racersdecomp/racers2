@@ -31,7 +31,7 @@ struct sRacerHitForce {
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
-// The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp, D14).
+// The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp).
 // GLOBAL: LEGORACERS2 0x542c58
 static char AIName[] = "cCarAIObject";
 // GLOBAL: LEGORACERS2 0x542c68
@@ -123,12 +123,12 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	int lit = 0;
 	cLegoRacer::UpdateObject(p_time);
 	UpdateWheelie(p_time);
-	switch (m_Mode) { // `sub eax,2; je`: a switch (LS9); the default body is laid out first
+	switch (m_Mode) { // `sub eax,2; je`: a switch; the default body is laid out first
 	// The body object at mover+0x58 is reached as a member here, not via the inline accessor: the accessor binds
 	// the mover to a one-use temp, both arms then start with `lea edi` and c2 head-merges it above the branch.
 	// Each arm re-reads its mover and does the rotation copy itself; c2 cross-jumps the identical tails (from the
 	// body's vtable load on), so only the mover reloads stay in the arms (the default arm's reload is the extra
-	// round-robin step knot.py asked for).
+	// round-robin step.
 	case tRacerModeOnFoot: {
 		cLegoSkeleton* mover = m_pMiniFig->m_pBody;
 		Vector* dst = &m_Position;
@@ -206,8 +206,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				lit = 1;
 			}
 		} else {
-			// back into the car once it is repaired (ratio non-zero; rt8: was == 0, so an ejected driver got
-			// straight back in on the next frame)
+			// back into the car once it is repaired
 			if (m_pCar->m_Health / m_pCar->m_maxHealth != 0.0f) {
 				SetModeDriving();
 			}
@@ -532,7 +531,7 @@ void cLegoNormalRacer::SetWeaponFiredTimer()
 	}
 }
 
-// Out of line in the original: the slot points at the extern fold group shared with cLegoMechRacer (D39).
+// Out of line in the original: the slot points at the extern fold group shared with cLegoMechRacer.
 // FUNCTION: LEGORACERS2 0x446630 FOLDED
 void cLegoNormalRacer::SetIgnorePlayerInputs(int p_flag)
 {
