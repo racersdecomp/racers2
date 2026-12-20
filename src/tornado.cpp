@@ -95,10 +95,10 @@ void cWeaponNemesis::InitialiseObject()
 		static sFileName SFXFile2("Game Data\\sounds\\common\\looped\\cavewind.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\ndissap.vag");
 		static sFileName SFXFile4("Game Data\\sounds\\weapons\\ndrop.vag");
-		static sInitSoundEffect SFXGrow(SFXName1, SFXFile1, Name);
-		static sInitSoundEffect SFXLoop(SFXName2, SFXFile2, Name);
-		static sInitSoundEffect SFXFade(SFXName3, SFXFile3, Name);
-		static sInitSoundEffect SFXDrop(SFXName4, SFXFile4, Name);
+		static sInitSoundEffect SFXGrow(SFXName1, SFXFile1, GetName());
+		static sInitSoundEffect SFXLoop(SFXName2, SFXFile2, GetName());
+		static sInitSoundEffect SFXFade(SFXName3, SFXFile3, GetName());
+		static sInitSoundEffect SFXDrop(SFXName4, SFXFile4, GetName());
 		sm->SfxAddSound(&SFXGrow, this, 0);
 		sm->SfxAddSound(&SFXLoop, this, 0);
 		sm->SfxAddSound(&SFXFade, this, 0);

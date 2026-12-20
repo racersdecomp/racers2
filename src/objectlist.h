@@ -59,6 +59,7 @@ class cObject {
 public:
 	float GetRadius() const { return Radius; } // bounding radius. UNSURE-NAME
 	cObjectControl& GetControl() { return Flags; } // the object's flag word. UNSURE-NAME
+	const String24& GetName() const { return Name; } // the object's name. UNSURE-NAME
 	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
 	cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54); // PS2 (eObjType, sInitCObject*, cAtomPhysics*)
 	virtual ~cObject();
