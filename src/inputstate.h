@@ -24,8 +24,7 @@ struct cControlData {
 	// 0x408850 / 0x42b220 / 0x4f4600 to calls; ReadController's static NullData stays at 100 without it).
 
 	void SetAxis(int p_index, float p_value);
-	// Button p_index on when p_value >= 0.5 (bits 0 - 7 in m_buttons[1], 8 - 15 in m_buttons[0]); op63: was
-	// controller.cpp's file-local copy beside the SetAxis copy. UNSURE-NAME
+	// Button p_index on when p_value >= 0.5 (bits 0 - 7 in m_buttons[1], 8 - 15 in m_buttons[0]). UNSURE-NAME
 	void SetButton(int p_index, float p_value)
 	{
 		if (p_index <= 7) {
@@ -62,7 +61,7 @@ struct cControlData {
 	}
 
 	// One-bit setters of the low button byte, used by the AI controllers that write their output into this record
-	// (op165: were the sAIInput twin's; separate one-bit stores - a direct bitfield assignment list would merge into one
+	// (separate one-bit stores - a direct bitfield assignment list would merge into one
 	// read-modify-write). UNSURE-NAME
 	void SetBit0(int p_v)
 	{
@@ -139,9 +138,8 @@ inline void cControlData::SetAxis(int p_index, float p_value)
 	m_D[p_index] = (signed char) (int) (p_value * 127.0f);
 }
 
-// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled. PS2 DWARF (int fields, op165: int is
-// byte-neutral vs unsigned at every user): Buttons, EdgeButtons,
-// AxesBits, EdgeAxesBits. Also cLegoRacer's records at 0xb4 / 0xc8 (op165: the sAIAnalog / sAIAnalogRec twins folded).
+// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled. PS2 DWARF (int fields): Buttons, EdgeButtons,
+// AxesBits, EdgeAxesBits. Also cLegoRacer's records at 0xb4 / 0xc8.
 struct sEdgeControlData {
 	sEdgeControlData() { Buttons = EdgeButtons = AxesBits = EdgeAxesBits = 0; }
 	// Zeroes the record from the last field down (cLegoRacer::InitialiseObject / UpdateObject; the PS2 constructor

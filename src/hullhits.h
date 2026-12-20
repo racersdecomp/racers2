@@ -40,18 +40,18 @@ struct scEdge {
 // aggregate and the big stack object is built without element-ctor loops. Measured both ways:
 // PS2 scShape::Intersect(scSphere&) (0x262280) and Intersect(scOBox&) (0x262b80) emit no element ctors for scColl
 // while cCollisionInfo's array in scCollisionManager does (0x228cb0); on PC, typing the three arrays cCollisionInfo
-// drops 0x4f97f0 / 0x4f9d50 98.87 -> 27 (frame 0x1abc -> 0x1aa0) and inlines the out-of-line
-// RemoveSpuriousCollisions 0x4f9cb0 away (op166). VC6 refuses a union with a class-type member (C2620).
-// A distinct record type, not a twin (op176, PS2 disassembly): cCollisionInfo has a (empty) constructor - the PS2
+// drops 0x4f97f0 / 0x4f9d50 and inlines the out-of-line
+// RemoveSpuriousCollisions 0x4f9cb0 away. VC6 refuses a union with a class-type member (C2620).
+// A distinct record type: cCollisionInfo has a (empty) constructor - the PS2
 // scCollisionManager ctor runs an empty 0x4c-stride element loop over its 0x100 records (0x228cc8..0x228cdc) -
 // while scShape::Intersect(scSphere&) builds its scColl at sp+0xb0 with no loop, only the head stores (0x262378).
 // So the record held ctor-free 3-float members: written here with the plain sVec3 (vec3.h), the same type as the
-// terrain tile corners and the occlusion box corners (op177: byte-neutral, 0 score changes over the whole build).
+// terrain tile corners and the occlusion box corners.
 // The hull code still reaches the record as cCollisionInfo (the Add*Collision slot allocators return it as one,
 // ProcessContacts copies it as one): every write uses Vector operations (*=, AddScaled, GetLengthSquared,
 // FindCollisionDepth(Vector&)) and PS2 RemoveSpuriousCollisions takes cCollisionInfo*, so the view at that boundary
-// stays. A named inline accessor instead of those casts costs inliner budget (op166: 0x4f97f0 43.87, 0x4f9d50
-// 54.75, 0x50ba00 94.04). The PS2 scColl member list is not in the debug info: name and member type are ours.
+// stays. A named inline accessor instead of those casts costs inliner budget.
+// The PS2 scColl member list is not in the debug info: name and member type are ours.
 // UNSURE-NAME UNSURE-TYPE
 // SIZE 0x4c
 struct sCollisionInfoSlot {

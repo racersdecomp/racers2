@@ -89,7 +89,7 @@ const sComboStep* cLegoCheatDetector::m_pLegoCheatInits[16] = {
 
 // The command line switch tested by cLegoCheatDetector::ActivateCheat. It must directly follow the sequence
 // table: Initialise uses its address as the table's end (defined here, after the table, so that our
-// .data has the same adjacency; standalone build, notes/workers/sb1.md).
+// .data has the same adjacency).
 // GLOBAL: LEGORACERS2 0x53ecc8
 char g_cheatSwitch[] = "fol";
 

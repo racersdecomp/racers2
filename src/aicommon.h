@@ -9,10 +9,10 @@ class cLegoRacer;
 class cAISupervisor;
 
 // The race / battle mode objects are read directly: gTheGameManager.m_pRaceManager (racemanager.h)
-// and m_pBattleManager (battlemanager.h); the old sAIMode view of them is gone (op167).
+// and m_pBattleManager (battlemanager.h).
 
 // The camera code tests the active cheats: gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active
-// (gameflow.h cSecondaryManager, cheatinput.h cLegoCheatDetector); the old sAIView view of it is gone (op170).
+// (gameflow.h cSecondaryManager, cheatinput.h cLegoCheatDetector).
 
 // The object at 0x5544b0 is cNetworkControl (gamenet.h; m_mode).
 

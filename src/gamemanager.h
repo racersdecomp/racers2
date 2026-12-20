@@ -229,8 +229,7 @@ struct cCarLockData {
 enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlNetwork = 3, tRacerControlCopy = 4 };
 
 // Values of sInitRacerData::m_racerType (= cLegoRacer::m_racerType). UNSURE-NAME: invented, named from SetRaceData's
-// choice by race type and boss world and the class cLegoRacer::CreateARacer builds for each (moved here from
-// unk447190.cpp by op152 so gameflow / aisupervisor use the same names).
+// choice by race type and boss world and the class cLegoRacer::CreateARacer builds for each.
 enum eRacerType {
 	tRacerTypeNormal = 1,
 	tRacerTypeMarsBoss = 2,
@@ -400,8 +399,7 @@ struct sGameToolsRemovable {
 	cScreenPrint* pScreenPrinter; // 0x00
 };
 
-// PS2 sInitGameManager (cGameManager::cGameManager(sInitGameManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitGameManager (cGameManager::cGameManager(sInitGameManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitGameManager : public sInitCObject {
 	sInitGameManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

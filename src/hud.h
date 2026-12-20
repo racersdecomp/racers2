@@ -25,7 +25,7 @@ enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonu
 
 class cGreenHudArrowThing;
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field. PS2 name; the head
-// is the base, as in PS2 sInitAmbientLight (op128: moved here from gamemgr.h so cHUDManager's ctor sees the base).
+// is the base, as in PS2 sInitAmbientLight.
 struct sInitHUDManager : public sInitCObject {
 	sInitHUDManager(const sInitCObject& p_head, int p_mode) : sInitCObject(p_head), m_Mode(p_mode) {}
 
@@ -113,7 +113,7 @@ enum eHUDState {
 };
 
 // The description of one HUD (PS2 sInitHUD: cHUD::cHUD(sInitHUD*), hud.cpp HIGH). No PS2 layout; the head is the base as
-// in PS2 sInitAmbientLight (DWARF) and every other sInitX here (op141).
+// in PS2 sInitAmbientLight (DWARF) and every other sInitX here.
 // SIZE 0x38
 struct sInitHUD : public sInitCObject {
 	sInitHUD(const sInitCObject& p_head, cHUDManager* p_owner) : sInitCObject(p_head), m_pOwner(p_owner) {}

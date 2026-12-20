@@ -91,7 +91,7 @@ void cCheckPoint::ShutDownObject()
 }
 
 // The gate tests' own vector helpers (no PS2 counterpart): the difference returns a derived type by value and the
-// dot sums (x + y) + z. Written out in place (op65), the function has ten inline sites too few and `-=` of the
+// dot sums (x + y) + z. Written out in place, the `-=` of the
 // distance check is expanded where the original calls it. UNSURE-NAME
 struct sGateVec : public Vector {};
 
