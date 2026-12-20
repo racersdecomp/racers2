@@ -243,7 +243,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_Debounced = 0;
 	}
 
-	FUN_inline_GetLoopTimeController()->ResetTimer(0);
+	GetLoopTimeController()->ResetTimer(0);
 }
 
 // FUNCTION: LEGORACERS2 0x497090
@@ -263,7 +263,7 @@ void cBonusGameManager::Restart()
 	gTheGameManager.pHUDManager->GetHUDForRacer(m_pRacer);
 	m_pRacer->m_pCamera->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
-	FUN_inline_GetLoopTimeController()->ResetTimer(0);
+	GetLoopTimeController()->ResetTimer(0);
 	gTheGameManager.ReinitialiseObjectsAndManagers();
 	InitMapHUDItems();
 	InitScoreHUDItems();

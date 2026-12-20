@@ -193,17 +193,17 @@ public:
 	unsigned int m_Ticks;    // 0x10
 };
 
-// The frame timer, shared by cObjectList's frame function, the pause mode and the movement update. A free function
-// rather than a static member: a member's local-static guard would get a separate name in every unit, and there is
-// one shared guard.
-inline cGameLoopTimeController* FUN_inline_GetLoopTimeController()
+// The frame timer, shared by cObjectList's frame function, the pause mode and the movement update. PS2 owns it in
+// cGameLoopTimeController::GetLoopTimeController; here a free function: VC6 gives a static member's local static a
+// per-unit $S guard, and the original has one shared guard.
+inline cGameLoopTimeController* GetLoopTimeController()
 {
 	// The guard of LoopTimeControl.
 	// GLOBAL: LEGORACERS2 0x6ff500
-	// ??_B?1??FUN_inline_GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@51
+	// ??_B?1??GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@51
 
 	// GLOBAL: LEGORACERS2 0x6ff520
-	// ?LoopTimeControl@?1??FUN_inline_GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@4V2@A
+	// ?LoopTimeControl@?1??GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@4V2@A
 	static cGameLoopTimeController LoopTimeControl;
 	return &LoopTimeControl;
 }

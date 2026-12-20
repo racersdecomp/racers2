@@ -17,15 +17,15 @@ class cTextString;
 // keyboard, 3: a pad / mouse device) and nine { kind, value } pairs per action; the widget shows
 // the key name of every binding and waits for a key press when a row is activated.
 //
-// The unit also holds the tables of the key names: sMenuString entries (a short text, or a
+// The unit also holds the tables of the key names: sButtonString entries (a short text, or a
 // localised string id when the id is not -1) and sKeyMap entries (the character a key produces
 // for each of the nine languages).
 
 // A text of at most 15 characters stored as UTF-16, or a localised string id.
 // SIZE 0x24
-struct sMenuString {
+struct sButtonString {
 	// FUNCTION: LEGORACERS2 0x4132c0
-	sMenuString(const char* p_text, int p_id)
+	sButtonString(const char* p_text, int p_id)
 	{
 		if (p_text != 0) {
 			const char* src = p_text;
@@ -41,6 +41,10 @@ struct sMenuString {
 		m_Text[0] = 0;
 		m_Id = p_id;
 	}
+
+	// The text to show: m_Text, or the localised string; a pad button of a pad device gets its number appended
+	// (PS2 sButtonString::GetString(eDeviceType,int,int); its third int is not read by any inlined copy).
+	wchar_t* GetString(eDeviceType p_type, int p_index);
 
 	wchar_t m_Text[16]; // 0x00
 	int m_Id;           // 0x20 localisation index, -1: use m_text

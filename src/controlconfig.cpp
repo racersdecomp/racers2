@@ -30,285 +30,285 @@ const int g_unk0x52facc[4] = {0xe5, 0xe4, 0xe6, 0xe7};
 // Names of the sixteen pad buttons / the 256 keys: the string id of the key name when the id is
 // not -1, otherwise the text. Entries 0 - 15 of the first table all use the same string id.
 // GLOBAL: LEGORACERS2 0x55e658
-sMenuString JoypadLookupTable[16] = {
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c),
-	sMenuString(0, 0x23c)
+sButtonString JoypadLookupTable[16] = {
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c),
+	sButtonString(0, 0x23c)
 };
 
 // Named after JoypadLookupTable; the name (D10 bucket 0x320, after DOUBLE_PI 0x2bb) also gives the
 // original .bss order: DOUBLE_PI right after g_keyMapsTable, this table last (0x4155b0 loop end).
 // GLOBAL: LEGORACERS2 0x55ed50
-sMenuString KeyboardLookupTable[256] = {
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 844),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString("~~BACK", -1),
-	sMenuString(0, 845),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString("E", -1),
-	sMenuString("R", -1),
-	sMenuString("T", -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString("U", -1),
-	sMenuString("I", -1),
-	sMenuString("O", -1),
-	sMenuString("P", -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString("~~X", -1),
-	sMenuString(0, 846),
-	sMenuString(g_emptyName, -1),
-	sMenuString("S", -1),
-	sMenuString("D", -1),
-	sMenuString("F", -1),
-	sMenuString("G", -1),
-	sMenuString("H", -1),
-	sMenuString("J", -1),
-	sMenuString("K", -1),
-	sMenuString("L", -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 847),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString("X", -1),
-	sMenuString("C", -1),
-	sMenuString("V", -1),
-	sMenuString("B", -1),
-	sMenuString("N", -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 848),
-	sMenuString(0, 849),
-	sMenuString(0, 850),
-	sMenuString(0, 851),
-	sMenuString(0, 852),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 853),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 854),
-	sMenuString(0, 855),
-	sMenuString(0, 856),
-	sMenuString(0, 857),
-	sMenuString(0, 858),
-	sMenuString(0, 859),
-	sMenuString(0, 860),
-	sMenuString(0, 861),
-	sMenuString(0, 862),
-	sMenuString(0, 863),
-	sMenuString(0, 864),
-	sMenuString(0, 865),
-	sMenuString(0, 866),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 867),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 868),
-	sMenuString(0, 869),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 870),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 871),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 872),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 873),
-	sMenuString(0, 874),
-	sMenuString(0, 875),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 876),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 877),
-	sMenuString(g_emptyName, -1),
-	sMenuString(0, 878),
-	sMenuString(0, 879),
-	sMenuString(0, 880),
-	sMenuString(0, 881),
-	sMenuString(0, 882),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1),
-	sMenuString(g_emptyName, -1)
+sButtonString KeyboardLookupTable[256] = {
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 844),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString("~~BACK", -1),
+	sButtonString(0, 845),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString("E", -1),
+	sButtonString("R", -1),
+	sButtonString("T", -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString("U", -1),
+	sButtonString("I", -1),
+	sButtonString("O", -1),
+	sButtonString("P", -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString("~~X", -1),
+	sButtonString(0, 846),
+	sButtonString(g_emptyName, -1),
+	sButtonString("S", -1),
+	sButtonString("D", -1),
+	sButtonString("F", -1),
+	sButtonString("G", -1),
+	sButtonString("H", -1),
+	sButtonString("J", -1),
+	sButtonString("K", -1),
+	sButtonString("L", -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 847),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString("X", -1),
+	sButtonString("C", -1),
+	sButtonString("V", -1),
+	sButtonString("B", -1),
+	sButtonString("N", -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 848),
+	sButtonString(0, 849),
+	sButtonString(0, 850),
+	sButtonString(0, 851),
+	sButtonString(0, 852),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 853),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 854),
+	sButtonString(0, 855),
+	sButtonString(0, 856),
+	sButtonString(0, 857),
+	sButtonString(0, 858),
+	sButtonString(0, 859),
+	sButtonString(0, 860),
+	sButtonString(0, 861),
+	sButtonString(0, 862),
+	sButtonString(0, 863),
+	sButtonString(0, 864),
+	sButtonString(0, 865),
+	sButtonString(0, 866),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 867),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 868),
+	sButtonString(0, 869),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 870),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 871),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 872),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 873),
+	sButtonString(0, 874),
+	sButtonString(0, 875),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 876),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 877),
+	sButtonString(g_emptyName, -1),
+	sButtonString(0, 878),
+	sButtonString(0, 879),
+	sButtonString(0, 880),
+	sButtonString(0, 881),
+	sButtonString(0, 882),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1),
+	sButtonString(g_emptyName, -1)
 };
 
 // The characters that the keys 2 - 0x56 produce in the nine languages.
@@ -345,9 +345,9 @@ sKeyMap g_keyMapsTable[28] = {
 };
 
 // GLOBAL: LEGORACERS2 0x55e8a0
-sMenuString g_axisLookupNames[2] = {
-	sMenuString("~~DOWNDIR", -1),
-	sMenuString("~~UPDIR", -1)
+sButtonString g_axisLookupNames[2] = {
+	sButtonString("~~DOWNDIR", -1),
+	sButtonString("~~UPDIR", -1)
 };
 
 // The arrays of sKeyChar above are built through the compiler's default constructor closure (the
@@ -367,26 +367,24 @@ const wchar_t* cControllerConfig::GetButtonText(sLegoControllerMappings* p_confi
 	return cControllerConfig::GetUnicodeStringFromMapping(p_config->m_ChosenDevice, *(pairs + p_index));
 }
 
-// The text of entry p_index of a key-name table: the entry's own text, or its localised string;
-// pad buttons of the pad type (3) get their number appended (in the function-local buffer
-// s_keyName). The function has external linkage (plain inline, not static): its static then lands
-// in the common block at the end of .bss (0x6ff400, right before cObjectList's frame timer guard),
-// like FUN_inline_GetLoopTimeController's in objectlist.h.
-inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type)
+// The text of entry p_index of a key-name table: the entry's own text, or its localised string; pad buttons of
+// the pad type (3) get their number appended (in the function-local buffer UnicodeString, which lands in the
+// common block at the end of .bss, 0x6ff400, right before the frame timer's guard).
+inline wchar_t* sButtonString::GetString(eDeviceType p_type, int p_index)
 {
 	// GLOBAL: LEGORACERS2 0x6ff400
-	// ?s_keyName@?1??GetKeyName@@YAPAGPAUsMenuString@@HW4eDeviceType@@@Z@4PAGA
-	static wchar_t s_keyName[0x80];
+	// ?UnicodeString@?1??GetString@sButtonString@@QAEPAGW4eDeviceType@@H@Z@4PAGA
+	static wchar_t UnicodeString[0x80];
 
 	wchar_t* text = 0;
-	if (p_entry->m_Id == -1) {
-		text = p_entry->m_Text;
+	if (m_Id == -1) {
+		text = m_Text;
 	}
 	else {
-		g_overlayManager.pLocalisationManager->GetString(p_entry->m_Id, text);
-		if ((p_entry->m_Id == 0x23c || p_entry->m_Id == 0x390) && p_type == tJoystick && p_index != -1) {
+		g_overlayManager.pLocalisationManager->GetString(m_Id, text);
+		if ((m_Id == 0x23c || m_Id == 0x390) && p_type == tJoystick && p_index != -1) {
 			int number = p_index + 1;
-			wchar_t* dest = s_keyName;
+			wchar_t* dest = UnicodeString;
 			const wchar_t* src = text;
 			do {
 				*dest = *src;
@@ -402,7 +400,7 @@ inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type
 			*dest = (wchar_t) (number % 10) + 0x30;
 			dest++;
 			*dest = 0;
-			text = s_keyName;
+			text = UnicodeString;
 		}
 	}
 	return text;
@@ -411,16 +409,16 @@ inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type
 // FUNCTION: LEGORACERS2 0x4155b0
 wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sLegoControllerMappings::sMapping& p_binding)
 {
-	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
+	sButtonString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
 	int index = p_binding.Value;
 	int kind = p_binding.Kind;
 	wchar_t* result = 0;
 	if (kind != tMappingButton) {
-		result = GetKeyName(&g_axisLookupNames[kind - 1], kind - 1, tUnknownDevice);
+		result = g_axisLookupNames[kind - 1].GetString(tUnknownDevice, kind - 1);
 	}
 	else if (table != 0) {
-		result = GetKeyName(&table[index], index, p_type);
+		result = table[index].GetString(p_type, index);
 	}
 
 	if (result != 0 && *result != 0) {
@@ -569,7 +567,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 	if (m_Editing > -1) {
 		eDeviceType type = m_Config.m_ChosenDevice;
 		int count;
-		sMenuString* table;
+		sButtonString* table;
 		if (type == tKeyboard) {
 			count = 0x100;
 			table = KeyboardLookupTable;
@@ -1135,7 +1133,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
-		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_Config.m_ChosenDevice);
+		wchar_t* text = JoypadLookupTable[i].GetString(m_Config.m_ChosenDevice, i);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->StringWidth;
@@ -1145,10 +1143,10 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		}
 	}
 
-	sMenuString* keys = KeyboardLookupTable;
+	sButtonString* keys = KeyboardLookupTable;
 	if (keys != 0) {
 		for (i = 0; i < 256; i++) {
-			wchar_t* text = GetKeyName(&keys[i], i, tUnknownDevice);
+			wchar_t* text = keys[i].GetString(tUnknownDevice, i);
 			if (*text != 0) {
 				measure->SetText(text, 8, 0);
 				float textWidth = measure->StringWidth;
@@ -1160,7 +1158,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	}
 
 	for (i = 0; i < 2; i++) {
-		wchar_t* text = GetKeyName(&g_axisLookupNames[i], i, tUnknownDevice);
+		wchar_t* text = g_axisLookupNames[i].GetString(tUnknownDevice, i);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->StringWidth;

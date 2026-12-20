@@ -50,7 +50,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 	switch (m_State) {
 	case tBattleStateStart:
-		FUN_inline_GetLoopTimeController()->ResetTimer(0);
+		GetLoopTimeController()->ResetTimer(0);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
 		if (gpRaceData->GameType == tGameTypeNetwork) {
 			gpNetworkManager->SetBroadcastingControlData(1);
@@ -77,7 +77,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		m_Time = 0.0f;
 		gTheGameManager.pSecondaryManager->pMessageBox->Begin(0x153, sPoint(0.5f, 0.5f), 0.8f);
 		gTheGameManager.PlayMusic(tMusicWorld, 1);
-		FUN_inline_GetLoopTimeController()->ResetTimer(0);
+		GetLoopTimeController()->ResetTimer(0);
 		break;
 	case tBattleStateIntro:
 		UpdateBattleInfo();
