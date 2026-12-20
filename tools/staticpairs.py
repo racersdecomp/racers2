@@ -40,10 +40,22 @@ _CRT_BOUND_PAIRS = (('___xi_a', '___xi_z'), ('___xc_a', '___xc_z'), ('___xp_a', 
 CRT_OTHER_BOUND = {a: b for p_ in _CRT_BOUND_PAIRS for a, b in (p_, p_[::-1])}
 
 
-def crt_tables_agree(otab, rtab, partner_o, partner_r):
-    """otab / rtab: the dwords of one CRT function table in the original / in ours. partner_o(addr) -> our address the
+def crt_entry_targets(addr, code):
+    """The functions a table entry stands for: the targets of a `jmp init` or `call init ; jmp registrar` thunk (the
+    thunks themselves have no match), else the entry itself. code: the first 10 bytes at addr."""
+    if code[:1] == b'\xe9':
+        return (addr + 5 + struct.unpack_from('<i', code, 1)[0],)
+    if code[:1] == b'\xe8' and code[5:6] == b'\xe9':
+        return (addr + 5 + struct.unpack_from('<i', code, 1)[0], addr + 10 + struct.unpack_from('<i', code, 6)[0])
+    return (addr,)
+
+
+def crt_tables_agree(otab, rtab, targets_o, targets_r, partner_o, partner_r):
+    """otab / rtab: the dwords of one CRT function table in the original / in ours. targets_o / targets_r(entry) -> the
+    functions behind it (crt_entry_targets). partner_o(addr) -> our address the
     original function is matched to, partner_r the reverse (None = unmatched). True when the tables have the same length,
-    the same null slots, and no entry is matched to anything but the entry at the same index (at least one is matched)."""
+    the same null slots and thunk kinds, and no function behind an entry is matched to anything but the one behind the entry
+    at the same index (at least one is matched). Unmatched functions are no evidence either way."""
     if not otab or len(otab) != len(rtab):
         return False
     agree = 0
@@ -52,12 +64,16 @@ def crt_tables_agree(otab, rtab, partner_o, partner_r):
             return False
         if o == 0:
             continue
-        po, pr_ = partner_o(o), partner_r(r)
-        if po is None and pr_ is None:
-            continue
-        if po != r or pr_ != o:
+        to, tr = targets_o(o), targets_r(r)
+        if len(to) != len(tr):
             return False
-        agree += 1
+        for fo, fr in zip(to, tr):
+            po, pr_ = partner_o(fo), partner_r(fr)
+            if po is None and pr_ is None:
+                continue
+            if po != fr or pr_ != fo:
+                return False
+            agree += 1
     return agree > 0
 
 
@@ -334,7 +350,11 @@ def run(cmp):
                 e = db.get(img, a, exact=True)
                 return getattr(e, attr) if e is not None and e.matched else None
             return f
-        ok = crt_tables_agree(otab, rtab, partner(ImageId.ORIG, 'recomp_addr'), partner(ImageId.RECOMP, 'orig_addr'))
+
+        def targets(binf):
+            return lambda a: crt_entry_targets(a, bytes(binf.read(a, 10)))
+        ok = crt_tables_agree(otab, rtab, targets(orig_bin), targets(recomp_bin),
+                              partner(ImageId.ORIG, 'recomp_addr'), partner(ImageId.RECOMP, 'orig_addr'))
         _log('crt bound %s %x <-> %x: %d entries, %s' % (er.name, o, r, n // 4, 'agree' if ok else 'DIFFER, not paired'))
         return ok
 
