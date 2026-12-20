@@ -50,7 +50,7 @@ struct cBoundingBox {
 	int IsCircular() const { return Circular; }
 	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // UNSURE-NAME, defined in model.cpp
 	// The smallest and largest corner coordinates of the box (the loop of CalculateCircular; also used by
-	// cCarBrickManager::InitialiseBody). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
+	// cCarBrickManager::InitialiseObject). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
 	void GetExtents(Vector& p_min, Vector& p_max) const  // HELPER-FIT
 	{
 		p_min.x = 2147483648.0f;
