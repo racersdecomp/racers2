@@ -636,7 +636,10 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			p_camera->SetPos(target);
 			Vector* prev = &m_FollowCamera.m_Eye;
 			*prev = target;
-			*prev = *p_camera->GetPos();
+			const Vector* eye = p_camera->GetPos();
+			prev->x = eye->x;
+			prev->y = eye->y;
+			prev->z = eye->z;
 			Vector* delta = &m_FollowCamera.m_Delta;
 			*delta = target;
 			*delta -= position;
