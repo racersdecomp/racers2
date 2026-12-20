@@ -1,5 +1,5 @@
 #include "speedconv.h"
-#include "unk679e34.h"
+#include "collision.h"
 
 #include "collisiongrid.h"
 #include "mobilebody.h"

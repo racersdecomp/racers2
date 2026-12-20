@@ -160,17 +160,6 @@ int cWaterFall::UpdateObject(float p_time)
 	return 0;
 }
 
-
-static inline float LengthSqXzy(float p_x, float p_y, float p_z)
-{
-	return (p_x * p_x + p_z * p_z) + p_y * p_y;
-}
-// UNSURE-NAME file-local helper: writing the length out at the site does not reproduce the original.
-static inline float LengthSqXyz(float p_x, float p_y, float p_z) // HELPER-FIT
-{
-	return (p_x * p_x + p_y * p_y) + p_z * p_z;
-}
-
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
@@ -219,10 +208,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 					if (AbsBits(m_minY - vertices->GetVector(i)->y) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
-							Vector* w = vertices->GetVector(i);
-							if (AbsBits(w->x - points[j].m_Pos.x) <= 0.0001f &&
-								AbsBits(w->y - points[j].m_Pos.y) <= 0.0001f &&
-								AbsBits(w->z - points[j].m_Pos.z) <= 0.0001f) {
+							if (points[j].m_Pos == *vertices->GetVector(i)) {
 								break;
 							}
 						}
@@ -265,7 +251,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				for (int j = i + 1; j < m_numPoints; j++) {
 					Vector prev = points[i].m_Pos;
 					prev -= points[j].m_Pos;
-					float d = LengthSqXyz(prev.x, prev.y, prev.z);
+					float d = ((prev.x * prev.x) + prev.y * prev.y) + prev.z * prev.z;
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
@@ -278,45 +264,22 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			}
 
 			m_Length = 0.0f;
-			min.x = 2147483648.0f;
-			min.y = 2147483648.0f;
-			min.z = 2147483648.0f;
-			max.x = -2147483648.0f;
-			max.y = -2147483648.0f;
-			max.z = -2147483648.0f;
+			min.Set(2147483648.0f, 2147483648.0f, 2147483648.0f);
+			max.Set(-2147483648.0f, -2147483648.0f, -2147483648.0f);
 			for (i = 0; i < m_numPoints; i++) {
-				sWaterFallPoint* point = &points[i];
-				point->m_Pos *= matrix;
-				point->m_Dir *= matrix;
-				point->m_Pos.x = offset.x + point->m_Pos.x;
-				point->m_Pos.y = offset.y + point->m_Pos.y;
-				point->m_Pos.z = offset.z + point->m_Pos.z;
+				points[i].m_Pos *= matrix;
+				points[i].m_Dir *= matrix;
+				points[i].m_Pos += offset;
 				points[i].m_Dist = 0.0f;
 				if (0 < i) {
-					Vector p = point->m_Pos;
-					p -= point[-1].m_Pos;
-					point->m_Dist = p.GetLength();
-					m_Length = point->m_Dist + m_Length;
+					Vector p = points[i].m_Pos;
+					p -= points[i - 1].m_Pos;
+					points[i].m_Dist = p.GetLength();
+					m_Length = points[i].m_Dist + m_Length;
 				}
 
-				if (min.x > point->m_Pos.x) {
-					min.x = point->m_Pos.x;
-				}
-				if (min.y > point->m_Pos.y) {
-					min.y = point->m_Pos.y;
-				}
-				if (min.z > point->m_Pos.z) {
-					min.z = point->m_Pos.z;
-				}
-				if (max.x < point->m_Pos.x) {
-					max.x = point->m_Pos.x;
-				}
-				if (max.y < point->m_Pos.y) {
-					max.y = point->m_Pos.y;
-				}
-				if (max.z < point->m_Pos.z) {
-					max.z = point->m_Pos.z;
-				}
+				min.Min(points[i].m_Pos);
+				max.Max(points[i].m_Pos);
 			}
 
 			m_Length = m_Length * 0.999f;

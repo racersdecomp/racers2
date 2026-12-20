@@ -172,6 +172,7 @@ public:
 	virtual void ShutDownObject();                               // 0x4c8fe0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetObjectSize() { return 0; }
+	virtual int ReInitialisable() { return 1; } // PS2 overrides it here with cObject's own answer; slot 5: 0x403920
 
 	int GetCornerPoints(int p_x, int p_z, Vector* p_out);             // the four corners of a cell
 	Vector GetPmin() const;            // 0x4c4140 bounds minimum (terrainquery.cpp)

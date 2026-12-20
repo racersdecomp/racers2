@@ -2,7 +2,7 @@
 #define HULLMODEL_H
 
 #include "collisionbody.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "vec2.h"
 #include "vec3.h"
 

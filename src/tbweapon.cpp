@@ -110,17 +110,18 @@ void cWeaponThunderBall::InitialiseObject()
 
 		cPrimitiveBuffer* ib = m_pMesh->FUN_inline_GetIndices();
 		if (ib->Open(0, m_NumIndices, 1) == 1) {
-			int n = 0;
 			unsigned short* idx = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0xc00, "Temp indices");
+			int n = 0;
 			for (int y = 0; y < m_YComplexity; y++) {
 				int base = y * (m_XComplexity + 1);
 				for (int x = 0; x < m_XComplexity; x++) {
+					int nextX = x + 1;
 					idx[n++] = (short) (x + base);
-					idx[n++] = (short) (x + 1 + base + (m_XComplexity + 1));
-					idx[n++] = (short) (x + 1 + base);
+					idx[n++] = (short) (nextX + base + (m_XComplexity + 1));
+					idx[n++] = (short) (nextX + base);
 					idx[n++] = (short) (x + base);
 					idx[n++] = (short) (x + base + (m_XComplexity + 1));
-					idx[n++] = (short) (x + 1 + base + (m_XComplexity + 1));
+					idx[n++] = (short) (nextX + base + (m_XComplexity + 1));
 				}
 			}
 			ib->FUN_inline_AddIndices(idx, 0x600);

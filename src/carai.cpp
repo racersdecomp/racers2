@@ -145,6 +145,12 @@ void cCarAIObject::InitialiseObject()
 	ResetObject();
 }
 
+// The mobile that owns a physics body (the AI's targets are bodies). UNSURE-NAME: no PS2 symbol.
+static inline cGeneralMobile* OwnerMobile(cAtomPhysics* p_body)
+{
+	return (cGeneralMobile*) p_body->pOwner;
+}
+
 // An object is a car when the type byte in its flags is 3.
 static inline int IsCar(cObject* p_object)
 {
@@ -957,7 +963,7 @@ void cCarAIObject::ExaminePerception()
 		if (type == tAIDataRacerCar) {
 			float r = gRandom()->FUN_inline_RandFloat();
 			if (r < m_unk0x250) {
-				m_pTargetCar = (cGeneralMobile*) m_pTarget->pOwner;
+				m_pTargetCar = OwnerMobile(m_pTarget);
 			}
 		}
 	}
@@ -1039,7 +1045,7 @@ int cCarAIObject::DoCarInteraction()
 	int result = 0;
 	float diff = m_TargetPathOffset - m_PathOffset;
 	if (diff > 0.05f || diff < -0.05f
-		|| (IsCar(m_pCar) && ((cLegoCar*) m_pTarget->pOwner)->m_pRacer->m_RenderInAllCameras == 0)) {
+		|| (IsCar(m_pCar) && ((cLegoCar*) OwnerMobile(m_pTarget))->m_pRacer->m_RenderInAllCameras == 0)) {
 		return 0;
 	}
 	Vector other = *m_pTarget->GetPos();
@@ -1051,7 +1057,7 @@ int cCarAIObject::DoCarInteraction()
 	if (own.GetLengthSquared() > 0.001f) {
 		own.Normalise();
 	}
-	Vector theirs = ((cGeneralMobile*) m_pTarget->pOwner)->GetVel();
+	Vector theirs = OwnerMobile(m_pTarget)->GetVel();
 	// The closing speed uses the other car's velocity before it is normalised; the normalised copy is unused.
 	float relative = m_Speed - own.Dot(theirs);
 	if (theirs.GetLengthSquared() >= 0.001f) {

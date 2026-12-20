@@ -128,8 +128,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		for (i = 0; i < m_InvisibleCount; i++) {
 			int j = 0;
 			if (i > 0) {
+				int x = m_pInvisible[i].m_X;
 				sOcclusionGrid* other = m_pInvisible;
-				int x = other[i].m_X;
 				do {
 					if (abs(other->m_X - x) < 2 && abs(other->m_Y - m_pInvisible[i].m_Y) < 2) {
 						break;
@@ -213,10 +213,10 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 			}
 		}
 
-		int width = m_Width;
-		int height = m_Height;
 		m_pDefaultRows = m_pRowsBase + m_Width * m_Height * m_numLevels;
 		m_pViewerRows = m_pDefaultRows;
+		int width = m_Width;
+		int height = m_Height;
 		m_Log2Width = Power2Shift(width);
 		for (i = 0; i < m_numLevels; i++) {
 			m_Grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
@@ -562,7 +562,8 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 }
 
 // The 2-bit value of (p_x, p_y) in a row of the quad tree table; 3 = look one level down.
-inline unsigned int GetRowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
+// p_row and p_level are stepped down to the level that answered.
+inline unsigned int GetRowBits(sOcclusionRow*& p_row, int p_x, int p_y, int& p_level)
 {
 	// One lookup in the loop test, as in the PS2 build (a single copy of the lookup, re-entered after the step down).
 	unsigned int bits;
@@ -599,7 +600,8 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	default: {
 		unsigned int value;
 		if (m_pViewerRows != m_pDefaultRows) {
-			value = GetRowBits(&m_pViewerRows[i], x, p_y, i);
+			sOcclusionRow* row = &m_pViewerRows[i];
+			value = GetRowBits(row, x, p_y, i);
 		}
 		else {
 			int count = m_VisibleCount;
@@ -608,9 +610,12 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 			}
 			value = 0;
 			int level = i;
-			for (i = 0; i < count; i++) {
+			int j;
+			for (j = 0; j < count; j++) {
 				// PS2 re-reads m_visibleList at each step: the member is spelled at the use
-				unsigned int bits = GetRowBits(m_ppVisibleList[i] + level, x, p_y, level);
+				sOcclusionRow* row = m_ppVisibleList[j] + level;
+				i = level; // each grid starts again from the cell's own level
+				unsigned int bits = GetRowBits(row, x, p_y, i);
 				if (bits == tVisibilityVisible) {
 					return state;
 				}

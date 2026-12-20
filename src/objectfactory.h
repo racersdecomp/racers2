@@ -12,6 +12,7 @@ class cObject;
 class cObjectFactory {
 public:
 	cObjectFactory(const char* p_name); // 0x4bd200
+	void InsertSpace(char* p_at, unsigned int p_numBytes, char* p_buffer, unsigned int& p_size, unsigned int p_bufferSize); // PS2, uncalled
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
 	virtual const char* GetName() { return m_Name.Name; }
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc) = 0;        // create

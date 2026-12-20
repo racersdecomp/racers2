@@ -405,7 +405,9 @@ void cWeaponIcespikes::ShatterSpike()
 			local.x = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.x;
 			local.y = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.y;
 			local.z = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.z;
-			local += m_SpikePosition;
+			local.x += m_SpikePosition.x;
+			local.y += m_SpikePosition.y;
+			local.z += m_SpikePosition.z;
 			shard->FUN_inline_Vertices()[j].m_Pos = local;
 		}
 
