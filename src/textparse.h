@@ -20,7 +20,7 @@ class cAsciiParser {
 public:
 	static void GetNextString(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments); // 0x45de20 (PS2 cAsciiParser::GetNextString)
 	static unsigned int LineChecker(char*& p_pos, char* p_end); // 0x45dcb0 (PS2 cAsciiParser::LineChecker)
-	void PostCatString(char* p_dest, char* p_src); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+	void PostCatString(char* p_dest, char* p_src); // PS2 (no PC pair: dropped or inlined on PC)
 };
 
 

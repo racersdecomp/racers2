@@ -89,7 +89,7 @@ public:
 	int Textures[2];    // 0x24 (PS2 Textures int[2])
 	eTrailType Type;    // 0x2c
 	int RenderFrameCounter;          // 0x30
-	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)
+	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code)
 public: // PS2 method names
 };
 

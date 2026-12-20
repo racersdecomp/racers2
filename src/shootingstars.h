@@ -10,8 +10,7 @@
 // mesh of quads (four vertices per star, rebuilt every update).
 
 // Description of the object: the sInitCObject head, the number of stars and the spawn rate. UNSURE-NAME: PS2 names no
-// cShootingStars ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern. Was sShootingStarsDesc with
-// the head as member m_head (op168).
+// cShootingStars ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern.
 // SIZE 0x3c
 struct sInitShootingStars : public sInitCObject {
 	sInitShootingStars()

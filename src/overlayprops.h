@@ -64,7 +64,7 @@ struct sOverlayProps {
 
 	// PS2 has a sOverlayProps::operator= (Overlay.cpp, 200 bytes, out of line). On PC it is an inline site: the
 	// renderer's clip copy (0x4df260) needs it for its cTextureRect ctor cut; the copy is the original's one
-	// rep movsd of 0x15 dwords (shp8; body form memcpy = hypothesis, memberwise would not give rep movsd).
+	// rep movsd of 0x15 dwords (body form memcpy = hypothesis, memberwise would not give rep movsd).
 	sOverlayProps& operator=(const sOverlayProps& p_o)
 	{
 		memcpy(this, &p_o, sizeof(sOverlayProps));

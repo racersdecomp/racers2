@@ -36,8 +36,7 @@ struct sInitCObject;
 
 class cLegoRacer;
 
-// PS2 sInitRaceManager (cRaceManager::cRaceManager(sInitRaceManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitRaceManager (cRaceManager::cRaceManager(sInitRaceManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitRaceManager : public sInitCObject {
 	sInitRaceManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

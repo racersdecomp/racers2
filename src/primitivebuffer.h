@@ -56,7 +56,7 @@ public:
 	ePrimitiveType m_PrimitiveType;    // 0x0c PS2 PrimitiveType
 	unsigned short* m_pVertexIndices;   // 0x10 PS2 pVertexIndices: first index
 	unsigned short* m_pCurrentIndices;  // 0x14 PS2 pCurrentIndices: end of the indices written / write cursor
-	void SetSquareStripIndices(int p_count); // PS2, unreferenced (no PC code) (hdr28)
+	void SetSquareStripIndices(int p_count); // PS2, unreferenced (no PC code)
 };
 
 #endif // PRIMITIVEBUFFER_H

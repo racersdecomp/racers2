@@ -6,8 +6,7 @@
 
 // Unit 0x478bc0: the screen fade (fade.h), owned by cSecondaryEffectsManager. Constructed inline.
 
-// PS2 sInitSecondaryEffectsManager (cSecondaryEffectsManager::cSecondaryEffectsManager(sInitSecondaryEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitSecondaryEffectsManager (cSecondaryEffectsManager::cSecondaryEffectsManager(sInitSecondaryEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitSecondaryEffectsManager : public sInitCObject {
 	sInitSecondaryEffectsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

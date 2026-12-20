@@ -44,7 +44,7 @@ struct Vector {
 	// The one inline dot product (DOT-NESTED-SHARE, dotvis1/dotland1). Its out-of-line copy is emitted after its
 	// first caller in hud.cpp; it is called where its nested share (GetLength -> GetLengthSquared -> Dot) or the
 	// caller's remaining budget falls below its size. The bracket around the whole sum is the author's: the inlined
-	// copies show it and the called ones do not (op250).
+	// copies show it and the called ones do not.
 	// FUNCTION: LEGORACERS2 0x431ef0
 	float Dot(const Vector& p_other) const
 	{
@@ -87,11 +87,9 @@ struct Vector {
 		return *this;
 	}
 	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
-	// The difference by value (op65, plan S1). Not PS2-attested (expanded everywhere, so MW emitted no copy). The
+	// The difference by value. Not PS2-attested (expanded everywhere, so MW emitted no copy). The
 	// result is built member-wise in a local and returned, so an expanded site keeps the three differences on the
-	// FPU unrounded: this is the suspension's arithmetic (rtgate-verified, op64 WheelDelta, byte-identical) and
-	// watercourse's central difference (0x501580). The copy-then-subtract spelling (`Vector r = *this; r -= p;`)
-	// and the Vector(x, y, z) spelling were measured and lose those sites (notes/workers/op65.md).
+	// FPU unrounded: this is the suspension's arithmetic and watercourse's central difference.
 	Vector operator-(const Vector& p_other) const
 	{
 		Vector r;
@@ -100,8 +98,8 @@ struct Vector {
 		r.z = z - p_other.z;
 		return r;
 	}
-	// this += p_v * p_s (the add-scaled triple; was a file-local twin in nine units, vec2; op65: also animtrack's
-	// float-array accumulate and bloodhound's p += d + d, which is AddScaled(d, 2.0f) byte for byte).
+	// this += p_v * p_s (the add-scaled triple); also animtrack's float-array accumulate and
+	// bloodhound's p += d + d, which is AddScaled(d, 2.0f).
 	void AddScaled(const Vector& p_v, float p_s)
 	{
 		x = p_s * p_v.x + x;
@@ -123,10 +121,7 @@ struct Vector {
 		return d.GetLengthSquared();
 	}
 	// Componentwise minimum / maximum (op92, UNSURE-NAME; PS2 silent: MW expanded every site). Inline, not plain: the
-	// original 0x4a9880 expands Min and calls 0x43f200 for Max (budget refusal inside the expanded CalculateCircular,
-	// c2replay --inltrace), and ICF never folds an inline copy with an extern twin (D39), so 0x43f1c0 / 0x43f200 are
-	// the out-of-line copies of these, first refused in legobrick 0x43eb90 (inside cBoundingBox::GetExtents inside the inline
-	// cCarBrickManager::InitialiseBody, op93).
+	// original expands Min and calls the out-of-line copy for Max, so 0x43f1c0 / 0x43f200 are the out-of-line copies of these.
 	// FUNCTION: LEGORACERS2 0x43f1c0
 	void Min(const Vector& p_other)
 	{
@@ -196,7 +191,7 @@ struct Vector {
 	float x; // 0x00
 	float y; // 0x04
 	float z; // 0x08
-	void PlaneProjection(Vector& p_a, Vector& p_b, Vector& p_c, int p_axis); // PS2, unreferenced (no PC code) (hdr28)
+	void PlaneProjection(Vector& p_a, Vector& p_b, Vector& p_c, int p_axis); // PS2, unreferenced (no PC code)
 };
 
 
@@ -206,7 +201,7 @@ struct Vector {
 // SIZE 0x10
 struct Quaternion {
 	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
-	// forced by it (hdr17: ~100 default-constructed Quaternions). The ctor is the author form (member copy, then R).
+	// forced by it. The ctor is the author form (member copy, then R).
 	Quaternion() {}
 	// FUNCTION: LEGORACERS2 0x404120
 	Quaternion(const Vector& p_v, float p_w) : V(p_v), R(p_w) {}
@@ -232,7 +227,7 @@ struct Quaternion {
 	void CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag);
 	void CreateReorientationQuat(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
 
-	// op63: were file-local in mobilebody.cpp. Scale scales all four parts (Vector's *= only x, y, z); SetConjugate
+	// Scale scales all four parts (Vector's *= only x, y, z); SetConjugate
 	// writes the conjugate of p_in (0x4a7130 passes *this: the two references are not known to be one object, so
 	// the copy of R onto itself stays, as in the original). UNSURE-NAME
 	void Scale(float p_s)
@@ -306,7 +301,7 @@ public:
 	// Column p_col written into p_v. UNSURE-NAME
 	void Column(int p_col, Vector& p_v) const { p_v.Set(m[0][p_col], m[1][p_col], m[2][p_col]); }
 	float m[3][3]; // 0x00
-	Matrix& CreateSkewSymmetric(const Vector& p_v); // PS2, unreferenced (no PC code) (hdr28)
+	Matrix& CreateSkewSymmetric(const Vector& p_v); // PS2, unreferenced (no PC code)
 };
 
 // A diagonal 3x3 matrix (PS2 MatDiag, Matrix's sibling: ps2_types.md MatDiag size 0xc). Used by the

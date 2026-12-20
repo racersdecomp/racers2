@@ -39,7 +39,7 @@ struct sTextBoxVoiceSet {
 
 
 // Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours (UNSURE-NAME), from the name
-// strings of the speaker table g_textBoxSpeakers (entry 38 has an empty name string; named from its name text key NPC_NM_BERG "The Berg", op149).
+// strings of the speaker table g_textBoxSpeakers (entry 38 has an empty name string; named from its name text key NPC_NM_BERG "The Berg").
 enum eNPCType {
 	tNPCTypeNone = -1,
 	tNPCTypeSparky = 0, tNPCTypeMrCunningham = 1, tNPCTypePippin = 2, tNPCTypeBaronRosso = 3, tNPCTypeJohnnyThunder = 4, tNPCTypeCassiopeia = 5,
@@ -124,8 +124,7 @@ public:
 	float TextBoxCharTime;                   // 0x18dc seconds per character
 };
 
-// PS2 sInitTextBoxManager (cTextBoxManager::cTextBoxManager(sInitTextBoxManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitTextBoxManager (cTextBoxManager::cTextBoxManager(sInitTextBoxManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitTextBoxManager : public sInitCObject {
 	sInitTextBoxManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

@@ -11,7 +11,7 @@ class cSourceVertexBuffer; // d3dbuffer.h
 // Modifiable; all 37 slots pure, slot names and order from the PS2 vtable). The renderer creates the
 // platform buffer (cRenderer::CreateVertexBuffer); the PC one is d3dbuffer.h cD3DVertexBuffer (PS2
 // cPS2VertexBuffer). No vtable of this class survives in the PC exe: the platform constructor
-// 0x4abde0 stores only its own vptr (rpt1 probe).
+// 0x4abde0 stores only its own vptr.
 // Overloads are declared in the PS2 order; MSVC groups an overload set in reverse declaration order,
 // which gives the PC slot order (AddVertices(cVertexBuffer&) at 0x0c before the source form at 0x10,
 // GetVector(int) at 0x54 before GetVector() at 0x58, ...).

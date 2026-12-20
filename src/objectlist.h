@@ -125,7 +125,7 @@ public:
 };
 
 // "Main Object List" manager. The list itself lives in statics; the instance only has two flags.
-struct cCollisionInfo; // collisiongrid.h (hdr28)
+struct cCollisionInfo; // collisiongrid.h
 
 class cObjectList {
 public:
@@ -167,10 +167,10 @@ public:
 
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
-	void CalcCollisionPointsOnOtherObjects(cCollisionInfo* p_info, int p_count); // PS2, unreferenced (no PC code) (hdr28)
-	void CalcCollisionVel(cCollisionInfo* p_info); // PS2, unreferenced (no PC code) (hdr28)
-	void GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out); // PS2, unreferenced (no PC code) (hdr28)
-	void SetLayerSleep(unsigned char p_layer, int p_sleep); // PS2, unreferenced (no PC code) (hdr28)
+	void CalcCollisionPointsOnOtherObjects(cCollisionInfo* p_info, int p_count); // PS2, unreferenced (no PC code)
+	void CalcCollisionVel(cCollisionInfo* p_info); // PS2, unreferenced (no PC code)
+	void GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out); // PS2, unreferenced (no PC code)
+	void SetLayerSleep(unsigned char p_layer, int p_sleep); // PS2, unreferenced (no PC code)
 };
 
 

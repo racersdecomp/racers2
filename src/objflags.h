@@ -13,7 +13,7 @@
 // 0x46a940 0x47c090 0x4ce3c0 0x4cfe60 0x4f6f70 0x4fdd30 in the original, expanded elsewhere. Several of those
 // callers expand it in our build because their own later inline sites are still missing (ipad3 expected drops).
 // The ten-argument ctor is its only constructor (PS2: one out-of-line copy, 94 call sites, all passing the ten
-// constants); every object description head builds its flags with it (op61). Member set and names: PS2 DWARF.
+// constants); every object description head builds its flags with it. Member set and names: PS2 DWARF.
 // SIZE 0x04
 struct cObjectControl {
 	// Readers (UNSURE-NAME; PS2 emits cObjectControl::GetEditorSleepAll, so the class reads through getters).
@@ -63,7 +63,7 @@ struct cObjectControl {
 			NoRenderInterp = p_value;
 		}
 	}
-	void SetEditorSleepAll(int p_sleep); // PS2 cObjectControl::SetEditorSleepAll(int) (Object Control.cpp, unreferenced); declaration only, no PC body (op126)
+	void SetEditorSleepAll(int p_sleep); // PS2 cObjectControl::SetEditorSleepAll(int) (Object Control.cpp, unreferenced); declaration only, no PC body
 	unsigned int GetEditorSleepAll(); // 0x4a3140 (PS2 cObjectControl::GetEditorSleepAll), objectlist.cpp
 	void FlipEditorSleepAll();        // 0x4a3150, objectlist.cpp. UNSURE-NAME
 	void AdjustStateForGame();        // PS2 cObjectControl::AdjustStateForGame (Object Control.cpp); declaration only, no PC body known

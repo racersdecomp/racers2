@@ -38,8 +38,7 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 // UNSURE-NAME: from the string keys each prompt shows (NPC_PV_*) and its callers.
 enum eNPCTextType { tNPCTextSave = 0, tNPCTextTrack1 = 1, tNPCTextCharacterBuilder = 2, tNPCTextCarBuilder = 3, tNPCTextBonus = 4 }; // count: PS2 StartNPCText handles exactly 0..4 (a trailing count enumerator is unrecoverable)
 
-// PS2 sInitNPCTextManager (cNPCTextManager::cNPCTextManager(sInitNPCTextManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitNPCTextManager (cNPCTextManager::cNPCTextManager(sInitNPCTextManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitNPCTextManager : public sInitCObject {
 	sInitNPCTextManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
