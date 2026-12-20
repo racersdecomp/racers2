@@ -314,7 +314,6 @@ public:
 	void StreamingSFXStop(int p_flush);                                         // vtable+0x90 stop
 	void StreamingSFXShutDown();                                                    // vtable+0x94 end commentary
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void StreamingSFXMainLoop() {}                                                  // vtable+0x98 0x4038d0 (empty)
 	void MediaStreamInit(int p_format);                                        // vtable+0x9c create stream buffer
 	void MediaStreamShutdown();                                                    // vtable+0xa0 release stream buffer
 	void MediaStreamSample(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data
