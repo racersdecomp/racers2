@@ -30,7 +30,15 @@ function(lr2_shfolder_import target root bin_dir)
   target_link_libraries(${target} PRIVATE "${lib}")
 endfunction()
 
-# The seven Win32 import libraries in the original's search order (lay12: DLL order = library search order). The
+# The libraries of the exe in the original's search order (op283, op286; DLL order = library search order, lay12).
+# The line fits the original's entry point, its order of library code, Rich entries and import names; the strmbase and
+# engine libraries (tools/liblink.py --after) come right after strmiids. LIBCMT ahead of the remaining libraries gives
+# the entry point, OLDNAMES right after it the place of strupr / strlwr. CMake's own default list is cleared by the
+# caller: it would be searched after these and name nothing new.
+set(LR2_LIBS_ORDER kernel32 shfolder gdi32 winmm dxguid d3d8 d3dx8 dinput8 dsound strmiids
+  user32 advapi32 ole32 libcmt oldnames uuid oleaut32)
+
+# Links LR2_LIBS_ORDER into <target>; the seven Win32 import libraries come from the Platform SDK when present. The
 # original's Rich header has (19,9049) x15 = Platform SDK July 2000 import libraries (lay13). When the extracted SDK
 # is present (tools/extlibs/psdk_jul2000_x, git-ignored, never committed) its x86 libraries are copied under their
 # proper names into <bin_dir>/psdklib and searched first; otherwise VC98 libs + the generated shfolder.lib.
@@ -59,12 +67,14 @@ function(lr2_win32_import_libs target root dx8sdk_dir bin_dir)
       configure_file("${psdk}/${f}" "${bin_dir}/psdklib/${n}.lib" COPYONLY)
     endforeach()
     target_link_directories(${target} PRIVATE "${bin_dir}/psdklib")
-    target_link_libraries(${target} PRIVATE kernel32 shfolder user32 advapi32 ole32 gdi32 winmm)
+    target_link_libraries(${target} PRIVATE ${LR2_LIBS_ORDER})
   else()
     message(STATUS "Win32 import libraries: VC98 libs + generated shfolder.lib (tools/extlibs SDK absent)")
     target_link_libraries(${target} PRIVATE kernel32)
     lr2_shfolder_import(${target} "${root}" "${bin_dir}")
-    target_link_libraries(${target} PRIVATE user32 advapi32 ole32 gdi32 winmm)
+    set(rest ${LR2_LIBS_ORDER})
+    list(REMOVE_ITEM rest kernel32 shfolder)
+    target_link_libraries(${target} PRIVATE ${rest})
   endif()
 endfunction()
 

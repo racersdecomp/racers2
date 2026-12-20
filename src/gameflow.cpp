@@ -32,7 +32,6 @@
 #include "unk463b60.h"
 #include "gamenet.h"
 #include "bonusgame.h"
-#include "camerarig.h"
 #include "minifig.h"
 #include "objflags.h"
 #include "descinit.h"
