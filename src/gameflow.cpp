@@ -937,6 +937,39 @@ int cSecondaryManager::CalculateCheckSum(const void* p_data, int p_size)
 	return sum;
 }
 
+// Picks the driver type of a computer racer from the race type (boss tracks use their boss).
+static inline void SetComputerRacerType(int racer) // HELPER-FIT
+{
+	switch (gpRaceData->RaceType) {
+	case tRaceTypeBonusGame:
+		gpRaceData->RacerData[racer].RacerType = tRacerTypeBonusGame;
+		break;
+	case tRaceTypeAdventureRace: {
+		int kind = tRacerTypeNormal;
+		if (gpRaceData->TrackID == 5) {
+			switch (gpRaceData->WorldID) {
+			case tWorldArctic:
+				kind = tRacerTypeArcticBoss;
+				break;
+			case tWorldDino:
+				kind = tRacerTypeDinoBoss;
+				break;
+			case tWorldMars:
+				kind = tRacerTypeMarsBoss;
+				break;
+			case tWorldXalax:
+				kind = tRacerTypeXalaxBoss;
+				break;
+			}
+		}
+		gpRaceData->RacerData[racer].RacerType = kind;
+		break;
+	}
+	default:
+		gpRaceData->RacerData[racer].RacerType = tRacerTypeNormal;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x428650
 void cSecondaryManager::SetRaceData()
 {
@@ -1048,34 +1081,7 @@ void cSecondaryManager::SetRaceData()
 				gpRaceData->RacerData[i].GhostMode = 0;
 			}
 
-			switch (gpRaceData->RaceType) {
-			case tRaceTypeBonusGame:
-				gpRaceData->RacerData[i].RacerType = tRacerTypeBonusGame;
-				break;
-			case tRaceTypeAdventureRace: {
-				int kind = tRacerTypeNormal;
-				if (gpRaceData->TrackID == 5) {
-					switch (gpRaceData->WorldID) {
-					case tWorldArctic:
-						kind = tRacerTypeArcticBoss;
-						break;
-					case tWorldDino:
-						kind = tRacerTypeDinoBoss;
-						break;
-					case tWorldMars:
-						kind = tRacerTypeMarsBoss;
-						break;
-					case tWorldXalax:
-						kind = tRacerTypeXalaxBoss;
-						break;
-					}
-				}
-				gpRaceData->RacerData[i].RacerType = kind;
-				break;
-			}
-			default:
-				gpRaceData->RacerData[i].RacerType = tRacerTypeNormal;
-			}
+			SetComputerRacerType(i);
 		}
 	}
 
