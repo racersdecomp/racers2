@@ -79,7 +79,7 @@ struct cTGABitmap; // image.h
 class cTexture;
 struct sOverlayProps;
 struct sDisplayStats;
-struct sPrimitive;
+class cPolygon;
 class cParticle;
 class cTerrain2;
 class cBaseTexture;
@@ -425,7 +425,7 @@ public:
 	virtual unsigned int GetMaxTextureSize() = 0; // 0x134
 	virtual void RenderLineList(const void*, int) = 0; // 0x138
 	virtual void RenderTriangleList(const void*, int) = 0; // 0x13c
-	virtual void RenderPolygon(sPrimitive* p_prim) = 0; // 0x140
+	virtual void RenderPolygon(cPolygon& p_poly) = 0; // 0x140
 	virtual void SetupParticleRendering(int, eTransparencyType, float, float) = 0; // 0x144
 	virtual void RenderParticle(cParticle& p_particle) = 0; // 0x148 PS2 RenderParticle
 	virtual void RenderParticleSetup(cParticle& p_particle) = 0; // 0x14c PS2 RenderParticleSetup

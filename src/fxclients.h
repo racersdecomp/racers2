@@ -102,7 +102,7 @@ struct sFxTrailVertex {
 };
 
 // A quad of the ring, queued to the renderer as a primitive: the fields are those of
-// sPrimitive (display.h), which cDisplay::RenderPolygon reads.
+// cPolygon (display.h), which cDisplay::RenderPolygon reads.
 // SIZE 0x08 (the head; sFxTrailQuad is 0x70)
 // The head has its own constructor: its inlined `this` is a second pointer, which orders the
 // +0x08 store among the vertex constructor's pushes.

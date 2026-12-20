@@ -189,6 +189,13 @@ struct sInitSecondaryManager : public sInitCObject {
 	sInitSecondaryManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
+// One screen resolution the device offers (PS2 name).
+// SIZE 0x0c
+struct sScreenResStore {
+	int m_Width;  // 0x00
+	int m_Height; // 0x04
+	int m_Bpp;    // 0x08
+};
 
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
@@ -224,7 +231,7 @@ public:
 	int CopyLoadedDataFromBuffer(); // PS2 name (op152: PS2 body tests the 0xf00cf00c magic + checksums, returns 0 on failure)
 	int ReadSaveGameFile(); // UNSURE-NAME (op152): reads the save file into the buffer, CopyLoadedDataFromBuffer, SetUpStuffAfterLoadingGameData
 	void SetUpStuffAfterLoadingGameData();
-	int SetScreenResolution(const sDisplayMode& p_mode); // PS2 SetScreenResolution(const sScreenResStore&) (dead-stripped on PS2; op152)
+	int SetScreenResolution(const sScreenResStore& p_mode); // PS2 SetScreenResolution(const sScreenResStore&) (dead-stripped on PS2; op152)
 	int GetButtonPressed(int p_mask);
 	int GetCamera3D(cCamera*& p_out);
 	void ReturnCamera3D(cCamera*& p_out, int p_id);
@@ -297,7 +304,7 @@ public:
 	int m_MemCard1NotPresent;                   // 0x250
 	int m_MemCardFull;                   // 0x254
 	cTextString* m_MCWarnString[3];     // 0x258 PS2 has m_MemCardCheckOK / m_MemCardFoundSave before it (0x258 / 0x25c); the PC has neither (GetObjectSize 0x4f8, PS2 size 0x500)
-	sDisplayMode m_AvailableScreenResTable[0x32];    // 0x264 PS2 m_AvailableScreenResTable (sScreenResStore[50])
+	sScreenResStore m_AvailableScreenResTable[0x32];    // 0x264 PS2 m_AvailableScreenResTable (sScreenResStore[50])
 	int m_NumAvailableScreenReses;                   // 0x4bc
 	int m_CDCheckActive;                   // 0x4c0
 	cTextString* m_pCDCheckStrings[2];                // 0x4c4

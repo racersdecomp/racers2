@@ -30,7 +30,7 @@ struct sTornadoVertex {
 struct sTornadoQuadHead {
 	sTornadoQuadHead(int p_type) : m_Type(p_type) {}
 
-	int m_Type;           // 0x00 sPrimitive type (UNSURE-NAME)
+	int m_Type;           // 0x00 cPolygon type (UNSURE-NAME)
 	int m_Blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
 };
 // One quad of the funnel / the whisps (0x70 bytes), queued to the renderer as a primitive.
@@ -61,7 +61,7 @@ struct sTornadoQuad : public sTornadoQuadHead {
 	}
 	sTornadoQuad() : sTornadoQuadHead(2), m_Flags(0) {}
 
-	short m_Flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
+	short m_Flags;        // 0x08 cPolygon flags, 0 (UNSURE-NAME)
 	short m_unk0x0a;         // 0x0a
 	int m_Texture;           // 0x0c
 	sTornadoVertex m_V[4];   // 0x10

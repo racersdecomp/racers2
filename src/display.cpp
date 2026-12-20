@@ -545,7 +545,7 @@ int cDisplay::Init()
 	int created;
 	MEMORYSTATUS status;
 
-	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
+	sAppGraphicsSettings mode = cApplication::GetApp()->GetGraphicsSettings();
 	width = mode.m_Width;
 	height = mode.m_Height;
 	bpp = mode.m_Bpp;
@@ -850,29 +850,42 @@ int cDisplay::Init()
 // FUNCTION: LEGORACERS2 0x4acd00
 void cDisplay::CheckNVidia()
 {
+	// match-only AGG-FRAME: the original frame holds three identifiers and the middle one is filled.
 	D3DADAPTER_IDENTIFIER8 ids[3];
 
 	m_Nvidia = 0;
-	if (m_pD3d->GetAdapterIdentifier(m_Adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK && ids[1].VendorId == 0x10de) {
-		switch (ids[1].DeviceId) {
-		case 0x20:
-		case 0x28:
-		case 0x29:
-		case 0x2c:
-		case 0x2d:
-		case 0xa0:
-		case 0x100:
-		case 0x101:
-		case 0x103:
-		case 0x110:
-		case 0x111:
-		case 0x113:
-		case 0x150:
-		case 0x151:
-		case 0x152:
-		case 0x153:
-		case 0x200:
-			m_Nvidia = 1;
+	if (m_pD3d->GetAdapterIdentifier(m_Adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK) {
+		switch (ids[1].VendorId) {
+		case 0x10de:
+			switch (ids[1].DeviceId) {
+			case 0x20:
+			case 0x28:
+			case 0x29:
+			case 0x2c:
+			case 0x2d:
+			case 0xa0:
+			case 0x100:
+			case 0x101:
+			case 0x103:
+			case 0x110:
+			case 0x111:
+			case 0x113:
+			case 0x150:
+			case 0x151:
+			case 0x152:
+			case 0x153:
+			case 0x200:
+				m_Nvidia = 1;
+				break;
+			}
+			break;
+		// UNSURE-FORM: the original tests a second vendor above 0x10de whose body compiles to nothing. Neither the
+		// vendor number (3dfx here) nor the body is recoverable.
+		case 0x121a:
+			// match-only DEAD-DEBUG-PAD (RECONSTRUCTION): stands in for the compiled-out body.
+			if (0) {
+				m_Nvidia = 0;
+			}
 			break;
 		}
 	}
