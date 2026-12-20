@@ -293,9 +293,9 @@ int cWorldRain::Update()
 	lo -= Vector(10.0f, 10.0f, 10.0f);
 
 	if (m_GustTimer == -300) {
-		float r = gRandom()->FUN_inline_RandNext();
-		if (r - 1.0f > 0.995f) {
-			m_Gust = Vector(((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
+		if (gRandom()->GetNonCriticalRandFloat() > 0.995f) {
+			// UNSURE-FORM: the two draws are spelled differently because only that gives the original's operand order.
+			m_Gust = Vector(((gRandom()->m_Float1.FUN_inline_Next() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
 			m_Gust -= m_Vel;
 			m_GustTimer = 400;
 			m_Gust *= 0.0025f;
@@ -342,16 +342,21 @@ int cWorldRain::Update()
 		m_Speed = delta.GetLength();
 		Matrix m = *m_pOwner->GetMatrix();
 
+		Vector forward; // the owner's forward axis, column 2
+		forward.x = m.Get(2);
+		forward.y = m.Get(5);
+		forward.z = m.Get(8);
+
 		if (m_Speed > 0.005f) {
-			if (m.GetColumn(2).Dot(delta) > 0.0f) {
-				float r = gRandom()->FUN_inline_RandNext() - 1.0f;
+			if (delta.Dot(forward) > 0.0f) {
+				float r = gRandom()->GetNonCriticalRandFloat();
 				if (r > 1.0f - (m_Speed < 1.0f ? m_Speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if (m.GetColumn(2).Dot(m_Vel) < 0.0f &&
-				 gRandom()->FUN_inline_RandNext() - 1.0f > 0.95f) {
+		else if (m_Vel.Dot(forward) < 0.0f &&
+				 gRandom()->GetNonCriticalRandFloat() > 0.95f) {
 			spawn = 1;
 		}
 	}

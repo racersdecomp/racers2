@@ -157,16 +157,6 @@ void cWeaponOilslick::Render()
 	}
 }
 
-// UNSURE-NAME file-local cross product; writing it out at the site does not reproduce the original.
-static inline void OilCross(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
-{
-	float x = (p_a.y * p_b.z) - (p_a.z * p_b.y);
-	float y = (p_a.z * p_b.x) - (p_a.x * p_b.z);
-	p_out.z = (p_a.x * p_b.y) - (p_a.y * p_b.x);
-	p_out.x = x;
-	p_out.y = y;
-}
-
 // FUNCTION: LEGORACERS2 0x488d90
 int cWeaponOilslick::DropASplat()
 {
@@ -174,8 +164,6 @@ int cWeaponOilslick::DropASplat()
 	Vector hit;
 	Vector from = *m_pOwnerRacer->GetPosition();
 	hit = from;
-	Vector u;
-	Vector w;
 	if (m_pOwnerRacer->m_RacerType != tRacerTypeNormal && m_pOwnerRacer->m_RacerType != tRacerTypeDinoBoss) {
 		return 0;
 	}
@@ -184,27 +172,26 @@ int cWeaponOilslick::DropASplat()
 		return 0;
 	}
 
-	if (!gpRaceData->m_pBaseTerrain) {
+	cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
+	if (!terrain) {
 		return 0;
 	}
 
-	gpRaceData->m_pBaseTerrain->GetSupportPoint(from, hit, n);
+	terrain->GetSupportPoint(from, hit, n);
 
-	Vector* pos = &m_Centre;
-	*pos = n;
+	m_Centre = n;
 	m_Centre *= 0.1f;
 	m_Centre += hit;
-	w.x = 0.0f;
-	w.z = 1.0f;
-	w.y = 0.0f;
 	m_unk0x214 = n;
+	Vector w(0.0f, 0.0f, 1.0f);
 	if (n.y == 0.0f) {
 		w.y = 1.0f;
 		w.z = 0.0f;
 	}
 
+	Vector u;
 	u.Cross(w, n);
-	OilCross(w, n, u);
+	w.Cross(n, u);
 	w *= cWeaponOilslick::m_SplatSize;
 	u *= cWeaponOilslick::m_SplatSize;
 	m_Quad.m_V[3].m_Pos = w;
@@ -214,9 +201,8 @@ int cWeaponOilslick::DropASplat()
 	u *= -1.0f;
 	m_Quad.m_V[1].m_Pos = u;
 
-	int i;
-	for (i = 0; i < 4; i++) {
-		m_Quad.m_V[i].m_Pos += *pos;
+	for (int i = 0; i < 4; i++) {
+		m_Quad.m_V[i].m_Pos += m_Centre;
 	}
 
 	return 1;
