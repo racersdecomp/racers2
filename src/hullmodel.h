@@ -73,7 +73,7 @@ struct sTriNode {
 struct scList16 {
 	scList16();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
 	~scList16(); // inline in hulllist.cpp (the atexit function 0x508e10)
-	void InsertSortedArray(const unsigned short* p_items, int p_count);    // sorted insert of p_count ids (hullcells.cpp)
+	inline void InsertSortedArray(const unsigned short* p_items, int p_count);    // sorted insert of p_count ids (hullcells.cpp)
 	inline int InsertSortedId(int p_id, sTriNode** p_cursor);                 // sorted insert of one id, from the cursor (hullcells.h)
 	inline void AppendToEmpty(const unsigned short* p_src, int p_count, sTriNode** p_cursor); // append p_count ids to an empty list
 
@@ -95,11 +95,14 @@ struct sNodeEntry {
 	sVec3 m_Pos;             // 0x04 ctor-free: the queue globals need no dynamic initialiser (UNSURE-TYPE)
 };
 
-// Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
-// two axes (0x700560) and three axes (0x6ff540).
-// UNSURE-NAME: Reset, Pop, Advance.
+// Ring queue of 256 entries (0x1014 bytes). Each search function keeps its own static one (StackSpace).
+// UNSURE-NAME: Reset, Pop, Advance, IsEmpty, IsFull, GetCurrent, Push.
 struct sNodeQueue {
 	inline void Reset(float p_a, float p_b, float p_c); // reset and push the root entry (hullcells.h; PS2 scStack, always inlined there)
+	int IsEmpty() const { return m_Head == m_Tail; }
+	int IsFull() const { return (m_Tail - m_Head) + 8 > 0x100; }
+	sNodeEntry* GetCurrent() const { return m_pCur; }
+	inline void Push(int p_node, int p_scale, float p_x, float p_y, float p_z);
 	inline sNodeEntry* Pop();                  // pop: the next entry becomes the current one (returned)
 	inline sNodeEntry* Advance();                  // the entry just written is complete: advance (returns m_next)
 
@@ -184,7 +187,7 @@ struct scFlatCorner : sPoint {
 };
 
 // SIZE 0x100
-// UNSURE-NAME: the data members and CollectTriangles2D / CollectTriangles3D / GetOctantMask.
+// UNSURE-NAME: the data members and Intersect2D / Intersect3D / GetOctantMask.
 struct scAABBtree {
 	// Inline (expanded in scShape::Allocate). The box and the flat corners zero themselves: PS2 runs the box, the
 	// empty Vector[8] loop and the corner loop (member construction) before Reset.
@@ -213,12 +216,15 @@ struct scAABBtree {
 	int Intersect(scOBox& p_box, scColl& p_coll);        // box vs the hull cells (0x5095e0 unit)
 	int Intersect(scSphere& p_sphere, scColl& p_coll);        // sphere vs the hull cells
 	int Intersect(const Vector& p_min, const Vector& p_max) const; // bounds overlap test
-	int CollectTriangles2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
-	int CollectTriangles3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
-	unsigned int GetOctantMask(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
-	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
+	inline int OverlapsBounds(const Vector& p_min, const Vector& p_max) const;
+	inline int Intersect1D(float p_min, float p_max, float p_c) const;
+	inline int Intersect2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
+	inline int Intersect3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
+	inline unsigned int GetQuadrantMask(const sVec3& p_pos, float p_x0, float p_x1, float p_y0, float p_y1) const;
+	inline unsigned int GetOctantMask(const sVec3& p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
+	inline void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
 	inline void Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // two long axes (hullcells.h)
-	void Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scBranch = sNodeEntry, scStack = sNodeQueue)
+	inline void Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scBranch = sNodeEntry, scStack = sNodeQueue)
 	int RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c); // hullquery.cpp
 	void Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale

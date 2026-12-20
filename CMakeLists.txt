@@ -151,4 +151,6 @@ option(LR2_LIBLINK "Link the strmbase and engine objects from static libraries, 
 if(LR2_LIBLINK AND NOT LR2_ONLY)
   set_property(TARGET lr2 PROPERTY RULE_LAUNCH_LINK
     "python ${CMAKE_SOURCE_DIR}/tools/liblink.py --libs strmbase=renbase.cpp.obj engine=name.cpp.obj --last app.cpp.obj --")
+  set_property(TARGET lr2 APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/tools/liblink.py"
+    "${CMAKE_SOURCE_DIR}/tools/oldlink.py")
 endif()

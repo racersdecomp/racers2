@@ -19,10 +19,6 @@ inline void SwapFloatBits(float& p_a, float& p_b)
 // GLOBAL: LEGORACERS2 0x53760c
 const float g_hullEpsilon = 1e-5f;
 
-// The node queue of the ray search (its ring is at 0x6fe000, the queue fields at 0x6ff000).
-// GLOBAL: LEGORACERS2 0x6fe000
-sNodeQueue RayStackSpace;
-
 // FUNCTION: LEGORACERS2 0x50ad20
 int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c)
 {
@@ -101,39 +97,40 @@ int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax,
 // FUNCTION: LEGORACERS2 0x50b090
 void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c)
 {
+	static sNodeQueue StackSpace;
 	TriList.m_Count = 0;
 	TriList.m_First = 0xffff;
 	float tmax = p_c.m_Depth;
 	if (*m_pNodes == 0) {
-		TriList.InsertSortedArray(m_pNodes + 2, m_pNodes[1]);
+		InsertSortedLeaf(m_pNodes + 1, &TriList);
 		return;
 	}
 
-	RayStackSpace.Reset(m_Box.m_Center.x, m_Box.m_Center.y, m_Box.m_Center.z);
+	StackSpace.Reset(m_Box.m_Center.x, m_Box.m_Center.y, m_Box.m_Center.z);
 
 	// e follows the queue's current entry (carried round the loop from the pop); the body also
 	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
-	sNodeEntry* e = RayStackSpace.m_pCur;
-	while (RayStackSpace.m_Head != RayStackSpace.m_Tail) {
-		sNodeEntry* cur = RayStackSpace.m_pCur;
+	Vector half;
+	sNodeEntry* e = StackSpace.GetCurrent();
+	while (!StackSpace.IsEmpty()) {
+		sNodeEntry* cur = StackSpace.m_pCur;
 		unsigned short node = cur->m_Node;
-		if (m_pNodes[RayStackSpace.m_pCur->m_Node] == 0) {
+		if (m_pNodes[StackSpace.m_pCur->m_Node] == 0) {
 			InsertSortedLeaf(&m_pNodes[node + 1], &TriList);
 		}
 		else {
-			if ((RayStackSpace.m_Tail - RayStackSpace.m_Head) + 8 > 0x100) {
+			if (StackSpace.IsFull()) {
 				return;
 			}
 
 			Vector* corner = m_Corners;
-			sVec3* pos = &RayStackSpace.m_pCur->m_Pos;
-			int scale = RayStackSpace.m_pCur->m_Scale << 1;
+			sVec3* pos = &StackSpace.m_pCur->m_Pos;
+			int scale = StackSpace.m_pCur->m_Scale << 1;
 			unsigned int mask = m_pNodes[node];
 			float step = 1.0f / (float) scale;
 			unsigned short* child = &m_pNodes[node + 1];
-			Vector half;
 			FindBranchScale(step, half);
-			sNodeEntry* out = RayStackSpace.m_pNext;
+			sNodeEntry* out = StackSpace.m_pNext;
 			unsigned int bit = 1;
 			for (int c = m_numCorners; c > 0; c--) {
 				if (bit & mask) {
@@ -145,7 +142,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 					if (RayCubeIntersect(p_a, p_b, tmax, *(Vector*) o, half)) {
 						out->m_Scale = (unsigned short) scale;
 						out->m_Node = *child + e->m_Node;
-						out = RayStackSpace.Advance();
+						out = StackSpace.Advance();
 					}
 
 					child++;
@@ -156,7 +153,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 			}
 		}
 
-		e = RayStackSpace.Pop();
+		e = StackSpace.Pop();
 	}
 }
 
