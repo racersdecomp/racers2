@@ -17,7 +17,11 @@ heuristic stated next to it). Items:
   bss      .bss size, and how many adjacent pairs of paired .bss variables (original order) keep that order in ours
   imports  DLL + function lists equal?
   rsrc     resource tree equal (type / id / language / data hash), and the raw .rsrc section bytes
-  headers  section sizes and PE header fields that differ
+  headers  section sizes, PE header fields that differ, file size
+Two links are measured. The original was linked without /debug, so the figures that need no pairing (bytes equal at the
+same address, .bss size, imports, .rsrc, headers, file size) come from a second link of the same objects without /debug
+(tools/liblink.py --nodebug: <build>/nodebug/LEGORacers2.exe, made here when stale). Everything that needs the pairing
+(PDB, reccmp.json) is measured on the normal /debug exe. --debug-exe measures everything on the /debug exe.
 Reuses: equiv.Model (pairing), headline_audit (function classes), dataaudit.py (content verdicts).
 Limits: coverage counts bytes of PAIRED entities only; a global that exists in the exe but that nobody annotated or
 that reccmp could not pair shows as unaccounted, not as wrong; string presence is by content anywhere in our image.
@@ -152,6 +156,15 @@ def collect(a):
     import progress_common as pc
     bdir = os.path.abspath(a.build)
     m = equiv.Model(bdir)
+    fin, nodebug = m.ours, False      # the exe for the figures that need no pairing
+    if not a.debug_exe:
+        import liblink
+        path = liblink.link_nodebug(bdir)
+        if path:
+            fin, nodebug = equiv.Image(path), True
+        else:
+            print('exe_score: no link without /debug available (no %s); all figures are from the /debug exe'
+                  % os.path.join(bdir, 'liblink_cmd.json'), file=sys.stderr)
     R = {}
     rows = ha.run(a, m)
     gf = pc.game_functions()
@@ -159,10 +172,10 @@ def collect(a):
     gtot = sum(gf.values())
     inplace = 0
     for addr, sz in gf.items():
-        o, r = m.orig.read(addr, sz), m.ours.read(addr, sz)
+        o, r = m.orig.read(addr, sz), fin.read(addr, sz)
         inplace += sum(1 for x, y in zip(o, r) if x == y)
     span = GAME_END - GAME_START
-    o, r = m.orig.read(GAME_START, span), m.ours.read(GAME_START, span)
+    o, r = m.orig.read(GAME_START, span), fin.read(GAME_START, span)
     span_eq = sum(1 for x, y in zip(o, r) if x == y)
     byc = {}
     for c in ('RAW', 'MASK-PAIRED', 'MASK-CONTENT', 'MASK-UNPAIRED'):
@@ -248,27 +261,27 @@ def collect(a):
     # ---- bss
     bo = [(o_, lo) for lo, hi, o_, name in m.ranges if any(a_ <= o_ < b for a_, b in bss_o) and '.dll::' not in name.lower()]
     kept, adj, lis, n = order_agreement(bo)
-    bss_ours = sum(b - a_ for a_, b in m.ours.bss)
+    bss_ours = sum(b - a_ for a_, b in fin.bss)
     R['bss'] = dict(original_bytes=bss_total, ours_bytes=bss_ours, paired_vars=n, adjacent_pairs=adj,
                     adjacent_order_kept=kept, longest_increasing_run=lis)
     # ---- imports
-    il_o, il_r = import_list(m.orig), import_list(m.ours)
+    il_o, il_r = import_list(m.orig), import_list(fin)
     so_, sr_ = set(il_o), set(il_r)
     R['imports'] = dict(original=len(il_o), ours=len(il_r), original_dlls=len({x[0] for x in il_o}), ours_dlls=len({x[0] for x in il_r}),
                         sets_equal=so_ == sr_, same_order=il_o == il_r, only_original=len(so_ - sr_), only_ours=len(sr_ - so_))
     # ---- resources
-    ro, rr = resource_list(m.orig), resource_list(m.ours)
+    ro, rr = resource_list(m.orig), resource_list(fin)
     rsb = [0, 0]
-    if '.rsrc' in m.ours.secs:
-        (olo, ohi), (rlo, rhi) = m.orig.secs['.rsrc'][:2], m.ours.secs['.rsrc'][:2]
-        rsb = [sum(1 for x, y in zip(m.orig.read(olo, ohi - olo), m.ours.read(rlo, rhi - rlo)) if x == y), ohi - olo]
+    if '.rsrc' in fin.secs:
+        (olo, ohi), (rlo, rhi) = m.orig.secs['.rsrc'][:2], fin.secs['.rsrc'][:2]
+        rsb = [sum(1 for x, y in zip(m.orig.read(olo, ohi - olo), fin.read(rlo, rhi - rlo)) if x == y), ohi - olo]
     R['rsrc'] = dict(section_bytes=rsb, original=len(ro), ours=len(rr), identical=sum(1 for x in ro if x in rr), trees_equal=ro == rr,
                      section_bytes_equal=(hashlib.sha1(m.orig.read(m.orig.secs['.rsrc'][0], m.orig.secs['.rsrc'][1] - m.orig.secs['.rsrc'][0])).digest()
-                                          == hashlib.sha1(m.ours.read(m.ours.secs['.rsrc'][0], m.ours.secs['.rsrc'][1] - m.ours.secs['.rsrc'][0])).digest())
-                     if '.rsrc' in m.ours.secs else None)
-    hd, sd = header_diffs(m.orig, m.ours)
-    R['headers'] = dict(field_diffs=hd, section_diffs=sd, orig_sizes={k: v['vsize'] for k, v in section_table(m.orig).items()},
-                        ours_sizes={k: v['vsize'] for k, v in section_table(m.ours).items()})
+                                          == hashlib.sha1(fin.read(fin.secs['.rsrc'][0], fin.secs['.rsrc'][1] - fin.secs['.rsrc'][0])).digest())
+                     if '.rsrc' in fin.secs else None)
+    hd, sd = header_diffs(m.orig, fin)
+    R['headers'] = dict(nodebug=nodebug, file_sizes=[len(fin.raw), len(m.orig.raw)], field_diffs=hd, section_diffs=sd, orig_sizes={k: v['vsize'] for k, v in section_table(m.orig).items()},
+                        ours_sizes={k: v['vsize'] for k, v in section_table(fin).items()})
     return R
 
 
@@ -280,7 +293,9 @@ def render(R):
     t, v, d, s, b, i, rs, h = (R[k] for k in ('text', 'vtables', 'data', 'strings', 'bss', 'imports', 'rsrc', 'headers'))
     L = ['# Whole-exe scoreboard', '',
          'Build measured by tools/exe_score.py (equiv.Model pairing + tools/headline_audit.py classes). MEASURED = counted;',
-         'ESTIMATE = depends on the stated heuristic.', '',
+         'ESTIMATE = depends on the stated heuristic.',
+         'Figures that need no pairing (same address, .bss size, imports, resources, headers, file size): %s.' % (
+             'link without /debug, as the original' if h['nodebug'] else 'the /debug exe'), '',
          '| area | matched / total | what | basis |', '|---|---|---|---|',
          '| game .text bytes, equal at the same address | %d / %d (%s) | whole game range 0x401000-0x519e90 | MEASURED |' % (
              t['span_equal_same_address'], t['span_bytes'], pct(t['span_equal_same_address'], t['span_bytes'])),
@@ -319,6 +334,8 @@ def render(R):
           '| resources | %d / %d identical | tree equal %s; raw .rsrc section equal %s (%d / %d bytes) | MEASURED |' % (
               rs['identical'], rs['original'], rs['trees_equal'], rs['section_bytes_equal'], *rs['section_bytes']),
           '| PE header fields that differ | %d fields, %d section rows | %s | MEASURED |' % (len(h['field_diffs']), len(h['section_diffs']), '; '.join(h['field_diffs'][:8])),
+          '| file size | ours %d vs original %d | %s | MEASURED |' % (*h['file_sizes'], 'equal' if h['file_sizes'][0] == h['file_sizes'][1]
+                                                                   else 'differs by %+d' % (h['file_sizes'][0] - h['file_sizes'][1])),
           '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in h['section_diffs']]
     L += ['', '## Header field differences (orig vs ours)', ''] + ['- ' + x for x in h['field_diffs']]
     return L
@@ -369,7 +386,7 @@ def selftest():
          'bss': dict(original_bytes=20, ours_bytes=24, paired_vars=5, adjacent_pairs=4, adjacent_order_kept=3, longest_increasing_run=4),
          'imports': dict(original=3, ours=3, original_dlls=1, ours_dlls=1, sets_equal=True, same_order=False, only_original=0, only_ours=0),
          'rsrc': dict(section_bytes=[7, 8], original=2, ours=2, identical=1, trees_equal=False, section_bytes_equal=False),
-         'headers': dict(field_diffs=['TimeDateStamp: 1 vs 2'], section_diffs=['.text: vsize 1/2'], orig_sizes={}, ours_sizes={})}
+         'headers': dict(nodebug=True, file_sizes=[9, 8], field_diffs=['TimeDateStamp: 1 vs 2'], section_diffs=['.text: vsize 1/2'], orig_sizes={}, ours_sizes={})}
     txt = '\n'.join(render(R))
     assert '| .bss size | ours 0x18 vs original 0x14 | differs by +4 | MEASURED |' in txt, txt
     j = json_row(R)
@@ -384,6 +401,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--json-row')
     ap.add_argument('--no-dataaudit', action='store_true')
+    ap.add_argument('--debug-exe', action='store_true', help='measure every figure on the /debug exe')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     if a.selftest:
