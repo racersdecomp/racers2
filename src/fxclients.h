@@ -137,7 +137,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void Shutdown(); // out of line empty (PS2)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
 
 	void Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
 					  cBGRA p_col1, cBGRA p_col2, const Vector* p_follow);
@@ -281,7 +280,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void Shutdown();
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
 };
 
 // VTABLE: LEGORACERS2 0x532d68
@@ -294,7 +292,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void Shutdown();
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
 };
 
 #endif // FXCLIENTS_H
