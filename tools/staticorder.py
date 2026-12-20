@@ -87,7 +87,7 @@ def bucket(key):
     return ((h >> 16) ^ h) & 0x3ff
 
 
-LOCAL_RE = re.compile(r'^_?(\?(\$?[A-Za-z_0-9]+)@\?(\d+)\?\?(.+?)@4.*)$')
+LOCAL_RE = re.compile(r'^_?(\?(\$?[A-Za-z_0-9]+)@\?(\d|[A-P]+@)\?\?(.+?)@4.*)$')
 
 
 GLOBAL_RE = re.compile(r'^\?([A-Za-z_][A-Za-z_0-9]*)@(?:([A-Za-z_0-9@]*?)@)?@[23].*$|^_([A-Za-z_][A-Za-z_0-9]*)$')
