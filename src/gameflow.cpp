@@ -4,7 +4,6 @@
 #include "skeleton.h"
 #include "frontend.h"
 #include "unk53648c.h"
-#include "vizshapes.h"
 #include "attractmode.h"
 #include "gamemgr.h"
 #include "mousecursor.h"
@@ -25,7 +24,6 @@
 #include "display.h"
 #include "filecat.h"
 #include <string.h>
-#include "factoryrefs.h"
 #include "memmanager.h"
 #include <new>
 
@@ -37,7 +35,6 @@
 #include "camerarig.h"
 #include "minifig.h"
 #include "objflags.h"
-#include "profile.h"
 #include "descinit.h"
 #include "carbuilder.h"
 #include "racemanager.h"
