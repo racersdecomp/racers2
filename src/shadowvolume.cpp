@@ -669,7 +669,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								}
 
 								colour2 = colour;
-								colour2 *= (1.0f - depth * 0.1f) * strength;
+								colour2 *= (1.0f - (depth * 0.1f)) * strength;
 								vb->SetVertex(0);
 								do {
 									r = *vb->GetVector();

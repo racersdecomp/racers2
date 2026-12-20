@@ -207,7 +207,7 @@ int cLegoWheel::UpdatePhysics()
 	ground->GetWorldVel(groundVel);
 
 	pointVel -= groundVel;
-	float f = (compression - m_RestCompression) * m_SpringStiffness + (pointVel.Dot(axis) * m_Damping);
+	float f = ((compression - m_RestCompression) * m_SpringStiffness) + (pointVel.Dot(axis) * m_Damping);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
