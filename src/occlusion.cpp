@@ -562,7 +562,8 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 }
 
 // The 2-bit value of (p_x, p_y) in a row of the quad tree table; 3 = look one level down.
-inline unsigned int GetRowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
+// p_level is stepped down to the level that answered.
+inline unsigned int GetRowBits(sOcclusionRow* p_row, int p_x, int p_y, int& p_level)
 {
 	// One lookup in the loop test, as in the PS2 build (a single copy of the lookup, re-entered after the step down).
 	unsigned int bits;
@@ -610,7 +611,9 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 			int level = i;
 			for (i = 0; i < count; i++) {
 				// PS2 re-reads m_visibleList at each step: the member is spelled at the use
-				unsigned int bits = GetRowBits(m_ppVisibleList[i] + level, x, p_y, level);
+				sOcclusionRow* row = m_ppVisibleList[i] + level;
+				int l = level; // each grid starts again from the cell's own level
+				unsigned int bits = GetRowBits(row, x, p_y, l);
 				if (bits == tVisibilityVisible) {
 					return state;
 				}

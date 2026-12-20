@@ -40,7 +40,7 @@ const sColour g_racerSelectDiffuse0(1.0f, 1.0f, 1.0f, 1.0f);
 const sColour g_racerSelectSpecular0(0.5f, 0.5f, 0.5f, 1.0f);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56baf0
-const Vector g_racerSelectDirection0(0.0f, -0.70710677f, -0.70710677f);
+const Vector g_racerSelectDirection0(0.0f, -0.707f, -0.707f);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56baa0
 const sColour g_racerSelectAmbient1(0.5f, 0.5f, 0.5f, 1.0f);
@@ -52,7 +52,7 @@ const sColour g_racerSelectDiffuse1(1.0f, 1.0f, 1.0f, 1.0f);
 const sColour g_racerSelectSpecular1(0.5f, 0.5f, 0.5f, 1.0f);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bad0
-const Vector g_racerSelectDirection1 = Vector(-0.70710677f, 0.0f, -0.70710677f);
+const Vector g_racerSelectDirection1 = Vector(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cMiniFigSelect::cMiniFigSelect()

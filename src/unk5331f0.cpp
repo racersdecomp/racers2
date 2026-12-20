@@ -16,12 +16,12 @@ const char* FF_SOUND_FILE = "game data\\sounds\\common\\looped\\fastfwrd.vag";
 // GLOBAL: LEGORACERS2 0x548624
 const char* TALK_TEXTURE = "game data\\common\\textures\\speech bubble.ifl";
 
+// GLOBAL: LEGORACERS2 0x572bf0
+sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", FF_SOUND_FILE, "noname");
+
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572bb8
 sInitCObject g_triggerManagerInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-
-// GLOBAL: LEGORACERS2 0x572bf0
-sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", FF_SOUND_FILE, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
 cTriggerManager* cTriggerManager::m_pInstance;

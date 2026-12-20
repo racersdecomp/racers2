@@ -300,6 +300,12 @@ public:
 // One loaded model and the name it was loaded under.
 // SIZE 0x88
 struct sModelCacheEntry {
+	sModelCacheEntry()
+	{
+		m_pModel = 0;
+		m_RefCount = 0;
+	}
+
 	int IsModelSame(const char* p_name);
 	void StoreNewRecord(cModel* p_model, const char* p_name);
 
@@ -317,14 +323,7 @@ struct sModelCacheEntry {
 // Cache of loaded models, shared by name and reference counted. The name is a guess.
 class cModelCache {
 public:
-	cModelCache()
-	{
-		m_Count = 0;
-		for (int i = 0; i < 0x200; i++) {
-			m_Entries[i].m_pModel = 0;
-			m_Entries[i].m_RefCount = 0;
-		}
-	}
+	cModelCache() : m_Count(0) {}
 
 	cModel* GetLoadedModelPointer(const char* p_name);
 	void StoreNewModel(cModel* p_model, const char* p_name);

@@ -350,9 +350,6 @@ sMenuString g_axisLookupNames[2] = {
 	sMenuString("~~UPDIR", -1)
 };
 
-// GLOBAL: LEGORACERS2 0x55e898
-float g_ccLineGap = g_ccTextScale * 0.05f;
-
 // The arrays of sKeyChar above are built through the compiler's default constructor closure (the
 // one constructor has a default argument), a void function: hence no `mov eax, ecx`.
 // SYNTHETIC: LEGORACERS2 0x4154d0
@@ -440,6 +437,9 @@ wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, cons
 
 	return result;
 }
+
+// GLOBAL: LEGORACERS2 0x55e898
+float g_ccLineGap = g_ccTextScale * 0.05f;
 
 // FUNCTION: LEGORACERS2 0x415760
 cControllerConfig::cControllerConfig()

@@ -17,27 +17,15 @@
 #pragma comment(linker, "/include:?Normalise@Vector@@QAEMXZ")
 
 // 0x403450 / 0x403460: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5538b4).
-// 0x403470 / 0x403480: the dynamic initialiser of g_brickIdentity (not annotated).
+// 0x403470 / 0x403480: the dynamic initialiser of AxesVec (not annotated).
 
-inline Matrix IdentityMatrix()
-{
-	Matrix m;
-	m.m[0][0] = 1.0f;
-	m.m[0][1] = 0.0f;
-	m.m[0][2] = 0.0f;
-	m.m[1][0] = 0.0f;
-	m.m[1][1] = 1.0f;
-	m.m[1][2] = 0.0f;
-	m.m[2][0] = 0.0f;
-	m.m[2][1] = 0.0f;
-	m.m[2][2] = 1.0f;
-	return m;
-}
-
-// Identity matrix; nothing reads it.
-// UNSURE-NAME
+// The three axes; nothing reads them (PS2 AxesVec, file-local const, 0x24 bytes).
 // GLOBAL: LEGORACERS2 0x553890
-Matrix g_brickIdentity = IdentityMatrix();
+static const Vector AxesVec[3] = {
+	Vector(1.0f, 0.0f, 0.0f),
+	Vector(0.0f, 1.0f, 0.0f),
+	Vector(0.0f, 0.0f, 1.0f)
+};
 
 // FUNCTION: LEGORACERS2 0x4034e0
 cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)

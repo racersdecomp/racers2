@@ -499,6 +499,15 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	}
 	Update();
 }
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionCampFire::Initialise() {}
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cExplosionCampFire::Update() { return 0; }
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionCampFire::Render() {}
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionCampFire::Shutdown() {}
+
 // FUNCTION: LEGORACERS2 0x472110
 void cExplosionSmokingDebris::Initialise()
 {
@@ -965,6 +974,15 @@ void cExplosionScreenFlash::Initiate(cBGRA p_color, float p_alpha, float p_fade,
 		m_HasPos = 0;
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionSparks::Initialise() {}
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cExplosionSparks::Update() { return 0; }
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionSparks::Render() {}
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionSparks::Shutdown() {}
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cExplosionBlastRing::Shutdown()
