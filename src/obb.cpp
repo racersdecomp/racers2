@@ -270,6 +270,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	const float& ax = m_Half.x;
 	const float& ay = m_Half.y;
 	const float& az = m_Half.z;
+	// The A-axis tests name the centre dot and both radii; the others write them in the expression (op270).
 	float ra, rb; // projected radius of this box / of p_other on the axis
 	float t;      // |p_rel . axis|
 
@@ -278,7 +279,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float c01 = AbsBits(B[1].Dot(A[0]));
 	float c02 = AbsBits(B[2].Dot(A[0]));
 	*p_axes = A[0];
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	ra = ax;
 	rb = c00 * bx + c01 * by + c02 * bz;
 	*p_depths = ra + rb - t;
@@ -292,7 +294,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float c11 = AbsBits(B[1].Dot(A[1]));
 	float c12 = AbsBits(B[2].Dot(A[1]));
 	*p_axes = A[1];
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	ra = ay;
 	rb = c10 * bx + c11 * by + c12 * bz;
 	*p_depths = ra + rb - t;
@@ -306,7 +309,8 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float c21 = AbsBits(B[1].Dot(A[2]));
 	float c22 = AbsBits(B[2].Dot(A[2]));
 	*p_axes = A[2];
-	t = AbsBits(p_rel.Dot(*p_axes));
+	t = p_rel.Dot(*p_axes);
+	t = AbsBits(t);
 	ra = az;
 	rb = c20 * bx + c21 * by + c22 * bz;
 	*p_depths = ra + rb - t;
@@ -318,9 +322,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 
 	*p_axes = B[0];
 	t = AbsBits(p_rel.Dot(*p_axes));
-	ra = c00 * ax + c10 * ay + c20 * az;
-	rb = bx;
-	*p_depths = ra + rb - t;
+	*p_depths = (c00 * ax + c10 * ay + c20 * az) + bx - t;
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -329,9 +331,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 
 	*p_axes = B[1];
 	t = AbsBits(p_rel.Dot(*p_axes));
-	ra = c01 * ax + c11 * ay + c21 * az;
-	rb = by;
-	*p_depths = ra + rb - t;
+	*p_depths = (c01 * ax + c11 * ay + c21 * az) + by - t;
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -340,9 +340,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 
 	*p_axes = B[2];
 	t = AbsBits(p_rel.Dot(*p_axes));
-	ra = c02 * ax + c12 * ay + c22 * az;
-	rb = bz;
-	*p_depths = ra + rb - t;
+	*p_depths = (c02 * ax + c12 * ay + c22 * az) + bz - t;
 	if (*p_depths < 0.0f) {
 		return 0;
 	}

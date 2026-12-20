@@ -32,12 +32,11 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 		float t = -(dot * scale);
 		Vector r;
 		Vector u;
-		r.Cross(p_contact.m_PointA, p_contact.m_Normal);
-		u = r;
+		u = r.Cross(p_contact.m_PointA, p_contact.m_Normal);
 		u *= *p_body.m_pInvInertia;
 		r.Cross(u, p_contact.m_PointA);
-		float spin = p_contact.m_Normal.Dot(r);
-		float k = t / (spin + p_body.m_invMass);
+		float denom = p_contact.m_Normal.Dot(r) + p_body.m_invMass;
+		float k = t / denom;
 		p_body.m_LinearImpulse = p_contact.m_Normal;
 		p_body.m_LinearImpulse *= k;
 		p_body.m_AngularImpulse.Cross(p_contact.m_PointA, p_body.m_LinearImpulse);

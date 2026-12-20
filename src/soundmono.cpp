@@ -3,7 +3,6 @@
 #include <math.h>
 
 #include "maths.h"
-#include "objectaccess.h"
 
 // 0x4f0a80 jmp thunk and 0x4f0a90 initialiser for DOUBLE_PI (0x6e47fc): see maths.h
 
@@ -279,8 +278,8 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_HasOwnerObject) {
 				pos = p_sound->m_Position;
 			}
-			else if (ObjectHasPhysics(p_sound->m_pOwner)) {
-				ObjectGetPositionVector(p_sound->m_pOwner, &pos);
+			else if (cSoundInterface::ObjectHasPhysics(p_sound->m_pOwner)) {
+				cSoundInterface::ObjectGetPositionVector(p_sound->m_pOwner, &pos);
 			}
 			else {
 				pos = p_sound->m_Position;
@@ -291,7 +290,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 
 			Vector listenerPos;
 			if (listener) {
-				ObjectGetPositionVector(listener->m_pObject, &listenerPos);
+				cSoundInterface::ObjectGetPositionVector(listener->m_pObject, &listenerPos);
 			}
 
 			pos.x = pos.x - listenerPos.x;

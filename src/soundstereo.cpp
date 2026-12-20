@@ -3,7 +3,6 @@
 #include <math.h>
 
 #include "maths.h"
-#include "objectaccess.h"
 
 // 0x4f04c0 jmp thunk and 0x4f04d0 initialiser for DOUBLE_PI (0x6e47f0): see maths.h
 
@@ -181,8 +180,8 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_HasOwnerObject) {
 				pos = p_sound->m_Position;
 			}
-			else if (ObjectHasPhysics(p_sound->m_pOwner)) {
-				ObjectGetPositionVector(p_sound->m_pOwner, &pos);
+			else if (cSoundInterface::ObjectHasPhysics(p_sound->m_pOwner)) {
+				cSoundInterface::ObjectGetPositionVector(p_sound->m_pOwner, &pos);
 			}
 			else {
 				pos = p_sound->m_Position;
@@ -193,13 +192,13 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 
 			if (listener) {
 				Vector listenerPos;
-				ObjectGetPositionVector(listener->m_pObject, &listenerPos);
+				cSoundInterface::ObjectGetPositionVector(listener->m_pObject, &listenerPos);
 
 				Vector delta = pos;
 				delta -= listenerPos;
 
 				Vector axis[3];
-				ObjectGetOrientMat(listener->m_pObject, &axis[0], &axis[1], &axis[2]);
+				cSoundInterface::ObjectGetOrientMat(listener->m_pObject, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
 				local.x = Dot(&delta, &axis[0]);

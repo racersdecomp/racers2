@@ -624,16 +624,18 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 		}
 	}
 	if (p_group.GetEffects().Wireframe) {
-		// Wireframe overlay in the material's emissive colour.
-		cMaterial* material = GetMaterial(p_group.Material);
-		SetMaterialColourOverride(EmissiveColour(material));
-		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
-		SetGroupMaterial(p_group);
-		SetClampedTexture(-1);
-		DrawGroup(&p_group, indices);
-		RemoveMaterialColourOverride();
-		RemoveTransparencyOverride();
-		SetRenderState(D3DRS_FILLMODE, m_FillMode);
+		if (p_group.GetEffects().Wireframe) { // UNSURE-FORM: owner-approved re-read, author form not evidenced (7 exact forms, op272)
+			// Wireframe overlay in the material's emissive colour.
+			cMaterial* material = GetMaterial(p_group.Material);
+			SetMaterialColourOverride(EmissiveColour(material));
+			SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
+			SetGroupMaterial(p_group);
+			SetClampedTexture(-1);
+			DrawGroup(&p_group, indices);
+			RemoveMaterialColourOverride();
+			RemoveTransparencyOverride();
+			SetRenderState(D3DRS_FILLMODE, m_FillMode);
+		}
 	}
 	if (m_DrawEffects != 0) {
 		if (m_DrawEffects & 0x20) {

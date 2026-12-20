@@ -1,5 +1,6 @@
 #include "speedconv.h"
-#include "objectaccess.h"
+#include "soundmanager.h"
+#include "objectlist.h"
 
 #include "app.h"
 #include "maths.h"
@@ -8,13 +9,13 @@
 // 0x4f1180 jmp thunk and 0x4f1190 initialiser for DOUBLE_PI (0x6e4804): see maths.h
 
 // FUNCTION: LEGORACERS2 0x4f11a0
-cObject* ObjectGetFromName(String24 p_name)
+cObject* cSoundInterface::ObjectGetFromName(String24 p_name)
 {
 	return cObject::GetcObject(p_name, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f11c0
-int ObjectHasPhysics(cObject* p_object)
+int cSoundInterface::ObjectHasPhysics(cObject* p_object)
 {
 	if (!p_object) {
 		return 0;
@@ -24,7 +25,7 @@ int ObjectHasPhysics(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4f11e0
-void ObjectGetPositionVector(cObject* p_object, Vector* p_out)
+void cSoundInterface::ObjectGetPositionVector(cObject* p_object, Vector* p_out)
 {
 	if (ObjectHasPhysics(p_object)) {
 		Vector pos = *p_object->pPhysicsObject->GetPos();
@@ -40,7 +41,7 @@ void ObjectGetPositionVector(cObject* p_object, Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f1240
-void ObjectGetVelocityVector(cObject* p_object, Vector* p_out)
+void cSoundInterface::ObjectGetVelocityVector(cObject* p_object, Vector* p_out)
 {
 	if (p_object) {
 		*p_out = ((cMobilePhysics*) p_object->pPhysicsObject)->GetVel();
@@ -48,7 +49,7 @@ void ObjectGetVelocityVector(cObject* p_object, Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f1270
-void ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
+void cSoundInterface::ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
 {
 	if (p_object) {
 		Matrix m = *p_object->pPhysicsObject->GetMatrix();
@@ -65,7 +66,7 @@ void ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z
 }
 
 // FUNCTION: LEGORACERS2 0x4f12e0
-float GetSecondsPerFrame()
+float cSoundInterface::GetSecondsPerFrame()
 {
 	return 1.0f / cApplication::GetApp()->GetPhysicsFPS();
 }
