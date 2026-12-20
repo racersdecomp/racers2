@@ -21,10 +21,6 @@ const float g_ccTextScale = 0.75f; // controller config text scale. UNSURE-NAME
 const float g_ccTitleGap = 0.02f; // gap below the controller config title. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x52fa88
 const float g_unk0x52fa88 = 0.1f;
-// GLOBAL: LEGORACERS2 0x52fa8c
-const int OptionTextIDs[15] = {0xa9, 0x33d, 0xe8, 0xe9, 0x1e4, 0x1e5, 0xea, 0xeb, 0xec, 0xed, 0x338, 0x33e, 0x337, 0x39c, 6};
-// GLOBAL: LEGORACERS2 0x52facc
-const int g_unk0x52facc[4] = {0xe5, 0xe4, 0xe6, 0xe7};
 // 0x52fb1c is the pooled literal 0.06f (also used by frontend.cpp 0x41dec0): written as a literal (D2).
 
 // Names of the sixteen pad buttons / the 256 keys: the string id of the key name when the id is
@@ -1109,9 +1105,12 @@ void cControllerConfig::HighlightOption(int p_index, int p_on)
 // FUNCTION: LEGORACERS2 0x416780
 float cControllerConfig::GetMaxOptionStringWidth()
 {
+	static const int OptionTextIDs[] = {0xa9, 0x33d, 0xe8, 0xe9, 0x1e4, 0x1e5, 0xea, 0xeb, 0xec, 0xed, 0x338, 0x33e, 0x337, 0x39c, 6};
+	static const int NumOptionTextIDs = sizeof(OptionTextIDs) / sizeof(OptionTextIDs[0]); // UNSURE-NAME
+
 	cTextString* text = m_Texts[14];
 	float width = 0.0f;
-	for (int i = 0; i < 15; i++) {
+	for (int i = 0; i < NumOptionTextIDs; i++) {
 		text->SetText(OptionTextIDs[i], 0xc, 0);
 		if (i == 0) {
 			text->CatText((unsigned char*) "1", 1);
@@ -1129,6 +1128,9 @@ float cControllerConfig::GetMaxOptionStringWidth()
 // FUNCTION: LEGORACERS2 0x4167e0
 float cControllerConfig::GetMaxButtonStringWidth()
 {
+	static const int TextIDs[] = {0xe5, 0xe4, 0xe6, 0xe7}; // UNSURE-NAME
+	static const int NumTextIDs = sizeof(TextIDs) / sizeof(TextIDs[0]);
+
 	cTextString* measure = m_Binds[10];
 	float widest = 0.0f;
 	int i;
@@ -1169,8 +1171,8 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	}
 
 	m_unk0x184 = 0.0f;
-	for (i = 0; i < 4; i++) {
-		measure->SetText(g_unk0x52facc[i], 0xc, 0);
+	for (i = 0; i < NumTextIDs; i++) {
+		measure->SetText(TextIDs[i], 0xc, 0);
 		if (i == 1) {
 			measure->CatText((unsigned char*) "1", 1);
 		}

@@ -19,10 +19,6 @@ const Vector* pRayDir;
 // GLOBAL: LEGORACERS2 0x6fd7c0
 int Occluded;
 
-// Entry indices already seen by Intersect.
-// GLOBAL: LEGORACERS2 0x6fd7c4
-int ObjectsTested[0x200];
-
 // GLOBAL: LEGORACERS2 0x6fdfc4
 const Vector* pRayPos;
 
@@ -97,6 +93,9 @@ void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 
 	for (int x = p_entry->m_CellX0; x < xEnd; x++) {
 		for (int z = zStart; z < zEnd; z++) {
+			// UNSURE-FORM: block chosen by the original .bss order (between Occluded and pRayPos)
+			static int ObjectsTested[0x200]; // entry indices already seen by this test
+
 			for (scNodePtr* node = GetVoxel(x, z)->m_pHead; node; node = node->m_pNext) {
 				scPartitionerInfo* other = (scPartitionerInfo*) node->m_Data;
 				int index = other->m_Index;

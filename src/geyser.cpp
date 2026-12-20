@@ -21,10 +21,6 @@ cRegisterGeyser RegisterGeyser = cRegisterGeyser("cGeyser");
 // GLOBAL: LEGORACERS2 0x5477e0
 cObjectFactory* pRegisterGeyser = &RegisterGeyser;
 
-// Counts the updates; selects the texture of a new particle.
-// GLOBAL: LEGORACERS2 0x5726c4
-int TextureIndex;
-
 // FUNCTION: LEGORACERS2 0x477550
 cGeyserObject::cGeyserObject() : m_ParticleLife(4.0f)
 {
@@ -79,6 +75,9 @@ void cGeyserObject::Shutdown()
 // FUNCTION: LEGORACERS2 0x477830
 int cGeyserObject::Update()
 {
+	// Counts the updates; selects the texture of a new particle.
+	static int TextureIndex;
+
 	cParticle** part = pParticles;
 	float gust = cRandom::GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
 	int rnd = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 0x7f;

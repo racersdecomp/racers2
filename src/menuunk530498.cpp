@@ -10,9 +10,6 @@
 // Compilation unit 0x426410 - 0x4267a0. It starts with the maths.h 2 pi initialiser
 // (0x426410 / 0x426420).
 
-// GLOBAL: LEGORACERS2 0x561a28
-static char NumText[8];
-
 // GLOBAL: LEGORACERS2 0x530488
 static const float k_unk0x530488 = 0.05f;
 
@@ -36,6 +33,8 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 // FUNCTION: LEGORACERS2 0x426460
 void cPostRaceInfo::Begin(int p_id, const sPoint& p_pos)
 {
+	static char NumText[8];
+
 	cMenuItem::Begin();
 	int i = 0;
 	Id = p_id;

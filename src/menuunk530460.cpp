@@ -52,9 +52,6 @@ static const float k_chatLogScale = 0.65f;
 // GLOBAL: LEGORACERS2 0x530450
 static const float k_chatLogWidth = 0.5f;
 
-// GLOBAL: LEGORACERS2 0x530454
-static const int GameModeTextIDs[3] = {104, 120, 121};
-
 
 // FUNCTION: LEGORACERS2 0x4258d0
 cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
@@ -304,6 +301,8 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 // FUNCTION: LEGORACERS2 0x426130
 void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sPoint& p_min, sPoint& p_max)
 {
+	static const int GameModeTextIDs[3] = {104, 120, 121};
+
 	p_min = sPoint(1.0f, 1.0f);
 	p_max = sPoint(0.0f, 0.0f);
 	m_pSprite->GetOverlayBounds(p_min, p_max);

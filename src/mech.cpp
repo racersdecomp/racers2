@@ -24,10 +24,6 @@ enum eMechMode {
 // Unit 0x445bd0 - 0x447190. 0x445bd0 / 0x445be0 are the maths.h initialiser; the following 5-byte-thunk + initialiser
 // pairs (0x445bf0 ... 0x445cd0) initialise the globals below, 0x445cd0 / 0x445ce0 the description of the body.
 
-// The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp).
-// GLOBAL: LEGORACERS2 0x542af0
-static char AIName[] = "cMechAIObject";
-
 // GLOBAL: LEGORACERS2 0x5316a8
 const float cLegoMechRacer::m_MinRunScale = 0.6f;
 
@@ -64,6 +60,9 @@ cLegoMechRacer::cLegoMechRacer(sInitLegoRacer* p_desc) : cLegoRacer(p_desc)
 // FUNCTION: LEGORACERS2 0x445f40
 void cLegoMechRacer::InitialiseObject()
 {
+	// The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp).
+	static char AIName[] = "cMechAIObject";
+
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
