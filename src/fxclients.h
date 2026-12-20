@@ -47,8 +47,6 @@ public:
 	void Initialise();                    // 0x471180
 	int Update();                     // 0x4711b0
 	void Render();                    // 0x471280
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
 	void Shutdown();     // identical to cExplosionHotFragments::Shutdown: folded at 0x4718c0
 	void Reinitialise();                    // 0x471190
 
@@ -135,11 +133,7 @@ public:
 	void Initialise();                    // 0x471b80
 	int Update();                     // 0x471bc0
 	void Render();                    // 0x471c30
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
 	virtual void Shutdown(); // out of line empty (PS2)
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
 
 	void Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
 					  cBGRA p_col1, cBGRA p_col2, const Vector* p_follow);
@@ -258,8 +252,6 @@ public:
 	void Initialise();                    // 0x472e30
 	int Update();                     // 0x472f80
 	void Render();                    // 0x472ff0
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
 	void Shutdown();                    // 0x4730d0
 	void Reinitialise();                    // 0x472f70
 
@@ -281,11 +273,7 @@ public:
 	void Initialise();
 	int Update();
 	void Render();
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
 	void Shutdown();
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
 };
 
 // VTABLE: LEGORACERS2 0x532d68
@@ -295,11 +283,7 @@ public:
 	void Initialise();
 	int Update();
 	void Render();
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {}
 	void Shutdown();
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Reinitialise() {}
 };
 
 #endif // FXCLIENTS_H

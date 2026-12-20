@@ -8,7 +8,6 @@
 // VTABLE: LEGORACERS2 0x534334
 class cAdventurersBonusGame : public cBonusGameManager {
 public:
-	void Render() {}
 	cAdventurersBonusGame();          // 0x495480
 	virtual ~cAdventurersBonusGame(); // 0x4954c0 (deleting), 0x4954e0
 	virtual void Begin(int p_flag);

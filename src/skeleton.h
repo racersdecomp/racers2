@@ -66,8 +66,6 @@ public:
 	int CanBePutToSleep() { return 0; }
 	cSkeleton(sInitSkeleton& p_desc); // 0x4c1ee0, out of line
 
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int ReInitialisable() { return 1; } // VTable0x14: 0x403920
 	int UpdateObject(float p_time); // VTable0x18
 	void InitialiseObject();
 	void ShutDownObject();

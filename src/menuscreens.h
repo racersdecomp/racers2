@@ -28,8 +28,6 @@ public:
 	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x426660: shut down
-	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
 	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max); // 0x426690
 
 	cTextString* m_Texts[6]; // 0x48

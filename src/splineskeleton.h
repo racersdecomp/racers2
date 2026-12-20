@@ -50,8 +50,6 @@ public:
 	cSplineSkeleton(sInitSplineSkeleton* p_desc); // 0x4d62b0, out of line
 
 	void InitialiseObject();
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int ReInitialisable() { return 1; } // VTable0x14
 	int UpdateObject(float p_time); // VTable0x18: 0x4d65d0, not decompiled
 
 	void SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p_target);

@@ -47,8 +47,6 @@ public:
 	void Initialise();        // init
 	int Update();         // VTable0x04: update
 	void Render();        // VTable0x08: queue for drawing
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(void* p_a) {} // 0x403930 (shared empty function)
 	void Shutdown();        // shut down
 
 	void LoadFlareTexture(FlareEnum p_index, int p_load);  // load or release a texture

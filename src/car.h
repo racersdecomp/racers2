@@ -46,8 +46,6 @@ public:
 	cCar(sInitCar* p_desc); // 0x4c7c60, out of line
 
 	void InitialiseObject();
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int ReInitialisable() { return 1; } // VTable0x14: 0x403920
 	int UpdateObject(float p_time); // VTable0x18
 	int GetCameraMode(); // VTable0x40
 	virtual int GetObjectSize();
