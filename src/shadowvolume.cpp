@@ -52,7 +52,10 @@ inline cRenderGroup* GetGroupMeshes(cModel* p_model, int p_type)
 inline int GetGroupCount(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
-	return group != 0 ? group->NumRenderGroups : 0;
+	if (group != 0) {
+		return group->NumRenderGroups;
+	}
+	return 0;
 }
 
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
@@ -127,8 +130,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 					if (opened == 1) {
 						vb->SetVertex(0);
 						for (n = 0; n < vcount; n++) {
-							vectors[numVerts] = *vb->GetVector();
-							numVerts++;
+							vectors[numVerts++] = *vb->GetVector();
 							vb->SetNextVertex();
 						}
 
@@ -218,7 +220,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 								&& edges[j].m_count < 8) {
 								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[c];
 								edges[j].m_faces[edges[j].m_count] = (short) i;
-								edges[j].m_count = edges[j].m_count + 1;
+								edges[j].m_count++;
 								break;
 							}
 						}
