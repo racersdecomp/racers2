@@ -52,7 +52,7 @@ void cWeaponShockwave::InitialiseObject()
 		m_Texture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 		m_Sparks.SetTexture(m_Texture);
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
+		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them
 		static String24 SFXName2("SWFire");
 		static String24 SFXName3("SWRumble");
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
