@@ -128,8 +128,7 @@ void cWeaponNemesis::InitialiseObject()
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 16; j++) {
 			sTornadoQuad* q = &m_WhorlQuads[i * 16 + j];
-			q->m_Texture = m_WhorlTextures[0];
-			q->SetUnitUVs();
+			q->SetTextureRect(cTextureRect(m_WhorlTextures[0], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			q->m_Blend = 2;
 			q->SetColour(funnelCol);
 		}
@@ -144,8 +143,7 @@ void cWeaponNemesis::InitialiseObject()
 	for (i = 0; i < 7; i++) {
 		sTornadoQuad* w = row;
 		for (j = 0; j < 6; j++, w++) {
-			w->m_Texture = m_WhispTextures[j];
-			w->SetUnitUVs();
+			w->SetTextureRect(cTextureRect(m_WhispTextures[j], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			w->m_Blend = 2;
 			w->SetColour(whispCol);
 			if (j == 0) {

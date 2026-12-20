@@ -4,6 +4,7 @@
 #include "weapon.h"
 #include "maths.h"
 #include "bgra.h"
+#include "overlayprops.h" // cTextureRect
 
 class cSoundVoice;
 
@@ -35,17 +36,19 @@ struct sTornadoQuadHead {
 // One quad of the funnel / the whisps (0x70 bytes), queued to the renderer as a primitive.
 // SIZE 0x70
 struct sTornadoQuad : public sTornadoQuadHead {
-	// Unit texture coordinates. UNSURE-NAME
-	void SetUnitUVs()
+	// The texture page and the corners of its rectangle (PS2 builds a page + two coordinate pairs per quad and reads the
+	// fields back), the same body as sOilQuad::SetTextureRect. UNSURE-NAME
+	void SetTextureRect(const cTextureRect& p_rect)
 	{
-		m_V[0].m_U = 0.0f;
-		m_V[1].m_U = 1.0f;
-		m_V[2].m_U = 0.0f;
-		m_V[3].m_U = 1.0f;
-		m_V[0].m_V = 0.0f;
-		m_V[1].m_V = 0.0f;
-		m_V[2].m_V = 1.0f;
-		m_V[3].m_V = 1.0f;
+		m_Texture = p_rect.Page;
+		m_V[0].m_U = p_rect.Uv[0].U;
+		m_V[1].m_U = p_rect.Uv[1].U;
+		m_V[2].m_U = p_rect.Uv[0].U;
+		m_V[3].m_U = p_rect.Uv[1].U;
+		m_V[0].m_V = p_rect.Uv[0].V;
+		m_V[1].m_V = p_rect.Uv[0].V;
+		m_V[2].m_V = p_rect.Uv[1].V;
+		m_V[3].m_V = p_rect.Uv[1].V;
 	}
 	// All four vertex colours from one colour taken by value (PS2 copies it into a parameter temporary, then reads it
 	// back byte by byte for each vertex). UNSURE-NAME
