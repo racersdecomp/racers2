@@ -8,7 +8,7 @@
 // frame pieces of the character builder ("TopDown0-8" and "ThreeD0-8"). The only code is the dynamic
 // initialiser of the table: 0x4658d0 is the maths.h 2 pi initialiser, 0x4658f0 (2759 bytes, no caller: run by
 // the C runtime) stores every member of the table from the first non-constant one on. It has no FUNCTION
-// annotation (compiler-generated; tools/initpairs.py pairs it).
+// annotation (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x53277c
 static const float k_unk0x53277c = 0.015f;

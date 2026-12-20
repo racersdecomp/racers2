@@ -13,10 +13,10 @@
 cPlatformSpecificAccelerator* GetPlatformSpecificAccelerator()
 {
 	// The guard of Accelerator.
-	// static local at 0x6e4e80 (not a reccmp GLOBAL: D8)
+	// static local at 0x6e4e80
 	// ?$S4@?1??GetPlatformSpecificAccelerator@@YAPAVcUnk0x5370a4@@XZ@4EA
 
-	// static local at 0x6e4e88 (not a reccmp GLOBAL: D8)
+	// static local at 0x6e4e88
 	// ?Accelerator@?1??GetPlatformSpecificAccelerator@@YAPAVcUnk0x5370a4@@XZ@4VcPS2PlatformSpecificAccelerator@@A
 	static cPS2PlatformSpecificAccelerator Accelerator;
 	return &Accelerator;

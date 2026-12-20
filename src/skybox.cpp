@@ -95,7 +95,7 @@ void cSkyBox::InitialiseObject()
 		if (texture != 0) {
 			char* name = texture->m_Name;
 			int len = strlen(name);
-			name += len; // the name pointer moves to its end (A3)
+			name += len; // the name pointer moves to its end
 			if (len > 7) {
 				int face;
 				for (face = 0; face < 6; face++) {

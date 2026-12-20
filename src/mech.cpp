@@ -24,7 +24,7 @@ enum eMechMode {
 // Unit 0x445bd0 - 0x447190. 0x445bd0 / 0x445be0 are the maths.h initialiser; the following 5-byte-thunk + initialiser
 // pairs (0x445bf0 ... 0x445cd0) initialise the globals below, 0x445cd0 / 0x445ce0 the description of the body.
 
-// The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp, D14).
+// The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp).
 // GLOBAL: LEGORACERS2 0x542af0
 static char AIName[] = "cMechAIObject";
 
@@ -141,7 +141,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		m_pBody->pRenderObject->SetForcedTexture(m_ForcedTexture);
 		m_pBody->pRenderObject->Flags |= 0x20;
 		if (m_ShieldDuration > 0.0f) {
-			float fade = m_ShieldFade; // float local: the orig passes it with fld / fstp [esp] (X6)
+			float fade = m_ShieldFade; // float local: the orig passes it with fld / fstp [esp]
 			gTheGameManager.SetShieldAnimator(m_pBody->pRenderObject, fade);
 		}
 	}

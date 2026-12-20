@@ -5,8 +5,7 @@
 // PS2 fmemset(void*,int,int) (Visualization Objects.cpp, 144 B): this debug module has its own fill, the
 // same hand-written loop as the engine's MemSet (memops.h).
 // original: the PC fill value is unsigned - with an int parameter c2 substitutes a constant fill straight
-// into the asm (`mov ecx, 0`); the original spills it to a frame slot first, as an unsigned parameter does
-// (measured dfx5 2026-12-07: int 75.27/80.31, unsigned 100 on 0x4e83e0 0x4e85a0 0x4e8900 0x4e8a80 0x4e8d60).
+// into the asm (`mov ecx, 0`); the original spills it to a frame slot first, as an unsigned parameter does.
 static inline void fmemset(void* p_dst, unsigned int p_val, int p_size)
 {
 	__asm {

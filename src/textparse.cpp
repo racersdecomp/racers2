@@ -92,7 +92,7 @@ static inline int IsBlankChar(char p_c)
 
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
-// The unit is compiled with /Ow (cmake/lr2_flags.cmake LR2_UNIT_OPTS, flg1).
+// The unit is compiled with /Ow.
 // FUNCTION: LEGORACERS2 0x45de20
 void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
 {

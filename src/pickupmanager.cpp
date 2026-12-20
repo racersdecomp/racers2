@@ -400,7 +400,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 {
 	int i;
 	// The pointer loop has two value-numbering temps more than `p_out.m_prob[i]`, which puts `p_out + 12` at
-	// an id that makes c2 load p_out.m_prob[3] first in the += below (vc6_numbering 10).
+	// an id that makes c2 load p_out.m_prob[3] first in the += below.
 	float* out = p_out.m_Prob;
 	for (i = 0; i < 7; i++) {
 		*out++ = 0.0f;

@@ -262,7 +262,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	int lodBias = 0;
 	int indexLimit = m_pTerrainIndexBuffer->m_maxIndices;
 	sTerrainTile* cursor = p_terrain->m_pTiles;
-	float bias = p_terrain->m_NegTileRadius; // X3: the original loads the terrain bias first
+	float bias = p_terrain->m_NegTileRadius;
 	float depthBias = m_Transforms.m_Matrices[5].m_M[14] - bias;
 	int maxLod = p_terrain->m_numLodLevels - 1;
 	float* thresholds = &p_terrain->m_MipDistsSq[maxLod - 1];
@@ -304,7 +304,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					float* f = thresholds;
 
 					TransformVector(&cursor->m_Centre.x, distance);
-					float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
+					float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0];
 
 					while (distSq < *f) {
 						lod--;

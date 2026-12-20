@@ -39,7 +39,7 @@ static float c_sunFlareSize[21] = {
 static int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
 
 // Defined further down, where the original has its initialiser 0x46f6d0: its name string follows the
-// strings of the functions before it (D14).
+// strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x547248
 cObjectFactory* pRegisterSunFlare = &gRegisterSunFlare;

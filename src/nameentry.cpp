@@ -86,7 +86,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 {
 	// pos at function scope (the description's clip temporaries then share the letter cursor's slot,
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and
-	// the exit test, no down-counter) reproduce the original frame (0x424430 81.6 -> 89.7).
+	// the exit test, no down-counter) reproduce the original frame.
 	sPoint pos;
 	cMenuItem::Begin();
 	Id = p_id;
@@ -97,7 +97,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 	desc.Layer = 9;
 
 	int i;
-	int j;			// also the letters-per-row count below: the original shares one variable (res5, ilsolve E1)
+	int j;			// also the letters-per-row count below: the original shares one variable
 	for (i = 0; i < 8; i++) {
 		m_NameText[i] = g_overlayManager.GetTextString(desc, -1);
 		m_CursorText[i] = g_overlayManager.GetTextString(desc, -1);
@@ -119,7 +119,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		int rows = (length + 9) / 10;
 		m_Rows = rows;
 		j = length / rows;
-		i = j & 1;		// i reused as the odd-row flag (the frame slot and the early `and` need it, 100)
+		i = j & 1;		// i reused as the odd-row flag
 		int acc = 0;
 		int row;
 		int remainder = length - rows * j;
@@ -133,7 +133,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 			if (i) {
 				pos.m_X = AlphabetGridGap.m_X * 0.5f + startX;
 			}
-			length = 0;		// length reused as this row's letter count (shared in the original, res5)
+			length = 0;		// length reused as this row's letter count
 			if (row < m_Rows) {
 				length = j;
 				acc += remainder;

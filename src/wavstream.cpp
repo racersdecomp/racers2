@@ -339,7 +339,7 @@ int cWavStream::FillBuffer(int p_mode)
 				goto done;
 			}
 
-			// one reset arm; c2's tail duplication (L19) copies it into the not-playing path
+			// one reset arm; c2's tail duplication copies it into the not-playing path
 			if (p_mode == eWavFill_WholeBuffer) {
 				bytes = m_BufferSize;
 				m_WritePos = 0;

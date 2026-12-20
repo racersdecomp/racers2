@@ -2,7 +2,7 @@
 #include "spinner.h"
 
 #include "maths.h"
-#include "mobilebody.h" // PS2 cSpinner.cpp instantiated cMobilePhysics / cAtomPhysics inlines (hsolve6)
+#include "mobilebody.h" // PS2 cSpinner.cpp instantiated cMobilePhysics / cAtomPhysics inlines
 
 #include <math.h>
 
@@ -123,7 +123,7 @@ int cSpinner::UpdateObject(float p_dt)
 				move *= m_Direction * desc->m_MoveSpeed;
 			}
 			// Own exit for the main path: the early exits then share an epilogue without ebx and the
-			// push of ebx is placed after them (shrink-wrapping, notes/vc6_layout.md B).
+			// push of ebx is placed after them.
 			return 1;
 		}
 	}

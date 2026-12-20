@@ -9,7 +9,7 @@ float cRenderObject::DefaultFadeBack = 200.0f;
 float cRenderObject::DistanceScalar = 1.0f;
 
 // cRenderObject::`scalar deleting destructor' (0x43b8a0) is an ICF fold group: paired through the fold pin in
-// third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.
+// third_party/strmbase/library_folds.txt, whichever copy the linker keeps.
 
 // FUNCTION: LEGORACERS2 0x4a9870
 cRenderObject::~cRenderObject()
@@ -17,7 +17,7 @@ cRenderObject::~cRenderObject()
 }
 
 // Whether a model is loaded. The if / return body matters: it adds a value number in Initialise that a plain comparison
-// does not (matching rule I104).
+// does not.
 // UNSURE-NAME: no PS2 symbol
 inline int HasModel(const cRenderObject* p_object)
 {

@@ -75,7 +75,7 @@ float g_slizerSpinRate = 1.0f / g_slizerSpinPeriod;
 const Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
 
 // An ARGB colour packed from its channels (the original stores it at start-up, 0x48b780, so it lives in
-// .bss: built by a function call rather than a constant, D15).
+// .bss: built by a function call rather than a constant).
 inline unsigned int PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_g, unsigned int p_b)
 {
 	return (p_a << 24) | (p_r << 16) | (p_g << 8) | p_b;
@@ -443,7 +443,7 @@ int cWeaponSlizer::PreparePhysics()
 			bodyPos -= Pos;
 			bodyPos.Normalise();
 			// The scale is assigned inside its first use: c2 keeps the assignment'push value on the FPU stack
-			// (`fld [m]; fld st(0); fmul [bodyPos.x]`) instead of reading the local back (res1, x87 rule FP-A1).
+			// (`fld [m]; fld st(0); fmul [bodyPos.x]`) instead of reading the local back.
 			m_TargetVel.x = bodyPos.x * (push = m_Speed);
 			m_TargetVel.y = bodyPos.y * push;
 			m_TargetVel.z = bodyPos.z * push;
@@ -754,7 +754,7 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 {
 	Vector up(0.0f, 1.0f, 0.0f);
 	Vector side;
-	side.Cross(p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
+	side.Cross(p_vel, up); // vel x up: the pooled 0.0 the original subtracts
 	side.Normalise();
 	float facing = VDOT(p_dir, side); // PS2 operand order
 	m_SweepDir = p_dir;

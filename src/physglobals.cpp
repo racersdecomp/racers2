@@ -12,11 +12,8 @@
 
 // Object with a constructor that does nothing, so that its global gets a dynamic initialiser. A class with a
 // constructor is 8-aligned here, so each 0x9004 hole is 4 bytes of padding plus a 3072 x 12 object.
-// Layout fit (UNVERIFIED, notes/layout_rules.md 7.4): eight arrays reproduce the original .bss (0x6e4ed0..0x6f9964,
-// size 0x14a94) and the eight ret-only initialisers, but the split of the holes over the arrays, the element counts
-// and the names are a fit, not a finding: lay9's write watches show these bytes are never written at runtime, so no
-// split can be observed. The names only give the D10 order (g_physicsPool1 lands at 0x6e5ad0; the address in
-// the name is stale).
+// Layout fit (UNVERIFIED): eight arrays reproduce the original .bss (0x6e4ed0..0x6f9964,
+// size 0x14a94) and the eight ret-only initialisers.
 struct sUnk0x4f8e30 {
 	sUnk0x4f8e30() {}
 	float m_x, m_y, m_z;
