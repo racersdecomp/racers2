@@ -574,7 +574,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		Vector position = *((cGeneralMobile*) m_pCurrentMobile)->GetPos();
 		cReverbAreaManager* reverb = gTheGameManager.pReverbAreaManager;
 		int blocked = (int) reverb->GetReverbArea(position);
-		int cond = (blocked == 0 && !(bool) (m_RacerFlags & 4)) ? 1 : 0;
+		int cond = 0 == blocked && 0 == (m_RacerFlags & 4);
 		if (cond != m_TopDownView) {
 			if (++m_TopDownSwitchCount >= 5) {
 				m_TopDownSwitchCount = 0;
