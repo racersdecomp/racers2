@@ -27,18 +27,17 @@ sMemBlock* gpCurr;
 // GLOBAL: LEGORACERS2 0x578c9c
 int cMemorySystem::MemorySystemOK;
 
-// GLOBAL: LEGORACERS2 0x578ca0
-cMemorySystem* g_memManager;
-
 // FUNCTION: LEGORACERS2 0x4a3ed0
 cMemorySystem* cMemorySystem::GetMemorySys()
 {
-	if (!g_memManager) {
+	static cMemorySystem* pMemSys = 0;
+
+	if (!pMemSys) {
 		static cMemorySystem MemSys;
-		g_memManager = &MemSys;
+		pMemSys = &MemSys;
 	}
 
-	return g_memManager;
+	return pMemSys;
 }
 
 // 0x4a3f20: compiler-generated destructor thunk for MemSys, registered with atexit.

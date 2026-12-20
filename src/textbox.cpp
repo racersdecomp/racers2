@@ -41,13 +41,6 @@ const float g_textBoxDefaultSpeed = 0.1f; // default text reveal speed. UNSURE-N
 // GLOBAL: LEGORACERS2 0x530a08
 const float g_unk0x530a08 = 0.6f;
 
-// GLOBAL: LEGORACERS2 0x56bfd8
-wchar_t Word[32];
-// GLOBAL: LEGORACERS2 0x56c030
-wchar_t CharBuffer[0x100];
-// GLOBAL: LEGORACERS2 0x56c234
-wchar_t ExpandedCharBuffer[0x40];
-
 // The three control codes that CheckForButtonString replaces (strings at 0x541b28).
 // GLOBAL: LEGORACERS2 0x541b1c
 static const char* SpecialStrings[3] = {"~~ACC", "~~BRK", "~~REV"};
@@ -397,6 +390,9 @@ void cTextBox::End()
 // FUNCTION: LEGORACERS2 0x4385c0
 float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 {
+	static wchar_t CharBuffer[0x100];
+	static wchar_t Word[32];
+
 	if (p_text == 0) {
 		return 0.0f;
 	}
@@ -555,6 +551,9 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 	int full = 0;
 
 	for (;;) {
+		// UNSURE-FORM: block chosen by the original .bss order (after SplitUpText's CharBuffer)
+		static wchar_t CharBuffer[0x40];
+
 		if (inside) {
 			if (remaining > 0) {
 				remaining--;
@@ -579,12 +578,12 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 				}
 			}
 			else {
-				expanded = ExpandedCharBuffer;
+				expanded = CharBuffer;
 				if (glyphs->IsCharASpecialCharString(src, length, expanded)) {
 					*expanded = 0;
 					inside = 1;
 					saved = src + length;
-					src = ExpandedCharBuffer;
+					src = CharBuffer;
 					if (!full) {
 						p_consumed += length;
 					}

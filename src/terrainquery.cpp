@@ -16,16 +16,12 @@
 // GLOBAL: LEGORACERS2 0x67a51c
 int TerrainCollisionHollowedPoints[0x5a];
 
-// Edge flags with nothing set, passed to sMapGrid::SetMipEdges.
-// GLOBAL: LEGORACERS2 0x67a688
-sTerrainEdgeFlags NullMip;
-
-// GLOBAL: LEGORACERS2 0x67a68c
-sTerrainEdgeFlags NullMipQuery;
-
 // FUNCTION: LEGORACERS2 0x4c3f40
 int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 {
+	// Edge flags with nothing set, passed to sMapGrid::SetMipEdges.
+	static sTerrainEdgeFlags NullMip = {0};
+
 	if (p_x < 0) {
 		return 0;
 	}
@@ -206,6 +202,8 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 // FUNCTION: LEGORACERS2 0x4c46e0
 int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
+	static sTerrainEdgeFlags NullMip = {0};
+
 	sMapGrid* mip;
 	sTerrainTile* tile;
 	sTerrainTile* prevTile;
@@ -263,7 +261,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 			if (tile == 0) {
 				tile = GetHeightMapGrid(x, z);
 				mip = &tile->m_Mip[0];
-				mip->SetMipEdges((signed char*) &NullMipQuery);
+				mip->SetMipEdges((signed char*) &NullMip);
 			}
 
 			sHMapPoint* pt = mip->m_pData + ((z - tile->m_OriginY) * mip->m_Width - tile->m_OriginX + x);

@@ -20,10 +20,6 @@
 // dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h (not annotated).
 // 0x501ac0 (jmp thunk) / 0x501ad0 is the static initialiser of gRegisterWaterCourse.
 
-// Scale of each of the four ripple octaves (16.16 fixed point multipliers).
-// GLOBAL: LEGORACERS2 0x54ba4c
-static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
-
 // Four floats built as one temporary and copied (the description's colours).
 
 // FUNCTION: LEGORACERS2 0x500290
@@ -303,6 +299,9 @@ int cWaterCourse::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x500f30
 void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude)
 {
+	// Scale of each of the four ripple octaves (16.16 fixed point multipliers).
+	static int Scalars[4] = {65536, 32768, 16384, 50000};
+
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
 		if (m_pVertices->Open(0, 0, 0, 0) == 1) {
@@ -315,11 +314,11 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				uv1.U = m_Uv1.U;
 				for (int col = 0; col < m_Grid; col++) {
 					cTextureUV uv = uv0;
-					uv.U = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
+					uv.U = sinf(((float) Scalars[col & 3] * 1.52587890625e-05f) *
 										(float) ((m_Grid - 1) * p_index + row)) * p_amplitude + uv0.U;
 					m_pVertices->SetTextureCoord(0, uv);
 					uv = uv1;
-					uv.U = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
+					uv.U = sinf(((float) Scalars[(col + 1) & 3] * 1.52587890625e-05f) *
 										(float) ((m_Grid - 1) * p_index + row)) * p_amplitude + uv1.U;
 					m_pVertices->SetTextureCoord(1, uv);
 					m_pVertices->SetNextVertex();
@@ -349,7 +348,7 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				float height = m_pHeights[row];
 				int phase = FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
 				for (int col = 0; col < m_Grid; col++) {
-					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
+					int index = ((Scalars[col & 3] * phase) >> 16) & 0xff;
 					float wave = SineLookup(index) * p_amplitude;
 					*(float*) (leftVertex + 4) = wave + height;
 					*(float*) rightVertex = x;

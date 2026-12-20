@@ -34,12 +34,6 @@ unsigned int cObjectList::MaxObjects = 0x20;
 // GLOBAL: LEGORACERS2 0x5499b8
 int cObject::ObjectsNeedOccluding = 1;
 
-// GLOBAL: LEGORACERS2 0x5499bc
-int g_firstNewFrame = 1; // set until the first frame has been timed. UNSURE-NAME
-
-// GLOBAL: LEGORACERS2 0x5499c0
-int g_firstMainLoop = 1; // set until the first main loop pass has run. UNSURE-NAME
-
 // GLOBAL: LEGORACERS2 0x578bf8
 int cObjectList::NumOfWorldObjects = 0;
 
@@ -57,9 +51,6 @@ cObject** cObjectList::ppMainpCollidableList = 0;
 
 // GLOBAL: LEGORACERS2 0x578c0c
 int cObjectList::PhysicalAndCollidablesValid = 0;
-
-// GLOBAL: LEGORACERS2 0x578c10
-int FlipFlop = 0;
 
 // FUNCTION: LEGORACERS2 0x4a2dd0
 cObjectList* cObjectList::GetpObjList()
@@ -511,6 +502,9 @@ void cGameLoopTimeController::ResetTimer(int p_a)
 // FUNCTION: LEGORACERS2 0x4a3840
 int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 {
+	static int FlipFlop = 0;
+	static int FirstPhysics = 1; // set until the first frame has been timed
+
 	unsigned int sec;
 	unsigned int usec;
 	unsigned int ticks;
@@ -530,8 +524,8 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 		return FlipFlop;
 	}
 
-	if (g_firstNewFrame) {
-		g_firstNewFrame = 0;
+	if (FirstPhysics) {
+		FirstPhysics = 0;
 		p_dt = 0.0f;
 		return 1;
 	}
@@ -585,6 +579,8 @@ void cLayerMask::FlipLayer(unsigned char p_bit)
 // FUNCTION: LEGORACERS2 0x4a3aa0
 void AppMainLoop()
 {
+	static int FirstTime = 1; // set until the first main loop pass has run
+
 	float dt;
 	float time;
 	sTimeBarHandle* total = TimeBar_Start(String24("Total Time"));
@@ -596,7 +592,7 @@ void AppMainLoop()
 	cObjectList* list = cObjectList::GetpObjList();
 	time = cAtomPhysics::PhysicsDeltaTime;
 
-	if (g_firstMainLoop || cApplication::GetApp()->IsEditor()) {
+	if (FirstTime || cApplication::GetApp()->IsEditor()) {
 		list->InitialiseAllObjects();
 		list = cObjectList::GetpObjList();
 	}
@@ -639,7 +635,7 @@ void AppMainLoop()
 
 	list->RenderAllObjects(dt);
 	cApplication::GetApp()->EndAppMainLoop();
-	g_firstMainLoop = 0;
+	FirstTime = 0;
 	TimeBar_Stop(total);
 }
 
