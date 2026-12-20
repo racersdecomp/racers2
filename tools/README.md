@@ -309,7 +309,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `reglog.py` - dump c2's register allocation for one function: the LOCAL (scratch) pass and the split / spill events.
 - `regnorm.py` - is the rest of a function's diff ONLY register / stack-slot choice or order?
 - `regpredict.py` - which SOURCE-LEVEL event moves a scratch-register choice?
-- `regprio.py` - measure the GLOBAL allocator's decisions for one function.  op97: constant symbols print as `const V` (kind 7) or `addr@SYM` (kind 3/4 address constants); `REGPRIO_SYM=1` adds the symbol pointer and value-node kind/type.
+- `regprio.py` - measure the GLOBAL allocator's decisions for one function.  op97: constant symbols print as `const V` (kind 7) or `addr@SYM` (kind 3/4 address constants); `REGPRIO_SYM=1` adds the symbol pointer and value-node kind/type. fab32: `--nb` / `--blk` label a record where the priority pass first references it (a once-used constant no longer shows the label of a later reuse of its record).
 - `regression_gate_selftest.py` - precheck check `e`.
 - `regscreen.py` - sensitivity screen: which source freedoms reach register choice with instructions unchanged (`run | table | hits`).
 - `regscreen_edits.py` - deterministic source edits for register residue: naming, distance, width; singles and PAIRS.
