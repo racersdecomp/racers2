@@ -160,17 +160,6 @@ int cWaterFall::UpdateObject(float p_time)
 	return 0;
 }
 
-
-static inline float LengthSqXzy(float p_x, float p_y, float p_z)
-{
-	return (p_x * p_x + p_z * p_z) + p_y * p_y;
-}
-// UNSURE-NAME file-local helper: writing the length out at the site does not reproduce the original.
-static inline float LengthSqXyz(float p_x, float p_y, float p_z) // HELPER-FIT
-{
-	return (p_x * p_x + p_y * p_y) + p_z * p_z;
-}
-
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
@@ -219,8 +208,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 					if (AbsBits(m_minY - vertices->GetVector(i)->y) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
-							Vector* w = vertices->GetVector(i);
-							if (points[j].m_Pos == *w) {
+							if (points[j].m_Pos == *vertices->GetVector(i)) {
 								break;
 							}
 						}
@@ -263,7 +251,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				for (int j = i + 1; j < m_numPoints; j++) {
 					Vector prev = points[i].m_Pos;
 					prev -= points[j].m_Pos;
-					float d = LengthSqXyz(prev.x, prev.y, prev.z);
+					float d = ((prev.x * prev.x) + prev.y * prev.y) + prev.z * prev.z;
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
