@@ -2,14 +2,15 @@
 """Link wrapper: link the engine side from static libraries, as the original was built (op203, LIB-LINK).
 
   python tools/liblink.py --nodebug BUILD_DIR     relink the last link of BUILD_DIR without /debug (see below)
-  python tools/liblink.py [--libs NAME=FIRST_OBJ ...] [--last LAST_CMD_OBJ] -- LINK.EXE <link arguments>
+  python tools/liblink.py [--libs NAME=FIRST_OBJ ...] [--last LAST_CMD_OBJ] [--after LIB] -- LINK.EXE <link arguments>
 
 CMakeLists.txt puts this in front of the exe's link command (RULE_LAUNCH_LINK) for full builds. The objects of the
 link (the @objects*.rsp response files CMake writes, in tools/link_order.txt order) are split:
   - command line: every object up to and including LAST_CMD_OBJ (default app.cpp.obj), as before;
   - one static library per --libs entry (default strmbase=renbase.cpp.obj engine=name.cpp.obj): the objects from
     FIRST_OBJ up to the next library's first object, in their current order. LIB.EXE (next to LINK.EXE) builds
-    them in the build directory; they follow the command-line objects on the link line, ahead of the import libraries.
+    them in the build directory. They go on the link line right after the library LIB (--after, e.g. strmiids.lib);
+    without --after they follow the command-line objects, ahead of every other library.
 LINK then loads the command-line objects, adds the entry symbol, and each library pulls the members the undefined
 list names, front to back (model + measurement: tools/libpull.py, notes/workers/op203.md). Members nothing
 references are NOT linked, exactly as for any library.
@@ -56,6 +57,7 @@ def main():
     opts, cmd = argv[:k], argv[k + 1:]
     libs = [('strmbase', 'renbase.cpp.obj'), ('engine', 'name.cpp.obj')]
     last = 'app.cpp.obj'
+    after = None
     i = 0
     given = []
     while i < len(opts):
@@ -67,6 +69,9 @@ def main():
                 i += 1
         elif opts[i] == '--last':
             last = opts[i + 1]
+            i += 2
+        elif opts[i] == '--after':
+            after = opts[i + 1].lower()
             i += 2
         else:
             sys.exit('liblink.py: unknown option ' + opts[i])
@@ -112,7 +117,7 @@ def main():
         libfiles.append(out)
     rsp = 'liblink_objects.rsp'
     with open(rsp, 'w') as f:
-        f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + libfiles) + '\n')
+        f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + ([] if after else libfiles)) + '\n')
     env, stock = None, link
     if os.environ.get('LR2_OLDLINK', '1') != '0':
         import oldlink
@@ -120,11 +125,31 @@ def main():
         link = os.path.join(bindir, os.path.basename(link))
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ.get('PATH', ''))   # CVTRES.EXE
     new = [link] + ['@' + rsp if r is None else r for r in rest]
+    if after:
+        new = insert_after(new, after, libfiles)
     rc = subprocess.call(new, env=env)
     if rc == 0:
         save_cmd(new, stock)
         strip_map(new, [n for n, _ in libs])
     return rc
+
+
+def insert_after(cmd, after, libfiles):
+    """cmd with nmake's response files expanded into liblink_args.rsp and libfiles placed after the library `after`"""
+    toks = []
+    for t in cmd[1:]:
+        if t.startswith('@') and t != '@liblink_objects.rsp':
+            toks.extend(rsp_tokens(t[1:]))
+        else:
+            toks.append(t)
+    at = [i for i, t in enumerate(toks) if os.path.basename(unq(t)).lower() == after]
+    if len(at) != 1:
+        sys.exit('liblink.py: %s is on the link line %d times (--after needs it once)' % (after, len(at)))
+    toks[at[0] + 1:at[0] + 1] = libfiles
+    objs = [t for t in toks if t == '@liblink_objects.rsp']
+    with open('liblink_args.rsp', 'w') as f:
+        f.write('\n'.join(t for t in toks if t not in objs) + '\n')
+    return [cmd[0]] + objs + ['@liblink_args.rsp']
 
 
 def save_cmd(cmd, stock):
