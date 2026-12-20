@@ -615,7 +615,7 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 {
 	// The count of the control codes, named: its uses fold, the constant itself stays in .rdata (0x530a0c, after
-	// the unit's named floats; arc3). The name is not known (PS2 folds it; no dead data in Text Box.cpp).
+	// the unit's named floats). The name is not known (PS2 folds it; no dead data in Text Box.cpp).
 	static const int NumSpecialStrings = 3;
 	int index = 0;
 	do {
@@ -660,7 +660,7 @@ void cTextBox::SetTextSpeed(float p_speed)
 		if (*text != 0) {
 			float speed;
 			if (p_speed == 0.0f) {
-				speed = 3.4028235e38f; // FLT_MAX: a literal (the original's sits between the two vtables, arc3)
+				speed = 3.4028235e38f; // FLT_MAX: a literal (the original's sits between the two vtables)
 			} else {
 				speed = TextBoxCharTime / p_speed;
 			}
