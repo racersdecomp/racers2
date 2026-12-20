@@ -103,17 +103,6 @@ cLegoCar::~cLegoCar()
 
 
 
-// The sound file names are function-local statics (PS2: sFileName). This type's inline constructors and assignment add
-// 23 inline sites that leave no code. InitialiseObject needs at least 9 such sites after the brick description, so
-// that the cObjectControl nested in sInitCarBrickManager's constructor stays out of line (parent share < 204).
-// UNSURE-TYPE match-only: what the original's sites are is unknown (notes/workers/op209.md).
-// SIZE 0x80
-struct sLcFileName : public sFileName {
-	sLcFileName() {}
-	sLcFileName(const char* p_name) : sFileName(p_name) {}
-	void operator=(const sFileName& p_other) { sFileName::operator=(p_other); }
-};
-
 // FUNCTION: LEGORACERS2 0x4409a0
 void cLegoCar::InitialiseObject()
 {
@@ -172,33 +161,40 @@ void cLegoCar::InitialiseObject()
 			}
 			if (i == 0) {
 				switch (m_pWheelData->m_Type) {
-				case 1:
+				case 1: {
 					m_EngineSound = eEnginePetrol2;
 					break;
+				}
 				case 2:
 				case 3:
 				case 4:
 				case 5:
 				case 6:
-				case 7:
+				case 7: {
 					m_EngineSound = eEnginePetrol1;
 					break;
+				}
 				case 9:
-				case 11:
+				case 11: {
 					m_EngineSound = eEngineTwoStroke;
 					break;
-				case 10:
+				}
+				case 10: {
 					m_EngineSound = eEngineLandYacht;
 					break;
-				case 13:
+				}
+				case 13: {
 					m_EngineSound = eEngineUfo;
 					break;
-				case 12:
+				}
+				case 12: {
 					m_EngineSound = eEngineBigDiesel;
 					break;
-				default:
+				}
+				default: {
 					m_EngineSound = eEngineSmallDiesel;
 					break;
+				}
 				}
 			}
 		}
@@ -217,54 +213,63 @@ void cLegoCar::InitialiseObject()
 		String24 namePitAdd("PitAddBrick");
 		String24 nameLost("BrickLost");
 		String24 nameBroken("ChassisBroken");
-		static sLcFileName Filename1;
-		static sLcFileName Filename2;
+		// Each case of the two engine switches is its own scope: the scope numbers are part of these statics' names
+		// and decide their order in .bss.
+		static sFileName Filename1;
+		static sFileName Filename2;
 		switch (m_EngineSound) {
-		case eEngineTwoStroke:
+		case eEngineTwoStroke: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
 			break;
-		case eEngineSmallDiesel:
+		}
+		case eEngineSmallDiesel: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
 			break;
-		case eEnginePetrol1:
+		}
+		case eEnginePetrol1: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case eEnginePetrol2:
+		}
+		case eEnginePetrol2: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case eEngineUfo:
+		}
+		case eEngineUfo: {
 			Filename1 = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
 			Filename2 = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
 			break;
-		case eEngineLandYacht:
+		}
+		case eEngineLandYacht: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
 			Filename2 = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 			break;
-		default:
+		}
+		default: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
 			break;
 		}
-		static sLcFileName Filename3("Game Data\\sounds\\car effects\\looped\\gravel.vag");
-		static sLcFileName Filename4("Game Data\\sounds\\engines\\looped\\rageloop.vag");
-		static sLcFileName Filename5("Game Data\\sounds\\engines\\looped\\rageboom.vag");
-		static sLcFileName Filename6("Game Data\\sounds\\common\\pitshum.vag");
-		static sLcFileName Filename7("Game Data\\sounds\\front end\\newbrick.vag");
-		static sLcFileName Filename8("Game Data\\sounds\\front end\\newbrick.vag");
-		static sLcFileName Filename9("Game Data\\sounds\\front end\\delete.vag");
-		sInitSoundEffect descRev(nameRev, Filename1, Name);
-		sInitSoundEffect descIdle(nameIdle, Filename2, Name);
-		sInitSoundEffect descSkid(nameSkid, Filename3, Name);
-		sInitSoundEffect descWhoosh(nameWhoosh, Filename4, Name);
-		sInitSoundEffect descBoom(nameBoom, Filename5, Name);
-		sInitSoundEffect descPitHum(namePitHum, Filename6, Name);
-		sInitSoundEffect descPitAdd(namePitAdd, Filename7, Name);
-		sInitSoundEffect descLost(nameLost, Filename8, Name);
-		sInitSoundEffect descBroken(nameBroken, Filename9, Name);
+		}
+		static sFileName Filename3("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+		static sFileName Filename4("Game Data\\sounds\\engines\\looped\\rageloop.vag");
+		static sFileName Filename5("Game Data\\sounds\\engines\\looped\\rageboom.vag");
+		static sFileName Filename6("Game Data\\sounds\\common\\pitshum.vag");
+		static sFileName Filename7("Game Data\\sounds\\front end\\newbrick.vag");
+		static sFileName Filename8("Game Data\\sounds\\front end\\newbrick.vag");
+		static sFileName Filename9("Game Data\\sounds\\front end\\delete.vag");
+		sInitSoundEffect descRev(nameRev, Filename1, GetName());
+		sInitSoundEffect descIdle(nameIdle, Filename2, GetName());
+		sInitSoundEffect descSkid(nameSkid, Filename3, GetName());
+		sInitSoundEffect descWhoosh(nameWhoosh, Filename4, GetName());
+		sInitSoundEffect descBoom(nameBoom, Filename5, GetName());
+		sInitSoundEffect descPitHum(namePitHum, Filename6, GetName());
+		sInitSoundEffect descPitAdd(namePitAdd, Filename7, GetName());
+		sInitSoundEffect descLost(nameLost, Filename8, GetName());
+		sInitSoundEffect descBroken(nameBroken, Filename9, GetName());
 		snd->SfxAddSound(&descRev, this, 0);
 		snd->SfxAddSound(&descIdle, this, 0);
 		snd->SfxAddSound(&descSkid, this, 0);
