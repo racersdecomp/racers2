@@ -483,6 +483,7 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 {
 	int overflow = 0;
+	int debug = 0; // DEAD-DEBUG-PAD: off switch of the texture order report at the end
 	sTerrainTile* tiles = new sTerrainTile[m_TileCount];
 	m_pTiles = tiles;
 	int lastX = m_Width - 1;
@@ -523,6 +524,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 	int x;
 	int z;
+	int cell;
 	for (x = 0; x < lastX; x += cellsX) {
 		for (z = 0; z < lastZ; z += cellsZ) {
 			tiles[index].m_OriginX = (short) x;
@@ -539,14 +541,14 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		unsigned short minH = 0xffff;
 		for (x = tile->m_OriginX; x < tile->m_OriginX + m_TileW; x++) {
 			for (z = tile->m_OriginY; z < tile->m_OriginY + m_TileH; z++) {
-				sHMapPoint* point = &m_pPoints[z * m_Width + x];
-				unsigned short h = point->m_Height;
-				if (h > maxH) {
-					maxH = h;
+				cell = z * m_Width + x;
+				sHMapPoint* point = &m_pPoints[cell];
+				if (point->m_Height > maxH) {
+					maxH = point->m_Height;
 				}
 
-				if (h < minH) {
-					minH = h;
+				if (point->m_Height < minH) {
+					minH = point->m_Height;
 				}
 
 				if (x != tile->m_OriginX && z != tile->m_OriginY && (point->m_Flags & 0x80) != 0) {
@@ -555,7 +557,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[0]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY, minH, *((Vector*) tile->m_Corner));
 		GetVertexPos(tile->m_OriginX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[1]));
 		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[2]));
 		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[3]));
@@ -569,7 +571,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	int cells = tileH * tileW;
 	sTerrainTile* dataTile = m_pTiles;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	sHMapPoint* data = (sHMapPoint*) mm->GetMemory(cells * m_TileCount * 8, "Mip0 sHMapPoint Data");
+	sHMapPoint* data = (sHMapPoint*) mm->GetMemory(cells * m_TileCount * sizeof(sHMapPoint), "Mip0 sHMapPoint Data");
 	m_pMip0Data = data;
 	int total = 0;
 	for (t = 0; t < (unsigned int) m_TileCount; t++, dataTile++) {
@@ -579,7 +581,8 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		for (x = dataTile->m_OriginX; x < dataTile->m_OriginX + m_TileW; x++) {
 			for (z = dataTile->m_OriginY; z < dataTile->m_OriginY + m_TileH; z++) {
 				for (l = 0; l < m_numTexLayers; l++) {
-					if (p_levels[l][z * m_Width + x] > 1) {
+					cell = z * m_Width + x;
+					if (p_levels[l][cell] > 1) {
 						used[l] = 1;
 					}
 				}
@@ -612,20 +615,23 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 		GetSurfaceProps(&alpha, t, count);
 		sHMapPoint* dest = &data[t * cells];
-		dataTile->m_Mip[0].m_pData = dest;
+		dataTile->m_Mip->m_pData = dest;
 		total += count;
-		dataTile->m_Mip[0].m_Width = (short) m_TileW;
-		dataTile->m_Mip[0].m_Height = (short) m_TileH;
+		dataTile->m_Mip->m_Width = (short) m_TileW;
+		dataTile->m_Mip->m_Height = (short) m_TileH;
 		for (z = dataTile->m_OriginY; z < dataTile->m_OriginY + m_TileH; z++) {
 			for (x = dataTile->m_OriginX; x < dataTile->m_OriginX + m_TileW; x++) {
-				*dest = m_pPoints[z * m_Width + x];
+				cell = z * m_Width + x;
+				sHMapPoint* source = &m_pPoints[cell];
+				*dest = *source;
 				for (lastX = 0; lastX < 4; lastX++) {		// the layer index reuses the lastX variable
 					int layer = dataTile->m_Layers[lastX];
 					if (layer == -1) {
 						break;
 					}
 
-					unsigned char* pixel = p_levels[layer] + z * m_Width + x;
+					cell = z * m_Width + x;
+					unsigned char* pixel = p_levels[layer] + cell;
 					switch (lastX) {
 					case 0:
 						dest->m_bits.m_N0 = *pixel;
@@ -657,16 +663,17 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	alpha.ReleaseBitmap();
 
 	// Texture order: tiles with the same layers next to each other.
-	sTerrainTile* first = m_pTiles;
+	tile = m_pTiles;
 	mm = cMemorySystem::GetMemorySys();
-	sTerrainTile** order = (sTerrainTile**) mm->GetMemory(m_TileCount * 4, "Texture ordering for terrain");
+	sTerrainTile** order = (sTerrainTile**) mm->GetMemory(m_TileCount * sizeof(sTerrainTile*), "Texture ordering for terrain");
 	m_ppTextureOrder = order;
-	order[0] = first;
+	order[0] = tile;
 	for (i = 0; i < (unsigned int) m_TileCount; i++) {
 		m_ppTextureOrder[i] = &m_pTiles[i];
 	}
 
 	unsigned int k;
+	int bad = 0; // DEAD-DEBUG-PAD: result of the two texture order checks below
 	for (i = 0; i < (unsigned int) m_TileCount - 1; i++) {
 		sTerrainTile* previous = m_ppTextureOrder[i];
 		unsigned int b;
@@ -683,25 +690,36 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		if (b < (unsigned int) m_TileCount && b != i + 1) {
-			sTerrainTile* swap = m_ppTextureOrder[i + 1];
-			m_ppTextureOrder[i + 1] = m_ppTextureOrder[b];
+		// DEAD-DEBUG-PAD: texture order check, the same tile is listed twice. Leaves no code.
+		if (i > 1 && (&m_ppTextureOrder[i])[-2] == previous) {
+			bad = 1;
+		}
+
+		unsigned int n = i + 1;
+		if (b < (unsigned int) m_TileCount && b != n) {
+			sTerrainTile* swap = m_ppTextureOrder[n];
+			m_ppTextureOrder[n] = m_ppTextureOrder[b];
 			m_ppTextureOrder[b] = swap;
 		}
 	}
 
-	sTerrainTile* head = m_ppTextureOrder[0];
-	head->m_Same = 0;
+	tile = m_ppTextureOrder[0];
+	tile->m_Same = 0;
 	for (k = 0; k < 4; k++) {
-		if (head->m_Layers[k] == -1) {
+		// DEAD-DEBUG-PAD: layer list check, no layer after this one (reads one past the list at k == 3). Leaves no code.
+		if (tile->m_Layers[k + 1] == -1) {
+			bad = 1;
+		}
+
+		if (tile->m_Layers[k] == -1) {
 			break;
 		}
 	}
-	head->m_LayerCount = (unsigned char) k;
+	tile->m_LayerCount = (unsigned char) k;
 
-	for (unsigned int u = 1; u < (unsigned int) m_TileCount; u++) {
-		sTerrainTile* previous = m_ppTextureOrder[u - 1];
-		sTerrainTile* current = m_ppTextureOrder[u];
+	for (i = 1; i < (unsigned int) m_TileCount; i++) {
+		sTerrainTile* previous = m_ppTextureOrder[i - 1];
+		sTerrainTile* current = m_ppTextureOrder[i];
 		for (k = 0; k < 4; k++) {
 			if (previous->m_Layers[k] != current->m_Layers[k]) {
 				break;
@@ -714,6 +732,12 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 		current->m_LayerCount = (unsigned char) k;
+	}
+
+	// DEAD-DEBUG-PAD: stands for a compiled-out report on the layers and the texture order. The original also sums
+	// the layer counts (total) and never reads the sum. RECONSTRUCTION: the bytes do not tell which checks it made.
+	if (debug) {
+		MyPrintf("%d", bad);
 	}
 }
 
