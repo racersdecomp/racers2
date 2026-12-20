@@ -11,7 +11,6 @@ GateDot	checkpoint.cpp	Dot, other grouping
 RandomOffset	fxclients.cpp	random offset, z drawn last
 BoltCross	lightning.cpp	cross, other store order
 BoxDot	obb.cpp	Dot, other operand order
-OilCross	oilslick.cpp	Vector::Cross statement for statement, as a free function
 ScaleNeg	skelmobile.cpp	negated scale
 GetMatrixColumn	slizerdisk.cpp	matrix column
 ZeroVector	soundmanager.cpp	Set(0,0,0), z first

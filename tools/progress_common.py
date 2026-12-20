@@ -3,7 +3,9 @@
 THE FUNCTION SET ("game functions"): every row of ghidra_out3/functions.csv (ghidra_out2 if out3 is absent; the two
 differ only in import-thunk names) with address in 0x401000 .. 0x519e90 (exclusive), thunk == false, size > 0, and
 no row in notes/library_functions.csv (any match kind). Everything on the dashboard that counts or sizes "game
-functions" uses exactly this set.
+functions" uses exactly this set. A split tail is not a row of its own: when Ghidra cut one function in several
+contiguous rows and tools/orig_sizes.csv gives the first row the sum of their sizes (the extent reccmp compares), the
+later rows are folded into the first (fold_split_tails); the byte total does not change.
 
 THE RULES (per game function; reccmp results come from the `data` list of a reccmp JSON, entries of type 1, after
 tools/reccmp_noise.normalize lifts known false drops):
@@ -73,9 +75,48 @@ def library_addrs():
 
 def game_functions():
     """{addr: size} of the game-function set (see module docstring)"""
+    return fold_split_tails(game_rows(), orig_extents())
+
+
+def game_rows():
+    """{addr: size} of the Ghidra rows the game-function set is built from, split tails still separate"""
     lib = library_addrs()
     return {a: s for a, (s, t) in all_functions().items()
             if GAME_START <= a < GAME_END and not t and s > 0 and a not in lib}
+
+
+def split_tails():
+    """{tail addr: head addr} for the rows game_functions folds away (for code that walks the Ghidra rows)"""
+    rows = game_rows()
+    heads = fold_split_tails(rows, orig_extents())
+    return {t: max(a for a in heads if a < t) for t in rows if t not in heads}
+
+
+def orig_extents():
+    """{addr: size} of tools/orig_sizes.csv, the original extents reccmp compares over ({} when absent)"""
+    p = os.path.join(HERE, 'orig_sizes.csv')
+    if not os.path.exists(p):
+        return {}
+    return {int(r['address'], 16): int(r['size']) for r in csv.DictReader(open(p))}
+
+
+def fold_split_tails(fns, extents):
+    """{addr: size} with every split tail added to its head: the rows that follow the head without a gap and add up
+    to exactly the head's original extent. Anything else is left as it is."""
+    out = dict(fns)
+    for a in sorted(fns):
+        want = extents.get(a, 0)
+        if a not in out or out[a] >= want:
+            continue
+        total, tails = out[a], []
+        while total < want and a + total in out:
+            tails.append(a + total)
+            total += out[a + total]
+        if tails and total == want:
+            out[a] = total
+            for t in tails:
+                del out[t]
+    return out
 
 
 def scores_from_entries(data):

@@ -40,7 +40,7 @@ const sPoint LoadingBarSizeSides(0.044921875f, 0.125f);
 const sPoint FirstEqualiserBrickPosition(0.60546875f, g_unk0x5309cc + g_loadingScreenOffsetY);
 
 // GLOBAL: LEGORACERS2 0x56be68
-const sPoint EqualiserBrickSize(0.0625f, 0.0651041716f);
+const sPoint EqualiserBrickSize(0.0625f, 50.0f / 768.0f);
 
 // GLOBAL: LEGORACERS2 0x56be58
 const sPoint LoadingWordSize(0.25f, 0.0416666679f);
