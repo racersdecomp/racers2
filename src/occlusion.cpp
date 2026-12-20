@@ -128,8 +128,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		for (i = 0; i < m_InvisibleCount; i++) {
 			int j = 0;
 			if (i > 0) {
+				int x = m_pInvisible[i].m_X;
 				sOcclusionGrid* other = m_pInvisible;
-				int x = other[i].m_X;
 				do {
 					if (abs(other->m_X - x) < 2 && abs(other->m_Y - m_pInvisible[i].m_Y) < 2) {
 						break;
@@ -213,10 +213,10 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 			}
 		}
 
-		int width = m_Width;
-		int height = m_Height;
 		m_pDefaultRows = m_pRowsBase + m_Width * m_Height * m_numLevels;
 		m_pViewerRows = m_pDefaultRows;
+		int width = m_Width;
+		int height = m_Height;
 		m_Log2Width = Power2Shift(width);
 		for (i = 0; i < m_numLevels; i++) {
 			m_Grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
