@@ -837,23 +837,6 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// The handling values are a function-local static (its atexit stub needs no destructor: STATIC-ATEXIT).
-// match-only (UNSURE-TYPE): wrapper type; the real type name is not identified (son313, son394).
-// .bss order test (I184, `staticorder.py types`): the unit's other non-guard statics are all in the original's order and
-// leave this static's key a bucket in 1fd < b < 27d (between LegoCarInit and Filename8). NO form tried fits:
-// scHandling 336, struct Vector 0a2 (written `U4@`, a back-reference, since Vector is in the signature), class Vector 0d9.
-// Plain struct Vector builds with 0 rows changed and datacheck clean; it is rejected on this order only.
-// PS2: DefaultHandling$3071 is 12 bytes, dynamically initialised from 3 floats; no symbol names its type.
-// SIZE 0x0c
-struct scHandling : public Vector {
-	scHandling(float p_x, float p_y, float p_z)
-	{
-		x = p_x;
-		y = p_y;
-		z = p_z;
-	}
-};
-
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
 // statics, so the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
@@ -865,7 +848,9 @@ cLegoCar* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vec
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
-	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
+	// UNSURE-TYPE: the .bss order needs a type key in 1fd..27d; Vector (0a2) does not fit, so the original type name is
+	// still unknown (I184).
+	static Vector DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	sBrickCreationWrapper* entry = &gpRaceData->RacerData[p_params->m_RacerID].Bricks;
 	CarInit.ObjName = String24(p_name);
