@@ -115,6 +115,7 @@ if(NOT LR2_ONLY AND EXISTS "${LR2_ORIG_EXE}")
     RESULT_VARIABLE LR2_RES_RC OUTPUT_QUIET ERROR_QUIET)
   if(LR2_RES_RC EQUAL 0)
     target_link_options(lr2 PRIVATE "${CMAKE_BINARY_DIR}/lr2rsrc.res")
+    set_property(TARGET lr2 APPEND PROPERTY LINK_DEPENDS "${CMAKE_BINARY_DIR}/lr2rsrc.res")
   endif()
 endif()
 # tools/equiv.py needs our image clear of the original's data sections: LR2_LINK_BASE=0x10000000 relocates it.

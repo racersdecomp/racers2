@@ -5,9 +5,12 @@ directory only - never commit it (copyrighted data).
 
   python tools/mkres.py <original exe> <out.res>     exit 0 written, 1 error
 
-Nothing is translated: every resource leaf (type, name, language, bytes) is written as a .res entry. Readers at run time:
+Nothing is translated: every resource leaf (type, name, language, bytes) is written as a .res entry, in the order the
+original stores the leaf data (OffsetToData): CVTRES lays the data out in .res order and sorts only the directory tree.
+An unchanged output file is left alone, so the link that depends on it does not rerun. Readers at run time:
 cWindow (LoadIconA 101, window.cpp), cLR2App::VTable0x90 (DialogBoxParamA 102 for the /options switch, app.cpp).
 """
+import os
 import struct
 import sys
 
@@ -37,19 +40,23 @@ def main(src, out):
     pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"]])
     if not hasattr(pe, "DIRECTORY_ENTRY_RESOURCE"):
         sys.exit("mkres: no resources in " + src)
-    res = [entry(0, 0, 0, b"")]  # the empty first entry that marks a 32-bit .res file
-    n = 0
+    image = pe.get_memory_mapped_image()
+    leaves = []  # (data offset, .res entry)
     for t in pe.DIRECTORY_ENTRY_RESOURCE.entries:
         tid = t.id if t.name is None else str(t.name)
         for nm in t.directory.entries:
             nid = nm.id if nm.name is None else str(nm.name)
             for lg in nm.directory.entries:
                 d = lg.data.struct
-                data = pe.get_memory_mapped_image()[d.OffsetToData:d.OffsetToData + d.Size]
-                res.append(entry(tid, nid, lg.id, data))
-                n += 1
-    open(out, "wb").write(b"".join(res))
-    print(f"mkres: {n} resources -> {out}")
+                data = image[d.OffsetToData:d.OffsetToData + d.Size]
+                leaves.append((d.OffsetToData, entry(tid, nid, lg.id, data)))
+    leaves.sort(key=lambda x: x[0])
+    # the empty first entry marks a 32-bit .res file
+    blob = entry(0, 0, 0, b"") + b"".join(e for _, e in leaves)
+    if not os.path.exists(out) or open(out, "rb").read() != blob:
+        with open(out, "wb") as f:
+            f.write(blob)
+    print(f"mkres: {len(leaves)} resources -> {out}")
 
 
 if __name__ == "__main__":
