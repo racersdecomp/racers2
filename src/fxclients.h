@@ -268,4 +268,33 @@ public:
 	float m_Range;            // 0x24
 };
 
+// Idle clients: every slot does nothing and the update ends the effect. PS2 Explosion Effects.cpp.
+// VTABLE: LEGORACERS2 0x532d98
+class cExplosionCampFire : public cExplosionRenderer {
+public:
+	cExplosionCampFire() {}
+	void Initialise();
+	int Update();
+	void Render();
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	void RenderDirectly(void* p_a) {}
+	void Shutdown();
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	void Reinitialise() {}
+};
+
+// VTABLE: LEGORACERS2 0x532d68
+class cExplosionSparks : public cExplosionRenderer {
+public:
+	cExplosionSparks() {}
+	void Initialise();
+	int Update();
+	void Render();
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	void RenderDirectly(void* p_a) {}
+	void Shutdown();
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	void Reinitialise() {}
+};
+
 #endif // FXCLIENTS_H
