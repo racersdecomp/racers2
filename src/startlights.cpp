@@ -18,7 +18,7 @@
 #include <math.h>
 #include "window.h"
 
-// The frame timer (FUN_inline_GetLoopTimeController, objectlist.h) is a function-local static shared with
+// The frame timer (GetLoopTimeController, objectlist.h) is a function-local static shared with
 // cObjectList's frame function.
 
 // GLOBAL: LEGORACERS2 0x52f7d4
@@ -725,7 +725,7 @@ void cStartOfRace::RestartTimersAndObjects()
 {
 	gTheGameManager.ReinitialiseObjectsAndManagers();
 	int v = gTheGameManager.pRaceManager->m_IsReplay;
-	FUN_inline_GetLoopTimeController()->ResetTimer(v);
+	GetLoopTimeController()->ResetTimer(v);
 }
 
 // FUNCTION: LEGORACERS2 0x410810
