@@ -295,7 +295,7 @@ int cWorldRain::Update()
 	if (m_GustTimer == -300) {
 		if (gRandom()->GetNonCriticalRandFloat() > 0.995f) {
 			// UNSURE-FORM: the two draws are spelled differently because only that gives the original's operand order.
-			m_Gust = Vector(((gRandom()->m_Float1.FUN_inline_Next() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
+			m_Gust = Vector(((gRandom()->m_Float1.FUN_inline_Next() - 1.0f) - 0.5f) * 0.15f, -0.3f, (((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f));
 			m_Gust -= m_Vel;
 			m_GustTimer = 400;
 			m_Gust *= 0.0025f;
@@ -350,7 +350,7 @@ int cWorldRain::Update()
 		if (m_Speed > 0.005f) {
 			if (delta.Dot(forward) > 0.0f) {
 				float r = gRandom()->GetNonCriticalRandFloat();
-				if (r > 1.0f - (m_Speed < 1.0f ? m_Speed : 1.0f) * 0.5f) {
+				if (r > 1.0f - ((m_Speed < 1.0f ? m_Speed : 1.0f) * 0.5f)) {
 					spawn = 1;
 				}
 			}
@@ -412,7 +412,7 @@ int cWorldRain::Update()
 	}
 
 	if (m_ThunderTimer == 0) {
-		m_Flashing = FloatToInt(gRandom()->FUN_inline_RandNext() - 1.0f);
+		m_Flashing = FloatToInt(gRandom()->GetNonCriticalRandFloat());
 		m_Sounds[m_Flashing]->StartSound();
 		if (m_Flashing == 1) {
 			float r = gRandom()->FUN_inline_RandNext();

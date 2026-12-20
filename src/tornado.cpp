@@ -128,8 +128,7 @@ void cWeaponNemesis::InitialiseObject()
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 16; j++) {
 			sTornadoQuad* q = &m_WhorlQuads[i * 16 + j];
-			q->m_Texture = m_WhorlTextures[0];
-			q->SetUnitUVs();
+			q->SetTextureRect(cTextureRect(m_WhorlTextures[0], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			q->m_Blend = 2;
 			q->SetColour(funnelCol);
 		}
@@ -144,8 +143,7 @@ void cWeaponNemesis::InitialiseObject()
 	for (i = 0; i < 7; i++) {
 		sTornadoQuad* w = row;
 		for (j = 0; j < 6; j++, w++) {
-			w->m_Texture = m_WhispTextures[j];
-			w->SetUnitUVs();
+			w->SetTextureRect(cTextureRect(m_WhispTextures[j], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			w->m_Blend = 2;
 			w->SetColour(whispCol);
 			if (j == 0) {
@@ -334,14 +332,14 @@ int cWeaponNemesis::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x487e20
 int cWeaponNemesis::PreparePhysics()
 {
-	if (m_State < tWeaponStateInUse) {
+	// Unbraced, like the early returns in Render: the block number is part of pPhysObs's .bss key (STATIC-BLOCK-NUMBER).
+	if (m_State < tWeaponStateInUse)
 		return StandardPreparePhysics();
-	}
 	// The collision query's result buffer (PS2 pPhysObs, a local static): the first entry is the capacity, the
 	// results replace it.
-	static int pPhysObs[0x80];
+	static cAtomPhysics* pPhysObs[0x80];
 	float range = cWeaponNemesis::m_EffectRadius;
-	pPhysObs[0] = 0x80;
+	*(int*) pPhysObs = 0x80;
 	float range2 = range * range;
 	int i;
 	for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
@@ -375,11 +373,11 @@ int cWeaponNemesis::PreparePhysics()
 	}
 	Vector* centre = &m_Centre;
 	int count = pCollisionSystem->GetClosestMobiles(*centre, cWeaponNemesis::m_EffectRadius, pPhysObs);
-	int* entry = pPhysObs;
+	cAtomPhysics** entry = pPhysObs;
 	if (count > 0) {
 		int left = count;
 		do {
-			cMobilePhysics* item = (cMobilePhysics*) *entry;
+			cAtomPhysics* item = *entry;
 			Vector p = *item->GetPos();
 			p -= *centre;
 			float distSq = p.GetLengthSquared();
