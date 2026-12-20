@@ -92,7 +92,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				}
 				else {
 					float fade = g_backdropFadeTime;
-					// `x *= e` evaluates x before e on the FPU stack; `x = a * e` loads 1 / fade first (res1, FP-A2).
+					// `x *= e` evaluates x before e on the FPU stack; `x = a * e` loads 1 / fade first (FP-A2).
 					p_dt = g_backdropFadeTime - m_Timer;
 					p_dt *= 1.0f / fade;
 				}
