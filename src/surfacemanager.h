@@ -39,16 +39,17 @@ struct sPhysicalSurfaceProps {
 	};
 };
 
-// The surface table of the object description (PS2 sSurfaceManagerData), copied wholesale by cSurfaceManager's
+// The surface table of the object description (PS2 name), copied wholesale by cSurfaceManager's
 // init list, so the sPhysicalSurfaceProps elements run no default constructor.
-struct sSurfaceTable {
+struct sSurfaceManagerData {
+	sSurfaceManagerData(); // PS2, unreferenced (Physical Surface Properties.cpp): no PC code
 	sPhysicalSurfaceProps m_Surfaces[0x40];     // 0x00
 	char m_unk0x500[0x600];    // 0x500
 };
 
 // Description passed to the surface manager's factory: the generic header, then the table.
 struct sSurfaceManagerDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
-	sSurfaceTable m_Table;  // 0x34
+	sSurfaceManagerData m_Table;  // 0x34
 };
 
 class cSurfaceManagerBase;
@@ -85,7 +86,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4e7e80
 	virtual int GetObjectSize() { return 0xb58; }
 
-	sSurfaceTable m_Table; // 0x58
+	sSurfaceManagerData m_Table; // 0x58
 };
 
 class cObjectFactory;
