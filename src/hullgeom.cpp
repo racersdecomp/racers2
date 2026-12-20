@@ -388,8 +388,7 @@ inline void scColl::RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_FeatureFlags & 1)) {
-					float dot = normal.Dot(p_contacts[j].m_Normal);
-					if (dot < 0.0f) {
+					if (normal.Dot(p_contacts[j].m_Normal) < 0.0f) {
 						for (int k = i; k < p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];
 						}

@@ -175,9 +175,9 @@ int cFireWork::Update()
 	Vector vel;
 	float velX = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
 	float velZ = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
-	vel.x = velX * 0.3f - 0.15f;
+	vel.x = (velX * 0.3f) - 0.15f;
 	vel.y = 0.0f;
-	vel.z = velZ * 0.3f - 0.15f;
+	vel.z = (velZ * 0.3f) - 0.15f;
 
 	int state = State;
 	switch (state) {
@@ -259,7 +259,7 @@ int cFireWork::Update()
 
 		if (burst) {
 			float step2 = (g_pi + g_pi) * 0.0625f;
-			float step1 = g_pi * 0.0625f;
+			float step1 = (g_pi * 0.0625f);
 			cBGRA colour = Colour; // PS2: copied once, before the ring loop
 			for (i = 0; i < 16; i++) {
 				float angle1 = i * step1;
