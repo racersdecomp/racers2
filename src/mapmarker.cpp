@@ -106,7 +106,7 @@ void cHUDManager::CalcMapParameters()
 	float ratio = lenAB / lenBC;
 
 	sPoint* size;
-	if (gTheGameManager.GameState != tGSBattle) {
+	if (gTheGameManager.GetGameState() != tGSBattle) {
 		size = HUDPositions.GetHUDPosition(0xf);
 	}
 	else {
@@ -176,7 +176,7 @@ struct sDotColour {
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHUD::UpdateMap()
 {
-	if (gTheGameManager.GameState != tGSBattle) {
+	if (gTheGameManager.GetGameState() != tGSBattle) {
 		cCheckPointSupervisor* supervisor = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
 		for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
 			cOverlay* dot = pOverlays[0x12 + i];

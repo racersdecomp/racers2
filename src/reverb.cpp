@@ -310,7 +310,7 @@ int cReverbAreaManager::CameraHasJumped(int p_index, Vector p_pos)
 // FUNCTION: LEGORACERS2 0x43d8d0
 int cReverbAreaManager::UpdateObject(float p_time)
 {
-	if (gTheGameManager.GameState < tGSFoyer) {
+	if (gTheGameManager.GetGameState() < tGSFoyer) {
 		return 0;
 	}
 

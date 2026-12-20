@@ -164,16 +164,16 @@ void cLegoRacer::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
 		m_pAiSupervisor = 0;
-		if (gTheGameManager.GameState == tGSRace) {
+		if (gTheGameManager.GetGameState() == tGSRace) {
 			m_pAiSupervisor = gTheGameManager.pRaceManager->m_pAiSupervisor;
 		}
-		else if (gTheGameManager.GameState == tGSBattle) {
+		else if (gTheGameManager.GetGameState() == tGSBattle) {
 			m_pAiSupervisor = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Battle"), 1, 0);
 		}
-		else if (gTheGameManager.GameState == tGSBonus) {
+		else if (gTheGameManager.GetGameState() == tGSBonus) {
 			m_pAiSupervisor = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Bonus"), 1, 0);
 		}
-		else if (gTheGameManager.GameState == tGSFoyer) {
+		else if (gTheGameManager.GetGameState() == tGSFoyer) {
 			m_pAiSupervisor = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Explore"), 0, 0);
 			if (m_pAiSupervisor == 0) {
 				m_pAiSupervisor = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Foyer"), 1, 0);
@@ -248,16 +248,16 @@ void cLegoRacer::InitialiseObject()
 	m_AiEdgeControlData.Clear();
 	m_PositionOffset = Vector(0.0f, 0.0f, 0.0f);
 	m_Tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	eGameStateType mode = gTheGameManager.GameState;
+	eGameStateType mode = gTheGameManager.GetGameState();
 	if (mode == tGSRace) {
 		FreezePlayer(1);
 	}
 	if (mode != tGSFoyer) {
 		char name[24];
-		if (gTheGameManager.GameState == tGSRace) {
+		if (gTheGameManager.GetGameState() == tGSRace) {
 			sprintf(name, "Track %d Pos %d", gpRaceData->TrackID, setup->StartGridPos);
 		}
-		else if (gTheGameManager.GameState == tGSBattle) {
+		else if (gTheGameManager.GetGameState() == tGSBattle) {
 			sprintf(name, "Battle Pos %d", setup->StartGridPos);
 		}
 		else if (m_RacerID == 0) {
@@ -528,7 +528,7 @@ void cLegoRacer::SetRacerControl(int p_mode)
 		driver->SwitchingToAIControl();
 	}
 	m_RacerControl = p_mode;
-	if (gTheGameManager.GameState != tGSFoyer) {
+	if (gTheGameManager.GetGameState() != tGSFoyer) {
 		m_pAiSupervisor->SetAIObjectSleeping((cGeneralMobile*) m_pCurrentMobile, 0);
 	}
 }
@@ -546,9 +546,9 @@ void cLegoRacer::FreezePlayer(int p_flag)
 // FUNCTION: LEGORACERS2 0x4496d0
 void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 {
-	if (gTheGameManager.GameState != tGSFoyer) {
+	if (gTheGameManager.GetGameState() != tGSFoyer) {
 		m_pAiSupervisor->ChangeRegisteredObject(p_a, p_b);
-		if (gTheGameManager.GameState == tGSRace) {
+		if (gTheGameManager.GetGameState() == tGSRace) {
 			gTheGameManager.pRaceManager->m_pCheckPointSupervisor->ChangeRegisteredObject(p_a, p_b);
 		}
 	}
@@ -650,7 +650,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	if (gpRaceData->GameType == tGameTypeSplitScreen) {
 		p_height = p_height * 0.7f;
 	}
-	switch (gTheGameManager.GameState) {
+	switch (gTheGameManager.GetGameState()) {
 	case tGSRace:
 		if (gTheGameManager.pRaceManager->m_State < tRaceManagerStateRacing) {
 			p_distance = p_distance * 1.5f;
@@ -820,7 +820,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 		}
 	}
 	if (*name == LRMSG_HitRacer) {
-		if (gTheGameManager.GameState == tGSBonus) {
+		if (gTheGameManager.GetGameState() == tGSBonus) {
 			FUN_inline_AIOverlay()->VTable0x6c();
 			return;
 		}
@@ -903,7 +903,7 @@ void cLegoRacer::SetIgnoreControllerInputs(int p_flag)
 	else {
 		m_RacerFlags = m_RacerFlags & 0xfffffffe;
 	}
-	if (gTheGameManager.GameState != tGSFoyer) {
+	if (gTheGameManager.GetGameState() != tGSFoyer) {
 		m_pAiSupervisor->SetAIObjectSleeping((cGeneralMobile*) m_pCurrentMobile, p_flag);
 	}
 }

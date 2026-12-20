@@ -414,7 +414,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 {
 	cCheckPointSupervisor* table;
 	float height;
-	if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+	if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GetGameState() == tGSRace) {
 		table = gTheGameManager.pRaceManager->m_pCheckPointSupervisor;
 		if (!table) {
 			return;
@@ -461,7 +461,7 @@ void cHUD::SetUpHUD()
 	float scale;
 	switch (HudState) {
 	case HUDStateFinished: {
-		if (m_manager->HUDMode != HUDModeRace || gTheGameManager.GameState != tGSRace || gTheGameManager.pRaceManager->m_IsReplay != 0) {
+		if (m_manager->HUDMode != HUDModeRace || gTheGameManager.GetGameState() != tGSRace || gTheGameManager.pRaceManager->m_IsReplay != 0) {
 			return;
 		}
 		cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
@@ -572,7 +572,7 @@ void cHUD::SetUpHUD()
 				pStrings[16]->SetScale(m_manager->GetHUDPosition(0x2e)->m_X);
 				UpdateGoldenBrick();
 			}
-			if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+			if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GetGameState() == tGSRace) {
 				pStrings[4]->SetFont(*font);
 				pStrings[5]->SetFont(*font);
 				pStrings[6]->SetFont(*font);
@@ -637,7 +637,7 @@ void cHUD::SetUpHUD()
 				pOverlays[15]->SetAlpha(0);
 				return;
 			}
-			if (gTheGameManager.GameState == tGSBattle) {
+			if (gTheGameManager.GetGameState() == tGSBattle) {
 				pOverlays[17]->SetPosition(*m_manager->GetHUDPosition(0x3a));
 				pOverlays[17]->SetSize(m_manager->MapSize);
 				pOverlays[17]->SetVisibility(1);
@@ -659,7 +659,7 @@ void cHUD::SetUpHUD()
 				UpdateRacePosition();
 				return;
 			}
-			if (gTheGameManager.GameState == tGSBonus) {
+			if (gTheGameManager.GetGameState() == tGSBonus) {
 				pStrings[4]->SetFont(*font);
 				pStrings[5]->SetFont(*font);
 				pStrings[4]->SetLayer(4);
@@ -781,7 +781,7 @@ int cHUD::UpdateObject(float p_time)
 	case HUDStateOff: {
 		cRaceManager* race = gTheGameManager.pRaceManager;
 		int show = 0;
-		if (gTheGameManager.GameState != tGSRace) {
+		if (gTheGameManager.GetGameState() != tGSRace) {
 			show = 1;
 		}
 		else if (race->m_State == tRaceManagerStateCountdown) {
@@ -834,7 +834,7 @@ int cHUD::UpdateObject(float p_time)
 		break;
 	case HUDStateStartRace:
 		Timer = p_time + Timer;
-		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GetGameState() == tGSRace) {
 			eStartOfRaceState state = gTheGameManager.pRaceManager->m_pStartOfRace->m_State;
 			if (state > tStartOfRaceStateScript && state < tStartOfRaceStateGo) {
 				UpdateCPArrow(p_time);
@@ -852,7 +852,7 @@ int cHUD::UpdateObject(float p_time)
 		break;
 	case HUDStateNormal:
 		Timer = p_time + Timer;
-		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GameState == tGSRace) {
+		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.GetGameState() == tGSRace) {
 			int place = UpdateLap();
 			if (place <= gpRaceData->NumberOfLaps) {
 				UpdateRaceTimes();
@@ -874,7 +874,7 @@ int cHUD::UpdateObject(float p_time)
 				SetUpHUD();
 			}
 		}
-		else if (gTheGameManager.GameState == tGSBattle) {
+		else if (gTheGameManager.GetGameState() == tGSBattle) {
 			if (gTheGameManager.pBattleManager->m_State < tBattleStateResult) {
 				if (gpRaceData->NumberOfRacers == 2) {
 					UpdateCPArrow(p_time);
@@ -890,7 +890,7 @@ int cHUD::UpdateObject(float p_time)
 				HudState = HUDStateFinished;
 			}
 		}
-		else if (gTheGameManager.GameState == tGSBonus) {
+		else if (gTheGameManager.GetGameState() == tGSBonus) {
 			UpdateSpeedo();
 			UpdateBonusTimer();
 			UpdateGoldenBrick();
@@ -926,10 +926,10 @@ int cHUD::UpdateObject(float p_time)
 		Timer = p_time + Timer;
 		if (m_manager->HUDMode == HUDModeRace) {
 			int done;
-			if (gpRaceData->GameType == tGameTypeNetwork && gTheGameManager.GameState == tGSRace) {
+			if (gpRaceData->GameType == tGameTypeNetwork && gTheGameManager.GetGameState() == tGSRace) {
 				UpdateNetworkRaceResultsText();
 			}
-			if (gTheGameManager.GameState == tGSRace) {
+			if (gTheGameManager.GetGameState() == tGSRace) {
 				cRaceManager* race = gTheGameManager.pRaceManager;
 				done = race->m_State == tRaceManagerStatePostRaceWait;
 				if (race->m_IsReplay != 0) {
@@ -1310,7 +1310,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector view;
 	int changed = 0;
 	int wanted;
-	if (gTheGameManager.GameState == tGSRace && gTheGameManager.pRaceManager->m_State != tRaceManagerStateRacing) {
+	if (gTheGameManager.GetGameState() == tGSRace && gTheGameManager.pRaceManager->m_State != tRaceManagerStateRacing) {
 		wanted = tHUDArrowAtCar;
 	}
 	else if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
@@ -1404,7 +1404,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	else if (state == tHUDArrowAtTarget) {
 		bobSize = g_unk0x530750;
-		if (gTheGameManager.GameState == tGSRace) {
+		if (gTheGameManager.GetGameState() == tGSRace) {
 			arrowPos = *pCPArrow->GetPos();
 		}
 		else {
@@ -1429,7 +1429,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		bob = 0;
 		Vector goal = targetPos;
 		if (state == tHUDArrowToTarget) {
-			if (gTheGameManager.GameState == tGSRace) {
+			if (gTheGameManager.GetGameState() == tGSRace) {
 				view = CPArrowCPOffset;
 			}
 			else {

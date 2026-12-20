@@ -39,7 +39,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 
 	int pause = 0;
 	int result = 0;
-	switch (gTheGameManager.GameState) {
+	switch (gTheGameManager.GetGameState()) {
 	case tGSRace:
 		if (gTheGameManager.pRaceManager->m_IsReplay == 0 && gTheGameManager.pRaceManager->m_State >= tRaceManagerStateCountdown && gTheGameManager.pRaceManager->m_State <= tRaceManagerStateRacing &&
 			gpRaceData->RaceType != tRaceTypeDemo) {
@@ -148,7 +148,7 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 	m_unk0x10 = 0;
 	m_unk0x0c = 0;
 	m_unk0x08 = 0;
-	gTheGameManager.pSecondaryManager->StartMenu(gTheGameManager.GameState == tGSFoyer ? tMenuFoyerPause : tMenuRacePause);
+	gTheGameManager.pSecondaryManager->StartMenu(gTheGameManager.GetGameState() == tGSFoyer ? tMenuFoyerPause : tMenuRacePause);
 	if (m_pSprite == 0) {
 		sOverlayProps desc;
 		desc.Positions[0] = sPoint(0.0f, 0.0f);
