@@ -188,7 +188,7 @@ int cWheel::UpdatePhysics()
 	p += *body->GetPos();
 	p -= groundPoint;
 
-	float compression = axis.Dot(p);
+	float compression = p.Dot(axis);
 	float limit = m_RestCompression + m_RestCompression;
 	if (compression > limit) {
 		compression = limit;
@@ -202,9 +202,9 @@ int cWheel::UpdatePhysics()
 	Vector bodyVel;
 	GetOffsetFromParentVelWS(m_MountPos, bodyVel);
 
-	Vector n = bodyVel;
-	n -= groundVel;
-	float force = (compression - m_RestCompression) * m_SpringStiffness + n.Dot(axis) * m_Damping;
+	Vector relVel = bodyVel;
+	relVel -= groundVel;
+	float force = (compression - m_RestCompression) * m_SpringStiffness + relVel.Dot(axis) * m_Damping;
 	if (force < 0.0f) {
 		force = 0.0f;
 	}
@@ -212,9 +212,8 @@ int cWheel::UpdatePhysics()
 		force = 20000.0f;
 	}
 
-	n.x = axis.x * force;
-	n.y = axis.y * force;
-	n.z = axis.z * force;
+	Vector n;
+	n.SetScaled(axis, force);
 	if (n.Dot(m_ContactNormal) <= 0.0f) {
 		n = Vector(0, 0, 0);
 		force = 0.0f;
@@ -252,10 +251,8 @@ int cWheel::UpdatePhysics()
 		if (slip < 0.25f) {
 			limit = (slip * 4.0f) * limit;
 		}
-		sideForce.x = (limit = limit / slip) * rel.x;
-		sideForce.y = rel.y * limit;
-		sideForce.z = rel.z * limit;
-		torque = -(spinAxis.Dot(sideForce) * m_Radius);
+		sideForce.SetScaled(rel, limit / slip);
+		torque = -(sideForce.Dot(spinAxis) * m_Radius);
 	}
 
 	Vector local = m_Ends[1 - other].m_Local;
@@ -272,9 +269,7 @@ int cWheel::UpdatePhysics()
 	if (limit > 1.0f) {
 		limit = 1.0f;
 	}
-	sideForce.x = sideForce.x * limit;
-	sideForce.y = sideForce.y * limit;
-	sideForce.z = limit * sideForce.z;
+	sideForce *= limit;
 
 	if (m_InContact) {
 		m_Force = n;
