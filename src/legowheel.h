@@ -57,11 +57,15 @@ public:
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
 
-	// Parts of the update, inline members defined in legowheel.cpp; they reproduce the original's
-	// inline budget.
+	// Parts of the update, inline members defined in legowheel.cpp. UNSURE-FORM: the original had inline calls here, but
+	// how the update was divided is not known.
 	inline void ScaleContact(cMaterialPoint* own);
+	inline void ReadObjectSurface(cLegoCar* car, sPhysicalSurfaceProps* surface);
+	inline void HangFree();
+	inline float SpringForce(float p_compression, float p_speed);
 	inline void ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side);
-	inline void TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int rear);
+	inline void SkidMarks(cLegoCar* car, Vector& groundPoint);
+	inline void IceCracks(cLegoCar* car, Vector& groundPoint, int rear);
 	inline void FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int rear);
 
 	Vector m_unk0x294;      // 0x294 wheel layout offset added in StoreSubFrameState

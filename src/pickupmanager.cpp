@@ -455,12 +455,7 @@ void cWeaponsManager::DeActivateAllWeapons()
 	}
 }
 
-// match-only INLINE-PAD x12 (counted; window: 12 inline sites after `new cRenderGroup`): only seven are the real renderer
-// accessor, the remaining helper sites below are stand-ins for sites whose identity is unknown. The original calls the mesh's layer-list constructor
-// (0x479490) out of line, which under the inliner's nested share needs 12 more inline call sites after
-// `new cRenderGroup` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
-// renderer accessor; which other accessors the original really had is unknown (same device as shootingstars.cpp
-// and shockwave.cpp, I11).
+// The band's layer list constructor (0x479490) is called out of line here: the accessor calls below use up its inline share.
 
 // FUNCTION: LEGORACERS2 0x490830
 void cWeaponPickupBandRenderer::Initialise()
@@ -485,9 +480,9 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_Power = 0.0f;
 	material.m_Transparency = 0.0f;
 	material.m_TransparencyType = tAdditiveAlpha;
-	m_BandMaterialId = gpRenderer->LoadMaterial(material, 0);
-	m_pBandMaterial = gpRenderer->GetMaterial(m_BandMaterialId);
-	m_BandTextureId = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", tMapTypeBase, -1, 1, 1);
+	m_BandMaterialId = cRenderer::Instance()->LoadMaterial(material, 0);
+	m_pBandMaterial = cRenderer::Instance()->GetMaterial(m_BandMaterialId);
+	m_BandTextureId = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup band.tga", tMapTypeBase, -1, 1, 1);
 	m_pBandGroup = new cRenderGroup;
 	int n = m_BandSegments;
 	m_pBandGroup->FUN_inline_SetMaterial(m_BandMaterialId);
