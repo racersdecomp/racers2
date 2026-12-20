@@ -1,8 +1,8 @@
 #ifndef OBJECTLIST_H
 #define OBJECTLIST_H
 
-#include "atomphysics.h"
 #include "objflags.h"
+#include "atomphysics.h"
 class cCamera;
 class cRenderObject;
 struct sFileName;
