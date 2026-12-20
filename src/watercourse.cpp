@@ -67,7 +67,7 @@ cWaterCourse::cWaterCourse(sInitWaterCourse* p_desc) : cObject(tGeneral, p_desc,
 	m_pPathMesh = 0;
 	m_pGridMesh = 0;
 	m_pSegments = 0;
-	if (gpRenderer->DetailLevel <= 4) {
+	if (gpRenderer->GetDetailLevel() <= 4) {
 		if (--m_Desc.m_Detail < 1) {
 			m_Desc.m_Detail = 1;
 		}

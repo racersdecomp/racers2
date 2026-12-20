@@ -474,7 +474,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateBlastRing(Pos, 1.0f, 15.0f, 2.65f, 0.0f, m_RingColour1, m_RingColour2, 0);
 			gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateFireball(Pos, 1.0f);
 
-			if (m_Hit && gpRenderer->DetailLevel >= 4) {
+			if (m_Hit && gpRenderer->GetDetailLevel() >= 4) {
 				gTheGameManager.pEffectsManager->m_pExplosionManager->Initiate(Vector(Pos.x, Pos.y + 1.0f, Pos.z), 1.0f, 0x10);
 			}
 

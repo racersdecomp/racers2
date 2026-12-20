@@ -455,6 +455,10 @@ public:
 	virtual int GetTextureMemory() { return 0; } // 0x194
 	virtual int UsingHardwareTransformation() { return 0; } // 0x198
 
+	// Detail / quality reads of the effect and scenery code: always inlined, no PS2 symbol. UNSURE-NAME
+	int GetDetailLevel() const { return DetailLevel; }
+	int GetQualityLevel() const { return QualityLevel; }
+
 	float FUN_inline_Size(float p_dist, float p_radius) { return GetProjectedSize(p_radius, p_dist); }
 
 	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
@@ -521,12 +525,6 @@ public:
 	void UnloadAllTextures(); // PS2, unreferenced (no PC code)
 	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code)
 };
-
-inline float FUN_inline_Abs(float p_value)
-{
-	*(int*) &p_value &= 0x7fffffff;
-	return p_value;
-}
 
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: a member object's constructor keeps this store in order with the mesh constructor's.

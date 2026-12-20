@@ -179,10 +179,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 
 			cParticle* node = *slot;
 			if (node) {
-				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
-				cRandom* random = cRandom::GetRandomWrapper();
-				float twoPi = (g_pi * 2.0f);
-				float phi = (random->m_Float1.rand() * twoPi); // match-only: one paren layer = T+1, flips the RNG imul operand order
+				float phi = RAND_SCALED(TWO_PI);
 				float theta = FUN_inline_NonCriticalScaled(TWO_PI);
 				float sinTheta = sinf(theta);
 

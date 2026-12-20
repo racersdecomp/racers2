@@ -52,7 +52,7 @@ void cSea::InitialiseObject()
 	m_DepthFadeEnabled = 1;
 	m_OuterGrid.m_Columns = 3;
 	m_OuterGrid.m_Rows = 3;
-	if (gpRenderer->DetailLevel <= 2) {
+	if (gpRenderer->GetDetailLevel() <= 2) {
 		m_InnerGrid.m_Columns = 3;
 		m_InnerGrid.m_Rows = 3;
 		m_DepthFadeEnabled = 0;

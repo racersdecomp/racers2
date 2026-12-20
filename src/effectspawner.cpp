@@ -75,9 +75,6 @@ static inline void SetVoiceFlags(cSoundVoice* const& p_voice, int p_value)
 	p_voice->SetFlags(p_value);
 }
 
-// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
@@ -87,7 +84,6 @@ void cExplosionManager::Initialise()
 
 	RockMapped = 0;
 	if (pElements == 0) {
-		FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4 (window 4..5, measured son332 after sDescFileName was removed: x2 94.84, x3 94.84, x4 100, x5 100, x6 95.42; was 4..5+ since the sDescMobileFlags bit ctor names bit0 in a local, 66 IL (op198); was x3 = 3..4 once sInitAtomPhysics copies its members in an init list, as PS2 does (son86); was x6 = 6..7; after cObject::GetControl() added a site)
 		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_emptyName)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
@@ -137,11 +133,14 @@ void cExplosionManager::Initialise()
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) ExplosionSmokingDebris.GetItem(i);
-			sprintf(ExplosionObjectGM.ObjName.GetString(), "Explosion Boulder %d", i);
-			item->m_pHost = new cBoulderObject(8, &ExplosionObjectGM);
+			char* name = ExplosionObjectGM.ObjName.GetString();
+			sprintf(name, "Explosion Boulder %d", i);
+			// UNSURE-FORM: the locals name, boulder, client and rock give this function the size that keeps the pools'
+			// inline accessors as in the original; which locals the original had is not visible in the bytes.
+			cBoulderObject* boulder = new cBoulderObject(8, &ExplosionObjectGM);
+			item->m_pHost = boulder;
 			item->GetHost()->InitialiseObject();
-			cObjectControl& flags = item->GetHost()->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-			flags.SetNoAutoDelete(1);
+			item->GetHost()->GetControl().SetNoAutoDelete(1);
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.ObjName);
@@ -152,7 +151,8 @@ void cExplosionManager::Initialise()
 		}
 
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) ExplosionSmokingDebris.GetItem(0);
-		pRockModel = first->GetHost()->pRenderObject->pModel;
+		cBoulderObject* rock = (cBoulderObject*) first->GetHost();
+		pRockModel = rock->pRenderObject->pModel;
 	}
 	else {
 		// Already built: shut every client down again and clear the active list.
@@ -171,7 +171,8 @@ void cExplosionManager::Initialise()
 			do {
 				// The pool is read before the item store, as in Update.
 				pool = cur->m_pPool;
-				cur->m_pItem->SetInUse(0);
+				cExplosionRenderer* client = cur->m_pItem;
+				client->SetInUse(0);
 				pool->m_Used--;
 				if (cur < end - 1) {
 					*cur = *last;

@@ -11,18 +11,14 @@
 // Compiler-generated: the maths.h 2 pi initialiser (0x46a920/0x46a930, DOUBLE_PI at 0x57165c) and
 // the factory object's initialiser (0x46b290/0x46b2a0).
 
-// match-only INLINE-PAD: stands in for missing real inline sites.
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x46a940
 cClouds::cClouds(sInitClouds* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_pClouds(0), m_Tex0(-1), m_Tex1(-1)
 {
 	float scale = 1.0f;
 	m_Desc = *p_desc;
-	int detail = cRenderer::Instance()->QualityLevel;
-	if (detail < 8) {
-		scale = 1.0f - (float) (8 - detail) * 0.1f;
+	if (cRenderer::Instance()->GetQualityLevel() < 8) {
+		scale = 1.0f - (float) (8 - cRenderer::Instance()->GetQualityLevel()) * 0.1f;
 	}
 
 	m_Total = 0;
@@ -31,8 +27,6 @@ cClouds::cClouds(sInitClouds* p_desc)
 		m_Desc.m_Counts[i] = n;
 		m_Total += n;
 	}
-	// At least two more inline sites than the known statements give are needed after the description.
-	FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (k >= 2)
 }
 
 // SYNTHETIC: LEGORACERS2 0x46aa80
@@ -47,9 +41,7 @@ cClouds::~cClouds()
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::InitialiseObject()
 {
-	cRandom* rnd = cRandom::GetRandomWrapper();
-	float twoPi = g_pi * 2.0f;
-	float angle0 = FMUL(rnd->m_Float1.rand(), twoPi);
+	float angle0 = RAND_SCALED(TWO_PI);
 	float w = m_Desc.m_HalfWidth;
 	float h = m_Desc.m_HalfHeight;
 	float minW = m_Desc.m_HalfWidth - m_Desc.m_HalfWidth * 0.125f;
