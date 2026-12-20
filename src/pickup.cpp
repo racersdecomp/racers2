@@ -4,7 +4,7 @@
 #include "pickup.h"
 
 #include "descinit.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 
 // Static initialisers: 0x481030 (2 pi, maths.h), 0x481050 and 0x481210 (the descriptions below).
 

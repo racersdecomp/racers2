@@ -5,7 +5,7 @@
 #include "descinit.h"
 #include "maths.h"
 #include "soundmanager.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "aicontroller.h"
 
 // Static initialisers of this unit: 0x43ddd0/0x43dde0 (2 pi, from maths.h), 0x43ddf0/0x43de00

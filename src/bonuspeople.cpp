@@ -5,7 +5,7 @@
 #include "scripttrigger.h"
 
 #include "maths.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "model.h"
 #include "soundmanager.h"
 #include "cutscene.h"

@@ -25,7 +25,7 @@
 #include "racemanager.h"
 #include "mathmacros.h"
 #include "random.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "gameflow.h"
 #include "soundmanager.h"
 #include "gamemanager.h"
