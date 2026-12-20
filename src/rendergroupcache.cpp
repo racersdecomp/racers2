@@ -456,7 +456,7 @@ inline cMaterial::cMaterial()
 	ReferenceCount = 0;
 }
 
-inline sModelTextureEntry::sModelTextureEntry()
+inline cTextureBind::cTextureBind()
 {
 	m_pObject = 0;
 	m_Refs = 0;
@@ -488,11 +488,11 @@ int cRenderer::InitialiseGeneric()
 
 	pMaterials = new cMaterial[0x7d];
 
-	pBaseTextures = new sModelTextureEntry[0x340];
+	pBaseTextures = new cTextureBind[0x340];
 
 	pMultiFrameTextures = new cMultiFrameTexture[0x20];
 
-	pAnimatedTextures = (sModelTextureEntry**) AllocateList(0x80, "Animated textures");
+	pAnimatedTextures = (cTextureBind**) AllocateList(0x80, "Animated textures");
 	pAnimatedMaterials = (cMaterial**) AllocateList(0x80, "Animated materials");
 	pMaterialAnimators = (sMaterialHook*) AllocateList(0x180, "Material animators");
 	NumMaterialAnimators = 0;
