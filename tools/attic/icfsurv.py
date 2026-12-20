@@ -17,22 +17,28 @@ Rule (black-box toys and real-object links, build/scratch-lay10; notes/layout_ru
      maximum wins on ties). Checksum and name play no part.
   3. Walking the sorted list, the first member of each identical group is the survivor; the rest fold into it, and
      /VERBOSE lists the group in that sorted order.
+The quicksort is the `qsort` of the MSVCRT that LINK.EXE runs on (op286): the partition above is Windows 11's. The
+2001-era one (VC98/CRT/SRC/QSORT.C; tools/oldlink.py) swaps the plain middle element to the front instead. --crt
+picks the algorithm; `old` also relinks with the private linker, so model and link always agree.
 So the survivor depends on the size, relocation count and position of EVERY code section of the image.
 A `??_E` vector deleting destructor is a weak alias of `??_G`; /VERBOSE names it from the aliasing object.
 
 usage:
-  icfsurv.py [--build DIR] [--report]    relinks the build's objects with /VERBOSE (same options), reads the
+  icfsurv.py [--build DIR] [--report] [--crt old|new]    relinks the build's objects with /VERBOSE (same options), reads the
         population (dumpbin; library members extracted with lib), predicts every fold group (survivor and full
         member order) and compares with the linker's own "Selected symbol" lines.
   icfsurv.py --selftest                  checks the sort model and the population rules on recorded cases.
 Outputs go to <build>/icfsurv/ (survivors.tsv: group, predicted, actual, members, ok)."""
 import argparse
+import glob
+import json
 import os
 import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # tools/
 ENV = dict(os.environ, MSYS2_ARG_CONV_EXCL='*')
 
 
@@ -48,7 +54,43 @@ def _selsort(a, lo, hi, key):
         hi -= 1
 
 
-def sort_model(items, key, cutoff=8):
+CRT = 'new'      # which qsort sort_model follows by default: 'new' (Windows 11) or 'old' (2001)
+
+
+def sort_old(items, key, cutoff=8):
+    """VC98/CRT/SRC/QSORT.C: the middle element is swapped to lo and is the pivot"""
+    a = list(items)
+    stack = [(0, len(a) - 1)]
+    while stack:
+        lo, hi = stack.pop()
+        if hi <= lo:
+            continue
+        if hi - lo + 1 <= cutoff:
+            _selsort(a, lo, hi, key)
+            continue
+        mid = lo + (hi - lo + 1) // 2
+        a[mid], a[lo] = a[lo], a[mid]
+        p = key(a[lo])
+        lg, hg = lo, hi + 1
+        while True:
+            lg += 1
+            while lg <= hi and key(a[lg]) <= p:
+                lg += 1
+            hg -= 1
+            while hg > lo and key(a[hg]) >= p:
+                hg -= 1
+            if hg < lg:
+                break
+            a[lg], a[hg] = a[hg], a[lg]
+        a[lo], a[hg] = a[hg], a[lo]
+        stack.append((lo, hg - 1))
+        stack.append((lg, hi))
+    return a
+
+
+def sort_model(items, key, cutoff=8, crt=None):
+    if (crt or CRT) == 'old':
+        return sort_old(items, key, cutoff)
     a = list(items)
     stack = [(0, len(a) - 1)]
     while stack:
@@ -157,6 +199,12 @@ def population(objects, thunks=None):
 # sort model: (sizes [, nrel] of the function COMDATs in link order, last = main; letters = identical groups,
 # '.' = unique) -> /VERBOSE order of each group, as indices into the list.  Toys in build/scratch-lay10
 # (d1.jsonl: sizes; d2.jsonl: equal sizes, relocation counts 0 / 2).
+# (keys in list order, order with the old sort, order with the new one): model output, recorded after it equalled the
+# 163 import slots of two real links for each MSVCRT (op286)
+OLDTOY = ([0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+          [19, 1, 2, 21, 20, 0, 18, 17, 16, 15, 14, 12, 23, 13, 22, 24, 8, 9, 5, 4, 3, 10, 7, 11, 6],
+          [0, 1, 2, 15, 16, 21, 20, 19, 18, 17, 14, 12, 13, 23, 22, 24, 10, 9, 8, 7, 6, 5, 4, 3, 11])
+
 SELFTEST = [
     ('S|S', [(0x20, 'a'), (0x20, 'a'), (0x10, '.')], [[1, 0]]),
     ('S|S|S|S', [(0x20, 'a')] * 4 + [(0x10, '.')], [[2, 3, 1, 0]]),
@@ -195,6 +243,12 @@ POPTEST = [
 
 def selftest():
     bad = 0
+    # recorded: the import slots LINK gave 20 equal-DLL runs' members on the old msvcrt (toy list, DLL ids as keys)
+    for crt, exp in (('old', OLDTOY[1]), ('new', OLDTOY[2])):
+        got = sort_model(list(range(len(OLDTOY[0]))), key=lambda i: OLDTOY[0][i], crt=crt)
+        if got != exp:
+            bad += 1
+            print('FAIL sort', crt, got)
     for case in SELFTEST:
         name, spec, exp = case
         items = [(i, s[0], s[2] if len(s) > 2 else 0) for i, s in enumerate(spec)]
@@ -208,7 +262,7 @@ def selftest():
         if got != exp:
             bad += 1
             print('FAIL', name, 'got', got, 'expected', exp)
-    n = len(SELFTEST) + len(POPTEST)
+    n = len(SELFTEST) + len(POPTEST) + 2
     print('selftest: %d/%d OK' % (n - bad, n))
     return 1 if bad else 0
 
@@ -216,23 +270,38 @@ def selftest():
 # ---------------------------------------------------------------- real build
 
 def relink(bd, out, objs=None):
-    """objs: optional replacement object list (paths relative to bd) for the response file"""
-    mk = open(os.path.join(bd, 'CMakeFiles', 'lr2.dir', 'build.make'), errors='replace').read()
-    m = re.search(r'LINK\.EXE /nologo @(\S+objects1\.rsp) @<<\s*\n(.*?)\n<<', mk, re.S)
-    rsp = m.group(1).replace('\\', '/')
-    if objs is not None:
-        rsp2 = out + '/objects.rsp'
-        open(rsp2, 'w').write('\n'.join(objs) + '\n')
-        rsp = os.path.relpath(rsp2, bd).replace('\\', '/')
-    args = [x.replace('\\', '/') for x in m.group(2).split()]
-    keep = [x for x in args if not re.match(r'(?i)/(out|implib|pdb|map)\b', x)]
-    cmd = ['link', '/nologo', '@' + rsp] + keep + ['/out:' + out + '/v.exe', '/pdb:' + out + '/v.pdb',
-                                                  '/MAP:' + out + '/v.map', '/verbose']
-    r = subprocess.run(cmd, cwd=bd, capture_output=True, text=True, env=ENV, errors='replace')
+    """relink as the build does (tools/liblink.py: command-line objects + strmbase.lib + engine.lib) with /VERBOSE.
+    objs: optional replacement list of the command-line objects (paths relative to bd)"""
+    saved = json.load(open(os.path.join(bd, 'liblink_cmd.json')))
+    built = [x.strip('"') for x in open(os.path.join(bd, 'liblink_objects.rsp')).read().split()]
+    libs = [x for x in built if x.lower().endswith('.lib')]      # unless liblink.py --after placed them further back
+    if objs is None:
+        objs = built
+    objs = [o for o in objs if o.lower().endswith('.obj')]
+    rsp = out + '/objects.rsp'
+    open(rsp, 'w').write('\n'.join('"%s"' % o for o in objs) + '\n')
+    keep = [x for x in saved['args'] if not re.match(r'(?i)[/-](out|implib|pdb|map)(:|$)', x) and not x.startswith('@')]
+    link = saved['link']
+    if CRT == 'old':
+        import oldlink
+        link = os.path.join(oldlink.prepare(os.path.dirname(link), os.path.join(bd, 'oldlink')), 'LINK.EXE')
+    cmd = [link, '/nologo', '@' + rsp] + libs + keep + ['/out:' + out + '/v.exe', '/pdb:' + out + '/v.pdb',
+                                                 '/MAP:' + out + '/v.map', '/verbose']
+    env = dict(ENV, LIB=saved['LIB'], PATH=os.path.dirname(link) + os.pathsep + saved['PATH'])
+    r = subprocess.run(cmd, cwd=bd, capture_output=True, text=True, env=env, errors='replace')
     if r.returncode:
         sys.exit('relink failed: ' + r.stdout[-2000:])
-    objs = open(os.path.join(bd, rsp)).read().split()
     return objs, r.stdout
+
+
+def own_libs(bd):
+    """lower-case 'lib(member)' -> object path, for the static libraries tools/liblink.py makes from build objects"""
+    d = {}
+    for rsp in glob.glob(os.path.join(bd, '*.lib.rsp')):
+        for o in open(rsp).read().split():
+            o = o.strip('"')
+            d[('%s(%s)' % (os.path.basename(rsp)[:-4], os.path.basename(o))).lower()] = os.path.join(bd, o)
+    return d
 
 
 def parse_verbose(txt):
@@ -400,7 +469,10 @@ def analyze(bd, out, objs=None):
     objpaths = [os.path.normcase(os.path.normpath(os.path.join(bd, o))) for o in objs]
     order = [(p, os.path.basename(o).lower()) for p, o in zip(objpaths, objs)]
     extracted = {}
-    for pth, tag in libmembers(loaded, out):
+    own = own_libs(bd)
+    for tag, pth in own.items():
+        extracted[tag] = [os.path.normcase(os.path.normpath(pth))]
+    for pth, tag in libmembers([x for x in loaded if libtag(*x) not in own], out):
         extracted.setdefault(tag.lower(), []).append(os.path.normcase(os.path.normpath(pth)))
     thunks = {}
     pulled = set()
@@ -458,12 +530,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', default=os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--crt', choices=('old', 'new'), default='new', help='qsort of the MSVCRT the linker runs on')
     ap.add_argument('--report', action='store_true', help='print every mispredicted group')
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    global CRT
+    CRT = a.crt
     bd = os.path.abspath(a.build)
-    R = analyze(bd, os.path.join(bd, 'icfsurv'))
+    R = analyze(bd, os.path.join(bd, 'icfsurv' if CRT == 'new' else 'icfsurv_old'))
     items, rows, objpaths, extracted, thunks = R['items'], R['rows'], R['objpaths'], R['extracted'], R['thunks']
     sc = [x for x in rows if x[3]]
     print('population: %d code sections (%d objects, %d library members, %d COMDAT import thunks, %d funclets); '

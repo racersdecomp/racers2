@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Link wrapper: link the engine side from static libraries, as the original was built (op203, LIB-LINK).
 
+  python tools/liblink.py --nodebug BUILD_DIR     relink the last link of BUILD_DIR without /debug (see below)
   python tools/liblink.py [--libs NAME=FIRST_OBJ ...] [--last LAST_CMD_OBJ] -- LINK.EXE <link arguments>
 
 CMakeLists.txt puts this in front of the exe's link command (RULE_LAUNCH_LINK) for full builds. The objects of the
@@ -21,7 +22,12 @@ After a successful link the map's "<lib>:" prefixes of these libraries are remov
 tools that read LEGORacers2.map keep seeing game objects by their object names; the unedited map is kept as
 LEGORacers2.map.lib. When LAST_CMD_OBJ or a library's first object is missing (LR2_ONLY subset builds) the command
 runs unchanged.
+
+--nodebug: the original was linked without /debug. Every link leaves its final arguments in BUILD_DIR/liblink_cmd.json;
+this mode repeats it minus /debug and /pdb into BUILD_DIR/nodebug/LEGORacers2.exe (+ .map) when that file is missing or
+older than the normal exe. Only tools/exe_score.py reads it: reccmp, the dashboard and every gate use the /debug exe.
 """
+import json
 import os
 import re
 import shlex
@@ -40,6 +46,10 @@ def unq(t):
 
 def main():
     argv = sys.argv[1:]
+    if argv[:1] == ['--nodebug'] and len(argv) == 2:
+        out = link_nodebug(os.path.abspath(argv[1]))
+        print(out or 'liblink.py: no saved link command (build first)')
+        return 0 if out else 1
     if '--' not in argv:
         sys.exit('liblink.py: missing -- before the link command')
     k = argv.index('--')
@@ -103,7 +113,7 @@ def main():
     rsp = 'liblink_objects.rsp'
     with open(rsp, 'w') as f:
         f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + libfiles) + '\n')
-    env = None
+    env, stock = None, link
     if os.environ.get('LR2_OLDLINK', '1') != '0':
         import oldlink
         bindir = oldlink.prepare(os.path.dirname(link), os.path.abspath('oldlink'))
@@ -112,8 +122,44 @@ def main():
     new = [link] + ['@' + rsp if r is None else r for r in rest]
     rc = subprocess.call(new, env=env)
     if rc == 0:
+        save_cmd(new, stock)
         strip_map(new, [n for n, _ in libs])
     return rc
+
+
+def save_cmd(cmd, stock):
+    """cmd with nmake's temporary response file written out (it is deleted after the link), for --nodebug; `link` is
+    the toolchain's own LINK.EXE (stock), `bin` the directory of the one that ran"""
+    args = []
+    for t in cmd[1:]:
+        if t.startswith('@') and t != '@liblink_objects.rsp':
+            args.extend(unq(x) for x in rsp_tokens(t[1:]))
+        else:
+            args.append(unq(t))
+    with open('liblink_cmd.json', 'w') as f:
+        json.dump({'link': stock, 'bin': os.path.dirname(cmd[0]), 'args': args, 'LIB': os.environ.get('LIB', ''), 'PATH': os.environ.get('PATH', '')}, f,
+                  indent=1)
+
+
+def link_nodebug(bdir):
+    """-> path of the exe linked without /debug (relinked when stale); None when bdir has no saved link command"""
+    saved, exe = os.path.join(bdir, 'liblink_cmd.json'), os.path.join(bdir, 'LEGORacers2.exe')
+    out = os.path.join(bdir, 'nodebug', 'LEGORacers2.exe')
+    if not os.path.exists(saved) or not os.path.exists(exe):
+        return None
+    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(exe):
+        return out
+    c = json.load(open(saved))
+    drop = re.compile(r'(?i)[/-](debug|pdb|out|implib|map)(:|$)')
+    args = [t for t in c['args'] if not drop.match(t)]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    args += ['/out:nodebug/LEGORacers2.exe', '/implib:nodebug/LEGORacers2.lib', '/map:nodebug/LEGORacers2.map']
+    r = subprocess.run([os.path.join(c['bin'], 'LINK.EXE')] + args, cwd=bdir,
+                       env=dict(os.environ, LIB=c['LIB'], PATH=c['bin'] + os.pathsep + c['PATH']),
+                       capture_output=True, text=True, errors='replace')
+    if r.returncode:
+        raise RuntimeError('liblink.py: link without /debug failed\n' + r.stdout[-1500:] + r.stderr[-500:])
+    return out
 
 
 def strip_map(cmd, names):
