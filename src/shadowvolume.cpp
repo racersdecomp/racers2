@@ -55,13 +55,6 @@ inline int GetGroupCount(cModel* p_model, int p_type)
 	return group != 0 ? group->NumRenderGroups : 0;
 }
 
-// Whether two points coincide (each component within 0.0001).
-inline int VectorsCoincide(const Vector& p_a, const Vector& p_b)
-{
-	return AbsBits(p_a.x - p_b.x) <= 0.0001f && AbsBits(p_a.y - p_b.y) <= 0.0001f
-		&& AbsBits(p_a.z - p_b.z) <= 0.0001f;
-}
-
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
 // its group 2 (or 1), or only counts a user when the model already has it. p_texture is the
 // shadow texture name, 0 = the renderer's default shadow texture.
@@ -173,7 +166,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			if (retry == 0) {
 				for (i = 0; i < numVerts; i++) {
 					for (j = i + 1; j < numVerts; j++) {
-						if (VectorsCoincide(vectors[j], vectors[i])) {
+						if (vectors[i] == vectors[j]) {
 							for (k = 0; k < numFaces; k++) {
 								for (int c = 0; c < 3; c++) {
 									if (faces[k].m_idx[c] == j) {
@@ -206,9 +199,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 							}
 
 							if (a == 3) {
-								v1 = &faces[i].m_normal;
-								v2 = &faces[j].m_normal;
-								if (v1->Dot(*v2) > 0.0f) {
+								if (faces[i].m_normal.Dot(faces[j].m_normal) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}
@@ -264,7 +255,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		// Remove the edges whose faces all lie in one plane.
 		for (i = 0; i < numEdges; i++) {
 			for (k = 1; k < edges[i].m_count; k++) {
-				if (!VectorsCoincide(faces[edges[i].m_faces[k]].m_normal, faces[edges[i].m_faces[0]].m_normal)) {
+				if (faces[edges[i].m_faces[0]].m_normal != faces[edges[i].m_faces[k]].m_normal) {
 					break;
 				}
 			}
@@ -292,7 +283,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 				if (retry == 1) {
 					int index;
 					for (j = 0; j < kept; j++) {
-						if (i != j && VectorsCoincide(faces[j].m_normal, faces[i].m_normal)) {
+						if (i != j && faces[i].m_normal == faces[j].m_normal) {
 							break;
 						}
 					}
