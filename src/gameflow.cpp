@@ -1,6 +1,6 @@
-// UNIT-COUNT-PAD: 36 symbols; the file-context tie (G10) of StartFrontEnd 0x4297d0, which only moves with symbols added
+// UNIT-COUNT-PAD: 26 symbols; the file-context tie (G10) of StartFrontEnd 0x4297d0, which only moves with symbols added
 // before the headers (tools/header_pads.tsv). SetRaceData 0x428650 depends on the same count.
-extern int g_tempGameFlowPad0, g_tempGameFlowPad1, g_tempGameFlowPad2, g_tempGameFlowPad3, g_tempGameFlowPad4, g_tempGameFlowPad5, g_tempGameFlowPad6, g_tempGameFlowPad7, g_tempGameFlowPad8, g_tempGameFlowPad9, g_tempGameFlowPad10, g_tempGameFlowPad11, g_tempGameFlowPad12, g_tempGameFlowPad13, g_tempGameFlowPad14, g_tempGameFlowPad15, g_tempGameFlowPad16, g_tempGameFlowPad17, g_tempGameFlowPad18, g_tempGameFlowPad19, g_tempGameFlowPad20, g_tempGameFlowPad21, g_tempGameFlowPad22, g_tempGameFlowPad23, g_tempGameFlowPad24, g_tempGameFlowPad25, g_tempGameFlowPad26, g_tempGameFlowPad27, g_tempGameFlowPad28, g_tempGameFlowPad29, g_tempGameFlowPad30, g_tempGameFlowPad31, g_tempGameFlowPad32, g_tempGameFlowPad33, g_tempGameFlowPad34, g_tempGameFlowPad35;
+extern int g_tempGameFlowPad0, g_tempGameFlowPad1, g_tempGameFlowPad2, g_tempGameFlowPad3, g_tempGameFlowPad4, g_tempGameFlowPad5, g_tempGameFlowPad6, g_tempGameFlowPad7, g_tempGameFlowPad8, g_tempGameFlowPad9, g_tempGameFlowPad10, g_tempGameFlowPad11, g_tempGameFlowPad12, g_tempGameFlowPad13, g_tempGameFlowPad14, g_tempGameFlowPad15, g_tempGameFlowPad16, g_tempGameFlowPad17, g_tempGameFlowPad18, g_tempGameFlowPad19, g_tempGameFlowPad20, g_tempGameFlowPad21, g_tempGameFlowPad22, g_tempGameFlowPad23, g_tempGameFlowPad24, g_tempGameFlowPad25;
 
 #include "speedconv.h"
 #include "display.h"

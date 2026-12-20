@@ -1230,28 +1230,19 @@ const float g_unk0x530750 = 0.2f;
 
 
 // The chase offset of the arrow in front of the camera for the three camera settings.
-static inline void ChaseOffset(Vector* p_offset, eViewportSetup p_setting)
+static inline void ChaseOffset(Vector& p_offset, eViewportSetup p_setting)
 {
 	switch (p_setting) {
 	case tViewportVertical:
-		*p_offset = CPArrowCamOffsetVertical;
+		p_offset = CPArrowCamOffsetVertical;
 		break;
 	case tViewportHorizontal:
-		*p_offset = CPArrowCamOffsetHorizontal;
+		p_offset = CPArrowCamOffsetHorizontal;
 		break;
 	case tViewportSingle:
-		*p_offset = CPArrowCamOffsetSingle;
+		p_offset = CPArrowCamOffsetSingle;
 		break;
 	}
-}
-
-// Whether a cheat is switched on. UNSURE-NAME: PS2 shows an inline with two returns at every test here.
-static inline int CheatOn(const cLegoCheatDetector* p_d, int p_c)
-{
-	if (p_d->m_CheatsActivated & (1 << p_c)) {
-		return 1;
-	}
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4310a0
@@ -1259,7 +1250,7 @@ void cHUD::UpdateCPArrow(float p_time)
 {
 	Matrix camMatrix;
 	Vector camPos;
-	if (CheatOn(gTheGameManager.pSecondaryManager->m_pCheatDetector, tLegoCheatTopDown)) {
+	if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
 		camMatrix = *pRacer->GetCurrentMobile()->GetMatrix();
 		camPos = *pRacer->GetCurrentMobile()->GetPos();
 	}
@@ -1322,20 +1313,19 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (gTheGameManager.GameState == tGSRace && gTheGameManager.pRaceManager->m_State != tRaceManagerStateRacing) {
 		wanted = tHUDArrowAtCar;
 	}
-	else if (CheatOn(gTheGameManager.pSecondaryManager->m_pCheatDetector, tLegoCheatTopDown)) {
+	else if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
 		wanted = tHUDArrowAtCar;
 	}
 	else if (dist > 100.0f) {
 		wanted = tHUDArrowAtCar;
 	}
 	else {
-		view.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
+		camMatrix.Column(2, view);
 		float limit;
 		float alignment;
 		if (dist < threshold) {
 			limit = 0.0f;
-			Vector axis;
-			axis.Set(targetMatrix.m[0][2], targetMatrix.m[1][2], targetMatrix.m[2][2]);
+			Vector axis(targetMatrix.m[0][2], targetMatrix.m[1][2], targetMatrix.m[2][2]);
 			if (delta.Dot(axis) < 0.0f) {
 				axis.x = -axis.x;
 				axis.y = -axis.y;
@@ -1376,9 +1366,10 @@ void cHUD::UpdateCPArrow(float p_time)
 	int state = ArrowMode;
 	if (state == tHUDArrowAtCar) {
 		bobSize = g_unk0x53074c;
-		ChaseOffset(&arrowPos, gpRaceData->ViewportSetup);
-		if (CheatOn(gTheGameManager.pSecondaryManager->m_pCheatDetector, tLegoCheatTopDown)) {
-			arrowPos.Set(camMatrix.m[0][2], 0.0f, camMatrix.m[2][2]);
+		ChaseOffset(arrowPos, gpRaceData->ViewportSetup);
+		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
+			camMatrix.Column(2, arrowPos);
+			arrowPos.y = 0.0f;
 			if (gpRaceData->GameType == tGameTypeSplitScreen) {
 				arrowPos *= 12.0f;
 			}
@@ -1392,11 +1383,11 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos += camPos;
 		}
 
-		if (CheatOn(gTheGameManager.pSecondaryManager->m_pCheatDetector, tLegoCheatTopDown)) {
+		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
 			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
-			up.Set(camMatrix.m[0][1], camMatrix.m[1][1], camMatrix.m[2][1]);
+			camMatrix.Column(1, up);
 		}
 		float along = up.Dot(delta);
 		Vector offset = up;
@@ -1407,7 +1398,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			forward.Normalise();
 		}
 		else {
-			forward.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
+			camMatrix.Column(2, forward);
 		}
 		right.Cross(up, forward);
 	}
@@ -1423,7 +1414,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos.y = arrowPos.y + targetPos.y;
 			arrowPos.z = arrowPos.z + targetPos.z;
 		}
-		up.Set(camMatrix.m[0][2], camMatrix.m[1][2], camMatrix.m[2][2]);
+		camMatrix.Column(2, up);
 		up.y = 0.0f;
 		if (up.GetLengthSquared() > 0.001f) {
 			up.Normalise();
@@ -1448,7 +1439,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view += goal;
 		}
 		else {
-			ChaseOffset(&view, gpRaceData->ViewportSetup);
+			ChaseOffset(view, gpRaceData->ViewportSetup);
 			view *= camMatrix;
 			view += camPos;
 		}
@@ -1497,11 +1488,8 @@ void cHUD::UpdateCPArrow(float p_time)
 	Quaternion current = *pCPArrow->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
-		Vector offset;
-		offset.x = 0.0f;
-		offset.y = 0.0f;
 		ArrowTimer = g_unk0x530748 * p_time + ArrowTimer;
-		offset.z = sinf(ArrowTimer) * bobSize;
+		Vector offset(0.0f, 0.0f, sinf(ArrowTimer) * bobSize);
 		Matrix bobMatrix;
 		bobMatrix = rotation;
 		offset *= bobMatrix;
