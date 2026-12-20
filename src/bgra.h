@@ -37,7 +37,7 @@ public:
 	// inlined: an implicit conversion in an argument list with other arguments already pushed calls it out of line
 	// (explosion Initiate, bonus pickup). Its one out-of-line copy follows its first caller,
 	// cExplosionManager::Initiate. The original's D3D vertex ctors (display 0x4df260 / 0x4e00d0) also call it out
-	// of line, ours inline it (their nested budgets, ~330 / ~125 IL, exceed its ~70): open (notes/workers/exc1.md).
+	// of line, ours inline it (their nested budgets, ~330 / ~125 IL, exceed its ~70): open.
 	// FUNCTION: LEGORACERS2 0x474280
 	cBGRA(int p_packed)
 		: Blue(p_packed & 0xff), Green((p_packed >> 8) & 0xff), Red((p_packed >> 16) & 0xff),
@@ -57,8 +57,8 @@ public:
 	// From a cRGBA, out of line (0x4403d0, legobrick.cpp; the collision spark colour of 0x4403f0). The three collision
 	// callbacks pass the surface's cRGBA straight to the by-value cBGRA parameter: the IMPLICIT conversion builds it
 	// in place in the argument slot (reserve a dword, mov ecx, esp, call). An explicit cBGRA(x) temporary is built in
-	// a local and copied instead (op175: 52-57%). PS2 has no distinct colour type there (cBGRA::operator*= and
-	// MakeDustParticle(const Vector&, const cBGRA&, ...) in all three callbacks; op176).
+	// a local and copied instead. PS2 has no distinct colour type there (cBGRA::operator*= and
+	// MakeDustParticle(const Vector&, const cBGRA&, ...) in all three callbacks).
 	cBGRA(const cRGBA& p_colour);
 
 	// From a cRGBA (sea / waterfall / steam point description colour).

@@ -150,7 +150,7 @@ public:
 		PathedMobile = on;
 	}
 	sPhysicalSurfaceProps* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
-	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested (op126)
+	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested
 	void LinkToParentPhysics(cAtomPhysics* p_other, int p_flag);
 	void TryToSleep();
 	void GetRelativeAttachedPos(Vector& p_out);

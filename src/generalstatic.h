@@ -6,7 +6,7 @@
 // PS2 sInitGeneralStatic (cGeneralStatic::cGeneralStatic(eObjType, sInitGeneralStatic*) [0x4a3cd0 HIGH]): head, placement
 // and the model file name. No PS2 DWARF layout: the head is the sInitCObject base by the sInitAmbientLight DWARF pattern
 // (like sObjectDesc, sInitGeneralMobile). Also the description type of the cGeneralStatic subclasses until each gets its
-// PS2 sInitX (init/desc block D6). Moved from carbuilderwheel.h; its reader twin sObjectDescModel is gone (op143). The model is raw
+// PS2 sInitX (init/desc block D6). The model is raw
 // storage: the wheel-peg sites (0x46a2e0, 0x4011b0) build it with no model and set it per wheel, and neither the PC nor
 // the PS2 code runs an sFileName default constructor there (lint3).
 // SIZE 0xdc

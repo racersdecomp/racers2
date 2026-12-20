@@ -50,8 +50,8 @@ void GetSmallerName(char* p_out, const char* p_path);
 // Character database (PS2 cBodypartManager, Minifig Bodyparts.cpp). The base is a cObject (0x58 bytes); slot 4 is
 // the loader. Its constructor is inline (PS2 has no out-of-line copy) and is expanded in 0x407250. The eight list
 // file names are separate members initialised in the init list: VC6 stores the vptr after the member initialisers
-// and before the body, which is where the original stores it (after the eight copies; op68 probe
-// build/scratch-op68/vp.cpp: body copies put the vptr first, one struct member gives one block copy).
+// and before the body, which is where the original stores it (after the eight copies;
+// body copies put the vptr first, one struct member gives one block copy).
 // SIZE 0x49c
 // VTABLE: LEGORACERS2 0x52f584
 class cBodypartManager : public cObject {
@@ -66,7 +66,7 @@ public:
 	void InitialiseObject(); // slot 4: 0x44cd00, load the eight lists
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; }          // slot 5: 0x403910
-	void ShutDownObject(); // slot 7, 0x4ba270 (shared jmp thunk; PS2 body, op126 F)
+	void ShutDownObject(); // slot 7, 0x4ba270 (shared jmp thunk; PS2 body)
 	int UpdateObject(float p_time); // slot 6: 0x4047a0
 	// PS2 multidef: emitted with the vtable in the Game Manager unit.
 	// FUNCTION: LEGORACERS2 0x407f30

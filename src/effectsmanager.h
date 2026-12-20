@@ -34,7 +34,7 @@ public:
 	float m_Strength;     // 0x30 5.0
 	float m_Swirl;     // 0x34 0.5
 	float m_TimeBeforeChange;        // 0x38 time to the next gust
-	void SetWindSwirl(float p_swirl); // PS2, unreferenced (no PC code) (hdr29)
+	void SetWindSwirl(float p_swirl); // PS2, unreferenced (no PC code)
 };
 
 // Unit 0x47a9c0: the star effect (cEffectSparkles, starfx.h). Constructed inline by the effects manager.
@@ -113,7 +113,7 @@ public:
 	int HotFragmentsTexture;          // 0xc4 snowflake texture
 	cModel* pRockModel;      // 0xc8 the rock model
 	int RockMapped;          // 0xcc set once the terrain's sound id has been applied
-	void AddToList(sFxPool* p_list); // PS2, unreferenced (no PC code) (hdr29)
+	void AddToList(sFxPool* p_list); // PS2, unreferenced (no PC code)
 };
 
 // No vtable: cEffectCameraShaker (unk0x684.h), unit 0x46fab0.
@@ -161,8 +161,7 @@ class cEffectFlameTrails;
 class cEffectDustPuffs;
 class cEffectFlares;
 
-// PS2 sInitEffectsManager (cEffectsManager::cEffectsManager(sInitEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitEffectsManager (cEffectsManager::cEffectsManager(sInitEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitEffectsManager : public sInitCObject {
 	sInitEffectsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

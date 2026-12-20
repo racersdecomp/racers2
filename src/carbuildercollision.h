@@ -52,11 +52,11 @@ public:
 	int m_Count;                              // 0x08
 	sBrickCollisionHeader* m_Headers[0x200];  // 0x0c
 	unsigned char* m_Cells[0x200];            // 0x80c
-	void ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max); // PS2, unreferenced (no PC code) (hdr29)
-	void SaveBlockCollisionData(int p_brick); // PS2, unreferenced (no PC code) (hdr29)
-	void GetGridPosFromModelPos(int p_brick, int p_rot, const Vector& p_pos, sBCDGridVector& p_cell); // PS2, unreferenced (no PC code) (hdr29)
-	void ClearVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell); // PS2, unreferenced (no PC code) (hdr29)
-	void SetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell, unsigned char p_flags); // PS2, unreferenced (no PC code) (hdr29)
+	void ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max); // PS2, unreferenced (no PC code)
+	void SaveBlockCollisionData(int p_brick); // PS2, unreferenced (no PC code)
+	void GetGridPosFromModelPos(int p_brick, int p_rot, const Vector& p_pos, sBCDGridVector& p_cell); // PS2, unreferenced (no PC code)
+	void ClearVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell); // PS2, unreferenced (no PC code)
+	void SetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell, unsigned char p_flags); // PS2, unreferenced (no PC code)
 };
 
 #endif // CARBUILDERCOLLISION_H

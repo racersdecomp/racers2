@@ -69,8 +69,7 @@ extern const float g_menuTabTextScale;
 struct sLegoControllerMappings;
 struct sBrickCreationWrapper;
 
-// PS2 sInitMenuManager (cMenuManager::cMenuManager(sInitMenuManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitMenuManager (cMenuManager::cMenuManager(sInitMenuManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitMenuManager : public sInitCObject {
 	sInitMenuManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };

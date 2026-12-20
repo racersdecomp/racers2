@@ -67,7 +67,7 @@ sGameData* gpGameData = &gTheGameManager.GameData;
 // GLOBAL: LEGORACERS2 0x53e3c0
 sRaceData* gpRaceData = &gTheGameManager.RaceData;
 
-// The unit's initialised data is laid out in declaration order (notes/vc6_data_order.md): the language file
+// The unit's initialised data is laid out in declaration order: the language file
 // extensions follow the two pointers, and the registry key / value names follow them as char arrays (two keys
 // and "Config" are unreferenced; a pooled literal would sit among the functions' strings and would be shared).
 // GLOBAL: LEGORACERS2 0x53e3c4

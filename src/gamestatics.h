@@ -7,7 +7,7 @@
 // gets its own copies and, in this order, three start-up initialisers: the String24 constructor of NoName and
 // the two divisions.
 // - NoName, MF_IntoRunTime and MF_IntoRunBlend are the PS2 names: three local data symbols repeated in exactly
-//   the 67 files whose PC units carry these initialisers (notes/header_reconstruction.md 1.1).
+//   the 67 files whose PC units carry these initialisers.
 // - MF_IntoRunTime is not const: the PC copies live in .data (PS2 .sdata).
 // - The 0.25 pair has no PS2 symbol (Metrowerks folded it, so it was const). Its readers are cLegoMiniFig's
 //   builder-mode functions. The names MF_BuilderAnimTime / MF_BuilderAnimBlend are UNVERIFIED; the inverse's
