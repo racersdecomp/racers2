@@ -838,14 +838,12 @@ struct sLcDefaultHeader : public sInitCObject {
 };
 
 // The handling values are a function-local static (its atexit stub needs no destructor: STATIC-ATEXIT).
-// match-only (UNSURE-TYPE): the wrapper type NAME is a .bss key fit; its real name is not identified (son313, device audit #2).
-// Window: the static's key must hash to a bucket in 06c < b < 360 (between LegoCarInit and WheelIniter in the original's
-// address order, with the unit's other keys as they are now). scHandling = 143 fits; plain Vector (02d), sVec3 (009) and
-// sHandling (030) do not, and a plain Vector static moves the data layout.
-// No empty destructor is needed (STATIC-ATEXIT): removing it changed no byte (full cmp.sh identical, datacheck 0 mismatches).
-// PS2 evidence: the sInitLegoCar ctor is inlined (the map has only cLegoCar::cLegoCar(sInitLegoCar*)); the PS2 static
-// DefaultHandling$3071 is 12 bytes with an init guard (dynamic init of 3 floats) but no PS2 symbol or DWARF type names it.
-// Candidate not tried: a real handling-vector type name once one is evidenced.
+// match-only (UNSURE-TYPE): wrapper type; the real type name is not identified (son313, son394).
+// .bss order test (I184, `staticorder.py types`): the unit's other non-guard statics are all in the original's order and
+// leave this static's key a bucket in 1fd < b < 27d (between LegoCarInit and Filename8). NO form tried fits:
+// scHandling 336, struct Vector 0a2 (written `U4@`, a back-reference, since Vector is in the signature), class Vector 0d9.
+// Plain struct Vector builds with 0 rows changed and datacheck clean; it is rejected on this order only.
+// PS2: DefaultHandling$3071 is 12 bytes, dynamically initialised from 3 floats; no symbol names its type.
 // SIZE 0x0c
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)

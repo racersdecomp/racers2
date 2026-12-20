@@ -235,6 +235,31 @@ def pair_orders(keys):
     return ok, len(b) * (len(b) - 1) // 2
 
 
+def key_names(prefix):
+    """The names of a local static's key in first-appearance order: what a back-reference digit points at."""
+    m = re.match(r'\?([$\w]+)@\?(?:\d|[A-P]+@)\?\?([$\w]+)@((?:[A-Za-z_]\w*@)*)@(.*)$', prefix)
+    if not m:
+        return []
+    names = [m.group(1), m.group(2)] + m.group(3).split('@')[:-1]
+    names += re.findall(r'[UVT]([A-Za-z_]\w*)@', m.group(4))
+    return list(dict.fromkeys(names))[:10]
+
+
+def retype(key, old, kind, new):
+    """key with its static type `old` written as `new`; a name already in the key becomes a back-reference."""
+    at = key.rfind('@4')
+    m = re.match(r'@4[UV](\d|[A-Za-z_]\w*@)(@[AB])$', key[at:])
+    if not m:
+        return key
+    names = key_names(key[:at])
+    cur = m.group(1)
+    cur = names[int(cur)] if cur.isdigit() and int(cur) < len(names) else cur.rstrip('@')
+    if cur != old:
+        return key
+    code = str(names.index(new)) if new in names else new + '@'
+    return key[:at] + '@4' + (kind or 'U') + code + m.group(2)
+
+
 def types_test(build, pairs_file, unit, args, verbose=False):
     rows = layout(build, pairs_file).get(unit)
     if not rows:
@@ -266,8 +291,7 @@ def types_test(build, pairs_file, unit, args, verbose=False):
         ks = keys
         if old:
             kind, _, name = new.rpartition(':')
-            pat = re.compile(r'@4[UV]%s(@@[AB])$' % re.escape(old))
-            ks = [pat.sub(lambda m: '@4' + (kind or 'U') + name + m.group(1), k) for k in keys]
+            ks = [retype(k, old, kind, name) for k in keys]
             if ks == keys and name != old:
                 print('%s: no static of type %s' % (new, old))
                 continue
