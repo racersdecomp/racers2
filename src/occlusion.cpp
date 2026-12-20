@@ -57,9 +57,10 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 // Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).
 inline int LevelBytes(int p_width, int p_height, char p_level)
 {
-	int width = p_width >> p_level;
-	Power2Shift(width);
-	return (((p_height >> p_level) * width) + 3) >> 2;
+	p_width >>= p_level;
+	Power2Shift(p_width);
+	p_height >>= p_level;
+	return (p_height * p_width + 3) >> 2;
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
@@ -77,9 +78,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 	m_ViewerExtraHeight = 5.0f;
 
 	// The terrain's position and rotation (slots 5 and 6 of its cAtomPhysics part).
-	Vector* pos = p_terrain.pPhysicsObject->GetPos();
+	Vector* pos = p_terrain.pPhysicsObject->GetPosition();
 	m_Origin = *pos;
-	Matrix* rot = p_terrain.pPhysicsObject->GetMatrix();
+	Matrix* rot = p_terrain.pPhysicsObject->GetRotationMat();
 	m_Rot = *rot;
 
 	m_Width = p_terrain.m_TilesX;
@@ -91,7 +92,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		m_Height -= excess;
 	}
 	m_unk0xec = p_terrain.m_TilesY - 1;
-	m_Log2Height = Power2Shift(p_terrain.m_TilesY);
+	int tilesY = p_terrain.m_TilesY;
+	m_Log2Height = Power2Shift(tilesY);
 	int tilesX = p_terrain.m_TilesX;
 	m_Log2TilesPerCell = Power2Shift(tilesX) - Power2Shift(m_Width);
 
@@ -126,17 +128,11 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		// Group the grids that touch each other.
 		int group = 0;
 		for (i = 0; i < m_InvisibleCount; i++) {
-			int j = 0;
-			if (i > 0) {
-				int x = m_pInvisible[i].m_X;
-				sOcclusionGrid* other = m_pInvisible;
-				do {
-					if (abs(other->m_X - x) < 2 && abs(other->m_Y - m_pInvisible[i].m_Y) < 2) {
-						break;
-					}
-					j++;
-					other++;
-				} while (j < i);
+			int j;
+			for (j = 0; j < i; j++) {
+				if (abs(m_pInvisible[j].m_X - m_pInvisible[i].m_X) < 2 && abs(m_pInvisible[j].m_Y - m_pInvisible[i].m_Y) < 2) {
+					break;
+				}
 			}
 			m_pInvisible[i].m_Group = j;
 			if (i == j) {
@@ -154,94 +150,90 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		}
 	}
 
-	int smaller = m_Width;
-	if (m_Width >= m_Height) {
-		smaller = m_Height;
+	int smaller = m_Width < m_Height ? m_Width : m_Height;
+	if (smaller < 2) {
+		return;
 	}
-	if (smaller >= 2) {
-		int tiles = p_terrain.m_TilesX / m_Width;
-		m_TilesPerCell = tiles;
-		m_CellSizeX = (float) ((p_terrain.m_TileW - 1) * tiles) * p_terrain.m_Scale.x;
-		m_CellSizeZ = (float) ((p_terrain.m_TileH - 1) * tiles) * p_terrain.m_Scale.z;
-		m_invSizeX = 1.0f / m_CellSizeX;
-		m_invSizeZ = 1.0f / m_CellSizeZ;
 
-		Matrix matrix;
-		matrix = m_Rot;
-		m_Matrix.Transpose(matrix);
-		int identity = m_Rot == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-		m_Half.y = 0.0f;
-		m_Rotated = identity == 0;
-		m_Half.x = (float) m_Width * m_CellSizeX * 0.5f;
-		m_Half.z = (float) m_Height * m_CellSizeZ * 0.5f;
-		if (m_Rotated == 1) {
-			m_Offset = m_Half;
-		}
-		else {
-			m_Offset = m_Origin;
-			m_Offset -= m_Half;
-		}
+	m_TilesPerCell = p_terrain.m_TilesX / m_Width;
+	m_CellSizeX = (float) ((p_terrain.m_TileW - 1) * m_TilesPerCell) * p_terrain.m_Scale.x;
+	m_CellSizeZ = (float) ((p_terrain.m_TileH - 1) * m_TilesPerCell) * p_terrain.m_Scale.z;
+	m_invSizeX = 1.0f / m_CellSizeX;
+	m_invSizeZ = 1.0f / m_CellSizeZ;
 
-		m_numLevels = Power2Shift(smaller) + 1;
-		m_numRows = m_Height * m_Width + 1;
-		m_VisSize = 0;
-		for (i = 0; i < m_numLevels; i++) {
-			int bytes = LevelBytes(m_Width, m_Height, (char) i);
-			m_LevelBytes[i] = bytes;
-			m_VisSize += bytes;
-		}
-		m_VisSize = m_VisSize * m_numRows;
+	Matrix matrix;
+	matrix = m_Rot;
+	m_Matrix.Transpose(matrix);
+	m_Rotated = !(m_Rot == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
+	m_Half.x = 0.5f * (m_CellSizeX * m_Width);
+	m_Half.y = 0.0f;
+	m_Half.z = 0.5f * (m_CellSizeZ * m_Height);
+	if (m_Rotated == 1) {
+		m_Offset = m_Half;
+	}
+	else {
+		m_Offset = m_Origin;
+		m_Offset -= m_Half;
+	}
 
-		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_pRowsBase = (sOcclusionRow*) mm->GetMemory(m_numLevels * m_numRows * 8, "Occlusion quad trees"); }
-		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_pVisData = (unsigned char*) mm->GetMemory(m_VisSize, "Occlusion quad tree visibility data"); }
-		{
-			int visBytes = m_VisSize;
-			FILL_MEMORY(m_pVisData, 0, visBytes, vis);
-		}
+	m_numLevels = Power2Shift(smaller) + 1;
+	m_numRows = m_Height * m_Width + 1;
+	m_VisSize = 0;
+	for (i = 0; i < m_numLevels; i++) {
+		m_LevelBytes[i] = LevelBytes(m_Width, m_Height, (char) i);
+		m_VisSize += m_LevelBytes[i];
+	}
+	m_VisSize = m_VisSize * m_numRows;
 
-		unsigned char* cells = m_pVisData;
-		sOcclusionRow* row = m_pRowsBase;
-		for (i = 0; i < m_numRows; i++) {
-			int level;
-			for (level = 0; level < m_numLevels; level++) {
-				int w = m_Width;
-				row->m_pCells = cells;
-				row->m_Level = (unsigned char) level;
-				row->m_Log2Width = (char) Power2Shift(w >> row->m_Level);
-				row++;
-				cells += m_LevelBytes[level];
-			}
-		}
+	{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_pRowsBase = (sOcclusionRow*) mm->GetMemory(m_numLevels * m_numRows * 8, "Occlusion quad trees"); }
+	{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_pVisData = (unsigned char*) mm->GetMemory(m_VisSize, "Occlusion quad tree visibility data"); }
+	{
+		int visBytes = m_VisSize;
+		FILL_MEMORY(m_pVisData, 0, visBytes, vis);
+	}
 
-		m_pDefaultRows = m_pRowsBase + m_Width * m_Height * m_numLevels;
-		m_pViewerRows = m_pDefaultRows;
-		int width = m_Width;
-		int height = m_Height;
-		m_Log2Width = Power2Shift(width);
-		for (i = 0; i < m_numLevels; i++) {
-			m_Grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
-			width = width >> 1;
-			height = height >> 1;
+	unsigned char* cells = m_pVisData;
+	sOcclusionRow* row = m_pRowsBase;
+	for (i = 0; i < m_numRows; i++) {
+		int level;
+		for (level = 0; level < m_numLevels; level++) {
+			int w = m_Width;
+			row->m_pCells = cells;
+			row->m_Level = (unsigned char) level;
+			row->m_Log2Width = (char) Power2Shift(w >> row->m_Level);
+			row++;
+			cells += m_LevelBytes[level];
 		}
+	}
 
-		if (p_generate == 0) {
-			m_Ready = LoadInformation(p_file);
-			if (m_Ready == 0) {
-				SetupGridInformation(p_terrain);
-				return;
-			}
-		}
-		else {
+	m_pDefaultRows = m_pRowsBase + m_Width * m_Height * m_numLevels;
+	m_pViewerRows = m_pDefaultRows;
+	int width = m_Width;
+	int height = m_Height;
+	m_Log2Width = Power2Shift(width);
+	for (i = 0; i < m_numLevels; i++) {
+		m_Grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
+		width = width >> 1;
+		height = height >> 1;
+	}
+
+	if (p_generate == 0) {
+		m_Ready = LoadInformation(p_file);
+		if (m_Ready == 0) {
 			SetupGridInformation(p_terrain);
-			CreateStaticInformation(p_terrain);
-			SaveInformation(p_file);
-			m_Ready = 1;
+			return;
 		}
-
-		m_pMesh = new cRenderGroup;
-		m_pMesh->pVertexBuffer = gpRenderer->CreateVertexBuffer(1, 0x10, 0, 1);
-		m_pMesh->pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 	}
+	else {
+		SetupGridInformation(p_terrain);
+		CreateStaticInformation(p_terrain);
+		SaveInformation(p_file);
+		m_Ready = 1;
+	}
+
+	m_pMesh = new cRenderGroup;
+	m_pMesh->pVertexBuffer = gpRenderer->CreateVertexBuffer(1, 0x10, 0, 1);
+	m_pMesh->pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 }
 
 // FUNCTION: LEGORACERS2 0x4d34d0
