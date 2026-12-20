@@ -15,37 +15,27 @@
 // 0x4f71c0 is cWaterSheet's scalar deleting destructor (not annotated). 0x4f8260 (jmp thunk) /
 // 0x4f8270 is the static initialiser of gRegisterWaterSheet.
 
-// match-only INLINE-PAD: stands in for missing real inline sites.
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x4f6f70
 cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_Desc = *p_desc;
-	int detail = cRenderer::Instance()->DetailLevel;
-	if (detail <= 3) {
+	if (cRenderer::Instance()->GetDetailLevel() <= 3) {
 		if (m_Desc.m_GridW > 1 && m_Desc.m_GridH > 1) {
-			float speed = m_Desc.m_WaveSpeed * 0.5f;
 			m_Desc.m_GridW--;
 			m_Desc.m_GridH--;
-			m_Desc.m_WaveSpeed = speed;
+			m_Desc.m_WaveSpeed *= 0.5f;
 		}
 	}
-	else if (detail > 9) {
-		if (m_Desc.m_GridW < 4 && m_Desc.m_GridH < 4) {
-			float speed = m_Desc.m_WaveSpeed;
-			m_Desc.m_GridW++;
-			m_Desc.m_GridH++;
-			speed += speed;
-			m_Desc.m_WaveSpeed = speed;
-		}
+	else if (cRenderer::Instance()->GetDetailLevel() > 9 && m_Desc.m_GridW < 4 && m_Desc.m_GridH < 4) {
+		m_Desc.m_GridW++;
+		m_Desc.m_GridH++;
+		m_Desc.m_WaveSpeed *= 2.0f;
 	}
 
 	int w = 1 << (m_Desc.m_GridW + 3);
 	m_RowShift = 0;
-	int h = 1 << (m_Desc.m_GridH + 3);
+	m_Desc.m_GridH = (1 << (m_Desc.m_GridH + 3)) + 1;
 	m_Desc.m_GridW = w;
-	m_Desc.m_GridH = h + 1;
 	m_DropCounter = m_Desc.m_DropInterval;
 	m_numSamples = m_Desc.m_GridH * w;
 	m_ColumnMask = w - 1;
@@ -59,10 +49,8 @@ cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_unk0x60 = p_desc->m_UScale / p_desc->m_SizeX;
 	m_SheetSizeZ = p_desc->m_SizeZ;
 	m_unk0x64 = p_desc->m_vScale / p_desc->m_SizeZ;
-	float big = __max(m_SheetSizeX, m_SheetSizeZ);
-	float half = big * 0.5f;
-	float sq = half * half;
-	m_Radius = sqrt(sq + sq);
+	float half = __max(m_SheetSizeX, m_SheetSizeZ) * 0.5f;
+	m_Radius = sqrt(half * half * 2.0f);
 	for (int i = 0; i < 4; i++) {
 		m_numIndices[i] = 0;
 		m_numVertices[i] = 0;
@@ -73,7 +61,6 @@ cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_pVertexBuffer = 0;
 	m_pRenderGroup = 0;
 	m_Lod = -1;
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4 (k 4..6)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4f71c0

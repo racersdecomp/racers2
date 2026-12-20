@@ -450,6 +450,10 @@ public:
 	virtual int GetTextureMemory() { return 0; } // 0x194
 	virtual int UsingHardwareTransformation() { return 0; } // 0x198
 
+	// Detail / quality reads of the effect and scenery code: always inlined, no PS2 symbol. UNSURE-NAME
+	int GetDetailLevel() const { return DetailLevel; }
+	int GetQualityLevel() const { return QualityLevel; }
+
 	float FUN_inline_Size(float p_dist, float p_radius) { return GetProjectedSize(p_radius, p_dist); }
 
 	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
