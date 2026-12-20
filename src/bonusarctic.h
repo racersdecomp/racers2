@@ -7,7 +7,6 @@
 // VTABLE: LEGORACERS2 0x5343dc
 class cArcticBonusGame : public cBonusGameManager {
 public:
-	void Render() {}
 	cArcticBonusGame();          // 0x495680
 	virtual ~cArcticBonusGame(); // 0x4956c0 (body), 0x4956a0 (deleting)
 	virtual void Begin(int p_flag);
