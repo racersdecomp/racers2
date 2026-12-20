@@ -568,7 +568,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	if (cCinematicDirector::Instance()->GetViewportState(m_RacerID) == tViewportDirected) {
 		return 0;
 	}
-	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
+	float raise;		// also the sideways offset below: one variable in the original
 	// The car (m_currentMobile) is re-read at every use in the original.
 	if ((FUN_inline_ActiveCheats() & (1 << tLegoCheatTopDown)) != 0) {
 		Vector position = *((cGeneralMobile*) m_pCurrentMobile)->GetPos();
