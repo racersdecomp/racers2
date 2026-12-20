@@ -29,5 +29,4 @@ SignBit	hulltriangle.cpp	by-value float sign test (1 source site, 6 inlined axes
 BoxAxis	hulltriangle.cpp	sSatAxis inline member: one box axis (3 sites, 0x50cdb0; neo5 / op67; UNSURE-NAME; not tagged HELPER-FIT)
 SignBit	obb.cpp	by-value float sign test (3 sites; R2; UNSURE-NAME; not tagged HELPER-FIT)
 CreateOverlay	overlay.h	shared overlay creation wrapper (2 sites in profile.cpp; op68/op76; UNSURE-NAME; not tagged HELPER-FIT)
-GetGameState	legocar.cpp	file-local state accessor (5 reads; sco33; UNSURE-NAME; not tagged HELPER-FIT)
 FUN_inline_SyncMobile	atomphysics.h	one-definition member (IsMobile(0) -> bit0; 4 sites converted: minifig.cpp, splinelinker.cpp x2 (+1); NOT converted: bonuspeople.cpp:445, spinner.cpp:45-50, splineskeleton site; UNSURE-NAME; not tagged HELPER-FIT)

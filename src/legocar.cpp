@@ -33,9 +33,6 @@
 // The unit starts with its static initialisers: 2 pi (maths.h), NoName, float constants, wheel model names and
 // the factory.
 
-// UNSURE-NAME: state read as an inline accessor (PS2 reads the member directly; its name is not in LR2.MAP).
-static inline eGameStateType GetGameState() { return gTheGameManager.GameState; }
-
 // GLOBAL: LEGORACERS2 0x531580
 const float g_unk0x531580 = 0.1f;
 
@@ -794,7 +791,7 @@ int cLegoCar::PreparePhysics()
 		F.y = (1.0f - normalShare) * weight + F.y;
 		return 0;
 	}
-	if (gTheGameManager.GameState == tGSBonus && params->m_RacerID == 0) {
+	if (gTheGameManager.GetGameState() == tGSBonus && params->m_RacerID == 0) {
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->x = drag * angular->x;
 		torque->y = drag * angular->y;
@@ -1414,7 +1411,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	}
 	p_info->m_Objects[0]->GetPos();
 	other->GetSurfaceProps(); // mobilebody.cpp
-	if ((GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && GetGameState() != tGSFoyer && m_HitCooldown == 0.0f) {
+	if ((gTheGameManager.GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && gTheGameManager.GetGameState() != tGSFoyer && m_HitCooldown == 0.0f) {
 		Vector normal = p_info->m_Normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		float len = vel.GetLength();
@@ -1430,12 +1427,12 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				speed = value;
 			}
 			else {
-				if (GetGameState() != tGSBonus && speed < 30.0f) {
+				if (gTheGameManager.GetGameState() != tGSBonus && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
 			}
-			if (GetGameState() == tGSBonus && m_pRacer->GetRacerControl() == tRacerControlHuman) {
+			if (gTheGameManager.GetGameState() == tGSBonus && m_pRacer->GetRacerControl() == tRacerControlHuman) {
 				if (touching) {
 					other->pOwner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
@@ -1445,7 +1442,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				return;
 			}
 			// No stun in the bonus game. A switch: an `if` would be merged with the test above.
-			switch (GetGameState()) {
+			switch (gTheGameManager.GetGameState()) {
 			case tGSBonus:
 				break;
 			default: {

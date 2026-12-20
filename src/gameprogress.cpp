@@ -614,7 +614,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (gpRaceData->TrackID != 5) {
 		return 0;
 	}
-	if (gTheGameManager.GameState != tGSRace) {
+	if (gTheGameManager.GetGameState() != tGSRace) {
 		return 0;
 	}
 	cLegoRacer* progress = gTheGameManager.pRaceManager->m_pWinner;

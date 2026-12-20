@@ -473,6 +473,9 @@ public:
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, float p_a);
 
+	// The state the game is in, for code outside the manager. UNSURE-NAME
+	eGameStateType GetGameState() const { return GameState; }
+
 	eGameStateType GameState;    // 0x58 PS2 GameState
 	int Waiting;               // 0x5c
 	int m_NextWorld;               // 0x60

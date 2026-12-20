@@ -1007,7 +1007,7 @@ void cLegoMiniFig::ModeInitStanding()
 void cLegoMiniFig::ModeStanding(float p_time)
 {
 	PositionFigHead();
-	if (gTheGameManager.GameState == tGSBonus) {
+	if (gTheGameManager.GetGameState() == tGSBonus) {
 		int value = gTheGameManager.pBonusGameManager->m_State;
 		if (gpRaceData->WorldID == tWorldSandyBay && m_pRacer == 0) {
 			if (value == tBonusStatePressWhenReady || value == tBonusStateActive) {
@@ -1021,14 +1021,14 @@ void cLegoMiniFig::ModeStanding(float p_time)
 void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 {
 	m_pBody->HeadOverride(0);
-	if (gTheGameManager.GameState == tGSFoyer) {
+	if (gTheGameManager.GetGameState() == tGSFoyer) {
 		Vector target;
 		if (gTheGameManager.pFoyerManager->GetTargetPos(target)) {
 			m_pBody->FUN_inline_SetHeadTarget(target);
 			m_pBody->HeadOverride(1);
 		}
 	}
-	else if (gTheGameManager.GameState == tGSRace) {
+	else if (gTheGameManager.GetGameState() == tGSRace) {
 		cCheckPointObjectInfo* link = m_pRacer->m_pRaceProgress;
 		if (link) {
 			int index = link->NearestCPIndex;
