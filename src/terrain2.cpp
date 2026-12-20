@@ -1165,12 +1165,10 @@ void cTerrain2::CreateMipEdges()
 		int width = tiles->m_Mip[i].m_Width;
 		int height = tiles->m_Mip[i].m_Height;
 		// Each tile's edge buffer holds four runs: the X edge (height entries), the Z edge (width entries) and the
-		// same two again for the next mip. The Z edge starts at height; the fine and the coarse pair are width +
-		// height entries each.
-		int zEdge = tiles->m_Mip[i].m_Height; // UNSURE-FORM: second read of m_height (start of the Z edge run)
+		// same two again for the next mip. The Z edge starts at height; the fine pair (level entries) and the coarse pair
+		// are width + height entries each, perTile in all.
 		int level = width + height;
-		int coarse = width + height; // UNSURE-FORM: second local with the same sum (entries of the coarse pair)
-		int perTile = level + coarse;
+		int perTile = (width + height) * 2;
 		int count = m_TileCount;
 		unsigned short* edges =
 			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * perTile * 2, "Terrain Edge Mip Data");
@@ -1196,9 +1194,9 @@ void cTerrain2::CreateMipEdges()
 				mip->m_minXEdge = -1;
 				mip->m_pEdges = &edges[tileIndex * perTile];
 				mip->m_maxXEdge = 0;
-				mip->m_maxZEdge = zEdge;
+				mip->m_maxZEdge = height;
 				mip->m_maxXCoarseEdge = level;
-				mip->m_maxZCoarseEdge = coarse + height;
+				mip->m_maxZCoarseEdge = level + height;
 				if (left) {
 					mip->m_minXEdge = &left->m_pEdges[left->m_maxXEdge] - mip->m_pEdges;
 					mip->m_minXCoarseEdge = &left->m_pEdges[left->m_maxXCoarseEdge] - mip->m_pEdges;
