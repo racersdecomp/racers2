@@ -404,7 +404,8 @@ def main():
                          'line; exit copies in a loop block whose symbol is not in the loop set are free (logged 0)')
     ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N|tie=HEX|drop=REG[+REG]|only=REG[+REG]',
                     help='WHAT-IF in the real c2: write this priority into the range record at its first list '
-                         'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
+                         'insertion (round 1), then trace the splits c2 really makes; the listing is kept. Several '
+                         '--force: each is looked up in the log forced so far, so give them in round order')
     ap.add_argument('--poke', action='append', default=[], metavar='HIT:REG+OFF=HEX',
                     help='op32 chained force: also write an operand rank key at comparator hit HIT (tools/tiepredict.py '
                          '--poke syntax) in the same compile, so an operand-order force and --force priorities combine')
@@ -522,6 +523,12 @@ def main():
         tmp0 = rp.compile_unit(a.unit, a.variant)
         acts = []
         for f in a.force:
+            if acts:    # op273: an earlier force shifts the later insertions, so find this one in the log forced so far
+                shutil.rmtree(tmp0, ignore_errors=True)
+                os.environ['REGPRIO_LI'] = ''.join(acts)
+                os.environ['REGPRIO_DBG'] = 'force'
+                os.environ['REGPRIO_KEEP'] = '1'
+                tmp0 = rp.compile_unit(a.unit, a.variant)
             if ':drop=' in f or ':only=' in f:   # op32: edit the range's available set at its insertion (pick force)
                 only = ':only=' in f
                 want, _, regs = f.partition(':only=' if only else ':drop=')
