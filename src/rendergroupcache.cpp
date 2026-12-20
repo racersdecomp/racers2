@@ -9,6 +9,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "modelinstance.h"
+#include "terrainlist.h"
 #include "texture.h"
 #include "watercourse.h"
 #include "bgra.h"
@@ -456,7 +457,7 @@ inline cMaterial::cMaterial()
 	ReferenceCount = 0;
 }
 
-inline sModelTextureEntry::sModelTextureEntry()
+inline cTextureBind::cTextureBind()
 {
 	m_pObject = 0;
 	m_Refs = 0;
@@ -488,11 +489,11 @@ int cRenderer::InitialiseGeneric()
 
 	pMaterials = new cMaterial[0x7d];
 
-	pBaseTextures = new sModelTextureEntry[0x340];
+	pBaseTextures = new cTextureBind[0x340];
 
 	pMultiFrameTextures = new cMultiFrameTexture[0x20];
 
-	pAnimatedTextures = (sModelTextureEntry**) AllocateList(0x80, "Animated textures");
+	pAnimatedTextures = (cTextureBind**) AllocateList(0x80, "Animated textures");
 	pAnimatedMaterials = (cMaterial**) AllocateList(0x80, "Animated materials");
 	pMaterialAnimators = (sMaterialHook*) AllocateList(0x180, "Material animators");
 	NumMaterialAnimators = 0;
@@ -510,7 +511,7 @@ int cRenderer::InitialiseGeneric()
 	DefaultSkyBox = 0;
 	fmemclear(pHashTable, sizeof(pHashTable));
 
-	pShadowTerrains = new cSimpleList;
+	pShadowTerrains = new cTerrainList;
 	pShadowTerrains->Initialise(0x10);
 	NumProjectedShadows = 0;
 	pShadowRenderGroup = 0;
@@ -625,7 +626,7 @@ cBGRA cRenderer::ConvertHSVToBGR(int p_hue, int p_saturation, int p_value)
 // FUNCTION: LEGORACERS2 0x4be5b0
 void cRenderer::AddTerrainToShadowList(cTerrain2* p_object)
 {
-	cSimpleList* list = pShadowTerrains;
+	cTerrainList* list = pShadowTerrains;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
 	list->m_count++;
 	*(cTerrain2**) slot = p_object;
@@ -636,7 +637,7 @@ void cRenderer::AddTerrainToShadowList(cTerrain2* p_object)
 void cRenderer::RemoveTerrainFromShadowList(cTerrain2* p_object)
 {
 	for (int i = 0; i < pShadowTerrains->m_count; i++) {
-		cSimpleList* list = pShadowTerrains;
+		cTerrainList* list = pShadowTerrains;
 		if (*(cTerrain2**) (list->m_elemSize * i + list->m_data) == p_object) {
 			list->m_count--;
 			if (i < list->m_count) {

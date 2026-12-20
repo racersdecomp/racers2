@@ -69,7 +69,7 @@ class Matrix;
 struct Quaternion;
 struct cRenderGroup;
 struct cRenderLink;
-class cSimpleList;
+class cTerrainList;
 struct cActiveLights;
 struct cModelResources;
 struct sColour3;
@@ -279,8 +279,8 @@ public:
 };
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
-struct sModelTextureEntry {
-	sModelTextureEntry();
+struct cTextureBind {
+	cTextureBind();
 
 	cBaseTexture* m_pObject; // 0x00
 	short m_Refs;             // 0x04
@@ -482,8 +482,8 @@ public:
 	void RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallback p_callback);
 	void UnregisterMaterialAnimator(tMaterialCallback p_callback); // PS2 name
 	void UnloadTexture(int p_id, int p_flag);
-	sModelTextureEntry* GetTextureBind(int p_id, int p_flags);
-	sModelTextureEntry* GetTextureBind(cBaseTexture* p_object);
+	cTextureBind* GetTextureBind(int p_id, int p_flags);
+	cTextureBind* GetTextureBind(cBaseTexture* p_object);
 	int GetTextureIndex(cBaseTexture* p_object, short p_flags);
 	void LoadTexture(int p_id);
 	void UnloadMaterial(int p_id);
@@ -497,10 +497,10 @@ public:
 	cShadowRenderCache ShadowCache;     // 0x54 PS2 ShadowCache
 	cRenderCache* Caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
 	cMaterial* pMaterials;      // 0x88 materials, 0x5c each
-	sModelTextureEntry* pBaseTextures;   // 0x8c texture list
+	cTextureBind* pBaseTextures;   // 0x8c texture list
 	int NumBaseTextures;                 // 0x90 count
 	cMultiFrameTexture* pMultiFrameTextures;            // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
-	sModelTextureEntry** pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
+	cTextureBind** pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
 	int NumAnimatedTextures;                 // 0x9c count
 	cMaterial** pAnimatedMaterials;       // 0xa0
 	int NumAnimatedMaterials;                // 0xa4 count
@@ -512,7 +512,7 @@ public:
 	int ShadowMaterialIndex;                 // 0x4b8 its material
 	int ShadowTextureIndex;                  // 0x4bc its texture
 	int NumProjectedShadows;                 // 0x4c0 reference count
-	cSimpleList* pShadowTerrains;            // 0x4c4 list of objects
+	cTerrainList* pShadowTerrains;           // 0x4c4 list of objects
 	eRenderPipeline LastRenderPipeState;     // 0x4c8 current draw mode
 	cRenderObject* pLastRenderObject;        // 0x4cc instance being drawn
 	int DetailLevel;                         // 0x4d0 detail level

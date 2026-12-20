@@ -837,25 +837,6 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// The handling values are a function-local static (its atexit stub needs no destructor: STATIC-ATEXIT).
-// match-only (UNSURE-TYPE): the wrapper type NAME is a .bss key fit; its real name is not identified (son313, device audit #2).
-// Window: the static's key must hash to a bucket in 06c < b < 360 (between LegoCarInit and WheelIniter in the original's
-// address order, with the unit's other keys as they are now). scHandling = 143 fits; plain Vector (02d), sVec3 (009) and
-// sHandling (030) do not, and a plain Vector static moves the data layout.
-// No empty destructor is needed (STATIC-ATEXIT): removing it changed no byte (full cmp.sh identical, datacheck 0 mismatches).
-// PS2 evidence: the sInitLegoCar ctor is inlined (the map has only cLegoCar::cLegoCar(sInitLegoCar*)); the PS2 static
-// DefaultHandling$3071 is 12 bytes with an init guard (dynamic init of 3 floats) but no PS2 symbol or DWARF type names it.
-// Candidate not tried: a real handling-vector type name once one is evidenced.
-// SIZE 0x0c
-struct scHandling : public Vector {
-	scHandling(float p_x, float p_y, float p_z)
-	{
-		x = p_x;
-		y = p_y;
-		z = p_z;
-	}
-};
-
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
 // statics, so the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
@@ -867,7 +848,9 @@ cLegoCar* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vec
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
-	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
+	// UNSURE-TYPE: the .bss order needs a type key in 1fd..27d; Vector (0a2) does not fit, so the original type name is
+	// still unknown (I184).
+	static Vector DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	sBrickCreationWrapper* entry = &gpRaceData->RacerData[p_params->m_RacerID].Bricks;
 	CarInit.ObjName = String24(p_name);
