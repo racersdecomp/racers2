@@ -780,7 +780,8 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 			cAISection* target = agent->m_pSection;
 			for (i = 0; i < 8; i++) {
 				if (list[i] != 0) {
-					m_Scratch[i] = (float) RecurseDistToSection(m_Sections[list[i] - 1], target, 0, 0);
+					cAISection* candidate = m_Sections[list[i] - 1];
+					m_Scratch[i] = (float) RecurseDistToSection(candidate, target, 0, 0);
 				}
 			}
 		}
@@ -791,14 +792,12 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 		bestIndex = agentSection;
 	}
 	else {
-		float* scratch = m_Scratch;
-		float best = scratch[0];
+		float best = m_Scratch[0];
 		bestIndex = list[0];
-		int* entry = list + 1;
-		for (i = 1; i < 8; i++, entry++) {
-			if (scratch[i] >= 0.0f && best > scratch[i]) {
-				best = scratch[i];
-				bestIndex = *entry;
+		for (i = 1; i < 8; i++) {
+			if (m_Scratch[i] >= 0.0f && m_Scratch[i] < best) {
+				best = m_Scratch[i];
+				bestIndex = list[i];
 			}
 		}
 	}
