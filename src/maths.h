@@ -14,7 +14,7 @@ const float DOUBLE_PI = g_pi * 2.0f;
 
 // A float's absolute value: the sign bit masked off an unsigned copy of the bits (fabs compiles to the fabs
 // instruction, the original masks a stored copy). The one shared copy for every unit (hst2 retired 16 file-local
-// twins); No PS2 name (MW emits fabs.s).
+// twins). No PS2 name (MW emits fabs.s).
 // UNSURE-NAME (op65: was FUN_inline_AbsBits)
 inline float AbsBits(float p_x)
 {
