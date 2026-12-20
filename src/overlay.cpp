@@ -757,9 +757,6 @@ void cTextString::GetStringBounds(sPoint& p_min, sPoint& p_max) const
 // down a line, '\r' back to the left edge, ' ' right by the space width; special glyphs (marker
 // positions) come from g_overlayManager.m_pSpecialCharManager. Scaling, the wave (0x20) and pulse (0x40) effects and the
 // fixed digit width (4) follow m_desc.m_flags.
-// match-only INLINE-PAD: stands in for a missing real inline (op140; see the call site in Render).
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x4b3fd0
 void cTextString::Render(cTextureBlends& p_blends)
 {
@@ -786,19 +783,18 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 	if (Desc.OverlayCamera != tOverlayCameraFull) {
 		if (g_overlayManager.m_bSplitScreenHorizontal != 0) {
-			yScale = yScale + yScale;
-			scaled = 1;
+			yScale += yScale;
 		}
 		else {
-			xScale = xScale + xScale;
-			scaled = 1;
+			xScale += xScale;
 		}
+		scaled = 1;
 	}
 
 	if (scaled) {
-		lineHeight = yScale * lineHeight;
-		spaceWidth = xScale * spaceWidth;
-		digitWidth = xScale * digitWidth;
+		lineHeight *= yScale;
+		spaceWidth *= xScale;
+		digitWidth *= xScale;
 	}
 
 	if (NumMarkers) {
@@ -819,13 +815,13 @@ void cTextString::Render(cTextureBlends& p_blends)
 		wchar_t c = *textRef;
 		switch (c) {
 		case ' ':
-			pen.m_X = pen.m_X + spaceWidth;
+			pen.m_X += spaceWidth;
 			break;
 		case '\r':
 			pen.m_X = Desc.Position.m_X;
 			break;
 		case '\n':
-			pen.m_Y = pen.m_Y + lineHeight;
+			pen.m_Y += lineHeight;
 			break;
 		default: {
 			quad.Colour = color;
@@ -833,21 +829,16 @@ void cTextString::Render(cTextureBlends& p_blends)
 			if (Desc.TextFlags & 0x20) {
 				float wave = sinf(Time * Desc.WorkTime + (float) (index << 2)) * 0.01f;
 				if (scaled) {
-					wave = wave * yScale;
+					wave *= yScale;
 				}
-				quad.Positions[0].m_Y = wave + pen.m_Y;
+				quad.Positions[0].m_Y += wave;
 			}
 
 			int drawn;
 			int special = 0; // original: one font call site
 			if (index == next) {
 				marker++;
-				if (marker < NumMarkers) {
-					next = Markers[marker];
-				}
-				else {
-					next = -1;
-				}
+				next = marker < NumMarkers ? Markers[marker] : -1;
 
 				if (glyphs) {
 					special = 1;
@@ -864,7 +855,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 			if (drawn == 1) {
 				if (scaled) {
-					width = width * xScale;
+					width *= xScale;
 					quad.Positions[1] -= quad.Positions[0];
 					quad.Positions[1].m_X *= xScale; // direct field stores: rect[1].x stays resident on the x87 stack
 					quad.Positions[1].m_Y *= yScale;
@@ -872,17 +863,15 @@ void cTextString::Render(cTextureBlends& p_blends)
 				}
 
 				if ((Desc.TextFlags & 4) && c >= '0' && c <= '9') {
-					pen.m_X = pen.m_X + digitWidth;
+					pen.m_X += digitWidth;
 					float shift = (digitWidth - width) * 0.5f;
-					quad.Positions[0].m_X = quad.Positions[0].m_X + shift;
-					quad.Positions[1].m_X = shift + quad.Positions[1].m_X;
+					quad.Positions[0].m_X += shift;
+					quad.Positions[1].m_X += shift;
 				}
 				else {
-					pen.m_X = width + pen.m_X;
+					pen.m_X += width;
 				}
 
-				// The original has two more top-level inline sites after quad than this body.
-				FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (window k 2..6 measured, inltrace, op140)
 				if (quad.IsInClipWindow()) {
 					p_blends.Blends[0].TextureIndex = (short) quad.Texture.Page;
 					cRenderer::Instance()->RenderOverlay(&quad, p_blends);

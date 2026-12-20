@@ -463,7 +463,7 @@ cWorldSnowManager::cWorldSnowManager(sInitSnow* p_desc)
 void cWorldSnowManager::InitialiseObject()
 {
 	int i;
-	int detail = cRenderer::Instance()->DetailLevel;
+	int detail = cRenderer::Instance()->GetDetailLevel();
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();

@@ -169,7 +169,7 @@ inline void MultiplyComponents(Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::Render()
 {
-	if (gpRenderer->DetailLevel >= 5 && gpRenderer->QualityLevel >= 4 && m_Time == 1) {
+	if (gpRenderer->GetDetailLevel() >= 5 && gpRenderer->GetQualityLevel() >= 4 && m_Time == 1) {
 		float aspect = (float) gpCurrentCamera->WindowCoords.Height / (float) gpCurrentCamera->WindowCoords.Width;
 		Vector dir;
 		dir.x = 0.0f;

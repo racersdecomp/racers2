@@ -181,6 +181,8 @@ inline void SetBGRA(sColour& p_dst, const cBGRA& p_c)
 // 0x4be050 clears.
 // SIZE 0x58
 struct cMaterialProps {
+	// Inline: expanded for locals, called where the renderer creates its materials.
+	// FUNCTION: LEGORACERS2 0x4be320
 	cMaterialProps()
 	{
 		m_TransparencyType = tNotTransparent;
@@ -190,7 +192,6 @@ struct cMaterialProps {
 
 	void SetAnimName(char* p_name);
 	void Convert(cShadeProps p_params);
-	cMaterialProps* Init(); // the constructor's stores, out of line. UNSURE-NAME
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
 	int* FindDifference(const cMaterialProps* p_other)
 	{
@@ -222,6 +223,8 @@ struct cMaterialProps {
 // SIZE 0x5c
 class cMaterial : public cMaterialProps {
 public:
+	cMaterial();
+
 	cMaterial* AddRef() // UNSURE-NAME
 	{
 		ReferenceCount++;
@@ -277,6 +280,8 @@ public:
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
 struct sModelTextureEntry {
+	sModelTextureEntry();
+
 	cBaseTexture* m_pObject; // 0x00
 	short m_Refs;             // 0x04
 	unsigned short m_Flags;   // 0x06
@@ -450,6 +455,10 @@ public:
 	virtual int GetTextureMemory() { return 0; } // 0x194
 	virtual int UsingHardwareTransformation() { return 0; } // 0x198
 
+	// Detail / quality reads of the effect and scenery code: always inlined, no PS2 symbol. UNSURE-NAME
+	int GetDetailLevel() const { return DetailLevel; }
+	int GetQualityLevel() const { return QualityLevel; }
+
 	float FUN_inline_Size(float p_dist, float p_radius) { return GetProjectedSize(p_radius, p_dist); }
 
 	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
@@ -516,12 +525,6 @@ public:
 	void UnloadAllTextures(); // PS2, unreferenced (no PC code)
 	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code)
 };
-
-inline float FUN_inline_Abs(float p_value)
-{
-	*(int*) &p_value &= 0x7fffffff;
-	return p_value;
-}
 
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: a member object's constructor keeps this store in order with the mesh constructor's.

@@ -67,6 +67,8 @@ public:
 		}
 	}
 
+	// Allocates room for p_maxElements elements. UNSURE-NAME
+	void Initialise(int p_maxElements); // inline, rendergroupcache.cpp
 	void CopyElements(const cSimpleList& p_other); // PS2 name; nothing calls it
 
 	char* m_data;   // 0x00

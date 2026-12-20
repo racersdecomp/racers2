@@ -16,7 +16,6 @@ class cEventList;
 
 // Reader state, shared by the functions of both units.
 
-// FUN_inline_Abs (absolute value through the sign bit): model.h.
 
 // cScriptedEvent and the sInit*Event descriptions are the event unit's (event.h).
 

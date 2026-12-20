@@ -155,7 +155,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 // FUNCTION: LEGORACERS2 0x470ad0
 void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_color, float p_size, float p_unused)
 {
-	if (cRenderer::Instance()->DetailLevel > 3) {
+	if (cRenderer::Instance()->GetDetailLevel() > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
 			node->SetColour(p_color);
