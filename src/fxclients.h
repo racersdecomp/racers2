@@ -124,10 +124,13 @@ struct sFxTrailQuad : public sFxTrailQuadHead {
 // An expanding ring of 24 textured quads (vtable 0x532e98); slots 4 and 5 are the empty
 // 0x4038d0 and 0x479030.
 // SIZE 0xac8
+// No declared constructor: the implicit one (PS2 weak symbol) is generated where cExplosionManager::Initialise
+// needs it, after that function's static atexit functions.
+// SYNTHETIC: LEGORACERS2 0x473b80
+// cExplosionBlastRing::cExplosionBlastRing
 // VTABLE: LEGORACERS2 0x532e98
 class cExplosionBlastRing : public cExplosionRenderer {
 public:
-	cExplosionBlastRing(); // 0x473b80 (fxclients.cpp)
 
 	void Initialise();                    // 0x471b80
 	int Update();                     // 0x471bc0
@@ -207,12 +210,14 @@ public:
 };
 
 // Smoke or fire trailing a thrown boulder (vtable 0x532eb0): up to 110 pool particles.
+// No declared constructor: the implicit one (PS2 weak symbol) is generated where cExplosionManager::Initialise
+// needs it, after that function's static atexit functions.
+// SYNTHETIC: LEGORACERS2 0x473be0
+// cExplosionSmokingDebris::cExplosionSmokingDebris
 // VTABLE: LEGORACERS2 0x532eb0
 class cExplosionSmokingDebris : public cExplosionRenderer {
 public:
 	cBoulderObject* GetHost() { return m_pHost; } // UNSURE-NAME
-	// FUNCTION: LEGORACERS2 0x473be0
-	cExplosionSmokingDebris() {} // out of line in cExplosionManager::Initialise
 
 	void Initialise();                    // 0x472110
 	int Update();                     // 0x4721b0
