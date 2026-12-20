@@ -274,11 +274,14 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	float t;      // |p_rel . axis|
 
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
-	float c00 = AbsBits((B[0].Dot(A[0])));
-	float c01 = AbsBits((B[1].Dot(A[0])));
-	float c02 = AbsBits((B[2].Dot(A[0])));
+	// The extra parentheses stand for an unknown author construct (a macro-shaped abs or a named dot such as
+	// the afAD[i] of the published box-box test this follows): the A-axis tests name their dot before taking
+	// its magnitude, the B-axis tests do not. Named-local spellings measured worse (notes/workers/fab26.md).
+	float c00 = AbsBits((B[0].Dot(A[0]))); // match-only DOUBLE-PAREN
+	float c01 = AbsBits((B[1].Dot(A[0]))); // match-only DOUBLE-PAREN
+	float c02 = AbsBits((B[2].Dot(A[0]))); // match-only DOUBLE-PAREN
 	*p_axes = A[0];
-	t = p_rel.Dot(*p_axes);
+	t = (p_rel.Dot(*p_axes)); // match-only DOUBLE-PAREN
 	t = AbsBits(t);
 	ra = ax;
 	rb = c00 * bx + c01 * by + c02 * bz;
@@ -289,11 +292,11 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_axes++;
 	p_depths++;
 
-	float c10 = AbsBits((B[0].Dot(A[1])));
-	float c11 = AbsBits((B[1].Dot(A[1])));
-	float c12 = AbsBits((B[2].Dot(A[1])));
+	float c10 = AbsBits((B[0].Dot(A[1]))); // match-only DOUBLE-PAREN
+	float c11 = AbsBits((B[1].Dot(A[1]))); // match-only DOUBLE-PAREN
+	float c12 = AbsBits((B[2].Dot(A[1]))); // match-only DOUBLE-PAREN
 	*p_axes = A[1];
-	t = p_rel.Dot(*p_axes);
+	t = (p_rel.Dot(*p_axes)); // match-only DOUBLE-PAREN
 	t = AbsBits(t);
 	ra = ay;
 	rb = c10 * bx + c11 * by + c12 * bz;
@@ -304,11 +307,11 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_axes++;
 	p_depths++;
 
-	float c20 = AbsBits((B[0].Dot(A[2])));
-	float c21 = AbsBits((B[1].Dot(A[2])));
-	float c22 = AbsBits((B[2].Dot(A[2])));
+	float c20 = AbsBits((B[0].Dot(A[2]))); // match-only DOUBLE-PAREN
+	float c21 = AbsBits((B[1].Dot(A[2]))); // match-only DOUBLE-PAREN
+	float c22 = AbsBits((B[2].Dot(A[2]))); // match-only DOUBLE-PAREN
 	*p_axes = A[2];
-	t = p_rel.Dot(*p_axes);
+	t = (p_rel.Dot(*p_axes)); // match-only DOUBLE-PAREN
 	t = AbsBits(t);
 	ra = az;
 	rb = c20 * bx + c21 * by + c22 * bz;
@@ -320,8 +323,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	*p_axes = B[0];
-	t = p_rel.Dot(*p_axes);
-	t = AbsBits(t);
+	t = AbsBits(p_rel.Dot(*p_axes));
 	ra = c00 * ax + c10 * ay + c20 * az;
 	rb = bx;
 	*p_depths = ra + rb - t;
@@ -332,8 +334,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	*p_axes = B[1];
-	t = p_rel.Dot(*p_axes);
-	t = AbsBits(t);
+	t = AbsBits(p_rel.Dot(*p_axes));
 	ra = c01 * ax + c11 * ay + c21 * az;
 	rb = by;
 	*p_depths = ra + rb - t;
@@ -344,8 +345,7 @@ int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float*
 	p_depths++;
 
 	*p_axes = B[2];
-	t = p_rel.Dot(*p_axes);
-	t = AbsBits(t);
+	t = AbsBits(p_rel.Dot(*p_axes));
 	ra = c02 * ax + c12 * ay + c22 * az;
 	rb = bz;
 	*p_depths = ra + rb - t;
