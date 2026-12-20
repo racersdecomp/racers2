@@ -14,7 +14,7 @@
 #include "screenprinter.h"
 #include "secondaryfxmanager.h"
 
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "window.h"
 #include "objflags.h"
 #include "gameprogress.h"

@@ -16,7 +16,7 @@
 #include "controller.h"
 #include "timer.h"
 #include "debug.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "profile.h"
 
 // GLOBAL: LEGORACERS2 0x578b68

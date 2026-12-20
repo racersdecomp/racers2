@@ -695,10 +695,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	int snap = m_SnapCamera;
 	Vector current = *prev;
 	raise = (p_distance * p_height) * 0.5f;
-	float back = -p_distance;
 	Vector want;
-	float tmp_fy = forward.y; // UNSURE-FORM: named only for the operand order of the y product
-	want.Set(back * forward.x, tmp_fy * back, back * forward.z);
+	want.SetScaled(forward, -p_distance);
 	want.AddScaled(up, raise);
 	want += pos;
 	Vector offset = want;

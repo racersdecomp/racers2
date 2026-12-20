@@ -3,7 +3,7 @@
 
 #include "generalstatic.h"
 #include "objectfactory.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 
 class cGeneralMobile;
 class cSoundVoice;

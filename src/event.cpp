@@ -8,7 +8,7 @@
 #include "localisation.h"
 #include "smokeparticles.h"
 #include "effectsmanager.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "unk0x684.h"
 #include "gamemanager.h"
 #include "secondaryfxmanager.h"

@@ -13,7 +13,7 @@
 #include "overlay.h"
 #include "rgba.h"
 #include "soundmanager.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 
 
 // Own-unit constants.
