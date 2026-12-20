@@ -52,7 +52,10 @@ inline cRenderGroup* GetGroupMeshes(cModel* p_model, int p_type)
 inline int GetGroupCount(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
-	return group != 0 ? group->NumRenderGroups : 0;
+	if (group != 0) {
+		return group->NumRenderGroups;
+	}
+	return 0;
 }
 
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
@@ -100,7 +103,8 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		}
 
 		for (i = 0, numFaces = 0; i < GetGroupCount(this, type); i++) {
-			numFaces += (unsigned short) GetGroupMeshes(this, type)[i].NumFaces;
+			cRenderGroup* mesh = &GetGroupMeshes(this, type)[i];
+			numFaces += (unsigned short) mesh->NumFaces;
 		}
 
 		if (numFaces > 1000) {
@@ -122,37 +126,35 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].NumFaces;
 				int vcount = vb->GetNumVertices();
 				if (ib->m_PrimitiveType == tTriangleListPrimitive) {
-					if (vb->Open(0, vcount, 0, 0) == 1) {
+					// UNSURE-FORM: mesh above, opened and locked are named here; the code needs the three symbols, not these names.
+					int opened = vb->Open(0, vcount, 0, 0);
+					if (opened == 1) {
 						vb->SetVertex(0);
-						if (vcount > 0) {
-							for (n = 0; n < vcount; n++) {
-								vectors[numVerts] = *vb->GetVector();
-								numVerts++;
-								vb->SetNextVertex();
-							}
+						for (n = 0; n < vcount; n++) {
+							vectors[numVerts++] = *vb->GetVector();
+							vb->SetNextVertex();
 						}
 
 						vb->Close(0);
 					}
 
-					if (ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0) == 1) {
-						if (numTris > 0) {
-							for (t = 0; t < numTris; t++) {
-								faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
-								faces[numFaces].m_idx[1] = ib->m_pVertexIndices[t * 3 + 1] + vbase;
-								faces[numFaces].m_idx[2] = ib->m_pVertexIndices[t * 3 + 2] + vbase;
-								v0 = &vectors[faces[numFaces].m_idx[0]];
-								v1 = &vectors[faces[numFaces].m_idx[1]];
-								v2 = &vectors[faces[numFaces].m_idx[2]];
-								Vector a = *v0;
-								a -= *v1;
-								Vector b = *v1;
-								b -= *v2;
-								faces[numFaces].m_normal.Cross(a, b);
-								faces[numFaces].m_normal.Normalise();
-								faces[numFaces].m_flag = 1;
-								numFaces++;
-							}
+					int locked = ib->Open(0, ib->m_pCurrentIndices - ib->m_pVertexIndices, 0);
+					if (locked == 1) {
+						for (t = 0; t < numTris; t++) {
+							faces[numFaces].m_idx[0] = ib->m_pVertexIndices[t * 3] + vbase;
+							faces[numFaces].m_idx[1] = ib->m_pVertexIndices[t * 3 + 1] + vbase;
+							faces[numFaces].m_idx[2] = ib->m_pVertexIndices[t * 3 + 2] + vbase;
+							v0 = &vectors[faces[numFaces].m_idx[0]];
+							v1 = &vectors[faces[numFaces].m_idx[1]];
+							v2 = &vectors[faces[numFaces].m_idx[2]];
+							Vector a = *v0;
+							a -= *v1;
+							Vector b = *v1;
+							b -= *v2;
+							faces[numFaces].m_normal.Cross(a, b);
+							faces[numFaces].m_normal.Normalise();
+							faces[numFaces].m_flag = 1;
+							numFaces++;
 						}
 
 						ib->Close(0, 1);
@@ -227,9 +229,10 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 						if (j == numEdges) {
 							edges[numEdges].m_flips[0] = 0;
 							edges[numEdges].m_v[0] = faces[i].m_idx[c];
-							edges[numEdges++].m_v[1] = faces[i].m_idx[next];
-							edges[numEdges - 1].m_faces[0] = (short) i;
-							edges[numEdges - 1].m_count = 1;
+							edges[numEdges].m_v[1] = faces[i].m_idx[next];
+							edges[numEdges].m_faces[0] = (short) i;
+							edges[numEdges].m_count = 1;
+							numEdges++;
 						}
 					}
 				}
@@ -271,16 +274,16 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		int kept = 0;
 		for (i = 0; i < numFaces; i++) {
 			if (faces[i].m_flag == 1) {
-				retry = 0;
+				int found = 0;
 				for (j = 0; j < numEdges; j++) {
 					for (k = 0; k < edges[j].m_count; k++) {
 						if (edges[j].m_faces[k] == i) {
-							retry = 1;
+							found = 1;
 						}
 					}
 				}
 
-				if (retry == 1) {
+				if (found == 1) {
 					int index;
 					for (j = 0; j < kept; j++) {
 						if (i != j && faces[i].m_normal == faces[j].m_normal) {
