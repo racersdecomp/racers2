@@ -21,7 +21,7 @@ int cDisplay::ClipOverlay(sOverlayProps& p_props)
 
 	invWidth = width <= 0.0f ? 0.0f : 1.0f / width;
 	// height is reused for its reciprocal: the original keeps both in one slot and that slot, the most
-	// referenced float, takes the dead p_props parameter slot (notes/vc6_layout.md A).
+	// referenced float, takes the dead p_props parameter slot.
 	height = height <= 0.0f ? 0.0f : 1.0f / height;
 
 	if (p_props.Positions[0].m_X < p_props.ClipWindow[0].m_X) {
