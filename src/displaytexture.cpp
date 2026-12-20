@@ -603,6 +603,7 @@ int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_
 	if (p_texture->D3d.m_Bit5 == 1) {
 		start = 1;
 	}
+
 	short width = p_texture->Width;
 	if (width != srcWidth >> start || p_texture->Height != srcHeight >> start) {
 		int i;
