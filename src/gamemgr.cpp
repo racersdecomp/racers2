@@ -291,12 +291,6 @@ void cGameManager::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// FUNCTION: LEGORACERS2 0x407f00
-cPauseModeDetector::cPauseModeDetector(sInitCObject* p_desc)
-	: cObject(tGeneral, p_desc, 0)
-{
-}
-
 // FUNCTION: LEGORACERS2 0x407f40
 void cGameManager::ShutDownObject()
 {
