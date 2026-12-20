@@ -37,8 +37,7 @@ public:
 	cPS2NVRInterface();
 
 	void OnBootCheck(int);
-	// FUNCTION: LEGORACERS2 0x4c1d00
-	int CreateResource(const char*, const char*, const char*, int, int, const char*) { return 0; }
+	int CreateResource(const char*, const char*, const char*, int, int, const char*); // inline, unk53648c.cpp
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void DestroyResource(int) {}
 	int GetNVRStatusInfo(int, int, int, int);
