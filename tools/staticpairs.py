@@ -6,7 +6,9 @@ names that differ) although the code is the same:
   * class-typed / POD function-local statics: no symbol at all in our PDB;
   * the atexit thunks `$E<n>` registered after such a static is constructed: one PDB name in many units, so
     reccmp cannot give the original's thunk an exact partner;
-  * the hidden init guard bytes `$S<n>`: named in our PDB, raw in the original.
+  * the hidden init guard bytes `$S<n>`: named in our PDB, raw in the original;
+  * one bound of a CRT initialiser table (`___xc_a`, op269): annotating both bounds makes reccmp add every table entry
+    as a function row, so one bound stays unannotated and is named here, after that analysis, if the tables agree.
 How: after Compare.run() has paired everything it can, walk every matched function pair, disassemble both
 (capstone), align the instructions whose shape is identical (operands that are addresses are ignored for the
 alignment) and read the address operands of each aligned pair. A pair (orig address, our address) is
@@ -18,6 +20,7 @@ Disable with LR2_NOSTATICPAIRS=1; LR2_STATICPAIRS_VERBOSE=1 prints the statistic
 """
 import os
 import re
+import struct
 import sys
 from collections import defaultdict
 
@@ -31,6 +34,47 @@ def _outpath(name):
     d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build')
     os.makedirs(d, exist_ok=True)
     return os.path.join(d, name)
+
+
+_CRT_BOUND_PAIRS = (('___xi_a', '___xi_z'), ('___xc_a', '___xc_z'), ('___xp_a', '___xp_z'), ('___xt_a', '___xt_z'))
+CRT_OTHER_BOUND = {a: b for p_ in _CRT_BOUND_PAIRS for a, b in (p_, p_[::-1])}
+
+
+def crt_entry_targets(addr, code):
+    """The functions a table entry stands for: the targets of a `jmp init` or `call init ; jmp registrar` thunk (the
+    thunks themselves have no match), else the entry itself. code: the first 10 bytes at addr."""
+    if code[:1] == b'\xe9':
+        return (addr + 5 + struct.unpack_from('<i', code, 1)[0],)
+    if code[:1] == b'\xe8' and code[5:6] == b'\xe9':
+        return (addr + 5 + struct.unpack_from('<i', code, 1)[0], addr + 10 + struct.unpack_from('<i', code, 6)[0])
+    return (addr,)
+
+
+def crt_tables_agree(otab, rtab, targets_o, targets_r, partner_o, partner_r):
+    """otab / rtab: the dwords of one CRT function table in the original / in ours. targets_o / targets_r(entry) -> the
+    functions behind it (crt_entry_targets). partner_o(addr) -> our address the
+    original function is matched to, partner_r the reverse (None = unmatched). True when the tables have the same length,
+    the same null slots and thunk kinds, and no function behind an entry is matched to anything but the one behind the entry
+    at the same index (at least one is matched). Unmatched functions are no evidence either way."""
+    if not otab or len(otab) != len(rtab):
+        return False
+    agree = 0
+    for o, r in zip(otab, rtab):
+        if (o == 0) != (r == 0):
+            return False
+        if o == 0:
+            continue
+        to, tr = targets_o(o), targets_r(r)
+        if len(to) != len(tr):
+            return False
+        for fo, fr in zip(to, tr):
+            po, pr_ = partner_o(fo), partner_r(fr)
+            if po is None and pr_ is None:
+                continue
+            if po != fr or pr_ != fo:
+                return False
+            agree += 1
+    return agree > 0
 
 
 def _log(msg):
@@ -284,8 +328,40 @@ def run(cmp):
         nm = er.get('symbol') or er.name or ''
         return bool(_lsre.match(nm))
 
+    def is_crt_bound(er):
+        return er is not None and not er.matched and er.name in CRT_OTHER_BOUND
+
+    def crt_bound_ok(o, r, er):
+        # the table's other bound must be matched already, and the two tables must agree entry by entry
+        other = next((e for e in db.all(ImageId.RECOMP) if e.name == CRT_OTHER_BOUND[er.name] and e.matched), None)
+        if other is None or other.orig_addr - o != other.recomp_addr - r:
+            return False
+        n = abs(other.recomp_addr - r)
+        if not n or n % 4:
+            return False
+        try:
+            otab = struct.unpack('<%dI' % (n // 4), bytes(orig_bin.read(min(o, other.orig_addr), n)))
+            rtab = struct.unpack('<%dI' % (n // 4), bytes(recomp_bin.read(min(r, other.recomp_addr), n)))
+        except Exception:
+            return False
+
+        def partner(img, attr):
+            def f(a):
+                e = db.get(img, a, exact=True)
+                return getattr(e, attr) if e is not None and e.matched else None
+            return f
+
+        def targets(binf):
+            return lambda a: crt_entry_targets(a, bytes(binf.read(a, 10)))
+        ok = crt_tables_agree(otab, rtab, targets(orig_bin), targets(recomp_bin),
+                              partner(ImageId.ORIG, 'recomp_addr'), partner(ImageId.RECOMP, 'orig_addr'))
+        _log('crt bound %s %x <-> %x: %d entries, %s' % (er.name, o, r, n // 4, 'agree' if ok else 'DIFFER, not paired'))
+        return ok
+
     def is_interesting(r):
         er = db.get(ImageId.RECOMP, r, exact=True)
+        if is_crt_bound(er):
+            return True
         if is_localstatic(er):
             return True
         if er is not None and er.matched:
@@ -349,6 +425,10 @@ def run(cmp):
                     elif (er is not None and er.entity_type == EntityType.FUNCTION and (er.name or '').startswith('$E')
                           and in_ranges(ImageId.ORIG, 0, o)):
                         kind = 'thunk'
+                    elif is_crt_bound(er):
+                        if not in_ranges(ImageId.ORIG, 1, o) or covered(ImageId.ORIG, o) or not crt_bound_ok(o, r, er):
+                            continue
+                        kind = 'crt'
                     elif (is_hdr(er) and in_ranges(ImageId.ORIG, 1, o) and not in_ranges(ImageId.ORIG, 0, o)
                           and (eo is None or eo.entity_type == EntityType.FLOAT or not eo.name)
                           and same_bytes(o, r, max(1, min(er.any_size(ImageId.RECOMP) or 4, 0x40)))):
@@ -373,7 +453,7 @@ def run(cmp):
 
     # Evidence rank: a name from the PDB (guard, thunk) beats "uncovered address" (static): a near-miss
     # function that aligns wrongly can only produce static-kind noise.
-    prio = {'guard': 2, 'thunk': 2, 'static': 1, 'hdr': 1}
+    prio = {'guard': 2, 'thunk': 2, 'crt': 2, 'static': 1, 'hdr': 1}
     pairs = []
     drop = 0
     best_o = {}
@@ -416,7 +496,7 @@ def run(cmp):
                 name = 's_%x' % o
                 batch.set(ImageId.ORIG, o, name=name, type=EntityType.DATA, size=4)
                 batch.set(ImageId.RECOMP, r, name=name, type=EntityType.DATA, size=4)
-            elif kind == 'hdr':  # our PDB name on both sides
+            elif kind in ('hdr', 'crt'):  # our PDB name on both sides
                 nm = er.name
                 batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=er.any_size(ImageId.RECOMP) or 4)
                 batch.set(ImageId.RECOMP, r, type=EntityType.DATA)
