@@ -170,20 +170,14 @@ int cFireWork::Update()
 		return 0;
 	}
 
-	// One vector for the old rocket position / the particle velocity (the original's slot at esp+0x2c);
-	// the launch velocity, the spark direction and the two positions are separate locals that share the
-	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
+	// w is the sparks' velocity in the last loop. The trail's step is a separate local that shares its slot.
 	Vector w;
 	Vector vel;
-	// The pointer locals around the random draws give each draw the original's imul operand order
-	// (IMUL-OPERAND-ORDER: c2 decides it per pointer symbol).
-	cRandqfloat* stream;
-	cRandom* random = cRandom::GetRandomWrapper();
-	float velX = random->m_Float1.FUN_inline_Range(-0.15f, 0.15f);
-	float velZ = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Range(-0.15f, 0.15f);
-	vel.x = velX;
+	float velX = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
+	float velZ = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
+	vel.x = velX * 0.3f - 0.15f;
 	vel.y = 0.0f;
-	vel.z = velZ;
+	vel.z = velZ * 0.3f - 0.15f;
 
 	int state = State;
 	switch (state) {
@@ -274,7 +268,7 @@ int cFireWork::Update()
 				skip->m_Int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						stream = &cRandom::GetRandomWrapper()->m_Float1;
+						cRandqfloat* stream = &cRandom::GetRandomWrapper()->m_Float1;
 						float r = stream->FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
@@ -315,27 +309,26 @@ int cFireWork::Update()
 	if (State != tFireworkIdle && State < tFireworkExploding) {
 		RocketVel.y -= 0.025f;
 		Vector* rp = &RocketPos;
-		w = *rp;
+		Vector trailStep = *rp;
 		*rp += RocketVel;
 		Vector v = *rp;
 		float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
 		gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(v, cBGRA(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
-		w -= *rp;
-		float length = w.GetLength();
-		w.Normalise();
+		trailStep -= *rp;
+		float length = trailStep.GetLength();
+		trailStep.Normalise();
 		float travelled = 0.0f;
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				stream = &cRandom::GetRandomWrapper()->m_Float1;
-				float jitterX = stream->GetScaledRand(0.3f);
-				float jitterZ = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(0.3f);
+				float jitterX = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * 0.3f;
+				float jitterZ = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * 0.3f;
 				SetNextTrailParticle(v);
 				v.x += jitterX - 0.15f;
 				v.z += jitterZ - 0.15f;
-				v += w;
+				v += trailStep;
 				travelled += step;
 			} while (travelled < length);
 		}
@@ -486,8 +479,8 @@ int cFireWork::Update()
 			w.y -= 0.005f;
 		}
 
-		p->GetPosition() = v;
 		p->FUN_inline_SetSize(p->UserFloats[2], p->UserFloats[2]);
+		p->GetPosition() = v;
 		p->GetVelocity() = w;
 		p->Colour.Red = (unsigned char) red;
 		p->Colour.Green = (unsigned char) green;
