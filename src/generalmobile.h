@@ -131,7 +131,9 @@ public:
 };
 
 // Static object at 0x67a090 (gTheReplayChecker), checked from cObjectList::MoveAllObjects. PS2 class
-// name; the destructor is a shared empty function.
+// name; the destructor is a shared empty function. 0x138 bytes: PS2 map (gTheReplayChecker, GenMobile.cpp) and the
+// original's .bss (0x67a090 - 0x67a1c8) agree.
+// SIZE 0x138
 class cGeneralMobileReplayChecker {
 public:
 	cGeneralMobileReplayChecker();
@@ -160,6 +162,7 @@ public:
 	int m_unk0x08; // 0x08
 	int m_unk0x0c; // 0x0c
 	int m_unk0x10; // 0x10
+	char m_unk0x14[0x124]; // 0x14 - 0x138: the replay check state (no PC code touches it; fields unknown)
 };
 
 extern cGeneralMobileReplayChecker gTheReplayChecker;
