@@ -93,10 +93,11 @@ if(LR2_PSDK_INCLUDE)
   set_property(SOURCE ${LR2_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/I${LR2_PSDK_INCLUDE}")
 endif()
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
-# Import DLL order follows the order the import libraries are searched (lay12, MEASURED by relinks): the original's
-# import table is kernel32, shfolder, user32, advapi32, ole32, gdi32, winmm, d3d8, dinput8, dsound.
+# Every library of the exe, in the original's search order (LR2_LIBS_ORDER, cmake/lr2_libs.cmake); CMake's default
+# libraries are dropped so that nothing else is on the link line.
+set(CMAKE_CXX_STANDARD_LIBRARIES "")
+set(CMAKE_C_STANDARD_LIBRARIES "")
 lr2_win32_import_libs(lr2 "${CMAKE_SOURCE_DIR}" "${DX8SDK_DIR}" "${CMAKE_BINARY_DIR}")
-target_link_libraries(lr2 PRIVATE d3d8 dinput8 dsound strmiids)
 # The original was linked without /debug, i.e. with LINK 6.00's default /OPT:REF, which implies /OPT:ICF.
 # /debug (needed for reccmp's PDB) would switch both off, so they are given explicitly.
 set(LR2_LINKOPT "/OPT:REF /OPT:ICF" CACHE STRING "Linker /OPT flags (for experiments)")
@@ -144,11 +145,14 @@ endif()
 lr2_apply_unit_opts(lr2)
 # The original linked the engine side from static libraries (op203, track LIB-LINK; MEASURED: LIBCMT's code and data
 # order, wincrt0 after the game's CRT references, only come out this way): the game objects up to app.obj on the
-# command line, then the DirectShow base classes (renbase .. mtype) as one library, then the engine + Xiph as another.
+# command line, then the DirectShow base classes (renbase .. mtype) as one library, then the engine + Xiph as another,
+# both searched right after strmiids.lib.
 # tools/liblink.py makes the two libraries from this target's objects at link time and links them in that order;
 # tools/libpull.py simulates the member pull order. LR2_LIBLINK=OFF links every object on the command line (old build).
 option(LR2_LIBLINK "Link the strmbase and engine objects from static libraries, as the original" ON)
 if(LR2_LIBLINK AND NOT LR2_ONLY)
   set_property(TARGET lr2 PROPERTY RULE_LAUNCH_LINK
-    "python ${CMAKE_SOURCE_DIR}/tools/liblink.py --libs strmbase=renbase.cpp.obj engine=name.cpp.obj --last app.cpp.obj --")
+    "python ${CMAKE_SOURCE_DIR}/tools/liblink.py --libs strmbase=renbase.cpp.obj engine=name.cpp.obj --last app.cpp.obj --after strmiids.lib --")
+  set_property(TARGET lr2 APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/tools/liblink.py"
+    "${CMAKE_SOURCE_DIR}/tools/oldlink.py")
 endif()

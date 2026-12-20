@@ -1,23 +1,34 @@
 #!/usr/bin/env python
 """Link wrapper: link the engine side from static libraries, as the original was built (op203, LIB-LINK).
 
-  python tools/liblink.py [--libs NAME=FIRST_OBJ ...] [--last LAST_CMD_OBJ] -- LINK.EXE <link arguments>
+  python tools/liblink.py --nodebug BUILD_DIR     relink the last link of BUILD_DIR without /debug (see below)
+  python tools/liblink.py [--libs NAME=FIRST_OBJ ...] [--last LAST_CMD_OBJ] [--after LIB] -- LINK.EXE <link arguments>
 
 CMakeLists.txt puts this in front of the exe's link command (RULE_LAUNCH_LINK) for full builds. The objects of the
 link (the @objects*.rsp response files CMake writes, in tools/link_order.txt order) are split:
   - command line: every object up to and including LAST_CMD_OBJ (default app.cpp.obj), as before;
   - one static library per --libs entry (default strmbase=renbase.cpp.obj engine=name.cpp.obj): the objects from
     FIRST_OBJ up to the next library's first object, in their current order. LIB.EXE (next to LINK.EXE) builds
-    them in the build directory; they follow the command-line objects on the link line, ahead of the import libraries.
+    them in the build directory. They go on the link line right after the library LIB (--after, e.g. strmiids.lib);
+    without --after they follow the command-line objects, ahead of every other library.
 LINK then loads the command-line objects, adds the entry symbol, and each library pulls the members the undefined
 list names, front to back (model + measurement: tools/libpull.py, notes/workers/op203.md). Members nothing
 references are NOT linked, exactly as for any library.
+
+The link runs on a private copy of LINK.EXE that uses a 2001-era MSVCRT (tools/oldlink.py, made in <build>/oldlink):
+LINK orders folded functions and import slots with that DLL's qsort, and today's Windows sorts differently.
+LR2_OLDLINK=0 uses the normal linker; so does a toolchain without the old DLL (with a message).
 
 After a successful link the map's "<lib>:" prefixes of these libraries are removed (LIBCMT:x.obj etc. stay), so the
 tools that read LEGORacers2.map keep seeing game objects by their object names; the unedited map is kept as
 LEGORacers2.map.lib. When LAST_CMD_OBJ or a library's first object is missing (LR2_ONLY subset builds) the command
 runs unchanged.
+
+--nodebug: the original was linked without /debug. Every link leaves its final arguments in BUILD_DIR/liblink_cmd.json;
+this mode repeats it minus /debug and /pdb into BUILD_DIR/nodebug/LEGORacers2.exe (+ .map) when that file is missing or
+older than the normal exe. Only tools/exe_score.py reads it: reccmp, the dashboard and every gate use the /debug exe.
 """
+import json
 import os
 import re
 import shlex
@@ -36,12 +47,17 @@ def unq(t):
 
 def main():
     argv = sys.argv[1:]
+    if argv[:1] == ['--nodebug'] and len(argv) == 2:
+        out = link_nodebug(os.path.abspath(argv[1]))
+        print(out or 'liblink.py: no saved link command (build first)')
+        return 0 if out else 1
     if '--' not in argv:
         sys.exit('liblink.py: missing -- before the link command')
     k = argv.index('--')
     opts, cmd = argv[:k], argv[k + 1:]
     libs = [('strmbase', 'renbase.cpp.obj'), ('engine', 'name.cpp.obj')]
     last = 'app.cpp.obj'
+    after = None
     i = 0
     given = []
     while i < len(opts):
@@ -53,6 +69,9 @@ def main():
                 i += 1
         elif opts[i] == '--last':
             last = opts[i + 1]
+            i += 2
+        elif opts[i] == '--after':
+            after = opts[i + 1].lower()
             i += 2
         else:
             sys.exit('liblink.py: unknown option ' + opts[i])
@@ -98,12 +117,74 @@ def main():
         libfiles.append(out)
     rsp = 'liblink_objects.rsp'
     with open(rsp, 'w') as f:
-        f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + libfiles) + '\n')
+        f.write('\n'.join('"%s"' % o for o in objs[:ncmd] + ([] if after else libfiles)) + '\n')
+    env, stock = None, link
+    if os.environ.get('LR2_OLDLINK', '1') != '0':
+        import oldlink
+        bindir = oldlink.prepare(os.path.dirname(link), os.path.abspath('oldlink'))
+        link = os.path.join(bindir, os.path.basename(link))
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ.get('PATH', ''))   # CVTRES.EXE
     new = [link] + ['@' + rsp if r is None else r for r in rest]
-    rc = subprocess.call(new)
+    if after:
+        new = insert_after(new, after, libfiles)
+    rc = subprocess.call(new, env=env)
     if rc == 0:
+        save_cmd(new, stock)
         strip_map(new, [n for n, _ in libs])
     return rc
+
+
+def insert_after(cmd, after, libfiles):
+    """cmd with nmake's response files expanded into liblink_args.rsp and libfiles placed after the library `after`"""
+    toks = []
+    for t in cmd[1:]:
+        if t.startswith('@') and t != '@liblink_objects.rsp':
+            toks.extend(rsp_tokens(t[1:]))
+        else:
+            toks.append(t)
+    at = [i for i, t in enumerate(toks) if os.path.basename(unq(t)).lower() == after]
+    if len(at) != 1:
+        sys.exit('liblink.py: %s is on the link line %d times (--after needs it once)' % (after, len(at)))
+    toks[at[0] + 1:at[0] + 1] = libfiles
+    objs = [t for t in toks if t == '@liblink_objects.rsp']
+    with open('liblink_args.rsp', 'w') as f:
+        f.write('\n'.join(t for t in toks if t not in objs) + '\n')
+    return [cmd[0]] + objs + ['@liblink_args.rsp']
+
+
+def save_cmd(cmd, stock):
+    """cmd with nmake's temporary response file written out (it is deleted after the link), for --nodebug; `link` is
+    the toolchain's own LINK.EXE (stock), `bin` the directory of the one that ran"""
+    args = []
+    for t in cmd[1:]:
+        if t.startswith('@') and t != '@liblink_objects.rsp':
+            args.extend(unq(x) for x in rsp_tokens(t[1:]))
+        else:
+            args.append(unq(t))
+    with open('liblink_cmd.json', 'w') as f:
+        json.dump({'link': stock, 'bin': os.path.dirname(cmd[0]), 'args': args, 'LIB': os.environ.get('LIB', ''), 'PATH': os.environ.get('PATH', '')}, f,
+                  indent=1)
+
+
+def link_nodebug(bdir):
+    """-> path of the exe linked without /debug (relinked when stale); None when bdir has no saved link command"""
+    saved, exe = os.path.join(bdir, 'liblink_cmd.json'), os.path.join(bdir, 'LEGORacers2.exe')
+    out = os.path.join(bdir, 'nodebug', 'LEGORacers2.exe')
+    if not os.path.exists(saved) or not os.path.exists(exe):
+        return None
+    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(exe):
+        return out
+    c = json.load(open(saved))
+    drop = re.compile(r'(?i)[/-](debug|pdb|out|implib|map)(:|$)')
+    args = [t for t in c['args'] if not drop.match(t)]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    args += ['/out:nodebug/LEGORacers2.exe', '/implib:nodebug/LEGORacers2.lib', '/map:nodebug/LEGORacers2.map']
+    r = subprocess.run([os.path.join(c['bin'], 'LINK.EXE')] + args, cwd=bdir,
+                       env=dict(os.environ, LIB=c['LIB'], PATH=c['bin'] + os.pathsep + c['PATH']),
+                       capture_output=True, text=True, errors='replace')
+    if r.returncode:
+        raise RuntimeError('liblink.py: link without /debug failed\n' + r.stdout[-1500:] + r.stderr[-500:])
+    return out
 
 
 def strip_map(cmd, names):
