@@ -161,33 +161,40 @@ void cLegoCar::InitialiseObject()
 			}
 			if (i == 0) {
 				switch (m_pWheelData->m_Type) {
-				case 1:
+				case 1: {
 					m_EngineSound = eEnginePetrol2;
 					break;
+				}
 				case 2:
 				case 3:
 				case 4:
 				case 5:
 				case 6:
-				case 7:
+				case 7: {
 					m_EngineSound = eEnginePetrol1;
 					break;
+				}
 				case 9:
-				case 11:
+				case 11: {
 					m_EngineSound = eEngineTwoStroke;
 					break;
-				case 10:
+				}
+				case 10: {
 					m_EngineSound = eEngineLandYacht;
 					break;
-				case 13:
+				}
+				case 13: {
 					m_EngineSound = eEngineUfo;
 					break;
-				case 12:
+				}
+				case 12: {
 					m_EngineSound = eEngineBigDiesel;
 					break;
-				default:
+				}
+				default: {
 					m_EngineSound = eEngineSmallDiesel;
 					break;
+				}
 				}
 			}
 		}
@@ -206,37 +213,46 @@ void cLegoCar::InitialiseObject()
 		String24 namePitAdd("PitAddBrick");
 		String24 nameLost("BrickLost");
 		String24 nameBroken("ChassisBroken");
+		// Each case of the two engine switches is its own scope: the scope numbers are part of these statics' names
+		// and decide their order in .bss.
 		static sFileName Filename1;
 		static sFileName Filename2;
 		switch (m_EngineSound) {
-		case eEngineTwoStroke:
+		case eEngineTwoStroke: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
 			break;
-		case eEngineSmallDiesel:
+		}
+		case eEngineSmallDiesel: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
 			break;
-		case eEnginePetrol1:
+		}
+		case eEnginePetrol1: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case eEnginePetrol2:
+		}
+		case eEnginePetrol2: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case eEngineUfo:
+		}
+		case eEngineUfo: {
 			Filename1 = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
 			Filename2 = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
 			break;
-		case eEngineLandYacht:
+		}
+		case eEngineLandYacht: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
 			Filename2 = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 			break;
-		default:
+		}
+		default: {
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
 			break;
+		}
 		}
 		static sFileName Filename3("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 		static sFileName Filename4("Game Data\\sounds\\engines\\looped\\rageloop.vag");
