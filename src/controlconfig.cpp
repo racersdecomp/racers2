@@ -665,7 +665,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 
 			for (; row < 0xb; row++) {
 				if (row != m_Editing) {
-					// op34 (SR-WALKER-BASE): y = the pairs1/pairs2 row, the pairs0 slot written as y + 2 (= row). c2's IV
+					// y = the pairs1/pairs2 row, the pairs0 slot written as y + 2 (= row). c2's IV
 					// merge keeps the walker with more copy uses, ties go to row*8; a y-family default gives the
 					// original's (row-2)*8 walker with y still eliminated. UNSURE-IVMERGE: author form unverified.
 					sMapping* other;

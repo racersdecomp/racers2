@@ -38,8 +38,8 @@
 typedef cLegoNormalRacer cAIObject0x4472c0;
 
 // The active-cheat mask (cLegoCheatDetector::m_active, via the Secondary Manager). UNSURE-NAME (op170): an inline
-// helper here, not a direct read: written out, 0x449750 drops 97.46 -> 94.74 (Vector::Dot gets inlined; the
-// original calls it), so the original read it through one inline at each site. Other units read m_active directly.
+// helper here, not a direct read: written out, the original calls it, so the original read it
+// through one inline at each site. Other units read m_active directly.
 inline unsigned int FUN_inline_ActiveCheats()
 {
 	return gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated;

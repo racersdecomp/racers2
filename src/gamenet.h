@@ -91,12 +91,11 @@ struct sNetMessage16 {
 // 0x53e3c0 (sRaceData, gamemanager.h) and 0x53e3bc (sGameData, gamemanager.h) as this unit sees them.
 struct sGameData; // gamesettings.h
 
-struct sPacket_CarData;     // PS2 packet types (hdr28)
+struct sPacket_CarData;     // PS2 packet types
 struct sPacket_MinifigData;
 struct sPacket_NameData;
 
-// PS2 sInitNetworkControl (cNetworkControl::cNetworkControl(sInitNetworkControl*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitNetworkControl (cNetworkControl::cNetworkControl(sInitNetworkControl*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitNetworkControl : public sInitCObject {
 	sInitNetworkControl(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
@@ -225,12 +224,12 @@ public:
 	int m_LeagueTrackIDs[10]; // 0x2ab8 UNSURE-NAME
 	int m_LeagueNumLaps[10]; // 0x2ae0 UNSURE-NAME
 	int m_RandomSeed; // 0x2b08 UNSURE-NAME
-	static void MessageHandler(void* p_data, int p_type, int p_from); // PS2, unreferenced (no PC code) (hdr28)
-	void ReceiveCarData(int p_from, sPacket_CarData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
-	void ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
-	void ReceiveName(int p_from, sPacket_NameData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
-	void RequestCarData(int p_to); // PS2, unreferenced (no PC code) (hdr28)
-	void RequestMinifigData(int p_to); // PS2, unreferenced (no PC code) (hdr28)
+	static void MessageHandler(void* p_data, int p_type, int p_from); // PS2, unreferenced (no PC code)
+	void ReceiveCarData(int p_from, sPacket_CarData* p_packet); // PS2, unreferenced (no PC code)
+	void ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet); // PS2, unreferenced (no PC code)
+	void ReceiveName(int p_from, sPacket_NameData* p_packet); // PS2, unreferenced (no PC code)
+	void RequestCarData(int p_to); // PS2, unreferenced (no PC code)
+	void RequestMinifigData(int p_to); // PS2, unreferenced (no PC code)
 };
 
 // The Game Manager member at 0x5544b0 (pNetControl) is this session.

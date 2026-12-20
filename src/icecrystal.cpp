@@ -328,7 +328,7 @@ void cWeaponIcespikes::Render()
 // match-only (B12, son322): wrapper type for the two function-local statics of DropASpike. MEASURED: with plain
 // `static [const] Vector` (copy-init, const and non-const tried) the function stays 100% but the .bss placement of the
 // two statics moves and datacheck fails (orig: Empty is +8 after ForwardDir.z; ours +0x10, 8 extra bytes of other
-// statics between them). The wrapper type name is part of the local-static .bss key (fab11 5.9). The empty destructor is
+// statics between them). The wrapper type name is part of the local-static .bss key. The empty destructor is
 // not needed for the atexit stub (VC6 registers one for any local static with a constructor). Real form not identified:
 // needs the original cross-unit .bss key order (globalorder.py) to find the true type name.
 struct sIceStaticVec : public Vector {

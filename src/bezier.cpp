@@ -37,7 +37,7 @@ void GetBezierPoint(const Vector* p_points, int p_count, float p_t, Vector& p_ou
 		coef /= Factorial(i);
 		coef /= Factorial(degree - i);
 		// Two statements: the original evaluates powf(p_t, i) first, (coef * A) * B. One expression
-		// `coef * A * B` is reordered by c2 to (coef * B) * A (rule FP-A2; fp2 FP-P2).
+		// `coef * A * B` is reordered by c2 to (coef * B) * A.
 		float w = coef * powf(p_t, i);
 		w = w * powf(1.0f - p_t, degree - i);
 		p_out.x = w * p_points[i].x + p_out.x;

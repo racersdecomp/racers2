@@ -50,9 +50,9 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 
 // Fills a pool and starts every item. An inline helper in the original too (L3g): from pool 0x3c on its accessor
 // 0x473b30 is CALLED (nested share too small), while the boulder loop's direct accessor site is inlined again.
-// Initialise passes the Fireball and BlastRing pools through ONE pointer local `pool` (fx35: 78.75 -> 84.99) and the
+// Initialise passes the Fireball and BlastRing pools through ONE pointer local `pool` and the
 // other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
-// 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
+// IdleA direct puts its `lea` after the `new` as the original; BlastRing direct).
 // p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
 inline void sFxPool::Init(cExplosionRenderer* p_data, int p_stride, int p_count)
 {
@@ -69,7 +69,7 @@ inline void sFxPool::Init(cExplosionRenderer* p_data, int p_stride, int p_count)
 // pools' nested inline shares (I7).
 
 // The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
-// the member store reads eax (CRP-1, notes/workers/crp1.md).
+// the member store reads eax.
 static inline void SetVoiceFlags(cSoundVoice* const& p_voice, int p_value)
 {
 	p_voice->SetFlags(p_value);
@@ -121,9 +121,7 @@ void cExplosionManager::Initialise()
 
 		ExplosionSparks.Init(new cExplosionSparks[8], 8, 8);
 
-		// cRenderer::Instance()->LoadTexture (same accessor as Shutdown's UnloadTexture calls; neo1: supplies 4
-		// of the 5 inline sites after the pools that replace the 3 former FUN_inline_PadPool pads and restore
-		// cExplosionScreenFlash's inline ctor -> 100%).
+		// cRenderer::Instance()->LoadTexture (same accessor as Shutdown's UnloadTexture calls).
 		FireballTexture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", tMapTypeBase, -1, 1, 1);
 		FiretrailTexture = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", tMapTypeBase, -1, 1, 1);
 		HotFragmentsTexture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
@@ -171,7 +169,7 @@ void cExplosionManager::Initialise()
 		if (cur < end) {
 			sFxActive* last = end - 1;
 			do {
-				// The pool is read before the item store, as in Update (fx38: 84.99 -> 85.32).
+				// The pool is read before the item store, as in Update.
 				pool = cur->m_pPool;
 				cur->m_pItem->SetInUse(0);
 				pool->m_Used--;

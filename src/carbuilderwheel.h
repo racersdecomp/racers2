@@ -11,7 +11,7 @@ class cLegoBrickObject;
 // sInitAtomPhysics, cObjectControl, sInitCObject, the description's own). All of them are CALLED there:
 // the description constructor takes the model name BY VALUE and gets a string literal, and VC6 inlines
 // nothing in a constructor call with an implicit conversion to a by-value class parameter (rule
-// IMPLICIT-BYVAL-CTOR, notes/workers/fxi1.md). So their out-of-line copies are emitted in this unit,
+// IMPLICIT-BYVAL-CTOR). So their out-of-line copies are emitted in this unit,
 // right after CreateALegoBrick (0x404100 - 0x404260), and other units call them too.
 
 // sObjectDesc::m_flags: cObjectControl (objflags.h; constructor 0x404150 in carbuilderwheel.cpp).

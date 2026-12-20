@@ -144,7 +144,7 @@ void cGameManager::InitialiseInitRaceData()
 		slot->SeatPos = Vector(0.0f, 0.1f, -0.4f);
 		slot->pWheelData = WheelData;
 		// Character: a cleared local copied in (the original's `lea eax,[esi+0x324]; mov ecx,eax` struct-copy
-		// destination; PS2 store order). op50.
+		// destination; PS2 store order).
 		sCharacterInfo character;
 		slot->Character = character;
 		slot->bMale = 1;

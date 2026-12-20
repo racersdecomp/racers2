@@ -20,7 +20,7 @@
 const float g_attractDelay = 45.0f;
 
 // PS2 name: the file-local object `init` of Demo Mode.cpp. Its name puts it first in the unit's .bss, ahead of the
-// start-line constants and DOUBLE_PI, as in the original (D10 bucket 0x0aa).
+// start-line constants and DOUBLE_PI, as in the original.
 // GLOBAL: LEGORACERS2 0x554280
 static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 

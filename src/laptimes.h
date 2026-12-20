@@ -18,8 +18,7 @@ struct cTimerText {
 };
 
 // Description of a lap timer: the sInitCObject head and the sizes of its two lists. UNSURE-NAME: PS2 names no
-// cLapTimer ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern (sInitAmbientLight DWARF). Was
-// sLapTimerDesc with the head as member m_header (op168).
+// cLapTimer ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern (sInitAmbientLight DWARF).
 // SIZE 0x3c
 struct sInitLapTimer : public sInitCObject {
 	sInitLapTimer(const sInitCObject& p_head) : sInitCObject(p_head) {}

@@ -48,7 +48,7 @@ struct sCameraBits {
 };
 
 // PS2 sInitCamera (cCamera::cCamera(sInitCamera*) HIGH; its ctor signature is PS2 sInitCamera::sInitCamera(const sInitCObject&,
-// cRect, Quaternion, Vector, unsigned int, int, int, unsigned char, int, float)). Was sCameraDesc (op167). Also the world-file layout.
+// cRect, Quaternion, Vector, unsigned int, int, int, unsigned char, int, float)). Also the world-file layout.
 // SIZE 0x68
 struct sInitCamera : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	sInitCamera(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,

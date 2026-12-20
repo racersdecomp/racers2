@@ -48,7 +48,7 @@ struct cBitmap {
 	// Inline. 0x4c3d70 (emitted in the font unit) is an out-of-line copy of it or of the (implicit) cTGABitmap
 	// constructor, called only in cFont::Load and cDisplay::CreateMipMaps / 0xdc; every other cTGABitmap local
 	// (texture.cpp, terrain2.cpp) expands it. The nested share inside cTGABitmap() running out (I2; this body is
-	// 101..111 IL, inl3): 0x4db650 calls it again with its real height-sampler sites; 0x4da5e0 / cFont::Load still
+	// 101..111 IL): 0x4db650 calls it again with its real height-sampler sites; 0x4da5e0 / cFont::Load still
 	// need ~20 / ~28 more candidate sites after the local (TGA-CTOR-SHARE).
 	// FUNCTION: LEGORACERS2 0x4c3d70
 	cBitmap()
@@ -98,7 +98,7 @@ struct cBitmap {
 		return m_pData;
 	}
 
-	// Field accessors (names not attested; inline, used by the font loader and the mip builder: inl3/fnt1 - their call
+	// Field accessors (names not attested; inline, used by the font loader and the mip builder - their call
 	// sites are what makes the original call 0x4c3d70 in cFont::Load and cDisplay::CreateMipMaps, TGA-CTOR-SHARE).
 	unsigned char* GetPalette() const { return m_pPalette; }
 	unsigned char* GetData() const { return m_pData; }
@@ -168,7 +168,7 @@ struct cTGABitmap : public cBitmap {
 	int LoadHeader(const char* p_name);                                // save
 	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
 	sTgaRgba GetPixelRGBA(int p_x, int p_y); // RGBA of pixel (x, y). UNSURE-NAME
-	void SaveFile(const char* p_name); // PS2, unreferenced (no PC code) (hdr28)
+	void SaveFile(const char* p_name); // PS2, unreferenced (no PC code)
 };
 
 

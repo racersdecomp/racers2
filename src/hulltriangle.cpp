@@ -691,7 +691,7 @@ inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector*
 }
 
 // Axis 0 (triangle face normal) of the box-triangle SAT; PS2 keeps it as an inline returning 0/1
-// matching BoxAxis and EdgeAxis. Passing the half extents by value gives each an op162 so VC6
+// matching BoxAxis and EdgeAxis. Passing the half extents by value so VC6
 // loads m_Half before multiplying the abs-dot (avoiding lower_x87_tuple's indirect-src0 swap). UNSURE-NAME
 static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, const scOBox& p_box, float hx, float hy, float hz)
 {

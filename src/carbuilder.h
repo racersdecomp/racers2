@@ -82,7 +82,7 @@ enum eBrickFit {
 // The description of a car builder (built by cCarBuilderManager::Initialise): the common head,
 // then the world mask, the origin and two cell sizes.
 // The head is the base as in PS2 sInitAmbientLight (DWARF); PS2 has no cBrickManager ctor (inlined), so its sInit name is
-// unknown (op141).
+// unknown.
 // SIZE 0x4c
 struct sCarBuilderDesc : public sInitCObject {
 	sCarBuilderDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBCDGridVector& p_dims, const sBCDGridVector& p_cell)
