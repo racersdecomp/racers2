@@ -558,6 +558,18 @@ int cDisplay::CreateVideoTexture(cTexture* p_texture)
 	return 1;
 }
 
+// Mip levels of a full chain down to one pixel on the smaller side. Shared by the rescaled upload copy and
+// CreateMipMaps. UNSURE-NAME
+inline unsigned char CountMipLevels(const cBitmap& p_image)
+{
+	int size = p_image.GetWidth() < p_image.GetHeight() ? p_image.GetWidth() : p_image.GetHeight();
+	int levels = 0;
+	for (; size > 0; size >>= 1) {
+		levels++;
+	}
+	return levels;
+}
+
 // The Direct3D cube face of face index p_face (0 to 5: +x, -x, +y, -y, +z, -z). Shared by the three cube upload paths.
 inline D3DCUBEMAP_FACES GetCubeFace(int p_face)
 {
@@ -587,11 +599,10 @@ int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_
 	int levels = p_source->GetLevels();
 	int start = 0;
 	int srcWidth = p_source->GetWidth();
+	int srcHeight = p_source->GetHeight();
 	if (p_texture->D3d.m_Bit5 == 1) {
 		start = 1;
 	}
-	int srcHeight = p_source->GetHeight();
-
 	short width = p_texture->Width;
 	if (width != srcWidth >> start || p_texture->Height != srcHeight >> start) {
 		int i;
@@ -605,12 +616,7 @@ int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_
 		if (i == levels) {
 			image.m_Width = width << start;
 			image.m_Height = p_texture->Height << start;
-			int n = 0;
-			for (int s = image.GetWidth() < image.GetHeight() ? image.GetWidth() : image.GetHeight(); s > 0; s >>= 1) {
-				n++;
-			}
-
-			n &= 0xff;
+			int n = CountMipLevels(image);
 			if (levels > n) {
 				levels = n;
 			}
@@ -1251,18 +1257,7 @@ int cDisplay::CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p
 	options.m_maxLevel = 100;
 	FUN_004da9f0(p_name, &options);
 	image = *p_image;
-	int size;
-	if (image.GetWidth() < image.GetHeight()) {
-		size = image.GetWidth();
-	}
-	else {
-		size = image.GetHeight();
-	}
-	int levels = 0;
-	for (; size > 0; size >>= 1) {
-		levels++;
-	}
-	image.SetLevels(levels);
+	image.SetLevels(CountMipLevels(image));
 	int maxLevel = options.m_maxLevel;
 	if (strstr(p_name, "_PACKED") != 0) {
 		if (maxLevel == 100) {
