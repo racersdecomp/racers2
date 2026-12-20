@@ -16,6 +16,7 @@
 #include "aisupervisor.h"
 #include "bonusgame.h"
 #include "pausescreen.h"
+#include "chardb.h"
 #include "reverb.h"
 #include "secondaryfxmanager.h"
 #include "uniquebricks.h"
