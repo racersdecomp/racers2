@@ -57,9 +57,7 @@ struct sRenderState {
 
 // SIZE 0x14
 struct sRenderStateNode {
-	// Inline; the out-of-line copy is the element constructor of cMaterialList's node array.
-	// FUNCTION: LEGORACERS2 0x4abea0
-	sRenderStateNode() {}
+	sRenderStateNode(); // inline, defined in display.cpp (0x4abea0)
 
 	sRenderState m_State;     // 0x00
 	sRenderStateNode* m_pNext; // 0x10

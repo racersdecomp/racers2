@@ -130,6 +130,10 @@ struct sBestTime {
 enum eMappingKind { tMappingButton = 0, tMappingAxisPositive = 1, tMappingAxisNegative = 2 };
 
 // One player's controller configuration (PS2 sLegoControllerMappings), 0xac bytes; sGameData has two.
+// No declared constructor: the implicit one constructs the sMapping arrays (PS2 weak symbol; gamemgr emits it
+// after cGameManager's scalar deleting destructor, where the compiler generates it).
+// SYNTHETIC: LEGORACERS2 0x4071f0
+// sLegoControllerMappings::sLegoControllerMappings
 // SIZE 0xac
 struct sLegoControllerMappings {
 	// { kind, value } of one binding (PS2 sLegoControllerMappings::sMapping): value is the button number, or the
@@ -142,8 +146,6 @@ struct sLegoControllerMappings {
 		int Value; // 0x04
 	};
 
-	// FUNCTION: LEGORACERS2 0x4071f0
-	sLegoControllerMappings() {}
 	void MapController(cController* p_controller); // send the configuration to the controller
 
 	int m_JoystickDeviceIndex;                // 0x00

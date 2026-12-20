@@ -432,9 +432,7 @@ struct sDisplayStats {
 
 // SIZE 0x08
 struct sCounterPair {
-	// Must stay inline: the constructor is both expanded and emitted out of line.
-	// FUNCTION: LEGORACERS2 0x4abe90
-	sCounterPair() : m_Count(0), m_unk0x04(0) {}
+	sCounterPair(); // inline, defined in display.cpp (0x4abe90)
 
 	unsigned int m_Count; // 0x00
 	int m_unk0x04;        // 0x04

@@ -1,8 +1,9 @@
 #ifndef OBJECTLIST_H
 #define OBJECTLIST_H
 
-#include "atomphysics.h"
 #include "objflags.h"
+#include "maths.h"
+class cAtomPhysics;
 class cCamera;
 class cRenderObject;
 struct sFileName;
@@ -33,13 +34,6 @@ public:
 	void FlipLayer(unsigned char p_bit);
 
 	unsigned int Bits[8]; // 0x00
-};
-
-// Object description read from the level files: the sInitCObject head (flags and names, objflags.h), then the
-// placement.
-struct sObjectDesc : public sInitCObject {
-	sPlacementDesc m_Placement; // 0x34
-	char m_unk0x5c[4];          // 0x5c
 };
 
 // Where an object sits in the occlusion map, filled by cOcclusionDeterminer::GetOcclusionLink. It keeps its own
@@ -123,6 +117,15 @@ public:
 	cOcclusionLink Occlusion; // 0x4c PS2 OcclusionData
 	float Radius;           // 0x50
 	cAtomPhysics* pPhysicsObject;       // 0x54
+};
+
+#include "atomphysics.h"
+
+// Object description read from the level files: the sInitCObject head (flags and names, objflags.h), then the
+// placement.
+struct sObjectDesc : public sInitCObject {
+	sPlacementDesc m_Placement; // 0x34
+	char m_unk0x5c[4];          // 0x5c
 };
 
 // "Main Object List" manager. The list itself lives in statics; the instance only has two flags.

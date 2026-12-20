@@ -42,12 +42,13 @@ public:
 	virtual void UpdatePauseMode(float p_dt); // 0x40b6a0: network or menu update
 };
 
-// The "Pause Detector" object: a cObject with no members or virtual overrides. Only its constructor is in this
-// unit; the update lives in cPauseDetector.
+// The "Pause Detector" object: a cObject with no members or virtual overrides; the update lives in cPauseDetector.
+// Inline constructor (PS2 has no out-of-line copy); the PC compiler emits one copy, called by its user.
 // VTABLE: LEGORACERS2 0x52f63c
 class cPauseModeDetector : public cObject {
 public:
-	cPauseModeDetector(sInitCObject* p_desc); // 0x407f00, in gamemgr.cpp
+	// FUNCTION: LEGORACERS2 0x407f00
+	cPauseModeDetector(sInitCObject* p_desc) : cObject(tGeneral, p_desc, 0) {}
 };
 
 // The pause detector: built inline by the Game Manager's init (the base constructor, then this vtable). It decides
