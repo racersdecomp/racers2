@@ -102,12 +102,13 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		cBGRA col;
 		col.Red = col.Green = col.Blue = col.Alpha = FloatToInt(255.0f);
 		m_pNode->SetColour(col);
-		Vector& pos = m_pNode->GetPosition(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-		const Vector& src = m_Pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		pos.x = src.x;
-		pos.y = src.y;
-		pos.z = src.z;
-		m_pNode->Texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+		// UNSURE-FORM: node is read before tex is declared. The empty loop of tex's uv array constructor splits the
+		// block there, so the pointer is a value of its own in the position copy.
+		cParticle* node = m_pNode;
+		cTextureRect tex;
+		node->GetPosition() = m_Pos;
+		tex = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
+		m_pNode->Texture = tex;
 		m_pNode->Transparency = tSaturativeColour;
 		m_pNode->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
 		m_pNode->ZBias = -0.005f;
