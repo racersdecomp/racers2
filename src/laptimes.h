@@ -51,27 +51,7 @@ public:
 	void InitialiseObject();        // vtable+0x10: reset
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14: vtable+0x14: 0x403910
-	// FUNCTION: LEGORACERS2 0x4c1830
-	int UpdateObject(float p_dt) // VTable0x18
-	{
-		if (Paused) {
-			return 0;
-		}
-
-		RaceTime.Frac += p_dt;
-		while (RaceTime.Frac > 1.0f) {
-			RaceTime.Frac -= 1.0f;
-			RaceTime.Sec += 1.0f;
-		}
-
-		CurrentLapTime.Frac += p_dt;
-		while (CurrentLapTime.Frac > 1.0f) {
-			CurrentLapTime.Frac -= 1.0f;
-			CurrentLapTime.Sec += 1.0f;
-		}
-
-		return 1;
-	}
+	int UpdateObject(float p_dt); // VTable0x18 (inline, below)
 	// FUNCTION: LEGORACERS2 0x4c1820
 	virtual int GetObjectSize() { return sizeof(cLapTimer); }
 
@@ -97,6 +77,28 @@ public:
 	int NumBestLapTimes;     // 0x84
 	float* pBestLapTimes;     // 0x88 sorted, fastest first
 };
+
+// FUNCTION: LEGORACERS2 0x4c1830
+inline int cLapTimer::UpdateObject(float p_dt)
+{
+	if (Paused) {
+		return 0;
+	}
+
+	RaceTime.Frac += p_dt;
+	while (RaceTime.Frac > 1.0f) {
+		RaceTime.Frac -= 1.0f;
+		RaceTime.Sec += 1.0f;
+	}
+
+	CurrentLapTime.Frac += p_dt;
+	while (CurrentLapTime.Frac > 1.0f) {
+		CurrentLapTime.Frac -= 1.0f;
+		CurrentLapTime.Sec += 1.0f;
+	}
+
+	return 1;
+}
 
 struct sInitCObject;
 // SIZE 0x80
