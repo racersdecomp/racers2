@@ -773,22 +773,16 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_Radius = len;
 
 	if (m_Desc.m_Speed != 0.0f) {
-		Quaternion* rot = &m_Desc.m_Rot;
-		float rotW = rot->R;
-		if (rotW == 1.0f && AbsBits(-rot->V.x) <= 0.0001f && AbsBits(-rot->V.y) <= 0.0001f &&
-			AbsBits(-rot->V.z) <= 0.0001f) {
-			goto done;
+		if (!(m_Desc.m_Rot == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f))) {
+			Matrix matrix;
+			matrix = m_Desc.m_Rot;
+			// The emission direction is the rotation's z axis (column 2).
+			m_Velocity.Set(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]);
+			m_Velocity *= m_Desc.m_Speed;
+			m_Velocity2 = m_Velocity;
 		}
-
-		Matrix matrix;
-		matrix = *rot;
-		// The emission direction is the rotation's z axis (column 2).
-		m_Velocity.Set(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]);
-		m_Velocity *= m_Desc.m_Speed;
-		m_Velocity2 = m_Velocity;
 	}
 
-done:
 	m_pAttached = 0;
 }
 

@@ -27,12 +27,6 @@
 // GLOBAL: LEGORACERS2 0x67b670
 cRegisterTerrain2 RegisterTerrain2 = cRegisterTerrain2("cTerrain2");
 
-// GLOBAL: LEGORACERS2 0x5367e8
-const float g_terrain2HeightScale = 0.015564915f;
-
-// GLOBAL: LEGORACERS2 0x5367ec
-const float g_terrain2HeightSum = 7.138562f;
-
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	: cObject(tGeneral, (sObjectDesc*) p_desc, this), cAtomPhysics(this, &p_desc->m_Placement), m_minHeight(-1), m_maxHeight(-1), m_HoleMaxLevel(-1),
@@ -70,6 +64,16 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 // line inside `new cRenderGroup`, as in the original (notes/classes/cTerrain2.md).
 static inline void FUN_inline_PadSites() {}
 
+// 1 in the editor build, else 0 (UNSURE-NAME): the same test as in aitrack.cpp. The if / return body adds one value
+// number, which the index products of InitialiseObject need.
+inline int InEditor()
+{
+	if (cApplication::GetApp()->IsEditor()) {
+		return 1;
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -83,7 +87,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_MaterialId);
 
 		int load = 1;
-		if (cApplication::GetApp()->IsEditor()) {
+		if (InEditor()) {
 			load = 0;
 		}
 
@@ -96,7 +100,7 @@ void cTerrain2::InitialiseObject()
 		} else {
 			int found = 1;
 			m_numTexLayers = 0;
-			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6
+			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_numTexLayers + 1);
 				m_Dir.GetFileName(path, name);
@@ -189,17 +193,15 @@ void cTerrain2::InitialiseObject()
 						}
 					}
 
-					float average = (float) sum * g_terrain2HeightSum;
+					float average = (float) sum * 7.138562f;
 					int h = FloatToInt(average);
 					GetPoint(x, y)->m_Height = (unsigned short) (h + 0x1fff);
 				}
 			}
 
-			float sy = m_Scale.y;
-			float scaleY = g_terrain2HeightScale * sy;
 			m_BaseScale = m_Scale;
-			m_Scale.y = scaleY;
-			m_invScale.y = 1.0f / scaleY;
+			m_Scale.y *= 0.015564915f;
+			m_invScale.y = 1.0f / m_Scale.y;
 			ApplyOffsetHeights();
 
 			Vector normal;
@@ -268,11 +270,7 @@ void cTerrain2::InitialiseObject()
 		m_Offset.x = (float) (m_TileW - 1) * m_TilesX * m_Scale.x * 0.5f;
 		m_Offset.z = (float) (m_TileH - 1) * m_TilesY * m_Scale.z * 0.5f;
 
-		Quaternion* rot = cObject::pPhysicsObject->GetQuaternion();
-		float w = rot->R;
-		int axisAligned = (w == 1.0f && AbsBits(-rot->V.x) <= 0.0001f && AbsBits(-rot->V.y) <= 0.0001f && AbsBits(-rot->V.z) <= 0.0001f) ? 1 : 0;
-
-		m_Rotated = (axisAligned == 0);
+		m_Rotated = !(*cObject::pPhysicsObject->GetQuaternion() == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		if (m_Rotated == 1) {
 			m_Origin = m_Offset;
 			gpRenderer->AddTerrainToShadowList(this);
@@ -557,14 +555,14 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[0].m_Pos));
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[1].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[2].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[3].m_Pos));
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[4].m_Pos));
-		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[5].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[6].m_Pos));
-		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[7].m_Pos));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[0]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[1]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, minH, *((Vector*) &tile->m_Corner[2]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY, maxH, *((Vector*) &tile->m_Corner[3]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[4]));
+		GetVertexPos(tile->m_OriginX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[5]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, minH, *((Vector*) &tile->m_Corner[6]));
+		GetVertexPos(tile->m_OriginX + cellsX, tile->m_OriginY + cellsZ, maxH, *((Vector*) &tile->m_Corner[7]));
 		GetVertexPos(m_TileW / 2 + tile->m_OriginX, m_TileH / 2 + tile->m_OriginY, (minH + maxH) / 2, tile->m_Centre);
 	}
 
@@ -671,9 +669,8 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	unsigned int k;
 	for (i = 0; i < (unsigned int) m_TileCount - 1; i++) {
 		sTerrainTile* previous = m_ppTextureOrder[i];
-		unsigned int next = i + 1;
 		unsigned int b;
-		for (b = next; b < (unsigned int) m_TileCount; b++) {
+		for (b = i + 1; b < (unsigned int) m_TileCount; b++) {
 			sTerrainTile* other = m_ppTextureOrder[b];
 			for (k = 0; k < 4; k++) {
 				if (previous->m_Layers[k] != other->m_Layers[k]) {
@@ -686,9 +683,9 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		if (b < (unsigned int) m_TileCount && b != next) {
-			sTerrainTile* swap = m_ppTextureOrder[next];
-			m_ppTextureOrder[next] = m_ppTextureOrder[b];
+		if (b < (unsigned int) m_TileCount && b != i + 1) {
+			sTerrainTile* swap = m_ppTextureOrder[i + 1];
+			m_ppTextureOrder[i + 1] = m_ppTextureOrder[b];
 			m_ppTextureOrder[b] = swap;
 		}
 	}

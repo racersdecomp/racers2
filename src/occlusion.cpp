@@ -167,19 +167,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		m_invSizeZ = 1.0f / m_CellSizeZ;
 
 		Matrix matrix;
-		// UNSURE-REF: the identity test reads m_rot through the reference passed to the matrix assignment.
-		const Quaternion& rot = m_Rot;
-		matrix = rot;
+		matrix = m_Rot;
 		m_Matrix.Transpose(matrix);
-		int identity;
-		float w = rot.R;
-		if (w == 1.0f && AbsBits(-rot.V.x) <= 0.0001f && AbsBits(-rot.V.y) <= 0.0001f &&
-			AbsBits(-rot.V.z) <= 0.0001f) {
-			identity = 1;
-		}
-		else {
-			identity = 0;
-		}
+		int identity = m_Rot == Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 		m_Half.y = 0.0f;
 		m_Rotated = identity == 0;
 		m_Half.x = (float) m_Width * m_CellSizeX * 0.5f;
