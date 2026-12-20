@@ -512,7 +512,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 	m_CamOffset.x = p_dt * ((m_CamEndOffset.x - m_CamOffset.x) * m_CamOffsetRate) + m_CamOffset.x;
 	m_CamOffset.y = p_dt * ((m_CamEndOffset.y - m_CamOffset.y) * m_CamOffsetRate) + m_CamOffset.y;
 	m_CamOffset.z = p_dt * ((m_CamEndOffset.z - m_CamOffset.z) * m_CamOffsetRate) + m_CamOffset.z;
-	if (gTheGameManager.GameState != tGSBonus) {
+	if (gTheGameManager.GetGameState() != tGSBonus) {
 		Vector side(m_Forward.z, 0.0f, -m_Forward.x);
 		Vector t;
 		t.SetScaled(m_Forward, m_CamOffset.z);

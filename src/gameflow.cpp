@@ -1,6 +1,6 @@
-// UNIT-COUNT-PAD: 13 symbols; the file-context tie (G10) of StartFrontEnd 0x4297d0, which only moves with symbols added
+// UNIT-COUNT-PAD: 10 symbols; the file-context tie (G10) of StartFrontEnd 0x4297d0, which only moves with symbols added
 // before the headers (tools/header_pads.tsv). SetRaceData 0x428650 depends on the same count.
-extern int g_tempGameFlowPad0, g_tempGameFlowPad1, g_tempGameFlowPad2, g_tempGameFlowPad3, g_tempGameFlowPad4, g_tempGameFlowPad5, g_tempGameFlowPad6, g_tempGameFlowPad7, g_tempGameFlowPad8, g_tempGameFlowPad9, g_tempGameFlowPad10, g_tempGameFlowPad11, g_tempGameFlowPad12;
+extern int g_tempGameFlowPad0, g_tempGameFlowPad1, g_tempGameFlowPad2, g_tempGameFlowPad3, g_tempGameFlowPad4, g_tempGameFlowPad5, g_tempGameFlowPad6, g_tempGameFlowPad7, g_tempGameFlowPad8, g_tempGameFlowPad9;
 
 #include "speedconv.h"
 #include "display.h"
@@ -722,10 +722,10 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		if (gpRaceData->AdventureMode != 0) {
-			if (gTheGameManager.GameState == tGSRace) {
+			if (gTheGameManager.GetGameState() == tGSRace) {
 				gTheGameManager.pRaceManager->QuitRace(0);
 			}
-			else if (gTheGameManager.GameState == tGSBonus) {
+			else if (gTheGameManager.GetGameState() == tGSBonus) {
 				gTheGameManager.pBonusGameManager->QuitBonus(0);
 			}
 		}
@@ -745,13 +745,13 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		break;
 	case tMenuReturnExplore:
 		GfFoyer()->m_ExploreRequested = 1;
-		if (gTheGameManager.GameState == tGSFoyer) {
+		if (gTheGameManager.GetGameState() == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (gTheGameManager.GameState == tGSRace) {
+		else if (gTheGameManager.GetGameState() == tGSRace) {
 			gTheGameManager.pRaceManager->QuitRace(0);
 		}
-		else if (gTheGameManager.GameState == tGSBonus) {
+		else if (gTheGameManager.GetGameState() == tGSBonus) {
 			gTheGameManager.pBonusGameManager->QuitBonus(0);
 		}
 
@@ -774,7 +774,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		eGameStateType mode = gTheGameManager.GameState;
+		eGameStateType mode = gTheGameManager.GetGameState();
 		if (gTheGameManager.pNetControl->m_Mode != eNetControlModeNone) {
 			ThatsItManGameOverManGameOver();
 		}

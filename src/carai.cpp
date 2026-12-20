@@ -305,7 +305,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			flags = ((cLegoCar*) m_pCar)->m_pRacer->m_RacerFlags & 4;
 		}
 		if (mode == 4 && !flags) {
-			if (gTheGameManager.GameState != tGSRace) {
+			if (gTheGameManager.GetGameState() != tGSRace) {
 				Matrix* matrix = m_pCar->GetMatrix();
 				// matrix column 1, copied element by element
 				Vector up;
@@ -385,7 +385,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		PerceiveEnvironment();
 	}
 	if (m_Tick == 9) {
-		if (gTheGameManager.GameState == tGSRace) {
+		if (gTheGameManager.GetGameState() == tGSRace) {
 			CheckpointTest(m_CheckpointTestTime);
 		}
 		m_CheckpointTestTime = 0.0f;
@@ -524,7 +524,7 @@ int cCarAIObject::UpdateObject(float p_time)
 	else {
 		m_Input.SetBit3(0);
 	}
-	if (gTheGameManager.GameState == tGSRace && gTheGameManager.pRaceManager->m_pCheckPointSupervisor != 0) {
+	if (gTheGameManager.GetGameState() == tGSRace && gTheGameManager.pRaceManager->m_pCheckPointSupervisor != 0) {
 		cCheckPointObjectInfo* record = gTheGameManager.pRaceManager->m_pCheckPointSupervisor->FUN_inline_Find(m_pCar);
 		if (record != 0 && record->GetLap() > record->GetNumLaps()) {
 			m_HasSaved2 = 0;
@@ -1224,7 +1224,7 @@ int cCarAIObject::DoPowerupCollect()
 void cCarAIObject::IAmStuckHelpMe()
 {
 	int mode = gTheGameManager.pRaceManager->m_State;
-	if (gTheGameManager.GameState == tGSRace && m_pSupervisor->m_Count > 0 && m_pSection != 0 && mode >= tRaceManagerStateRacing && mode <= tRaceManagerStatePostRaceWait) {
+	if (gTheGameManager.GetGameState() == tGSRace && m_pSupervisor->m_Count > 0 && m_pSection != 0 && mode >= tRaceManagerStateRacing && mode <= tRaceManagerStatePostRaceWait) {
 		sAIQuadRec* node = &m_pSection->m_Quads[m_Quad];
 		m_SavedPos = node->m_Pos;
 		m_SavedPos.y += 2.0f;
@@ -1269,7 +1269,7 @@ void cCarAIObject::PinkMe()
 {
 	Vector position;
 	Quaternion rotation;
-	if (gTheGameManager.GameState == tGSRace && m_StuckRespawn == 0) {
+	if (gTheGameManager.GetGameState() == tGSRace && m_StuckRespawn == 0) {
 		if (m_HasSaved2 != 0) {
 			position = m_SavedPos2;
 			rotation = m_SavedRot2;
@@ -1322,7 +1322,7 @@ void cCarAIObject::PinkMe()
 		car->RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
-	if (gTheGameManager.GameState == tGSRace && 0 < m_pSupervisor->m_Count) {
+	if (gTheGameManager.GetGameState() == tGSRace && 0 < m_pSupervisor->m_Count) {
 		if (m_pSection != 0) {
 			m_LastQuad = m_Quad;
 			m_pLastSection = m_pSection;

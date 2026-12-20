@@ -1953,7 +1953,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		pStrings[0]->SetText(id, 0, 0);
 		int row;
-		if (gTheGameManager.GameState != tGSSecondaries) {
+		if (gTheGameManager.GetGameState() != tGSSecondaries) {
 			row = 7;
 		} else {
 			row = 8;
