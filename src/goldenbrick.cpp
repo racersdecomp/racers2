@@ -179,8 +179,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 
 			cParticle* node = *slot;
 			if (node) {
-				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
-				float phi = gRandom()->FUN_inline_Scaled(TWO_PI);
+				float phi = RAND_SCALED(TWO_PI);
 				float theta = FUN_inline_NonCriticalScaled(TWO_PI);
 				float sinTheta = sinf(theta);
 

@@ -47,9 +47,7 @@ cClouds::~cClouds()
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::InitialiseObject()
 {
-	cRandom* rnd = cRandom::GetRandomWrapper();
-	float twoPi = g_pi * 2.0f;
-	float angle0 = FMUL(rnd->m_Float1.rand(), twoPi);
+	float angle0 = RAND_SCALED(TWO_PI);
 	float w = m_Desc.m_HalfWidth;
 	float h = m_Desc.m_HalfHeight;
 	float minW = m_Desc.m_HalfWidth - m_Desc.m_HalfWidth * 0.125f;
