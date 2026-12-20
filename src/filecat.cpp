@@ -22,9 +22,6 @@ const char* gCompressInfName = "Compress.Inf";
 // GLOBAL: LEGORACERS2 0x578908
 char TempFileName[0x200]; // the original's object runs to its DOUBLE_PI copy at 0x578b08; a path copy target
 
-// GLOBAL: LEGORACERS2 0x578b60
-cFileCat* g_fileCat = 0;
-
 // GLOBAL: LEGORACERS2 0x578b64
 int g_fileCatInitialised = 0;
 
@@ -190,12 +187,14 @@ void sFileName::GetFileName(sFileName& p_out, const char* p_name)
 // FUNCTION: LEGORACERS2 0x4a2500
 cFileCat* cFileCat::GetFileCat()
 {
-	if (!g_fileCat) {
+	static cFileCat* pFileCat = 0;
+
+	if (!pFileCat) {
 		static cFileCat FileCat;
-		g_fileCat = &FileCat;
+		pFileCat = &FileCat;
 	}
 
-	return g_fileCat;
+	return pFileCat;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2560
