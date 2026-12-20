@@ -558,6 +558,26 @@ int cDisplay::CreateVideoTexture(cTexture* p_texture)
 	return 1;
 }
 
+// The Direct3D cube face of face index p_face (0 to 5: +x, -x, +y, -y, +z, -z). Shared by the three cube upload paths.
+inline D3DCUBEMAP_FACES GetCubeFace(int p_face)
+{
+	switch (p_face) {
+	case 0:
+		return D3DCUBEMAP_FACE_POSITIVE_X;
+	case 1:
+		return D3DCUBEMAP_FACE_NEGATIVE_X;
+	case 2:
+		return D3DCUBEMAP_FACE_POSITIVE_Y;
+	case 3:
+		return D3DCUBEMAP_FACE_NEGATIVE_Y;
+	case 4:
+		return D3DCUBEMAP_FACE_POSITIVE_Z;
+	case 5:
+		return D3DCUBEMAP_FACE_NEGATIVE_Z;
+	}
+	return D3DCUBEMAP_FACE_POSITIVE_X;
+}
+
 // FUNCTION: LEGORACERS2 0x4d92a0
 int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_mode)
 {
@@ -605,30 +625,7 @@ int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_
 	D3DLOCKED_RECT rect;
 	int level;
 	if (p_texture->D3d.m_Cube == 1) {
-		D3DCUBEMAP_FACES face;
-		switch (p_mode) {
-		case 1:
-			face = D3DCUBEMAP_FACE_NEGATIVE_X;
-			break;
-		case 2:
-			face = D3DCUBEMAP_FACE_POSITIVE_Y;
-			break;
-		case 3:
-			face = D3DCUBEMAP_FACE_NEGATIVE_Y;
-			break;
-		case 4:
-			face = D3DCUBEMAP_FACE_POSITIVE_Z;
-			break;
-		case 5:
-			face = D3DCUBEMAP_FACE_NEGATIVE_Z;
-			break;
-		case 0:
-			face = D3DCUBEMAP_FACE_POSITIVE_X;
-			break;
-		default:
-			face = D3DCUBEMAP_FACE_POSITIVE_X;
-			break;
-		}
+		D3DCUBEMAP_FACES face = GetCubeFace(p_mode);
 		for (level = 0; level < p_texture->MipMapLevels; level++) {
 			((IDirect3DCubeTexture8*) p_texture->D3dTextures[0])->GetCubeMapSurface(face, level, &surface);
 			if (LockSurface(0, surface, &rect) == 1) {
@@ -683,30 +680,7 @@ void cTexture::DropTopMipLevel()
 		char* cubeDst;
 		char* cubeSrc;
 		for (i = 0; i < 6; i++) {
-			D3DCUBEMAP_FACES d3dFace;
-			switch (i) {
-			case 1:
-				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_X;
-				break;
-			case 2:
-				d3dFace = D3DCUBEMAP_FACE_POSITIVE_Y;
-				break;
-			case 3:
-				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Y;
-				break;
-			case 4:
-				d3dFace = D3DCUBEMAP_FACE_POSITIVE_Z;
-				break;
-			case 5:
-				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Z;
-				break;
-			case 0:
-				d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
-				break;
-			default:
-				d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
-				break;
-			}
+			D3DCUBEMAP_FACES d3dFace = GetCubeFace(i);
 			for (j = 0; j < MipMapLevels; j++) {
 				IDirect3DSurface8* surface[2];
 				D3DLOCKED_RECT rect[2];
@@ -1757,26 +1731,6 @@ int cDisplay::SetLoadingState(int p_mode)
 		}
 	}
 	return result;
-}
-
-// The Direct3D cube face of sky face p_face.
-inline D3DCUBEMAP_FACES GetCubeFace(int p_face)
-{
-	switch (p_face) {
-	case 0:
-		return D3DCUBEMAP_FACE_POSITIVE_X;
-	case 1:
-		return D3DCUBEMAP_FACE_NEGATIVE_X;
-	case 2:
-		return D3DCUBEMAP_FACE_POSITIVE_Y;
-	case 3:
-		return D3DCUBEMAP_FACE_NEGATIVE_Y;
-	case 4:
-		return D3DCUBEMAP_FACE_POSITIVE_Z;
-	case 5:
-		return D3DCUBEMAP_FACE_NEGATIVE_Z;
-	}
-	return D3DCUBEMAP_FACE_POSITIVE_X;
 }
 
 // FUNCTION: LEGORACERS2 0x4dbbe0
