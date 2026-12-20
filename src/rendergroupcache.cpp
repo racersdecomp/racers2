@@ -452,91 +452,46 @@ int cRenderer::LoadMaterial(const cShadeProps& p_params, int p_shared)
 // Initialises the renderer's lists: 0x7d materials, 0x340 texture entries, 0x20 animated
 // sequences, the three render group caches (the objects at +4, +0x2c and +0x54) and the list of
 // objects. Returns what the implementation's first virtual returns.
-// Constructor of the texture list entries (inline in the original: new[] with a zeroing loop).
-struct sTextureEntryInit : public sModelTextureEntry {
-	sTextureEntryInit()
-	{
-		m_pObject = 0;
-		m_Refs = 0;
-	}
-};
-
-// Constructor of the material list entries (inline in the original: new[] with a constructor loop
-// that calls the base constructor 0x4be320 out of line).
-// SIZE 0x5c
-struct sMaterialEntryInit {
-	sMaterialEntryInit()
-	{
-		cMaterial* material = (cMaterial*) this;
-		material->Init();
-		material->InUse = 0;
-		material->ReferenceCount = 0;
-	}
-
-	char m_pad[0x5c];
-};
-
-// match-only INLINE-PAD: stands in for missing real inline sites (op66, plan 12-13 decision 3: replaces the texture.h inline_depth(0)
-// device; the count at each use is the measured census window k).
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x4be0a0
 int cRenderer::InitialiseGeneric()
 {
-	cMemorySystem* mm;
-
 	DetailLevel = 8;
 	QualityLevel = 8;
 	CompressionLevel = 3;
 
-	pMaterials = (cMaterial*) new sMaterialEntryInit[0x7d];
+	pMaterials = new cMaterial[0x7d];
 
-	sModelTextureEntry* textures = new sTextureEntryInit[0x340];
-	pBaseTextures = textures;
+	pBaseTextures = new sModelTextureEntry[0x340];
 
-	cMultiFrameTexture* sequences = new cMultiFrameTexture[0x20];
-	pMultiFrameTextures = sequences;
+	pMultiFrameTextures = new cMultiFrameTexture[0x20];
 
 	pAnimatedTextures = (sModelTextureEntry**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated textures");
 	pAnimatedMaterials = (cMaterial**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
 	pMaterialAnimators = (sMaterialHook*) cMemorySystem::GetMemorySys()->GetMemory(0x180, "Material animators");
 	NumMaterialAnimators = 0;
 	NumAnimatedMaterials = 0;
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6 (census k 6..12 here: 85.89 -> 100)
 	NumAnimatedTextures = 0;
 	NumBaseTextures = 0;
 
-	SortedCache.Initialise(0x800, 3000, 2, 0);
-	GroupedCache.Initialise(0x321, 0x200, 0, 1);
-	ShadowCache.Initialise(2, 0x100, 0, 0);
+	SortedCache.Initialise(0x800, 3000, 2);
+	GroupedCache.Initialise(0x321, 0x200);
+	ShadowCache.Initialise(0x100);
 	Caches[0] = &SortedCache;
 	Caches[1] = &GroupedCache;
 	Caches[2] = &ShadowCache;
 	DelayedTextureLoading = 0;
 	DefaultSkyBox = 0;
-	void* zeroDst = pHashTable;
-	ZERO_VARS(zeroDst, 0x400, rgcZero);
+	fmemclear(pHashTable, sizeof(pHashTable));
 
-	cSimpleList* list = new cSimpleList;
-	pShadowTerrains = list;
-	list->m_capacity = 0x10;
-	mm = cMemorySystem::GetMemorySys();
-	list->m_data = (char*) mm->GetMemory(list->m_elemSize * list->m_capacity, "Elements in a cSimpleList");
+	pShadowTerrains = new cSimpleList;
+	pShadowTerrains->Initialise(0x10);
 	NumProjectedShadows = 0;
 	pShadowRenderGroup = 0;
 	return Init();
 }
 
-// 0x4be2f0: cBaseTexture's inline base constructor (model.h), emitted after its first user above.
-
-// FUNCTION: LEGORACERS2 0x4be320
-cMaterialProps* cMaterialProps::Init()
-{
-	m_TransparencyType = tNotTransparent;
-	m_pCallback = 0;
-	m_AnimName[0] = 0;
-	return this;
-}
+// 0x4be2f0 / 0x4be320: the inline constructors of cBaseTexture and cMaterialProps (renderer.h), emitted after their
+// first user above.
 
 // Releases every texture and material and frees the lists made by InitialiseGeneric.
 // FUNCTION: LEGORACERS2 0x4be330

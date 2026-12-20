@@ -181,6 +181,8 @@ inline void SetBGRA(sColour& p_dst, const cBGRA& p_c)
 // 0x4be050 clears.
 // SIZE 0x58
 struct cMaterialProps {
+	// Inline: expanded for locals, called where the renderer creates its materials.
+	// FUNCTION: LEGORACERS2 0x4be320
 	cMaterialProps()
 	{
 		m_TransparencyType = tNotTransparent;
@@ -190,7 +192,6 @@ struct cMaterialProps {
 
 	void SetAnimName(char* p_name);
 	void Convert(cShadeProps p_params);
-	cMaterialProps* Init(); // the constructor's stores, out of line. UNSURE-NAME
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
 	int* FindDifference(const cMaterialProps* p_other)
 	{
@@ -222,6 +223,8 @@ struct cMaterialProps {
 // SIZE 0x5c
 class cMaterial : public cMaterialProps {
 public:
+	cMaterial() : InUse(0), ReferenceCount(0) {}
+
 	cMaterial* AddRef() // UNSURE-NAME
 	{
 		ReferenceCount++;
@@ -277,6 +280,8 @@ public:
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
 struct sModelTextureEntry {
+	sModelTextureEntry() : m_pObject(0), m_Refs(0) {}
+
 	cBaseTexture* m_pObject; // 0x00
 	short m_Refs;             // 0x04
 	unsigned short m_Flags;   // 0x06
