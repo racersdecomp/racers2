@@ -14,12 +14,8 @@ const float g_unk0x533b9c = 0.06666667f;
 // GLOBAL: LEGORACERS2 0x537234
 const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
-// The approach-speed dot: the products carry no brackets here, unlike Vector::Dot's. Every cross product below is
-// Vector::Cross on a local; the last one (rj) is past the inline budget and is called (0x4d5be0) (op238).
-static inline float ImpulseDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
-{
-	return p_a.x * p_b.x + p_a.y * p_b.y + p_a.z * p_b.z;
-}
+// Every cross product below is Vector::Cross on a local; the last one (rj) is past the inline budget and is called
+// (0x4d5be0) (op238).
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
 // (the caller has already multiplied the restitution at +0x10 by the other body's). Checked
@@ -30,13 +26,14 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 	Vector zero(0.0f, 0.0f, 0.0f);
 	p_body.m_LinearImpulse = zero;
 	p_body.m_AngularImpulse = zero;
-	float dot = ImpulseDot(p_contact.m_Normal, p_contact.m_RelVel);
+	float dot = p_contact.m_RelVel.Dot(p_contact.m_Normal);
 	if (dot < 0.0f) {
 		float scale = 1.0f + p_body.m_CoR;
 		float t = -(dot * scale);
 		Vector r;
 		Vector u;
-		u = r.Cross(p_contact.m_PointA, p_contact.m_Normal);
+		r.Cross(p_contact.m_PointA, p_contact.m_Normal);
+		u = r;
 		u *= *p_body.m_pInvInertia;
 		r.Cross(u, p_contact.m_PointA);
 		float spin = p_contact.m_Normal.Dot(r);
@@ -60,7 +57,7 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 	p_b.m_LinearImpulse = zero;
 	p_b.m_AngularImpulse = zero;
 	cCollisionInfo* c = &p_contact;
-	float dot = ImpulseDot(c->m_Normal, c->m_RelVel);
+	float dot = c->m_RelVel.Dot(c->m_Normal);
 	if (dot < 0.0f) {
 		float restitution = p_a.m_CoR * p_b.m_CoR;
 		float t = -(dot * (1.0f + restitution));
@@ -71,12 +68,12 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 		u = r;
 		u *= *p_a.m_pInvInertia;
 		w.Cross(u, c->m_PointA);
-		float termA = (w.Dot(c->m_Normal)) + p_a.m_invMass;
+		float termA = w.Dot(c->m_Normal) + p_a.m_invMass;
 		r.Cross(c->m_PointB, c->m_Normal);
 		u = r;
 		u *= *p_b.m_pInvInertia;
 		w.Cross(u, c->m_PointB);
-		float termB = (w.Dot(c->m_Normal)) + p_b.m_invMass;
+		float termB = w.Dot(c->m_Normal) + p_b.m_invMass;
 		float k = t / (termA + termB);
 
 		Vector j = c->m_Normal;
