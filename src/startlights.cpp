@@ -126,19 +126,8 @@ void cStartLights::Render()
 		int dist = gpRenderer->GetZOrder(&m_Nodes[0]->GetPosition());
 
 		if (m_Count == 6 && (float) dist + 10.0f > 0.1f) {
-			cCullingPlanes* frustum = &gpCurrentCamera->TransCullingPlanes;
-			const Vector* pos = &m_Nodes[0]->GetPosition();
-			Vector* normal = frustum->Normals;
-			Vector* end = frustum->pEndNormal;
-
-			for (; normal < end; normal++) {
-				Vector* point = normal + 6;
-				float planeDist = (pos->x - point->x) * normal->x;
-				planeDist += (pos->y - point->y) * normal->y;
-				planeDist += (pos->z - point->z) * normal->z;
-				if (planeDist <= -10.0f) {
-					return;
-				}
+			if (!gpCurrentCamera->TransCullingPlanes.IsSphereInside(&m_Nodes[0]->GetPosition(), 10.0f)) {
+				return;
 			}
 
 			cRenderer* renderer = gpRenderer;
