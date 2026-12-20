@@ -165,8 +165,8 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 	if (both != 0) {
 		const sPoint* off = m_FlatCorners;
 		unsigned short* child = &m_pNodes[p_entry->m_Node + 1];
-		sNodeEntry* out = p_queue->m_pNext;
 		int scale = p_entry->m_Scale << 1;
+		sNodeEntry* out = p_queue->m_pNext;
 		float factor = 1.0f / (float) scale;
 		int bit = 1;
 		for (int k = 4; k > 0; k--) {
@@ -176,7 +176,7 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 					o->m_X = factor * off->m_X + pos.m_X;
 					o->m_Y = factor * off->m_Y + pos.m_Y;
 					out->m_Scale = (unsigned short) scale;
-					out->m_Node = *child + p_entry->m_Node;
+					out->m_Node = p_entry->m_Node + *child;
 					out = p_queue->Advance();
 				}
 
@@ -314,12 +314,12 @@ inline void scAABBtree::Subdivide3D(float p_min1, float p_min2, float p_min3, fl
 	unsigned int hit = m_pNodes[p_entry->m_Node];
 	unsigned int both = hit & mask;
 	if (both != 0) {
-		int bit = 1;
 		const Vector* off = m_Corners;
 		unsigned short* child = &m_pNodes[p_entry->m_Node + 1];
-		sNodeEntry* out = p_queue->m_pNext;
 		int scale = p_entry->m_Scale << 1;
+		sNodeEntry* out = p_queue->m_pNext;
 		float factor = 1.0f / (float) scale;
+		int bit = 1;
 		for (int k = 8; k > 0; k--) {
 			if (hit & bit) {
 				if (both & bit) {
@@ -328,7 +328,7 @@ inline void scAABBtree::Subdivide3D(float p_min1, float p_min2, float p_min3, fl
 					o->m_Y = factor * off->y + pos.m_Y;
 					o->m_Z = factor * off->z + pos.m_Z;
 					out->m_Scale = (unsigned short) scale;
-					out->m_Node = *child + p_entry->m_Node;
+					out->m_Node = p_entry->m_Node + *child;
 					out = p_queue->Advance();
 				}
 
@@ -357,7 +357,9 @@ inline int scAABBtree::Intersect3D(float p_minx, float p_miny, float p_minz, flo
 	sNodeEntry* e = StackSpace.GetCurrent();
 	while (!StackSpace.IsEmpty()) {
 		if (m_pNodes[e->m_Node] == 0) {
-			InsertSortedLeaf(&m_pNodes[e->m_Node + 1], &TriList);
+			// UNSURE-FORM: this copy calls InsertSortedArray itself where the 1D / 2D walks use InsertSortedLeaf (same
+			// code; the helper's symbols move this function's later symbol ids, notes/workers/op289.md)
+			TriList.InsertSortedArray(&m_pNodes[e->m_Node + 2], m_pNodes[e->m_Node + 1]);
 		}
 		else {
 			if (StackSpace.IsFull()) {
@@ -407,8 +409,8 @@ inline void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry,
 	if (both != 0) {
 		const float* off = m_unk0xd4;
 		unsigned short* child = &m_pNodes[p_entry->m_Node + 1];
-		sNodeEntry* out = p_queue->m_pNext;
 		int scale = p_entry->m_Scale << 1;
+		sNodeEntry* out = p_queue->m_pNext;
 		float factor = 1.0f / (float) scale;
 		int bit = 1;
 		for (int k = 2; k > 0; k--) {
@@ -417,7 +419,7 @@ inline void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry,
 					sVec3* o = &out->m_Pos;
 					o->m_X = factor * *off + p_entry->m_Pos.m_X;
 					out->m_Scale = (unsigned short) scale;
-					out->m_Node = *child + p_entry->m_Node;
+					out->m_Node = p_entry->m_Node + *child;
 					out = p_queue->Advance();
 				}
 
