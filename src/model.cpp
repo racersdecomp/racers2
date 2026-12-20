@@ -203,8 +203,15 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 				int material = p_obj.MaterialIndex;
 				int oldMaterial;
 				if (material != -1) {
-					oldMaterial = mesh->FUN_inline_GetMaterial();
-					mesh->FUN_inline_SetMaterial(material);
+					// match-only RETEST (author form unknown): each statement re-tests the member that `material`
+					// copies. c2 keeps both inner branches until the registers are coloured and deletes them with
+					// their compares afterwards, so they leave no instruction; the extra blocks decide the colouring.
+					if (p_obj.MaterialIndex != -1) {
+						oldMaterial = mesh->FUN_inline_GetMaterial();
+					}
+					if (p_obj.MaterialIndex != -1) {
+						mesh->FUN_inline_SetMaterial(material);
+					}
 				}
 
 				if (p_obj.HasLayer()) {
