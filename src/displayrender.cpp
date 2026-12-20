@@ -2054,6 +2054,7 @@ inline void cDisplay::SetStageTexture(int p_stage, int p_index)
 	}
 }
 
+// The names of the four static vertex arrays are ours; they keep the original .bss order. UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x4e0db0
 void cDisplay::RenderPolygon(cPolygon& p_poly)
 {
