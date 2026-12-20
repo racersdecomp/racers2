@@ -203,8 +203,14 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 				int material = p_obj.MaterialIndex;
 				int oldMaterial;
 				if (material != -1) {
-					oldMaterial = mesh->FUN_inline_GetMaterial();
-					mesh->FUN_inline_SetMaterial(material);
+					// UNSURE-FORM: each statement re-tests the member that `material` copies. The inner tests are
+					// redundant under the outer one and leave no instructions, but the match needs them.
+					if (p_obj.MaterialIndex != -1) {
+						oldMaterial = mesh->FUN_inline_GetMaterial();
+					}
+					if (p_obj.MaterialIndex != -1) {
+						mesh->FUN_inline_SetMaterial(material);
+					}
 				}
 
 				if (p_obj.HasLayer()) {
