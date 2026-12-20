@@ -75,9 +75,21 @@ def library_addrs():
 
 def game_functions():
     """{addr: size} of the game-function set (see module docstring)"""
+    return fold_split_tails(game_rows(), orig_extents())
+
+
+def game_rows():
+    """{addr: size} of the Ghidra rows the game-function set is built from, split tails still separate"""
     lib = library_addrs()
-    return fold_split_tails({a: s for a, (s, t) in all_functions().items()
-                             if GAME_START <= a < GAME_END and not t and s > 0 and a not in lib}, orig_extents())
+    return {a: s for a, (s, t) in all_functions().items()
+            if GAME_START <= a < GAME_END and not t and s > 0 and a not in lib}
+
+
+def split_tails():
+    """{tail addr: head addr} for the rows game_functions folds away (for code that walks the Ghidra rows)"""
+    rows = game_rows()
+    heads = fold_split_tails(rows, orig_extents())
+    return {t: max(a for a in heads if a < t) for t in rows if t not in heads}
 
 
 def orig_extents():

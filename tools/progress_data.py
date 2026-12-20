@@ -79,8 +79,11 @@ def main():
     verdicts, _ = progress_common.equiv_verdicts()
     st = progress_common.classify(gfns, scores, verdicts)
     matched = [f for f in funcs if st.get(f['addr']) == 'identical']
+    tails = progress_common.split_tails()  # the byte sums over Ghidra rows below count a tail with its head
     matched_addrs = {f['addr'] for f in matched}
+    matched_addrs.update(t for t, h in tails.items() if st.get(h) == 'identical')
     equiv_addrs = {a for a, k in st.items() if k == 'equivalent'}
+    equiv_addrs.update(t for t, h in tails.items() if st.get(h) == 'equivalent')
     tl = progress_common.tally(gfns, scores, st)
     missing = progress_common.missing_functions(gfns, scores)
     fitted = progress_common.fitted_forms()
@@ -103,7 +106,7 @@ def main():
         'game_code_bytes': sum(f['size'] for f in game),
         'code_bytes': TEXT_SIZE,
         'code_bytes_in_functions': covered,
-        'code_bytes_matched': sum(f['size'] for f in matched),
+        'code_bytes_matched': sum(f['size'] for f in funcs if f['addr'] in matched_addrs),
         # canonical game-function set (progress_common): functions_matched / code_bytes_matched above use it too
         'game_set_functions': len(gfns),
         'game_set_bytes': tl['game_bytes'],
