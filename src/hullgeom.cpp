@@ -277,21 +277,20 @@ int scShape::Intersect(scShape* p_other)
 // emitted as the COMDAT copy at 0x4f9cb0 right between the two Intersect methods. UNSURE-NAME
 static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 {
+	// UNSURE-FORM: a member of scColl (this in place of hits) gives the same bytes
+	scColl* hits = &p_hits;
 	int* count = &pCollisionManager->m_Count;
 	scCollisionManager* buf = pCollisionManager;
-	int i = p_hits.m_numC + p_hits.m_numB + p_hits.m_numA;
+	int i = hits->m_numC + hits->m_numB + hits->m_numA;
 	if (i != 0) {
 		int base = *count;
 		if (i + base <= 0x100) {
 			int added;
 
-			if (p_hits.m_numA != 0) {
-				for (i = 0, added = 0; added < p_hits.m_numA; i++) {
-					if (i >= 0x10) {
-						break;
-					}
-					if ((int) p_hits.m_Tris[i] > 0x10) {
-						buf->m_Contacts[*count] = *(cCollisionInfo*) &p_hits.m_RecsA[i];
+			if (hits->m_numA != 0) {
+				for (i = 0, added = 0; added < hits->m_numA && i < 0x10; i++) {
+					if ((int) hits->m_Tris[i] > 0x10) {
+						buf->m_Contacts[*count] = *(cCollisionInfo*) &hits->m_RecsA[i];
 						buf->m_Contacts[*count].Side =
 							p_pos.Dot(buf->m_Contacts[*count].m_Normal) >
 							buf->m_Contacts[*count].m_PointA.Dot(buf->m_Contacts[*count].m_Normal);
@@ -300,13 +299,10 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 					}
 				}
 			}
-			if (p_hits.m_numB != 0) {
-				for (i = 0, added = 0; added < p_hits.m_numB; i++) {
-					if (i >= 0x20) {
-						break;
-					}
-					if ((int) p_hits.m_Verts[i] > 0x20) {
-						buf->m_Contacts[*count] = *(cCollisionInfo*) &p_hits.m_RecsB[i];
+			if (hits->m_numB != 0) {
+				for (i = 0, added = 0; added < hits->m_numB && i < 0x20; i++) {
+					if ((int) hits->m_Verts[i] > 0x20) {
+						buf->m_Contacts[*count] = *(cCollisionInfo*) &hits->m_RecsB[i];
 						buf->m_Contacts[*count].Side =
 							p_pos.Dot(buf->m_Contacts[*count].m_Normal) >
 							buf->m_Contacts[*count].m_PointA.Dot(buf->m_Contacts[*count].m_Normal);
@@ -315,14 +311,11 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 					}
 				}
 			}
-			if (p_hits.m_numC != 0) {
-				for (i = 0, added = 0; added < p_hits.m_numC; i++) {
-					if (i >= 0x20) {
-						break;
-					}
-					if ((int) p_hits.m_Edges[i].m_pA > 0x20) {
-						if (p_hits.m_Edges[i].ComputeDepthAndNormal(p_hits.m_pBox, (cCollisionInfo*) &p_hits.m_RecsC[i])) {
-							buf->m_Contacts[*count] = *(cCollisionInfo*) &p_hits.m_RecsC[i];
+			if (hits->m_numC != 0) {
+				for (i = 0, added = 0; added < hits->m_numC && i < 0x20; i++) {
+					if ((int) hits->m_Edges[i].m_pA > 0x20) {
+						if (hits->m_Edges[i].ComputeDepthAndNormal(hits->m_pBox, (cCollisionInfo*) &hits->m_RecsC[i])) {
+							buf->m_Contacts[*count] = *(cCollisionInfo*) &hits->m_RecsC[i];
 							buf->m_Contacts[*count].Side =
 								p_pos.Dot(buf->m_Contacts[*count].m_Normal) >
 								buf->m_Contacts[*count].m_PointA.Dot(buf->m_Contacts[*count].m_Normal);
@@ -334,7 +327,7 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 			}
 
 			int num = *count - base;
-			p_hits.RemoveSpuriousCollisions(&buf->m_Contacts[base], num);
+			hits->RemoveSpuriousCollisions(&buf->m_Contacts[base], num);
 			*count = num + base;
 		}
 	}
