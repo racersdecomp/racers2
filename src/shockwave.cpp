@@ -58,9 +58,9 @@ void cWeaponShockwave::InitialiseObject()
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName SFXFile2("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sInitSoundEffect SFXCharge(SFXName1, SFXFile1, Name);
-		static sInitSoundEffect SFXFire(SFXName2, SFXFile2, Name);
-		static sInitSoundEffect SFXRumble(SFXName3, SFXFile3, Name);
+		static sInitSoundEffect SFXCharge(SFXName1, SFXFile1, GetName());
+		static sInitSoundEffect SFXFire(SFXName2, SFXFile2, GetName());
+		static sInitSoundEffect SFXRumble(SFXName3, SFXFile3, GetName());
 		sm->SfxAddSound(&SFXCharge, this, 0);
 		sm->SfxAddSound(&SFXFire, this, 0);
 		sm->SfxAddSound(&SFXRumble, this, 0);

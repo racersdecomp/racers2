@@ -59,7 +59,7 @@ void cWeaponPickup::InitialiseObject()
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 String1 = String24("Rev");
 		static sFileName Filename1 = sFileName("Game Data\\sounds\\common\\weppick.vag");
-		sInitSoundEffect desc(String1, Filename1, Name);
+		sInitSoundEffect desc(String1, Filename1, GetName());
 		sound->SfxAddSound(&desc, this, zero);
 		m_pSound = sound->SfxGetSound(this, &String1);
 		m_pSound->SetVol(1.0f, 1.0f);

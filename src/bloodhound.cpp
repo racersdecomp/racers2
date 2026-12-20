@@ -107,9 +107,9 @@ void cWeaponBloodhound::InitialiseObject()
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName SFXFile2("Game Data\\sounds\\weapons\\loops\\bhfirelp.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\bhhit.vag");
-		static sInitSoundEffect SFXLaunch(launchName, SFXFile1, Name);
-		static sInitSoundEffect SFXFire(flyName, SFXFile2, Name);
-		static sInitSoundEffect SFXExplode(explodeName, SFXFile3, Name);
+		static sInitSoundEffect SFXLaunch(launchName, SFXFile1, GetName());
+		static sInitSoundEffect SFXFire(flyName, SFXFile2, GetName());
+		static sInitSoundEffect SFXExplode(explodeName, SFXFile3, GetName());
 		sm->SfxAddSound(&SFXLaunch, this, 0);
 		sm->SfxAddSound(&SFXFire, this, 0);
 		sm->SfxAddSound(&SFXExplode, this, 0);

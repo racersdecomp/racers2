@@ -74,8 +74,8 @@ void cWeaponStealth::InitialiseObject()
 		String24 stealName("Stealth Steal");
 		static sFileName SFXFileLoop("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
 		static sFileName SFXFileSteal("Game Data\\sounds\\weapons\\Ststeal.vag");
-		static sInitSoundEffect SFXLoop(loopName, SFXFileLoop, Name);
-		static sInitSoundEffect SFXSteal(stealName, SFXFileSteal, Name);
+		static sInitSoundEffect SFXLoop(loopName, SFXFileLoop, GetName());
+		static sInitSoundEffect SFXSteal(stealName, SFXFileSteal, GetName());
 		sm->SfxAddSound(&SFXLoop, this, 0);
 		sm->SfxAddSound(&SFXSteal, this, 0);
 		m_pLoopSound = sm->SfxGetSound(this, &loopName);
