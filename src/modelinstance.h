@@ -9,7 +9,7 @@ class cObject;
 
 // Placed model: a cModel (shared through the model cache unless m_flags bit 0 is set) with its own
 // position, rotation, bounding box and fade distances. cObject::m_unk0x48 points at one; it is
-// created by cObject::CreateRenderObject. PS2 cRenderObject: one class, no bases (notes/ps2_types.md).
+// created by cObject::CreateRenderObject. PS2 cRenderObject: one class, no bases.
 // SIZE 0xe4
 // VTABLE: LEGORACERS2 0x530f98
 class cRenderObject {
@@ -93,7 +93,7 @@ public:
 	float Far;            // 0xcc
 	cBoundingBox* pBounds; // 0xd0
 	cActiveLights Lights; // 0xd4 PS2 ActiveLights
-	void SetModelName(char* p_name); // PS2, unreferenced (no PC code) (hdr28)
+	void SetModelName(char* p_name); // PS2, unreferenced (no PC code)
 };
 
 // objectlist.cpp still uses the old placeholder name for the model.

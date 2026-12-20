@@ -172,8 +172,7 @@ static inline void SetSamplers(int p_mode, int p_value)
 // is placed at the camera, the first drawable object is drawn alone (when the display asks for it),
 // then all of them, and the caches are flushed in three passes before the camera's overlay layers
 // are drawn. With the debug flag of the application on, a strip of 32 and a ring of colour bars is
-// drawn over the view. The bars are written in this body, as the PS2 build shows (no helper): their IL is
-// part of this function's size, and that inliner budget is what lets the quad's cTextureRect ctor expand.
+// drawn over the view. The bars are written in this body, as the PS2 build shows (no helper).
 // FUNCTION: LEGORACERS2 0x4aa8e0
 void cObjectList::RenderAllObjects(float p_dt)
 {

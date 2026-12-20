@@ -18,7 +18,7 @@ class cLegoMechRacer;
 class cMechBody : public cWalkerSkeleton {
 public:
 	cMechBody(sInitSkeleton& p_desc); // 0x445ec0 (PS2 cMechSkeleton)
-	// no ~cMechBody(): PS2 cMechSkeleton::~cMechSkeleton is a WEAK (multidef) symbol = implicit member (son117; removed from son106's empty ~cMechBody() {})
+	// no ~cMechBody(): PS2 cMechSkeleton::~cMechSkeleton is a WEAK (multidef) symbol = implicit member.
 
 	virtual void ProcessMessage(String24& p_name, void* p_data); // 0x4466c0 (cObject slot 15)
 	virtual int SpecialCameraControl(cCamera* p_camera, int& p_result);                     // VTable0x44: 0x446350

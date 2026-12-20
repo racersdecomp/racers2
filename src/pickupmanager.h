@@ -103,8 +103,7 @@ struct sPickupPair {
 	cLegoRacer* m_pOwner;     // 0x04
 };
 
-// PS2 sInitWeaponsManager (cWeaponsManager::cWeaponsManager(sInitWeaponsManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+// PS2 sInitWeaponsManager (cWeaponsManager::cWeaponsManager(sInitWeaponsManager*)): the description is an sInitCObject head built as a temporary and copied in.
 struct sInitWeaponsManager : public sInitCObject {
 	sInitWeaponsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
@@ -128,11 +127,11 @@ public:
 	void RegisterPickup(cWeaponPickup* p_pickup);
 	int GiveRacerAWeapon(cLegoRacer* p_racer);
 	int RacerDemandsAWeapon(cLegoRacer* p_racer, int p_type);
-	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer); // PS2 signature (op152)
+	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer); // PS2 signature
 	void WeaponIsActive(cLegoWeapon* p_item, cLegoRacer* p_racer);
 	void WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused);
 	void WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused);
-	// PS2, unreferenced (dead-stripped there, no PC code found): complete PS2 member set (hdr27 rule).
+	// PS2, unreferenced (dead-stripped there, no PC code found): complete PS2 member set.
 	void RemoveWeaponFromActiveList(cLegoWeapon* p_weapon);
 	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cLegoRacer* p_racer);
 	void CreateAllWeaponsForThisGame();
