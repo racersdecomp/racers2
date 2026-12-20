@@ -7,7 +7,6 @@
 #include "memmanager.h"
 #include "memops.h"
 #include "model.h"
-#include "profile.h"
 #include "specialglyphs.h"
 
 #include <math.h>
@@ -76,13 +75,10 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 }
 
 // The four image scans of cFont::Load: first used pixel row of the whole strip (p_dir * width from the top or bottom
-// row) and first used pixel column of a glyph cell (from its left or right edge). Names not attested (UNSURE-NAME; PS2
-// shows only the FindFirstPixelInCharacter calls, which MW would also show for an inlined helper); measured (fnt2):
-// with the int field getters the inline layer is worth +4 points (74.44 -> 78.48). Taking `(p_data, p_bpp, ...)` puts
-// `p_bpp` right of `p_data` so VC6 evaluates `p_bpp` first (right-to-left inline arg pre-eval) and keeps `add eax, src`
-// from memory in Call 2; passing `image.GetHeight() - 1` into FindLeftColumn ties `p_rows` with `p_bpp` (`eax`/`ecx`)
-// and rotates Call 4's `p_cellWidth - 1` into `dec ecx`, making all four scan calls byte-exact (neo7: 95.42 -> 99.01).
-// Load has no width local: the original re-reads the image width after the first scan (PS2 too).
+// row) and first used pixel column of a glyph cell (from its left or right edge). Names not attested (UNSURE-NAME).
+// Taking (p_data, p_bpp, ...) puts p_bpp right of p_data so VC6 evaluates p_bpp first (right-to-left inline arg
+// pre-eval); passing image.GetHeight() - 1 into FindLeftColumn and p_height into FindRightColumn reproduces all four
+// scan call sequences. Load has no width local: the original re-reads the image width after the first scan.
 static inline int FindFirstRow(unsigned char* p_data, int p_bpp, int p_dir, int p_rows, int p_width)
 {
 	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir * p_width, p_rows, 1, p_width);
@@ -120,18 +116,12 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 		for (i = 0x41; i <= 0x5a; i++, next++) {
 			charmap[i] = next;
 		}
-		i = 0x61;
-		do {
+		for (i = 0x61; i <= 0x7a; i++, next++) {
 			charmap[i] = next;
-			i++;
-			next++;
-		} while (i <= 0x7a);
-		i = 0x30;
-		do {
+		}
+		for (i = 0x30; i <= 0x39; i++, next++) {
 			charmap[i] = next;
-			i++;
-			next++;
-		} while (i <= 0x39);
+		}
 		for (unsigned int j = 0; j < 0x31; j++, next++) {
 			charmap[LastCharacters[j]] = next;
 		}
@@ -143,7 +133,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 			charmap[(unsigned char) p_charset[i]] = index;
 			char c = p_charset[i];
 			if (p_caseMode == 1) {
-				int delta;
+				int delta = -1000000;
 				if (c >= 'a' && c <= 'z') {
 					delta = -0x20;
 				}
@@ -168,10 +158,9 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 				else if (c == (char) 0xba) {
 					delta = -10;
 				}
-				else {
-					continue;
+				if (delta != -1000000) {
+					charmap[(unsigned char) (delta + c)] = index;
 				}
-				charmap[(unsigned char) (delta + c)] = index;
 			}
 		}
 	}
