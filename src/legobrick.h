@@ -92,9 +92,6 @@ public:
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
-	// The car body entry of InitialiseObject: shell model, shadow and shadow size. It must stay an inline level so
-	// that Vector::Min / Max are not inlined inside it. UNSURE-NAME
-	inline void InitialiseBody(sBrickCreationInfo* p_entry, cLegoUniqueBlocks* p_unique);
 
 	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
 	int DetatchNextBrick(float p_a);       // take off the first brick on the car
