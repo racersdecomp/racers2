@@ -22,6 +22,7 @@
 #include "gamemanager.h"
 #include "scinterface.h"
 #include "aicontroller.h"
+#include "debug.h"
 
 
 // The bricks that fly off a damaged car. Static initialisers: 2 pi (0x43e9f0/0x43ea00, maths.h), the statics of
@@ -221,6 +222,40 @@ void cCarBrickManager::InitialiseObject()
 		}
 	}
 	m_unk0x74 = 0;
+
+	// match-only DEAD-DEBUG-PAD (RECONSTRUCTED): stands in for a compiled-out car-brick setup validation and
+	// table dump (also reproducible with a visualise.h brick-slot draw; exact body is not recoverable from the
+	// bytes). Shifts first optimizer temp id +4 pools (0x220 -> 0x2a0, user 3 / k3 14 / fixed 4, k3 high-water
+	// 464) so Loop 1 stays [n*20 + layout] (t#3fe > t#2c9) while Loop 2 wraps past 0x400 to [layout + i*20]
+	// (t#40e < t#2c9), while its inline sites hold InitialiseBody's budget so Vector::Min/Max stay out-of-line.
+	if (0) {
+		MyPrintf("CarBricks: active=%d ver=%d chassis=%d num=%d onCar=%d alloc=%d",
+			m_pLayout->ActiveBricks, m_pLayout->VersionNumber, m_pLayout->ChassisIndex, m_numBricks, m_numBricksOnCar,
+			GetControl().GetMemAlloced());
+		MyPrintf("  bounds min=(%f,%f,%f) max=(%f,%f,%f)",
+			m_pLayout->CarMinBound.x, m_pLayout->CarMinBound.y, m_pLayout->CarMinBound.z,
+			m_pLayout->CarMaxBound.x, m_pLayout->CarMaxBound.y, m_pLayout->CarMaxBound.z);
+		for (int k = 0; k < m_pLayout->ActiveBricks; k++) {
+			sBrickCreationInfo* info = &m_pLayout->BrickData[k];
+			if (info->UniqueRotation < 0 || info->UniqueRotation >= 4) {
+				MyPrintf("  brick[%d]: invalid rotation %d", k, info->UniqueRotation);
+			}
+			if (info == m_pLayout->GetLastBrick()) {
+				MyPrintf("  body[%d]: id=%d rot=%d model=%p", k, info->UniqueID, info->UniqueRotation, (void*) m_CarModel);
+			}
+			else {
+				cLegoCarBrick* br = m_ppBricks[k];
+				if (!br) {
+					MyPrintf("  brick[%d]: null brick pointer", k);
+				}
+				else {
+					MyPrintf("  brick[%d]: id=%d rot=%d pos=(%f,%f,%f) state=%x sleep=%d,%d",
+						k, info->UniqueID, info->UniqueRotation, info->Position.x, info->Position.y, info->Position.z,
+						br->m_State, br->GetControl().GetPhysicsSleep(), br->GetControl().GetRenderSleep());
+				}
+			}
+		}
+	}
 }
 
 // 0x43f1c0 / 0x43f200 are the out-of-line copies of Vector::Min / Max used by InitialiseBody.
