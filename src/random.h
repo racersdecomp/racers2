@@ -191,8 +191,8 @@ inline float FUN_inline_SignedRandFloat(float p_scale, cRandom* p_random = gRand
 	if (p_random->m_CriticalEnabled == 0) {
 		return 0.0f;
 	}
-	float v = p_random->m_Float0.FUN_inline_Next01() * p_scale;
-	return (v + v) - p_scale;
+	cRandqfloat& generator = p_random->m_Float0; // UNSURE-REF
+	return 2.0f * generator.GetScaledRand(p_scale) - p_scale;
 }
 
 // The same through the out-of-line rand().
