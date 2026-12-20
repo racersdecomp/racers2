@@ -37,9 +37,6 @@ const float g_unk0x531ae4 = -0.0001f;
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
 
-// match-only INLINE-PAD: stands in for missing real inline call sites after the nested Dot / GetLength sites.
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x44b2f0
 cLegoWheel::cLegoWheel(sInitWheel* p_desc)
 	: cWheel(p_desc), m_SpecialSurfaceFrames(0), m_TyreMarks(0.3f, 0.8f, 8.0f, 15.0f)
@@ -52,18 +49,23 @@ cLegoWheel::cLegoWheel(sInitWheel* p_desc)
 // cPassiveForceObject::`scalar deleting destructor' (0x44b3b0) is an ICF fold group: paired through the fold pin in
 // third_party/strmbase/library_folds.txt (tools/foldsyms.py), whichever copy the linker keeps.
 
-// The skid marks and ice cracks of the surface under the car (cLegoTyreMarks at +0x2b0).
-inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int rear)
+// The skid marks of the surface under the car (cLegoTyreMarks at +0x2b0).
+inline void cLegoWheel::SkidMarks(cLegoCar* car, Vector& groundPoint)
 {
 	if (car->m_pSurface->m_flags.m_Bit1) {
 		cBGRA colour(0xc8, 0xc8, 0xc8, 0x20);
-		m_TyreMarks.AddSkidding(groundPoint, *normal, colour, m_SlipSpeed);
+		m_TyreMarks.AddSkidding(groundPoint, m_ContactNormal, colour, m_SlipSpeed);
 	}
 	else {
 		m_TyreMarks.StopSkidding();
 	}
+}
+
+// The ice cracks the rear wheels leave.
+inline void cLegoWheel::IceCracks(cLegoCar* car, Vector& groundPoint, int rear)
+{
 	if (car->m_pSurface->m_flags.m_Bit0 && rear) {
-		m_TyreMarks.AddIceCracks(groundPoint, *normal);
+		m_TyreMarks.AddIceCracks(groundPoint, m_ContactNormal);
 	}
 	else {
 		m_TyreMarks.StopIceCracks();
@@ -116,6 +118,52 @@ inline void cLegoWheel::ApplyWheelForce(cLegoCar* car, const Vector& force, cons
 	ApplyForce(0);
 }
 
+// Reads the surface of the touched object into the racer's record, unless the terrain gave one this step.
+inline void cLegoWheel::ReadObjectSurface(cLegoCar* car, sPhysicalSurfaceProps* surface)
+{
+	if (!(car->m_CarFlags & 1)) {
+		sPhysicalSurfaceProps* record = ((cAtomPhysics*) m_pTouchedObject->pPhysicsObject)->GetSurfaceProps();
+		if (record) {
+			if (record->m_Type == 100) {
+				m_SpecialSurfaceFrames = 5;
+			}
+			car->m_CarFlags |= 2;
+			if (record->m_Type >= surface->m_Type) {
+				*surface = *record;
+			}
+		}
+	}
+}
+
+static inline int IsRearWheel(unsigned int p_wheelBit)
+{
+	return p_wheelBit == tWheelBitRear0 || p_wheelBit == tWheelBitRear1;
+}
+
+// Off the ground: the wheel hangs at its rest position.
+inline void cLegoWheel::HangFree()
+{
+	MoveTheWheel(m_RestCompression, 0);
+	m_pTouchedObject = 0;
+	m_SlipSpeed = 0;
+	m_TyreMarks.StopSkidding();
+}
+
+// The spring and damper of the suspension.
+inline float cLegoWheel::SpringForce(float p_compression, float p_speed)
+{
+	return ((p_compression - m_RestCompression) * m_SpringStiffness) + (p_speed * m_Damping);
+}
+
+// Scales the grip limit down at low slip speeds.
+static inline float SlowSlip(float p_limit, float p_slip)
+{
+	if (p_slip < 2.0f) {
+		p_limit = (p_slip * 0.5f) * p_limit;
+	}
+	return p_limit;
+}
+
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
 // surface lookup and the skid mark / dust effects.
 // FUNCTION: LEGORACERS2 0x44b3d0
@@ -132,10 +180,7 @@ int cLegoWheel::UpdatePhysics()
 		m_SpecialSurfaceFrames--;
 	}
 	if (!(m_WheelBit & car->m_ContactWheelBits)) {
-		MoveTheWheel(m_RestCompression, 0);
-		m_pTouchedObject = 0;
-		m_SlipSpeed = 0;
-		m_TyreMarks.StopSkidding();
+		HangFree();
 		return 1;
 	}
 
@@ -163,18 +208,7 @@ int cLegoWheel::UpdatePhysics()
 				*surface = impulse;
 			}
 		}
-		if (!(car->m_CarFlags & 1)) {
-			sPhysicalSurfaceProps* record = ((cAtomPhysics*) m_pTouchedObject->pPhysicsObject)->GetSurfaceProps();
-			if (record) {
-				if (record->m_Type == 100) {
-					m_SpecialSurfaceFrames = 5;
-				}
-				car->m_CarFlags |= 2;
-				if (record->m_Type >= surface->m_Type) {
-					*surface = *record;
-				}
-			}
-		}
+		ReadObjectSurface(car, surface);
 	}
 
 	Vector groundPoint;
@@ -207,7 +241,7 @@ int cLegoWheel::UpdatePhysics()
 	ground->GetWorldVel(groundVel);
 
 	pointVel -= groundVel;
-	float f = ((compression - m_RestCompression) * m_SpringStiffness) + (pointVel.Dot(axis) * m_Damping);
+	float f = SpringForce(compression, pointVel.Dot(axis));
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
@@ -248,23 +282,21 @@ int cLegoWheel::UpdatePhysics()
 	Vector sideForce(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	float slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x12 (k window 12..30+)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_pRacer->m_TorqueScale;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
-		if (slip < 2.0f) {
-			limit = (slip * 0.5f) * limit;
-		}
+		limit = SlowSlip(limit, slip);
 		sideForce.SetScaled(rel, limit / slip);
 		torque = -(sideForce.Dot(spinAxis) * m_Radius);
 	}
 
 	ScaleContact(own);
 
-	int rear = m_WheelBit == tWheelBitRear0 || m_WheelBit == tWheelBitRear1;
+	int rear = IsRearWheel(m_WheelBit);
 	ApplyWheelForce(car, force, sideForce);
 
-	TyreMarks(car, groundPoint, normal, rear);
+	SkidMarks(car, groundPoint);
+	IceCracks(car, groundPoint, rear);
 
 	FlameTrails(car, params, groundPoint, rear);
 
@@ -552,7 +584,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 {
 	Vector vel;
-	if (m_WheelBit == tWheelBitRear0 || m_WheelBit == tWheelBitRear1) {
+	if (IsRearWheel(m_WheelBit)) {
 		cCollisionInfo* contact = p_contact_arg;
 		cMobilePhysics* body = (cMobilePhysics*) contact->m_Objects[0];
 		Vector worldPos = contact->m_PointA;
