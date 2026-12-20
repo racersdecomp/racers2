@@ -54,7 +54,8 @@ def _selsort(a, lo, hi, key):
         hi -= 1
 
 
-CRT = 'new'      # which qsort sort_model follows by default: 'new' (Windows 11) or 'old' (2001)
+# which qsort sort_model follows: 'old' (2001, what tools/liblink.py links with) or 'new' (Windows 11)
+CRT = 'new' if os.environ.get('LR2_OLDLINK') == '0' else 'old'
 
 
 def sort_old(items, key, cutoff=8):
@@ -242,6 +243,8 @@ POPTEST = [
 
 
 def selftest():
+    global CRT
+    CRT = 'new'      # the toy links below were made on Windows 11's msvcrt
     bad = 0
     # recorded: the import slots LINK gave 20 equal-DLL runs' members on the old msvcrt (toy list, DLL ids as keys)
     for crt, exp in (('old', OLDTOY[1]), ('new', OLDTOY[2])):
@@ -527,15 +530,15 @@ def analyze(bd, out, objs=None):
 
 
 def main():
+    global CRT
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', default=os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
     ap.add_argument('--selftest', action='store_true')
-    ap.add_argument('--crt', choices=('old', 'new'), default='new', help='qsort of the MSVCRT the linker runs on')
+    ap.add_argument('--crt', choices=('old', 'new'), default=CRT, help='qsort of the MSVCRT the linker runs on')
     ap.add_argument('--report', action='store_true', help='print every mispredicted group')
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    global CRT
     CRT = a.crt
     bd = os.path.abspath(a.build)
     R = analyze(bd, os.path.join(bd, 'icfsurv' if CRT == 'new' else 'icfsurv_old'))
