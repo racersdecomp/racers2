@@ -11,7 +11,7 @@
 #include "aisupervisor.h"
 #include "animmaster.h"
 #include "soundmanager.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "aicontroller.h"
 
 // The mech's movement modes (m_mode; ChangeMechMode, PS2).

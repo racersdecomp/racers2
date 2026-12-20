@@ -20,7 +20,7 @@
 #include "dustpuffs.h"
 #include "surfacemanager.h"
 #include "gamemanager.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "aicontroller.h"
 
 

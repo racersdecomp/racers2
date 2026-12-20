@@ -10,7 +10,7 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "objflags.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "terrain2.h"
 #include "terrain.h"
 

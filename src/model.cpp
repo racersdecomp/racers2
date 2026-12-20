@@ -7,7 +7,7 @@
 #include "memmanager.h"
 #include "carbuilderwheel.h"
 #include "file.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "camera.h"
 #include "debug.h"
 #include "d3dbuffer.h" // cSourceVertexBuffer (the per-mesh vertex header of the model file)

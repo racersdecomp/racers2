@@ -6,7 +6,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "occlusion.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "app.h"
 #include "name.h"
 #include "profile.h"

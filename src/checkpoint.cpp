@@ -5,7 +5,7 @@
 #include "app.h"
 #include "visualise.h"
 #include "laptimes.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "aicontroller.h"
 #include "mathmacros.h"
 

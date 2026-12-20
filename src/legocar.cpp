@@ -26,7 +26,7 @@
 #include "collisionbody.h"
 #include "sphere.h"
 #include "collision.h"
-#include "unk679e34.h"
+#include "scinterface.h"
 #include "debug.h"
 
 
