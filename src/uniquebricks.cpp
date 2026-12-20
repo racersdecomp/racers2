@@ -73,9 +73,6 @@ void cLegoUniqueBlocks::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x404450
 int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sUniqueBlockDataFromUBFile* p_out, int p_skip)
 {
-	// Directory name of the model being parsed, upper-cased.
-	static char DirName[0x100];
-
 	if (**p_cursor == '#') {
 		while (**p_cursor != '\n' && *p_cursor < p_end) {
 			(*p_cursor)++;
@@ -118,6 +115,8 @@ int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sUniq
 	p_out->m_Name.Name[i] = 0;
 
 	if (!p_skip) {
+		static char DirName[0x100]; // directory name of the model being parsed, upper-cased
+
 		int n = 0;
 		for (; dirStart < lastSlash; dirStart++) {
 			DirName[n++] = *dirStart;

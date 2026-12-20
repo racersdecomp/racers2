@@ -1005,7 +1005,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 // FUNCTION: LEGORACERS2 0x4309c0
 int cHUD::UpdateLap()
 {
-	static char TextBuffer[0x10];
+	static char TextBuffer[12];
 
 	int place = pCPObjectInfo->GetLap();
 	char* out = TextBuffer;

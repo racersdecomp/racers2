@@ -41,8 +41,6 @@ void cMessageBox::End()
 // FUNCTION: LEGORACERS2 0x423a30
 void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 {
-	static wchar_t TextBuffer[0x100];
-
 	cTextString** text = m_Texts;
 	int i = 2;
 	sPoint pos;
@@ -67,6 +65,8 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 		m_Texts[0]->SetPosition(pos, -1);
 		m_Texts[0]->SetText(str, 9, 0);
 		if (m_Texts[0]->StringWidth > p_maxWidth) {
+			static wchar_t TextBuffer[300]; // the text split over the two lines
+
 			int len = 0;
 			wchar_t* p = str;
 			while (*p++ != 0) {
