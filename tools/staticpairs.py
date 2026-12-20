@@ -486,6 +486,11 @@ def run(cmp):
             pass
     if not os.environ.get('LR2_STATICPAIRS_NOSANITY'):
         pairs = _sanity(db, pairs, width, EntityType, ImageId)
+    try:  # the kept pairs, for tools/sb.py DataMap (runtime probes of function-local statics, op294)
+        with open(_outpath('staticpairs.txt'), 'w') as f:
+            f.write(''.join('%x %x %s\n' % p_ for p_ in sorted(pairs)))
+    except OSError:
+        pass
 
     stats = defaultdict(int)
     thunks = []  # (orig, ours, size), compared after the batch: their operands name pairs made in it

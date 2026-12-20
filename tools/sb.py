@@ -137,6 +137,15 @@ class DataMap:
                     if nm and nm.group(1) in pub:
                         self.pairs.append((int(m.group(1), 16), pub[nm.group(1)], nm.group(1)))
                     break
+        # Function-local statics have no GLOBAL annotation (rule D8): take reccmp's static pairs (tools/staticpairs.py
+        # writes them next to reccmp.json), e.g. GetRandomWrapper's pRandomWrap at 0x679e94 (op294).
+        known = {p[0] for p in self.pairs}
+        sp = build / "staticpairs.txt"
+        if sp.exists():
+            for line in sp.read_text(errors="replace").splitlines():
+                p = line.split()
+                if len(p) == 3 and p[2] == "static" and int(p[0], 16) not in known:
+                    self.pairs.append((int(p[0], 16), int(p[1], 16), "s_" + p[0]))
         self.pairs.sort()
         self.starts = [p[0] for p in self.pairs]
         self.ourstarts = sorted(p[1] for p in self.pairs)
