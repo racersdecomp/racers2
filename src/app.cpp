@@ -238,8 +238,7 @@ void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name)
 }
 
 // The world object (cLegoWorld) in the application unit 0x49ae10 - 0x49b5a0: it loads a world file
-// (.WRL) and creates, initialises, shuts down and deletes its objects layer by layer. The file
-// format and the load order are described in notes/workers/z1.md.
+// (.WRL) and creates, initialises, shuts down and deletes its objects layer by layer.
 
 
 // FUNCTION: LEGORACERS2 0x49ae10
@@ -663,7 +662,7 @@ int cLegoRacer2Application::IsNTSCBuild()
 // _atof
 
 // Callees and handlers of the library functions above, annotated so their call sites pair (cen3, 2026-12-07;
-// addresses = the original call / push targets, names as in notes/library_functions.csv).
+// addresses = the original call / push targets).
 // LIBRARY: LEGORACERS2 0x519ee0
 // __onexit
 
