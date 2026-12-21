@@ -162,7 +162,7 @@ public:
 	int m_TargetTexture;          // 0x154
 	int m_Debounced;              // 0x158
 	int GetPickupIndex(cGeneralMobile*); // PS2 (no PC body; return type assumed)
-	void StatePostRaceMenu(float); // PS2 (no PC body; return type assumed)
+	void StatePostRaceMenu(float); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 int GetNumberOfRacers(int p_index);

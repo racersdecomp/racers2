@@ -73,7 +73,7 @@ public:
 	float m_Aspect;              // 0x058 camera aspect ratio
 	sSnowSlot m_Slots[15];       // 0x05c
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetupParticle(cParticle*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cWorldSnow::SetupParticle(cParticle*)
+	void SetupParticle(cParticle*); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // VTABLE: LEGORACERS2 0x532af4

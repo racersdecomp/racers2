@@ -163,6 +163,14 @@ void cLegoBrickObject::Activate()
 	GetControl().SetUpdateSleep(0);
 }
 
+// STAND-IN (op304): PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cLegoBrickObject::TagBrick()
+{
+	m_State |= 0x20;
+}
+
 // FUNCTION: LEGORACERS2 0x403d50
 void cLegoBrickObject::Deactivate()
 {
@@ -228,6 +236,19 @@ void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Ve
 	m_Speed = (FUN_inline_GoalY() - m_CurY) * scale;
 }
 
+// STAND-IN (op304): PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cLegoBrickObject::HideBrick(int p_hide)
+{
+	if (p_hide) {
+		m_State |= 0x10;
+	}
+	else {
+		m_State &= ~0x10;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x403f90
 void cLegoBrickObject::EndFadingWireframeEffect()
 {
@@ -238,3 +259,11 @@ void cLegoBrickObject::EndFadingWireframeEffect()
 // ??_EcCarBuilderBrick@@WFI@AEPAXI@Z
 
 // Shared pool constants (not annotated, tools/shared_constants.txt): other units load them from memory.
+
+// STAND-IN (op304): PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cLegoBrickObject::UntagBrick()
+{
+	m_State &= ~0x20;
+}

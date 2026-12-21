@@ -188,6 +188,33 @@ void operator delete(void* p_ptr)
 	cMemorySystem::GetMemorySys()->FreeMemory(p_ptr);
 }
 
+// STAND-IN (op304): PS2 cMemorySystem::InternalShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cMemorySystem::InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high)
+{
+	sMemBlock* block = (sMemBlock*) p_ptr - 1;
+	unsigned int units = (p_size + sizeof(sMemBlock) - 1) / sizeof(sMemBlock) + 1;
+
+	if (units + 1 >= block->m_Size) {
+		return;
+	}
+
+	sMemBlock* rest = block + units;
+	if (p_high) {
+		rest = block;
+		block += block->m_Size - units;
+		block->m_Size = units;
+		rest->m_Size -= units;
+	}
+	else {
+		rest->m_Size = block->m_Size - units;
+		block->m_Size = units;
+	}
+
+	InternalFree(rest + 1);
+}
+
 // FUNCTION: LEGORACERS2 0x4a41d0
 void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 {
@@ -395,6 +422,13 @@ void cMemorySystem::InternalFree(void* p_ptr)
 	InternalFixgpCurr();
 }
 
+// STAND-IN (op304): PS2 has cMemorySystem::ReadAllMemory as an empty function; nothing calls it here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cMemorySystem::ReadAllMemory()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4a4480
 void cMemorySystem::InternalFixgpCurr()
 {
@@ -457,6 +491,20 @@ sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 	return block;
 }
 
+// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cMemorySystem::ShrinkBlockHigh(void* p_ptr, unsigned int p_size)
+{
+	if (m_UseCrt) {
+		return;
+	}
+
+	EnterFunction();
+	InternalShrinkBlock(p_ptr, p_size, 1);
+	ExitFunction();
+}
+
 // FUNCTION: LEGORACERS2 0x4a4510
 void cMemorySystem::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size)
 {
@@ -516,4 +564,18 @@ void cSimpleList::CopyElements(const cSimpleList& p_other)
 	for (int i = 0; i < bytes; i++) {
 		m_data[i] = p_other.m_data[i];
 	}
+}
+
+// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
+{
+	if (m_UseCrt) {
+		return;
+	}
+
+	EnterFunction();
+	InternalShrinkBlock(p_ptr, p_size, 0);
+	ExitFunction();
 }

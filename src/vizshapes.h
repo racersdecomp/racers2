@@ -49,8 +49,8 @@ public:
 	int Overflow(int p_count);
 
 	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_pBuffer; }
-	int CheckIfReset(); // PS2 (no PC body; return type assumed)
-	int GetVertex(int); // PS2 (no PC body; return type assumed)
+	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetVertex(int); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 class vzTrianglePack : public cVizBatch {
@@ -59,8 +59,8 @@ public:
 	int Overflow(int p_count);
 
 	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_pBuffer; }
-	int CheckIfReset(); // PS2 (no PC body; return type assumed)
-	int GetIndex(int, int); // PS2 (no PC body; return type assumed)
+	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetIndex(int, int); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 extern void* vzCylinderV;

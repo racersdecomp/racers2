@@ -51,6 +51,17 @@ void cControlInterface::Initialise(unsigned int p_rate, unsigned int p_ticksPerF
 	InitialiseThread();
 }
 
+// STAND-IN (op304): PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
+{
+	cController* controller = GetController(p_object, p_a, 0, 0);
+	if (controller) {
+		controller->ChangeMapping(p_b, p_mapper);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4b7c70
 int cControlInterface::Restart(int p_keep)
 {
@@ -101,6 +112,16 @@ void cControlInterface::Shutdown()
 		}
 
 		m_Records[i] = NULL;
+	}
+}
+
+// STAND-IN (op304): PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
+{
+	if (p_index >= 0 && p_index < NumMappings) {
+		ControlMappings[p_index] = p_mapper;
 	}
 }
 
@@ -351,6 +372,15 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 
 // 0x4b8450: compiler-generated destructor thunk for NullData, registered with atexit.
 
+// STAND-IN (op304): PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cController::WrapBuffer()
+{
+	m_HighInputFrame &= 0x3fff;
+	ValidForSaving = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::GetTime(cPhysicsTimeInfo& p_time)
 {
@@ -385,6 +415,15 @@ void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, u
 	*p_sec = time.m_Game.m_Sec;
 	*p_usec = time.m_Game.m_Usec;
 	*p_ticks = time.m_GameTicks;
+}
+
+// STAND-IN (op304): PS2 cController::ResetBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cController::ResetBuffer()
+{
+	m_HighInputFrame = 0xffffffff;
+	ValidForSaving = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8570
