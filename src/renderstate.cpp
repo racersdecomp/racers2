@@ -1167,28 +1167,11 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		return 0;
 		{
 			// UNREACHABLE; contents guessed. Nine dynamically initialised statics that only take guard bits and
-			// inliner budget, so later constructors are called instead of expanded. Only their count and total
-			// initialiser cost are known.
-			static sRenderState s_unused0[44] = {
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
+			// inliner budget, so later constructors are called instead of expanded. Their count (guard bits) and
+			// total size are evidenced: the original .bss has 106 unreferenced records in runs of 26, 5, 21, 11, 1,
+			// 12, 5 and 25, and only 85 initialised elements here plus 21 after case 3 keep this function's code
+			// (op298, ilcost digest scan). Which runs hold two statics (UNSURE-SPLIT) is not known.
+			static sRenderState s_unused0[25] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
@@ -1218,22 +1201,74 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_unused1[1] = {
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused2[1] = {
+			static sRenderState s_unused2[5] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused3[1] = {
+			static sRenderState s_unused3[11] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
 			static sRenderState s_unused4[1] = {
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused5[1] = {
+			static sRenderState s_unused5[12] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused6[1] = {
+			static sRenderState s_unused6[5] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused7[1] = {
+			static sRenderState s_unused7[24] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
 			static sRenderState s_unused8[1] = {
@@ -1350,6 +1385,34 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		material->m_Passes[1].SetStageMapType(1, 0);
 		material->m_Passes[2].m_DrawsGeometry = 0;
 		return ValidateNewMaterial(material, p_group, 1);
+		{
+			// UNREACHABLE (op298) STAND-IN; contents guessed. The original .bss run of 21 unreferenced records; its size is
+			// fixed by the budget (see the block above): only a static after the last case, past the last inline decision,
+			// adds IL without inline charges.
+			static sRenderState s_unused9[21] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+			};
+		}
 	}
 	}
 
