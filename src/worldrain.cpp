@@ -3,7 +3,7 @@
 #include "worldrain.h"
 
 #include "d3dbuffer.h"
-#include "display.h"
+#include "renderer.h"
 #include "gameview.h"
 #include "hudwidget.h"
 #include "maths.h"

@@ -19,9 +19,9 @@ sPlacementDesc g_patchPlacement = sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDesc
 	1.0f, 1.0f, 0);
 
 // Initialised by 0x4c2ee0 / 0x4c2ef0 (compiler-generated).
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x67a418
-sInitCObject g_patchInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+sInitCObject g_patchDesc = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // Initialised by 0x4c2f50 / 0x4c2f60 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a480

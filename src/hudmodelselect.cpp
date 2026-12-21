@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "hudmodelselect.h"
 #include "carbrickdisplay.h"
-#include "display.h"
+#include "displayoptions.h"
 #include "rgba.h"
 #include "light.h"
 #include "camera.h"

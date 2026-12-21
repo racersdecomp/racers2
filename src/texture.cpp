@@ -6,7 +6,8 @@
 #include "app.h"
 #include "atomphysics.h"
 #include "memmanager.h"
-#include "display.h"
+#include "renderer.h"
+#include "textureslot.h"
 #include "image.h"
 #include "name.h"
 

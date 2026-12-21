@@ -1,7 +1,8 @@
 #include "speedconv.h"
 #include "overlay.h"
 
-#include "display.h"
+#include "renderer.h"
+#include "textureslot.h"
 #include "image.h"
 #include "maths.h"
 #include "memmanager.h"

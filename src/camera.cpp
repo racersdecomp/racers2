@@ -2,7 +2,7 @@
 #include "camera.h"
 
 #include "descinit.h"
-#include "display.h"
+#include "displayoptions.h"
 #include "modelinstance.h"
 
 #include <math.h>

@@ -22,7 +22,8 @@
 #include "uniquebricks.h"
 #include "vizshapes.h"
 
-#include "display.h"
+#include "displayoptions.h"
+#include "renderer.h"
 #include "file.h"
 #include "filecat.h"
 #include "screenshot.h"

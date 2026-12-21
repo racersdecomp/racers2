@@ -2,7 +2,7 @@
 #include "gamestatics.h"
 #include "hudiconselect.h"
 #include "minifig.h"
-#include "display.h"
+#include "displayoptions.h"
 #include "light.h"
 #include "gameflow.h"
 #include "camera.h"
