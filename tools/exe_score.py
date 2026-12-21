@@ -68,10 +68,15 @@ def order_agreement(pairs):
     return kept, max(len(ours) - 1, 0), lis_len(ours), len(ours)
 
 
-def strings_of(blob, minlen=4):
-    """maximal runs of printable bytes that are followed by NUL, >= minlen: set of bytes"""
+def strings_of(blob, minlen=4, text=None):
+    """maximal runs of printable bytes that are followed by NUL, >= minlen: set of bytes. text = (lo, hi) of .text, for a
+    4-aligned blob: a run whose last dword and the dword after it both point into .text is no string but float bytes
+    that run on into a vtable (0x52fae0: 0.05f, then a slot 0x416130 = "0aA"); such runs change with code placement."""
     out = set()
     for m in re.finditer(rb'[\x20-\x7e\t\n\r]{%d,}(?=\x00)' % minlen, blob):
+        k = m.end() & ~3
+        if text and k + 8 <= len(blob) and all(text[0] <= int.from_bytes(blob[j:j + 4], 'little') < text[1] for j in (k, k + 4)):
+            continue
         out.add(m.group(0))
     return out
 
@@ -304,7 +309,7 @@ def collect(a):
     # ---- strings
     ob = b''.join(m.orig.read(m.orig.secs[k][0], m.orig.secs[k][1] - m.orig.secs[k][0]) for k in ('.rdata', '.data'))
     rb = b''.join(m.ours.read(m.ours.secs[k][0], m.ours.secs[k][1] - m.ours.secs[k][0]) for k in ('.rdata', '.data'))
-    so, sr = strings_of(ob), strings_of(rb)
+    so, sr = strings_of(ob, text=m.orig.secs['.text'][:2]), strings_of(rb, text=m.ours.secs['.text'][:2])
     present = sum(1 for s_ in so if (s_ + b'\0') in rb)
     R['strings'] = dict(original=len(so), present_in_ours=present, ours_total=len(sr),
                         ours_not_in_original=sum(1 for s_ in sr if (s_ + b'\0') not in ob))
@@ -437,6 +442,9 @@ def selftest():
     assert union_len([(0, 10), (5, 15), (20, 25), (21, 22)]) == 20
     assert clip([(0, 10), (20, 30)], 5, 25) == [(5, 10), (20, 25)]
     assert strings_of(b'\0abc\0hello world\0\x01xyzw\0ab\0') == {b'hello world', b'xyzw'}
+    tx = (0x401000, 0x52F000)
+    assert strings_of(bytes.fromhex('cdcc4c3d30614100f0574100'), text=tx) == set()      # 0x52fae0: a float, two vtable slots
+    assert strings_of(b'BIGDATA\0' + bytes(4), text=tx) == {b'BIGDATA'}                 # "ATA" alone looks like a pointer
     assert pct(1, 4) == '25.0%' and pct(1, 0) == 'n/a'
     # table 100 (2 slots listed) + its tail at 112; a scope table entry at 204; a table of its own at 300
     vts, tails, scopes = real_vtables([(100, 2, [1, 2]), (112, 1, [4]), (204, 2, [8, 9]), (300, 1, [5])], [(100, 116)],
