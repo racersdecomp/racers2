@@ -16,7 +16,7 @@
 // bodies are not recoverable (no PS2 code or types), so this directive stands in; which maths.cpp symbol is arbitrary.
 #pragma comment(linker, "/include:?Normalise@Vector@@QAEMXZ")
 
-// 0x403450 / 0x403460: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5538b4).
+// 0x403450 / 0x403460: the maths.h 2 pi initialiser of this unit (TWOPI copy at 0x5538b4).
 // 0x403470 / 0x403480: the dynamic initialiser of AxesVec (not annotated).
 
 // The three axes; nothing reads them (PS2 AxesVec, file-local const, 0x24 bytes).

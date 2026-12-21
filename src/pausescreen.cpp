@@ -19,7 +19,7 @@
 #include "secondaryfxmanager.h"
 #include "fade.h"
 
-// The unit starts with maths.h's DOUBLE_PI initialiser, followed by compiler-generated initialisers of
+// The unit starts with maths.h's TWOPI initialiser, followed by compiler-generated initialisers of
 // derived constants (not reproduced).
 
 // FUNCTION: LEGORACERS2 0x40b4e0

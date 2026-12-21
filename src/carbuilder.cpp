@@ -19,7 +19,7 @@
 
 
 
-// 0x401000 / 0x401010: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
+// 0x401000 / 0x401010: dynamic initialiser of this unit's copy of TWOPI (maths.h).
 
 // Unit constants (loaded, not folded, so they need to be real objects).
 

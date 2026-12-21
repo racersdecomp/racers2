@@ -3,7 +3,7 @@
 
 #pragma comment(lib, "winmm.lib")
 
-// Compilation unit 0x4f4a00 - 0x4f4c30. The compiler-generated initialisers of DOUBLE_PI (from maths.h)
+// Compilation unit 0x4f4a00 - 0x4f4c30. The compiler-generated initialisers of TWOPI (from maths.h)
 // and g_timer come first and are not annotated.
 
 // UNSURE-NAME

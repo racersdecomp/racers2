@@ -25,7 +25,7 @@
 #include "vizshapes.h"
 #include "profile.h"
 
-// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
+// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's TWOPI (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x549780
 int g_buttonCheckStates[2] = {BST_UNCHECKED, BST_CHECKED}; // BM_SETCHECK state per bool. UNSURE-NAME

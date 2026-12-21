@@ -12,7 +12,7 @@
 #include "frontend.h"
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
-// DOUBLE_PI (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
+// TWOPI (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
 // initialisers behind them build the globals below, in this order.
 
 // GLOBAL: LEGORACERS2 0x52fa80
@@ -45,8 +45,8 @@ sButtonString JoypadLookupTable[16] = {
 	sButtonString(0, 0x23c)
 };
 
-// Named after JoypadLookupTable; the name (D10 bucket 0x320, after DOUBLE_PI 0x2bb) also gives the
-// original .bss order: DOUBLE_PI right after g_keyMapsTable, this table last (0x4155b0 loop end).
+// Named after JoypadLookupTable; the name (D10 bucket 0x320, after TWOPI 0x2bb) also gives the
+// original .bss order: TWOPI right after g_keyMapsTable, this table last (0x4155b0 loop end).
 // GLOBAL: LEGORACERS2 0x55ed50
 sButtonString KeyboardLookupTable[256] = {
 	sButtonString(g_emptyName, -1),

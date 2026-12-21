@@ -11,7 +11,7 @@
 #include "inputstate.h"
 #include "controller.h"
 
-// 0x4b9a20 / 0x4b9a30: DOUBLE_PI initialiser from maths.h (compiler-generated).
+// 0x4b9a20 / 0x4b9a30: TWOPI initialiser from maths.h (compiler-generated).
 // 0x4b9a40 / 0x4b9a50: initialiser of RegisterCamera (compiler-generated).
 // 0x4b9d40 / 0x4b9d50: initialiser of CamPhysInit (compiler-generated).
 

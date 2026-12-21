@@ -38,7 +38,7 @@
 //
 // The unit starts with dynamic initialisers: each global with a constructor / non-constant
 // initialiser has its own 5-byte jmp thunk (0x4663c0, 0x4663e0, ...) and initialiser (not annotated
-// here, listed next to the global). 0x4663d0 is this unit's DOUBLE_PI copy (0x5714d4).
+// here, listed next to the global). 0x4663d0 is this unit's TWOPI copy (0x5714d4).
 
 // Constants of this unit (.rdata, loaded rather than folded).
 // GLOBAL: LEGORACERS2 0x5327b0

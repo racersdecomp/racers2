@@ -12,7 +12,7 @@
 
 
 // Compilation unit 0x4120c0 - 0x4131b0. 0x4120c0 / 0x4120d0 is the maths.h initialiser of this
-// unit's DOUBLE_PI (0x55e638); the other dynamic initialisers below each build one of the layout
+// unit's TWOPI (0x55e638); the other dynamic initialisers below each build one of the layout
 // constants of the ring (a pair of floats as an sPoint, or one float).
 
 

@@ -33,7 +33,7 @@ enum eMenuBoxPiece {
 	tMenuBoxPieceCentre = 8
 };
 
-// 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's DOUBLE_PI (0x5611c0, maths.h).
+// 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's TWOPI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp
 // thunk) are not annotated either. The ten sPoint constants carry their PS2 Menu Box.cpp names.
 

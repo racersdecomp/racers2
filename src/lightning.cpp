@@ -11,7 +11,7 @@
 #include <math.h>
 
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
-// (0x4fc750 jmp -> 0x4fc760, maths.h's DOUBLE_PI copy at 0x6f9a50). 0x4fce50 is the
+// (0x4fc750 jmp -> 0x4fc760, maths.h's TWOPI copy at 0x6f9a50). 0x4fce50 is the
 // empty atexit stub VC6 registers for the static control-point array in UpdateBezier, and
 // 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of gRegisterLightning.
 

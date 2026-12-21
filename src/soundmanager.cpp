@@ -16,7 +16,7 @@
 #include <string.h>
 #include "window.h"
 
-// 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
+// 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of TWOPI (maths.h).
 
 // 0x653120: nothing refers to it on PC (PS2 Sound Engine.cpp uses it).
 int cPS2SoundInterface::FirstTime = 0;

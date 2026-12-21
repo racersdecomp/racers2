@@ -18,7 +18,7 @@
 #include "camera.h"
 #include "gameflow.h"
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, DOUBLE_PI at 0x571a10).
+// Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, TWOPI at 0x571a10).
 
 
 

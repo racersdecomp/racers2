@@ -21,7 +21,7 @@
 #include "gamemanager.h"
 #include "cheatinput.h"
 
-// 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
+// 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of TWOPI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,
 // 0x410900/0x410910, 0x410930/0x410940, 0x410950/0x410960, 0x410980/0x410990 and the one at
 // 0x4109c0) are the compiler generated initialisers of the globals of this unit, in order.

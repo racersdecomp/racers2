@@ -4,7 +4,7 @@
 
 #include "maths.h"
 
-// 0x4f0a80 jmp thunk and 0x4f0a90 initialiser for DOUBLE_PI (0x6e47fc): see maths.h
+// 0x4f0a80 jmp thunk and 0x4f0a90 initialiser for TWOPI (0x6e47fc): see maths.h
 
 // GLOBAL: LEGORACERS2 0x6e4800
 static cPS2SoundInterface* s_sound;

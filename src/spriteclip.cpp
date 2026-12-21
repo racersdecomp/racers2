@@ -3,7 +3,7 @@
 #include "overlayprops.h"
 
 // Compilation unit 0x4fb860 - 0x4fba10. 0x4fb860 (jmp thunk) / 0x4fb870: compiler-generated
-// initialiser of this unit's DOUBLE_PI (0x6f9984), from maths.h. Not annotated.
+// initialiser of this unit's TWOPI (0x6f9984), from maths.h. Not annotated.
 
 // Clips a sprite quad to its clip window, moving the texture coordinates with it. Returns 0 when nothing is
 // left or the quad is rotated. A thiscall member: the caller 0x4df260 sets ecx (the body never reads it).

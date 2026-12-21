@@ -3,7 +3,7 @@
 #include "model.h" // cRenderer (gpRenderer)
 
 // Unit 0x4bd250 - 0x4bd5cc. Compiler-generated: the maths.h 2 pi initialiser (0x4bd250/0x4bd260,
-// DOUBLE_PI at 0x67a3c4) and gParticleManager's constructor / atexit thunks (0x4bd270, 0x4bd280,
+// TWOPI at 0x67a3c4) and gParticleManager's constructor / atexit thunks (0x4bd270, 0x4bd280,
 // 0x4bd2c0, 0x4bd2d0).
 
 // GLOBAL: LEGORACERS2 0x67a318

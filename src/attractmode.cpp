@@ -10,7 +10,7 @@
 #include "gameflow.h"
 #include "gamemanager.h"
 
-// The unit starts with maths.h's DOUBLE_PI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
+// The unit starts with maths.h's TWOPI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,
 // 0x406a10 / 0x406a20, not reproduced) and of init (0x406a40 jmp -> 0x406a50).
 
@@ -20,7 +20,7 @@
 const float g_attractDelay = 45.0f;
 
 // PS2 name: the file-local object `init` of Demo Mode.cpp. Its name puts it first in the unit's .bss, ahead of the
-// start-line constants and DOUBLE_PI, as in the original.
+// start-line constants and TWOPI, as in the original.
 // GLOBAL: LEGORACERS2 0x554280
 static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 

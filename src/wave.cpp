@@ -30,13 +30,13 @@ cWave* CreateWave(const sWaveDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x47aef0
 float cWaveSine::Evaluate(float p_time)
 {
-	return sin(FUN_inline_SetPhase(p_time) * DOUBLE_PI) * m_Amplitude + m_Offset;
+	return sin(FUN_inline_SetPhase(p_time) * TWOPI) * m_Amplitude + m_Offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47af30
 float cWaveSine::PhaseEvaluate(float p_offset)
 {
-	return sin((p_offset + m_Current) * DOUBLE_PI) * m_Amplitude + m_Offset;
+	return sin((p_offset + m_Current) * TWOPI) * m_Amplitude + m_Offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47af50
@@ -98,14 +98,14 @@ float cWaveSawDown::PhaseEvaluate(float p_offset)
 // FUNCTION: LEGORACERS2 0x47b150
 float cWaveNoisySine::Evaluate(float p_time)
 {
-	float value = sin(FUN_inline_SetPhase(p_time) * DOUBLE_PI) * m_Amplitude + m_Offset;
+	float value = sin(FUN_inline_SetPhase(p_time) * TWOPI) * m_Amplitude + m_Offset;
 	return (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * value;
 }
 
 // FUNCTION: LEGORACERS2 0x47b1c0
 float cWaveNoisySine::PhaseEvaluate(float p_offset)
 {
-	float value = sin((p_offset + m_Current) * DOUBLE_PI) * m_Amplitude + m_Offset;
+	float value = sin((p_offset + m_Current) * TWOPI) * m_Amplitude + m_Offset;
 	return (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * value;
 }
 

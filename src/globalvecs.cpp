@@ -1,5 +1,5 @@
 // PS2 ControlPoints.cpp: no functions, only the default spline control point data (DefaultPosition,
-// DefaultNormal, DefaultSplineCPInit). With these names and maths.h's DOUBLE_PI the .bss hash walk
+// DefaultNormal, DefaultSplineCPInit). With these names and maths.h's TWOPI the .bss hash walk
 // (rule D10) gives the original order 0x6e4e20 / 0x6e4e30 / 0x6e4e50 (2 pi) / 0x6e4e58.
 
 #include "speedconv.h"
@@ -8,7 +8,7 @@
 
 // Compilation unit 0x4f4910 - 0x4f4a00. It holds no functions, only compiler-generated dynamic
 // initialisers (not annotated):
-//   0x4f4910 / 0x4f4920  this unit's copy of DOUBLE_PI (0x6e4e50), from maths.h
+//   0x4f4910 / 0x4f4920  this unit's copy of TWOPI (0x6e4e50), from maths.h
 //   0x4f4930 / 0x4f4940  DefaultPosition = (0, 0, 7)
 //   0x4f4960 / 0x4f4970  DefaultNormal = (0, 1, 0)
 //   0x4f4990 / 0x4f49a0  DefaultSplineCPInit, built from the two vectors

@@ -13,7 +13,7 @@
 #include "gameflow.h"
 
 
-// 0x42af50 (jmp thunk) / 0x42af60: dynamic initialiser of this unit's DOUBLE_PI (0x56b954), from
+// 0x42af50 (jmp thunk) / 0x42af60: dynamic initialiser of this unit's TWOPI (0x56b954), from
 // maths.h. Not annotated.
 
 // Key / button codes (probably DirectInput scan codes: 0xcb left, 0xcd right, 0xc8 up, 0xd0 down,
