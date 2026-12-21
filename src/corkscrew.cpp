@@ -562,8 +562,9 @@ void cWeaponCorkScrew::InitEngineEffect()
 	}
 }
 
-// File-local constant: VC6 emits fld/fst. Named after the original's static address (0x533728) so
-// reccmp pairs it with the static it is paired to by alignment; match-only name (D9).
+// match-only: the original reads the pooled -2.0f literal here (weaponpickup's 0x490830 reads the same word), so it had no
+// named constant. A literal set after step gives the same code except that its fld comes later. Address name (D9): reccmp
+// pairs the two by it.
 static const float s_533728 = -2.0f;
 
 // FUNCTION: LEGORACERS2 0x4852e0
