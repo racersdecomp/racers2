@@ -19,7 +19,7 @@ const float RS_PowerWindowTime = 0.8f;
 const float RS_PowerPeakTime = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
 const float RS_PowerStepTime = 0.25f;
 // The rate of the falloff around the peak. UNSURE-NAME (NAME-FIT)
-const float RS_PowerFadeSpeed = 1.0f / RS_PowerStepTime;
+const float RS_PowerDownInv = 1.0f / RS_PowerStepTime;
 // PS2 name; never read. A declaration only: the PC .bss of the includers has no slot for it (gamemanager's
 // constants run 0x55e128-0x55e140 without a gap; pausescreen and cheatinput likewise), where a header
 // `static int` gives every includer 4 bytes. UNSURE: type and position in the header are not attested.

@@ -9,4 +9,5 @@ CircularThingAngleOffset	gfmenuc.cpp	0x55e63c	between the unit pi (0x55e638) and
 CircularThingTurnVelocity	gfmenuc.cpp	0x55e650	after CircularThingIconSize (0x55e648), the unit end: bucket 992 (> 935)
 RS_PowerPeakTime	startlights.h	0x55e240	every includer: directly before MF_FromBuilderAnimBlend (20e) and after FilenameGo (13b) in startlights: bucket 148 (13b < b <= 14a; op215)
 MF_FromBuilderAnimBlend	gamestatics.h	0x55e264	every includer: bucket 209-20f in 63 of 66 units (above CarBuilderCarPosition 209, below CarBuilderGridSize 212 / 20f; op301)
-RS_PowerFadeSpeed	startlights.h	0x55e1b8	every includer: bucket 0c0-0cb in 37 of 38 units (above DefaultLegoCarAtomPhysics 0c0, below MF_IntoRunBlend 0ce; op301)
+RS_PowerDownInv	startlights.h	0x55e1b8	every includer: bucket 0c0-0c5 (above DefaultLegoCarAtomPhysics 0c0, before the private cGoldenBrick::m_ShardBounceFreq 0c5; op301)
+g_brickFadeScale	goldenbrick.cpp	0x56cbf8	bucket 148-2bb (after RS_PowerPeakTime, before DOUBLE_PI; op301)
