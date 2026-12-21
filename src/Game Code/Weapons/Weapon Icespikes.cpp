@@ -75,13 +75,6 @@ cWeaponIcespikes::cWeaponIcespikes(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 	cWeaponIcespikes::m_PositionsSet = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x485d00
-sIceShardHead::sIceShardHead(int p_type)
-{
-	m_Type = p_type;
-	m_Flags = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x485d40
 void cWeaponIcespikes::InitialiseObject()
 {
