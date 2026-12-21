@@ -100,7 +100,10 @@ public:
 	static cEventList* GetEventList(const char* p_name); // 0x47f990 (PS2 cEventList::GetEventList)
 	static void Destroy(sFileName& p_name); // 0x47f910 (PS2 cEventList::Destroy)
 	static cEventList* Create(sFileName& p_name); // 0x47f820 (PS2 cEventList::Create)
+private: // the access letter is part of the .bss key: only private puts it between the 2 pi constant and NoName
 	static char m_Keyword[0x40]; // PS2 cEventList::m_Keyword (0x572f28)
+
+public:
 	// PS2 cEventList::m_pListsLoaded (0x572e1c). This stand-in identifier is UNVERIFIED: its decorated name is
 	// chosen so the array lands at the original .bss position (the PS2 name would sort elsewhere).
 	static cEventList* m_pEventTable[64];

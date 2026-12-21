@@ -137,7 +137,10 @@ public:
 	void EndHUD();               // 0x42f600
 	void SetOverlayCameraType(int p_value);    // 0x4302c0
 	void SetUpCarUpgrades();               // 0x430090: show the lap / position text of all three players
+private: // the access letter is part of its static's .bss key
 	int UpdateLap();                // 0x4309c0
+
+public:
 	void UpdateMap();               // 0x42d6e0, not in this unit
 	void UpdateRaceTimes();               // 0x430ad0
 	void UpdateBonusTimer();               // 0x430b80
