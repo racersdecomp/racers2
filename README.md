@@ -33,8 +33,9 @@ the names the PS2 release of the game carries.
     original order.
 - In progress: placing every function and variable at its original address. Function bytes are identical, but
   they do not yet all sit at the original address, so the whole-exe code-placement score is still low.
-- `python tools/exe_score.py` prints the whole-exe scoreboard for a current build (it needs extra Python
-  packages such as `unicorn`).
+- `python tools/exe_score.py` prints the whole-exe scoreboard for a current build (needs `unicorn`, installed by
+  `requirements.txt`). Without the maintainers' local Ghidra export (`ghidra_out2/functions.csv`) it prints a
+  reduced scoreboard (file, headers, imports, resources, `.bss` size) and skips the pairing-based sections.
 
 ## Building
 
@@ -49,12 +50,28 @@ about 1.5 GB of scratch space. Anything beyond the steps below is described in `
    compiles are committed (`third_party/xiph/ogg/prebuilt/`); `--all` also installs it (from archive.org and a
    Wayback capture of Microsoft's download) for rebuilding them with `-DLR2_LIBOGG_FROM_SOURCE=ON`.
    `--check` re-verifies an existing install.
-3. `source tools/env.sh`, then:
+3. Create the Python environment (`tools/env.sh` puts `.venv/Scripts` on PATH, so use that exact name):
+
+```sh
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt   # reccmp, cmake, capstone, pefile, unicorn
+```
+
+4. `source tools/env.sh`, then:
 
 ```sh
 tools/cmp.sh              # build everything and compare every function with the original
 tools/cmp.sh 0xADDR       # print the instruction diff for one function
 ```
+
+`tools/cmp.sh` needs `reccmp-user.yml` (git-ignored; the path of the original exe for reccmp) and writes it itself
+from `iso/install/LEGO Racers 2.exe` on first use. If your copy of the game is elsewhere, run
+`python tools/make_reccmp_user.py "<path>/LEGO Racers 2.exe"` first (or set `LR2_GAME_EXE`).
+
+The built exe is `build/LEGORacers2.exe`. The default build is linked with `/debug` (reccmp needs the PDB), so it is a
+few bytes larger than the retail exe (1,400,893 vs 1,400,832) and its headers differ. The retail-shaped link, without
+`/debug` as the original was made, is `python tools/liblink.py --nodebug build`, which writes
+`build/nodebug/LEGORacers2.exe` (`tools/exe_score.py` uses it for its whole-file figures).
 
 To unpack the disc:
 

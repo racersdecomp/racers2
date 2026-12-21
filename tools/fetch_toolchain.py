@@ -24,6 +24,8 @@ Sources (see README "Building" and notes/workers/fetch1.md):
   vs6sp5/PP/x/        archive.org item vcpp5 (vcpp5.exe, Processor Pack Dec 2000)
   extlibs/pp8943/     Wayback raw capture 20010416025530 of the MSDN ppack vcpp.exe (c2.dll)
   extlibs/psdk_jul2000_x/  psdk-common.15.cab from the MSDN Feb 2001 disc (archive.org ISO browse URL)
+  extlibs/psdk_jul2000_cab15/psdk-common.15.cab  the same cab itself (sha256-checked): cmake/lr2_libs.cmake extracts
+                      the Win32 headers (shfolder.h, ...) from it at configure time
 Needs 7-Zip (7z / 7za / 7zz, or C:\\Program Files\\7-Zip\\7z.exe) and about 1.5 GB of scratch space.
 """
 import argparse
@@ -79,6 +81,10 @@ PART_NEEDS = {
 # Not needed for a normal build (pp2): only libogg used the Processor Pack back ends, and its two objects are committed
 # (third_party/xiph/ogg/prebuilt). Installed with --all, or --parts, to rebuild them (-DLR2_LIBOGG_FROM_SOURCE=ON).
 OPTIONAL = {'vs6sp5', 'extlibs/pp8943'}
+
+# The Platform SDK cab itself (not its members): cmake reads it from here. Installed with the psdk_jul2000_x part.
+PSDK_CAB = 'psdk-common.15.cab'
+PSDK_CAB_DIR = 'extlibs/psdk_jul2000_cab15'
 
 
 def part_of(path):
@@ -262,6 +268,15 @@ def cmd_check(ent, dest, parts):
         elif sha256_file(t) != h:
             print('MISMATCH', p)
             bad += 1
+    if not parts or 'extlibs/psdk_jul2000_x' in parts:
+        n += 1
+        t = os.path.join(dest, PSDK_CAB_DIR, PSDK_CAB)
+        if not os.path.isfile(t):
+            print('MISSING', PSDK_CAB_DIR + '/' + PSDK_CAB)
+            bad += 1
+        elif sha256_file(t) != DOWNLOADS[PSDK_CAB]['sha256']:
+            print('MISMATCH', PSDK_CAB_DIR + '/' + PSDK_CAB)
+            bad += 1
     print('%d files checked, %d bad' % (n, bad))
     return 1 if bad else 0
 
@@ -302,6 +317,16 @@ def cmd_install(ent, dest, parts, private, keep, cache_dir=None):
         for p, h in todo.items():
             s, m, crlf = idx[h]
             install_one(s, m, crlf, os.path.join(dest, p), h)
+        if not parts or 'extlibs/psdk_jul2000_x' in parts:
+            # the cab itself, where cmake/lr2_libs.cmake reads it (sha256 checked here)
+            cands = [os.path.join(cache, PSDK_CAB)]
+            if private:
+                cands = [os.path.join(dp, PSDK_CAB) for dp, _, fn in os.walk(private) if PSDK_CAB in fn]
+            for c in cands:
+                if os.path.isfile(c) and sha256_file(c) == DOWNLOADS[PSDK_CAB]['sha256']:
+                    os.makedirs(os.path.join(dest, PSDK_CAB_DIR), exist_ok=True)
+                    shutil.copyfile(c, os.path.join(dest, PSDK_CAB_DIR, PSDK_CAB))
+                    break
         return cmd_check(ent, dest, parts)
     finally:
         if keep:
