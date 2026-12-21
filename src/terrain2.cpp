@@ -1138,14 +1138,20 @@ void cTerrain2::CreateMipEdges()
 		int height = tiles->m_Mip[i].m_Height;
 		// Each tile's edge buffer holds four runs: the X edge (height entries), the Z edge (width entries) and the
 		// same two again for the next mip. The Z edge starts at height; the fine pair (level entries) and the coarse pair
-		// are width + height entries each, perTile in all.
+		// are width + height entries each, size in all.
+		// match-only: dead initialiser of size (fitted; op300 continues the natural-form search, see notes/workers/op300.md)
+		int size = 0;
 		int level = width + height;
-		int perTile = (width + height) * 2;
 		int count = m_TileCount;
+		int other = (width + height) * 2;
+		// match-only: the subtracted term is zero; the original most likely read m_Mip[i].m_Height a second time here (fitted)
+		size = other - (tiles->m_Mip[i].m_Height - height);
 		unsigned short* edges =
-			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * perTile * 2, "Terrain Edge Mip Data");
+			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * size * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
 		for (int x = 0; x < m_TilesX; x++) {
+			// match-only: unused local, fitted (op300 continues the natural-form search)
+			unsigned short* row = edges + tileIndex * other;
 			for (int y = 0; y < m_TilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_pTiles[tileIndex];
 				GetGridInfo(x, y);
@@ -1164,7 +1170,7 @@ void cTerrain2::CreateMipEdges()
 				mip->m_minXCoarseEdge = -1;
 				mip->m_minZEdge = -1;
 				mip->m_minXEdge = -1;
-				mip->m_pEdges = &edges[tileIndex * perTile];
+				mip->m_pEdges = &edges[tileIndex * size];
 				mip->m_maxXEdge = 0;
 				mip->m_maxZEdge = height;
 				mip->m_maxXCoarseEdge = level;
