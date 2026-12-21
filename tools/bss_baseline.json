@@ -1,75 +1,16 @@
 {
  "guards": 80,
- "guards_ok": 57,
+ "guards_ok": 78,
  "pairs": 4354,
- "pairs_kept": 4301,
- "size_diff": -32,
+ "pairs_kept": 4345,
+ "size_diff": 0,
  "units": {
-  "app": {
-   "bad_guards": [
-    "_?$S57@?1??SaveConfigFile@cLegoRacer2Application@@UAEXXZ@4EA",
-    "_?$S55@?1??GetApp@cApplication@@SAPAV2@XZ@4EA"
-   ],
-   "breaks": 2
-  },
-  "bonusgame": {
-   "bad_guards": [
-    "_?$S137@?4??InitialiseObject@cBonusGameManager@@UAEXXZ@4EA"
-   ],
-   "breaks": 1
-  },
-  "controller": {
-   "bad_guards": [
-    "_?$S22@?4??GetData@cController@@QAEPAUcControlData@@I@Z@4EA",
-    "_?$S26@?1??ReadController@cControlInterface@@QAEXPAVcObject@@AAUcControlData@@HH@Z@4EA"
-   ],
-   "breaks": 3
-  },
-  "frontend": {
-   "bad_guards": [
-    "_?$S116@?BN@??CreateMenu@cMenuManager@@QAEXW4eMenuType@@H@Z@4EA"
-   ],
-   "breaks": 1
-  },
-  "gamemgr": {
-   "bad_guards": [
-    "_?$S127@?8??GetWorldName@cGameManager@@AAEAAUsFileName@@H@Z@4EA"
-   ],
-   "breaks": 1
-  },
-  "hud": {
-   "bad_guards": [
-    "_?$S134@?BP@??InitialiseObject@cHUD@@UAEXXZ@4EA"
-   ],
-   "breaks": 1
-  },
-  "joystick": {
-   "bad_guards": [
-    "_?$S32@?1??BuildSineEffect@@YAPBUDIEFFECT@@HMM@Z@4EA",
-    "_?$S31@?1??BuildJoltEffect@@YAPBUDIEFFECT@@HMM@Z@4EA",
-    "_?$S30@?1??BuildFrictionEffect@@YAPBUDIEFFECT@@HM@Z@4EA"
-   ],
-   "breaks": 10
-  },
   "legobrick": {
    "bad_guards": [
-    "_?$S105@?1??GetInitOrientation@cLegoCarBrick@@QBEPAUQuaternion@@XZ@4EA"
+    "_?$S139@?BI@??UpdateObject@cLegoCarBrick@@UAEHM@Z@4EA",
+    "_?$S141@?1??GetInitOrientation@cLegoCarBrick@@QBEABVQuaternion@@XZ@4EA"
    ],
    "breaks": 2
-  },
-  "legocar": {
-   "bad_guards": [
-    "_?$S118@?1??InitialiseObject@cLegoCar@@UAEXXZ@4EA",
-    "_?$S127@?CG@??InitialiseObject@cLegoCar@@UAEXXZ@4EA",
-    "_?$S130@?1??CreateALegoCar@cLegoCar@@SAPAV2@PAVcLegoRacer@@PADABUVector@@@Z@4EA"
-   ],
-   "breaks": 4
-  },
-  "mobilebody": {
-   "bad_guards": [
-    "_?$S76@?1??GetAttachedQ@cMobilePhysics@@ABEABUQuaternion@@XZ@4EA"
-   ],
-   "breaks": 1
   },
   "netsession": {
    "bad_guards": [],
@@ -83,25 +24,8 @@
    "bad_guards": [],
    "breaks": 2
   },
-  "renderstate": {
-   "bad_guards": [
-    "_?$S14@?BF@??BuildSingleMapMaterial@cMaterialList@@QAEHPAUcRenderGroup@@H@Z@4EA",
-    "_?$S23@?CO@??BuildSingleMapMaterial@cMaterialList@@QAEHPAUcRenderGroup@@H@Z@4EA",
-    "_?$S25@?4??BuildMultiMapMaterial@cMaterialList@@QAEHPAUcRenderGroup@@H@Z@4EA",
-    "_?$S5@?4??BuildSingleMapMaterial@cMaterialList@@QAEHPAUcRenderGroup@@H@Z@4EA",
-    "_?$S34@?7??BuildMultiMapMaterial@cMaterialList@@QAEHPAUcRenderGroup@@H@Z@4EA",
-    "_?$S43@?8??BuildMultiMapMaterial@cMaterialList@@QAEHPAUcRenderGroup@@H@Z@4EA"
-   ],
-   "breaks": 19
-  },
   "unk5370a4": {
    "bad_guards": [],
-   "breaks": 1
-  },
-  "worldrain": {
-   "bad_guards": [
-    "_?$S64@?BJ@??Initialise@cWorldRain@@UAEXXZ@4EA"
-   ],
    "breaks": 1
   }
  }
