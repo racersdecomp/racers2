@@ -84,18 +84,18 @@ public:
 	// Tuning constants. Names and order from the PS2 build's dead-data list for Flame Trail.cpp; the
 	// derived ones are dynamically initialised (.bss), the rest are this unit's .rdata constants
 	// (m_FrameRate, m_Grow and m_Hold are never read on PC).
-	static const float MaxSectionTime;
-	static float InitialFade;
-	static float TerminalFade;
-	static const float MaxSectionLength;
-	static float InvMaxSectionLength;
-	static float MaxSectionLengthSQ;
-	static const float MaxLinkedLengthSQ;
-	static const float FrameRate;
-	static const float MaxSectionHeight;
-	static const float Grow;
-	static const float Hold;
-	static const float SegWidth;
+	static const float m_MaxSectionTime;
+	static float m_InitialFade;
+	static float m_TerminalFade;
+	static const float m_MaxSectionLength;
+	static float m_InvMaxSectionLength;
+	static float m_MaxSectionLengthSQ;
+	static const float m_MaxLinkedLengthSQ;
+	static const float m_FrameRate;
+	static const float m_MaxSectionHeight;
+	static const float m_Grow;
+	static const float m_Hold;
+	static const float m_SegWidth;
 };
 
 #endif // RAGEFLAME_H
