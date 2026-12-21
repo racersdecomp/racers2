@@ -109,6 +109,22 @@ static inline int IsBlankChar(char p_c)
 	return IsWhiteSpace(p_c);
 }
 
+// STAND-IN (op304): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void* cObjectChecker::GetBackup(void* p_object)
+{
+	for (int i = 0; i < m_NumStored; i++) {
+		if (m_Orig[i] == p_object) {
+			return m_Store;
+		}
+	}
+
+	return 0;
+}
+
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
 // The unit is compiled with /Ow.
@@ -181,22 +197,6 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 			p_out[n] = 0;
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void* cObjectChecker::GetBackup(void* p_object)
-{
-	for (int i = 0; i < m_NumStored; i++) {
-		if (m_Orig[i] == p_object) {
-			return m_Store;
-		}
-	}
-
-	return 0;
 }
 
 // Prepends p_src to p_dst.

@@ -419,7 +419,7 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	return TimeCondition(p_dt);
 }
 
-// FUNCTION: LEGORACERS2 0x45d270
+// FUNCTION: LEGORACERS2 0x45d270 FOLDED
 int cCinematicOperator::UpdateShotPathStatic(float p_dt)
 {
 	return tShotMustChange;

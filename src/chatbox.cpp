@@ -128,6 +128,13 @@ sChatLine* cChatHandler::GetChatLine(int p_offset)
 	return &m_Lines[index + 1];
 }
 
+// FUNCTION: LEGORACERS2 0x495130
+sChatLine* cChatHandler::GetEditLine(int& p_canAdd)
+{
+	p_canAdd = m_Lines[0].m_Length < 0x12;
+	return &m_Lines[0];
+}
+
 // STAND-IN (op304): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -139,13 +146,6 @@ void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
 	memcpy(line, p_msg, sizeof(sChatLine));
 	ScrollEmUp();
 	m_Dirty = p_arg;
-}
-
-// FUNCTION: LEGORACERS2 0x495130
-sChatLine* cChatHandler::GetEditLine(int& p_canAdd)
-{
-	p_canAdd = m_Lines[0].m_Length < 0x12;
-	return &m_Lines[0];
 }
 
 // FUNCTION: LEGORACERS2 0x495150
@@ -228,18 +228,6 @@ void cChatHandler::Update()
 	}
 }
 
-// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cPacketTracker::Shutdown()
-{
-	for (int i = 0; i < 0x80; i++) {
-		m_Used[i] = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x495360
 int* cPacketTracker::GetTracker()
 {
@@ -263,5 +251,17 @@ void cPacketTracker::UpdateTrackers()
 				m_Used[i] = 0;
 			}
 		}
+	}
+}
+
+// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cPacketTracker::Shutdown()
+{
+	for (int i = 0; i < 0x80; i++) {
+		m_Used[i] = 0;
 	}
 }

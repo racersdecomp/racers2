@@ -1156,18 +1156,6 @@ void cLegoCar::DisableCar()
 	StopSounds();
 }
 
-// STAND-IN (op304): PS2 cLegoCar::RemoveTheWheels is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cLegoCar::RemoveTheWheels()
-{
-	for (int i = 0; i < 4; i++) {
-		m_Wheels[i] = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
@@ -1188,6 +1176,18 @@ void cLegoCar::EnableCar()
 	SetRot(*m_pRacer->GetOrientation());
 	SetPos(*m_pRacer->GetPosition());
 	RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
+}
+
+// STAND-IN (op304): PS2 cLegoCar::RemoveTheWheels is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cLegoCar::RemoveTheWheels()
+{
+	for (int i = 0; i < 4; i++) {
+		m_Wheels[i] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x444530

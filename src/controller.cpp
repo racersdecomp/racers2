@@ -48,6 +48,17 @@ cController::~cController()
 	pData = NULL;
 }
 
+// STAND-IN (op304): PS2 cController::ResetBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cController::ResetBuffer()
+{
+	m_HighInputFrame = 0xffffffff;
+	ValidForSaving = 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4b7c50
 void cControlInterface::Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame)
 {
@@ -95,17 +106,6 @@ int cControlInterface::Restart(int p_keep)
 	return 1;
 }
 
-// STAND-IN (op304): PS2 cController::ResetBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cController::ResetBuffer()
-{
-	m_HighInputFrame = 0xffffffff;
-	ValidForSaving = 1;
-}
-
 // FUNCTION: LEGORACERS2 0x4b7d40
 void cControlInterface::Shutdown()
 {
@@ -135,6 +135,18 @@ void cController::AddNewMapping(const cControllerMapper& p_binding)
 	NumMappings++;
 }
 
+// STAND-IN (op304): PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
+{
+	if (p_index >= 0 && p_index < NumMappings) {
+		ControlMappings[p_index] = p_mapper;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4b7dd0
 cInputDevice* cController::GetRealDevice()
 {
@@ -157,18 +169,6 @@ cInputDevice* cController::GetRealDevice()
 	}
 
 	return NULL;
-}
-
-// STAND-IN (op304): PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
-{
-	if (p_index >= 0 && p_index < NumMappings) {
-		ControlMappings[p_index] = p_mapper;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e30
@@ -247,6 +247,17 @@ void cControlInterface::ReassignController(cObject* p_owner, cObject* p_newOwner
 	GetController(p_owner, p_device, 0, 1)->AssignObject(p_newOwner, p_newDevice, 1);
 }
 
+// STAND-IN (op304): PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cController::WrapBuffer()
+{
+	m_HighInputFrame &= 0x3fff;
+	ValidForSaving = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4b8040
 void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults)
 {
@@ -315,15 +326,17 @@ void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const cCon
 	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
 }
 
-// STAND-IN (op304): PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN (op304): PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
 // Size evidence: none.
-void cController::WrapBuffer()
+void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
 {
-	m_HighInputFrame &= 0x3fff;
-	ValidForSaving = 0;
+	cController* controller = GetController(p_object, p_a, 0, 0);
+	if (controller) {
+		controller->ChangeMapping(p_b, p_mapper);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
@@ -389,19 +402,6 @@ void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, 
 }
 
 // 0x4b8450: compiler-generated destructor thunk for NullData, registered with atexit.
-
-// STAND-IN (op304): PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
-{
-	cController* controller = GetController(p_object, p_a, 0, 0);
-	if (controller) {
-		controller->ChangeMapping(p_b, p_mapper);
-	}
-}
 
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::GetTime(cPhysicsTimeInfo& p_time)

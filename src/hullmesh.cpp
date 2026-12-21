@@ -7,6 +7,29 @@
 // Compilation unit 0x4fb020 - 0x4fb4d0: the triangle mesh of a collision hull. Starts with the
 // compiler-generated initialiser of this unit's TWOPI (0x6f9978) at 0x4fb020 / 0x4fb030.
 
+// STAND-IN (op304): PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+Vector scMesh::GetPmin() const
+{
+	Vector min = m_pVerts[0].m_Position;
+	for (int i = 1; i < m_numVerts; i++) {
+		if (m_pVerts[i].m_Position.x < min.x) {
+			min.x = m_pVerts[i].m_Position.x;
+		}
+		if (m_pVerts[i].m_Position.y < min.y) {
+			min.y = m_pVerts[i].m_Position.y;
+		}
+		if (m_pVerts[i].m_Position.z < min.z) {
+			min.z = m_pVerts[i].m_Position.z;
+		}
+	}
+
+	return min;
+}
+
 // FUNCTION: LEGORACERS2 0x4fb040
 void scMesh::Reset()
 {
@@ -62,29 +85,6 @@ int scMesh::Intersect(scSphere& p_sphere, const scList16& p_cell, scColl& p_coll
 	}
 
 	return hit;
-}
-
-// STAND-IN (op304): PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-Vector scMesh::GetPmin() const
-{
-	Vector min = m_pVerts[0].m_Position;
-	for (int i = 1; i < m_numVerts; i++) {
-		if (m_pVerts[i].m_Position.x < min.x) {
-			min.x = m_pVerts[i].m_Position.x;
-		}
-		if (m_pVerts[i].m_Position.y < min.y) {
-			min.y = m_pVerts[i].m_Position.y;
-		}
-		if (m_pVerts[i].m_Position.z < min.z) {
-			min.z = m_pVerts[i].m_Position.z;
-		}
-	}
-
-	return min;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb240
@@ -174,6 +174,25 @@ int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollision
 	return hit;
 }
 
+// FUNCTION: LEGORACERS2 0x4fb460
+int scMesh::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_hit)
+{
+	if (!m_numTris) {
+		return 0;
+	}
+
+	pTrianglesArray = m_pTris;
+	int hit = 0;
+	scTriangle* end = m_pTris + m_numTris;
+	for (scTriangle* tri = m_pTris; tri != end; tri++) {
+		if (tri->RayIntersect(p_start, p_dir, p_hit)) {
+			hit = 1;
+		}
+	}
+
+	return hit;
+}
+
 // STAND-IN (op304): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -195,23 +214,4 @@ Vector scMesh::GetPmax() const
 	}
 
 	return max;
-}
-
-// FUNCTION: LEGORACERS2 0x4fb460
-int scMesh::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_hit)
-{
-	if (!m_numTris) {
-		return 0;
-	}
-
-	pTrianglesArray = m_pTris;
-	int hit = 0;
-	scTriangle* end = m_pTris + m_numTris;
-	for (scTriangle* tri = m_pTris; tri != end; tri++) {
-		if (tri->RayIntersect(p_start, p_dir, p_hit)) {
-			hit = 1;
-		}
-	}
-
-	return hit;
 }

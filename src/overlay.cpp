@@ -37,17 +37,6 @@ void cOverlay::Free()
 	gOverlayManager.UpdateOverlayLists(this, Desc.Layer, -1);
 }
 
-// STAND-IN (op304): PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
-{
-	p_min = Desc.ClipWindow[0];
-	p_max = Desc.ClipWindow[1];
-}
-
 // FUNCTION: LEGORACERS2 0x4b2e20
 void cOverlay::SetVisibility(int p_visible)
 {
@@ -76,6 +65,17 @@ void cOverlay::SetPosition(const sPoint& p_pos)
 	else {
 		Desc.Positions[1] += size;
 	}
+}
+
+// STAND-IN (op304): PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
+{
+	p_min = Desc.ClipWindow[0];
+	p_max = Desc.ClipWindow[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f00
@@ -125,16 +125,6 @@ void cOverlay::GetOverlayBounds(sPoint& p_min, sPoint& p_max) const
 	p_max = Desc.Positions[1];
 }
 
-// STAND-IN (op304): PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cOverlayManager::CopyOverlay(cOverlay* p_overlay)
-{
-	GetOverlay(p_overlay->Desc);
-}
-
 // FUNCTION: LEGORACERS2 0x4b3000
 void cOverlay::SetTexture(const cTextureUV& p_uv0, const cTextureUV& p_uv1, int p_texture)
 {
@@ -158,16 +148,14 @@ void cOverlay::SetColour(const cBGRA& p_color)
 	Desc.Colour = p_color;
 }
 
-// FUNCTION: LEGORACERS2 0x4b3050
-void cOverlay::SetAlpha(unsigned char p_alpha)
+// STAND-IN (op304): PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cOverlayManager::CopyOverlay(cOverlay* p_overlay)
 {
-	Desc.Colour.Alpha = p_alpha;
-}
-
-// FUNCTION: LEGORACERS2 0x4b3060
-void cOverlay::SetAngle(float p_unk)
-{
-	Desc.Angle = p_unk;
+	GetOverlay(p_overlay->Desc);
 }
 
 // STAND-IN (op304): PS2 cOverlayManager::UnregisterSpecialCharManager is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -180,6 +168,18 @@ void cOverlayManager::UnregisterSpecialCharManager(cSpecialCharManager* p_manage
 	if (pSpecialCharManager == p_manager) {
 		pSpecialCharManager = 0;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b3050
+void cOverlay::SetAlpha(unsigned char p_alpha)
+{
+	Desc.Colour.Alpha = p_alpha;
+}
+
+// FUNCTION: LEGORACERS2 0x4b3060
+void cOverlay::SetAngle(float p_unk)
+{
+	Desc.Angle = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3070
@@ -329,6 +329,17 @@ void cOverlayManager::UpdateTextStringLists(const cTextString* p_item, int p_fro
 		node->m_pNext = *dst;
 		*dst = node;
 	}
+}
+
+// STAND-IN (op304): PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cTextString::GetClipWindow(sPoint& p_min, sPoint& p_max)
+{
+	p_min = Desc.ClipWindow[0];
+	p_max = Desc.ClipWindow[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b3530
@@ -711,17 +722,6 @@ void cTextString::SetLayer(int p_layer)
 void cTextString::SetFont(cFont& p_font)
 {
 	Desc.m_font = &p_font;
-}
-
-// STAND-IN (op304): PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cTextString::GetClipWindow(sPoint& p_min, sPoint& p_max)
-{
-	p_min = Desc.ClipWindow[0];
-	p_max = Desc.ClipWindow[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e50

@@ -17,21 +17,6 @@ scChilds::scChilds()
 	m_numShells = 0;
 }
 
-// STAND-IN (op304): PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scChilds::ByteAlloc()
-{
-	int size = sizeof(scChilds);
-	size += m_numChildren * sizeof(scPhysics);
-	size += m_numChildren * sizeof(int);
-	size += m_numShells * sizeof(cCollisionShell*);
-
-	return size;
-}
-
 // FUNCTION: LEGORACERS2 0x4fa600
 scChilds::~scChilds()
 {
@@ -52,6 +37,21 @@ scChilds::~scChilds()
 
 	m_numChildren = 0;
 	m_numShells = 0;
+}
+
+// STAND-IN (op304): PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scChilds::ByteAlloc()
+{
+	int size = sizeof(scChilds);
+	size += m_numChildren * sizeof(scPhysics);
+	size += m_numChildren * sizeof(int);
+	size += m_numShells * sizeof(cCollisionShell*);
+
+	return size;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa670
@@ -91,22 +91,6 @@ char* scChilds::Write(char* p_dst, int& p_size, int p_arg)
 	return dst;
 }
 
-// STAND-IN (op304): PS2 scChilds::HasATerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scChilds::HasATerrain()
-{
-	for (int i = 0; i < m_numShells; i++) {
-		if (m_ppShells[i]->m_Shape.m_pTerrain) {
-			return 1;
-		}
-	}
-
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4fa790
 char* scChilds::Read(char* p_base)
 {
@@ -127,6 +111,22 @@ char* scChilds::Read(char* p_base)
 	}
 
 	return base;
+}
+
+// STAND-IN (op304): PS2 scChilds::HasATerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scChilds::HasATerrain()
+{
+	for (int i = 0; i < m_numShells; i++) {
+		if (m_ppShells[i]->m_Shape.m_pTerrain) {
+			return 1;
+		}
+	}
+
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa7f0
@@ -153,6 +153,12 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 	return objects;
 }
 
+// FUNCTION: LEGORACERS2 0x4fa8b0
+scPhysics* scChilds::GetPhysics(int p_index) const
+{
+	return m_pPhysics + p_index;
+}
+
 // STAND-IN (op304): PS2 scChilds::IsEmpty is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -161,10 +167,4 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 int scChilds::IsEmpty()
 {
 	return m_numChildren == 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4fa8b0
-scPhysics* scChilds::GetPhysics(int p_index) const
-{
-	return m_pPhysics + p_index;
 }

@@ -33,24 +33,6 @@ cObjectFactory* pRegisterCheckPoint = &gRegisterCheckPoint;
 // GLOBAL: LEGORACERS2 0x67a068
 int cCheckPointSupervisor::VisualisationOn = 0;
 
-// STAND-IN (op304): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
-{
-	for (int i = 0; i < m_RacerCount; i++) {
-		if (m_Racers[i].pObject == p_racer) {
-			m_RacerCount--;
-			for (int j = i; j < m_RacerCount; j++) {
-				m_Racers[j] = m_Racers[j + 1];
-			}
-
-			return;
-		}
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4bb9f0
 cCheckPoint::cCheckPoint(sInitCheckPoint& p_desc)
 	: cGeneralStatic(9, &p_desc), m_Index(p_desc.m_Index), m_Progress(p_desc.m_Progress), m_Gate(p_desc.m_Gate),
@@ -576,6 +558,24 @@ cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_chec
 {
 	if (p_racer && pObject) {
 		FUN_inline_UpdatePos();
+	}
+}
+
+// STAND-IN (op304): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
+{
+	for (int i = 0; i < m_RacerCount; i++) {
+		if (m_Racers[i].pObject == p_racer) {
+			m_RacerCount--;
+			for (int j = i; j < m_RacerCount; j++) {
+				m_Racers[j] = m_Racers[j + 1];
+			}
+
+			return;
+		}
 	}
 }
 

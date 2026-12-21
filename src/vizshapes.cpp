@@ -151,20 +151,6 @@ int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_ind
 	return 1;
 }
 
-// STAND-IN (op304): PS2 vzVertexPack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none for the size itself; the body has one string, as on PS2.
-int vzVertexPack::CheckIfReset()
-{
-	if (m_pData == 0) {
-		Fatal("Pack has not been reset.");
-	}
-
-	return 1;
-}
-
 // A cone: a ring of 8 vertices, the apex above and the centre of the base, 8 side and 8 base
 // triangles.
 // FUNCTION: LEGORACERS2 0x502000
@@ -306,6 +292,20 @@ int VizArrowGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_in
 		}
 
 		(p_indexCount)++;
+	}
+
+	return 1;
+}
+
+// STAND-IN (op304): PS2 vzVertexPack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has one string, as on PS2.
+int vzVertexPack::CheckIfReset()
+{
+	if (m_pData == 0) {
+		Fatal("Pack has not been reset.");
 	}
 
 	return 1;
@@ -458,16 +458,6 @@ void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 	}
 }
 
-// STAND-IN (op304): PS2 vzVertexPack::GetVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int vzVertexPack::GetVertex(int p_index)
-{
-	return (int) m_pData + p_index * m_Stride;
-}
-
 // FUNCTION: LEGORACERS2 0x502a90
 void cPrimitiveBuffer::StackTriangles(unsigned short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
 {
@@ -495,18 +485,14 @@ vzPhysics::vzPhysics(const Vector& p_translation, const Matrix& p_rotation, cons
 {
 }
 
-// FUNCTION: LEGORACERS2 0x502b80
-void vzPhysics::Transform(Vector& p_vector, Matrix& p_matrix)
+// STAND-IN (op304): PS2 vzVertexPack::GetVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int vzVertexPack::GetVertex(int p_index)
 {
-	p_vector.x = m_Scale.x * p_vector.x;
-	p_vector.y = m_Scale.y * p_vector.y;
-	p_vector.z = m_Scale.z * p_vector.z;
-	p_vector *= m_Rotation;
-	p_vector.x = p_vector.x + m_Translation.x;
-	p_vector.y = m_Translation.y + p_vector.y;
-	p_vector.z = m_Translation.z + p_vector.z;
-	Matrix copy = p_matrix;
-	p_matrix.GetMatMul(m_Rotation, copy);
+	return (int) m_pData + p_index * m_Stride;
 }
 
 // STAND-IN (op304): PS2 vzTrianglePack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -521,6 +507,30 @@ int vzTrianglePack::CheckIfReset()
 	}
 
 	return 1;
+}
+
+// STAND-IN (op304): PS2 vzTrianglePack::GetIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int vzTrianglePack::GetIndex(int p_triangle, int p_corner)
+{
+	return ((unsigned short*) m_pData)[p_triangle * 3 + p_corner];
+}
+
+// FUNCTION: LEGORACERS2 0x502b80
+void vzPhysics::Transform(Vector& p_vector, Matrix& p_matrix)
+{
+	p_vector.x = m_Scale.x * p_vector.x;
+	p_vector.y = m_Scale.y * p_vector.y;
+	p_vector.z = m_Scale.z * p_vector.z;
+	p_vector *= m_Rotation;
+	p_vector.x = p_vector.x + m_Translation.x;
+	p_vector.y = m_Translation.y + p_vector.y;
+	p_vector.z = m_Translation.z + p_vector.z;
+	Matrix copy = p_matrix;
+	p_matrix.GetMatMul(m_Rotation, copy);
 }
 
 // FUNCTION: LEGORACERS2 0x502bf0
@@ -557,14 +567,4 @@ int vzVertexPack::Overflow(int p_count)
 int vzTrianglePack::Overflow(int p_count)
 {
 	return m_Count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
-}
-
-// STAND-IN (op304): PS2 vzTrianglePack::GetIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int vzTrianglePack::GetIndex(int p_triangle, int p_corner)
-{
-	return ((unsigned short*) m_pData)[p_triangle * 3 + p_corner];
 }

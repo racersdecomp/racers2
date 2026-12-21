@@ -565,21 +565,6 @@ void cWeaponPickupBandRenderer::Shutdown()
 	}
 }
 
-// STAND-IN (op304): PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
-{
-	for (int i = 0; i < m_PairCount; i++) {
-		if (m_Pairs[i].m_pItem == p_weapon) {
-			m_PairCount--;
-			m_Pairs[i] = m_Pairs[m_PairCount];
-			return;
-		}
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x490e50
 int cWeaponPickupBandRenderer::Update()
 {
@@ -726,6 +711,21 @@ int cBonusPickupRenderer::Update()
 }
 
 // A material colour with the scaling operator the fade code uses.
+
+// STAND-IN (op304): PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
+{
+	for (int i = 0; i < m_PairCount; i++) {
+		if (m_Pairs[i].m_pItem == p_weapon) {
+			m_PairCount--;
+			m_Pairs[i] = m_Pairs[m_PairCount];
+			return;
+		}
+	}
+}
 
 // FUNCTION: LEGORACERS2 0x491650
 void cBonusPickupRenderer::RenderDirectly(void* p_object)

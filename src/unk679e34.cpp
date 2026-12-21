@@ -20,6 +20,21 @@ ciCollisionSystem* pCollisionSystem;
 // GLOBAL: LEGORACERS2 0x679e38
 scPartitioner* pPartitioner = 0;
 
+// STAND-IN (op304): PS2 cCollisionInfo::Inverse is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cCollisionInfo::Inverse()
+{
+	cAtomPhysics* object = m_Objects[0];
+	m_Objects[0] = m_Objects[1];
+	m_Objects[1] = object;
+
+	m_Normal.x = -m_Normal.x;
+	m_Normal.y = -m_Normal.y;
+	m_Normal.z = -m_Normal.z;
+}
+
 // Creates the three singletons the first time one of them is needed.
 // FUNCTION: LEGORACERS2 0x4b95e0
 void InitCollisionSystem()
@@ -95,21 +110,6 @@ void cCollisionSystem::Delete(cCollisionObject*& p_a)
 {
 	InitCollisionSystem();
 	pCollisionSystem->DeleteInternal(p_a);
-}
-
-// STAND-IN (op304): PS2 cCollisionInfo::Inverse is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cCollisionInfo::Inverse()
-{
-	cAtomPhysics* object = m_Objects[0];
-	m_Objects[0] = m_Objects[1];
-	m_Objects[1] = object;
-
-	m_Normal.x = -m_Normal.x;
-	m_Normal.y = -m_Normal.y;
-	m_Normal.z = -m_Normal.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
