@@ -273,7 +273,7 @@ public:
 	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void GetOBox(scOBox& p_box) const; // world-space bounding box
 	void SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale);
-	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)
+	const Vector& GetPosition() const; // PS2, dead-stripped; STAND-IN body (op304)
 
 	// Bounding-sphere radius of the shell.
 	float GetRadius() const { return m_pModel->m_Bounds.m_Radius; }

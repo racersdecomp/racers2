@@ -9,6 +9,27 @@
 #include <stdio.h>
 #include <string.h>
 
+// STAND-IN (op304): PS2 sFileName::IsTemporary is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int sFileName::IsTemporary() const
+{
+	int length = strlen(Name);
+
+	return length > 0 && Name[length - 1] == '~';
+}
+
+// STAND-IN (op304): PS2 sFileName::MakeNamePermanent is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void sFileName::MakeNamePermanent()
+{
+	int length = strlen(Name);
+	if (length > 0 && Name[length - 1] == '~') {
+		Name[length - 1] = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4a2130
 String24::String24(const char* p_name)
 {

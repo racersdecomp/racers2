@@ -63,7 +63,7 @@ struct cObjectControl {
 			NoRenderInterp = p_value;
 		}
 	}
-	void SetEditorSleepAll(int p_sleep); // PS2 cObjectControl::SetEditorSleepAll(int) (Object Control.cpp, unreferenced); declaration only, no PC body
+	void SetEditorSleepAll(int p_sleep); // PS2, dead-stripped; STAND-IN body (op304)
 	unsigned int GetEditorSleepAll(); // 0x4a3140 (PS2 cObjectControl::GetEditorSleepAll), objectlist.cpp
 	void FlipEditorSleepAll();        // 0x4a3150, objectlist.cpp. UNSURE-NAME
 	void AdjustStateForGame();        // PS2 cObjectControl::AdjustStateForGame (Object Control.cpp); declaration only, no PC body known

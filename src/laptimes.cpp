@@ -17,6 +17,15 @@ cTimerText::cTimerText(float p_time, unsigned char p_separator)
 	ConvertTimeToText(p_time);
 }
 
+// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cLapTimerManager::FreeLapTimer(cLapTimer* p_timer)
+{
+	FreeLapTimesMemStore(p_timer);
+	p_timer->GetControl().SetUpdateSleep(1);
+}
+
 // FUNCTION: LEGORACERS2 0x4c1680
 void cTimerText::SetBlankTime(char p_c)
 {
@@ -58,6 +67,19 @@ cLapTimer::cLapTimer(sInitLapTimer* p_desc)
 }
 
 // 0x4c18c0: cLapTimer's scalar deleting destructor (compiler-generated).
+
+// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimesMemStore is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cLapTimerManager::FreeLapTimesMemStore(cLapTimer* p_timer)
+{
+	m_PoolUsed -= p_timer->MaxLapTimesToStore;
+	m_PoolUsed -= p_timer->MaxBestLapTimesToStore;
+	p_timer->pLapTimes = 0;
+	p_timer->pBestLapTimes = 0;
+	p_timer->MaxLapTimesToStore = 0;
+	p_timer->MaxBestLapTimesToStore = 0;
+}
 
 // FUNCTION: LEGORACERS2 0x4c18e0
 void cLapTimer::InitialiseObject()

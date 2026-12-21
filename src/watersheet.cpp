@@ -343,6 +343,14 @@ void cWaterSheet::UpdateVertexBuffer()
 	}
 }
 
+// STAND-IN (op304): PS2 cWaterSheet::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cWaterSheet::GetObjectSize()
+{
+	return sizeof(*this);
+}
+
 // FUNCTION: LEGORACERS2 0x4f8050
 void cWaterSheet::Render()
 {

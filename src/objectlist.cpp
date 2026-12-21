@@ -132,6 +132,19 @@ void cObject::InitialiseObject()
 	GetControl().SetNeedsIniting(0);
 }
 
+// STAND-IN (op304): PS2 cObjectList::SetLayerSleep is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
+{
+	for (int i = 0; i < NumOfWorldObjects; i++) {
+		cObjectControl& control = ppMainpObjectList[i]->GetControl();
+		if (control.LayerNumber == p_layer) {
+			control.EditorSleepAll = p_sleep;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4a2fe0
 void cObject::ShutDownObject()
 {
@@ -140,6 +153,16 @@ void cObject::ShutDownObject()
 		if (handle) {
 			cCollisionSystem::Delete(handle);
 		}
+	}
+}
+
+// STAND-IN (op304): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cObjectControl::SetEditorSleepAll(int p_sleep)
+{
+	if (EditorSleepAll != p_sleep) {
+		EditorSleepAll = p_sleep;
 	}
 }
 

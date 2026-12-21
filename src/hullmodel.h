@@ -137,8 +137,8 @@ struct scMesh {
 	void ResetTriangleIndices(scVertex* p_old);
 	char* Read(char* p_base);
 	char* Write(char* p_dst, int& p_size, int p_arg);
-	Vector GetPmin() const; // PS2, unreferenced (no PC code)
-	Vector GetPmax() const; // PS2, unreferenced (no PC code)
+	Vector GetPmin() const; // PS2, dead-stripped; STAND-IN body (op304)
+	Vector GetPmax() const; // PS2, dead-stripped; STAND-IN body (op304)
 
 	scTriangle* m_pTris; // 0x00
 	scVertex* m_pVerts;  // 0x04

@@ -84,7 +84,7 @@ public:
 		}
 		return 0;
 	}
-	void ShutDown(); // PS2 (no PC body; return type assumed)
+	void ShutDown(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 extern char g_cheatSwitch[];

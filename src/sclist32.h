@@ -221,9 +221,9 @@ public:
 	void Update(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
-	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
-	int GetXmax(scNodePtr*); // PS2 (no PC body; return type assumed)
-	int GetXmin(scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetInfoTag(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetXmax(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetXmin(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
 	int Remove(scNodePtr* p_node); // 0x507ca0 (folded); PS2 tail-calls scListPtr::Remove(scNodePtr*), our RemoveNode
 };
@@ -240,9 +240,9 @@ public:
 	void Update(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
-	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
-	int GetZmax(scNodePtr*); // PS2 (no PC body; return type assumed)
-	int GetZmin(scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetInfoTag(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetZmax(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetZmin(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
 	int Remove(scNodePtr* p_node); // 0x507ca0 (folded); PS2 tail-calls scListPtr::Remove(scNodePtr*), our RemoveNode
 };

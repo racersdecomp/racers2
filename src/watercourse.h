@@ -102,7 +102,7 @@ public:
 	int m_Material;             // 0x4a4
 	int m_Texture0;             // 0x4a8
 	int m_Texture1;             // 0x4ac
-	int GetObjectSize(); // PS2 (no PC body; return type assumed)
+	int GetObjectSize(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // VTABLE: LEGORACERS2 0x53748c

@@ -195,7 +195,7 @@ public:
 	float m_SfxImpact; // 0x2c8 impact since the last feedback update, sizes the sound. UNSURE-NAME
 	int m_ImpactSfx; // 0x2cc surface type whose impact sound is pending. UNSURE-NAME
 	void PlayAttatchBrickSound(); // PS2 (no PC body; return type assumed)
-	void RemoveTheWheels(); // PS2 (no PC body; return type assumed)
+	void RemoveTheWheels(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // FUNCTION: LEGORACERS2 0x440830

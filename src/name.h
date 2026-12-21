@@ -79,8 +79,8 @@ struct sFileName {
 	}
 
 	char Name[0x80]; // 0x00
-	int IsTemporary() const; // PS2, unreferenced (no PC code)
-	void MakeNamePermanent(); // PS2, unreferenced (no PC code)
+	int IsTemporary() const; // PS2, dead-stripped; STAND-IN body (op304)
+	void MakeNamePermanent(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // A file name kept in raw char[0x80] storage, read or assigned as an sFileName. Description records that are built

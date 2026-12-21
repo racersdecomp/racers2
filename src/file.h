@@ -62,7 +62,7 @@ public:
 	int m_unk0x10;     // 0x10
 	BOOL m_Compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
 	static char* ChangeFileExtension(const char* p_name, const char* p_extension); // PS2; dead on PC, see filecat.cpp
-	int GetToEndOfFile(); // PS2 (no PC body; return type assumed)
+	int GetToEndOfFile(); // PS2, dead-stripped; STAND-IN body (op304)
 	// 1 when the file lives inside the archive, 0 for a loose file (PS2 declaration; return type assumed).
 	int IsCatFile()
 	{

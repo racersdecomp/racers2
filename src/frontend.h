@@ -207,7 +207,7 @@ public:
 	cTextString* pStrings[14];    // 0x230
 	cOverlay* pTabOverlay;     // 0x268
 	cMenuItem* pMenuItems[18];       // 0x26c
-	int GetMenuPos(); // PS2 (no PC body; return type assumed)
+	int GetMenuPos(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 #endif // FRONTEND_H

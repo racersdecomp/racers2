@@ -22,6 +22,14 @@ cCollisionShell::cCollisionShell(const scOBox& p_box)
 	ResetBoundingBox(p_box);
 }
 
+// STAND-IN (op304): PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+const Vector& cCollisionObject::GetPosition() const
+{
+	return m_Placement.m_Pos;
+}
+
 // FUNCTION: LEGORACERS2 0x4d7910
 void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 {

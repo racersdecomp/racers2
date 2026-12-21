@@ -40,7 +40,7 @@ struct scNodePtr {
 	int m_Data;         // 0x00 the payload, usually a pointer
 	scNodePtr* m_pPrev;  // 0x04
 	scNodePtr* m_pNext;  // 0x08
-	void Delete(); // PS2 (no PC body; return type assumed)
+	void Delete(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // Fixed pool of list nodes with a free list.
@@ -57,7 +57,7 @@ public:
 	int GetData(int p_index);                                     // 0x507520
 	scNodePtr* Find(int p_data, scNodePtr* p_node);               // 0x507530
 	scNodePtr* AllocAfter(int p_data, scNodePtr* p_prev);         // 0x507550
-	// PS2 members, unreferenced (no PC code):
+	// PS2 members, dead-stripped there; STAND-IN bodies (op304):
 	int CheckDeletedNode(scNodePtr* p_node) const;
 	int CheckValidNode(scNodePtr* p_node) const;
 
@@ -65,9 +65,9 @@ public:
 	scNodePtr* m_pFree;   // 0x04
 	int m_Used;          // 0x08
 	int m_Capacity;      // 0x0c
-	int GetItem(int) const; // PS2 (no PC body; return type assumed)
-	int GetTag(scNodePtr*) const; // PS2 (no PC body; return type assumed)
-	void NewAfter(void*, scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetItem(int) const; // PS2, dead-stripped; STAND-IN body (op304)
+	int GetTag(scNodePtr*) const; // PS2, dead-stripped; STAND-IN body (op304)
+	void NewAfter(void*, scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // Returns non-zero when p_b belongs before p_a.
@@ -86,7 +86,7 @@ public:
 	int RemoveNode(scNodePtr* p_node);                   // 0x507740
 	int IndexOf(scNodePtr* p_node);                      // 0x507770
 	int GetData(int p_index);                          // 0x507780
-	// PS2 members, unreferenced (no PC code):
+	// PS2 members, dead-stripped there; STAND-IN bodies (op304):
 	int* BuildPointerList(int& p_count) const;
 	scNodePtr* GetNode(int p_index) const;
 

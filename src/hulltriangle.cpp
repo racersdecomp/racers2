@@ -316,6 +316,17 @@ inline int scColl::FindPlaneWithEdge(scVertex* p_v0, scVertex* p_v1)
 	return -1;
 }
 
+// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
+{
+	m_Verts[0] = p_verts + p_a;
+	m_Verts[1] = p_verts + p_b;
+	m_Verts[2] = p_verts + p_c;
+	ComputePlane();
+}
+
 // FUNCTION: LEGORACERS2 0x50bef0
 int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 {
@@ -327,6 +338,17 @@ int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 		}
 	}
 	return -1;
+}
+
+// STAND-IN (op304): PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void scTriangle::ResetTerrain(scVertex* p_a, scVertex* p_b, scVertex* p_c)
+{
+	m_Verts[0] = p_a;
+	m_Verts[1] = p_b;
+	m_Verts[2] = p_c;
+	ComputePlane();
 }
 
 // Frees the vertex features of a and b (an edge covers its end points).
@@ -834,4 +856,33 @@ inline int sSatAxis::EdgeAxis(const Vector* p_u, const Vector* p_v, float p_radi
 		m_Min = lo;
 	}
 	return Separated();
+}
+
+// STAND-IN (op304): PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void scTriangle::ComputePlane()
+{
+	const Vector& a = m_Verts[0]->m_Position;
+	const Vector& b = m_Verts[1]->m_Position;
+	const Vector& c = m_Verts[2]->m_Position;
+	float ux = b.x - a.x;
+	float uy = b.y - a.y;
+	float uz = b.z - a.z;
+	float vx = c.x - a.x;
+	float vy = c.y - a.y;
+	float vz = c.z - a.z;
+
+	m_Normal.x = uy * vz - uz * vy;
+	m_Normal.y = uz * vx - ux * vz;
+	m_Normal.z = ux * vy - uy * vx;
+
+	float length = (float) sqrt(m_Normal.x * m_Normal.x + m_Normal.y * m_Normal.y + m_Normal.z * m_Normal.z);
+	if (length > 0.0f) {
+		m_Normal.x /= length;
+		m_Normal.y /= length;
+		m_Normal.z /= length;
+	}
+
+	m_D = -(m_Normal.x * a.x + m_Normal.y * a.y + m_Normal.z * a.z);
 }
