@@ -1589,3 +1589,12 @@ void cGameManager::GetUserDataPath(char* p_path, int p_create)
 void cGameManager::FUN_00479030()
 {
 }
+
+// STAND-IN (op298): the original's gamemgr .bss ends after GetWorldName's guard with an unreferenced guard byte
+// (0x55e109) and an unreferenced 8-aligned 24-byte object (0x55e110-0x55e128): the storage of a function-local
+// String24 in a function the linker discarded. Function, name and initialiser are invented (no PS2 counterpart).
+String24& GetDefaultName()
+{
+	static String24 Name("noname");
+	return Name;
+}
