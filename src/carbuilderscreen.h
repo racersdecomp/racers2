@@ -169,8 +169,8 @@ public:
 	cLegoMiniFig* m_pMiniFig;           // 0x27d8 the driver. UNSURE-NAME
 	int m_MiniFigHandle;               // 0x27dc -1 when not borrowed. UNSURE-NAME
 	cModel** m_ppWheelModels;            // 0x27e0
-	int GetBrickRootName(char*, char*); // PS2 (no PC body; return type assumed)
-	int GetCarBuilderWorldDir(int, char*); // PS2 (no PC body; return type assumed)
+	int GetBrickRootName(char*, char*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetCarBuilderWorldDir(int, char*); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 

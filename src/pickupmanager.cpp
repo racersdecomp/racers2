@@ -737,3 +737,17 @@ void cWeaponsManager::RenderBonusPickup(cBonusPickup* p_object)
 	int light = gpRenderer->GetZOrder(p_object->GetPos());
 	gpRenderer->Caches[0]->Add(tEffectRenderer, p_object, &m_BonusPickupFx, light);
 }
+
+// STAND-IN (op304): PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
+{
+	for (int i = 0; i < m_PairCount; i++) {
+		if (m_Pairs[i].m_pItem == p_weapon) {
+			m_PairCount--;
+			m_Pairs[i] = m_Pairs[m_PairCount];
+			return;
+		}
+	}
+}

@@ -76,6 +76,23 @@ void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_spee
 	}
 }
 
+// STAND-IN (op304): PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cCollisionSFXManager::CalculateSlideVolume(float p_speed)
+{
+	float volume = p_speed * 0.1f;
+	if (volume > 1.0f) {
+		volume = 1.0f;
+	}
+
+	for (int i = 0; i < m_Count; i++) {
+		if (m_Voices[i]) {
+			m_Voices[i]->SetVol(volume, 0.0f);
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x43cd30
 float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 {

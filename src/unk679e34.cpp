@@ -111,6 +111,20 @@ cCollisionShell* cCollisionSystem::AddTerrain(cTerrain2* p_terrain)
 	return pCollisionSystem->AddTerrainInternal(p_terrain);
 }
 
+// STAND-IN (op304): PS2 cCollisionInfo::Inverse is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cCollisionInfo::Inverse()
+{
+	cAtomPhysics* object = m_Objects[0];
+	m_Objects[0] = m_Objects[1];
+	m_Objects[1] = object;
+
+	m_Normal.x = -m_Normal.x;
+	m_Normal.y = -m_Normal.y;
+	m_Normal.z = -m_Normal.z;
+}
+
 // FUNCTION: LEGORACERS2 0x4b98d0
 void cCollisionSystem::GenerateBoundingBox(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d)
 {

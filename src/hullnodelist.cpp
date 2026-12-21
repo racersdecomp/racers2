@@ -7,6 +7,20 @@
 // Compilation unit 0x4fa5c0 - 0x4fa8d0: the node list of the collision geometry tree. Starts with
 // the compiler-generated initialiser of this unit's TWOPI (0x6f9968) at 0x4fa5c0 / 0x4fa5d0.
 
+// STAND-IN (op304): PS2 scChilds::HasATerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scChilds::HasATerrain()
+{
+	for (int i = 0; i < m_numShells; i++) {
+		if (m_ppShells[i]->m_Shape.m_pTerrain) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4fa5e0
 scChilds::scChilds()
 {
@@ -37,6 +51,19 @@ scChilds::~scChilds()
 
 	m_numChildren = 0;
 	m_numShells = 0;
+}
+
+// STAND-IN (op304): PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scChilds::ByteAlloc()
+{
+	int size = sizeof(scChilds);
+	size += m_numChildren * sizeof(scPhysics);
+	size += m_numChildren * sizeof(int);
+	size += m_numShells * sizeof(cCollisionShell*);
+
+	return size;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa670
@@ -126,4 +153,12 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 scPhysics* scChilds::GetPhysics(int p_index) const
 {
 	return m_pPhysics + p_index;
+}
+
+// STAND-IN (op304): PS2 scChilds::IsEmpty is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scChilds::IsEmpty()
+{
+	return m_numChildren == 0;
 }
