@@ -29,6 +29,13 @@
 #include "scinterface.h"
 #include "debug.h"
 
+// match-only GUARD-PAD (rules D35, D37): 19 unused class-static declarations move 3 of 3 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18;
+};
+
 
 // The unit starts with its static initialisers: 2 pi (maths.h), NoName, float constants, wheel model names and
 // the factory.
@@ -102,7 +109,7 @@ void cLegoCar::InitialiseObject()
 {
 	int created = 0;
 	static sInitWheel WheelIniter(sInitGeneralMobile(
-		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		gLegoWheelModelFileNames[0]
@@ -193,7 +200,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_brickManager)
-		sInitCarBrickManager bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_pBricks, this);
+		sInitCarBrickManager bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")), m_pBricks, this);
 		m_pBrickManager = new cCarBrickManager(&bricksDesc);
 		m_pBrickManager->GetControl().SetNoAutoDelete(1);
 		// sounds
@@ -828,7 +835,7 @@ int cLegoCar::UpdatePhysics()
 // The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
 // The flags are an argument and the names are in the init list: both affect inlining and evaluation order.
 struct sLcDefaultHeader : public sInitCObject {
-	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
+	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24("")) {}
 };
 
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local

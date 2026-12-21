@@ -188,7 +188,7 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 
 // FUNCTION: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
-	: cCinematicCamera(sInitCinematicCamera(String24("NoName"), String24(g_emptyName)).Get())
+	: cCinematicCamera(sInitCinematicCamera(String24("NoName"), String24("")).Get())
 {
 }
 

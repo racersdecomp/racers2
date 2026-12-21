@@ -21,6 +21,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// match-only GUARD-PAD (rules D35, D37): 4 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03;
+};
+
 // Unit 0x483530 - 0x485a10. 0x483530 / 0x483540 is the 2 pi initialiser pair (maths.h). The jmp
 // thunk + initialiser pairs 0x483550 / 0x483560 (NoName), 0x483570 / 0x483580,
 // 0x4835a0 / 0x4835b0, 0x4835d0 / 0x4835e0 (MyInitSpinnerCO), 0x4836d0 / 0x4836e0 (MyInitDrillTipGM) and
@@ -37,19 +43,19 @@ const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sInitSpinner MyInitSpinnerCO = sInitSpinner(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitSpinner MyInitSpinnerCO = sInitSpinner(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sInitGeneralMobile MyInitDrillTipGM = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitGeneralMobile MyInitDrillTipGM = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	"game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", 0, 0, 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");

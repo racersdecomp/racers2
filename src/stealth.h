@@ -21,7 +21,6 @@ struct sStealthKey {
 	float m_value;
 	float m_time;
 };
-extern const sStealthKey StealthFadeTable[8];
 
 // The stealth weapon ("Stealth Loop" / "Stealth Steal" sounds), 0x1b0 bytes. Created by hand, not
 // through an object factory.
@@ -31,6 +30,7 @@ class cWeaponStealth : public cWeapon {
 public:
 	static const float m_FadeDownTime; // PS2 cWeaponStealth::m_FadeDownTime (0x533d58)
 	static const float m_StealthTime; // PS2 cWeaponStealth::m_StealthTime (0x533d5c)
+	static const float m_FadeUpTime; // PS2 cWeaponStealth::m_FadeUpTime (0x533d60)
 	static const float m_FadeDownTimeInv; // PS2 cWeaponStealth::m_FadeDownTimeInv (0x576920)
 	static const float m_FadeUpTimeInv; // PS2 cWeaponStealth::m_FadeUpTimeInv (0x5766d8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -47,7 +47,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x48db90
 	float GetTotalWeaponEffectTime()
 	{
-		float total = StealthFadeTable[0].m_value;
+		float total = m_FadeUpTime;
 		total += m_StealthTime;
 		total += m_FadeDownTime;
 		return total;

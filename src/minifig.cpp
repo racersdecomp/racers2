@@ -31,6 +31,13 @@
 #include "gamemanager.h"
 #include "aicontroller.h"
 
+// match-only GUARD-PAD (rules D35, D37): 17 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16;
+};
+
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -50,7 +57,7 @@ const float g_unk0x531b3c = 1.75f;
 
 // FUNCTION: LEGORACERS2 0x44e420
 sInitLegoMiniFig::sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
-	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	  m_pRacer(p_a), m_Mode(p_b), m_HeadID(p_c), m_FaceID(0), m_TorsoID(p_d), m_LegsID(p_e), m_SkeletonName(p_name)
 {
 }
@@ -59,7 +66,7 @@ sInitLegoMiniFig::sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, i
 // from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
 sInitSkeleton MyInitSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\characters\\bodies\\models\\minifig body.md2", 1),
@@ -67,14 +74,14 @@ sInitSkeleton MyInitSkel = sInitSkeleton(
 	"game data\\characters\\bodies\\models\\minifig body.skn");
 
 // GLOBAL: LEGORACERS2 0x56f530
-sInitGeneralMobile MyInitHeadGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24(g_emptyName)),
+sInitGeneralMobile MyInitHeadGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	"game data\\characters\\heads\\models\\alexis.md2", 1, 0, 0);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sInitSkeleton MyMartianSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\aliens\\alien bodies\\models\\alien body.md2", 1),
@@ -83,7 +90,7 @@ sInitSkeleton MyMartianSkel = sInitSkeleton(
 
 // GLOBAL: LEGORACERS2 0x56f218
 sInitSkeleton MyRamaSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\ramas\\rama bodies\\models\\rama body.md2", 1),

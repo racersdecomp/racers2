@@ -202,7 +202,7 @@ void cTexture::Remove()
 int cMultiFrameTexture::Initialise(const char* p_name)
 {
 	strcpy(m_Name, p_name);
-	m_Id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
+	m_Id = gpRenderer->LoadTexture("", tMapTypeBase, 0, 0, 0);
 	return 1;
 }
 
@@ -212,7 +212,7 @@ int cMultiFrameTexture::Initialise(const char* p_name)
 int cBaseTexture::Initialise(const char* p_name)
 {
 	strcpy(m_Name, p_name);
-	m_Id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
+	m_Id = gpRenderer->LoadTexture("", tMapTypeBase, 0, 0, 0);
 	return 1;
 }
 

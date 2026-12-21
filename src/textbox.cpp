@@ -784,7 +784,7 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 		sInitTextBox desc = tmp;
 		{
 			char buffer[0x18];

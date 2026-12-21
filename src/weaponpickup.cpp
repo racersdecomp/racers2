@@ -10,6 +10,14 @@
 #include "aicontroller.h"
 #include <math.h>
 
+// match-only GUARD-PAD (rules D35, D37): 22 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18, s_pad19,
+		s_pad20, s_pad21;
+};
+
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the brick's description
 // MyInitSpinBrickGM, descinit.h), 0x4899b0 (the factory),
 // 0x489a20 (a second copy of the 2 pi initialiser).
@@ -27,7 +35,7 @@ const float cWeaponPickup::m_WaitTime = 10.0f;
 // strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x575920
-sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("PowerupBrick"), &String24(g_emptyName)),
+sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("PowerupBrick"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	"game data\\common\\models\\pickups\\yellow_brick.md2", 0, 0, 0);

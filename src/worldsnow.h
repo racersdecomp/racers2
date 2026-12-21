@@ -34,7 +34,7 @@ struct sSnowSlot {
 // Description of a cWorldSnowManager record: the common head followed by the number of flakes and a mode.
 // SIZE 0x3c
 struct sInitSnow : public sInitCObject {
-	sInitSnow() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+	sInitSnow() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")) {}
 
 	int m_numFlakes; // 0x34
 	int m_Mode;      // 0x38 copied to cWorldSnow::m_mode

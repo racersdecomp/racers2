@@ -20,7 +20,7 @@ class cLegoUniqueBlocks;
 // SIZE 0x3c
 struct sInitCarBrickManager : public sInitCObject {
 	sInitCarBrickManager(const sInitCObject& p_unused, sBrickCreationWrapper* p_layout, cLegoCar* p_car)
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_pLayout(p_layout),
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")), m_pLayout(p_layout),
 		  m_pCar(p_car)
 	{
 	}

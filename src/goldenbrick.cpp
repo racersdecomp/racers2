@@ -71,7 +71,7 @@ void cGoldenBrick::InitialiseObject()
 		if (((cStoryManager*) gTheGameManager.pStoryManager)->RegisterGoldenBrick(this)) {
 			StartFade(1);
 
-			m_pInst = new cRenderObject(this, g_emptyName);
+			m_pInst = new cRenderObject(this, "");
 
 			char name[] = "game data\\common\\models\\Pickups\\gbshard_01.MD2";
 			for (int i = 0; i < 2; i++) {

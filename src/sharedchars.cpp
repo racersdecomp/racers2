@@ -7,6 +7,12 @@
 #include "chardb.h"
 #include "mech.h"
 
+// match-only GUARD-PAD (rules D35, D37): 1 unused class-static declaration moves the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00;
+};
+
 
 
 inline void SetPlacement(cCharacter* p_c, const Vector& p_pos, const Quaternion& p_rot)
@@ -201,7 +207,7 @@ cSkeleton* cActorFactory::NewRocketRacer()
 // character body description with the martian skeleton and the Berg's animation files.
 // GLOBAL: LEGORACERS2 0x572850
 sInitSkeleton InitBerg = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			5.0f, 0.3f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\animation\\theberg\\theberg.md2", 1),

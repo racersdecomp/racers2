@@ -26,6 +26,12 @@
 #include "vizshapes.h"
 #include "profile.h"
 
+// match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations move 2 of 2 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01;
+};
+
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's TWOPI (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x549780
@@ -113,7 +119,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 			HKEY_LOCAL_MACHINE,
 			"Software\\Attention To Detail\\Rendering Options",
 			0,
-			g_emptyName,
+			"",
 			0,
 			KEY_ALL_ACCESS,
 			NULL,
@@ -165,7 +171,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 				HKEY_LOCAL_MACHINE,
 				"Software\\Attention To Detail\\Rendering Options",
 				0,
-				g_emptyName,
+				"",
 				0,
 				KEY_ALL_ACCESS,
 				NULL,

@@ -34,6 +34,11 @@ public:
 // SIZE 0x04
 class cPS2NVRInterface : public cNVRInterface {
 public:
+	// PS2 class statics (12 and 66 bytes there); the PC never uses them, only the declarations are left: with them the
+	// guard of GetNVRSystem takes its original .bss place. UNSURE-TYPE
+	static const char ascii_table[];
+	static const char ascii_k_table[];
+
 	cPS2NVRInterface();
 
 	void OnBootCheck(int);

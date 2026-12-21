@@ -15,6 +15,13 @@
 #include "textureuv.h"
 #include "globalvecs.h"
 
+// match-only GUARD-PAD (rules D35, D37): 16 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15;
+};
+
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
 // 0x4d0bd0/0x4d0be0 (gMySpline), 0x4d0c00/0x4d0c10 (DefaultOrientation), 0x4d0c60/0x4d0c70 (the
 // model name). The unit ends at 0x4d2c90 with the occlusion unit's 2 pi pair.

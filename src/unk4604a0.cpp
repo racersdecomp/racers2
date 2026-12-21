@@ -81,8 +81,8 @@ sTextBoxSpeaker g_textBoxSpeakers[63] = {
 	{515, -1, 4, "beige racer", 39},
 	{516, -1, 4, "xmas1", 40},
 	{517, -1, 4, "green racer", 43},
-	{-1, -1, 2, g_emptyName, -1},
-	{-1, -1, 2, g_emptyName, -1},
+	{-1, -1, 2, "", -1},
+	{-1, -1, 2, "", -1},
 };
 
 // GLOBAL: LEGORACERS2 0x543c14

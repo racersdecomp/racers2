@@ -24,7 +24,7 @@
 
 // FUNCTION: LEGORACERS2 0x500290
 sInitWaterCourse::sInitWaterCourse()
-	: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_Origin(0.0f, 0.0f, 0.0f)
+	: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")), m_Origin(0.0f, 0.0f, 0.0f)
 {
 	m_numPoints = 8;
 

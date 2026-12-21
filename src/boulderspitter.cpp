@@ -20,7 +20,7 @@ cObjectFactory* pRegisterBoulderSpitter = &gRegisterBoulderSpitter;
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sInitBoulderSpitter* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_Desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_emptyName)
+	: cObject(tGeneral, p_desc, 0), m_Desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", "")
 {
 	m_Desc2 = *p_desc;
 }

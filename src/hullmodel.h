@@ -177,6 +177,7 @@ struct scAABBox {
 
 	Vector m_Center;      // 0x00
 	Vector m_HalfExtents; // 0x0c
+	static const float threshold; // PS2 scAABBox::threshold (dead-stripped there; never defined here). UNSURE-TYPE
 };
 
 // A corner of a flat box in its plane; starts at 0, 0 (sPoint itself has the empty constructor). SIZE 0x08

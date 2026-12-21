@@ -195,7 +195,7 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 void cCheckPointSupervisor::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced()) && !cApplication::GetApp()->IsEditor()) {
-		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_emptyName));
+		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(""));
 		m_pLapTimer = new cLapTimerManager(&desc);
 		m_pLapTimer->GetControl().SetNoAutoDelete(1);
 	}

@@ -24,7 +24,7 @@ enum eWaterFallScroll {
 // SIZE 0x7c
 struct sInitWaterFall : public sInitCObject {
 	sInitWaterFall()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""))
 	{
 	}
 
@@ -95,7 +95,7 @@ public:
 // SIZE 0xa0
 struct sInitSteamPoint : public sInitCObject {
 	sInitSteamPoint()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""))
 	{
 	}
 

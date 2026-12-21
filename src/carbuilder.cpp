@@ -35,13 +35,6 @@
 // GLOBAL: LEGORACERS2 0x5537e8
 sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
 
-// The empty name many units pass (4 bytes, after the file name above).
-// UNSURE-NAME
-// GLOBAL: LEGORACERS2 0x553888
-extern "C" {
-char g_emptyName[4];
-}
-
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140
 sBrickFileList UniqueBrickNamesWorldSpecific;
@@ -82,7 +75,7 @@ void cBrickManager::InitialiseObject()
 	m_pUniqueBricks = FUN_inline_SecondaryManager()->pUniqueBlocksManager;
 	for (int i = 0; i < 5; i++) {
 		if (m_Worlds & (1 << i)) {
-			m_pUniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_Sandy)[i]), sFileName(g_emptyName));
+			m_pUniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_Sandy)[i]), sFileName(""));
 		}
 	}
 
@@ -101,7 +94,7 @@ void cBrickManager::InitialiseObject()
 		m_numBricks++;
 	} while (n != 0);
 
-	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		AsFileName(desc.m_Model) = gLegoWheelModelFileNames[wheel];
