@@ -77,6 +77,7 @@ public:
 	static float m_FastAngleRemainder; // PS2 cWeaponBloodhound::m_FastAngleRemainder (0x5737c4)
 	static const Vector m_FlareOffset; // PS2 cWeaponBloodhound::m_FlareOffset (0x5736f8)
 	static sBhStaticColour m_EngineColour; // PS2 cWeaponBloodhound::m_EngineColour (0x5737b4)
+private: // the two computed ones sort into their .bss places only as private members
 	static const float m_LaunchStartVel; // PS2 cWeaponBloodhound::m_LaunchStartVel (0x533570)
 	static const float m_MaxEngineFlare; // PS2 cWeaponBloodhound::m_MaxEngineFlare (0x533574)
 	static const float m_MaxFlyTime; // PS2 cWeaponBloodhound::m_MaxFlyTime (0x533578)
@@ -85,8 +86,9 @@ public:
 	static const float m_AccelVal; // PS2 cWeaponBloodhound::m_AccelVal (0x533584)
 	static const float m_StrikeRangeSQ; // PS2 cWeaponBloodhound::m_StrikeRangeSQ (0x533588)
 	static const float m_MinFlyTime; // PS2 cWeaponBloodhound::m_MinFlyTime (0x53358c)
-	static float m_LaunchVelStep; // PS2 cWeaponBloodhound::m_LaunchVelStep (0x573228)
-	static float m_FlareStartTime; // PS2 cWeaponBloodhound::m_FlareStartTime (0x573790)
+	static const float m_LaunchVelStep; // PS2 cWeaponBloodhound::m_LaunchVelStep (0x573228)
+	static const float m_FlareStartTime; // PS2 cWeaponBloodhound::m_FlareStartTime (0x573790)
+public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponBloodhound(sInitLegoWeapon* p_desc);

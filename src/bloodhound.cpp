@@ -47,10 +47,10 @@ const float cWeaponBloodhound::m_MinFlyTime = 2.0f;
 const float g_unk0x533648 = 0.28f;
 
 // GLOBAL: LEGORACERS2 0x573228
-float cWeaponBloodhound::m_LaunchVelStep = -(cWeaponBloodhound::m_LaunchStartVel / cWeaponBloodhound::m_LaunchTime);
+const float cWeaponBloodhound::m_LaunchVelStep = -(cWeaponBloodhound::m_LaunchStartVel / cWeaponBloodhound::m_LaunchTime);
 
 // GLOBAL: LEGORACERS2 0x573790
-float cWeaponBloodhound::m_FlareStartTime = cWeaponBloodhound::m_LaunchTime - 1.0f;
+const float cWeaponBloodhound::m_FlareStartTime = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
