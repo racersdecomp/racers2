@@ -298,8 +298,13 @@ public:
 	}
 	Vector GetColumn(int p_col) const { return Vector(m[0][p_col], m[1][p_col], m[2][p_col]); }
 
-	// Column p_col written into p_v. UNSURE-NAME
-	void Column(int p_col, Vector& p_v) const { p_v.Set(m[0][p_col], m[1][p_col], m[2][p_col]); }
+	// Column p_col written into p_v, one element at a time (the by-value Get copies each through the FPU). UNSURE-NAME
+	void Column(int p_col, Vector& p_v) const
+	{
+		p_v.x = Get(p_col);
+		p_v.y = Get(3 + p_col);
+		p_v.z = Get(6 + p_col);
+	}
 	float m[3][3]; // 0x00
 	Matrix& CreateSkewSymmetric(const Vector& p_v); // PS2, unreferenced (no PC code)
 };
