@@ -44,20 +44,10 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 	return 1;
 }
 
-// STAND-IN (op304): PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void scTriangle::ResetTerrain(scVertex* p_a, scVertex* p_b, scVertex* p_c)
-{
-	m_Verts[0] = p_a;
-	m_Verts[1] = p_b;
-	m_Verts[2] = p_c;
-	ComputePlane();
-}
-
 // STAND-IN (op304): PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
 void scTriangle::ComputePlane()
 {
 	const Vector& a = m_Verts[0]->m_Position;
@@ -442,6 +432,30 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 	return 0;
 }
 
+// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
+{
+	m_Verts[0] = p_verts + p_a;
+	m_Verts[1] = p_verts + p_b;
+	m_Verts[2] = p_verts + p_c;
+	ComputePlane();
+}
+
+// STAND-IN (op304): PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void scTriangle::ResetTerrain(scVertex* p_a, scVertex* p_b, scVertex* p_c)
+{
+	m_Verts[0] = p_a;
+	m_Verts[1] = p_b;
+	m_Verts[2] = p_c;
+	ComputePlane();
+}
+
 // The corner with the smallest dot product with p_dir.
 // FUNCTION: LEGORACERS2 0x50c390
 scVertex* scTriangle::FindMin(const Vector& p_dir) const
@@ -623,17 +637,6 @@ inline void scColl::DeletePlaneLinks(const scTriangle* p_tri)
 			FreeEdge(i);
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
-{
-	m_Verts[0] = p_verts + p_a;
-	m_Verts[1] = p_verts + p_b;
-	m_Verts[2] = p_verts + p_c;
-	ComputePlane();
 }
 
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box

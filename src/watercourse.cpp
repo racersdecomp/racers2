@@ -22,6 +22,15 @@
 
 // Four floats built as one temporary and copied (the description's colours).
 
+// STAND-IN (op304): PS2 cWaterCourse::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+int cWaterCourse::GetObjectSize()
+{
+	return sizeof(*this);
+}
+
 // FUNCTION: LEGORACERS2 0x500290
 sInitWaterCourse::sInitWaterCourse()
 	: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_Origin(0.0f, 0.0f, 0.0f)
@@ -264,14 +273,6 @@ void cWaterCourse::ShutDownObject()
 	}
 
 	cObject::ShutDownObject();
-}
-
-// STAND-IN (op304): PS2 cWaterCourse::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cWaterCourse::GetObjectSize()
-{
-	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x500e60
