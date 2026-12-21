@@ -7,7 +7,7 @@
 #include "particlepool.h"
 #include "renderer.h"
 
-// Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (FF_SOUND_INIT), 0x47e290 (g_triggerManagerInit).
+// Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (FF_SOUND_INIT), 0x47e290 (init).
 
 
 // GLOBAL: LEGORACERS2 0x548620
@@ -19,15 +19,14 @@ const char* TALK_TEXTURE = "game data\\common\\textures\\speech bubble.ifl";
 // GLOBAL: LEGORACERS2 0x572bf0
 sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", FF_SOUND_FILE, "noname");
 
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572bb8
-sInitCObject g_triggerManagerInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x572d08
 cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cTriggerManager::cTriggerManager() : cObject(tGeneral, &g_triggerManagerInit, 0), m_Active(0), m_Time(0), m_Phase(0)
+cTriggerManager::cTriggerManager() : cObject(tGeneral, &init, 0), m_Active(0), m_Time(0), m_Phase(0)
 {
 }
 

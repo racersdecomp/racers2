@@ -17,42 +17,30 @@
 const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
 const sPoint MiniFigViewPortSize = sPoint(0.3f, 0.5f);
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba60
-const Vector g_racerSelectSpritePos = Vector(-100.0f, 0.0f, 0.0f);
-// UNSURE-NAME
+const Vector MiniFigPos = Vector(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
-const Vector g_racerSelectTarget = Vector(-99.6f, 1.5f, 3.0f);
-// UNSURE-NAME
+const Vector MiniFigCameraPos = Vector(-99.6f, 1.5f, 3.0f);
 // GLOBAL: LEGORACERS2 0x56ba70
-const Vector g_racerSelectTargetOffset = Vector(-0.4f, -0.9f, -3.0f);
-// UNSURE-NAME
+const Vector MiniFigCameraDir = Vector(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c
-cRGBA g_racerSelectSceneColour(150, 150, 150, 255);
-// UNSURE-NAME
+cRGBA MiniFigAmbLightCol(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56bab0
-const sColour g_racerSelectAmbient0(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour MiniFigDirLightColAmb(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bac0
-const sColour g_racerSelectDiffuse0(1.0f, 1.0f, 1.0f, 1.0f);
-// UNSURE-NAME
+const sColour MiniFigDirLightColDiff(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bae0
-const sColour g_racerSelectSpecular0(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour MiniFigDirLightColSpec(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56baf0
-const Vector g_racerSelectDirection0(0.0f, -0.707f, -0.707f);
-// UNSURE-NAME
+const Vector MiniFigDirLightDir(0.0f, -0.707f, -0.707f);
 // GLOBAL: LEGORACERS2 0x56baa0
-const sColour g_racerSelectAmbient1(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour MiniFigDirLight2ColAmb(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba38
-const sColour g_racerSelectDiffuse1(1.0f, 1.0f, 1.0f, 1.0f);
-// UNSURE-NAME
+const sColour MiniFigDirLight2ColDiff(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba28
-const sColour g_racerSelectSpecular1(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour MiniFigDirLight2ColSpec(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bad0
-const Vector g_racerSelectDirection1 = Vector(-0.707f, 0.0f, -0.707f);
+const Vector MiniFigDirLight2Dir = Vector(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cMiniFigSelect::cMiniFigSelect()
@@ -106,7 +94,7 @@ void cMiniFigSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_f
 
 	SetUpViewPort(m_Pos, m_Size);
 	m_pSprite->ChangeMiniFigMode(6);
-	m_pSprite->m_pBody->SetPos(g_racerSelectSpritePos);
+	m_pSprite->m_pBody->SetPos(MiniFigPos);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sPoint centre = HudMin();
@@ -278,18 +266,18 @@ void cMiniFigSelect::SetUpLights()
 		}
 	}
 
-	m_pScene->Desc.Colour = g_racerSelectSceneColour;
+	m_pScene->Desc.Colour = MiniFigAmbLightCol;
 	m_pScene->SetLightInfo();
-	m_Lights[0]->AmbientColour = g_racerSelectAmbient0;
-	m_Lights[0]->DiffuseColour = g_racerSelectDiffuse0;
-	m_Lights[0]->SpecularColour = g_racerSelectSpecular0;
-	m_Lights[0]->Direction = g_racerSelectDirection0;
+	m_Lights[0]->AmbientColour = MiniFigDirLightColAmb;
+	m_Lights[0]->DiffuseColour = MiniFigDirLightColDiff;
+	m_Lights[0]->SpecularColour = MiniFigDirLightColSpec;
+	m_Lights[0]->Direction = MiniFigDirLightDir;
 	m_Lights[0]->SwitchLight(1);
 	m_Lights[0]->SetLightInfo();
-	m_Lights[1]->AmbientColour = g_racerSelectAmbient1;
-	m_Lights[1]->DiffuseColour = g_racerSelectDiffuse1;
-	m_Lights[1]->SpecularColour = g_racerSelectSpecular1;
-	m_Lights[1]->Direction = g_racerSelectDirection1;
+	m_Lights[1]->AmbientColour = MiniFigDirLight2ColAmb;
+	m_Lights[1]->DiffuseColour = MiniFigDirLight2ColDiff;
+	m_Lights[1]->SpecularColour = MiniFigDirLight2ColSpec;
+	m_Lights[1]->Direction = MiniFigDirLight2Dir;
 	m_Lights[1]->SwitchLight(1);
 	m_Lights[1]->SetLightInfo();
 }
@@ -329,9 +317,9 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 			float fov = g_unk0x53066c;
 			m_pCamera->Zoom = fov;
 			m_pCamera->SetCameraActive();
-			target = g_racerSelectTarget;
-			target += g_racerSelectTargetOffset;
-			eye = g_racerSelectTarget;
+			target = MiniFigCameraPos;
+			target += MiniFigCameraDir;
+			eye = MiniFigCameraPos;
 			{
 				Vector up;
 				up.x = 0.0f;

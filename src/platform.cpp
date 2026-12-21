@@ -17,7 +17,7 @@ unsigned short g_fpuControlWord;
 // Set when the error message box was answered with OK.
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6843b0
-int g_messageBoxOk;
+int g_messageBoxOk = 0;
 
 // FUNCTION: LEGORACERS2 0x4e7ae0
 void cObjectList::DoNetworkStoreRecall(unsigned int* p_frame)

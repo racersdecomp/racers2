@@ -452,10 +452,10 @@ void cDisplay::CalculateMatrices()
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x653078
-HRESULT g_createDeviceResult;
+HRESULT g_createDeviceResult = 0;
 
 // GLOBAL: LEGORACERS2 0x65307c
-sDisplayOptions* gpDisplayChars;
+sDisplayOptions* gpDisplayChars = 0;
 
 // Out of line: the original's slot 0x78 is 0x406cd0, the extern cDemoManager::StateMenu group (PS2 global),
 // not the inline `return 1` (ret 4) group 0x49a640 of app's unit.

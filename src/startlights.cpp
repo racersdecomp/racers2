@@ -549,7 +549,7 @@ float cStartLightsManager::CalcCurrPossStartLinePower()
 		return 0.0f;
 	}
 
-	return (g_k0x52f7d4 - g_k0x52f7d8) * (RS_PowerStepTime - (float) fabs(timeOffset)) * RS_PowerRate + g_k0x52f7d8;
+	return (g_k0x52f7d4 - g_k0x52f7d8) * (RS_PowerStepTime - (float) fabs(timeOffset)) * RS_PowerFadeSpeed + g_k0x52f7d8;
 }
 
 // FUNCTION: LEGORACERS2 0x410330

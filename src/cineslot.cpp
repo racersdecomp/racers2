@@ -32,23 +32,21 @@ const float c_cineTwo = 2.0f;
 // GLOBAL: LEGORACERS2 0x532558
 const float c_cineDegrees = 180.0f;
 
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fb18
-extern const Vector g_cineForward = Vector(0.0f, 0.0f, 1.0f);
-// UNSURE-NAME
+const Vector cCinematicOperator::WORLD_FORWARD_VECTOR = Vector(0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56fa90
-extern const Vector g_cineRight = Vector(1.0f, 0.0f, 0.0f);
-// UNSURE-NAME
+const Vector cCinematicOperator::WORLD_RIGHT_VECTOR = Vector(1.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fb28
-extern const Vector g_cineUp = Vector(0.0f, 1.0f, 0.0f);
+const Vector cCinematicOperator::WORLD_UP_VECTOR = Vector(0.0f, 1.0f, 0.0f);
 
-// The game's cinematic interface (created in cCinematicDirector::InitialiseObject, cinematicmanager.cpp;
-// PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
 // GLOBAL: LEGORACERS2 0x56fa28
 sCinematicShot cCinematicOperator::m_ClearShot;
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fa88
-cCinematicCamera* g_cineNullCamera = (cCinematicCamera*) gpNULLCamera;
+cCinematicCamera* cCinematicOperator::m_pNULLCam = (cCinematicCamera*) gpNULLCamera;
+
+// The game's cinematic interface, created in cCinematicDirector::InitialiseObject (cinematicmanager.cpp).
+// GLOBAL: LEGORACERS2 0x56fb34
+cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame = 0;
 
 // FUNCTION: LEGORACERS2 0x45c660
 sCinematicShot::sCinematicShot()
@@ -90,34 +88,32 @@ typedef int (cCinematicOperator::*tCineUpdate)(float);
 typedef float (cCinematicOperator::*tCineFov)(float);
 
 // GLOBAL: LEGORACERS2 0x5324e0
-const tCineInit g_cineInitTable[10] = { &cCinematicOperator::InitShotNULL, &cCinematicOperator::InitShotNULL, &cCinematicOperator::InitShotNULL,
+const tCineInit InitFuncs[10] = { &cCinematicOperator::InitShotNULL, &cCinematicOperator::InitShotNULL, &cCinematicOperator::InitShotNULL,
 	&cCinematicOperator::InitShotNULL, &cCinematicOperator::InitShotObjectStatic, &cCinematicOperator::InitShotObjectObject, &cCinematicOperator::InitShotNULL,
 	&cCinematicOperator::InitShotNULL, &cCinematicOperator::InitShotPathObject, &cCinematicOperator::InitShotNULL };
 // GLOBAL: LEGORACERS2 0x532508
-const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotFixedStatic, &cCinematicOperator::UpdateShotFixedObject,
+const tCineUpdate UpdateFuncs[10] = { &cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotFixedStatic, &cCinematicOperator::UpdateShotFixedObject,
 	&cCinematicOperator::UpdateShotFixedPath, &cCinematicOperator::UpdateShotObjectStatic, &cCinematicOperator::UpdateShotObjectObject, &cCinematicOperator::UpdateShotObjectPath,
 	&cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotPathObject, &cCinematicOperator::UpdateShotPathPath };
 // GLOBAL: LEGORACERS2 0x532530
-const tCineFov g_cineFovTable[9] = { &cCinematicOperator::NoZoom, &cCinematicOperator::DefaultZoom, &cCinematicOperator::ZoomInHold,
+const tCineFov ZoomFuncs[9] = { &cCinematicOperator::NoZoom, &cCinematicOperator::DefaultZoom, &cCinematicOperator::ZoomInHold,
 	&cCinematicOperator::ZoomIn, &cCinematicOperator::HoldZoomOut, &cCinematicOperator::ZoomOut, &cCinematicOperator::FixedValueZoom,
 	&cCinematicOperator::FixedSizeZoom, &cCinematicOperator::CustomSizeZoom };
 
 // Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56f9c0
-Vector g_cineFarOffsets[8] = { Vector(0.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 0.0f),
+Vector start_scale[8] = { Vector(0.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 0.0f),
 	Vector(8.0f, 2.0f, -8.0f), Vector(0.0f, 2.0f, -8.0f), Vector(-8.0f, 2.0f, -8.0f),
 	Vector(-8.0f, 2.0f, 0.0f), Vector(-8.0f, 2.0f, 8.0f) };
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fab8
-Vector g_cineNearOffsets[8] = { Vector(0.0f, 1.7f, 5.0f), Vector(-8.0f, 1.7f, 5.0f), Vector(5.0f, 1.7f, 0.0f),
+Vector end_scale[8] = { Vector(0.0f, 1.7f, 5.0f), Vector(-8.0f, 1.7f, 5.0f), Vector(5.0f, 1.7f, 0.0f),
 	Vector(-8.0f, 1.7f, -5.0f), Vector(0.0f, 1.7f, -5.0f), Vector(8.0f, 1.7f, -5.0f),
 	Vector(-5.0f, 1.7f, 0.0f), Vector(8.0f, 1.7f, 5.0f) };
 
 // FUNCTION: LEGORACERS2 0x45c920
 void cCinematicOperator::InitShotObjectStatic()
 {
-	m_Entry.m_pCamera = g_cineNullCamera;
+	m_Entry.m_pCamera = m_pNULLCam;
 	m_Entry.m_pFollowTarget = m_Entry.m_pLookAtTarget;
 	if (m_Entry.m_StartMode == tShotStartDefault) {
 		m_Entry.m_StartMode = tShotStartFirstPerson;
@@ -134,7 +130,7 @@ void cCinematicOperator::InitShotObjectStatic()
 // FUNCTION: LEGORACERS2 0x45c990
 void cCinematicOperator::InitShotObjectObject()
 {
-	m_Entry.m_pCamera = g_cineNullCamera;
+	m_Entry.m_pCamera = m_pNULLCam;
 	m_CamOffset = m_Entry.m_StartOffset;
 	m_CamEndOffset = m_Entry.m_EndOffset;
 	m_CamOffsetRate = 0.25f;
@@ -153,7 +149,7 @@ void cCinematicOperator::InitShotPathObject()
 // FUNCTION: LEGORACERS2 0x45ca30
 void cCinematicOperator::InitializeShot()
 {
-	(this->*g_cineInitTable[m_Entry.m_Kind])();
+	(this->*InitFuncs[m_Entry.m_Kind])();
 	m_FollowRadius = GetBoundingRadius(m_Entry.m_pFollowTarget);
 	m_LookAtRadius = GetBoundingRadius(m_Entry.m_pLookAtTarget);
 	float halfTime = m_Entry.m_minDuration * 0.5f;
@@ -170,7 +166,7 @@ void cCinematicOperator::InitializeShot()
 int cCinematicOperator::UpdateShot(float p_dt)
 {
 	p_dt = p_dt * m_ReplaySpeed;
-	return (this->*g_cineUpdateTable[m_Entry.m_Kind])(p_dt);
+	return (this->*UpdateFuncs[m_Entry.m_Kind])(p_dt);
 }
 
 // FUNCTION: LEGORACERS2 0x45cad0
@@ -200,7 +196,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 // FUNCTION: LEGORACERS2 0x45cb70
 void cCinematicOperator::SetZoom(float p_dist)
 {
-	float zoom = (this->*g_cineFovTable[m_Entry.m_ZoomMode])(p_dist);
+	float zoom = (this->*ZoomFuncs[m_Entry.m_ZoomMode])(p_dist);
 	if (zoom < 20.0f) {
 		zoom = 20.0f;
 	}
@@ -578,7 +574,7 @@ int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
-// The shared empty function 0x479030 (entries of g_cineInitTable).
+// The shared empty function 0x479030 (entries of InitFuncs).
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cCinematicOperator::InitShotNULL()
 {

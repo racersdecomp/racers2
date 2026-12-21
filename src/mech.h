@@ -28,6 +28,6 @@ public:
 	cLegoMechRacer* m_unk0x39c;      // 0x39c
 };
 
-extern sInitSkeleton MechInit;
+extern sInitSkeleton MechInitSkel;
 
 #endif // MECH_H

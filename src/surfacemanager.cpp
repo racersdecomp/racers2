@@ -7,7 +7,7 @@
 // The maths.h pi thunks at the unit start and the factory's initialiser are compiler-generated.
 
 // GLOBAL: LEGORACERS2 0x6843dc
-cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager;
+cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager = 0;
 
 // FUNCTION: LEGORACERS2 0x4e7de0
 sPhysicalSurfaceProps* cSurfaceManager::GetpSurface(int p_index)
