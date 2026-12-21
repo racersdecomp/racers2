@@ -41,6 +41,7 @@ public:
 	int m_Stride;   // 0x04
 	void* m_pBuffer; // 0x08 cVertexBuffer or cPrimitiveBuffer
 	int m_Count;    // 0x0c
+	int m_unk0x10;  // 0x10 no PC function uses it; PS2 packs are 20 bytes, and so is the room at 0x684490 and 0x6844b0
 };
 
 class vzVertexPack : public cVizBatch {
