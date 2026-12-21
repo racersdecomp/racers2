@@ -10,6 +10,12 @@
 
 #include <math.h>
 
+// match-only GUARD-PAD (rules D35, D37): 1 unused class-static declaration moves the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00;
+};
+
 // Unit 0x48da50 - 0x48e470: the stealth weapon. The 2 pi initialiser is 0x48da50/0x48da60; each
 // global initialiser below has its own jmp thunk (0x48da70, 0x48da90, ...). 0x48dfa0 - 0x48dfd0
 // are the atexit destructors of the statics in cWeaponStealth::InitialiseObject. 0x48e460 is the compiler's
