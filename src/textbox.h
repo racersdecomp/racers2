@@ -91,8 +91,11 @@ public:
 	void Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, int p_speaker, eTextBoxJibberFlags p_mode,
 					  int p_maxLines, int p_player);                          // show a text
 	void End();                                                      // hide (not in this unit's scope)
+private:
+	// private: the .bss order of their local statics needs the access letter A.
 	float SplitUpText(wchar_t* p_text, const sPoint& p_width);                // lay out; returns the height
 	void CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
+public:
 	int CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);
 	int CheckForDownPress();                                                       // a local human player is pressing a button

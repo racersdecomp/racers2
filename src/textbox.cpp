@@ -390,12 +390,12 @@ void cTextBox::End()
 // FUNCTION: LEGORACERS2 0x4385c0
 float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 {
-	static wchar_t CharBuffer[0x100];
-	static wchar_t Word[32];
-
 	if (p_text == 0) {
 		return 0.0f;
 	}
+
+	static wchar_t CharBuffer[0x100];
+	static wchar_t Word[32];
 
 	float maxWidth = ((p_width.m_X - (TextBoxTextOffset.m_X + TextBoxTextOffset.m_X)) - TextBoxHeadOffset.m_X) - TextBoxHeadSize.m_X;
 	cFont* font = FUN_inline_FontHolder()->m_pFonts[FontHandleTextBox];
@@ -532,6 +532,8 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 // FUNCTION: LEGORACERS2 0x438940
 void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied)
 {
+	static wchar_t CharBuffer[0x40];
+
 	wchar_t* src = p_text;
 	wchar_t* out = p_out;
 	int limit = p_max - (p_max >> 2);
@@ -551,9 +553,6 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 	int full = 0;
 
 	for (;;) {
-		// UNSURE-FORM: block chosen by the original .bss order (after SplitUpText's CharBuffer)
-		static wchar_t CharBuffer[0x40];
-
 		if (inside) {
 			if (remaining > 0) {
 				remaining--;
