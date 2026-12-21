@@ -7,7 +7,7 @@
 #include "display.h"
 #include "renderstate.h"
 
-// UNIT-COUNT-PAD: 3 symbols; the file-context tie (G10) of ConstructMainMaterial 0x4e2850 (tools/header_pads.tsv).
+// UNIT-COUNT-PAD: 3 symbols; the file-context tie (G10) of BuildSingleMapMaterial 0x4e2850 (tools/header_pads.tsv).
 extern int g_tempRenderStatePad0, g_tempRenderStatePad1, g_tempRenderStatePad2;
 
 

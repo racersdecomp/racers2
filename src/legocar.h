@@ -18,8 +18,8 @@ class cPhysicsCollInfo;
 
 // The handling values a car description points at (12 bytes on PS2). CreateALegoCar's other four statics fix its
 // signature, and with it the type cannot be Vector; the real type name is unknown, this one keys into the right place (op312).
-// UNSURE-NAME (NAME-FIT)
 // SIZE 0xc
+// UNSURE-NAME (NAME-FIT)
 struct sHandlingValues {
 	sHandlingValues(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
 

@@ -4,7 +4,7 @@
 # name	unit	original address	pinned by
 g_installFolder	gamemgr.cpp	0x5542f4	follows GameManagerInit (0x5542c0), precedes gTheGameManager (0x5543f8)
 g_ScrollMaxX	unk463b60.cpp	0x570d80	bucket 30b, after fig_init (window 2ed-3ba; op305)
-s_baseStageStates	renderstate.cpp	0x67c040	directly before s_0067c0d0 (0x67c0d0)
+s_reflectLayer0Nodes	renderstate.cpp	0x67c040	directly before s_0067c0d0 (0x67c0d0)
 CircularThingAngleOffset	gfmenuc.cpp	0x55e63c	between the unit pi (0x55e638) and CircularThingYAxis (0x55e640): bucket 756 (699 < b < 888)
 CircularThingTurnVelocity	gfmenuc.cpp	0x55e650	after CircularThingIconSize (0x55e648), the unit end: bucket 992 (> 935)
 RS_PowerOptimumTime	startlights.h	0x55e240	every includer: bucket 185 (38 of 38 copies need 176-18b; op305)
