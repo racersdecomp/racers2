@@ -100,7 +100,8 @@ float EmbeddedPushFraction(float p_speed)
 		clamped = p_speed;
 	}
 
-	return (clamped - 5.0f) * g_unk0x537234 * g_unk0x533b9c + 0.3f;
+	float t = (clamped - 5.0f) / 15.0f;
+	return t * (0.7f - 0.3f) + 0.3f;
 }
 
 // Splits a unit of weight between two masses in inverse proportion (half each when the masses sum below 1). No PS2

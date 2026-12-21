@@ -466,7 +466,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				cLegoCar* car = m_pCar;
 				Vector vel = car->GetVel();
 				p_b = p_b * 0.029297162f;
-				car->DamageCar(p_b * 0.1f);
+				car->DamageCar(p_b / 10.0f);
 				m_pCar->m_pRacer->TriggerShield(0.0f);
 				vel.x = vel.x * 0.5f;
 				cLegoCar* body = m_pCar;

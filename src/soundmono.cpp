@@ -294,7 +294,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			pos.y = pos.y - listenerPos.y;
 			pos.z = pos.z - listenerPos.z;
 
-			float ratio = (200.0f - pos.Magnitude()) * 0.005f;
+			float ratio = (200.0f - pos.Magnitude()) / 200.0f;
 
 			if (ratio > 1.0f) {
 				ratio = 1.0f;

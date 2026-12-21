@@ -1678,7 +1678,7 @@ void cScrollingMenu::ShutDownArrows()
 void cScrollingMenu::CalculateRotationQuat(Quaternion& p_out, int p_degrees)
 {
 	float turns = (float) (p_degrees % 360);
-	turns = turns * c_unk0x5326f4;
+	turns = turns * (1.0f / 360.0f);
 	float angle = turns * (g_pi + g_pi) * 0.5f;
 	Vector axis(0.0f, 1.0f, 0.0f);
 	axis *= sinf(angle);

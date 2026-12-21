@@ -38,7 +38,7 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 	cRandom* random = cRandom::GetRandomWrapper();
 	float twoPi = g_pi + g_pi;
 	m_WavePhase = (random->m_Float1.FUN_inline_Next() - 1.0f) * twoPi;
-	m_WavePhaseStep = g_pi * 0.016666668f;
+	m_WavePhaseStep = g_pi / 60.0f;
 
 	random = cRandom::GetRandomWrapper();
 	cRandqfloat& generator = random->m_Float1; // UNSURE-REF: reference local reproduces original order; author intent unverified

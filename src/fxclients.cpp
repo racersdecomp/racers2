@@ -80,7 +80,7 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 {
 	m_Age = 0;
 	m_Pos = p_pos;
-	int life = FloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) cAtomPhysics::PhysicsFPS);
+	int life = FloatToInt(((p_speed * (float) p_frames) / 1000.0f) * (int) cAtomPhysics::PhysicsFPS);
 	m_Phase = 0;
 	m_Life = life;
 	int step;
@@ -566,7 +566,7 @@ int cExplosionSmokingDebris::Update()
 
 	b = m_Life - 60.0f;
 	if (a > b) {
-		m_pHost->m_Fade = (a - b) * 0.016666668f;
+		m_pHost->m_Fade = (a - b) / 60.0f;
 	}
 
 	cParticle** np = m_Nodes;
@@ -810,7 +810,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 		tex.Uv[1].U = tex.Uv[0].U + 0.25f;
 		tex.Uv[1].V = tex.Uv[0].V - 0.5f;
 		p_node->Texture = tex;
-		float age = (float) p_node->m_userInts[0] * c_fxSixtieth;
+		float age = (float) p_node->m_userInts[0] * (1.0f / 60.0f);
 		float size = 1.5f - age;
 		p_node->XSize = size;
 		p_node->YSize = size;

@@ -1488,15 +1488,15 @@ void cLegoCar::ProcessSounds()
 	}
 	else if (mode == eEngineLandYacht) {
 		// This is voice 1's volume.
-		engineVolume1 = (m_EngineTime * 0.1f) * 0.2f + speed * 0.016666668f;
+		engineVolume1 = (m_EngineTime * 0.1f) / 5.0f + speed / 60.0f;
 		engineVolume0 = 0.0f;
 		m_Voices[0]->SetPitch(speed * 0.011764706f + 0.8f);
 		m_Voices[1]->SetPitch(speed * 0.011111111f + 0.5f);
 	}
 	else {
 		if (mode == eEngineUfo) {
-			engineVolume0 = (m_EngineTime * 0.2f) * 0.2f + speed * 0.005f;
-			engineVolume1 = (m_EngineTime * 0.1f) * 0.2f + speed * 0.0078125f;
+			engineVolume0 = (m_EngineTime * 0.2f) / 5.0f + speed / 200.0f;
+			engineVolume1 = (m_EngineTime * 0.1f) / 5.0f + speed / 128.0f;
 		}
 		float pitch = speed * 0.011764706f;
 		m_Voices[0]->SetPitch(pitch + 0.8f);

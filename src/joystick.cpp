@@ -435,8 +435,8 @@ LPCDIEFFECT BuildRumbleEffect(int p_numAxes, float p_frequency, float p_magnitud
 	s_per[0] = FloatToInt(p_magnitude * 10000.0f);
 	float duration = p_duration * 1000000.0f;
 	((DIEFFECT_DX5*) s_eff)->dwDuration = FloatToInt(duration);
-	s_env[2] = FloatToInt(duration * 0.2f);
-	s_env[4] = FloatToInt(duration * 0.33333334f);
+	s_env[2] = FloatToInt(duration / 5.0f);
+	s_env[4] = FloatToInt(duration / 3.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 

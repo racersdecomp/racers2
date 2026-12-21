@@ -1809,7 +1809,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			alphaA = 1.0f;
 		}
 		else {
-			float pulse = WeaponTimer * 5.0f;
+			float pulse = WeaponTimer / 0.2f;
 			alphaA = pulse * (1.0f - g_weaponPulseAlpha) + g_weaponPulseAlpha;
 			WeaponTimer = p_time + WeaponTimer;
 		}

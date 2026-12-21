@@ -685,7 +685,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			m_StraightTime = 0.0f;
 		}
 		unsigned short extra = node->m_SlowDown;
-		float speedScale = (float) extra * 0.01f;
+		float speedScale = (float) extra / 100.0f;
 		if (IsCar(m_pCar)) {
 			speedScale = (((cLegoCar*) m_pCar)->m_pRacer->m_EngineUpgrade + 1.0f) * speedScale;
 		}

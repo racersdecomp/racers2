@@ -257,7 +257,7 @@ int cWheel::UpdatePhysics()
 	if (m_pPartner && m_pPartner->m_InContact) {
 		other = (m_pPartner->m_StateFrames + other) >> 1;
 	}
-	limit = (float) other * 0.1f;		// and again
+	limit = (float) other / 10.0f;		// and again
 	if (limit > 1.0f) {
 		limit = 1.0f;
 	}

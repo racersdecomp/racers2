@@ -431,10 +431,10 @@ float cWeaponShockwave::CalculateRingColour(float p_dist)
 	}
 
 	if (p_dist > 20.0f) {
-		return 1.0f - (p_dist - 20.0f) * 0.016666668f;
+		return 1.0f - (p_dist - 20.0f) / 60.0f;
 	}
 
-	return 1.0f - (20.0f - p_dist) * g_unk0x533b9c;
+	return 1.0f - (20.0f - p_dist) / 15.0f;
 }
 
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
