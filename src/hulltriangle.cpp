@@ -19,6 +19,10 @@
 // GLOBAL: LEGORACERS2 0x6ff018
 scTriangle* pTrianglesArray;
 
+// STAND-IN: dead variable of PS2 scTriangle.cpp (name from the link map, type from the name); 0x6ff020, nothing
+// refers to it.
+scTriangle* pCurrentTriangle;
+
 // A found feature is marked by its two bit fields (m_tri, m_index), written out at each site (no helper: it
 // would cost inliner budget).
 

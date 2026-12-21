@@ -27,6 +27,12 @@ Vector vzSphereVdata[144];
 // GLOBAL: LEGORACERS2 0x6f9cc0
 Vector vzConeVdata[10];
 
+// STAND-IN: dead variable of PS2 Visualization Objects Internal.cpp (name from the link map); 0x6fbf68, nothing refers
+// to it. UNSURE-TYPE: 16 bytes, aligned like a structure.
+struct sVdsd {
+	int m_unk0x00[4];
+} vdsd;
+
 // GLOBAL: LEGORACERS2 0x6fbf78
 unsigned short vzCylinderIdata[0xc0];
 
