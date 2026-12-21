@@ -32,7 +32,7 @@ static cRGBA CharacterBuilderAmbLightCol(0x96, 0x96, 0x96, 0xff);
 
 // The array's name fixes its .bss order (last in this unit): do not rename it.
 // GLOBAL: LEGORACERS2 0x570d88
-static sLightInit s_characterLights[2] = {
+static sLightInit CharacterBuilderDirLightInit[2] = {
 	sLightInit(sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
 	sLightInit(sColour(0.7f, 0.7f, 0.7f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
@@ -420,7 +420,7 @@ void cCharacterBuilderManager::SetUpLights()
 	m_pAmbientLight->Desc.Colour = CharacterBuilderAmbLightCol;
 	m_pAmbientLight->SetLightInfo();
 	for (int i = 0; i < 2; i++) {
-		sLightInit* def = &s_characterLights[i];
+		sLightInit* def = &CharacterBuilderDirLightInit[i];
 		if (m_DirectionalLightSlots[i] == -1) {
 			m_DirectionalLightSlots[i] = FUN_inline_SecondaryManager()->GetDirectionalLight(m_DirectionalLights[i]);
 			def->m_Direction.Normalise();

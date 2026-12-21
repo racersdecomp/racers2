@@ -14,11 +14,11 @@
 
 // Initial position of the pointer.
 // GLOBAL: LEGORACERS2 0x5619c8
-const sPoint g_cursorStart(0.9f, 0.1f);
+const sPoint CursorStartPos(0.9f, 0.1f);
 
 // Size of the pointer sprite.
 // GLOBAL: LEGORACERS2 0x5619c0
-const sPoint g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
+const sPoint CursorOverlaySize(25.0f / 512.0f, 1.0f / 12.0f);
 
 // Offset of the hot spot from the sprite's top left corner.
 // GLOBAL: LEGORACERS2 0x5619d0
@@ -31,8 +31,8 @@ void cMouseControl::Begin()
 
 	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
 	sOverlayProps desc;
-	desc.Positions[1] = desc.Positions[0] = g_cursorStart;
-	desc.Positions[1] += g_cursorSize;
+	desc.Positions[1] = desc.Positions[0] = CursorStartPos;
+	desc.Positions[1] += CursorOverlaySize;
 	desc.Texture = *table->FUN_inline_Entry(0x10d);
 	desc.Layer = 0xf;
 	m_pCursorOverlay = gOverlayManager.GetOverlay(desc);

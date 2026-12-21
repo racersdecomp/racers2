@@ -426,7 +426,7 @@ void cAIQuad::InitialiseObject()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_pModel = 0;
-		CreateRenderObject(DummyFilename2, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
+		CreateRenderObject(DummyFilename2, &Vector(0.0f, 0.0f, 0.0f), &DefaultOrientation, 1);
 		m_pModel = new cModel;
 		MakeModel();
 		pRenderObject->pModel = m_pModel;

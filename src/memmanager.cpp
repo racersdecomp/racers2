@@ -15,10 +15,10 @@ sMemBlock* gpHighHeaders;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578c64
-sMemBlock* g_lastAllocatedBlock;
+sMemBlock* gpHeapStart;
 
 // GLOBAL: LEGORACERS2 0x578c68
-unsigned int g_memoryHighWater;
+unsigned int gHeapSize;
 
 // Next-fit search position in the free list.
 // GLOBAL: LEGORACERS2 0x578c98
@@ -82,8 +82,8 @@ cMemorySystem::cMemorySystem()
 		}
 	} while (!mem);
 
-	g_lastAllocatedBlock = mem;
-	g_memoryHighWater = size;
+	gpHeapStart = mem;
+	gHeapSize = size;
 	m_HeapSize = size;
 	m_pHeapStart = m_pHeap;
 	m_numFreeBlocks = 1;

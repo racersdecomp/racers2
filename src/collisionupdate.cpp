@@ -1,5 +1,5 @@
 // Part of the compilation unit 0x4e6690 - 0x4e705f: the maths.h 2 pi initialiser (0x4e6690 /
-// 0x4e66a0, compiler-generated), the global constraint list g_forceList (vtable 0x536c50, 0x665c
+// 0x4e66a0, compiler-generated), the global constraint list ContactController (vtable 0x536c50, 0x665c
 // bytes, 0x80 0xcc-byte entries; its dynamic initialiser 0x4e66b0 / 0x4e66c0, size function
 // 0x4e6730, scalar deleting destructor 0x4e6740 and atexit destructor 0x4e6780 / 0x4e6790), the
 // per-frame movement update 0x4e67c0 and the contact resolution 0x4e6ad0.
@@ -18,7 +18,7 @@
 
 
 // GLOBAL: LEGORACERS2 0x67dd40
-cContactForceController g_forceList;
+cContactForceController ContactController;
 
 // FUNCTION: LEGORACERS2 0x4e67c0
 void cObjectList::MoveAllObjects(float p_time)
@@ -37,8 +37,8 @@ void cObjectList::MoveAllObjects(float p_time)
 		// Its own block: the original keeps `contacts` in the dead parameter's stack slot.
 		cCollisionInfo* contacts;
 		int count = RespondToCollisions(contacts);
-		g_forceList.ClearAll();
-		g_forceList.AddContacts(contacts, count);
+		ContactController.ClearAll();
+		ContactController.AddContacts(contacts, count);
 	}
 
 	int i;
