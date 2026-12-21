@@ -39,10 +39,10 @@
 #include "soundmanager.h"
 #include "vec2.h"
 
-// match-only GUARD-PAD (rules D35, D37): 3 unused class-static declarations move the guard of this unit to the original
+// match-only GUARD-PAD (rules D35, D37): 5 unused class-static declarations move the guard of this unit to the original
 // .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
 struct sGuardPad {
-	static int s_pad00, s_pad01, s_pad02;
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04;
 };
 
 
