@@ -1,7 +1,6 @@
 # Vendored Xiph code
 
-The Ogg Vorbis decoder in LEGORacers2.exe is stock Xiph code (see `notes/vorbis_library.md` in the
-research notes: byte-compared against the exe).
+The Ogg Vorbis decoder in LEGORacers2.exe is stock Xiph code, byte-compared against the exe.
 
 - libvorbis 1.0rc1 (`vorbis/`): `lib/*.c` and headers, `include/vorbis/codec.h`.
   Source: https://downloads.xiph.org/releases/vorbis/libvorbis-1.0rc1.tar.gz
@@ -17,14 +16,14 @@ Local changes: include placement in `envelope.c` and `lsp.c` (last paragraph), a
 `#undef FLOAT_LOOKUP` (the game's build used the float lookup variant; `lookup.c` is pulled in by
 `lsp.c`, so it is not compiled separately).
 
-`vorbis/lib/mapping0.c` ends with a stand-in caller of `bitbuffer.c` that upstream does not have (op315; see the comment there).
+`vorbis/lib/mapping0.c` ends with a stand-in caller of `bitbuffer.c` that upstream does not have (see the comment there).
 
 Only the files needed by the decoder and the encoder-side code the exe links are vendored
 (no vorbisfile, vorbisenc, barkmel, psytune, tone, modes, books). Built as C with `/O2 /MT`
 from `CMakeLists.txt` (block marked "Xiph"); `library_annotations.h` maps each function to its
 address for reccmp.
 
-`envelope.c` and `lsp.c` include `iir.c` / `lookup.c` after their first caller instead of at the top (op298). The game
+`envelope.c` and `lsp.c` include `iir.c` / `lookup.c` after their first caller instead of at the top. The game
 most likely compiled the unmodified files with `/YX` (automatic precompiled headers, as in upstream's `win32/vorbis_static.dsp`),
 and VC6 then emits those functions after their first caller. We do not use `/YX`: writing the .pch sometimes crashes
 the compiler (C1001) in our parallel builds.
