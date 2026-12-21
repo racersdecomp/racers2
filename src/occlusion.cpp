@@ -1123,6 +1123,21 @@ int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, Vector& p_point)
 	return 1;
 }
 
+// STAND-IN (op304): PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cOcclusionDeterminer::CalculateStatistics()
+{
+	int visible = 0;
+	for (int i = 0; i < m_VisSize; i++) {
+		if (m_pVisData[i]) {
+			visible++;
+		}
+	}
+
+	m_Hidden = visible == 0;
+}
+
 // The 8 corners of the cell (p_x, p_y)'s box, rotated into the world.
 // FUNCTION: LEGORACERS2 0x4d5c30
 int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, Vector* p_out)

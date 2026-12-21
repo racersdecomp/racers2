@@ -6,9 +6,36 @@
 // Compilation unit 0x4f5120 - 0x4f5480. 0x4f5120 (jmp thunk) / 0x4f5130: compiler-generated
 // dynamic initialiser of this unit's copy of TWOPI (0x6e4e78), from maths.h. Not annotated.
 
+// STAND-IN (op304): PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+cCollisionObject** scPartitioner::BuildObjectList(int& p_count)
+{
+	return m_pInfoList->BuildObjectList(p_count);
+}
+
 // FUNCTION: LEGORACERS2 0x4f5140
 scInfoList::scInfoList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0)
 {
+}
+
+// STAND-IN (op304): PS2 scInfoList::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+cCollisionObject** scInfoList::BuildObjectList(int& p_count)
+{
+	p_count = 0;
+	scNodePtr* node;
+	for (node = m_pHead; node; node = node->m_pNext) {
+		p_count++;
+	}
+
+	cCollisionObject** list = new cCollisionObject*[p_count];
+	for (int i = 0; i < p_count; i++) {
+		list[i] = GetCollisionObject(i);
+	}
+
+	return list;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5160

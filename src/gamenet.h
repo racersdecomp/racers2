@@ -228,8 +228,8 @@ public:
 	void ReceiveCarData(int p_from, sPacket_CarData* p_packet); // PS2, unreferenced (no PC code)
 	void ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet); // PS2, unreferenced (no PC code)
 	void ReceiveName(int p_from, sPacket_NameData* p_packet); // PS2, unreferenced (no PC code)
-	void RequestCarData(int p_to); // PS2, unreferenced (no PC code)
-	void RequestMinifigData(int p_to); // PS2, unreferenced (no PC code)
+	void RequestCarData(int p_to); // PS2, dead-stripped; STAND-IN body (op304)
+	void RequestMinifigData(int p_to); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // The Game Manager member at 0x5544b0 (pNetControl) is this session.

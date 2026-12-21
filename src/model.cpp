@@ -1026,8 +1026,8 @@ cModel& cModel::operator=(const cModel& p_other)
 	int i;
 	FUN_inline_AllocGroups(NumDetailLevels);
 
-	// The group / mesh pointers are read through the header accessors (op117: these are the inline sites op66's
-	// INLINE-PAD x10 stood for; they leave the sModelGroup and cRenderGroup ctors refused as in the original).
+	// The group / mesh pointers are read through the header accessors (op117); these
+	// inline sites leave the sModelGroup and cRenderGroup ctors refused as in the original).
 	for (i = 0; i < NumDetailLevels; i++) {
 		GetGroups()[i].NumRenderGroups = p_other.GetGroups()[i].NumRenderGroups;
 		GetGroups()[i].pRenderGroups = new cRenderGroup[GetGroups()[i].NumRenderGroups];

@@ -41,7 +41,7 @@ struct cOverlay {
 
 	unsigned int Flags;      // 0x00 bit 0: in use, bit 1: visible
 	sOverlayProps Desc; // 0x04
-	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, unreferenced (no PC code)
+	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
@@ -180,7 +180,7 @@ public:
 	float Time;                   // 0x248
 	int Counter;                        // 0x24c PS2 Counter: typewriter position
 	float StringWidth;              // 0x250 PS2 StringWidth
-	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, unreferenced (no PC code)
+	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // SIZE 0x08
@@ -229,8 +229,8 @@ public:
 	int m_bSplitScreenHorizontal;                       // 0x24944
 	cLocalisationStringsManager* pLocalisationManager;// 0x24948
 	cSpecialCharManager* pSpecialCharManager;   // 0x2494c
-	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, unreferenced (no PC code)
-	void CopyOverlay(cOverlay* p_overlay); // PS2 cOverlayManager::CopyOverlay(cOverlay*) (Overlay.cpp, unreferenced); declaration only, no PC body; return type not attested
+	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, dead-stripped; STAND-IN body (op304)
+	void CopyOverlay(cOverlay* p_overlay); // PS2, dead-stripped; STAND-IN body (op304)
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

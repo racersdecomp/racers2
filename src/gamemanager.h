@@ -164,7 +164,7 @@ typedef sLegoControllerMappings::sMapping sMapping; // file-scope spelling for t
 class cBestTimes {
 public:
 	void SetBestLapTime(int p_world, int p_track, const sBestTime& p_entry);
-	void SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry); // PS2 name (no PC body)
+	void SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry); // PS2, dead-stripped; STAND-IN body (op304)
 	void SetBestBonusTime(int p_world, int p_difficulty, const sBestTime& p_entry);
 	sBestTime* GetBestLapTime(int p_world, int p_track);
 	sBestTime* GetBestBonusTime(int p_world, int p_difficulty);

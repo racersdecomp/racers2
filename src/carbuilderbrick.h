@@ -68,11 +68,11 @@ public:
 	int m_Phase;                   // 0xfc
 	float m_Timer;                 // 0x100
 	void ChangeBrickProperties(char*); // PS2 (no PC body; return type assumed)
-	void HideBrick(int); // PS2 (no PC body; return type assumed)
+	void HideBrick(int); // PS2, dead-stripped; STAND-IN body (op304)
 	void TurnMD2IntoALegoBrickObject(char*); // PS2 (no PC body; return type assumed)
-	void UntagBrick(); // PS2 (no PC body; return type assumed)
+	void UntagBrick(); // PS2, dead-stripped; STAND-IN body (op304)
 public: // PS2 method names
-	void TagBrick(); // PS2 cLegoBrickObject::TagBrick(): stripped on PS2, absent from PS2 function list; void is a placeholder
+	void TagBrick(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 #endif // CARBUILDERBRICK_H

@@ -50,7 +50,7 @@ public:
 	int m_Dirty;           // 0x244
 	int m_unk0x248;        // 0x248
 	cKeyboardBuffer m_Keys; // 0x24c
-	void AddNewLine(sPacket_ChatMessage* p_msg, int p_arg); // PS2 (no PC body; return type assumed)
+	void AddNewLine(sPacket_ChatMessage* p_msg, int p_arg); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // Pool of 0x80 slots with in-use flags, 0x280 bytes.
@@ -61,8 +61,8 @@ public:
 
 	int m_Slots[0x80];       // 0x000
 	char m_Used[0x80];       // 0x200
-	void Initialise(); // PS2 (no PC body; return type assumed)
-	void Shutdown(); // PS2 (no PC body; return type assumed)
+	void Initialise(); // PS2, dead-stripped; STAND-IN body (op304)
+	void Shutdown(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 #endif // CHATBOX_H

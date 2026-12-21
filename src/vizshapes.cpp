@@ -110,6 +110,14 @@ int vzConeInum = 0;
 
 
 
+// STAND-IN (op304): PS2 vzTrianglePack::GetIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int vzTrianglePack::GetIndex(int p_triangle, int p_corner)
+{
+	return ((unsigned short*) m_pData)[p_triangle * 3 + p_corner];
+}
+
 // FUNCTION: LEGORACERS2 0x501e70
 int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
 {
@@ -187,6 +195,14 @@ int VizConeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_ind
 	} while (i < 8);
 
 	return 1;
+}
+
+// STAND-IN (op304): PS2 vzTrianglePack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int vzTrianglePack::CheckIfReset()
+{
+	return m_pData != 0 && m_Count == 0;
 }
 
 // A sphere: 9 rings of 16 vertices, as 128 quads.
@@ -427,6 +443,14 @@ void cVizBatch::SetBuffer(void* p_buffer)
 	m_pBuffer = p_buffer;
 }
 
+// STAND-IN (op304): PS2 vzVertexPack::GetVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int vzVertexPack::GetVertex(int p_index)
+{
+	return (int) m_pData + p_index * m_Stride;
+}
+
 // FUNCTION: LEGORACERS2 0x502a20
 void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
@@ -513,4 +537,12 @@ int vzVertexPack::Overflow(int p_count)
 int vzTrianglePack::Overflow(int p_count)
 {
 	return m_Count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
+}
+
+// STAND-IN (op304): PS2 vzVertexPack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int vzVertexPack::CheckIfReset()
+{
+	return m_pData != 0 && m_Count == 0;
 }

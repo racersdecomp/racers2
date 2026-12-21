@@ -255,14 +255,15 @@ inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, co
 // FUNCTION: LEGORACERS2 0x50c9b0
 inline int scVertex::Interpolate(scVertex* p_v0, scVertex* p_v1, float p_t)
 {
-	float inv = 1.0f - p_t;
-	m_Position.x = p_t * p_v1->m_Position.x + inv * p_v0->m_Position.x;
-	m_Position.y = p_t * p_v1->m_Position.y + inv * p_v0->m_Position.y;
-	m_Position.z = p_t * p_v1->m_Position.z + inv * p_v0->m_Position.z;
-	float bx = p_t * p_v1->m_Normal.x;
+	float t = p_t; // UNSURE-FORM
+	float inv = 1.0f - t;
+	m_Position.x = t * p_v1->m_Position.x + inv * p_v0->m_Position.x;
+	m_Position.y = t * p_v1->m_Position.y + inv * p_v0->m_Position.y;
+	m_Position.z = t * p_v1->m_Position.z + inv * p_v0->m_Position.z;
+	float bx = t * p_v1->m_Normal.x;
 	m_Normal.x = inv * p_v0->m_Normal.x + bx;
-	m_Normal.y = p_t * p_v1->m_Normal.y + inv * p_v0->m_Normal.y;
-	m_Normal.z = p_t * p_v1->m_Normal.z + inv * p_v0->m_Normal.z;
+	m_Normal.y = t * p_v1->m_Normal.y + inv * p_v0->m_Normal.y;
+	m_Normal.z = t * p_v1->m_Normal.z + inv * p_v0->m_Normal.z;
 	return 1;
 }
 
@@ -284,8 +285,7 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 	rec->m_PointA = hit.m_Position;
 	rec->m_Normal = hit.m_Normal;
 
-	// The Dot inside GetLengthSquared() is called out of line, as in the original; the dead debug Draw below
-	// is what makes the inliner refuse it.
+	// The Dot inside GetLengthSquared() is called out of line, as in the original.
 	float lenSq = rec->m_Normal.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
@@ -295,14 +295,6 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 	rec->m_Normal *= 1.0f / len;
 	rec->m_DepthDir = rec->m_Normal;
 	rec->m_Depth = p_sphere->FindCollisionDepth(rec->m_PointA, rec->m_Normal);
-	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION: the PS2 sphere-edge path of scTriangle::Intersect, AddEdgeCollision ->
-	// Interpolate -> FindCollisionDepth, has no Draw call or hook read): compiled-out debug drawing of the hit triangle. Nothing
-	// executes; the empty inline site makes the inliner call the Dot above.
-	if (0) {
-		if (pDebugStaticPhysics != 0) {
-			p_tri->Draw(pDebugStaticPhysics);
-		}
-	}
 	return 1;
 }
 
@@ -324,6 +316,17 @@ inline int scColl::FindPlaneWithEdge(scVertex* p_v0, scVertex* p_v1)
 	return -1;
 }
 
+// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
+{
+	m_Verts[0] = p_verts + p_a;
+	m_Verts[1] = p_verts + p_b;
+	m_Verts[2] = p_verts + p_c;
+	ComputePlane();
+}
+
 // FUNCTION: LEGORACERS2 0x50bef0
 int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 {
@@ -335,6 +338,17 @@ int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 		}
 	}
 	return -1;
+}
+
+// STAND-IN (op304): PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void scTriangle::ResetTerrain(scVertex* p_a, scVertex* p_b, scVertex* p_c)
+{
+	m_Verts[0] = p_a;
+	m_Verts[1] = p_b;
+	m_Verts[2] = p_c;
+	ComputePlane();
 }
 
 // Frees the vertex features of a and b (an edge covers its end points).
@@ -360,16 +374,18 @@ void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
 // FUNCTION: LEGORACERS2 0x50bfd0
 int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_out) const
 {
+	const float eps = 0.0000001f; // UNSURE-NAME UNSURE-FORM
 	float dist = m_D - p_origin.Dot(m_Normal);
-	if (dist <= 0.0000001f) {
+	if (dist <= eps) {
 		float denom = m_Normal.Dot(p_dir);
-		if (denom > -0.0000001f) {
+		if (denom > -eps) {
 			return 0;
 		}
 
 		float t = dist / denom;
 		if (t <= p_out.m_Depth && t >= 0.0f) {
-			Vector hitPos = p_origin;
+			Vector hitPos;
+			hitPos = p_origin;
 			hitPos.AddScaled(p_dir, t);
 
 			Vector edge = m_Verts[1]->m_Position;
@@ -378,19 +394,19 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 			toHit -= hitPos;
 			Vector cross;
 			cross.Cross(toHit, edge);
-			if (m_Normal.Dot(cross) >= -0.0000001f) {
+			if (m_Normal.Dot(cross) >= -eps) {
 				edge = m_Verts[2]->m_Position;
 				toHit = m_Verts[1]->m_Position;
 				edge -= toHit;
 				toHit -= hitPos;
 				cross.Cross(toHit, edge);
-				if (m_Normal.Dot(cross) >= -0.0000001f) {
+				if (m_Normal.Dot(cross) >= -eps) {
 					edge = m_Verts[0]->m_Position;
 					toHit = m_Verts[2]->m_Position;
 					edge -= toHit;
 					toHit -= hitPos;
 					cross.Cross(toHit, edge);
-					if (m_Normal.Dot(cross) >= -0.0000001f) {
+					if (m_Normal.Dot(cross) >= -eps) {
 						p_out.m_Depth = t;
 						p_out.m_Normal = m_Normal;
 						p_out.m_PointA = hitPos;
@@ -398,14 +414,6 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 						p_out.m_FeatureFlags |= 2;
 						p_out.m_FeatureFlags = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_FeatureFlags & 3);
 						p_out.m_DepthDir = m_Normal;
-						// match-only DEAD-DEBUG-PAD (RECONSTRUCTION: PS2 scTriangle::RayIntersect has no callees and no hook read):
-						// compiled-out debug drawing of the hit triangle.
-						// Nothing executes; its size raises the inline budget so the cross products below inline as in the original.
-						if (0) {
-							if (pDebugStaticPhysics != 0) {
-								Draw(pDebugStaticPhysics);
-							}
-						}
 						return 1;
 					}
 				}
@@ -848,4 +856,33 @@ inline int sSatAxis::EdgeAxis(const Vector* p_u, const Vector* p_v, float p_radi
 		m_Min = lo;
 	}
 	return Separated();
+}
+
+// STAND-IN (op304): PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void scTriangle::ComputePlane()
+{
+	const Vector& a = m_Verts[0]->m_Position;
+	const Vector& b = m_Verts[1]->m_Position;
+	const Vector& c = m_Verts[2]->m_Position;
+	float ux = b.x - a.x;
+	float uy = b.y - a.y;
+	float uz = b.z - a.z;
+	float vx = c.x - a.x;
+	float vy = c.y - a.y;
+	float vz = c.z - a.z;
+
+	m_Normal.x = uy * vz - uz * vy;
+	m_Normal.y = uz * vx - ux * vz;
+	m_Normal.z = ux * vy - uy * vx;
+
+	float length = (float) sqrt(m_Normal.x * m_Normal.x + m_Normal.y * m_Normal.y + m_Normal.z * m_Normal.z);
+	if (length > 0.0f) {
+		m_Normal.x /= length;
+		m_Normal.y /= length;
+		m_Normal.z /= length;
+	}
+
+	m_D = -(m_Normal.x * a.x + m_Normal.y * a.y + m_Normal.z * a.z);
 }
