@@ -1720,7 +1720,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		nameC = &UniqueBrickNamesFile;
 	}
 	else {
-		nameC = &g_uniqueBricksGeneric;
+		nameC = &UniqueBrickNamesGeneric;
 		nameD = &(&UniqueBrickNamesWorldSpecific.m_Sandy)[p_world];
 	}
 

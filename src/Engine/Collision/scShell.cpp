@@ -6,7 +6,7 @@
 // LIB-PULL-PAD (track LIB-LINK; temporary scaffolding): the original pulls physglobals.obj from the engine library at
 // this point of the undefined-symbol walk (original order gridtrace, physglobals, hullgeom), so one of this unit's ORIGINAL references (discarded by /OPT:REF) named a
 // symbol of it. Which one is not recoverable yet; this directive stands in for it. Delete it when the real reference lands.
-#pragma comment(linker, "/include:?g_unitCube@@3UsUnk0x4f8f30@@A")
+#pragma comment(linker, "/include:?g_cubeCorners@@3UsUnk0x4f8f30@@A")
 
 #include "Game Code/Bricks/LegoBrick Utils.h"
 #include "Engine/Collision/scInterface.h"

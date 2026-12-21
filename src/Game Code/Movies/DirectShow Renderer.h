@@ -7,6 +7,7 @@
 
 #include "Engine/Render/BGRA.h"
 #include "Engine/Direct3D/D3D Renderer Setup.h" // cTextureEntrySub
+#include "Engine/Direct3D/D3D Display Unused.h"
 
 // Unit 0x4994e0 - 0x49a370: the game's DirectShow video renderer (see DirectShow Renderer.cpp).
 

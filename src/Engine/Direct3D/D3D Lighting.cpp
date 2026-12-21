@@ -1,4 +1,5 @@
 #include "Engine/Direct3D/D3D Renderer Setup.h"
+#include "Engine/Direct3D/D3D Display Unused.h"
 #include "Engine/Render/Lighting.h"
 #include "Engine/Core/maths.h"
 #include "Engine/Direct3D/D3D Render States.h"

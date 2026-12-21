@@ -480,6 +480,12 @@ void cLegoCarBrick::ShutDownObject()
 	cGeneralMobile::ShutDownObject();
 }
 
+// match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations; they give the next once-guard its number.
+// The original has 2 more counted declarations between these two guards. What they are is unknown.
+struct sGuardPadUpdate {
+	static int s_pad00, s_pad01;
+};
+
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
 {
@@ -634,8 +640,14 @@ Vector* cLegoCarBrick::GetInitPosition() const
 	return &m_pInitPosition->Position;
 }
 
+// match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations; they give the next once-guard its number.
+// The original has 2 more counted declarations between these two guards. What they are is unknown.
+struct sGuardPadOrientation {
+	static int s_pad00, s_pad01;
+};
+
 // FUNCTION: LEGORACERS2 0x440070
-const Quaternion& cLegoCarBrick::GetInitOrientation() const
+Quaternion& cLegoCarBrick::GetInitOrientation() const
 {
 	static const Quaternion R[4] = { // PS2 name; const there (.rodata R$2640)
 		Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f),
@@ -645,9 +657,9 @@ const Quaternion& cLegoCarBrick::GetInitOrientation() const
 	};
 	int index = m_pInitPosition->UniqueRotation;
 	if (index < 0 || index >= 4) {
-		return R[0];
+		return (Quaternion&) R[0];
 	}
-	return R[index];
+	return (Quaternion&) R[index];
 }
 
 // 0x4401d0 is the empty destructor registered for R of 0x440070 (compiler-generated).

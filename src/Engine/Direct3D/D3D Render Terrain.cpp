@@ -6,6 +6,7 @@
 #include "Engine/Render/Camera.h"
 #include "Engine/Objects/CheckPoint.h"
 #include "Engine/Direct3D/D3D Renderer Setup.h"
+#include "Engine/Direct3D/D3D Display Unused.h"
 #include "Engine/Core/maths.h"
 #include "Engine/Render/Models.h"
 #include "Engine/Terrain/Terrain Generic.h"

@@ -245,34 +245,28 @@ void cWeaponSlizer::Launch()
 	m_pFlySound->StartSound();
 }
 
-// Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
-// (pooled; both -0.25 factors are the constant at 0x52f7a4). The two diagonal angles are one and three
-// quarter-pi steps, (pi * n) * k: the parentheses stop n * k folding.
-struct sSlizerAngles {
-	sSlizerAngles()
-	{
-		m_f[2] = 0.0f;
-		m_f[3] = 0.0f;
-		m_f[6] = 0.0f;
-		m_f[10] = 0.0f;
-		m_f[11] = 0.0f;
-		m_f[12] = 0.0f;
-		m_f[0] = g_pi * -0.5f;
-		m_f[13] = 0.0f;
-		m_f[14] = 0.0f;
-		m_f[1] = g_pi * 0.5f;
-		m_f[4] = (g_pi * 1.0f) * -0.25f; // UNSURE: * 1.0f mirrors m_f[8]'s * 3.0f
-		m_f[5] = 0.25f * g_pi;
-		m_f[7] = -g_pi;
-		m_f[8] = (g_pi * 3.0f) * -0.25f;
-		m_f[9] = m_f[8];
-	}
-	float m_f[15];
+// Launch directions about the up axis for a 4-bit mask of held directions (inferred from the values: 1 and 2 the sides,
+// 4 ahead, 8 behind).
+// PS2 name; nothing reads it there either. 9 and 10 hold the same angle in the original.
+// GLOBAL: LEGORACERS2 0x576698
+float Rotations[16] = {
+	0.0f,
+	g_pi * -0.5f,
+	g_pi * 0.5f,
+	0.0f,
+	0.0f,
+	g_pi * -0.25f,
+	g_pi * 0.25f,
+	0.0f,
+	-g_pi,
+	(g_pi * 3.0f) * -0.25f,
+	(g_pi * 3.0f) * -0.25f,
+	0.0f,
+	0.0f,
+	0.0f,
+	0.0f,
+	0.0f
 };
-
-// UNSURE-NAME (NAME-FIT)
-// GLOBAL: LEGORACERS2 0x57669c
-sSlizerAngles g_SpinAngles;
 
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()

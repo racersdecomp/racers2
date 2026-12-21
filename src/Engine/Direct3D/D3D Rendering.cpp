@@ -1,6 +1,7 @@
 #include "Game Code/Load World.h"
 #include "Engine/Core/Asm Memory.h" // LR2_DEAD_DEBUG_ASM
 #include "Engine/Direct3D/D3D Renderer Setup.h"
+#include "Engine/Direct3D/D3D Display Unused.h"
 #include "Engine/Core/maths.h"
 #include "Engine/Core/Memory.h"
 #include "Engine/Render/Models.h"

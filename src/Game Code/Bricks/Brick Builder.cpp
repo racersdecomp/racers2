@@ -33,7 +33,7 @@
 
 // 0x4010d0 / 0x4010e0
 // GLOBAL: LEGORACERS2 0x5537e8
-sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
+sFileName UniqueBrickNamesGeneric = sFileName("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
 
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140
@@ -75,7 +75,7 @@ void cBrickManager::InitialiseObject()
 	m_pUniqueBricks = FUN_inline_SecondaryManager()->pUniqueBlocksManager;
 	for (int i = 0; i < 5; i++) {
 		if (m_Worlds & (1 << i)) {
-			m_pUniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_Sandy)[i]), sFileName(""));
+			m_pUniqueBricks->SetWorldMask(i, UniqueBrickNamesGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_Sandy)[i]), sFileName(""));
 		}
 	}
 

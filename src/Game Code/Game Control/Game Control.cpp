@@ -1590,6 +1590,6 @@ void cGameManager::GetUserDataPath(char* p_path, int p_create)
 // String24 in a function the linker discarded. Function, name and initialiser are invented (no PS2 counterpart).
 String24& GetDefaultName()
 {
-	static String24 Name("noname");
-	return Name;
+	static String24 DefaultText("noname"); // name fitted to the .bss order
+	return DefaultText;
 }

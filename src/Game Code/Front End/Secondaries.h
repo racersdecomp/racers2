@@ -40,7 +40,7 @@ extern int NumCarsPerWorld[5];
 extern int FirstCarsPerWorld[5];
 extern int NumUnlockableCars; // Secondaries.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // Secondaries.cpp, 0x53ee68
-// 0x5537e8 / 0x553140 are Brick Builder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
+// 0x5537e8 / 0x553140 are Brick Builder.cpp UniqueBrickNamesGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 struct sBrickFileList;
 // gTheGameManager.m_pControllers: Game Data.h.
 
