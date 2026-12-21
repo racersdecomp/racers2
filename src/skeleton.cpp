@@ -391,12 +391,3 @@ int cSkeleton::GetCameraMode()
 
 // GLOBAL: LEGORACERS2 0x67a3f8
 cRegisterSkeleton gRegisterSkeleton = cRegisterSkeleton("cSkeleton");
-
-
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// The shared empty constructor 0x409190.
-// FUNCTION: LEGORACERS2 0x460680 FOLDED
-cBone::cBone()
-{
-}

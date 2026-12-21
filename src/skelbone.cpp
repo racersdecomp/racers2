@@ -7,6 +7,12 @@
 // Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
 // original builds the identity as a vector temporary copied into the quaternion).
 
+// PS2 has it as the first function of bone.cpp.
+// FUNCTION: LEGORACERS2 0x460680 FOLDED
+cBone::cBone()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4f60f0
 void cBone::Initialise(sInitBone* p_entry, cSkeleton* p_owner)
 {
