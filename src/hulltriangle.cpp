@@ -357,7 +357,7 @@ inline int scColl::FindPlaneWithEdge(scVertex* p_v0, scVertex* p_v1)
 }
 
 // FUNCTION: LEGORACERS2 0x50bef0
-int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
+inline int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 {
 	int left = m_numC;
 	scEdge* edge = m_Edges;

@@ -396,12 +396,6 @@ cTexture::cTexture() : cBaseTexture(0)
 	D3dTextures[1] = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4abe80
-int cTexture::UsesDefaultSkyBox()
-{
-	return DefaultSkybox;
-}
-
 // Inline constructors defined after their user cDisplay::cDisplay: expanded there, and the copy for the
 // array constructor iterator is emitted here.
 // FUNCTION: LEGORACERS2 0x4abe90

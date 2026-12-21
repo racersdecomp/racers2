@@ -155,7 +155,17 @@ public:
 	{
 	}
 
-	void InitialiseObject(); // vtable+0x10: 0x40f740 (startlights.cpp, cStartLightSource)
+	// FUNCTION: LEGORACERS2 0x40f740
+	void InitialiseObject()
+	{
+		if (!(GetControl().GetMemAlloced())) {
+			CreateLight();
+		}
+
+		cObject::InitialiseObject();
+		SetLightInfo();
+		SwitchLight(!(GetControl().GetRenderSleep() | GetControl().EditorSleepAll));
+	}
 	void SetLightInfo();
 
 	Vector m_Position;   // 0x94

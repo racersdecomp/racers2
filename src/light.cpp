@@ -33,7 +33,8 @@ cObjectFactory* pRegisterLightDir = &RegisterLightDir;
 class cRegisterLightPoint : public cObjectFactory {
 public:
 	cRegisterLightPoint() : cObjectFactory("cPointLight") {}
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc);
+	// FUNCTION: LEGORACERS2 0x4ffaf0
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cPointLight((sInitPointLight*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b00
@@ -41,12 +42,6 @@ static cRegisterLightPoint RegisterLightPoint;
 
 // GLOBAL: LEGORACERS2 0x54b9dc
 cObjectFactory* pRegisterLightPoint = &RegisterLightPoint;
-
-// FUNCTION: LEGORACERS2 0x4ffaf0
-cObject* cRegisterLightPoint::MakeGameObj(int p_unused, void* p_desc)
-{
-	return new cPointLight((sInitPointLight*) p_desc);
-}
 
 // VTABLE: LEGORACERS2 0x537354
 class cRegisterLightSpot : public cObjectFactory {

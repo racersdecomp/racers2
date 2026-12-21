@@ -357,7 +357,8 @@ public:
 	virtual void Remove();       // 0x4c0050 release
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsAnimated() { return 0; } // VTable0x10
-	virtual int UsesDefaultSkyBox(); // VTable0x18: 0x4abe80
+	// FUNCTION: LEGORACERS2 0x4abe80
+	virtual int UsesDefaultSkyBox() { return DefaultSkybox; }
 	virtual int Lock(void** p_bits, int p_unused, int* p_pitch); // 0x1c
 	virtual void Unlock(int p_unused);                             // 0x20
 	virtual void UploadBitmap(cBitmap& p_bitmap);                               // 0x24

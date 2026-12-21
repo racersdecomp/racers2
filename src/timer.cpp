@@ -81,12 +81,6 @@ cMDTimer::cMDTimer()
 	ResetTimers();
 }
 
-// FUNCTION: LEGORACERS2 0x4b2b60
-int cMDTimer::GetCPURating()
-{
-	return m_Speed;
-}
-
 // FUNCTION: LEGORACERS2 0x4b2b70
 void cMDTimer::ResetTimers()
 {

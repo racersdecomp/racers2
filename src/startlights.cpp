@@ -274,18 +274,6 @@ void cStartLightsManager::InitialiseObject()
 	m_Brightness = 1.0f;
 }
 
-// FUNCTION: LEGORACERS2 0x40f740
-void cPointLight::InitialiseObject()
-{
-	if (!(GetControl().GetMemAlloced())) {
-		CreateLight();
-	}
-
-	cObject::InitialiseObject();
-	SetLightInfo();
-	SwitchLight(!(GetControl().GetRenderSleep() | GetControl().EditorSleepAll));
-}
-
 // FUNCTION: LEGORACERS2 0x40f790
 void cStartLightsManager::ShutDownObject()
 {

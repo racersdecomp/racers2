@@ -21,7 +21,8 @@ public:
 	virtual void ResetTimers();                                       // reset
 	// FUNCTION: LEGORACERS2 0x4b2b50
 	virtual __int64 GetVFrame() { return 0; }
-	virtual int GetCPURating();                                        // CPU speed score (m_speed)
+	// FUNCTION: LEGORACERS2 0x4b2b60
+	virtual int GetCPURating() { return m_Speed; }
 
 	__int64 ReadTimeStampCounter(); // rdtsc. UNSURE-NAME
 	// STAND-INs (op290): discarded by the linker; names and bodies invented. The original pulls 2 KERNEL32 imports
