@@ -51,17 +51,6 @@ Quaternion DefaultOrientation = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 // GLOBAL: LEGORACERS2 0x67b7c8
 sFileName DummyFilename = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
-// STAND-IN (op304): PS2 cSpline::UpdateNormal is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cSpline::UpdateNormal(Vector& p_normal, Vector* p_up)
-{
-	float dot = p_normal.x * p_up->x + p_normal.y * p_up->y + p_normal.z * p_up->z;
-	p_up->x -= p_normal.x * dot;
-	p_up->y -= p_normal.y * dot;
-	p_up->z -= p_normal.z * dot;
-}
-
 // FUNCTION: LEGORACERS2 0x4d0c80
 cSpline::cSpline(sInitSpline* p_desc)
 	: cObject(tGeneralM2, p_desc, 0), m_pPoints(0), m_Closed(p_desc->m_Closed),
@@ -173,6 +162,14 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 	p_out.AddScaled(m_pPoints[p_index].m_Pos, w1);
 	p_out.AddScaled(m_pPoints[next].m_Pos, w2);
 	p_out.AddScaled(m_pPoints[next2].m_Pos, w3);
+}
+
+// STAND-IN (op304): PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+float cCubicSpline::CalcLenIntegral(float p_a, float p_b, float p_c, float p_d)
+{
+	return ((p_a * p_d / 3.0f + p_b * 0.5f) * p_d + p_c) * p_d;
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
@@ -343,6 +340,25 @@ void cCubicSpline::CreateBasisMatrix()
 	CreateFirstDerivative();
 }
 
+// STAND-IN (op304): PS2 cSpline::UpdateNormal is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cSpline::UpdateNormal(Vector& p_normal, Vector* p_up)
+{
+	float dot = p_normal.x * p_up->x + p_normal.y * p_up->y + p_normal.z * p_up->z;
+	p_up->x -= p_normal.x * dot;
+	p_up->y -= p_normal.y * dot;
+	p_up->z -= p_normal.z * dot;
+}
+
+// STAND-IN (op304): PS2 cCubicSpline::GetCurve is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+float cCubicSpline::GetCurve(int p_index, float p_t)
+{
+	return ((m_M[12 + p_index] * p_t + m_M[8 + p_index]) * p_t + m_M[4 + p_index]) * p_t + m_M[p_index];
+}
+
 // FUNCTION: LEGORACERS2 0x4d17d0
 void cCubicSpline::CreateFirstDerivative()
 {
@@ -352,14 +368,6 @@ void cCubicSpline::CreateFirstDerivative()
 		m_D[i + 2] = m_M[i + 2] + m_M[i + 2];
 		m_D[i + 3] = m_M[i + 3] * 3.0f;
 	}
-}
-
-// STAND-IN (op304): PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-float cCubicSpline::CalcLenIntegral(float p_a, float p_b, float p_c, float p_d)
-{
-	return ((p_a * p_d / 3.0f + p_b * 0.5f) * p_d + p_c) * p_d;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1800
@@ -714,14 +722,6 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 }
 
 // 10000.0f, the radius of the generated models (defined in aitrack.cpp); loaded, not folded, in the original.
-
-// STAND-IN (op304): PS2 cCubicSpline::GetCurve is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-float cCubicSpline::GetCurve(int p_index, float p_t)
-{
-	return ((m_M[12 + p_index] * p_t + m_M[8 + p_index]) * p_t + m_M[4 + p_index]) * p_t + m_M[p_index];
-}
 
 // FUNCTION: LEGORACERS2 0x4d2670
 void cSpline::MakeModel(cModel* p_model)

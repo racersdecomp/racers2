@@ -22,12 +22,10 @@ struct sUniqueBlockDataFromUBFile {
 class cModel;
 
 // One rotation of a brick: the model, its bounding box and the offset of the model's origin from the brick's
-// grid. Its empty constructor is the shared folded 0x409190 (D1).
+// grid. No declared constructor: the implicit one (folded into 0x409190) is generated at the end of the flush, after
+// cLegoUniqueBlocks::GetObjectSize (layout_rules C9).
 // SIZE 0x28
 struct sUniqueBrickVariant {
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sUniqueBrickVariant() {}
-
 	cModel* m_pModel;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
 	Vector m_Min;       // 0x04
 	Vector m_Max;       // 0x10
@@ -120,7 +118,8 @@ public:
 	void InitialiseObject();                  // 0x404300: load the list
 	void ShutDownObject();                  // 0x404420
 	int UpdateObject(float p_time);           // VTable0x18: 0x4047a0
-	virtual int GetObjectSize();             // 0x409180: returns sizeof (not in this unit)
+	// FUNCTION: LEGORACERS2 0x409180
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sUniqueBlockDataFromUBFile* p_out, int p_skip);
 	void AddName(const sUniqueBlockDataFromUBFile& p_info);

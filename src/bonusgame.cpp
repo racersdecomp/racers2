@@ -270,14 +270,6 @@ void cBonusGameManager::Restart()
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 }
 
-// STAND-IN (op304): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cBonusGameManager::StatePostRaceMenu(float p_time)
-{
-	m_Timer += p_time;
-}
-
 // FUNCTION: LEGORACERS2 0x4971d0
 void cBonusGameManager::QuitBonus(int p_a)
 {
@@ -582,6 +574,14 @@ void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
+}
+
+// STAND-IN (op304): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cBonusGameManager::StatePostRaceMenu(float p_time)
+{
+	m_Timer += p_time;
 }
 
 // FUNCTION: LEGORACERS2 0x497b10

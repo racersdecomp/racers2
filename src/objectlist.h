@@ -29,7 +29,7 @@ public:
 class cLayerMask {
 public:
 	cLayerMask() {}
-	cLayerMask(unsigned char p_layer); // PS2 multidef (cReverbArea.cpp): one bit, or all bits for 0xfc
+	cLayerMask(unsigned char p_layer); // inline, reverb.cpp (its only user)
 	int IsLayerOn(unsigned char p_bit);
 	void FlipLayer(unsigned char p_bit);
 

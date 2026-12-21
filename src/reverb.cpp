@@ -8,6 +8,24 @@
 #include "terrain.h"
 #include "gamemanager.h"
 
+// One bit, or all bits for 0xfc. PS2 multidef (cReverbArea.cpp); the call in cReverbGateway's constructor is a refused inline.
+// FUNCTION: LEGORACERS2 0x43d260
+inline cLayerMask::cLayerMask(unsigned char p_layer)
+{
+	unsigned int fill = 0;
+	if (p_layer == 0xfc) {
+		fill = 0xffffffff;
+	}
+
+	for (int i = 0; i < 8; i++) {
+		Bits[i] = fill;
+	}
+
+	if (p_layer != 0xfc) {
+		FlipLayer(p_layer);
+	}
+}
+
 // The quad set-up is written in the constructor (PS2 inlines the constructor into MakeGameObj with no helper).
 // The original inlines the three column Sets and both half-size scalings, and calls the normal's `*=` and every corner
 // operator after it.
@@ -103,23 +121,6 @@ cObjectFactory* pRegisterReverbGateway = &gRegisterReverbGateway;
 
 // 0x43d230 is maths.h's Vector::operator-= (its out-of-line copy lands here after its first caller above, like
 // operator*= 0x43d1d0 and operator+= 0x43d200).
-
-// FUNCTION: LEGORACERS2 0x43d260
-cLayerMask::cLayerMask(unsigned char p_group)
-{
-	unsigned int fill = 0;
-	if (p_group == 0xfc) {
-		fill = 0xffffffff;
-	}
-
-	for (int i = 0; i < 8; i++) {
-		Bits[i] = fill;
-	}
-
-	if (p_group != 0xfc) {
-		FlipLayer(p_group);
-	}
-}
 
 // SYNTHETIC: LEGORACERS2 0x43d290
 // cReverbGateway::`scalar deleting destructor'
