@@ -383,6 +383,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `link_order.txt` - unit link order, paths below `src/` (see `linkorder.py`).
 - `lint_baseline.txt` - lint gate baseline.
 - `orig_sizes.csv` - original function sizes for reccmp.
+- `initpairs_sizes.csv` - address and size of the original compiler-generated functions `initpairs.py` pairs.
 - `reccmp_const_imm.txt` - reccmp false-drop waivers.
 - `rename_applied.tsv`
 - `repair_ledger.tsv`
