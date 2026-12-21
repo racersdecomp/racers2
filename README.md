@@ -21,12 +21,7 @@ its tagged memory allocator and object factory (`cTerrain2`, `cFileCat: File ent
 
 ## Documentation
 
-[`docs/`](docs/README.md), in two sets. [`docs/spec/`](docs/spec/README.md) is a clean-room-safe
-specification of what the game and its data do (file formats, behaviour, interfaces, test oracles);
-a clean-side implementer may read it and nothing else in this repository.
-[`docs/internal/`](docs/internal/README.md) covers the decompilation: how the compiler was identified,
-how VC6 `/O2` code generation can be steered for matching, the verification tooling, and the engine's
-internals by address.
+Documentation is maintained separately.
 
 ## Layout
 
@@ -58,3 +53,9 @@ You need your own copy of the game (the repo contains no game data), Python 3, 7
 7z x "LEGO Racers 2.iso" -oiso
 python tools/gtc.py extract iso/install extracted
 ```
+
+## License
+
+The MIT license ([`LICENSE`](LICENSE)) applies to this project's own code and tools. `third_party/` keeps its
+own licenses (for example the xiph libraries are BSD-style; see the files there). The game, its assets and its
+original code belong to their owners and are not included; you need your own copy of the game.

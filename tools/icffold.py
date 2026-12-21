@@ -2,7 +2,7 @@
 """Attribution of linker-folded functions (identical COMDAT folding, /OPT:ICF) for reccmp.
 
 The original and our build both fold identical inline / template / compiler-generated functions into one body
-(docs/toolchain/building.md "COMDAT folding"). reccmp pairs ONE original address with ONE recomp address, through
+("COMDAT folding" in the toolchain notes). reccmp pairs ONE original address with ONE recomp address, through
 the annotation's source lines; after folding only the copy that survived (the "survivor") still has lines in the
 PDB, so an annotation sitting on a folded-away copy resolves to nothing, and an original shared body that nobody
 annotated can never be paired - every vtable slot and call that points at it then counts as a mismatch.

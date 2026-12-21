@@ -1107,6 +1107,8 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 
 def check_spec(base_ref):
 	"""spec: tools/speclint.py over docs/spec/ when this branch (or the working tree) changes anything under it."""
+	if not os.path.isdir(os.path.join(ROOT, 'docs', 'spec')):
+		return   # the spec set is maintained outside this repository
 	try:
 		base = base_ref or git('merge-base', 'HEAD', 'integration')
 		names = set(git('diff', '--name-only', base, 'HEAD', check=False).splitlines())
