@@ -255,14 +255,15 @@ inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, co
 // FUNCTION: LEGORACERS2 0x50c9b0
 inline int scVertex::Interpolate(scVertex* p_v0, scVertex* p_v1, float p_t)
 {
-	float inv = 1.0f - p_t;
-	m_Position.x = p_t * p_v1->m_Position.x + inv * p_v0->m_Position.x;
-	m_Position.y = p_t * p_v1->m_Position.y + inv * p_v0->m_Position.y;
-	m_Position.z = p_t * p_v1->m_Position.z + inv * p_v0->m_Position.z;
-	float bx = p_t * p_v1->m_Normal.x;
+	float t = p_t; // UNSURE-FORM
+	float inv = 1.0f - t;
+	m_Position.x = t * p_v1->m_Position.x + inv * p_v0->m_Position.x;
+	m_Position.y = t * p_v1->m_Position.y + inv * p_v0->m_Position.y;
+	m_Position.z = t * p_v1->m_Position.z + inv * p_v0->m_Position.z;
+	float bx = t * p_v1->m_Normal.x;
 	m_Normal.x = inv * p_v0->m_Normal.x + bx;
-	m_Normal.y = p_t * p_v1->m_Normal.y + inv * p_v0->m_Normal.y;
-	m_Normal.z = p_t * p_v1->m_Normal.z + inv * p_v0->m_Normal.z;
+	m_Normal.y = t * p_v1->m_Normal.y + inv * p_v0->m_Normal.y;
+	m_Normal.z = t * p_v1->m_Normal.z + inv * p_v0->m_Normal.z;
 	return 1;
 }
 
@@ -284,8 +285,7 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 	rec->m_PointA = hit.m_Position;
 	rec->m_Normal = hit.m_Normal;
 
-	// The Dot inside GetLengthSquared() is called out of line, as in the original; the dead debug Draw below
-	// is what makes the inliner refuse it.
+	// The Dot inside GetLengthSquared() is called out of line, as in the original.
 	float lenSq = rec->m_Normal.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
@@ -295,14 +295,6 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 	rec->m_Normal *= 1.0f / len;
 	rec->m_DepthDir = rec->m_Normal;
 	rec->m_Depth = p_sphere->FindCollisionDepth(rec->m_PointA, rec->m_Normal);
-	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION: the PS2 sphere-edge path of scTriangle::Intersect, AddEdgeCollision ->
-	// Interpolate -> FindCollisionDepth, has no Draw call or hook read): compiled-out debug drawing of the hit triangle. Nothing
-	// executes; the empty inline site makes the inliner call the Dot above.
-	if (0) {
-		if (pDebugStaticPhysics != 0) {
-			p_tri->Draw(pDebugStaticPhysics);
-		}
-	}
 	return 1;
 }
 
