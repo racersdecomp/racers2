@@ -1,7 +1,7 @@
 #ifndef BONUSSUPPORT_H
 #define BONUSSUPPORT_H
 
-#include "animmaster.h"
+class cAnimMaster;
 #include "skelmobile.h"
 
 struct cOverlay;
@@ -10,7 +10,7 @@ struct sPoint;
 // Types the bonus-game units (cSandyBonusGame ...) use from elsewhere, under the names those units call them.
 
 // Sound / animation loop object of a person (the pointer at +0x1e4).
-typedef cAnimMaster cBonusLoops; // animmaster.h
+typedef cAnimMaster cBonusLoops; // animmaster.h (named only here)
 
 // A walking skeleton character: the passenger that is picked up and dropped off, the kart's driver and the
 // drop-off markers (of which only position and rotation are read).

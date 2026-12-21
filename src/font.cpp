@@ -6,7 +6,6 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "memops.h"
-#include "model.h"
 #include "specialglyphs.h"
 
 #include <math.h>

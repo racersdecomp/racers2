@@ -2,6 +2,7 @@
 #include "gamestatics.h"
 #include "startlights.h"
 #include "skelmobile.h"
+#include "animmaster.h"
 
 #include "maths.h"
 

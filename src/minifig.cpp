@@ -2,6 +2,7 @@
 #include "gamestatics.h"
 #include "startlights.h"
 #include "minifig.h"
+#include "animmaster.h"
 #include "descinit.h"
 
 

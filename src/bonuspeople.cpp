@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "animmaster.h"
 #include "bonuspeople.h"
 #include "unk447190.h"
 #include "scripttrigger.h"
