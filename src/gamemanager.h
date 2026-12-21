@@ -449,7 +449,9 @@ public:
 	void DestroyInGameManagers();
 	void LoadWorld();
 	void DestroyWorld();
+private: // only this class calls it; the access letter puts its guard in the original .bss place (weak fit: 1 of 3 letters, window 30%)
 	sFileName& GetWorldName(int p_level);
+public:
 	void SetDefaultControllerMappings(sLegoControllerMappings* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(eMusicType p_track, int p_fade);
 	void PlayBootVideos();
