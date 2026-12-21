@@ -75,6 +75,7 @@
 0x40ec90 ?GetGraphicsSettings@cApplication@@UBEABUsAppGraphicsSettings@@XZ FOLDED   # 2 members
 0x40ed50 ?GetObjectSize@cDirectionalObj@@UAEHXZ FOLDED   # 2 members
 0x40f3a0 ??_EcStartLightsManager@@UAEPAXI@Z FOLDED   # 2 members
+0x410380 ?GetObjectSize@cScreenPrint@@UAEHXZ FOLDED   # 2 members
 0x410390 ??_EcStartOfRace@@UAEPAXI@Z FOLDED   # 2 members
 0x416b80 ?Initialise@cDial@@UAEXPAUcFont@@@Z FOLDED   # 11 members
 0x41c3f0 ?GetObjectSize@cBonusAIObject@@UAEHXZ FOLDED   # 2 members
@@ -88,6 +89,7 @@
 0x437a00 ??_EcTextBox@@UAEPAXI@Z FOLDED   # 2 members
 0x438e90 ??_EcTextBoxManager@@UAEPAXI@Z FOLDED   # 2 members
 0x4391c0 ??_EcAwardDisplay@@UAEPAXI@Z FOLDED   # 10 members
+0x43a2a0 ?GetObjectSize@cCarBrickManager@@UAEHXZ FOLDED   # 2 members
 0x43a390 ??_EcFoyerManager@@UAEPAXI@Z FOLDED   # 2 members
 0x43a3c0 ?InitialiseObject@cBattleManager@@UAEXXZ FOLDED   # 4 members
 0x43b8a0 ??_EcRenderObject@@UAEPAXI@Z FOLDED   # 4 members

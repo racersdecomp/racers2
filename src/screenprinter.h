@@ -27,7 +27,8 @@ public:
 	void InitialiseObject();                 // slot 4 (0x45f7a0): create the texts
 	int UpdateObject(float p_time);        // VTable0x18: slot 6 (0x45f8a0): clear the texts
 	void ShutDownObject();                 // slot 7 (0x45f870): free the texts
-	int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x410380 (shared)
+	// FUNCTION: LEGORACERS2 0x410380 FOLDED
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x410380 (shared)
 
 	void FixUpFonts();                              // give every text the current font
 	void SetStringText(char* p_text, int p_slot); // set one text

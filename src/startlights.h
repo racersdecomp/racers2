@@ -182,7 +182,7 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: 0x4104a0
 	cEventList* GetStartOfRaceScript();          // starts the "/script" cutscene (ignores this)
 	void ShutDownObject();           // 0x410470
-	// FUNCTION: LEGORACERS2 0x410380
+	// FUNCTION: LEGORACERS2 0x410380 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void End();

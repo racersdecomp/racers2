@@ -17,6 +17,8 @@ Local changes: include placement in `envelope.c` and `lsp.c` (last paragraph), a
 `#undef FLOAT_LOOKUP` (the game's build used the float lookup variant; `lookup.c` is pulled in by
 `lsp.c`, so it is not compiled separately).
 
+`vorbis/lib/mapping0.c` ends with a stand-in caller of `bitbuffer.c` that upstream does not have (op315; see the comment there).
+
 Only the files needed by the decoder and the encoder-side code the exe links are vendored
 (no vorbisfile, vorbisenc, barkmel, psytune, tone, modes, books). Built as C with `/O2 /MT`
 from `CMakeLists.txt` (block marked "Xiph"); `library_annotations.h` maps each function to its
