@@ -7,6 +7,8 @@ anchor = 0xADDR (in front of the function annotated with that address) or END (e
 place.json {name: anchor} overrides the anchors (written by the placement search).
 The blocks are taken out of the current sources first, so a run never stacks on an earlier one."""
 import sys, os, re, json, glob, subprocess, collections
+sys.path.insert(0, 'tools')
+import lr2paths
 
 S = 'build/deadfit'
 BASE = '739a8e440780f9af14d1c77ee84ea45ec6b95927'  # integration commit the blocks are inserted into
@@ -63,7 +65,8 @@ def blocks():
         for l in open(p):
             if l.startswith('@@'):
                 f, n, a = [x.strip() for x in l[2:].split('|')]
-                cur = dict(file='src/' + f, name=n, anchor=a, text='')
+                # 'file' is only a key: src/<object name without .obj>; lr2paths finds the real path
+                cur = dict(file='src/' + lr2paths.unit_name(f).replace(' ', '_').lower(), name=n, anchor=a, text='')
                 out.append(cur)
             elif cur is not None:
                 cur['text'] += l
@@ -93,7 +96,8 @@ def main():
     cons = {k for k, v in bound.items() if v != (0, chains.INF)} | {x for q in before for x in q}
     key = lambda b: rank.get((b['name'].split('(')[0], b['file'][4:] + '.obj'), len(rank))
     for f in files:
-        s = open(f, 'rb').read()
+        path = lr2paths.srcfile(f[4:] + '.obj')
+        s = open(path, 'rb').read()
         crlf = b'\r\n' in s
         s = s.decode('latin1').replace('\r\n', '\n')
         for b in bl:   # take every block out of the current source first
@@ -115,8 +119,8 @@ def main():
         s = s.encode('latin1')
         if crlf:
             s = s.replace(b'\n', b'\r\n')
-        if open(f, 'rb').read() != s:
-            open(f, 'wb').write(s)
+        if open(path, 'rb').read() != s:
+            open(path, 'wb').write(s)
     print(mode, len(bl), 'blocks in', len(files), 'files')
 
 

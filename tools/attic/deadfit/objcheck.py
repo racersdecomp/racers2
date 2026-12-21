@@ -1,5 +1,6 @@
 """folded functions whose class+name PS2 has in a file that maps to another of our objects (map = majority of the addressed functions)"""
 import re,glob,collections,sys
+sys.path.insert(0,'tools'); import lr2paths
 sys.path.insert(0,'tools/ps2'); import unref
 M=unref.MAP; ps=collections.defaultdict(set); order=collections.defaultdict(list)
 for l in open(M,encoding='latin-1'):
@@ -7,13 +8,13 @@ for l in open(M,encoding='latin-1'):
     if m:
         n=re.sub(r'\(.*','',m[3]).strip(); ps[n].add(m[4]); order[m[4]].append(n)
 ours=[]
-for f in sorted(glob.glob('src/*.cpp')):
+for f in lr2paths.src_files('.cpp'):
     L=open(f,encoding='latin1').read().split('\n')
     for i,l in enumerate(L):
         m=re.match(r'^(?:[\w\*&<>:, ]+ )?[\*&]*(\w+::~?\w+)\(',l)
         if m and not l.rstrip().endswith(';'):
             a=next((L[j] for j in range(i-1,max(0,i-6),-1) if L[j].startswith('// FUNCTION')),None)
-            if a: ours.append((f[4:],i+1,m[1],'FOLDED' in a,a.split()[3]))
+            if a: ours.append((lr2paths.unit_name(f),i+1,m[1],'FOLDED' in a,a.split()[3]))
 vote=collections.defaultdict(collections.Counter)
 for f,i,n,fo,a in ours:
     if not fo and len(ps.get(n,()))==1: vote[next(iter(ps[n]))][f]+=1

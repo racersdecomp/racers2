@@ -20,7 +20,7 @@ if d is None:
     ourf = {}
     for a, n, o, f, s in syms:
         if s == 1:
-            ourf.setdefault(a, []).append((n, o))
+            ourf.setdefault(a, []).append((n, o.lower()))   # the population has lower-case object names
     import progress_common as pc
     d = {'key': key, 'pair': pair, 'ourf': ourf, 'allf': sorted(pc.all_functions())}
     pickle.dump(d, open(cache, 'wb'))

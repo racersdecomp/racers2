@@ -1,7 +1,8 @@
 """folded or unaddressed ctors/dtors: line order violations, and dtors with something between them and their ctor"""
-import re,glob,collections
+import re,collections,sys
+sys.path.insert(0,'tools'); import lr2paths
 gap=collections.Counter()
-for f in sorted(glob.glob('src/*.cpp')):
+for f in lr2paths.src_files('.cpp'):
     L=open(f,encoding='latin1').read().split('\n'); D=[]
     for i,l in enumerate(L):
         m=re.match(r'^(?:[\w\*&<> ]+ )?\**(\w+)::(~?\w+)\(',l)

@@ -5,7 +5,7 @@ import sys,re,json
 sys.path.insert(0,'build/deadfit')
 src=open('build/deadfit/prep.py').read().split('# PS2 file -> our object')[0]
 exec(src)
-import place, random
+import place, random, lr2paths
 def ms(s):
     m=re.match(r'\?(\w+)@(\w+)@@',s); return m and m[2]+'::'+m[1]
 bl={}
@@ -24,7 +24,7 @@ new={}; keepids=[i for i in range(len(ids)) if i not in mv]
 for n,i in enumerate(keepids): new[i]=n
 ann={}
 for f in {b['file'] for b in place.blocks()}:
-    ann[f[4:]+'.obj']={int(a,16) for a in re.findall(r'^// FUNCTION: LEGORACERS2 0x([0-9a-fA-F]+)\s*$',open(f,encoding='latin1').read(),re.M)}
+    ann[f[4:]+'.obj']={int(a,16) for a in re.findall(r'^// FUNCTION: LEGORACERS2 0x([0-9a-fA-F]+)\s*$',open(lr2paths.srcfile(f[4:]+'.obj'),encoding='latin1').read(),re.M)}
 last={}
 for i in keepids:
     last[ids[i][1]]=i
