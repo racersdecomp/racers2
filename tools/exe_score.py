@@ -384,7 +384,7 @@ def light_report(a):
          '| import table | %s (original %d imports, ours %d) |' % ('EQUAL' if set(il_o) == set(il_r) else 'DIFFERENT', len(il_o), len(il_r)),
          '| resources | %d / %d identical |' % (sum(1 for x in ro if x in rr), len(ro)),
          '| PE header fields that differ | %d fields, %d section rows |' % (len(hd), len(sd)),
-         '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in sd] + ['', '## Header field differences', ''] + ['- ' + x for x in hd]
+         '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in sd or ['none: every section size matches']] + ['', '## Header field differences', ''] + ['- ' + x for x in hd or ['none']]
     return L
 
 

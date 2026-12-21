@@ -36,6 +36,8 @@ the names the PS2 release of the game carries.
 - `python tools/exe_score.py` prints the whole-exe scoreboard for a current build (needs `unicorn`, installed by
   `requirements.txt`). Without the maintainers' local Ghidra export (`ghidra_out2/functions.csv`) it prints a
   reduced scoreboard (file, headers, imports, resources, `.bss` size) and skips the pairing-based sections.
+  Build first (`tools/cmp.sh`); `exe_score.py` then makes the retail-size `--nodebug` link itself (when stale) and
+  measures the whole-file figures on it, so `liblink.py --nodebug` need not be run beforehand.
 
 ## Building
 
@@ -45,8 +47,11 @@ about 1.5 GB of scratch space. Anything beyond the steps below is described in `
 1. Install LEGO Racers 2 (or unpack the disc as shown below) so that `iso/install/LEGO Racers 2.exe`
    exists in your checkout.
 2. `python tools/fetch_toolchain.py` downloads the compilers and SDKs from their original public sources
-   (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`; It also installs `vs6sp6/cabs/os/system/msvcrt.dll` (just that file, from the VS6 SP6 package on archive.org): the 2001-era msvcrt that `tools/oldlink.py` runs LINK on (its qsort decides ICF survivors and import order). Without it the link fails with a message; `LR2_OLDLINK=0` opts out for experiments (the exe will not match).
-   if anything fails to verify it installs nothing. The Processor Pack is not needed: the two libogg objects it
+   (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`; if anything fails to verify it installs nothing.
+   It also installs `vs6sp6/cabs/os/system/msvcrt.dll` (just that file, from the VS6 SP6 package on archive.org): the
+   2001-era msvcrt that `tools/oldlink.py` runs LINK on (its qsort decides ICF survivors and import order). Without it
+   the link fails with a message; `LR2_OLDLINK=0` opts out for experiments (the exe will not match).
+   The Processor Pack is not needed: the two libogg objects it
    compiles are committed (`third_party/xiph/ogg/prebuilt/`); `--all` also installs it (from archive.org and a
    Wayback capture of Microsoft's download) for rebuilding them with `-DLR2_LIBOGG_FROM_SOURCE=ON`.
    `--check` re-verifies an existing install.
