@@ -15,6 +15,12 @@
 
 #include <stdio.h>
 
+// match-only GUARD-PAD (rules D35, D37): 1 unused class-static declaration moves the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00;
+};
+
 // Unit 0x473150 - 0x4742b0: the effect spawner cExplosionManager (effectsmanager.h) and the pool of
 // idle clients it creates. The statics at 0x571ca8 - 0x571e60 are this unit's.
 
