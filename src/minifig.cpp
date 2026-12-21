@@ -30,6 +30,13 @@
 #include "gamemanager.h"
 #include "aicontroller.h"
 
+// match-only GUARD-PAD (rules D35, D37): 17 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16;
+};
+
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
