@@ -237,7 +237,7 @@ void cSecondaryManager::InitialiseObject()
 	pMouseControl = new cMouseControl;
 	pMouseControl->Initialise();
 
-	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 	sInitCamera desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	pCamera = new cCamera(&desc);
 	pCamera->InitialiseObject();
@@ -1607,7 +1607,7 @@ void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 // FUNCTION: LEGORACERS2 0x429790
 void cSecondaryManager::SetVideoToPlay(const char* p_name)
 {
-	char* base = g_emptyName;
+	char* base = "";
 	GfSave()->GetLR2DirectoryPath(&base, 0);
 	sprintf(m_VideoName.Name, "%s%s", base, p_name);
 }
@@ -1660,7 +1660,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The three cameras.
-	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 	sInitCamera desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		pCamera3D[i] = new cCamera(&desc);
@@ -1684,7 +1684,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The ambient light.
-	sInitAmbientLight ambient(String24("NoName"), String24(g_emptyName), cRGBA(0x96, 0x96, 0x96, 0xff));
+	sInitAmbientLight ambient(String24("NoName"), String24(""), cRGBA(0x96, 0x96, 0x96, 0xff));
 	pAmbLight = new cAmbientLight(&ambient);
 	pAmbLight->InitialiseObject();
 
@@ -1704,7 +1704,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The car builder's brick list.
-	sFileName empty(g_emptyName);
+	sFileName empty("");
 	sFileName* nameD = &empty;
 	sFileName* nameC;
 	if (p_world < 0) {
@@ -1725,7 +1725,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		}
 	}
 
-	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)));
+	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")));
 	AsFileName(bricks.m_ListName) = UniqueBrickNamesFile;
 	AsFileName(bricks.m_GenericList) = *nameC;
 	AsFileName(bricks.m_WorldList) = *nameD;

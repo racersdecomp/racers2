@@ -26,7 +26,7 @@ void cCarDisplay::Initialise()
 		m_ppBricks[i] = (cObject*) cLegoBrickUtils::CreateALegoBrick();
 	}
 
-	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		AsFileName(desc.m_Model) = gLegoWheelModelFileNames[wheel];

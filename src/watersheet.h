@@ -14,7 +14,7 @@
 // SIZE 0x1d4
 struct sInitWaterSheet : public sInitCObject {
 	sInitWaterSheet()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""))
 	{
 	}
 

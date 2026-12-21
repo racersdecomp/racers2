@@ -14,7 +14,7 @@
 // SIZE 0x3c
 struct sInitShootingStars : public sInitCObject {
 	sInitShootingStars()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""))
 	{
 	}
 

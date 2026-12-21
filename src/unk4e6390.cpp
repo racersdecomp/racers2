@@ -12,6 +12,12 @@
 
 #include <string.h>
 
+// match-only GUARD-PAD (rules D35, D37): 1 unused class-static declaration moves the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00;
+};
+
 // FUNCTION: LEGORACERS2 0x4e63b0
 void cWorld::InitialiseObject()
 {

@@ -24,7 +24,7 @@ class cPrimitiveBuffer;
 // PS2 name (cSea::cSea(sInitSea*)).
 struct sInitSea : public sInitCObject {
 	sInitSea()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""))
 	{
 	}
 

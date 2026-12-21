@@ -20,7 +20,7 @@ const char* TALK_TEXTURE = "game data\\common\\textures\\speech bubble.ifl";
 sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", FF_SOUND_FILE, "noname");
 
 // GLOBAL: LEGORACERS2 0x572bb8
-static sInitCObject init = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 
 // GLOBAL: LEGORACERS2 0x572d08
 cTriggerManager* cTriggerManager::m_pInstance;

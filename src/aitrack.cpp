@@ -573,7 +573,7 @@ void cAISupervisor::RegisterAISection(cAISection* p_section)
 // FUNCTION: LEGORACERS2 0x4b60d0
 cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_className, int p_extra)
 {
-	sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+	sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 	desc.ObjName = p_className;
 	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, &desc, 1);
 	m_Agents[m_AgentCount] = (cAIObject*) object;

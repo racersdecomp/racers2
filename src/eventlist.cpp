@@ -424,7 +424,7 @@ void cEventList::KeywordSetSound()
 	}
 
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sInitSoundEffect desc(entry->m_Name, entry->m_File, String24(g_emptyName));
+	sInitSoundEffect desc(entry->m_Name, entry->m_File, String24(""));
 	desc.m_Positional = entry->m_HasObj;
 	desc.m_Looped = entry->m_Looped;
 	sound->SfxAddSound(&desc, entry->m_pObj, 0);

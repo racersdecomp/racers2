@@ -9,6 +9,12 @@
 #include <math.h>
 #include <string.h>
 
+// match-only GUARD-PAD (rules D35, D37): 1 unused class-static declaration moves the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00;
+};
+
 
 // The vertex and index tables of the shapes (zeroed data at the addresses below), their sizes and
 // the pointers the visualisation code reads them through (initialised data).

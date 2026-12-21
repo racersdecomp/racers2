@@ -10,6 +10,16 @@
 
 #include <string.h>
 
+// match-only GUARD-PAD (rules D35, D37): 47 unused class-static declarations move 2 of 2 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18, s_pad19,
+		s_pad20, s_pad21, s_pad22, s_pad23, s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29,
+		s_pad30, s_pad31, s_pad32, s_pad33, s_pad34, s_pad35, s_pad36, s_pad37, s_pad38, s_pad39,
+		s_pad40, s_pad41, s_pad42, s_pad43, s_pad44, s_pad45, s_pad46;
+};
+
 // Static initialisers: 0x4919d0 (2 pi, maths.h), 0x4919f0 (name), 0x491a10 / 0x491a40 (floats),
 // 0x4933d0 (the factory). 0x493160 - 0x493230 are the (empty) destructors of the fourteen static
 // sound descriptions in the slot 4 function; 0x493420 / 0x493430 / 0x493440 are compiler thunks.

@@ -90,7 +90,7 @@ public:
 			sInitAmbientLight* desc = (sInitAmbientLight*) p_buffer;
 			sInitAmbientLight local(
 				String24("NoName"),
-				String24(g_emptyName),
+				String24(""),
 				*(cRGBA*) p_buffer);
 			*desc = local;
 			desc->ObjName = String24("Ambient Light");

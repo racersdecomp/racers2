@@ -13,6 +13,21 @@
 #include <math.h>
 #include "bgra.h"
 
+// match-only GUARD-PAD (rules D35, D37): 98 unused class-static declarations move 5 of 6 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18, s_pad19,
+		s_pad20, s_pad21, s_pad22, s_pad23, s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29,
+		s_pad30, s_pad31, s_pad32, s_pad33, s_pad34, s_pad35, s_pad36, s_pad37, s_pad38, s_pad39,
+		s_pad40, s_pad41, s_pad42, s_pad43, s_pad44, s_pad45, s_pad46, s_pad47, s_pad48, s_pad49,
+		s_pad50, s_pad51, s_pad52, s_pad53, s_pad54, s_pad55, s_pad56, s_pad57, s_pad58, s_pad59,
+		s_pad60, s_pad61, s_pad62, s_pad63, s_pad64, s_pad65, s_pad66, s_pad67, s_pad68, s_pad69,
+		s_pad70, s_pad71, s_pad72, s_pad73, s_pad74, s_pad75, s_pad76, s_pad77, s_pad78, s_pad79,
+		s_pad80, s_pad81, s_pad82, s_pad83, s_pad84, s_pad85, s_pad86, s_pad87, s_pad88, s_pad89,
+		s_pad90, s_pad91, s_pad92, s_pad93, s_pad94, s_pad95, s_pad96, s_pad97;
+};
+
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
 // and 0x45e060 / 0x45e070 initialise RS_PowerOptimumTime and RS_PowerDownInv below.
 

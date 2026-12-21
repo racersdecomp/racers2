@@ -28,8 +28,8 @@ class cSkeleton;
 // passes it straight to the constructor): head temporaries, then two empty names; the parameters are left to the caller.
 struct sInitSplineSkeleton : public sInitCObject {
 	sInitSplineSkeleton()
-		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
-		  m_SplineName(g_emptyName), m_TargetName(g_emptyName)
+		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
+		  m_SplineName(""), m_TargetName("")
 	{
 	}
 

@@ -14,6 +14,13 @@
 #include "scinterface.h"
 #include "aicontroller.h"
 
+// match-only GUARD-PAD (rules D35, D37): 16 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15;
+};
+
 // The mech's movement modes (m_mode; ChangeMechMode, PS2).
 enum eMechMode {
 	c_mechModeStanding = 6,
@@ -39,7 +46,7 @@ const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 // The description of the body: sInitSkeleton (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
 sInitSkeleton MechInitSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		"game data\\animation\\bluemech\\bluemech.md2", 1),

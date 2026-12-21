@@ -21,7 +21,7 @@ const float g_unk0x53246c = 0.85f;
 // cutscene.cpp's 0x572de0).
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56f950
-sInitCObject g_cinematicManagerInit = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+sInitCObject g_cinematicManagerInit = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 
 // GLOBAL: LEGORACERS2 0x56f988
 cCinematicDirector* cCinematicDirector::m_pInstance;

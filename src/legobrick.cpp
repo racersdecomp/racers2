@@ -24,6 +24,13 @@
 #include "aicontroller.h"
 #include "debug.h"
 
+// match-only GUARD-PAD (rules D35, D37): 13 unused class-static declarations move 2 of 3 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12;
+};
+
 
 // The bricks that fly off a damaged car. Static initialisers: 2 pi (0x43e9f0/0x43ea00, maths.h), the statics of
 // gamestatics.h (0x43ea10 - 0x43ea70) and gDetachedBricksManager (0x43ea90/0x43eaa0).
@@ -102,7 +109,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.Clear();
 
 	static sInitLegoCarBrick DefaultBrick(
-		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_emptyName)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24("")), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 	static int BrickID = 0; // bricks made so far, for the "LegoBrick%d" names (0x56d2e8; PS2 local BrickID)
 

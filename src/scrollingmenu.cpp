@@ -1182,7 +1182,7 @@ void cScrollingMenu::InitIconObjects()
 {
 	if (m_HasObjects) {
 		sPlacementDesc placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
-		sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), placement,
+		sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")), placement,
 			sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cGeneralStatic** object = m_Objects;

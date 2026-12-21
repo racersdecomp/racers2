@@ -22,6 +22,12 @@ HRESULT g_effectResult;
 // header is included for that pairing.
 #include "secondaryfxmanager.h"
 
+// match-only GUARD-PAD (rules D35, D37): 7 unused class-static declarations move 3 of 6 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06;
+};
+
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 cForceEffect::~cForceEffect()
 {

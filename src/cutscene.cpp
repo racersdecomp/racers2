@@ -29,6 +29,13 @@
 #include "gamemanager.h"
 #include "secondaryfxmanager.h"
 
+// match-only GUARD-PAD (rules D35, D37): 18 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17;
+};
+
 
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
@@ -38,7 +45,7 @@
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -113,8 +120,8 @@ void cEventList::InitialiseObject()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?init@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
-		static sInitSplineLinker init(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
-										String24(g_emptyName), String24(g_emptyName));
+		static sInitSplineLinker init(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
+										String24(""), String24(""));
 
 		int i;
 		for (i = 0; i < 2; i++) {

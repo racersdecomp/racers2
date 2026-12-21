@@ -92,8 +92,5 @@ inline sFileName& AsFileName(char* p_storage)
 	return *(sFileName*) p_storage;
 }
 
-// Pooled empty string literal (0x553888, defined in carbuilder.cpp). C linkage: the C vorbis
-// code (third_party/xiph time0.c) returns this same empty name.
-extern "C" char g_emptyName[];
 
 #endif // NAME_H
