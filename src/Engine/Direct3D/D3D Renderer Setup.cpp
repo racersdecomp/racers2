@@ -1777,10 +1777,3 @@ inline cD3DVertexBuffer::~cD3DVertexBuffer()
 {
 	Delete();
 }
-
-
-// Empty on PC; the render pass (0x4e2160) calls it before reading a state value.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cDisplay::FUN_00479030()
-{
-}

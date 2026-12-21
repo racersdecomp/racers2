@@ -586,8 +586,8 @@ public:
 	void SetUntexturedStages();
 	int ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
 	int SupportsDotProduct3();
-	int FUN_004dff90();
 	void FUN_00479030(); // empty on PC (FOLDED; the render pass calls it)
+	int FUN_004dff90();
 	unsigned int FUN_004dffa0();
 	void RefreshSkyBoxTextures();
 	int EnumTextureFormats();

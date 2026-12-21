@@ -1787,6 +1787,12 @@ void cDisplay::SetAmbientColour(float* p_colour)
 	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_AmbientColour);
 }
 
+// Empty on PC; the render pass (0x4e2160) calls it before it reads either of the next two values.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cDisplay::FUN_00479030()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4dff90
 int cDisplay::FUN_004dff90()
 {
