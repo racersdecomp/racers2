@@ -164,9 +164,8 @@ cControlData* cController::GetData(unsigned int p_frame)
 // FUNCTION: LEGORACERS2 0x4b7eb0
 cControlData* cController::GetLastUsedData()
 {
-	if (pData == NULL) {
+	if (pData == NULL)
 		return &CurrentData;
-	}
 
 	static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 	if (m_HighInputFrame == -1) {

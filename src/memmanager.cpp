@@ -32,11 +32,11 @@ cMemorySystem* cMemorySystem::GetMemorySys()
 {
 	static cMemorySystem* pMemSys = 0;
 
-	if (!pMemSys) {
-		static cMemorySystem MemSys;
-		pMemSys = &MemSys;
-	}
+	if (pMemSys)
+		return pMemSys;
 
+	static cMemorySystem MemSys;
+	pMemSys = &MemSys;
 	return pMemSys;
 }
 

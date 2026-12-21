@@ -183,11 +183,11 @@ cFileCat* cFileCat::GetFileCat()
 {
 	static cFileCat* pFileCat = 0;
 
-	if (!pFileCat) {
-		static cFileCat FileCat;
-		pFileCat = &FileCat;
-	}
+	if (pFileCat)
+		return pFileCat;
 
+	static cFileCat FileCat;
+	pFileCat = &FileCat;
 	return pFileCat;
 }
 
