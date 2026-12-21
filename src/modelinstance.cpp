@@ -2,6 +2,12 @@
 #include "modelinstance.h"
 #include "app.h"
 
+// match-only GUARD-PAD (rules D35, D37): 3 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02;
+};
+
 // The unit's maths.h 2 pi initialiser is at 0x4a9850 / 0x4a9860 (compiler-generated).
 
 float cRenderObject::DefaultFadeFront = 150.0f;
