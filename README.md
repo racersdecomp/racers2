@@ -13,46 +13,95 @@ No original game code or assets are included. You need your own copy of the game
 | File | `install\LEGO Racers 2.exe` from the retail disc |
 | Size | 1,400,832 bytes |
 | Link timestamp | 2001-08-13 10:20:09 UTC |
-| Toolchain | Visual C++ 6.0 (linker 6.0), static CRT, static D3DX8, DirectX 8 |
+| Toolchain | Visual C++ 6.0 SP5 (linker 6.0), static CRT, static D3DX8, DirectX 8 |
 | Protection | none (no packer, no disc check wrapper) |
 
 The exe has no debug info and no RTTI. The main naming aids are the strings the engine passes to
-its tagged memory allocator and object factory (`cTerrain2`, `cFileCat: File entry list`, ...).
+its tagged memory allocator and object factory (`cTerrain2`, `cFileCat: File entry list`, ...), and
+the names the PS2 release of the game carries.
 
-## Documentation
+## Status
 
-Documentation is maintained separately.
-
-## Layout
-
-- `tools/gtc.py` - extractor for `GAMEDATA.GTC` (format documented in the file header)
-- `tools/x86dis.py` - quick capstone-based xref / disassembly helper
-- `tools/ghidra_scripts/` - headless Ghidra scripts (function table + decompilation export)
-
-Local-only directories (git-ignored): `iso/` (extracted disc), `extracted/` (unpacked game data),
-`ghidra_proj/`, `ghidra_out/`, `notes/`.
+- **All 6,069 game functions are byte-exact** against the retail exe (milestone 2026-12-20).
+- The rest of the exe is being brought to the same standard. Measured against the original, our build
+  already has:
+  - all 445 virtual-function tables identical, slot for slot, and every slot pointing at the right function;
+  - every text string of the original present, and the 5 embedded resources identical;
+  - the import table, and the object counts per section, equal to the original;
+  - the `.rdata`, `.data` and `.bss` sections, whose variables are mostly paired with the original's and
+    carry identical starting contents (about 99% of paired globals), with uninitialised variables in the
+    original order.
+- In progress: placing every function and variable at its original address. Function bytes are identical, but
+  they do not yet all sit at the original address, so the whole-exe code-placement score is still low.
+- `python tools/exe_score.py` prints the whole-exe scoreboard for a current build (it needs extra Python
+  packages such as `unicorn`).
 
 ## Building
 
-You need your own copy of the game (the repo contains no game data), Python 3, 7-Zip, Git Bash and about
-1.5 GB of scratch space.
+You need your own copy of the game (the repo contains no game data), Windows, Python 3, 7-Zip, Git Bash and
+about 1.5 GB of scratch space. Anything beyond the steps below is described in `tools/README.md`.
 
-1. Install LEGO Racers 2 (or unpack the disc as under "Getting started") so that `iso/install/LEGO Racers 2.exe`
+1. Install LEGO Racers 2 (or unpack the disc as shown below) so that `iso/install/LEGO Racers 2.exe`
    exists in your checkout.
 2. `python tools/fetch_toolchain.py` downloads the compilers and SDKs from their original public sources
    (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`;
    if anything fails to verify it installs nothing. The Processor Pack is not needed: the two libogg objects it
    compiles are committed (`third_party/xiph/ogg/prebuilt/`); `--all` also installs it (from archive.org and a
    Wayback capture of Microsoft's download) for rebuilding them with `-DLR2_LIBOGG_FROM_SOURCE=ON`.
-   `--check` re-verifies an existing install, `--from-private PATH` copies from a clone of the private
-   racersdecomp/racers2-toolchain mirror instead (fallback if a public source disappears).
-3. `source tools/env.sh`, then `tools/cmp.sh` builds the units and compares every function with the original
-   (`tools/cmp.sh 0xADDR` prints the instruction diff for one function).
+   `--check` re-verifies an existing install.
+3. `source tools/env.sh`, then:
+
+```sh
+tools/cmp.sh              # build everything and compare every function with the original
+tools/cmp.sh 0xADDR       # print the instruction diff for one function
+```
+
+To unpack the disc:
 
 ```sh
 7z x "LEGO Racers 2.iso" -oiso
 python tools/gtc.py extract iso/install extracted
 ```
+
+## Source layout
+
+- `src/Game Code/<folder>/` - the game itself, grouped by area (AI, Bonus Games, Bricks, Car Builder, Effects,
+  Foyer, Front End, Game Objects, Weapons, ...). File and folder names follow the original where they are
+  known (from the PS2 release's build); the rest are invented in the same style.
+- `src/Engine/` - the engine libraries (Animation, Collision, Core, Direct3D, Input, Physics, Render, Sound,
+  Terrain, Windows, ...), laid out the same way.
+- `third_party/` - bundled libraries under their own licenses (xiph, and others).
+- `tools/` - build, compare and analysis scripts (index in `tools/README.md`); `tools/gtc.py` extracts
+  `GAMEDATA.GTC`.
+- `hook/` - a small DLL harness used for runtime checks.
+
+## Reading the source
+
+Every function carries `// FUNCTION: LEGORACERS2 0xADDR` (`// STUB:` for a placeholder), and globals carry
+`// GLOBAL:`. Comments mark places where the code is a best guess or exists to reproduce the original bytes:
+
+- `STAND-IN` - stands in for original code the linker discarded; its place comes from import, header or
+  layout evidence, its name and body are invented.
+- `match-only` - a construct kept only because it reproduces the original bytes, not because the author
+  would have written it.
+- `*-PAD` (`DEAD-DEBUG-PAD`, `INLINE-PAD`, `LIB-PULL-PAD`, `TEMP-HEADER-PAD`, ...) - a placeholder that
+  reproduces layout or code size. `DEAD-DEBUG-PAD` stands in for debug code that was probably compiled out;
+  `LIB-PULL-PAD` pulls an engine-library object into the link; `TEMP-HEADER-PAD` is scaffolding until the
+  real header declaration is known.
+- `UNSURE-FORM` - the code shape was chosen because it matches; the author's spelling may differ.
+- `UNSURE-INIT` - an initialiser (often declare, then assign) whose exact form is a guess.
+- `UNSURE-NAME` - a name chosen from layout or behaviour, not evidenced.
+- `UNSURE-REF` - a reference local (`T& x = obj->m_field`) that may have been spelled otherwise.
+- `UNSURE-SIG` / `PS2-DECL` - a signature, or a declaration seen only in the PS2 release, with no PC body.
+- `UNSURE-PAREN`, `DOUBLE-PAREN` - extra parenthesis layers on x87 expressions that affect code generation,
+  probably a macro in the original.
+- `DOUBLE-AUTHOR` - a `double` local used where the author's type is uncertain.
+- `HELPER-FIT` - a file-local helper whose boundaries were chosen to fit.
+- `ORIGINAL-INLINE-DEPTH` - inline depth that the original evidences (not a match device).
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow, conventions and matching notes.
 
 ## License
 

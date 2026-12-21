@@ -6,21 +6,18 @@ The goal is C++ that compiles, with Visual C++ 6.0, to the same machine code as 
 
 ## Local layout (git-ignored, must exist locally)
 
-- `iso/install/LEGO Racers 2.exe` - the original binary
-- `ghidra_out/decomp.c` - raw Ghidra decompilation of every function, each preceded by
-  `// ===== FUNCTION <addr> <name> size=<n> =====`; `ghidra_out/functions.csv` - function table
-- `notes/exe_strings.txt` - `<file offset> <string>` for every string in the exe (VA = offset + 0x400000)
-- `tools/msvc600-sp5` (portable VC6 with SP5 applied; `tools/msvc600` is the original release), `tools/dx8sdk` (DirectX 8.0 SDK), `.venv` (reccmp, cmake, capstone)
-- `extracted/` - unpacked game data
+- `iso/install/LEGO Racers 2.exe` - the original binary (from your own copy of the game)
+- `extracted/` - unpacked game data (`python tools/gtc.py extract iso/install extracted`)
+- `tools/msvc600-sp5` (portable VC6 with SP5 applied), `tools/dx8sdk` (DirectX 8.0 SDK) and `.venv`
+  (reccmp, cmake, capstone): installed by `python tools/fetch_toolchain.py` and `tools/env.sh`
+- Optional, for reading the original: a Ghidra decompilation and string dump of the exe, which you
+  generate yourself with `tools/ghidra_scripts/`; they are never committed
 
 ## The loop (Git Bash)
 
 ```sh
 tools/cmp.sh              # rebuild everything in build/, print reccmp summary
 tools/cmp.sh 0x4e7bb0     # rebuild, print instruction diff for one function
-
-# Private build dir compiling only your files (use this when several people/agents work at once):
-LR2_BUILD=build-foo LR2_ONLY="src/main.cpp;src/foo.cpp" tools/cmp.sh 0x4a2560
 ```
 
 `python tools/x86dis.py "iso/install/LEGO Racers 2.exe" func 0x4a2560` disassembles the original
@@ -47,9 +44,9 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
 
 ## Stubs are generated; precheck before you report
 
-- **Do not hand-write trivial stubs.** Declare what you call (in your header or `src/stubs.h`) and
+- **Do not hand-write trivial stubs.** Declare what you call (in your header or the shared stubs header under `src/`) and
   build: `tools/cmp.sh` runs `tools/autostub.py`, which collects the link's unresolved externals,
-  demangles them and writes `src/stubs_auto.cpp` (typed definitions returning 0 / doing nothing),
+  demangles them and writes `stubs_auto.cpp` in `src/` (typed definitions returning 0 / doing nothing),
   then relinks. A stub disappears by itself once a real definition exists; the file is sorted and
   deterministic. Commit it with your work; on a merge conflict take either side and rebuild
   (`.gitattributes` merges it with `union`, and autostub regenerates it from scratch).
@@ -61,38 +58,20 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   `build/autostub_report.txt`). Data is only annotated when listed there. A stub nothing in our
   code references is dropped, unless its mangled name is listed with `keep` (useful when the STUB
   only names a call target in the original's code).
-- Hand-written stubs (`src/stubs.cpp`) are only for what cannot be generated: constructors whose base
+- Hand-written stubs (`stubs.cpp` in `src/`) are only for what cannot be generated: constructors whose base
   has no default constructor, bodies that must do something (`return p_out;`), C-linkage symbols,
   data with initialisers or a real layout. autostub prints `NEEDS A HAND-WRITTEN STUB` for these.
-- `LR2_AUTOSTUB=0 tools/cmp.sh` disables it; with `LR2_ONLY` the mirror gets its own generated file.
+- `LR2_AUTOSTUB=0 tools/cmp.sh` disables it.
 - Before reporting (workers) and before committing a merge (integrators), run
-  `tools/precheck.sh [--notes <shared>/notes/workers/<tag>.md] [--base <ref>]` from the
+  `tools/precheck.sh [--quick] [--base <ref>]` from the
   worktree root. It prints PASS/FAIL with file:line for: (a) addresses annotated twice (FOLDED
   allowed) and annotations reccmp drops (a comment between `// FUNCTION:` and the definition), (b) `// GLOBAL:` inside cGameManager (0x5543f8-0x55dfd8) or on shared constants
   (`tools/shared_constants.txt`, regenerate with `tools/shared_constants.py`), (c) collapsed
   backslashes in path literals (checked against the exe's strings), (d) empty placeholder classes
   that are allocated or embedded, (e) every function at 100% on the base (default: merge-base with
-  `integration`; built once per commit, JSON cached in `notes/reccmp_cache/`) that is no longer at 100% listed with its cause in `tools/expected_drops/<tag>.tsv` (a drop is never a reason to keep a device), (f)
+  `integration`; built once per commit, JSON cached under `build/`) that is no longer at 100% listed with its cause in `tools/expected_drops/<tag>.tsv` (a drop is never a reason to keep a device), (f)
   your functions below 70% without CLOSE-REVIEWED / REVIEWED-OK in the notes file. `--static` runs
   a-d only (seconds). Fix every FAIL or explain it in your report.
-
-## Working in parallel
-
-`src/stubs.cpp` / `src/stubs.h` hold `// STUB:` placeholders and provisional class declarations for
-code nobody has decompiled yet. When several workers are active at once:
-
-- Each worker owns its new `.cpp`/`.h` files and builds in a private directory with an explicit
-  `LR2_ONLY` list (never the default glob, which would pick up other people's half-finished files).
-- Do not edit `src/stubs.cpp`. Copy it to `src/stubs_<you>.cpp`, delete from the copy the stubs you
-  are now implementing, and list the copy (not `stubs.cpp`) in `LR2_ONLY`. New stubs you need go in
-  your copy. The integrator folds the copies back into `stubs.cpp` afterwards.
-- In `src/stubs.h` and other shared headers, only touch the declarations of classes you own (adding
-  members or methods you have evidence for); never reorder or reformat the rest.
-- With `LR2_ONLY` set, `tools/cmp.sh` mirrors the listed files and all headers into
-  `<build>/view/src`, compiles from there, and points reccmp at the mirror, so annotations in files
-  outside your list (other workers' units and stub copies) cannot distort your scores. Keep editing
-  the files in `src/`; diffs will show the mirror's paths.
-- Do not commit; the integrator runs the full build and commits.
 
 ## Matching notes
 
@@ -108,17 +87,16 @@ code nobody has decompiled yet. When several workers are active at once:
 - Thread-shared flags are `volatile`. Destructors that callers `call` are declared out of line.
 - 5- and 15-byte functions that are just `jmp` or `push; call; ret` are usually compiler-generated
   static-initialiser / atexit thunks. Do not annotate them; note the address in a comment.
-- Call Win32 and CRT functions as the real thing. `notes/library_functions.csv` maps CRT/D3DX
-  addresses to names; the exe's import table (pefile is in `.venv`) maps import slots to APIs.
-- `ghidra_out2/vtables.csv` lists every vtable (address, slot count, slot functions);
-  `notes/string_map.txt` lists every string reference as `<code address> fn=<function> <string>`;
-  `notes/module_map.txt` summarises what lives in each 16 KB block of the exe.
+- Call Win32 and CRT functions as the real thing. a table of CRT/D3DX addresses maps
+  them to names; the exe's import table (pefile is in `.venv`) maps import slots to APIs.
+- Useful reference tables you can generate from the exe: every vtable (address, slot count, slot
+  functions) and every string reference (`<code address> fn=<function> <string>`).
 - Layout of the exe: 0x401000-0x49a000 is game code, 0x49a000-0x519e90 is the engine, and everything
   from 0x519e90 up is CRT, D3DX and unwind helpers.
 
 ## Taking a unit
 
-`notes/units.txt` lists the compilation units detected in the exe (start-end, function count, bytes,
+The compilation units detected in the exe can be listed (start-end, function count, bytes,
 largest function, strings referenced). A unit that includes the maths header begins with a 5-byte
 `jmp` thunk followed by a 15-byte initialiser (`fld [pi]; fadd st,st; fstp [g_twoPi copy]; ret`);
 including `maths.h` in the `.cpp` reproduces it. Units that do not include it are not detected, so a
@@ -126,50 +104,45 @@ listed "unit" may really be two or three; check for other evidence of a boundary
 
 When you are assigned units:
 
-1. Read this whole file, then `src/stubs.h`, `src/stubs.cpp` and a couple of matched files
-   (`src/generalstatic.cpp`, `src/objectlist.cpp`, `src/name.cpp`) for style.
-2. Work out what the classes are from strings (`notes/string_map.txt`), vtables
-   (`ghidra_out2/vtables.csv`), callers (`tools/x86dis.py ... xref`) and the code itself
-   (`ghidra_out2/decomp.c`, `tools/x86dis.py ... func`).
-3. Create one `.cpp`/`.h` pair per unit, named after its main class, plus your private stub copy
-   `src/stubs_<tag>.cpp`. Follow "Working in parallel" exactly: private build dir, explicit
-   `LR2_ONLY` list, never edit `src/stubs.cpp`, touch shared headers only for classes you own.
-   Other workers are creating headers at the same time; if one you include changes under you, adapt
-   your private stub copy rather than editing their file.
+1. Read this whole file, then the stubs files in `src/` and a couple of matched files in
+   `src/Game Code/` and `src/Engine/` for style.
+2. Work out what the classes are from strings, vtables, callers
+   (`tools/x86dis.py ... xref`) and the code itself (`tools/x86dis.py ... func`).
+3. Create one `.cpp`/`.h` pair per unit, named after its main class, and put it in the
+   matching folder under `src/Game Code/<folder>/` or `src/Engine/<folder>/`. Touch shared headers
+   only for classes you own.
 4. Decompile functions in ascending address order, smallest first when learning the class. Work each
    until reccmp reports 100% or you have made several distinct, hypothesis-driven attempts. Functions
    over about 800 bytes may be left as documented `// STUB:`s if time is short.
-5. Do not commit or push. Report back concisely:
+5. Report back concisely:
    - a table of every function in your units with its final percentage (or why it is not annotated);
-   - the files you created and the exact `LR2_ONLY` list you used;
+   - the files you created;
    - unit boundaries you confirmed or corrected, with evidence;
    - class layouts, base classes, vtables (slot -> address -> meaning) and names, with evidence and
      confidence;
    - the exact lines you changed in shared headers;
-   - stubs you removed from or added to your copy relative to `src/stubs.cpp`;
    - for each function below 100%, the remaining diff (3-6 instruction lines) and what you tried;
    - reusable source idioms you discovered;
    - anything you did not verify.
 
 ## Working in a worktree (preferred for new work)
 
-`tools/worktree.sh <tag>` creates branch `w/<tag>` in `../lr2-wt/<tag>`. In a worktree you have the
-whole tree to yourself, so the "Working in parallel" restrictions do not apply:
+`tools/worktree.sh <tag>` creates branch `w/<tag>` in `../lr2-wt/<tag>`, so you have the whole tree
+to yourself:
 
-- Edit any file, including `src/stubs.cpp` and `src/stubs.h`. Stubs for new callees are generated
-  (see "Stubs are generated" above); never add a private `stubs_<tag>.cpp` of trivial stubs. No
-  `LR2_ONLY`.
+- Edit any file. Stubs for new callees are generated (see "Stubs are generated" above); never add a
+  private copy of trivial stubs.
 - Build and compare with plain `tools/cmp.sh [0xADDR]` from the worktree root; it finds the
   toolchain, venv and original exe in the main checkout (`$LR2_SHARED` after `source tools/env.sh`).
-- Local-only reference material is NOT in the worktree. Read it from the main checkout:
-  `<shared>\ghidra_out2\`, `...\notes\`, `...\extracted\`, `...\iso\`. Run
-  `tools/x86dis.py` against `<shared>\iso\install\LEGO Racers 2.exe`.
-- Commit to your branch as often as you like (small commits, plain messages). Never push, never
-  switch branches, never touch the main checkout's files. Before reporting, make sure the tree
-  builds, every function that left 100% is listed with its cause in `tools/expected_drops/<tag>.tsv`, and everything is committed.
-- An integrator merges `w/<tag>` branches into `integration` one at a time behind a full build.
-  Keep merges easy: put new code in new files, keep edits to shared headers minimal and local, and
-  do not reformat or reorder code you are not changing.
+- Local-only reference material (the original exe, extracted data, decompilation dumps) is not in
+  the worktree; read it from the main checkout. Run `tools/x86dis.py` against its
+  `iso/install/LEGO Racers 2.exe`.
+- Commit to your branch as often as you like (small commits, plain messages). Before submitting,
+  make sure the tree builds, every function that left 100% is listed with its cause in
+  `tools/expected_drops/<tag>.tsv`, and everything is committed.
+- Branches are merged into `integration` one at a time behind a full build. Keep merges easy: put new
+  code in new files, keep edits to shared headers minimal and local, and do not reformat or reorder
+  code you are not changing.
 
 ## Idioms that reproduce the original (confirmed by reccmp)
 
