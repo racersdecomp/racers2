@@ -1127,6 +1127,7 @@ sTerrainEdgeFlags g_terrainNoEdges;
 // FUNCTION: LEGORACERS2 0x4caeb0
 void cTerrain2::CreateMipEdges()
 {
+	int debug = 0; // DEAD-DEBUG-PAD: off switch of the edge buffer report
 	int i;
 	for (i = 0; i < 4; i++) {
 		sTerrainTile* tiles = m_pTiles;
@@ -1139,20 +1140,23 @@ void cTerrain2::CreateMipEdges()
 		// Each tile's edge buffer holds four runs: the X edge (height entries), the Z edge (width entries) and the
 		// same two again for the next mip. The Z edge starts at height; the fine pair (level entries) and the coarse pair
 		// are width + height entries each, size in all.
-		int size = 0;
 		int level = width + height;
 		int count = m_TileCount;
 		int other = (width + height) * 2;
-		// match-only: the subtracted term is always zero (fitted)
-		size += other - (tiles->m_Mip[i].m_Height - height);
+		int bytes = count * other * 2;
+		int last = other - 1;
+		int size = last + 1; // UNSURE-FORM: equals other; read back from the last index
+		// DEAD-DEBUG-PAD: stands for a compiled-out report that reads last. RECONSTRUCTION: its text is not known.
+		if (debug) {
+			MyPrintf("Terrain edges: mip %d, last entry %d\n", i, last);
+		}
+
 		unsigned short* edges =
-			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * size * 2, "Terrain Edge Mip Data");
+			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(bytes, "Terrain Edge Mip Data");
 		int tileIndex = 0;
 		for (int x = 0; x < m_TilesX; x++) {
 			for (int y = 0; y < m_TilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_pTiles[tileIndex];
-				// match-only: unused local; its use of other keeps other a separate variable
-				int offset = tileIndex * other;
 				GetGridInfo(x, y);
 				sMapGrid* left = 0;
 				sMapGrid* up = 0;
