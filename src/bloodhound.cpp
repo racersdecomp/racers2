@@ -49,8 +49,6 @@ const float cWeaponBloodhound::m_AccelVal = 15.0f;
 const float cWeaponBloodhound::m_StrikeRangeSQ = 2500.0f;
 // GLOBAL: LEGORACERS2 0x53358c
 const float cWeaponBloodhound::m_MinFlyTime = 2.0f;
-// GLOBAL: LEGORACERS2 0x533648
-const float g_unk0x533648 = 0.28f;
 
 // GLOBAL: LEGORACERS2 0x573228
 const float cWeaponBloodhound::m_LaunchVelStep = -(cWeaponBloodhound::m_LaunchStartVel / cWeaponBloodhound::m_LaunchTime);
@@ -147,7 +145,7 @@ void cWeaponBloodhound::InitialiseObject()
 	float angle = 0.0f;
 	float step = (g_pi + g_pi) * 0.125f;
 	for (i = 0; i < 8; i++) {
-		float cosA = cosf(angle) * g_unk0x533648;
+		float cosA = cosf(angle) * 0.28f;
 		m_unk0x1b4[i] = cosA;
 		m_RingOffsets[i] = cosA;
 		angle += step;

@@ -59,9 +59,6 @@ extern const float g_ffRampTime = 1.25f; // fast forward speed-up time. UNSURE-N
 // GLOBAL: LEGORACERS2 0x5332e4
 extern const float g_ffMaxSpeed = 3.0f; // fast forward top speed. UNSURE-NAME
 
-// GLOBAL: LEGORACERS2 0x533338
-extern const float g_unk0x533338 = -1.0f / 30.0f;
-
 // At most 64 entries: this unit's start-up globals follow at 0x572f1c (startlights.h RS_PowerOptimumTime), 0x572f20 and
 // 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
@@ -435,7 +432,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 			gTheGameManager.pHUDManager->SetHUDArrowEnabled(p_target, 0);
 			float startTime;
 			if (p_a != 0) {
-				startTime = g_unk0x533338;
+				startTime = -1.0f / 30.0f;
 			}
 			else {
 				startTime = -g_unk0x5332d8;

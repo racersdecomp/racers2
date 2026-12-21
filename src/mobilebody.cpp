@@ -33,8 +33,6 @@ const float cMobilePhysics::SleepingMinwSq = 5.0f;
 const int cMobilePhysics::MobilePhysicsGroupValueMin = 100;
 // GLOBAL: LEGORACERS2 0x535394
 const int cMobilePhysics::MobilePhysicsGroupValueMax = 499;
-// GLOBAL: LEGORACERS2 0x5353e8
-const float g_unk0x5353e8 = 999999.875f; // masses above this are fixed
 
 // GLOBAL: LEGORACERS2 0x549bb0
 int cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin; // body group counter
@@ -131,7 +129,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 	pParentPhys = 0;
 	BumpMobilePhysicsValue();
 	if (pInitDataStore) {
-		if (pInitDataStore->Mass > g_unk0x5353e8) {
+		if (pInitDataStore->Mass > 999999.875f) {
 			int fixed = 1;
 			if (!IsMobile(0)) {
 				fixed = 0;

@@ -23,6 +23,18 @@ struct sGuardPad {
 // the globals below, 0x485ab0 -> 0x485ac0 is an empty constructor and 0x485ad0 -> 0x485ae0 fills
 // the static description at 0x5740a8 (compiler-generated, not annotated).
 
+// GLOBAL: LEGORACERS2 0x53373c
+const float cWeaponIcespikes::m_RiseTime = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x533740
+const float cWeaponIcespikes::m_HoldTime = 5.0f;
+
+// GLOBAL: LEGORACERS2 0x533744
+const float cWeaponIcespikes::m_MeltTime = 2.0f;
+
+// GLOBAL: LEGORACERS2 0x533748
+const float cWeaponIcespikes::m_ShatterTime = 1.4f;
+
 // GLOBAL: LEGORACERS2 0x53374c
 const float cWeaponIcespikes::m_MaxHeight = 5.0f;
 
@@ -40,18 +52,6 @@ const float cWeaponIcespikes::m_ShardMaxRot = 0.08f;
 
 // GLOBAL: LEGORACERS2 0x533760
 const float cWeaponIcespikes::m_ShardBaseRadius = 2.4f;
-
-// GLOBAL: LEGORACERS2 0x53373c
-const float cWeaponIcespikes::m_RiseTime = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x533740
-const float cWeaponIcespikes::m_HoldTime = 5.0f;
-
-// GLOBAL: LEGORACERS2 0x533744
-const float cWeaponIcespikes::m_MeltTime = 2.0f;
-
-// GLOBAL: LEGORACERS2 0x533748
-const float cWeaponIcespikes::m_ShatterTime = 1.4f;
 
 // Set once the shard start shapes have been computed.
 // GLOBAL: LEGORACERS2 0x5740a0

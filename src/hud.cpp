@@ -66,23 +66,46 @@ const Vector CPArrowCPOffset2(0.0f, 8.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x530744
 const float g_arrowSpeed = 80.0f; // checkpoint arrow flight speed. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x530748
+const float g_unk0x530748 = 10.0f;
+// GLOBAL: LEGORACERS2 0x53074c
+const float g_unk0x53074c = 0.5f;
+// GLOBAL: LEGORACERS2 0x530750
+const float g_unk0x530750 = 0.2f;
+// GLOBAL: LEGORACERS2 0x530754
+const float g_rageGaugeRate = 1.0f; // rage gauge change per second. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x530758
+const float g_unk0x530758 = 1.0f;
+// GLOBAL: LEGORACERS2 0x53075c
+const float g_unk0x53075c = 3.83f;
+// GLOBAL: LEGORACERS2 0x530760
+const float g_unk0x530760 = 0.1f;
+// GLOBAL: LEGORACERS2 0x530764
+const float g_unk0x530764 = 0.3f;
+// GLOBAL: LEGORACERS2 0x530768
+const float g_weaponCycleAlpha = 0.7f; // weapon icon alpha while cycling. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x53076c
+const float g_weaponPulseTime = 0.3f; // shortest weapon count down / pulse time. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x530770
+const float g_weaponPulseAlpha = 0.7f; // weapon icon alpha while pulsing. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x530774
+const float g_unk0x530774 = 1.1f;
+// GLOBAL: LEGORACERS2 0x530778
+const float g_stealIconMinDistance = 10.0f; // nearest distance used to scale a steal icon. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x53077c
+const float g_unk0x53077c = 200.0f;
+// GLOBAL: LEGORACERS2 0x530780
+const float g_unk0x530780 = 2.0f;
+// GLOBAL: LEGORACERS2 0x530784
+const float g_unk0x530784 = 0.1f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bc70
 float g_arrowTimerRate = 1.0f / g_arrowSpeed;
 
-// GLOBAL: LEGORACERS2 0x530758
-const float g_unk0x530758 = 1.0f;
-
 // UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56bc78
 float g_timerRate = 1.0f / g_unk0x530758;
-
-// GLOBAL: LEGORACERS2 0x53075c
-const float g_unk0x53075c = 3.83f;
-
-// GLOBAL: LEGORACERS2 0x53076c
-const float g_weaponPulseTime = 0.3f; // shortest weapon count down / pulse time. UNSURE-NAME
 
 // UNSURE-NAME: values of cHUD::m_arrowMode (int in the PS2 layout): where the 3D arrow is or is flying to.
 enum eHUDArrowMode {
@@ -1233,15 +1256,6 @@ void cHUD::UpdateSpeedo()
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x530748
-const float g_unk0x530748 = 10.0f;
-
-// GLOBAL: LEGORACERS2 0x53074c
-const float g_unk0x53074c = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x530750
-const float g_unk0x530750 = 0.2f;
-
 
 // The chase offset of the arrow in front of the camera for the three camera settings.
 static inline void ChaseOffset(Vector& p_offset, eViewportSetup p_setting)
@@ -1516,9 +1530,6 @@ void cHUD::UpdateCPArrow(float p_time)
 	pCPArrow->OnTop = ArrowMode == tHUDArrowAtCar;
 }
 
-// GLOBAL: LEGORACERS2 0x530754
-const float g_rageGaugeRate = 1.0f; // rage gauge change per second. UNSURE-NAME
-
 // FUNCTION: LEGORACERS2 0x431f10
 void cHUD::UpdateRageGauge(float p_time)
 {
@@ -1618,21 +1629,6 @@ float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
 	}
 	return (((value - (count * twice)) / count) + twice) * 0.5f;
 }
-
-// GLOBAL: LEGORACERS2 0x530760
-const float g_unk0x530760 = 0.1f;
-
-// GLOBAL: LEGORACERS2 0x530764
-const float g_unk0x530764 = 0.3f;
-
-// GLOBAL: LEGORACERS2 0x530768
-const float g_weaponCycleAlpha = 0.7f; // weapon icon alpha while cycling. UNSURE-NAME
-
-// GLOBAL: LEGORACERS2 0x530770
-const float g_weaponPulseAlpha = 0.7f; // weapon icon alpha while pulsing. UNSURE-NAME
-
-// GLOBAL: LEGORACERS2 0x530774
-const float g_unk0x530774 = 1.1f;
 
 
 // FUNCTION: LEGORACERS2 0x432310
@@ -1809,7 +1805,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			alphaA = 1.0f;
 		}
 		else {
-			float pulse = WeaponTimer * 5.0f;
+			float pulse = WeaponTimer / 0.2f;
 			alphaA = pulse * (1.0f - g_weaponPulseAlpha) + g_weaponPulseAlpha;
 			WeaponTimer = p_time + WeaponTimer;
 		}
@@ -1845,18 +1841,6 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	pOverlays[14]->SetSize(sizeA);
 	pOverlays[15]->SetSize(sizeB);
 }
-
-// GLOBAL: LEGORACERS2 0x530778
-const float g_stealIconMinDistance = 10.0f; // nearest distance used to scale a steal icon. UNSURE-NAME
-
-// GLOBAL: LEGORACERS2 0x53077c
-const float g_unk0x53077c = 200.0f;
-
-// GLOBAL: LEGORACERS2 0x530780
-const float g_unk0x530780 = 2.0f;
-
-// GLOBAL: LEGORACERS2 0x530784
-const float g_unk0x530784 = 0.1f;
 
 // FUNCTION: LEGORACERS2 0x4328d0
 void cHUD::UpdateStealWeaponIcons()
@@ -1948,9 +1932,6 @@ void cHUD::UpdateTarget()
 	sprite->SetVisibility(shown);
 }
 
-// GLOBAL: LEGORACERS2 0x530938
-const double g_unk0x530938 = 0.001f; // the original widens the float constant
-
 // FUNCTION: LEGORACERS2 0x432c30
 int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_distance)
 {
@@ -1963,7 +1944,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_di
 		transposed.Transpose(*(*pCamera).GetMatrix());
 		Vector local = delta;
 		local *= transposed;
-		if (fabs(local.z) >= g_unk0x530938) {
+		if (fabs(local.z) >= 0.001f) {
 			float inverse = 1.0f / local.z;
 			float x = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatMirrorMode)) ? local.x * -1.0f : local.x;
 			p_screen.m_X = x * m_ScreenProjectionScaleX * inverse + 0.5f;

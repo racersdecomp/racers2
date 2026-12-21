@@ -18,8 +18,6 @@
 #include "fontset.h"
 #include "battlemanager.h"
 
-#include "gamestatics.h"
-#include "startlights.h"
 #include <stdio.h>
 #include "filecat.h"
 #include <string.h>
@@ -42,7 +40,9 @@
 #include "localisation.h"
 #include "gfmenuc.h"
 #include "gamemanager.h"
-#include "speedconv.h"
+#include "speedconv.h" // before gamestatics.h: the order of their constants in .rdata (0x5304c4)
+#include "gamestatics.h"
+#include "startlights.h"
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { gTheGameManager.pNetControl->IQuiteEnjoyedThatSoLetsDoItAgain(); }
 inline void LetsGoNextRaceDriverTypePeople() { gTheGameManager.pNetControl->LetsGoNextRaceDriverTypePeople(); }
@@ -154,6 +154,13 @@ static String24 SecSoundNames[10] = {
 	String24("SecSoundRotate"), String24("SecSoundNewBrick"), String24("SecSoundDelete"),
 	String24("SecSoundCycle")
 };
+
+// The language string buffer: bytes per language and for all eight. External constants (their uses fold to immediates,
+// yet the original has both in .rdata). UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x5304d8
+extern const int g_languageStringsSize = 120000;
+// GLOBAL: LEGORACERS2 0x5304dc
+extern const int g_languageStringsTotal = g_languageStringsSize * 8;
 
 // PS2 Secondaries.cpp: MemCardMessageBoxPos, an 8-byte const sPoint (.rodata); the PC copy is built by the
 // 0x426ef0 initialiser (sPoint has a constructor). Passed to cMessageBox::Begin(int, const sPoint&, float).
@@ -1845,7 +1852,7 @@ void cSecondaryManager::LoadLanguageStrings()
 {
 	if (m_pLanguageStringsBuffer == 0) {
 		sFileName path;
-		m_pLanguageStringsBuffer = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
+		m_pLanguageStringsBuffer = cMemorySystem::GetMemorySys()->GetMemory(g_languageStringsTotal, "Language strings store");
 		unsigned int mask = 8;
 		if (cApplication::GetApp()->IsNTSCBuild() == 0) {
 			mask = 0xfffffff7;
@@ -1863,7 +1870,7 @@ void cSecondaryManager::LoadLanguageStrings()
 				file.Read(data, size, 1);
 				file.CloseFile();
 				m_pLanguageStrings[i] = data;
-				data += 120000;
+				data += g_languageStringsSize;
 			}
 		}
 	}

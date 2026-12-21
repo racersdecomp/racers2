@@ -34,12 +34,6 @@ int cWeaponSlizer::m_PolygonTextureIndex = -1;
 
 // GLOBAL: LEGORACERS2 0x533bb0
 const float g_slizerSpinPeriod = 0.6f;
-// GLOBAL: LEGORACERS2 0x533bd4
-const float g_slizerMaxSpeed = 80.0f;
-// GLOBAL: LEGORACERS2 0x533bd8
-const float g_slizerMinSpeed = 70.0f;
-// GLOBAL: LEGORACERS2 0x533bdc
-const float g_slizerLifeTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x533bb4
 const float g_slizerParticleSize = 0.0125f;
 // GLOBAL: LEGORACERS2 0x533bb8
@@ -50,14 +44,21 @@ const float g_slizerParticleFadeRate = 1.5f;
 const float g_slizerTrailFadeRate = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bc4
 const float g_slizerTrailWidenRate = -0.35f;
-// 0x533bc8 (1.8f, the trail's half width) is a literal in UpdateTrail.
+// GLOBAL: LEGORACERS2 0x533bc8
+const float g_slizerTrailHalfWidth = 1.8f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x533bcc
 const float g_slizerHoverHeight = 1.2f;
-// GLOBAL: LEGORACERS2 0x533be0
-const float g_slizerMaxHoldTime = 1.0f;
-// 0x533ca0 (0.81525f, upward drift of the spark) is a literal in UpdateTrail.
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_slizerSensorRayLength = 10.0f;
+// GLOBAL: LEGORACERS2 0x533bd4
+const float g_slizerMaxSpeed = 80.0f;
+// GLOBAL: LEGORACERS2 0x533bd8
+const float g_slizerMinSpeed = 70.0f;
+// GLOBAL: LEGORACERS2 0x533bdc
+const float g_slizerLifeTime = 5.0f;
+// 0x533ca0 (0.81525f, upward drift of the spark) is a literal in UpdateTrail.
+// GLOBAL: LEGORACERS2 0x533be0
+const float g_slizerMaxHoldTime = 1.0f;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
@@ -560,11 +561,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		node->UserFloats[1] = 1.0f;
 	}
 	Vector side;
-	side.z = up.x * Vel.y - up.y * Vel.x;
-	side.x = up.y * Vel.z - up.z * Vel.y;
-	side.y = up.z * Vel.x - up.x * Vel.z;
+	side.Cross(up, Vel);
 	side.Normalise();
-	side *= 1.8f;
+	side *= g_slizerTrailHalfWidth;
 	trail->m_Pos = Pos;
 	trail->m_Side = side;
 	trail->m_Width = 1.0f;

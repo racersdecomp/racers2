@@ -19,9 +19,6 @@ static const float k_unk0x5343d4 = 500.0f;
 // GLOBAL: LEGORACERS2 0x5343d8
 static const float k_unk0x5343d8 = 0.5f;
 
-// GLOBAL: LEGORACERS2 0x53446c
-static const float k_unk0x53446c = 8.5f;
-
 // Indexed by m_numCarriedItems.
 // GLOBAL: LEGORACERS2 0x54927c
 static float GravityMultiplier[6] = {1.0f, 1.0f, 0.8f, 0.6f, 0.5f, -0.2f};
@@ -154,7 +151,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			}
 			break;
 		case 1:
-			if (m_FullLoadTime > k_unk0x53446c) {
+			if (m_FullLoadTime > 8.5f) {
 				DropAllPickups();
 				cMobilePhysics::ChangeGravity(m_BaseGravity);
 				gTheGameManager.pNPCTextManager->RemoveNPCText(tNPCTypeSparky);

@@ -43,8 +43,6 @@ const float cDetachedBricksManager::m_SleepTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x53145c
 const float cDetachedBricksManager::m_FadeTime = 7.0f;
 // 1/3, 8000.0, 1.3 and 360.0 must be literals, not named constants (operand load order and literal sharing).
-// GLOBAL: LEGORACERS2 0x531568
-const float g_unk0x531568 = 0.6f;
 
 
 // GLOBAL: LEGORACERS2 0x56d100
@@ -736,9 +734,10 @@ void cLegoCollisionEffects::SpawnSparks(const Vector* p_pos, float p_strength, c
 		}
 		cRandom* random = cRandom::GetRandomWrapper();
 		cRandqfloat* rnd = &random->m_Float1;
-		p_strength = ((rnd->FUN_inline_Next() - 1.0f) * 0.8f + 0.6f)
-					* ((p_strength - 10.0f) * 0.05f) * g_unk0x531568
-				+ 0.4f;
+		float minScale = 0.4f;
+		float maxScale = 1.0f;
+		p_strength = ((rnd->FUN_inline_Next() - 1.0f) * 0.8f + 0.6f) * ((p_strength - 10.0f) / 20.0f);
+		p_strength = p_strength * (maxScale - minScale) + minScale;
 		if (p_scale > 0.5f) {
 			p_scale = 0.5f;
 		}

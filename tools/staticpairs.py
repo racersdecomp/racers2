@@ -330,6 +330,18 @@ def run(cmp):
         nm = er.get('symbol') or er.name or ''
         return bool(_lsre.match(nm))
 
+    def to_base(o, r):
+        # op316: an operand inside a local static of an inline function (a member of scAABBtree's StackSpace, or
+        # CollideTable's biased `[index*4 + table+0x70]`) stands for the object: move both addresses to its start. Operands
+        # that imply different original starts make the pair ambiguous, and it is dropped below.
+        e = db.get(ImageId.RECOMP, r, exact=False)
+        if not is_localstatic(e):
+            return o, r
+        base, size = e.recomp_addr, e.any_size(ImageId.RECOMP) or 0
+        if not base < r < base + size or not same_bytes(o - (r - base), base, size):
+            return o, r
+        return o - (r - base), base
+
     def is_crt_bound(er):
         return er is not None and not er.matched and er.name in CRT_OTHER_BOUND
 
@@ -374,7 +386,8 @@ def run(cmp):
                 return True
             if is_hdr(er):
                 return True
-        return in_ranges(ImageId.RECOMP, 1, r) and not covered(ImageId.RECOMP, r)
+        return in_ranges(ImageId.RECOMP, 1, r) and (not covered(ImageId.RECOMP, r)
+                                                    or is_localstatic(db.get(ImageId.RECOMP, r, exact=False)))
 
     if not os.environ.get('LR2_NOINITPAIRS'):
         # compiler-generated functions first, so that the operands of the pairs get named below like any other
@@ -413,8 +426,7 @@ def run(cmp):
                 if len(oa) != len(ra):
                     continue
                 for o, r in zip(oa, ra):
-                    if o == r and False:
-                        continue
+                    o, r = to_base(o, r)
                     er = db.get(ImageId.RECOMP, r, exact=True)
                     if er is not None and er.matched:
                         continue
@@ -501,8 +513,10 @@ def run(cmp):
             er = db.get(ImageId.RECOMP, r, exact=True)
             if kind == 'static':
                 name = 's_%x' % o
-                batch.set(ImageId.ORIG, o, name=name, type=EntityType.DATA, size=4)
-                batch.set(ImageId.RECOMP, r, name=name, type=EntityType.DATA, size=4)
+                # the whole object where our map gives its size, so that references to its members pair too (op316)
+                size = (er.any_size(ImageId.RECOMP) if is_localstatic(er) else 0) or 4
+                batch.set(ImageId.ORIG, o, name=name, type=EntityType.DATA, size=size)
+                batch.set(ImageId.RECOMP, r, name=name, type=EntityType.DATA, size=size)
             elif kind in ('hdr', 'crt'):  # our PDB name on both sides
                 nm = er.name
                 batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=er.any_size(ImageId.RECOMP) or 4)

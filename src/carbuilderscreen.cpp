@@ -1465,7 +1465,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 			}
 			float h = box->CarMaxBound.z - box->CarMinBound.z;
 			if (h > 6.0f) {
-				scale = (h * (1.0f / 6.0f)) * scale;
+				scale = (h / 6.0f) * scale;
 			}
 			zoom = (box->CarMinBound.z + box->CarMaxBound.z) * 0.5f + 0.2f;
 			if (dist < 1.0f) {

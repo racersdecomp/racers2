@@ -23,6 +23,11 @@ cGeneralMobileReplayChecker::cGeneralMobileReplayChecker()
 	m_unk0x10 = 0;
 }
 
+// STAND-IN (op313): constants of this unit that nothing reads; the code that did was discarded (the replay checker is
+// a debug tool). Only the values and the place are known. UNSURE-NAME, UNSURE-TYPE
+// GLOBAL: LEGORACERS2 0x536254
+extern const int g_unk0x536254[4] = {20, 0, 0, 32};
+
 // Defined after its constructor: the initialiser 0x4bcde0 follows the constructor in the original.
 // GLOBAL: LEGORACERS2 0x67a090
 cGeneralMobileReplayChecker gTheReplayChecker;

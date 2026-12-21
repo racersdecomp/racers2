@@ -27,13 +27,8 @@ struct sGuardPad {
 enum eFireWorkSpark { tSparkOff = 0, tSparkBrighten = 1, tSparkFade = 2, tSparkFlash = 3 };
 
 // The unit's own constants (right after pi and the two vtables).
-// GLOBAL: LEGORACERS2 0x532ef8
-const float g_fwDrag = 0.975f;
 
 // 0x532efc (0.025f) is a pooled float literal shared with waterfall.cpp (rule X2); left unannotated.
-
-// GLOBAL: LEGORACERS2 0x532f04
-const float g_fwMaxRise = 1.545f;
 
 // NECESSARY name (original unknown): its bare name enters the .bss hash walk and puts it between
 // SFXLaunch and SFXSqueal, as in the original (rules D10/D17; tools/staticorder.py names; b213).
@@ -223,7 +218,7 @@ int cFireWork::Update()
 	case tFireworkRising:
 	case tFireworkRising2:
 		if (State == tFireworkRising) {
-			if (RocketVel.y < g_fwMaxRise) {
+			if (RocketVel.y < 1.545f) {
 				RocketVel.y += 0.045f;
 			}
 			else {
@@ -483,7 +478,7 @@ int cFireWork::Update()
 			w.y -= 0.0005f;
 		}
 		else {
-			w *= g_fwDrag;
+			w *= 0.975f;
 			w.y -= 0.005f;
 		}
 

@@ -135,7 +135,7 @@ private:
 	static cCinematicCamera* m_pNULLCam;
 
 public:
-	static const float INV_INTERPOLATE_TIME; // unused: SetZoom uses a literal. UNSURE-TYPE
+	static const float INV_INTERPOLATE_TIME; // defined in cineslot.cpp. UNSURE-TYPE
 	cCinematicOperator();
 	~cCinematicOperator(); // empty
 

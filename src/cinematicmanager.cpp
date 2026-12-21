@@ -16,8 +16,6 @@ cCinematicOperator::~cCinematicOperator()
 // Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_cinematicManagerInit
 // (0x45b8b0/0x45b8c0).
 
-// GLOBAL: LEGORACERS2 0x53246c
-const float g_unk0x53246c = 0.85f;
 // cutscene.cpp's 0x572de0).
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56f950
@@ -340,7 +338,7 @@ int cCinematicDirectorImp::RangeForDistanceSquared(float p_value)
 	}
 
 	float range = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
-	if (range * g_unk0x53246c > p_value) {
+	if (range * 0.85f > p_value) {
 		return 1;
 	}
 

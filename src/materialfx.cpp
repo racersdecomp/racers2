@@ -35,11 +35,7 @@ struct sGuardPad {
 const float c_unk0x532590 = 0.45f;
 // GLOBAL: LEGORACERS2 0x532594
 const float c_unk0x532594 = 0.004f;
-// GLOBAL: LEGORACERS2 0x53259c
-const float c_unk0x53259c = 0.0013f;
 // 0x5325a4 (65536.0) is shared with other units: it is not annotated.
-// GLOBAL: LEGORACERS2 0x5325a8
-const float c_unk0x5325a8 = -3.0f;
 
 // The unused globals the two dynamic initialisers fill.
 
@@ -80,7 +76,7 @@ int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.x += c_unk0x53259c;
+		Rotation.x += 0.0013f;
 		Rotation.y = Rotation.y + 0.0025f;
 		Rotation.z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
@@ -126,7 +122,7 @@ int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackUpdate) {
-		Rotation.x += c_unk0x53259c;
+		Rotation.x += 0.0013f;
 		Rotation.y = Rotation.y + 0.0025f;
 		Rotation.z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
@@ -493,7 +489,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		Rotation.z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 		float spin = Rotation.z;
-		RotationMatrix2.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
+		spin *= -3.0f;
+		RotationMatrix2.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin));
 		Right.Set(RotationMatrix2.m[0][0], RotationMatrix2.m[1][0], RotationMatrix2.m[2][0]);
 		Up.Set(RotationMatrix2.m[0][1], RotationMatrix2.m[1][1], RotationMatrix2.m[2][1]);
 		float twoPi = g_pi + g_pi;

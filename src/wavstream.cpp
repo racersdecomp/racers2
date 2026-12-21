@@ -7,9 +7,9 @@
 
 // 0x4f1300 jmp thunk and 0x4f1310 initialiser for TWOPI (0x6e4808): see maths.h
 
-// IID_IDirectSoundNotify, a private copy of the GUID.
+// Data of dxguid.lib, named so reccmp pairs the original's copy.
 // GLOBAL: LEGORACERS2 0x5382c8
-static const GUID g_iidDirectSoundNotify = {0xb0210783, 0x89cd, 0x11d0, {0xaf, 0x08, 0x00, 0xa0, 0xc9, 0x25, 0xcd, 0x16}};
+// IID_IDirectSoundNotify
 
 DWORD __stdcall WavStreamThreadLoop(cWavStream* p_stream, void* p_unused);
 
@@ -444,7 +444,7 @@ void cWavStream::CreateBuffer(IDirectSound* p_ds, int p_unused1, int p_unused2)
 	desc.dwSize = sizeof(desc);
 	desc.dwFlags = DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLVOLUME;
 	m_pDs->CreateSoundBuffer(&desc, &m_pBuffer, 0);
-	m_pBuffer->QueryInterface(g_iidDirectSoundNotify, (void**) &notify);
+	m_pBuffer->QueryInterface(IID_IDirectSoundNotify, (void**) &notify);
 
 	DSBPOSITIONNOTIFY positions[8];
 	HANDLE event = m_Event;

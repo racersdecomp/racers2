@@ -797,9 +797,6 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	cCollisionSystem::DisableCollisions(m_pBody->GetCollisionObject());
 }
 
-// GLOBAL: LEGORACERS2 0x531c8c
-const float g_unk0x531c8c = -0.4f;
-
 // FUNCTION: LEGORACERS2 0x4504a0
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
@@ -1279,7 +1276,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 				m_pMiniFig->TriggerShield(5.0f);
 			}
 
-			if (contact->m_RelPos.y < g_unk0x531c8c) {
+			if (contact->m_RelPos.y < -0.4f) {
 				Vector contactPos = *contact->m_pMobileA->GetPos();
 				cLegoMiniFig* owner = m_pMiniFig;
 				contactPos.x += contact->m_RelPos.x;

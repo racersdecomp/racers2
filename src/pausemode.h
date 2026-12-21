@@ -34,7 +34,7 @@ public:
 	int IsPauseTimeBlockOn();                           // timer still running // PS2? cPauseMode::GetCurrentTimeInSeconds
 	void CleanupPossiblePauseLock();                          // cancel a pause request
 
-	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)
+	float GetCurrentTimeInSeconds(); // PS2 name; folded with cLoadingScreensManager's (0x434150)
 
 	int m_Paused;                 // 0x58
 	int m_PauseRequested;         // 0x5c

@@ -34,20 +34,23 @@ static const float k_raceDetailsLineStep = 0.05f;
 // GLOBAL: LEGORACERS2 0x530434
 static const float k_trackNameScale = 0.5f;
 
-// GLOBAL: LEGORACERS2 0x53043c
-static const float k_chatLogLineStep = 0.05f;
-
-// GLOBAL: LEGORACERS2 0x53044c
-static const float k_chatEntryWidth = 0.5f;
-
 // GLOBAL: LEGORACERS2 0x530438
 static const float k_raceTypeScale = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x53043c
+static const float k_chatLogLineStep = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x530440
 static const float k_chatEntryScale = 0.75f;
 
 // GLOBAL: LEGORACERS2 0x530444
 static const float k_chatLogScale = 0.65f;
+
+// GLOBAL: LEGORACERS2 0x530448
+static const char k_chatCursorText[] = "-"; // UNSURE-NAME
+
+// GLOBAL: LEGORACERS2 0x53044c
+static const float k_chatEntryWidth = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x530450
 static const float k_chatLogWidth = 0.5f;
@@ -273,10 +276,10 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			sPoint pos = m_Texts[0]->Desc.Position;
 			float width = m_Texts[0]->StringWidth;
 			pos.m_X = width + pos.m_X;
-			if (line->Text[0] != (wchar_t) (unsigned char) "-"[0] || AbsBits(cur.m_X - pos.m_X) > 0.0001f ||
+			if (line->Text[0] != (wchar_t) (unsigned char) k_chatCursorText[0] || AbsBits(cur.m_X - pos.m_X) > 0.0001f ||
 				AbsBits(cur.m_Y - pos.m_Y) > 0.0001f) {
 				m_Texts[i]->SetPosition(pos, -1);
-				m_Texts[i]->SetText((unsigned char*) "-", 0x48, 0);
+				m_Texts[i]->SetText((unsigned char*) k_chatCursorText, 0x48, 0);
 			}
 		}
 		else {

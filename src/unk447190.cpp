@@ -31,20 +31,22 @@ struct sRacerHitForce {
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
-// GLOBAL: LEGORACERS2 0x531808
-const float cLegoNormalRacer::m_WheelieUpTime = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x531804
-const float cLegoNormalRacer::m_MaxWheelieTime = 5.0f;
+// GLOBAL: LEGORACERS2 0x5317f8
+static const float k_unk0x5317f8 = 8.0f;
+// GLOBAL: LEGORACERS2 0x5317fc
+static const float k_unk0x5317fc = 20.0f;
 
 // GLOBAL: LEGORACERS2 0x531800
 const float cLegoNormalRacer::m_MaxWheelieAngle = 0.2f;
 
-// shared pool constant at 0x5317f8; the original's float argument is a load from the pool
-// GLOBAL: LEGORACERS2 0x5317f8
-static const float k_unk0x5317f8 = 8.0f;
+// GLOBAL: LEGORACERS2 0x531804
+const float cLegoNormalRacer::m_MaxWheelieTime = 5.0f;
 
-// 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
+// shared pool constant at 0x5317f8; the original's float argument is a load from the pool
+// GLOBAL: LEGORACERS2 0x531808
+const float cLegoNormalRacer::m_WheelieUpTime = 0.5f;
+
+// 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50; 0x5317fc is a named constant.
 
 // GLOBAL: LEGORACERS2 0x56eb50
 float cLegoNormalRacer::m_WheelieInvUpTime = 1.0f / cLegoNormalRacer::m_WheelieUpTime;
@@ -466,7 +468,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				cLegoCar* car = m_pCar;
 				Vector vel = car->GetVel();
 				p_b = p_b * 0.029297162f;
-				car->DamageCar(p_b * 0.1f);
+				car->DamageCar(p_b / 10.0f);
 				m_pCar->m_pRacer->TriggerShield(0.0f);
 				vel.x = vel.x * 0.5f;
 				cLegoCar* body = m_pCar;
@@ -486,7 +488,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				vel.x = vel.x * 0.5f;
 				cLegoCar* body = m_pCar;
 				vel.z = vel.z * 0.5f;
-				vel.y = vel.y + 20.0f;
+				vel.y = vel.y + k_unk0x5317fc;
 				body->SetVelocity(vel);
 				m_HitTimer = m_HitTimer + 2.0f;
 				m_RacerFlags |= 2;

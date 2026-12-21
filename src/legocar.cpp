@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
-#include "startlights.h"
 #include "legocar.h"
+#include "startlights.h"
 #include "mathmacros.h"
 #include <math.h>
 #include <string.h>
@@ -41,11 +41,6 @@ struct sGuardPad {
 // The unit starts with its static initialisers: 2 pi (maths.h), NoName, float constants, wheel model names and
 // the factory.
 
-// GLOBAL: LEGORACERS2 0x531580
-const float g_unk0x531580 = 0.1f;
-
-// GLOBAL: LEGORACERS2 0x531584
-const float g_unk0x531584 = 25.0f;
 // GLOBAL: LEGORACERS2 0x531590
 const float cLegoCar::m_CloseCamDist = 5.0f;
 // GLOBAL: LEGORACERS2 0x531594
@@ -1488,15 +1483,15 @@ void cLegoCar::ProcessSounds()
 	}
 	else if (mode == eEngineLandYacht) {
 		// This is voice 1's volume.
-		engineVolume1 = (m_EngineTime * 0.1f) * 0.2f + speed * 0.016666668f;
+		engineVolume1 = (m_EngineTime * 0.1f) / 5.0f + speed / 60.0f;
 		engineVolume0 = 0.0f;
 		m_Voices[0]->SetPitch(speed * 0.011764706f + 0.8f);
 		m_Voices[1]->SetPitch(speed * 0.011111111f + 0.5f);
 	}
 	else {
 		if (mode == eEngineUfo) {
-			engineVolume0 = (m_EngineTime * 0.2f) * 0.2f + speed * 0.005f;
-			engineVolume1 = (m_EngineTime * 0.1f) * 0.2f + speed * 0.0078125f;
+			engineVolume0 = (m_EngineTime * 0.2f) / 5.0f + speed / 200.0f;
+			engineVolume1 = (m_EngineTime * 0.1f) / 5.0f + speed / 128.0f;
 		}
 		float pitch = speed * 0.011764706f;
 		m_Voices[0]->SetPitch(pitch + 0.8f);
@@ -1696,13 +1691,6 @@ void cCarShellManager::SetShellSize()
 	m_Radius = sqrtf(hiLenSq);
 }
 
-// GLOBAL: LEGORACERS2 0x531684
-const float g_unk0x531684 = 0.05263158f;
-// GLOBAL: LEGORACERS2 0x531688
-const float g_unk0x531688 = -0.01010101f;
-// GLOBAL: LEGORACERS2 0x53168c
-const float g_unk0x53168c = 0.022222223f;
-
 // Clamps through a reference.
 // UNSURE-NAME: the helper boundary is a reconstruction (file-local helper with a real body).
 inline void ClampFloat(float& p_value, float p_min, float p_max)
@@ -1725,7 +1713,7 @@ inline void sLegoCarForceFeedback::SetLoad(float p_load, float p_speed)
 		if (p_load < 0.2f) {
 			p_load = 0.2f;
 		}
-		float f = (p_speed / p_load - 100.0f) * g_unk0x531688;
+		float f = (p_speed / p_load - 100.0f) * (-1.0f / 99.0f);
 		ClampFloat(f, 0.0f, 0.5f);
 		m_pDevice->ApplyFriction(f);
 	}
@@ -1738,7 +1726,7 @@ inline void sLegoCarForceFeedback::SetRevs(float p_gear, float p_speed)
 		if (p_gear < 0.1f) {
 			p_gear = 0.1f;
 		}
-		float f = (p_gear * p_speed - 1.0f) * g_unk0x531684;
+		float f = (p_gear * p_speed - 1.0f) * (1.0f / 19.0f);
 		ClampFloat(f, 0.0f, 1.0f);
 		m_pDevice->ApplySpring(f);
 	}
@@ -1772,7 +1760,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 		if (m_JoltImpact > 0.0f) {
 			float boost = m_JoltImpact;
 			if (params->m_ForceFeedback.m_pDevice != 0 && boost >= 5.0f) {
-				boost = (boost - 5.0f) * g_unk0x53168c;
+				boost = (boost - 5.0f) * (1.0f / 45.0f);
 				if (boost > 1.0f) {
 					boost = 1.0f;
 				}

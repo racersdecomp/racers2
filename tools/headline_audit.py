@@ -35,6 +35,7 @@ identical code is NOT proof of identical behaviour when the same address means d
 MASK-UNPAIRED lists), and nothing here proves the PAIRED targets themselves are right (see tools/exe_score.py).
 """
 import argparse
+import bisect
 import json
 import os
 import re
@@ -246,6 +247,27 @@ def _pairtxt(oc, rc, j):
     return 'orig %s %s | ours %s %s' % (oa, o, ra, r)
 
 
+CLASS_ORDER = ('RAW', 'MASK-PAIRED', 'MASK-CONTENT', 'MASK-UNPAIRED', 'DIFFERENT')
+
+
+def cmp_parts(ctx, addr, size, ra, rsz, inner):
+    """cmp_fn for a Ghidra extent that runs on over further functions (0x4f4a40 jumps to the next one, 0x4f4a60, and
+    Ghidra merged them). inner: [(orig start, our start, our size)] of the paired functions that start inside the extent.
+    Each part is judged against its own counterpart; the row gets the worst class and all the fields."""
+    if not inner:
+        return cmp_fn(ctx, addr, size, ra, rsz)
+    parts = [(addr, ra, rsz)] + sorted(inner)
+    ends = [p[0] for p in parts[1:]] + [addr + size]
+    res = [cmp_fn(ctx, o, end - o, r, n) if n > 0 else ('DIFFERENT', {'why': 'our function %#x has no size' % r, 'first': ''})
+           for (o, r, n), end in zip(parts, ends)]
+    cls, d = max(res, key=lambda x: CLASS_ORDER.index(x[0]))
+    d = dict(d, parts=len(parts))
+    fields = [f for _c, x in res for f in x.get('fields', [])]
+    if fields:
+        d['fields'] = fields
+    return cls, d
+
+
 # ---------------------------------------------------------------- the real world
 class ModelCtx(Ctx):
     def __init__(self, m):
@@ -335,6 +357,7 @@ def run(a, m=None):
     m = m or equiv.Model(bdir)
     ctx = ModelCtx(m)
     rows = []
+    starts = sorted(o for o in m.o2r if o not in gf)       # paired functions Ghidra has no row for
     for addr, size in sorted(gf.items()):
         e = ent.get(addr)
         rc = reccmp_class(addr, e)
@@ -356,7 +379,9 @@ def run(a, m=None):
             if rsz <= 0:
                 row['cls'], row['detail'] = 'DIFFERENT', {'why': 'our function has no size', 'first': ''}
             else:
-                row['cls'], row['detail'] = cmp_fn(ctx, addr, size, ra, rsz)
+                inner = [(o, m.o2r[o], m.rsize.get(m.o2r[o]) or 0)
+                         for o in starts[bisect.bisect_right(starts, addr):bisect.bisect_left(starts, addr + size)]]
+                row['cls'], row['detail'] = cmp_parts(ctx, addr, size, ra, rsz, inner)
         rows.append(row)
     return rows
 
@@ -484,6 +509,11 @@ def selftest():
     assert cl == 'MASK-PAIRED', (cl, d)
     jr2 = b'\xff\x24\x85' + le(t_r) + le(0x402004)
     assert cmp_fn(f(jo, jr2, {}), 0x401000, len(jo), 0x402000, len(jr2))[0] == 'DIFFERENT'
+    # an extent over two functions: ours may have them apart; a difference in the second still counts
+    two = Fake({0x401000: o + b'\x90\x90' + o, 0x401006: b'\x90\x90' + o, 0x401008: o}, {0x402000: r, 0x403000: r, 0x404000: r2}, {0x560000: 0x540000})
+    assert cmp_parts(two, 0x401000, 14, 0x402000, 6, [])[0] == 'DIFFERENT'
+    assert cmp_parts(two, 0x401000, 14, 0x402000, 6, [(0x401008, 0x403000, 6)])[0] == 'MASK-PAIRED'
+    assert cmp_parts(two, 0x401000, 14, 0x402000, 6, [(0x401008, 0x404000, 7)])[0] == 'DIFFERENT'
     t = table([{'reccmp': '100', 'cls': 'RAW'}, {'reccmp': '100', 'cls': 'MASK-UNPAIRED'}, {'reccmp': 'below', 'cls': 'DIFFERENT'}])
     assert '| 100 | 1 | 0 | 0 | 1 | 0 | 0 | 2 |' in t, t
     print('headline_audit selftest OK')

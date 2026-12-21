@@ -24,6 +24,9 @@
 // Static initialisers of this unit. 0x41c000/10 is the 2 pi pair from maths.h; 0x41c020 - 0x41c060 are the
 // three pairs of gamestatics.h (noname, 1 / 0.5, 1 / 0.25); the rest follow in source order. Each
 // pair is a jmp thunk plus the initialiser; the globals are at 0x561238 - 0x561758.
+// GLOBAL: LEGORACERS2 0x530284
+const float g_menuFadeTime = 0.5f; // menu fade out + fade in time (each half). UNSURE-NAME
+
 #include "gamestatics.h"
 #include "startlights.h"
 #include "aisupervisor.h"
@@ -359,9 +362,6 @@ void cMenuManager::DestroySecondaryOnlyMenuItems()
 		}
 	}
 }
-
-// GLOBAL: LEGORACERS2 0x530284
-const float g_menuFadeTime = 0.5f; // menu fade out + fade in time (each half). UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x41caf0
 eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input)
@@ -1039,11 +1039,20 @@ void cMenuManager::FinishMenu(int p_flag)
 	gPauseMode.CleanupPossiblePauseLock();
 }
 
+// A language and the string that names it. A struct, not two ints: only an array of structs gives this unit's constants
+// the 8-byte alignment they have in the original. UNSURE-NAME
+struct sLanguageEntry {
+	int m_Language;
+	int m_StringId;
+};
+
 // GLOBAL: LEGORACERS2 0x5302b0
-extern const int LanguageTablePAL[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
+extern const sLanguageEntry LanguageTablePAL[8] = {
+	{0, 576}, {1, 578}, {2, 574}, {4, 579}, {5, 581}, {6, 580}, {7, 582}, {8, 577}
+};
 
 // GLOBAL: LEGORACERS2 0x5302f0
-extern const int LanguageTableNTSC[2] = {3, 574};
+extern const sLanguageEntry LanguageTableNTSC[1] = {{3, 574}};
 
 // Builds the screen p_screen: sets up the overlay texts, the menu pages and the layout, selects
 // item p_selected (moving on to the next usable one).
@@ -1291,13 +1300,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		pStrings[8]->SetText(back, 0, 0);
 		cStringSelect* list = (cStringSelect*) GetMenuItem(9);
 		if (list != 0) {
-			const int* table = (cApplication::GetApp()->IsNTSCBuild() != 0) ? LanguageTableNTSC : LanguageTablePAL;
+			const sLanguageEntry* table = (cApplication::GetApp()->IsNTSCBuild() != 0) ? LanguageTableNTSC : LanguageTablePAL;
 			int n = (cApplication::GetApp()->IsNTSCBuild() != 0) ? 1 : 8;
 			int sel;
 			int modeIndex;
 			int ids[9];
 			for (sel = 0; sel < n; sel++) {
-				if (table[sel * 2] == gpGameData->m_Language) {
+				if (table[sel].m_Language == gpGameData->m_Language) {
 					break;
 				}
 			}
@@ -1305,7 +1314,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				sel = 0;
 			}
 			for (modeIndex = 0; modeIndex < n; modeIndex++) {
-				ids[modeIndex] = table[modeIndex * 2 + 1];
+				ids[modeIndex] = table[modeIndex].m_StringId;
 			}
 			list->Begin(0, sPoint(0.5f, 0.44f), ids, n, sel, 0, 1, 1.0f, -1.0f, 1);
 		}
@@ -3349,8 +3358,8 @@ void cMenuManager::SaveMenuData()
 {
 	switch (Level(MenuDepth).m_Screen) {
 	case tMenuLanguage: {
-		const int* table = cApplication::GetApp()->IsNTSCBuild() != 0 ? LanguageTableNTSC : LanguageTablePAL;
-		int value = table[GetStringValue(0) * 2];
+		const sLanguageEntry* table = cApplication::GetApp()->IsNTSCBuild() != 0 ? LanguageTableNTSC : LanguageTablePAL;
+		int value = table[GetStringValue(0)].m_Language;
 		if (value != gpGameData->m_Language) {
 			gpGameData->m_Language = (eLanguageType) value;
 			gTheGameManager.pSecondaryManager->SetNewLanguage(value);

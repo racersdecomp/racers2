@@ -121,7 +121,7 @@ public:
 			int count = desc->m_Count;
 			m_Count = count;
 			if (gpRenderer->GetDetailLevel() < 7) {
-				m_Count = FloatToInt((float) (gpRenderer->GetDetailLevel() + 3) * count * 0.1f);
+				m_Count = FloatToInt((float) (gpRenderer->GetDetailLevel() + 3) * count / 10.0f);
 			}
 
 			float step = (g_pi + g_pi) / m_Count;

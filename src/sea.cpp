@@ -150,9 +150,6 @@ void cSea::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
-// GLOBAL: LEGORACERS2 0x537300
-const float g_unk0x537300 = 0.075f;
-
 // FUNCTION: LEGORACERS2 0x4fe3b0
 int cSea::UpdateObject(float p_time)
 {
@@ -163,7 +160,7 @@ int cSea::UpdateObject(float p_time)
 	}
 
 	m_WaveHeight = (float) (sin((double) m_WavePhase) * m_Desc.m_Depth);
-	m_TextureScroll.m_X = sinf(m_WavePhase) * g_unk0x537300;
+	m_TextureScroll.m_X = sinf(m_WavePhase) * 0.075f;
 	m_TextureScroll.m_Y = sinf(m_WavePhase + 1.0f) * 0.15f;
 	return 0;
 }

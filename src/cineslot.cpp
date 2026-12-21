@@ -25,12 +25,9 @@ const float cCinematicOperator::MIN_ZOOM_FACTOR = 6.0f;
 const float cCinematicOperator::MAX_ZOOM_FACTOR = 20.0f;
 // GLOBAL: LEGORACERS2 0x5324d8
 const float cCinematicOperator::ZOOM_FACTOR_RANGE = 14.0f;
+// PS2 name; every use folded away or was discarded.
 // GLOBAL: LEGORACERS2 0x5324dc
-const float c_cineG = 0.5f;
-// GLOBAL: LEGORACERS2 0x532554
-const float c_cineTwo = 2.0f;
-// GLOBAL: LEGORACERS2 0x532558
-const float c_cineDegrees = 180.0f;
+const float cCinematicOperator::INV_INTERPOLATE_TIME = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x56fb18
 const Vector cCinematicOperator::WORLD_FORWARD_VECTOR = Vector(0.0f, 0.0f, 1.0f);
@@ -99,6 +96,10 @@ const tCineUpdate UpdateFuncs[10] = { &cCinematicOperator::UpdateShotNULL, &cCin
 const tCineFov ZoomFuncs[9] = { &cCinematicOperator::NoZoom, &cCinematicOperator::DefaultZoom, &cCinematicOperator::ZoomInHold,
 	&cCinematicOperator::ZoomIn, &cCinematicOperator::HoldZoomOut, &cCinematicOperator::ZoomOut, &cCinematicOperator::FixedValueZoom,
 	&cCinematicOperator::FixedSizeZoom, &cCinematicOperator::CustomSizeZoom };
+// GLOBAL: LEGORACERS2 0x532554
+const float c_cineTwo = 2.0f;
+// GLOBAL: LEGORACERS2 0x532558
+const float c_cineDegrees = 180.0f;
 
 // Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
 // GLOBAL: LEGORACERS2 0x56f9c0

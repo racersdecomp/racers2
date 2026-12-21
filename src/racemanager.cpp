@@ -35,9 +35,6 @@
 // Static initialisers: 0x40b8d0 (2 pi, from maths.h), 0x40b8f0, 0x40b920, 0x40b950 (the "noname"
 // name), 0x40b970 and 0x40b9a0 (constants derived from the unit's own values).
 
-// GLOBAL: LEGORACERS2 0x52f72c
-const float g_k0x52f72c = 5.0f;
-
 // GLOBAL: LEGORACERS2 0x52f734
 const float g_k0x52f734 = 0.03f;
 // GLOBAL: LEGORACERS2 0x52f738
@@ -48,15 +45,9 @@ const float g_k0x52f73c = 1.0f;
 // The vtable of cRaceManager (0x52f740) comes between these two groups of constants.
 
 const float g_k0x52f794 = 60.0f;
-// GLOBAL: LEGORACERS2 0x52f798
-const float g_k0x52f798 = 120.0f;
-// GLOBAL: LEGORACERS2 0x52f79c
-const float g_k0x52f79c = 1e+11f;
 const float g_k0x52f7a0 = 1.1f;
 // External linkage: slizerdisk.cpp's angle table reads this constant. A plain namespace-scope const is
 // file-local in C++, so that reference used to resolve to a zero autostub.
-// GLOBAL: LEGORACERS2 0x52f7a8
-const float g_k0x52f7a8 = 99999.9f;
 
 
 inline cCheckPointObjectInfo* GetRaceState(int p_index)
@@ -261,7 +252,7 @@ int cRaceManager::UpdateObject(float p_time)
 		if (m_IsReplay != 0) {
 			gTheGameManager.pSecondaryManager->StartMenu(tMenuPostRace);
 			m_State = tRaceManagerStatePostRaceMenu;
-			m_Time = g_k0x52f72c;
+			m_Time = RS_ResultTime;
 		}
 		else {
 			m_Time = 0;
@@ -320,7 +311,7 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	case tRaceManagerStateFinishing:
 		AdjustDynamicCatchup();
-		if (m_Time >= g_k0x52f72c) {
+		if (m_Time >= RS_ResultTime) {
 			if (gpRaceData->GameType == tGameTypeNetwork && FUN_inline_Session()->m_Mode == eNetControlModeClient) {
 				m_State = tRaceManagerStatePostRaceMenu;
 				m_IsReplay = 0;
@@ -770,7 +761,7 @@ inline void cCredits::InitText()
 
 	float fps = (float) (int) cAtomPhysics::PhysicsFPS;
 	sCreditsString* last = &m_Items[m_Count - 1];
-	m_ScrollStep = FNEG(FDIV(FSUM(last->GetBottom(), 0.5f), (fps * g_k0x52f798)));
+	m_ScrollStep = FNEG(FDIV(FSUM(last->GetBottom(), 0.5f), (fps * 120.0f)));
 }
 
 // Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
@@ -839,7 +830,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 		else {
 			int laps = record->NumLapTimes;
 			float high = 0.0f;
-			float low = g_k0x52f79c;
+			float low = 1e+11f;
 			if (laps > 0) {
 				sets++;
 				for (int k = 0; k < laps; k++) {
@@ -890,7 +881,7 @@ void cRaceManager::AdjustDynamicCatchup()
 	if (gpRaceData->CatchUp != 0) {
 		int count = gpRaceData->NumberOfRacers;
 		float high = -1.0f;
-		float low = g_k0x52f7a8;
+		float low = 99999.9f;
 		int i;
 		for (i = 0; i < count; i++) {
 			cCheckPointObjectInfo* state = GetRaceState(i);

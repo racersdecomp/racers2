@@ -22,8 +22,12 @@
 // TWOPI initialiser (0x405f50) and compiler-generated initialisers of derived constants
 // (0x405f70, 0x405fa0, 0x405ff0, 0x406020: 0x554258 = 0.8 * 3 - 0.8, 0x554250 = 1 / 0.25,
 // 0x554254 = 1 / 0.5, 0x55425c = 1 / (the constant at 0x52f434)), none of which this unit reads
-// (not reproduced), and the "noname" name initialiser 0x405fc0 / 0x405fd0. Float constants in the
-// 0x52f4xx block are written as literals.
+// (not reproduced), and the "noname" name initialiser 0x405fc0 / 0x405fd0.
+
+// GLOBAL: LEGORACERS2 0x52f438
+const float g_battleIntroTime = 5.0f; // UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x52f43c
+const float g_battleStartTime = 1.0f; // UNSURE-NAME
 
 // STAND-IN (op304): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
@@ -92,7 +96,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		break;
 	case tBattleStateIntro:
 		UpdateBattleInfo();
-		if (m_Time >= 5.0f) {
+		if (m_Time >= g_battleIntroTime) {
 			m_Time = 0.0f;
 			m_State = tBattleStateWaitToPlay;
 			for (i = 0; i < gpRaceData->NumberOfRacers; i++) {
@@ -106,7 +110,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		break;
 	case tBattleStateWaitToPlay:
-		if (p_dt >= 1.0f) {
+		if (p_dt >= g_battleStartTime) {
 			m_Time = 0.0f;
 			m_State = tBattleStatePlaying;
 			gTheGameManager.pSecondaryManager->pMessageBox->End();
@@ -183,7 +187,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		break;
 	case tBattleStateResult:
-		if (p_dt >= 5.0f) {
+		if (p_dt >= RS_ResultTime) {
 			if (gpRaceData->GameType == tGameTypeNetwork) {
 				if (FUN_inline_Session()->m_Mode == eNetControlModeClient) {
 					m_State = tBattleStateFinished;
