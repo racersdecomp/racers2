@@ -37,9 +37,9 @@ import time
 # cl's front end orders the vtables (and the adjustor thunks) of a unit by heap addresses, and those move with the length
 # of three strings: the TEMP path, the source path and the /D options (op319, MEASURED: notes/workers/op319.md). The order
 # decides which engine-library member is pulled first and which copy of a folded thunk survives, so TEMP must have the same
-# length in every worktree. 185 is a fit: it gives Mouse Device before Keyboard Device (0x4ec420, original order) and the
+# length in every worktree. 115 is a fit (all of 55..174 agree on 12-21): it gives Mouse Device before Keyboard Device (0x4ec420, original order) and the
 # thunk layout the tree had before the 2026-12-21 rename. Changing it, or a unit's path length, can move both.
-TEMP_LEN = 185
+TEMP_LEN = 115
 VERSION = 'pb2-t%d' % TEMP_LEN
 CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
 # Restore by NTFS hard link instead of copy (notes/tooling.md "Object cache", notes/workers/lnk1.md). A linked object
