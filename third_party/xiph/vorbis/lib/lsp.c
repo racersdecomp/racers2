@@ -55,9 +55,7 @@
 #undef    INT_LOOKUP
 
 #ifdef FLOAT_LOOKUP
-#include "lookup.c" /* catch this in the build system; we #include for
-                       compilers (like gcc) that can't inline across
-                       modules */
+#include "lookup.h" /* LR2: prototypes; lookup.c is included after vorbis_lsp_to_curve, see there */
 
 /* side effect: changes *lsp to cosines of lsp */
 void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln,float *lsp,int m,
@@ -109,6 +107,9 @@ void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln,float *lsp,int m,
   }
   vorbis_fpu_restore(fpu);
 }
+
+/* LR2: upstream includes this before the function; the game compiled with /YX, which emits it here (README.md) */
+#include "lookup.c"
 
 #else
 

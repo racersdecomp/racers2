@@ -29,7 +29,7 @@
 #include "scales.h"
 #include "envelope.h"
 #include "misc.h"
-#include "iir.c" /* Yes, ugly, but needed for inlining */
+#include "iir.h" /* LR2: iir.c is included after _ve_envelope_clear, see there */
 
 /* Digital filter designed by mkfilter/mkshape/gencode A.J. Fisher */
 
@@ -120,6 +120,9 @@ void _ve_envelope_clear(envelope_lookup *e){
   _ogg_free(e->iir);
   memset(e,0,sizeof(envelope_lookup));
 }
+
+/* LR2: upstream includes this at the top; the game compiled with /YX, which emits it here (README.md) */
+#include "iir.c"
 
 /* straight threshhold based until we find something that works better
    and isn't patented */

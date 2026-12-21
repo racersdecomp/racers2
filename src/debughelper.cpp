@@ -7,6 +7,8 @@
 // (each import is one no other unit loads). Identity of the unit and of every import: UNVERIFIED.
 // Constraints the original's discarded objects meet (measured): no maths.h (no pi initialiser), no dynamic
 // initialisers, no string literals (no unreferenced strings in the original's .data), no globals.
+// Linked from the command line (tools/link_order.txt, before app.cpp): nothing references it, and an unreferenced member of
+// engine.lib is never linked (op203), so there it dropped out of the Rich count (278 instead of 281; op298).
 
 // Declarations only for now (lay23): defining the functions, even though /OPT:REF drops them all, moved the kept
 // copy of 2 /OPT:ICF fold groups (2 functions at 100% dropped). The full version that also reproduces the 9 Win32 +
