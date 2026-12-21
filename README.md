@@ -127,7 +127,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow, conventions and match
 
 ## License
 
-LGPL-3.0-only ([`LICENSE`](LICENSE), with the GPL-3.0 text it builds on in [`COPYING`](COPYING)) applies to this
+LGPL-3.0-or-later (GNU Lesser General Public License v3.0 or any later version; [`LICENSE`](LICENSE), with the GPL-3.0 text it builds on in [`COPYING`](COPYING)) applies to this
 project's own code and tools. `third_party/` keeps its own licenses (for example the xiph libraries are
 BSD-style; see the files there). The game, its assets and its original code belong to their owners and are not
 included; you need your own copy of the game.
