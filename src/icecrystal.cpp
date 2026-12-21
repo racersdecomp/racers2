@@ -330,9 +330,8 @@ int cWeaponIcespikes::DropASpike()
 {
 	cLegoRacer* owner = m_pOwnerRacer;
 
-	if (owner->m_RacerType != tRacerTypeArcticBoss) {
+	if (owner->m_RacerType != tRacerTypeArcticBoss)
 		return 0;
-	}
 
 	Vector position = *owner->GetPosition();
 	Vector spikePos = *((cLegoBergRacer*) owner)->GetLastGroundContact();
@@ -340,9 +339,8 @@ int cWeaponIcespikes::DropASpike()
 	Vector delta = position;
 	delta -= spikePos;
 
-	if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > 64.0f) {
+	if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > 64.0f)
 		return 0;
-	}
 
 	m_BasePosition = spikePos;
 	m_BasePosition.y = m_BasePosition.y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
