@@ -56,12 +56,6 @@ cWalkerSkeleton::cWalkerSkeleton(sInitSkeleton& p_desc)
 	m_Footsteps.m_numVoices = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4524b0
-int cWalkerSkeleton::GetObjectSize()
-{
-	return sizeof(cWalkerSkeleton);
-}
-
 // FUNCTION: LEGORACERS2 0x4524c0
 void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 {

@@ -90,7 +90,8 @@ public:
 	Vector& GetGateNormal() { return m_Gate.m_Normal; }
 	float GetRadius() const { return m_Radius; }
 
-	virtual int GetObjectSize();
+	// FUNCTION: LEGORACERS2 0x4bbb00
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();
 	void ShutDownObject();

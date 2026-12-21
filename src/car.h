@@ -48,8 +48,10 @@ public:
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	int GetCameraMode(); // VTable0x40
-	virtual int GetObjectSize();
-	virtual void RequestKillMotion(float p_value);
+	// FUNCTION: LEGORACERS2 0x4c7c90
+	virtual int GetObjectSize() { return sizeof(cCar); }
+	// FUNCTION: LEGORACERS2 0x4c7ca0
+	virtual void RequestKillMotion(float p_value) { m_KillMotionTime = p_value; }
 
 	float GetEngineTorque(float p_a, float p_b);
 	float GetSteerAngle(float p_a);

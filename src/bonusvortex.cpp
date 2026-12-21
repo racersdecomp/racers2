@@ -51,12 +51,6 @@ cBonusVortex::cBonusVortex(sInitBonusVortex* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x439670
-int cBonusVortex::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x439680
 void cBonusVortex::InitialiseObject()
 {

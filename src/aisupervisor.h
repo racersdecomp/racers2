@@ -179,7 +179,8 @@ public:
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0
 	virtual void ShutDownObject();                   // 0x448f40
 	virtual void ProcessMessage(String24& p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
-	virtual int GetObjectSize();                      // 0x4487a0: size
+	// FUNCTION: LEGORACERS2 0x4487a0
+	virtual int GetObjectSize() { return sizeof(*this); }
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
 	virtual Vector* GetPosition() { return &m_Position; }

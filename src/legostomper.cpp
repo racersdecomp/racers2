@@ -26,12 +26,6 @@ cLegoStomperMech::cLegoStomperMech(sInitSkeleton& p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x491aa0
-int cLegoStomperMech::GetObjectSize()
-{
-	return sizeof(cLegoStomperMech);
-}
-
 // FUNCTION: LEGORACERS2 0x491ab0
 void cLegoStomperMech::InitialiseObject()
 {

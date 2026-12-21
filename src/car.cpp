@@ -69,18 +69,6 @@ cCar::cCar(sInitCar* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4c7c90
-int cCar::GetObjectSize()
-{
-	return sizeof(cCar);
-}
-
-// FUNCTION: LEGORACERS2 0x4c7ca0
-void cCar::RequestKillMotion(float p_value)
-{
-	m_KillMotionTime = p_value;
-}
-
 // FUNCTION: LEGORACERS2 0x4c7cb0
 void cCar::InitialiseObject()
 {

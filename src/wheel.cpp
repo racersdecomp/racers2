@@ -28,12 +28,6 @@ cWheel::cWheel(sInitWheel* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4cc930
-int cWheel::GetObjectSize()
-{
-	return sizeof(cWheel);
-}
-
 // FUNCTION: LEGORACERS2 0x4cc940
 void cWheel::InitialiseObject()
 {

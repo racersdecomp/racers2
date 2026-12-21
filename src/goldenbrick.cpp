@@ -64,12 +64,6 @@ cGoldenBrick::cGoldenBrick(sInitGoldenBrick* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x43b540
-int cGoldenBrick::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x43b550
 void cGoldenBrick::InitialiseObject()
 {

@@ -43,7 +43,8 @@ public:
 	int UpdateObject(float p_time);   // slot 6: animate
 	void ShutDownObject();            // slot 7: release the textures
 	void Render();            // slot 12: compute the geometry and draw it
-	virtual int GetObjectSize(); // slot 20
+	// FUNCTION: LEGORACERS2 0x439670
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	// cAtomPhysics slot 13: collision response. While active it notifies the other body.
 	int PreventCollisionImpulse(cCollisionInfo* p_contact);

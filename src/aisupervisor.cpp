@@ -94,12 +94,6 @@ cLegoRacer::cLegoRacer(sInitLegoRacer* p_desc)
 		m_Sounds[i] = 0;
 	}
 }
-// FUNCTION: LEGORACERS2 0x4487a0
-int cLegoRacer::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x4487b0
 cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 {

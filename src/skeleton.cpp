@@ -82,12 +82,6 @@ cSkeleton::cSkeleton(sInitSkeleton& p_desc)
 	m_SkeletonDisplayOff = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4c1f40
-int cSkeleton::GetObjectSize()
-{
-	return sizeof(cSkeleton);
-}
-
 // PS2 cSkeleton::GetCameraMode (global): out of line, so it folds with cCar's into 0x4c8150 (car unit).
 // FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 int cSkeleton::GetCameraMode()

@@ -66,12 +66,6 @@ cCheckPoint::cCheckPoint(sInitCheckPoint& p_desc)
 	m_pSupervisor->RegisterCheckPoint(this);
 }
 
-// FUNCTION: LEGORACERS2 0x4bbb00
-int cCheckPoint::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x4bbb10
 void cCheckPoint::InitialiseObject()
 {

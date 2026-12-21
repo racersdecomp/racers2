@@ -83,7 +83,8 @@ public:
 	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
 	virtual void StoreSpecialContact(cCollisionInfo* p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
 	virtual void ZeroKineticEnergy();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
-	virtual int GetObjectSize();                    // 0x4cc930 size getter
+	// FUNCTION: LEGORACERS2 0x4cc930
+	virtual int GetObjectSize() { return sizeof(cWheel); }
 
 	cCar* GetpCar(); // m_parent
 	void GetWheelDirection(Quaternion& p_out, int p_relative);

@@ -76,7 +76,8 @@ public:
 	// Slot 13 (0x43bee0): the render queue callback; draws the dust sprites (cObject::VTable0x34(int)).
 	void RenderDirectly(void* p_a); // VTable0x34
 	// Slot 20 (0x43b540): returns 0x128.
-	virtual int GetObjectSize();
+	// FUNCTION: LEGORACERS2 0x43b540
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	// cAtomPhysics slot 13 (0x43c100): collision response. In state 1 it notifies the other object.
 	// The original function is entered with this = the cAtomPhysics part (this - 0x58 is the brick); here

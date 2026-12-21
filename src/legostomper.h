@@ -36,7 +36,8 @@ public:
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
-	int GetObjectSize(); // VTable0x50
+	// FUNCTION: LEGORACERS2 0x491aa0
+	int GetObjectSize() { return sizeof(cLegoStomperMech); }
 
 	int m_Type;               // 0x2a4 1 BLUE, 2 HOPPER, 3 BEAST, 4 TREX, 5 STEG, 0 unknown
 	int m_StepCount;          // 0x2a8

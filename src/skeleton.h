@@ -89,7 +89,8 @@ public:
 	}
 
 	// Slot 20 (0x4c1f40): size getter
-	virtual int GetObjectSize(); // VTable0x50
+	// FUNCTION: LEGORACERS2 0x4c1f40
+	virtual int GetObjectSize() { return sizeof(cSkeleton); }
 
 	unsigned int m_SkeletonDisplayOff;     // 0x18c flags
 	int m_numBones;              // 0x190 number of bones; UNSURE-NAME
