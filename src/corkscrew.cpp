@@ -562,9 +562,8 @@ void cWeaponCorkScrew::InitEngineEffect()
 	}
 }
 
-// File-local constant: VC6 emits fld/fst. Named after the original's static address (0x533728) so
-// reccmp pairs it with the static it is paired to by alignment; match-only name (D9).
-static const float s_533728 = -2.0f;
+// Depth of the trail quads. File-local constant: a literal would not be loaded through the FPU. UNSURE-NAME
+static const float TrailDepth = -2.0f;
 
 // FUNCTION: LEGORACERS2 0x4852e0
 void cWeaponCorkScrew::UpdateEngineEffect()
@@ -572,7 +571,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 	Matrix mat = *this->GetMatrix();
 	int random = rand();
 	float half = 0.75f;
-	float depth = s_533728;
+	float depth = TrailDepth;
 	float step = (float) ((random & 0x1f) + 0x10) * 0.00390625f;
 	sCorkQuad* quad = m_TrailQuads;
 
