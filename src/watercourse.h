@@ -45,7 +45,12 @@ struct sInitWaterCourse : public sInitCObject {
 // One grid of the ribbon, 0x3c bytes (the object allocates one per curve segment).
 // SIZE 0x3c
 struct cWaterCourseGrid {
-	cWaterCourseGrid();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
+	// FUNCTION: LEGORACERS2 0x500d20
+	cWaterCourseGrid() : m_pVertices(0), m_pHeights(0)
+	{
+		m_Radius = 0.0f;
+		m_Built = 0;
+	}
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
 	void CentreGeometry(Vector& p_offset);                         // centre the grid on its bounds
 	// Set-up accessors (op63: were file-local in watercourse.cpp; no PS2 symbols, inlined everywhere). UNSURE-NAME

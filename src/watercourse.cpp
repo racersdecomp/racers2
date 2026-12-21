@@ -226,13 +226,6 @@ void cWaterCourse::InitialiseObject()
 	gpRenderer->FinaliseRenderGroup(*m_pGridMesh);
 }
 
-// FUNCTION: LEGORACERS2 0x500d20
-cWaterCourseGrid::cWaterCourseGrid() : m_pVertices(0), m_pHeights(0)
-{
-	m_Radius = 0.0f;
-	m_Built = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x500d40
 void cWaterCourse::ShutDownObject()
 {
