@@ -268,8 +268,6 @@ public:
 // SIZE 0x2a624
 class cPS2SoundInterface : public cSoundInterface {
 public:
-	static int FirstTime; // 0x653120 (PS2 name); not used on PC
-
 	cPS2SoundInterface(int p_unused);
 	~cPS2SoundInterface();
 

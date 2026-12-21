@@ -18,8 +18,9 @@
 
 // 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
 
-// 0x653120: nothing refers to it on PC (PS2 Sound Engine.cpp uses it).
-int cPS2SoundInterface::FirstTime = 0;
+// STAND-IN: 0x653120, nothing refers to it on PC. PS2 has it as the class static cPS2SoundInterface::FirstTime; declared
+// there it advances the $S counter of every includer and moves guards in legocar, tbweapon and legostomper (op301).
+int FirstTime = 0;
 
 // GLOBAL: LEGORACERS2 0x653124
 cSoundDevice* g_soundDriver = 0;

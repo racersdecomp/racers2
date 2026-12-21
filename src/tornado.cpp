@@ -14,14 +14,14 @@
 // of the static sound descriptions / point tables of the functions below; 0x488890 is the
 // compiler's this-adjusting thunk for slot 12 of the cMobilePhysics vtable (to 0x487e20).
 
-// UNIT-COUNT-PAD: 97 static members; match-only. They only advance the unit's $S counter (rule D35), so that the guards
-// of InitialiseObject 0x486c60 and Render 0x4882e0 sort into their original .bss places ($S84/93/98 -> $S182/191/196;
-// cPS2SoundInterface::FirstTime gives one of the 98). The real declarations are unknown (tools/header_pads.tsv).
+// UNIT-COUNT-PAD: 98 static members; match-only. They only advance the unit's $S counter (rule D35), so that the guards
+// of InitialiseObject 0x486c60 and Render 0x4882e0 sort into their original .bss places ($S84/93/98 -> $S182/191/196).
+// The real declarations are unknown; +92, +98, +152 and +158 all fit (tools/header_pads.tsv).
 #define TORNADO_COUNT_PAD7(p) static int p##0, p##1, p##2, p##3, p##4, p##5, p##6
 struct sTornadoCountPad {
 	TORNADO_COUNT_PAD7(a); TORNADO_COUNT_PAD7(b); TORNADO_COUNT_PAD7(c); TORNADO_COUNT_PAD7(d); TORNADO_COUNT_PAD7(e);
 	TORNADO_COUNT_PAD7(f); TORNADO_COUNT_PAD7(g); TORNADO_COUNT_PAD7(h); TORNADO_COUNT_PAD7(i); TORNADO_COUNT_PAD7(j);
-	TORNADO_COUNT_PAD7(k); TORNADO_COUNT_PAD7(l); TORNADO_COUNT_PAD7(m); static int n0, n1, n2, n3, n4, n5;
+	TORNADO_COUNT_PAD7(k); TORNADO_COUNT_PAD7(l); TORNADO_COUNT_PAD7(m); TORNADO_COUNT_PAD7(n);
 };
 #undef TORNADO_COUNT_PAD7
 
