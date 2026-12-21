@@ -35,8 +35,6 @@ const float cWeaponCorkScrew::m_CorkBuildTime = 4.5f;
 // GLOBAL: LEGORACERS2 0x533660
 const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
-// External linkage: pickupmanager.cpp reads the same pooled -2.0 (0x533728).
-
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
 sInitSpinner MyInitSpinnerCO = sInitSpinner(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
@@ -562,22 +560,16 @@ void cWeaponCorkScrew::InitEngineEffect()
 	}
 }
 
-// match-only: the original reads the pooled -2.0f literal here (weaponpickup's 0x490830 reads the same word), so it had no
-// named constant. A literal set after step gives the same code except that its fld comes later. Address name (D9): reccmp
-// pairs the two by it.
-static const float s_533728 = -2.0f;
-
 // FUNCTION: LEGORACERS2 0x4852e0
 void cWeaponCorkScrew::UpdateEngineEffect()
 {
 	Matrix mat = *this->GetMatrix();
-	int random = rand();
+	int random = (rand() & 0x1f) + 0x10;
 	float half = 0.75f;
-	float depth = s_533728;
-	float step = (float) ((random & 0x1f) + 0x10) * 0.00390625f;
+	float depth = -2.0f;
 	sCorkQuad* quad = m_TrailQuads;
 
-	for (int i = 8; i != 0; i--) {
+	for (int i = 0; i < 8; i++) {
 		Vector corner;
 
 		quad->m_Texture = m_TrailTextures[m_TrailFrame >> 1];
@@ -618,8 +610,8 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.z = corner.z + Pos.z;
 		quad->m_Verts[3].m_Pos = corner;
 
-		depth = depth - step;
-		half = half - 0.09f;
+		depth -= (float) random / 32.0f / 8.0f;
+		half -= 0.09f;
 		quad++;
 	}
 
