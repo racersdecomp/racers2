@@ -367,7 +367,12 @@ class Normaliser:
         self.mangled = os.path.dirname(self.bdir).replace(':', '_', 1).lower()
 
     def key_args(self, args):
-        return [t.lower().replace(self.mangled, '<WT>') if t[:3] in ('/Fo', '/Fd') else t for t in args]
+        out = [t.lower().replace(self.mangled, '<WT>') if t[:3] in ('/Fo', '/Fd') else t for t in args if t[:3] != '/Fp']
+        for t in args:   # a precompiled header (/Fp, made by tools/sdkpatch.py --pch) counts by the command that made it
+            if t[:3] == '/Fp' and os.path.exists(t[3:] + '.cmd'):
+                cmd = open(t[3:] + '.cmd', encoding='utf-8').read().lower().replace('/', '\\')
+                out.append('pch full-debug ' + cmd.replace(os.path.dirname(self.bdir).lower(), '<WT>'))
+        return out
 
     def path(self, p):
         q = os.path.normpath(p)
@@ -437,7 +442,8 @@ def parse_items(mk_rel, norm):
 
 
 def preprocess_args(args):
-    return [t for t in args if t != '-c' and not t.lower().startswith(('/fo', '/fd'))] + ['/E']
+    # without the precompiled header, so that the listing names every header
+    return [t for t in args if t != '-c' and not t.lower().startswith(('/fo', '/fd', '/fp', '/yu', '/yd'))] + ['/E']
 
 
 def includes_of(pp):

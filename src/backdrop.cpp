@@ -24,21 +24,6 @@ cSecondaryBackGroundManager::cSecondaryBackGroundManager()
 	}
 }
 
-// STAND-IN (op304): PS2 cSecondaryBackGroundManager::DisplayBackground is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cSecondaryBackGroundManager::DisplayBackground(int p_index)
-{
-	if (p_index != m_CurrBackGroundIndex) {
-		m_OldBackGroundIndex = m_CurrBackGroundIndex;
-		m_CurrBackGroundIndex = p_index;
-	}
-
-	for (int i = 0; i < 4; i++) {
-		m_pOverlays[i]->SetVisibility(p_index >= 0);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4267e0
 void cSecondaryBackGroundManager::Initialise()
 {
@@ -191,6 +176,21 @@ void cSecondaryBackGroundManager::ClearBackGround()
 		}
 	}
 	m_CurrBackGroundIndex = -1;
+}
+
+// STAND-IN (op304): PS2 cSecondaryBackGroundManager::DisplayBackground is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cSecondaryBackGroundManager::DisplayBackground(int p_index)
+{
+	if (p_index != m_CurrBackGroundIndex) {
+		m_OldBackGroundIndex = m_CurrBackGroundIndex;
+		m_CurrBackGroundIndex = p_index;
+	}
+
+	for (int i = 0; i < 4; i++) {
+		m_pOverlays[i]->SetVisibility(p_index >= 0);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x426c00

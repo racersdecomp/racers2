@@ -19,11 +19,6 @@
 const float cWeaponStealth::m_FadeDownTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533d5c
 const float cWeaponStealth::m_StealthTime = 5.0f;
-// The fade keyframes: a value and the time (in thirds of the 3 s ramp) it is reached.
-struct sStealthKey {
-	float m_value;
-	float m_time;
-};
 // GLOBAL: LEGORACERS2 0x533d60
 const sStealthKey StealthFadeTable[8] = {
 	{0.5f, 0.0f},
@@ -46,15 +41,6 @@ const float cWeaponStealth::m_FadeUpTimeInv = 1.0f / StealthFadeTable[0].m_value
 cWeaponStealth::cWeaponStealth(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_Kind = tWeaponStealth;
-}
-
-// FUNCTION: LEGORACERS2 0x48db90
-float cWeaponStealth::GetTotalWeaponEffectTime()
-{
-	float total = StealthFadeTable[0].m_value;
-	total += cWeaponStealth::m_StealthTime;
-	total += cWeaponStealth::m_FadeDownTime;
-	return total;
 }
 
 // SYNTHETIC: LEGORACERS2 0x48dbb0

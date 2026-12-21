@@ -16,6 +16,14 @@
 // followed by compiler-generated initialisers of derived constants and of a static String24
 // ("noname", 0x40a900), not reproduced.
 
+// STAND-IN (op304): PS2 cBestTimes::SetBestRaceTime is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cBestTimes::SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry)
+{
+	BestRaceTimes[p_track + p_world * 5 - 1] = p_entry;
+}
+
 // FUNCTION: LEGORACERS2 0x40a970
 void cGameManager::InitialiseGameData()
 {
@@ -368,14 +376,6 @@ void cTrackLockData::UnlockWorld(int p_id)
 void cTrackLockData::UnlockTrack(int p_world, int p_track)
 {
 	TrackLockData |= 1 << (p_world * 5 + 4 + p_track);
-}
-
-// STAND-IN (op304): PS2 cBestTimes::SetBestRaceTime is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cBestTimes::SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry)
-{
-	BestRaceTimes[p_track + p_world * 5 - 1] = p_entry;
 }
 
 // FUNCTION: LEGORACERS2 0x40b0f0

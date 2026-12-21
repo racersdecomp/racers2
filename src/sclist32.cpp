@@ -45,14 +45,6 @@ void sIdPair::SetKey(int p_key)
 	m_Key = p_key;
 }
 
-// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scZSpanList::GetZmin(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_minZ;
-}
-
 // FUNCTION: LEGORACERS2 0x5077e0
 sIdPair::sIdPair(int p_first, int p_second)
 {
@@ -64,14 +56,6 @@ sIdPair::sIdPair(int p_first, int p_second)
 
 	m_Hi = p_second;
 	m_Lo = p_first;
-}
-
-// STAND-IN (op304): PS2 scXSpanList::GetXmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scXSpanList::GetXmin(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_minX;
 }
 
 // FUNCTION: LEGORACERS2 0x507800
@@ -96,14 +80,6 @@ int sIdPair::operator==(const sIdPair& p_other)
 int sIdPair::GetLo()
 {
 	return m_Lo;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scZSpanList::GetZmax(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x5078a0
@@ -223,6 +199,22 @@ int cAxisList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
 	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
 }
 
+// STAND-IN (op304): PS2 scXSpanList::GetXmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scXSpanList::GetXmin(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_minX;
+}
+
+// STAND-IN (op304): PS2 scXSpanList::GetXmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scXSpanList::GetXmax(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_maxX;
+}
+
 // FUNCTION: LEGORACERS2 0x507c90
 float scXSpanList::GetMax(scNodePtr* p_node)
 {
@@ -265,20 +257,20 @@ int cAxisList::GetIndex(scNodePtr* p_node)
 	return ENTRY(p_node)->m_Index;
 }
 
-// STAND-IN (op304): PS2 scXSpanList::GetXmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scXSpanList::GetXmax(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_maxX;
-}
-
 // FUNCTION: LEGORACERS2 0x507d10
 scPartitionerMobile::scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list)
 	: m_X(p_list, p_pool), m_Z(p_list, p_pool), m_PairsX(p_capacity, p_list), m_PairsZ(p_capacity, p_list)
 {
 	m_pList = p_list;
 	m_pPool = p_pool;
+}
+
+// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scZSpanList::GetZmax(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d60
@@ -301,6 +293,14 @@ int ContainsValue(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** 
 	return 0;
 }
 
+// STAND-IN (op304): PS2 scXSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scXSpanList::GetInfoTag(scNodePtr* p_node)
+{
+	return ENTRY(p_node)->m_Index;
+}
+
 // FUNCTION: LEGORACERS2 0x507dc0
 int MergeMatchingValues(
 	cAtomPhysics** p_out,
@@ -321,14 +321,6 @@ int MergeMatchingValues(
 	return out - p_out;
 }
 
-// STAND-IN (op304): PS2 scXSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scXSpanList::GetInfoTag(scNodePtr* p_node)
-{
-	return ENTRY(p_node)->m_Index;
-}
-
 // FUNCTION: LEGORACERS2 0x507e10
 int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics** p_buf)
 {
@@ -337,6 +329,14 @@ int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics
 	cAtomPhysics** rest = p_buf + countX;
 	int countZ = m_Z.Query(p_box, rest, max - countX);
 	return MergeMatchingValues(p_buf, p_buf, rest, rest, rest + countZ);
+}
+
+// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scZSpanList::GetInfoTag(scNodePtr* p_node)
+{
+	return ENTRY(p_node)->m_Index;
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
@@ -359,14 +359,6 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_
 	}
 
 	return result;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scZSpanList::GetInfoTag(scNodePtr* p_node)
-{
-	return ENTRY(p_node)->m_Index;
 }
 
 // FUNCTION: LEGORACERS2 0x507ef0
@@ -459,6 +451,14 @@ void scZSpanList::Update(scNodePtr* p_node)
 			}
 		} while (ENTRY(prev)->m_minZ > ENTRY(p_node)->m_minZ);
 	}
+}
+
+// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scZSpanList::GetZmin(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_minZ;
 }
 
 // FUNCTION: LEGORACERS2 0x5081f0

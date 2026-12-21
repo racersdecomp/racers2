@@ -346,6 +346,19 @@ void cCarBuilderManager::LoadWheelModels()
 	}
 }
 
+// STAND-IN (op304): PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
+{
+	while (*p_name && *p_name != '.') {
+		*p_out++ = *p_name++;
+	}
+
+	*p_out = 0;
+	return *p_name == '.';
+}
+
 // FUNCTION: LEGORACERS2 0x467e50
 void cCarBuilderManager::DestroyWheelModels()
 {
@@ -944,33 +957,6 @@ void cCarBuilderManager::Destroy()
 	DestroyWheelModels();
 }
 
-// STAND-IN (op304): PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
-{
-	while (*p_name && *p_name != '.') {
-		*p_out++ = *p_name++;
-	}
-
-	*p_out = 0;
-	return *p_name == '.';
-}
-
-// STAND-IN (op304): PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
-{
-	if (p_world < 0 || !(m_Worlds & (1 << p_world))) {
-		*p_out = 0;
-		return 0;
-	}
-
-	sprintf(p_out, "world%d", p_world);
-	return 1;
-}
-
 // FUNCTION: LEGORACERS2 0x468f40
 void cCarBuilderManager::BuildScrollingMenu()
 {
@@ -1199,6 +1185,20 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 	p_desc.m_OffsetY = CarDisplayInfo[75];
 	p_desc.m_ChassisIndex = -1;
 	sCarBuilderIds::Clear(p_desc.m_Values);
+}
+
+// STAND-IN (op304): PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
+{
+	if (p_world < 0 || !(m_Worlds & (1 << p_world))) {
+		*p_out = 0;
+		return 0;
+	}
+
+	sprintf(p_out, "world%d", p_world);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x469590

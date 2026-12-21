@@ -50,31 +50,6 @@ cCamera::cCamera(sInitCamera* p_desc)
 	MotionSpeed = 0.0f;
 }
 
-// FUNCTION: LEGORACERS2 0x4ba100
-int cCamera::GetObjectSize()
-{
-	return sizeof(cCamera);
-}
-
-// FUNCTION: LEGORACERS2 0x4ba120
-int cCamera::GetTargetCameraMode()
-{
-	return pTarget->GetCameraMode();
-}
-
-// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
-float cCamera::GetTargetInterpolant() const
-{
-	return 0.0f;
-}
-
-// Out of line in the original: the slot points at the extern body shared with GetTargetInterpolant (D39).
-// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
-float cCamera::GetRequiredQuatInterpolant()
-{
-	return 0.0f;
-}
-
 // 0x4ba140: scalar deleting destructor (compiler-generated).
 
 // SYNTHETIC: LEGORACERS2 0x4ba140

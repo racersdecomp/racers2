@@ -180,16 +180,6 @@ void cLegoCheatDetector::StoreButtonPress(int p_key, int p_stick)
 	CheckForCheatsActivated();
 }
 
-// STAND-IN (op304): PS2 cLegoCheatDetector::ShutDown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cLegoCheatDetector::ShutDown()
-{
-	m_FirstButtonPressIndex = 0;
-	m_LastButtonPressIndex = 0;
-	m_CheatsActivated = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x417790
 void cLegoCheatDetector::CheckForCheatsActivated()
 {
@@ -309,4 +299,14 @@ notify:
 	cSoundVoice* ui = gTheGameManager.pSecondaryManager->pSounds[4]; // 0x164: a sound voice of the game flow
 	ui->StopSound();
 	ui->StartSound();
+}
+
+// STAND-IN (op304): PS2 cLegoCheatDetector::ShutDown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cLegoCheatDetector::ShutDown()
+{
+	m_FirstButtonPressIndex = 0;
+	m_LastButtonPressIndex = 0;
+	m_CheatsActivated = 0;
 }

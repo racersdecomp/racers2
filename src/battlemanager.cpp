@@ -277,6 +277,16 @@ int cBattleManager::CheckHumanRacersForButtonPress(int p_mask)
 	return gTheGameManager.pSecondaryManager->GetButtonPressed(1);
 }
 
+// STAND-IN (op304): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cBattleManager::GetLoser(cLegoRacer* p_car)
+{
+	cLegoRacer* opponent = GetOpponent(p_car);
+
+	return GetFightPosition(p_car) > GetFightPosition(opponent);
+}
+
 // FUNCTION: LEGORACERS2 0x406880
 void cBattleManager::EndBattle(int p_flag)
 {
@@ -308,16 +318,6 @@ void cBattleManager::RestartBattle()
 	EndBattle(0);
 	m_State = tBattleStateStart;
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
-}
-
-// STAND-IN (op304): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cBattleManager::GetLoser(cLegoRacer* p_car)
-{
-	cLegoRacer* opponent = GetOpponent(p_car);
-
-	return GetFightPosition(p_car) > GetFightPosition(opponent);
 }
 
 // FUNCTION: LEGORACERS2 0x406960
