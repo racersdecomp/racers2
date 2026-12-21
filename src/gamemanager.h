@@ -2,7 +2,6 @@
 #define GAMEMANAGER_H
 
 #include "controller.h"
-#include "specialglyphs.h"
 
 #include "objectlist.h"
 #include "carbuilderentry.h"

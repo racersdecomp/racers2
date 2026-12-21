@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "unk463b60.h"
+#include "minifig.h"
 
 #include "factoryrefs.h"
 #include "maths.h"
