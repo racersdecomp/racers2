@@ -17,11 +17,11 @@ void cSoundStereo::DestroyBuffer(IDirectSoundBuffer** p_buf)
 }
 
 // GLOBAL: LEGORACERS2 0x6e47f4
-static cPS2SoundInterface* s_sound;
+static cPS2SoundInterface* s_sound = 0;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e47f8
-static float s_volumeScale;
+static float s_volumeScale = 0.0f;
 
 // original hand-written asm: the dot product with the sum started from s_volumeScale (0x4f0730's three dots;
 // the pointer parameters and the result live in the caller's frame, which is why 0x4f0730 has an ebp frame).

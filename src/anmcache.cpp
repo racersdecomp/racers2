@@ -14,7 +14,7 @@
 int cAnimHandler::m_ActiveHandlers;
 
 // GLOBAL: LEGORACERS2 0x6e4e9c
-cAnimHandler* cAnimHandler::m_pHandler;
+cAnimHandler* cAnimHandler::m_pHandler = 0;
 
 // FUNCTION: LEGORACERS2 0x4f63c0
 cAnimHandler* cAnimHandler::GetHandler()

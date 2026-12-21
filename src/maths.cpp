@@ -10,7 +10,7 @@
 float g_sineTable[256];
 
 // GLOBAL: LEGORACERS2 0x5790c0
-int g_sineTableReady;
+int g_sineTableReady = 0;
 
 // FUNCTION: LEGORACERS2 0x4a4c80
 float Vector::Normalise()

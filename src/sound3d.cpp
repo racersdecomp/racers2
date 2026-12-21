@@ -285,7 +285,7 @@ int cSound3D::SetFrequency(IDirectSoundBuffer* p_buffer, int p_frequency)
 }
 
 // GLOBAL: LEGORACERS2 0x6e47e8
-static cPS2SoundInterface* s_updateManager;
+static cPS2SoundInterface* s_updateManager = 0;
 
 // The 3D voices use a steeper volume curve than the mono / stereo ones (10, not 4).
 static inline long VolumeToDb3D(float p_volume)
@@ -436,7 +436,7 @@ void cSound3D::Create3DBuffer(cSoundInstance* p_voice)
 }
 
 // GLOBAL: LEGORACERS2 0x6e47ec
-static cPS2SoundInterface* s_soundManager;
+static cPS2SoundInterface* s_soundManager = 0;
 
 // FUNCTION: LEGORACERS2 0x4f03b0
 void cSound3D::VTable0x1c()

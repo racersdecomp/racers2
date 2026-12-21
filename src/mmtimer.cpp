@@ -12,7 +12,7 @@ cMMTimer g_timer;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4e6c
-cMMTimer* g_pTimer;
+cMMTimer* g_pTimer = 0;
 
 // FUNCTION: LEGORACERS2 0x4f4a40
 int cMMTimer::Start()

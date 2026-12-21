@@ -22,7 +22,7 @@
 float cModel::MipScreenSize = 0.2f;
 
 // GLOBAL: LEGORACERS2 0x58a170
-int cModel::NoMipping;
+int cModel::NoMipping = 0;
 
 inline int cModel::IsVisible(float p_radius, const Vector* p_pos) const
 {

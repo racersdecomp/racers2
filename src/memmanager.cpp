@@ -25,7 +25,7 @@ unsigned int gHeapSize;
 sMemBlock* gpCurr;
 
 // GLOBAL: LEGORACERS2 0x578c9c
-int cMemorySystem::MemorySystemOK;
+int cMemorySystem::MemorySystemOK = 0;
 
 // FUNCTION: LEGORACERS2 0x4a3ed0
 cMemorySystem* cMemorySystem::GetMemorySys()

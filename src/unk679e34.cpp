@@ -18,7 +18,7 @@ scCollisionManager* pCollisionManager;
 ciCollisionSystem* pCollisionSystem;
 
 // GLOBAL: LEGORACERS2 0x679e38
-scPartitioner* pPartitioner;
+scPartitioner* pPartitioner = 0;
 
 // Creates the three singletons the first time one of them is needed.
 // FUNCTION: LEGORACERS2 0x4b95e0

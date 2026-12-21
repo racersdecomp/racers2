@@ -20,7 +20,7 @@
 // (0x4d6290/0x4d62a0).
 
 // GLOBAL: LEGORACERS2 0x67bafc
-cOcclusionDeterminer* cOcclusionDeterminer::pOcclusionDeter;
+cOcclusionDeterminer* cOcclusionDeterminer::pOcclusionDeter = 0;
 
 // State shared between the member functions and the grid callbacks.
 // GLOBAL: LEGORACERS2 0x67b854

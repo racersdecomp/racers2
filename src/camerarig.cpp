@@ -37,7 +37,7 @@ extern const float g_rigFadeTime = 0.4f;
 float g_rigFadePerSecond = 1.0f / g_rigFadeTime;
 
 // GLOBAL: LEGORACERS2 0x572b58
-float cScriptActor::m_Speed;
+float cScriptActor::m_Speed = 0.0f;
 
 // FUNCTION: LEGORACERS2 0x47c060
 cScriptActor::cScriptActor() : m_pOwner(0), m_Mode(0), m_NameA(), m_FaceTexturesRequired(0), m_NameB()
