@@ -26,14 +26,21 @@ runs unchanged.
 
 --nodebug: the original was linked without /debug. Every link leaves its final arguments in BUILD_DIR/liblink_cmd.json;
 this mode repeats it minus /debug and /pdb into BUILD_DIR/nodebug/LEGORacers2.exe (+ .map) when that file is missing or
-older than the normal exe. Only tools/exe_score.py reads it: reccmp, the dashboard and every gate use the /debug exe.
+older than the normal exe, then sets its PE link timestamp to the original's (stamp_link_time): this is the whole-exe
+output, byte for byte comparable with the original. reccmp, the dashboard and every gate use the /debug exe, which keeps
+the timestamp LINK wrote.
 """
 import json
 import os
 import re
 import shlex
+import struct
 import subprocess
 import sys
+
+
+# PE header TimeDateStamp of the original exe: it was linked 2001-08-13 10:20:09 UTC. LINK 6 has no option to set it.
+ORIGINAL_LINK_TIME = 0x3B77A9D9
 
 
 def rsp_tokens(path):
@@ -166,6 +173,18 @@ def save_cmd(cmd, stock):
                   indent=1)
 
 
+def stamp_link_time(exe):
+    """set the PE header TimeDateStamp of exe to ORIGINAL_LINK_TIME"""
+    with open(exe, 'r+b') as f:
+        f.seek(0x3C)                                # e_lfanew: where the "PE\\0\\0" signature is
+        pe = struct.unpack('<I', f.read(4))[0]
+        f.seek(pe)
+        if f.read(4) != b'PE\0\0':
+            raise RuntimeError('liblink.py: no PE header in ' + exe)
+        f.seek(pe + 8)                              # signature, Machine, NumberOfSections, then TimeDateStamp
+        f.write(struct.pack('<I', ORIGINAL_LINK_TIME))
+
+
 def link_nodebug(bdir):
     """-> path of the exe linked without /debug (relinked when stale); None when bdir has no saved link command"""
     saved, exe = os.path.join(bdir, 'liblink_cmd.json'), os.path.join(bdir, 'LEGORacers2.exe')
@@ -173,6 +192,7 @@ def link_nodebug(bdir):
     if not os.path.exists(saved) or not os.path.exists(exe):
         return None
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(exe):
+        stamp_link_time(out)
         return out
     c = json.load(open(saved))
     drop = re.compile(r'(?i)[/-](debug|pdb|out|implib|map)(:|$)')
@@ -184,6 +204,7 @@ def link_nodebug(bdir):
                        capture_output=True, text=True, errors='replace')
     if r.returncode:
         raise RuntimeError('liblink.py: link without /debug failed\n' + r.stdout[-1500:] + r.stderr[-500:])
+    stamp_link_time(out)
     return out
 
 
