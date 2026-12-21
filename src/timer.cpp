@@ -4,6 +4,12 @@
 
 #include <windows.h>
 
+// match-only GUARD-PAD (rules D35, D37): 3 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02;
+};
+
 #pragma comment(lib, "winmm.lib")
 
 // 0x4b2940 (jmp thunk) / 0x4b2950: compiler-generated dynamic initialiser of this unit's copy of
