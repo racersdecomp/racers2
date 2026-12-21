@@ -28,7 +28,7 @@ Conventions:
   work); fix nothing inside it.
 - Data and config files next to the tools are listed at the end.
 
-**Disc to identical exe, one command:** `python tools/build.py <game .iso | disc drive | LEGO Racers 2.exe>` (cmd, PowerShell or Git Bash).
+**Disc to identical exe, one command** (`build.py`): `python tools/build.py <game .iso | disc drive | LEGO Racers 2.exe>` (cmd, PowerShell or Git Bash).
 
 ## CORE
 
