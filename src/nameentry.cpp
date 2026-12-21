@@ -79,6 +79,17 @@ cNameEntry::cNameEntry()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cNameEntry::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cNameEntry::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x424430
 void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wrap)
 {
@@ -851,15 +862,4 @@ void cNameEntry::FindMenuItemBounds()
 			}
 		}
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cNameEntry::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cNameEntry::Initialise(cFont* p_font)
-{
-	pFont = p_font;
 }

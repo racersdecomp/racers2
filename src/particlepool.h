@@ -17,7 +17,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cParticleManager() : cObject(tGeneralM2, 0, 0), m_Count(0), m_pPool(0) {}
-	void FUN_00479030(); // empty on PC (FOLDED; ForceEngineObjectLinking calls it)
 
 	void InitialiseObject();                 // vtable+0x10
 	int UpdateObject(float p_time);        // VTable0x18: vtable+0x18

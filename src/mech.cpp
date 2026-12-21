@@ -281,6 +281,22 @@ void cLegoMechRacer::ModeRunning(float p_time)
 	}
 }
 
+// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::ModeJumping(float)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::StopPlayerMoving(int p_flag)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoMechRacer::KillPlayerMotion()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x446620
 void cLegoMechRacer::InitModeJumping()
 {
@@ -291,6 +307,11 @@ void cLegoMechRacer::InitModeJumping()
 void cLegoMechRacer::SetIgnorePlayerInputs(int p_flag)
 {
 	SetIgnoreControllerInputs(p_flag);
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::TurboBoost(float p_a)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
@@ -415,25 +436,4 @@ void cLegoMechRacer::ShutdownFootsteps()
 	sound->SfxRemoveSound(steps->m_Voices[2]);
 	sound->SfxRemoveSound(steps->m_Voices[1]);
 	sound->SfxRemoveSound(steps->m_Voices[0]);
-}
-
-// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cLegoMechRacer::ModeJumping(float)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cLegoMechRacer::TurboBoost(float p_a)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cLegoMechRacer::StopPlayerMoving(int p_flag)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoMechRacer::KillPlayerMotion()
-{
 }

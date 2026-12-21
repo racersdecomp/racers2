@@ -40,6 +40,13 @@ void cLegoWeapon::InitialiseObject()
 	SleepWeaponCollision();
 }
 
+// the original shares one thunk (0x451be0) with cThePits and cWeaponSensor
+// FUNCTION: LEGORACERS2 0x451be0 FOLDED
+void cLegoWeapon::ShutDownObject()
+{
+	cGeneralMobile::ShutDownObject();
+}
+
 // FUNCTION: LEGORACERS2 0x481450
 void cLegoWeapon::SleepWeaponCollision()
 {
@@ -54,13 +61,6 @@ void cLegoWeapon::WakeWeaponCollision()
 	if (pCollObject) {
 		cCollisionSystem::EnableCollisions(GetCollisionObject());
 	}
-}
-
-// the original shares one thunk (0x451be0) with cThePits and cWeaponSensor
-// FUNCTION: LEGORACERS2 0x451be0 FOLDED
-void cLegoWeapon::ShutDownObject()
-{
-	cGeneralMobile::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x481470
@@ -96,6 +96,12 @@ void cLegoWeapon::SelectWeapon()
 	m_State = tWeaponStateReady;
 }
 
+// Empty: used by the weapons that do not override it, and called by cWeaponBloodhound::UseWeapon.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoWeapon::UseWeapon()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x481500
 void cLegoWeapon::DeactivateWeapon()
 {
@@ -126,10 +132,4 @@ void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 		m_pOwnerRacer = (cLegoRacer*) p_a;
 		gTheGameManager.pWeaponsManager->GiveRacerStolenWeapon(this, (cLegoRacer*) p_a);
 	}
-}
-
-// Empty: used by the weapons that do not override it, and called by cWeaponBloodhound::UseWeapon.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoWeapon::UseWeapon()
-{
 }

@@ -39,6 +39,7 @@ struct sInitBoulderSpitter : public sInitCObject {
 class cBoulderSpitter : public cObject {
 public:
 	void Render() {}
+	virtual int ReInitialisable() { return 1; } // PS2 overrides it here with cObject's own answer; slot 5: 0x403920
 	cBoulderSpitter(sInitBoulderSpitter* p_desc); // 0x46f740
 
 	void InitialiseObject();

@@ -157,6 +157,14 @@ void cWeaponIcespikes::ShutDownObject()
 	gpRenderer->UnloadTexture(m_TextureHandle, 1);
 }
 
+// Identical to cWeaponOilslick::ActivateWeapon; the vtables share one copy.
+// FUNCTION: LEGORACERS2 0x488b00 FOLDED
+void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
+{
+	cLegoWeapon::ActivateWeapon(p_a);
+	m_State = tWeaponStateReady;
+}
+
 // FUNCTION: LEGORACERS2 0x485fb0
 void cWeaponIcespikes::UseWeapon()
 {
@@ -433,14 +441,6 @@ int cWeaponIcespikes::PreventCollisionImpulse(cCollisionInfo* p_contact)
 int cWeaponIcespikes::UpdatePhysics()
 {
 	return 1;
-}
-
-// Identical to cWeaponOilslick::ActivateWeapon; the vtables share one copy.
-// FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
-{
-	cLegoWeapon::ActivateWeapon(p_a);
-	m_State = tWeaponStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x473140 FOLDED

@@ -54,6 +54,12 @@ cMiniFigSelect::cMiniFigSelect()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cMiniFigSelect::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
 // FUNCTION: LEGORACERS2 0x42c4b0
 void cMiniFigSelect::ShutDown()
 {
@@ -332,10 +338,4 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 			m_pCamera->CameraIsActive = 0;
 		}
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cMiniFigSelect::Initialise(cFont* p_font)
-{
-	pFont = p_font;
 }

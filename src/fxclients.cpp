@@ -73,6 +73,13 @@ void cExplosionFireball::Render()
 	}
 }
 
+// Out of line in the original: the slot points at the extern body shared with cExplosionHotFragments (D39).
+// FUNCTION: LEGORACERS2 0x4718c0 FOLDED
+void cExplosionFireball::Shutdown()
+{
+	Reinitialise();
+}
+
 // FUNCTION: LEGORACERS2 0x4712c0
 void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_frames, int p_tex)
 {
@@ -248,13 +255,6 @@ void cExplosionHotFragments::Shutdown()
 	Reinitialise();
 }
 
-// Out of line in the original: the slot points at the extern body shared with cExplosionHotFragments (D39).
-// FUNCTION: LEGORACERS2 0x4718c0 FOLDED
-void cExplosionFireball::Shutdown()
-{
-	Reinitialise();
-}
-
 // FUNCTION: LEGORACERS2 0x4718d0
 void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
 {
@@ -417,6 +417,11 @@ void cExplosionBlastRing::Render()
 		int key = gpRenderer->GetZOrder(&quad->m_V[0].m_Pos);
 		gpRenderer->Caches[0]->Add(tPolygon, 0, quad, key);
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionBlastRing::Shutdown()
+{
 }
 
 // The zero colour as a packed value: one by-value temporary per use (the orig builds it twice, in p_a's slot).
@@ -967,8 +972,3 @@ int cExplosionSparks::Update() { return 0; }
 void cExplosionSparks::Render() {}
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cExplosionSparks::Shutdown() {}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cExplosionBlastRing::Shutdown()
-{
-}

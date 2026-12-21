@@ -230,6 +230,19 @@ void cBodypartManager::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cBodypartManager::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}
+
+// Out of line in the original: the slots point at the extern fold groups (D39).
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cBodypartManager::UpdateObject(float p_time)
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x44d870
 const sFileName* cBodypartManager::GetHeadModelName(int p_index, int p_kind)
 {
@@ -503,17 +516,4 @@ void cBodypartManager::TrashAllTheThingsThatNeedTrashing()
 		CacheTorso(i, tRaceHuman, 0);
 	}
 	ClearHeadCache();
-}
-
-// Out of line in the original: the slots point at the extern fold groups (D39).
-// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int cBodypartManager::UpdateObject(float p_time)
-{
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
-void cBodypartManager::ShutDownObject()
-{
-	cObject::ShutDownObject();
 }

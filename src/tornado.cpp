@@ -188,6 +188,12 @@ void cWeaponNemesis::ShutDownObject()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x48e020 FOLDED
+void cWeaponNemesis::ActivateWeapon(cLegoRacer* p_a)
+{
+	cWeapon::ActivateWeapon(p_a);
+}
+
 // FUNCTION: LEGORACERS2 0x487730
 void cWeaponNemesis::UseWeapon()
 {
@@ -554,10 +560,4 @@ void cWeaponNemesis::Render()
 			view->Caches[0]->Add(tPolygon, 0, quad, 100);
 		}
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponNemesis::ActivateWeapon(cLegoRacer* p_a)
-{
-	cWeapon::ActivateWeapon(p_a);
 }

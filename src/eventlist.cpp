@@ -182,6 +182,12 @@ found:
 	return event->m_Time;
 }
 
+// Called for a keyword the parser does not expect; empty, and shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cEventList::Barf()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x47d100
 void cEventList::KeywordActor()
 {
@@ -617,10 +623,4 @@ void cEventList::KeywordSparkyMenu()
 	desc.m_Time = cEventList::m_TimeStamp;
 	desc.m_pList = this;
 	__NewEvent(new cSparkyMenuEvent(desc));
-}
-
-// Called for a keyword the parser does not expect; empty, and shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cEventList::Barf()
-{
 }

@@ -106,6 +106,12 @@ void cSpline::InitialiseObject()
 	m_CacheSegment = -1;
 }
 
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cSpline::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}
+
 // SYNTHETIC: LEGORACERS2 0x4d0e70
 // cSpline::`scalar deleting destructor'
 
@@ -875,10 +881,4 @@ void cSpline::MakeModel(cModel* p_model)
 	}
 
 	p_model->FUN_inline_SetRadius(cModel::MAX_RADIUS);
-}
-
-// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
-void cSpline::ShutDownObject()
-{
-	cObject::ShutDownObject();
 }

@@ -10,6 +10,7 @@
 class cLegoTerrain : public cTerrain {
 public:
 	cLegoTerrain(sInitTerrain2* p_desc); // the cTerrain2 description (PS2 pair unknown)
+	virtual int ReInitialisable() { return 1; } // PS2 overrides it here with cObject's own answer; slot 5: 0x403920
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG

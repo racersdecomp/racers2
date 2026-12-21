@@ -423,10 +423,6 @@ public:
 
 	cEffectsManager* GetEffectsManager(); // returns m_pEffectsManager. UNSURE-NAME
 
-	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
-	// It is annotated as cSecondaryEffectsManager::Render, so call that copy.
-	void FUN_00479030();
-
 	void InitialiseGameData();  // reset the whole manager
 	void InitialiseRaceData();  // reset the race state
 	void InitialiseInitRaceData();  // set up the eight default players in the data at 0x53e3c0 (ignores this)

@@ -178,6 +178,12 @@ void cObject::UnlinkFromParent(int p_flag)
 	}
 }
 
+// Empty: ForceGameObjectLinking and ForceEngineObjectLinking call it on one object each (the PS2 build's calls name it).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cObject::DontUnlinkMe()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4a30e0
 void cObject::LinkToOcclusion(cOcclusionDeterminer* p_a)
 {

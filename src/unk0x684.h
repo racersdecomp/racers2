@@ -33,8 +33,8 @@ struct sCamShake {
 // SIZE 0x684
 class cEffectCameraShaker {
 public:
-	void Initialise(); // PS2 name (no PC body; return type not attested)
-	void Shutdown(); // PS2 name (no PC body; return type not attested)
+	void Initialise(); // empty (FOLDED 0x479030)
+	void Shutdown(); // empty (FOLDED 0x479030)
 	cEffectCameraShaker() : m_Count(0) {}
 
 	void Update(float p_time); // update (not decompiled)
@@ -42,11 +42,6 @@ public:
 	void MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, cLegoRacer* p_d);
 	sCamShake* GetNextShake();   // allocate an entry, NULL when full
 	void StopAShake(int p_index);  // remove an entry (the last one takes its place)
-
-	// Init and shut down: both 0x479030, the shared bare ret (annotated as
-	// cSecondaryEffectsManager::Render), so they call that copy (effectsmanager.cpp).
-	void FUN_00479030a() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
-	void FUN_00479030b() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
 
 	sCamShake m_Items[32]; // 0x000
 	int m_Count;               // 0x680

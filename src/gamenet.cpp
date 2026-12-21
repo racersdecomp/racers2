@@ -63,6 +63,18 @@ cNetworkControl::cNetworkControl(sInitNetworkControl* p_desc)
 	m_State = 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cNetworkControl::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}
+
+// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
+void cNetworkControl::InitialiseObject()
+{
+	cObject::InitialiseObject();
+}
+
 // 0x493680 cNetworkControl::VTable0x50 is in-class (header).
 
 // FUNCTION: LEGORACERS2 0x4936d0
@@ -819,15 +831,3 @@ void cNetworkControl::IQuiteEnjoyedThatSoLetsDoItAgain()
 
 // SYNTHETIC: LEGORACERS2 0x493690
 // cNetworkControl::`scalar deleting destructor'
-
-// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
-void cNetworkControl::ShutDownObject()
-{
-	cObject::ShutDownObject();
-}
-
-// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
-void cNetworkControl::InitialiseObject()
-{
-	cObject::InitialiseObject();
-}

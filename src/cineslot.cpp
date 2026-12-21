@@ -79,6 +79,14 @@ cCinematicOperator::cCinematicOperator() : m_pCamera(0), m_unk0x08(0)
 	m_TargetForward.z = 1.0f;
 }
 
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// The shared empty function 0x479030 (entries of InitFuncs).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cCinematicOperator::InitShotNULL()
+{
+}
+
 // Behaviour tables indexed by the entry's mode (0x1c) and field of view mode (0x24).
 typedef void (cCinematicOperator::*tCineInit)();
 typedef int (cCinematicOperator::*tCineUpdate)(float);
@@ -91,7 +99,7 @@ const tCineInit InitFuncs[10] = { &cCinematicOperator::InitShotNULL, &cCinematic
 // GLOBAL: LEGORACERS2 0x532508
 const tCineUpdate UpdateFuncs[10] = { &cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotFixedStatic, &cCinematicOperator::UpdateShotFixedObject,
 	&cCinematicOperator::UpdateShotFixedPath, &cCinematicOperator::UpdateShotObjectStatic, &cCinematicOperator::UpdateShotObjectObject, &cCinematicOperator::UpdateShotObjectPath,
-	&cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotPathObject, &cCinematicOperator::UpdateShotPathPath };
+	&cCinematicOperator::UpdateShotPathStatic, &cCinematicOperator::UpdateShotPathObject, &cCinematicOperator::UpdateShotPathPath };
 // GLOBAL: LEGORACERS2 0x532530
 const tCineFov ZoomFuncs[9] = { &cCinematicOperator::NoZoom, &cCinematicOperator::DefaultZoom, &cCinematicOperator::ZoomInHold,
 	&cCinematicOperator::ZoomIn, &cCinematicOperator::HoldZoomOut, &cCinematicOperator::ZoomOut, &cCinematicOperator::FixedValueZoom,
@@ -307,6 +315,13 @@ float cCinematicOperator::FixedValueZoom(float p_unused)
 	return m_Entry.m_ZoomValue;
 }
 
+// Folded with UpdateShotPathStatic (the copy the link kept, PS2 source order).
+// FUNCTION: LEGORACERS2 0x45d270 FOLDED
+int cCinematicOperator::UpdateShotNULL(float p_dt)
+{
+	return tShotMustChange;
+}
+
 // FUNCTION: LEGORACERS2 0x45cdc0
 int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 {
@@ -405,7 +420,7 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d270
-int cCinematicOperator::UpdateShotNULL(float p_dt)
+int cCinematicOperator::UpdateShotPathStatic(float p_dt)
 {
 	return tShotMustChange;
 }
@@ -571,12 +586,4 @@ int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 		return hit.m_Objects[0] != m_Entry.m_pFollowTarget;
 	}
 	return 0;
-}
-
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// The shared empty function 0x479030 (entries of InitFuncs).
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cCinematicOperator::InitShotNULL()
-{
 }

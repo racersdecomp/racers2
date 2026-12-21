@@ -22,6 +22,16 @@ struct sShakerVec : Vector {
 	float LengthSqZyx() const { return (z * z + y * y) + x * x; }
 };
 
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cEffectCameraShaker::Initialise()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cEffectCameraShaker::Shutdown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x46fb50
 void cEffectCameraShaker::Update(float p_time)
 {

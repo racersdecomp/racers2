@@ -24,13 +24,6 @@ const float cWeaponOilslick::m_SplatSize = 3.5f;
 float cWeaponOilslick::m_SplatSizeSQ = cWeaponOilslick::m_SplatSize * cWeaponOilslick::m_SplatSize;
 
 
-// Same code as cWeaponIcespikes::ShutDownObject, which the original's vtable shares.
-// FUNCTION: LEGORACERS2 0x485f90 FOLDED
-void cWeaponOilslick::ShutDownObject()
-{
-	cLegoWeapon::ShutDownObject();
-	gpRenderer->UnloadTexture(m_Texture, 1);
-}
 // FUNCTION: LEGORACERS2 0x488970
 cWeaponOilslick::cWeaponOilslick(sInitLegoWeapon* p_desc)
 	: cLegoWeapon(p_desc)
@@ -69,6 +62,14 @@ void cWeaponOilslick::InitialiseObject()
 	GetControl().SetUpdateSleep(1);
 
 	GetControl().SetPhysicsSleep(1);
+}
+
+// Same code as cWeaponIcespikes::ShutDownObject, which the original's vtable shares.
+// FUNCTION: LEGORACERS2 0x485f90 FOLDED
+void cWeaponOilslick::ShutDownObject()
+{
+	cLegoWeapon::ShutDownObject();
+	gpRenderer->UnloadTexture(m_Texture, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED

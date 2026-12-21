@@ -807,6 +807,12 @@ cMenuBoxManager::cMenuBoxManager()
 	memset(pMenuBoxes, 0, sizeof(pMenuBoxes));
 }
 
+// PS2 out-of-line dtor; empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cMenuBoxManager::~cMenuBoxManager()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x419410
 void cMenuBoxManager::Initialise()
 {
@@ -941,10 +947,4 @@ void cMenuBoxManager::SwitchOnOff(int p_enable)
 			box++;
 		}
 	}
-}
-
-// PS2 out-of-line dtor; empty on PC, ICF-folded into the shared ret 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cMenuBoxManager::~cMenuBoxManager()
-{
 }

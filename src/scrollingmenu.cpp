@@ -142,6 +142,11 @@ cStaticOverlayManager::cStaticOverlayManager()
 {
 }
 
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cStaticOverlayManager::~cStaticOverlayManager()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x460690
 void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 {
@@ -1684,6 +1689,11 @@ cScrollingTextString::cScrollingTextString()
 	m_Scale = 1.0f;
 }
 
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cScrollingTextString::~cScrollingTextString()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x463880
 void cScrollingTextString::Initialise()
 {
@@ -1791,14 +1801,4 @@ void cScrollingTextString::Update(float p_dt)
 	delta[0] = cScrollingTextString::TEXT_SCROLL_SPEED * p_dt;
 	delta[1] = 0.0f;
 	MovePosition((const sPoint*) delta);
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cStaticOverlayManager::~cStaticOverlayManager()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cScrollingTextString::~cScrollingTextString()
-{
 }

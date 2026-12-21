@@ -27,6 +27,15 @@ void cGeneralStatic::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
+// Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
+// cGeneralMobile::ShutDownObject (0x4bcef0, generalmobile.cpp), so it is not annotated here.
+// FUNCTION: LEGORACERS2 0x4bcef0 FOLDED
+void cGeneralStatic::ShutDownObject()
+{
+	cObject::ShutDownObject();
+	pRenderObject->ShutDown();
+}
+
 // Slot 1 of both factories (the original shares this one body between the two vtables).
 // VTABLE: LEGORACERS2 0x53533c
 class cRegisterGenStatic : public cObjectFactory {
@@ -62,13 +71,4 @@ cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)
 	((sInitGeneralStatic*) p_desc)->State.SetUpdateSleep(1);
 
 	return new cGeneralStatic(9, (sInitGeneralStatic*) p_desc);
-}
-
-// Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
-// cGeneralMobile::ShutDownObject (0x4bcef0, generalmobile.cpp), so it is not annotated here.
-// FUNCTION: LEGORACERS2 0x4bcef0 FOLDED
-void cGeneralStatic::ShutDownObject()
-{
-	cObject::ShutDownObject();
-	pRenderObject->ShutDown();
 }

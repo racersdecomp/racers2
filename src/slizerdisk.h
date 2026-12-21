@@ -53,6 +53,7 @@ public:
 	virtual int UpdatePhysics(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int PreparePhysics() { return 0; }
+	int UpdateObject(float) { return 0; } // PS2 overrides it here; slot 6: 0x403900
 	void Render() {}
 	cWeaponSensor();
 	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // cMobilePhysics slot 0x34 only: MSVC enters it with this = the cMobilePhysics base (+0x58)

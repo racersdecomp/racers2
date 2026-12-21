@@ -35,7 +35,7 @@
 // FUNCTION: LEGORACERS2 0x4e7080
 void ForceEngineObjectLinking()
 {
-	gParticleManager.FUN_00479030();
+	gParticleManager.DontUnlinkMe();
 	pRegisterLayerManager->GetVersionNum();
 	pRegisterSpinner->GetVersionNum();
 	pRegisterSpline->GetVersionNum();

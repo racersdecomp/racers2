@@ -53,6 +53,13 @@ cBattleManager::~cBattleManager()
 {
 }
 
+// Out of line in the original: the slot points at the shared extern thunk group (D39).
+// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
+void cBattleManager::InitialiseObject()
+{
+	cObject::InitialiseObject();
+}
+
 // FUNCTION: LEGORACERS2 0x4060b0
 int cBattleManager::UpdateObject(float p_dt)
 {
@@ -343,11 +350,4 @@ int cBattleManager::GetFightPosition(cLegoRacer* p_car)
 	}
 
 	return 0;
-}
-
-// Out of line in the original: the slot points at the shared extern thunk group (D39).
-// FUNCTION: LEGORACERS2 0x43a3c0 FOLDED
-void cBattleManager::InitialiseObject()
-{
-	cObject::InitialiseObject();
 }

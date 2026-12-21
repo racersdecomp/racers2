@@ -989,6 +989,12 @@ void cLegoMiniFig::ModeInitNoAnimation()
 	cCollisionSystem::DisableCollisions(m_pBody->GetCollisionObject());
 }
 
+// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMiniFig::ModeNoAnimation(float)
+{
+}
+
 // FUNCTION: LEGORACERS2 0x450c30
 void cLegoMiniFig::ModeInitStanding()
 {
@@ -1360,10 +1366,4 @@ void cLegoSkeleton::ProcessMessage(String24& p_name, void* p_value_arg)
 	else if (p_name == LRMSG_HitBonusVortex) {
 		m_pMiniFig->m_pRacer->ProcessMessage(LRMSG_HitBonusVortex, p_value);
 	}
-}
-
-// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cLegoMiniFig::ModeNoAnimation(float)
-{
 }

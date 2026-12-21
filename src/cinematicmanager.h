@@ -8,7 +8,7 @@ class cCinematicSpline;
 
 // sCinematicShot::m_kind: the shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at
 // target (static / object / path). The values index UpdateFuncs (PS2 UpdateShot<Source><Target>; 0 is
-// UpdateShotNULL); 7 (PathStatic) has no PC body and is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME
+// UpdateShotNULL); 7 (PathStatic) is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME
 enum eShotKind {
 	tShotNone = 0,
 	tShotFixedStatic,
@@ -163,6 +163,7 @@ public:
 	int UpdateShotObjectObject(float p_dt);
 	int UpdateShotObjectPath(float p_dt);
 	int UpdateShotNULL(float p_dt);
+	int UpdateShotPathStatic(float p_dt);
 	int UpdateShotPathObject(float p_dt);
 	int UpdateShotPathPath(float p_dt);
 	float GetBoundingRadius(const cAtomPhysics* p_target);

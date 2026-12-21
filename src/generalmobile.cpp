@@ -10,17 +10,30 @@
 // of the checkpoint unit's deleting destructor.
 
 
-// Empty: the linker shares it with the other empty functions (0x479030).
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cGeneralMobileReplayChecker::~cGeneralMobileReplayChecker()
-{
-}
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cGeneralMobileReplayChecker::cGeneralMobileReplayChecker()
 {
 	SetMobileReplayCheckerMode(0);
 	m_unk0x04 = 0;
 	m_unk0x10 = 0;
+}
+
+// Empty: the linker shares it with the other empty functions (0x479030).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cGeneralMobileReplayChecker::~cGeneralMobileReplayChecker()
+{
+}
+
+// Empty on PC; the linker shared the body with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cGeneralMobileReplayChecker::SetMobileReplayCheckerMode(int)
+{
+}
+
+// Empty on PC; shares the `ret 8` body kept in the weapon pickup unit.
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cGeneralMobileReplayChecker::DoMobileReplayCheck(int, int)
+{
 }
 
 // STAND-IN (op313): constants of this unit that nothing reads; the code that did was discarded (the replay checker is
@@ -108,15 +121,3 @@ cRegisterGenMobile gRegisterGenMobile = cRegisterGenMobile("cGeneralMobile");
 
 // GLOBAL: LEGORACERS2 0x54a430
 cObjectFactory* pRegisterGenMobile = &gRegisterGenMobile;
-
-// Empty on PC; the linker shared the body with the other empty `ret 4` functions.
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cGeneralMobileReplayChecker::SetMobileReplayCheckerMode(int)
-{
-}
-
-// Empty on PC; shares the `ret 8` body kept in the weapon pickup unit.
-// FUNCTION: LEGORACERS2 0x489970 FOLDED
-void cGeneralMobileReplayChecker::DoMobileReplayCheck(int, int)
-{
-}

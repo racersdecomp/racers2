@@ -1016,6 +1016,22 @@ void cRaceManager::QuitRaceToBonus(int p_bonus)
 	gTheGameManager.m_NextWorld = world;
 }
 
+// PS2 cRaceManager::CheckHumanRacersForButtonPress: the same body as cBattleManager's, so the link shares it.
+// FUNCTION: LEGORACERS2 0x406810 FOLDED
+int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
+{
+	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
+		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman) {
+			cControlData* input = gpRaceData->m_pRacer[i]->GetControlData(1);
+			if (p_mask & ((input->m_Buttons[0] << 8) | input->m_Buttons[1])) {
+				return 1;
+			}
+		}
+	}
+
+	return gTheGameManager.pSecondaryManager->GetButtonPressed(1);
+}
+
 // FUNCTION: LEGORACERS2 0x40e9c0
 cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
@@ -1087,20 +1103,4 @@ void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrr
 void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
 	m_pStartOfRace->m_pLights->RemoveStartSounds();
-}
-
-// PS2 cRaceManager::CheckHumanRacersForButtonPress: the same body as cBattleManager's, so the link shares it.
-// FUNCTION: LEGORACERS2 0x406810 FOLDED
-int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
-{
-	for (int i = 0; i < gpRaceData->NumberOfRacers; i++) {
-		if (gpRaceData->RacerData[i].ControlType == tRacerControlHuman) {
-			cControlData* input = gpRaceData->m_pRacer[i]->GetControlData(1);
-			if (p_mask & ((input->m_Buttons[0] << 8) | input->m_Buttons[1])) {
-				return 1;
-			}
-		}
-	}
-
-	return gTheGameManager.pSecondaryManager->GetButtonPressed(1);
 }

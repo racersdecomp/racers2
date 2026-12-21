@@ -42,6 +42,11 @@ void cLeagueTracks::Initialise(cFont* p_font)
 	pFont = p_font;
 }
 
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLeagueTracks::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x416b90
 void cLeagueTracks::Begin(int p_a, const sPoint& p_pos, int p_b)
 {
@@ -374,9 +379,4 @@ void cLeagueTracks::SetNewPosition(const sPoint& p_pos)
 	}
 	SetTrackStrings();
 	FindMenuItemBounds();
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLeagueTracks::ShutDown()
-{
 }

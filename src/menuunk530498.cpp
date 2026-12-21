@@ -30,6 +30,17 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cPostRaceInfo::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cPostRaceInfo::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x426460
 void cPostRaceInfo::Begin(int p_id, const sPoint& p_pos)
 {
@@ -152,15 +163,4 @@ void cPostRaceInfo::FindMenuItemBounds()
 		text++;
 		i--;
 	} while (i);
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cPostRaceInfo::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cPostRaceInfo::Initialise(cFont* p_font)
-{
-	pFont = p_font;
 }

@@ -102,6 +102,12 @@ void cThrusterMobile::ShutDownObject()
 	delete m_pSteamPoint01;
 }
 
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cThrusterMobile::UpdateObject(float p_time)
+{
+	return 0;
+}
+
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
 // average of its vertices in p_out (0 when there is no such mesh).
 // FUNCTION: LEGORACERS2 0x452110
@@ -177,9 +183,3 @@ cRegisterThrusterMobile theThrusterMobileRegistration;
 
 // GLOBAL: LEGORACERS2 0x543518
 cObjectFactory* pRegisterThrusterMobile = &theThrusterMobileRegistration;
-
-// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int cThrusterMobile::UpdateObject(float p_time)
-{
-	return 0;
-}

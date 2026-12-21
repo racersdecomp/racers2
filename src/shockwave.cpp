@@ -116,6 +116,13 @@ void cWeaponShockwave::ShutDownObject()
 	m_Sparks.Shutdown();
 }
 
+// Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
+// FUNCTION: LEGORACERS2 0x48e020 FOLDED
+void cWeaponShockwave::ActivateWeapon(cLegoRacer* p_a)
+{
+	cWeapon::ActivateWeapon(p_a);
+}
+
 // FUNCTION: LEGORACERS2 0x48a260
 void cWeaponShockwave::UseWeapon()
 {
@@ -574,11 +581,4 @@ void cShockwaveParticles::Shutdown()
 	}
 
 	m_Count = 0;
-}
-
-// Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
-// FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponShockwave::ActivateWeapon(cLegoRacer* p_a)
-{
-	cWeapon::ActivateWeapon(p_a);
 }

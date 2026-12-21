@@ -83,6 +83,12 @@ void cSpinner::InitialiseObject()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cSpinner::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}
+
 // FUNCTION: LEGORACERS2 0x4d7680
 int cSpinner::UpdateObject(float p_dt)
 {
@@ -136,10 +142,3 @@ cRegisterSpinner gRegisterSpinner;
 
 // GLOBAL: LEGORACERS2 0x54accc
 cObjectFactory* pRegisterSpinner = &gRegisterSpinner;
-
-
-// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
-void cSpinner::ShutDownObject()
-{
-	cObject::ShutDownObject();
-}

@@ -20,6 +20,19 @@ cCinematicGameInterfaceLR2::cCinematicGameInterfaceLR2()
 {
 }
 
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// Slots 1 and 2: the shared empty function 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cCinematicGameInterfaceLR2::InitGameInterface()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cCinematicGameInterfaceLR2::ShutdownGameInterface()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x45c360
 int cCinematicGameInterfaceLR2::GetNumViewports()
 {
@@ -62,16 +75,3 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, sCinemati
 
 // SYNTHETIC: LEGORACERS2 0x45c340
 // cCinematicGameInterface::`scalar deleting destructor'
-
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// Slots 1 and 2: the shared empty function 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cCinematicGameInterfaceLR2::InitGameInterface()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cCinematicGameInterfaceLR2::ShutdownGameInterface()
-{
-}

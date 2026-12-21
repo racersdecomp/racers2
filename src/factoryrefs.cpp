@@ -39,7 +39,7 @@
 // FUNCTION: LEGORACERS2 0x49a490
 void ForceGameObjectLinking()
 {
-	gTheGameManager.FUN_00479030();
+	gTheGameManager.DontUnlinkMe();
 	pCarAIObj->GetVersionNum();
 	pBonusAIObj->GetVersionNum();
 	pRegisterMapMarker->GetVersionNum();

@@ -93,6 +93,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4bbb00
 	virtual int GetObjectSize() { return sizeof(*this); }
 
+	virtual int ReInitialisable() { return 1; } // PS2 overrides it here with cObject's own answer; slot 5: 0x403920
 	void InitialiseObject();
 	void ShutDownObject();
 

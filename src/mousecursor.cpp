@@ -24,6 +24,18 @@ const sPoint CursorOverlaySize(25.0f / 512.0f, 1.0f / 12.0f);
 // GLOBAL: LEGORACERS2 0x5619d0
 const sPoint CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 
+// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cMouseControl::Initialise()
+{
+}
+
+// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cMouseControl::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()
 {
@@ -126,16 +138,4 @@ int cMouseControl::IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const
 	p_sprite->GetOverlayBounds(min, max);
 	GetCursorPosition(pos);
 	return min.m_X <= pos.m_X && max.m_X >= pos.m_X && min.m_Y <= pos.m_Y && max.m_Y >= pos.m_Y;
-}
-
-// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cMouseControl::Initialise()
-{
-}
-
-// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cMouseControl::ShutDown()
-{
 }

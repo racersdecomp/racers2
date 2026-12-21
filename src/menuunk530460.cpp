@@ -65,6 +65,17 @@ cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 	m_pSprite = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cLobbyDetailsDisplay::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLobbyDetailsDisplay::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x425900
 void cLobbyDetailsDisplay::Begin(int p_id, const sPoint& p_pos, eLobbyDetailsMode p_state)
 {
@@ -390,15 +401,4 @@ void cLobbyDetailsDisplay::FindMenuItemBounds()
 		FindRaceDetailsTabBounds(MenuItemTabBoundMin, MenuItemTabBoundMax);
 		break;
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLobbyDetailsDisplay::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cLobbyDetailsDisplay::Initialise(cFont* p_font)
-{
-	pFont = p_font;
 }

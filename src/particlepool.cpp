@@ -156,9 +156,3 @@ void cParticleManager::FreeParticle(cParticle* p_node)
 		m_pFree = link;
 	}
 }
-
-// Empty on PC; ForceEngineObjectLinking (enginefactoryrefs.cpp) calls it on the pool.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cParticleManager::FUN_00479030()
-{
-}

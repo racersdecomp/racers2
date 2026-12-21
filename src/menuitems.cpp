@@ -245,6 +245,17 @@ cDial::cDial() : cMenuItem(-1)
 	m_Sprites[3] = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cDial::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cDial::ShutDown()
+{
+}
+
 static inline float VolWidth(cTextString* p_text)
 {
 	return p_text->StringWidth;
@@ -463,6 +474,17 @@ cSlider::cSlider() : cMenuItem(-1), m_Pos(0.0f, 0.0f), m_Width(0), m_Value(0), m
 	for (int j = 0; j < 4; j++) {
 		m_Sprites[j] = 0;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cSlider::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cSlider::ShutDown()
+{
 }
 
 // GLOBAL: LEGORACERS2 0x5301f0
@@ -789,6 +811,17 @@ void cSlider::SetMessageText()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cOnOff::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cOnOff::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x41acd0
 void cOnOff::Begin(int p_id, const sPoint& p_pos, int p_state, int p_noCentre, int p_wrap)
 {
@@ -928,6 +961,17 @@ cYesNo::cYesNo() : cMenuItem(-1), MousePosition(-1.0f, -1.0f), MouseActiveOption
 
 // FUNCTION: LEGORACERS2 0x41b0c0
 cYesNo::~cYesNo()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cYesNo::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cYesNo::ShutDown()
 {
 }
 
@@ -1186,6 +1230,17 @@ void cYesNo::FindMenuItemBounds()
 	} while (i);
 }
 
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cNumberSelect::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cNumberSelect::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x41b840
 void cNumberSelect::ConvertValueToText()
 {
@@ -1323,6 +1378,17 @@ void cNumberSelect::FindMenuItemBounds()
 	m_Value = saved;
 	ConvertValueToText();
 	m_pText->SetText((unsigned char*) m_Digits, 1, 0);
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cStringSelect::Initialise(cFont* p_font)
+{
+	pFont = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStringSelect::ShutDown()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x41bbc0
@@ -1478,69 +1544,3 @@ void cStringSelect::FindMenuItemBounds()
 
 // The items' Initialise (VTable0x04): out of line in the PS2 Menu Items.cpp (global there). Identical
 // bodies, folded with cLeagueTracks::VTable0x04 into 0x416b80.
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cDial::Initialise(cFont* p_font)
-{
-	pFont = p_font;
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cSlider::Initialise(cFont* p_font)
-{
-	pFont = p_font;
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cOnOff::Initialise(cFont* p_font)
-{
-	pFont = p_font;
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cYesNo::Initialise(cFont* p_font)
-{
-	pFont = p_font;
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cNumberSelect::Initialise(cFont* p_font)
-{
-	pFont = p_font;
-}
-
-// FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cStringSelect::Initialise(cFont* p_font)
-{
-	pFont = p_font;
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cStringSelect::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cDial::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cSlider::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cYesNo::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cNumberSelect::ShutDown()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cOnOff::ShutDown()
-{
-}

@@ -120,6 +120,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x48e510 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x48e510 (shared)
 
+	int UpdateObject(float) { return 0; } // PS2 overrides it here; slot 6: 0x403900
 	void InitialiseObject();      // clear the lists
 	void ShutDownObject();      // shut down every volume
 

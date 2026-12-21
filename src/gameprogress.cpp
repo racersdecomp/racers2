@@ -227,6 +227,13 @@ int cCarUpgradeAwards::GetCarUpgradeFromWorld(int p_id) const
 	return result;
 }
 
+// PS2 cCarUpgradeAwards::Reset; the same body as cCarLockData::LockAll, so the link shares it.
+// FUNCTION: LEGORACERS2 0x40b340 FOLDED
+void cCarUpgradeAwards::Reset()
+{
+	m_Bits = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x410e10
 void cCarUpgradeAwards::AwardAll()
 {
@@ -322,6 +329,24 @@ cStoryManager::cStoryManager()
 	}
 	m_Valid = 0;
 	m_Backup.m_Valid = 0;
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cStoryManager::~cStoryManager()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStoryManager::Initialise()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStoryManager::ShutDown()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4110e0
@@ -978,29 +1003,4 @@ int cStoryManager::ActivateCheat(int p_i)
 		}
 	}
 	return result;
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cStoryManager::Initialise()
-{
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cStoryManager::ShutDown()
-{
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cStoryManager::~cStoryManager()
-{
-}
-
-// PS2 cCarUpgradeAwards::Reset; the same body as cCarLockData::LockAll, so the link shares it.
-// FUNCTION: LEGORACERS2 0x40b340 FOLDED
-void cCarUpgradeAwards::Reset()
-{
-	m_Bits = 0;
 }

@@ -177,6 +177,7 @@ public:
 	cEffectsManager(sInitEffectsManager* p_desc);
 	~cEffectsManager();
 
+	virtual int ReInitialisable() { return 1; } // PS2 overrides it here with cObject's own answer; slot 5: 0x403920
 	void InitialiseObject();         // vtable+0x10
 	int UpdateObject(float p_time);  // VTable0x18: vtable+0x18
 	void ShutDownObject();         // vtable+0x1c

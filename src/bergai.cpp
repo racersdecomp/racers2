@@ -222,6 +222,42 @@ void cLegoBergRacer::ModeRunning(float p_time)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoBergRacer::StopPlayerMoving(int p_flag)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoBergRacer::KillPlayerMotion()
+{
+}
+
+// Out of line in the original: the slots point at the extern fold groups (D39).
+// FUNCTION: LEGORACERS2 0x446630 FOLDED
+void cLegoBergRacer::SetIgnorePlayerInputs(int p_flag)
+{
+	SetIgnoreControllerInputs(p_flag);
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoBergRacer::TurboBoost(float p_a)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x446640 FOLDED
+void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
+{
+	m_pBody->SetPos(p_pos);
+	if (p_flag) {
+		Vector* dst = &m_Position;
+		Vector* pos = m_pBody->GetPos();
+		*dst = *pos;
+		dst->x = m_PositionOffset.x + dst->x;
+		dst->y = m_PositionOffset.y + dst->y;
+		dst->z = m_PositionOffset.z + dst->z;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 {
@@ -230,6 +266,11 @@ void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 		m_Orientation.Quaternion::operator=(*m_pBody->GetRot());
 		m_Orientation *= m_Tilt;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
+void cLegoBergRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x43e770
@@ -277,48 +318,7 @@ Vector* cLegoBergRacer::GetSurfaceNormal()
 	return &m_pBody->m_SurfaceNormal;
 }
 
-// FUNCTION: LEGORACERS2 0x446640 FOLDED
-void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
-{
-	m_pBody->SetPos(p_pos);
-	if (p_flag) {
-		Vector* dst = &m_Position;
-		Vector* pos = m_pBody->GetPos();
-		*dst = *pos;
-		dst->x = m_PositionOffset.x + dst->x;
-		dst->y = m_PositionOffset.y + dst->y;
-		dst->z = m_PositionOffset.z + dst->z;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x489970 FOLDED
 void cBergBody::ProcessMessage(String24& p_event, void* p_data)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cLegoBergRacer::TurboBoost(float p_a)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cLegoBergRacer::StopPlayerMoving(int p_flag)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoBergRacer::KillPlayerMotion()
-{
-}
-
-// Out of line in the original: the slots point at the extern fold groups (D39).
-// FUNCTION: LEGORACERS2 0x446630 FOLDED
-void cLegoBergRacer::SetIgnorePlayerInputs(int p_flag)
-{
-	SetIgnoreControllerInputs(p_flag);
-}
-
-// FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
-void cLegoBergRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 {
 }

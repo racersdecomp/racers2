@@ -561,6 +561,12 @@ void cAISupervisor::InitialiseObject()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cAISupervisor::UpdateObject(float p_time)
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4b60c0
 void cAISupervisor::RegisterAISection(cAISection* p_section)
 {
@@ -596,6 +602,13 @@ void cAISupervisor::ChangeRegisteredObject(cGeneralMobile* p_car, cGeneralMobile
 
 		agent->m_NearCount = 0;
 	}
+}
+
+// Empty in the PC build. The linker kept one copy of this `ret 8` body for every identical function; that copy sits
+// in the weapon pickup unit (also cGeneralMobileReplayChecker::DoMobileReplayCheck and two ProcessMessage slots).
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cAISupervisor::SetAIObjectSleeping(cGeneralMobile*, int)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4b61f0
@@ -1200,18 +1213,4 @@ int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vect
 	}
 
 	return tAIQuadrantNone;
-}
-
-
-// Empty in the PC build. The linker kept one copy of this `ret 8` body for every identical function; that copy sits
-// in the weapon pickup unit (also cGeneralMobileReplayChecker::DoMobileReplayCheck and two ProcessMessage slots).
-// FUNCTION: LEGORACERS2 0x489970 FOLDED
-void cAISupervisor::SetAIObjectSleeping(cGeneralMobile*, int)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int cAISupervisor::UpdateObject(float p_time)
-{
-	return 0;
 }

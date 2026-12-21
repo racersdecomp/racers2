@@ -1459,6 +1459,12 @@ float cLegoCar::GetSurfaceGrip()
 	return grip;
 }
 
+// Empty on PC (PS2 has a body); the linker shared it with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoCar::FXSmoke()
+{
+}
+
 // The sound factors are literals multiplied after the local (a const float global would be loaded first).
 // FUNCTION: LEGORACERS2 0x444db0
 void cLegoCar::ProcessSounds()
@@ -1850,10 +1856,4 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 			}
 		}
 	}
-}
-
-// Empty on PC (PS2 has a body); the linker shared it with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoCar::FXSmoke()
-{
 }

@@ -694,6 +694,12 @@ void cWeaponSensor::ShutDownObject()
 	cGeneralMobile::ShutDownObject();
 }
 
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cWeaponSensor::UpdatePhysics()
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cWeaponSensor::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
@@ -765,11 +771,4 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 	Pos.AddScaled(m_SweepDir, 2.0f); // the file's add-scaled (PS2: scalar first)
 	Rot.CreateReorientationQuat(up, m_SweepDir);
 	Reset();
-}
-
-
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-int cWeaponSensor::UpdatePhysics()
-{
-	return 0;
 }

@@ -10,6 +10,13 @@
 // GLOBAL: LEGORACERS2 0x533014
 const float c_fadeDefaultTime = 0.75f;
 
+// PS2 cEffectScreenFades::Initialise; the same body as cCarLockData::LockAll, so the link shares it.
+// FUNCTION: LEGORACERS2 0x40b340 FOLDED
+void cEffectScreenFades::Initialise()
+{
+	m_State = tScreenFadeOff;
+}
+
 // The out-of-line copy (a jmp) the SecondaryFX manager calls: release the fade sprite. Was a stub,
 // so the standalone exe never released it.
 // FUNCTION: LEGORACERS2 0x478be0
@@ -115,11 +122,4 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 		m_invMaxTime = 1.0f / m_MaxTime;
 		return;
 	}
-}
-
-// PS2 cEffectScreenFades::Initialise; the same body as cCarLockData::LockAll, so the link shares it.
-// FUNCTION: LEGORACERS2 0x40b340 FOLDED
-void cEffectScreenFades::Initialise()
-{
-	m_State = tScreenFadeOff;
 }

@@ -90,6 +90,13 @@ int cLegoRacer2Application::memGetHeapSize() const
 	return 0x1900000;
 }
 
+// Slot 0x7c: `return 1`, folded with icecrystal.cpp's identical 0x486a70.
+// FUNCTION: LEGORACERS2 0x486a70 FOLDED
+int cLegoRacer2Application::IsNTSCBuild()
+{
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x49a7f0
 int cLegoRacer2Application::GetMainIconHandle() const
 {
@@ -233,6 +240,19 @@ int cFile::UserFunc_GetFileSysMode()
 float cLegoRacer2Application::GetVersionNumber() const
 {
 	return 0.901f;
+}
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// Slots 0x44 and 0x48: the shared empty function 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoRacer2Application::PerformPreEngineInit()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoRacer2Application::PerformPostEngineInit()
+{
 }
 
 // Font used by the profiler's screen output (0x4e71c0 and others).
@@ -601,13 +621,6 @@ void cLegoRacer2Application::SaveConfigFile()
 	file.CloseFile();
 
 	cFileCat::GetFileCat()->SetFlags(1, 0);
-}
-
-// Slot 0x7c: `return 1`, folded with icecrystal.cpp's identical 0x486a70.
-// FUNCTION: LEGORACERS2 0x486a70 FOLDED
-int cLegoRacer2Application::IsNTSCBuild()
-{
-	return 1;
 }
 
 // C runtime members the game links (reccmp LIBRARY notes; formerly in stubs.cpp).
@@ -1539,18 +1552,5 @@ extern char _c_rgodfDIMouse[112];
 
 // LIBRARY: LEGORACERS2 0x51d2b5
 // __check_overflow_exit
-
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// Slots 0x44 and 0x48: the shared empty function 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoRacer2Application::PerformPreEngineInit()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoRacer2Application::PerformPostEngineInit()
-{
-}
 
 // Out of line in the original: the slot points at the extern return-0.0f body (D39).

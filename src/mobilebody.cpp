@@ -218,20 +218,6 @@ void cMobilePhysics::UpdateVelAndw()
 	}
 }
 
-// An attached body is moved by its parent: these do nothing (PS2 Rigid Physics.cpp names). Their
-// `return 0` bodies fold with the shared 0x473140 in the original's link.
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-int cMobilePhysics::AttachedPreparePhysics()
-{
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-int cMobilePhysics::AttachedUpdatePhysics()
-{
-	return 0;
-}
-
 
 // FUNCTION: LEGORACERS2 0x4a6620
 int cMobilePhysics::StandardPreparePhysics()
@@ -466,6 +452,20 @@ void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 	OffsetOri.SetConjugate(OffsetOri) *= p_rot;
 }
 
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cMobilePhysics::AttachedUpdatePhysics()
+{
+	return 0;
+}
+
+// An attached body is moved by its parent: these do nothing (PS2 Rigid Physics.cpp names). Their
+// `return 0` bodies fold with the shared 0x473140 in the original's link.
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cMobilePhysics::AttachedPreparePhysics()
+{
+	return 0;
+}
+
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit
 // (0x4a7190..0x4a7200, .data 0x549bc0 after this unit's 0x549bb4; PS2 Rigid Physics).
 // FUNCTION: LEGORACERS2 0x4a7190
@@ -490,4 +490,3 @@ cRegisterWorldProperties gRegisterWorldProperties;
 
 // GLOBAL: LEGORACERS2 0x549bc0
 cObjectFactory* g_unk0x549bc0 = &gRegisterWorldProperties;
-

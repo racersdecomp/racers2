@@ -61,6 +61,12 @@ void cCollisionSFXManager::ShutDownObject()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cCollisionSFXManager::UpdateObject(float p_time)
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x43ccc0
 void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_speed)
 {
@@ -88,12 +94,6 @@ float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 }
 
 // The 0.05 of the 0x531174 pool (legobrick.cpp loads it), not annotated.
-
-// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int cCollisionSFXManager::UpdateObject(float p_time)
-{
-	return 0;
-}
 
 // STAND-IN (op304): PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF

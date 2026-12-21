@@ -330,6 +330,13 @@ void cLegoNormalRacer::KillPlayerMotion()
 	m_pCar->RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 }
 
+// Out of line in the original: the slot points at the extern fold group shared with cLegoMechRacer.
+// FUNCTION: LEGORACERS2 0x446630 FOLDED
+void cLegoNormalRacer::SetIgnorePlayerInputs(int p_flag)
+{
+	SetIgnoreControllerInputs(p_flag);
+}
+
 // FUNCTION: LEGORACERS2 0x447b90
 void cLegoNormalRacer::RepairRacer()
 {
@@ -529,11 +536,4 @@ void cLegoNormalRacer::SetWeaponFiredTimer()
 		m_WeaponFiredTimer = 0.0f;
 		return;
 	}
-}
-
-// Out of line in the original: the slot points at the extern fold group shared with cLegoMechRacer.
-// FUNCTION: LEGORACERS2 0x446630 FOLDED
-void cLegoNormalRacer::SetIgnorePlayerInputs(int p_flag)
-{
-	SetIgnoreControllerInputs(p_flag);
 }

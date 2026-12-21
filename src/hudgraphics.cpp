@@ -43,6 +43,12 @@ cOverlayTextureManager::cOverlayTextureManager() : State(0)
 	}
 }
 
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cOverlayTextureManager::~cOverlayTextureManager()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4342a0
 void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 {
@@ -1194,10 +1200,4 @@ void cOverlayTextureManager::RemoveLoadingScreenTextures(int p_unused)
 			cRenderer::Instance()->UnloadTexture(TextureInfo[i].Page, 1);
 		}
 	}
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cOverlayTextureManager::~cOverlayTextureManager()
-{
 }

@@ -23,6 +23,17 @@ cMessageBox::cMessageBox()
 	}
 }
 
+// PS2 out-of-line dtor; empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cMessageBox::~cMessageBox()
+{
+}
+
+// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
+void cMessageBox::Initialise()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x423a00
 void cMessageBox::End()
 {
@@ -168,15 +179,3 @@ void cMessageBox::GetBounds(sPoint& p_min, sPoint& p_max)
 		i--;
 	} while (i);
 }
-
-// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
-void cMessageBox::Initialise()
-{
-}
-
-// PS2 out-of-line dtor; empty on PC, ICF-folded into the shared ret 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cMessageBox::~cMessageBox()
-{
-}
-

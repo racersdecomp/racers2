@@ -712,6 +712,16 @@ int cWorldRainManager::UpdateObject(float p_time)
 	return 0;
 }
 
+// 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
+// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
+void cWorldRainManager::Render()
+{
+	int i;
+	for (i = 0; i < m_Count; i++) {
+		m_Rain[i]->Render();
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x46d730
 void cWorldRainManager::ShutDownObject()
 {
@@ -731,13 +741,3 @@ cRegisterWorldRain gRegisterWorldRain = cRegisterWorldRain("cWorldRain");
 
 // GLOBAL: LEGORACERS2 0x546fc4
 cObjectFactory* pRegisterWorldRain = &gRegisterWorldRain;
-
-// 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
-// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
-void cWorldRainManager::Render()
-{
-	int i;
-	for (i = 0; i < m_Count; i++) {
-		m_Rain[i]->Render();
-	}
-}

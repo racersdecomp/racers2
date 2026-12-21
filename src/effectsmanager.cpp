@@ -38,7 +38,7 @@ void cEffectsManager::InitialiseObject()
 		m_pFXSparkles = new cEffectSparkles;
 		m_pFXSparkles->Initialise();
 		m_pCameraShaker = new cEffectCameraShaker;
-		m_pCameraShaker->FUN_00479030a();
+		m_pCameraShaker->Initialise();
 		m_pSkidmarks = new cEffectSkidmarks(tTyreSkidmarks, 0x200, 0x20);
 		m_pSkidmarks->Initialise();
 		m_pCorkFurrow = new cEffectCorkFurrow;
@@ -88,7 +88,7 @@ void cEffectsManager::ShutDownObject()
 	delete m_pCorkFurrow;
 	m_pSkidmarks->Shutdown();
 	delete m_pSkidmarks;
-	m_pCameraShaker->FUN_00479030b();
+	m_pCameraShaker->Shutdown();
 	delete m_pCameraShaker;
 	m_pFXSparkles->Shutdown();
 	delete m_pFXSparkles;

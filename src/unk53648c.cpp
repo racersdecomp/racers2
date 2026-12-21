@@ -21,11 +21,24 @@ inline int cPS2NVRInterface::CreateResource(const char*, const char*, const char
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cPS2NVRInterface::ResourceSync() {}
+
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cPS2NVRInterface::InterrorgateNVRDevice(int, int) {}
+
+// Out of line: the vtable slots point at the extern copies of these bodies, not the inline ones.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::OnBootCheck(int) {}
+
 // FUNCTION: LEGORACERS2 0x4c1d10
 int cPS2NVRInterface::GetNVRStatusInfo(int, int, int, int)
 {
 	return 0;
 }
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::OpenNVRFile(int) {}
 
 // FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
 void cPS2NVRInterface::SeekNVRFile(int, int, int)
@@ -44,6 +57,12 @@ void cPS2NVRInterface::WriteNVRFile(int, int, int)
 {
 }
 
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::FormatNVRDevice(int) {}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2NVRInterface::CloseNVRFile(int) {}
+
 // FUNCTION: LEGORACERS2 0x4c1d30
 cNVRInterface* cNVRInterface::GetNVRSystem()
 {
@@ -55,17 +74,3 @@ cNVRInterface* cNVRInterface::GetNVRSystem()
 
 // SYNTHETIC: LEGORACERS2 0x4c1ce0
 // cNVRInterface::`scalar deleting destructor'
-
-// Out of line: the vtable slots point at the extern copies of these bodies, not the inline ones.
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cPS2NVRInterface::OnBootCheck(int) {}
-// FUNCTION: LEGORACERS2 0x489970 FOLDED
-void cPS2NVRInterface::InterrorgateNVRDevice(int, int) {}
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cPS2NVRInterface::OpenNVRFile(int) {}
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cPS2NVRInterface::FormatNVRDevice(int) {}
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cPS2NVRInterface::CloseNVRFile(int) {}
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cPS2NVRInterface::ResourceSync() {}

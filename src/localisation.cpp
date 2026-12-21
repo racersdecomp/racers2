@@ -34,6 +34,12 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 	} while (c);
 }
 
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cLocalisationStringsManager::~cLocalisationStringsManager()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4b75c0
 void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char* p_extensions, int p_numLanguages)
 {
@@ -234,10 +240,4 @@ void cLocalisationStringsManager::SetUpOrderLookupTable()
 		m_pOrderLookupTable[lo].m_pKey = key;
 		m_pOrderLookupTable[lo].m_Index = i;
 	}
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cLocalisationStringsManager::~cLocalisationStringsManager()
-{
 }

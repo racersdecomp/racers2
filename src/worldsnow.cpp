@@ -29,16 +29,6 @@ inline cBGRA FlakeColour(unsigned char p_value)
 }
 
 
-// Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
-// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
-int cWorldSnowManager::UpdateObject(float p_time)
-{
-	int i;
-	for (i = 0; i < m_Count; i++) {
-		m_Snow[i]->Update();
-	}
-	return 0;
-}
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::GetRandomPos()
 {
@@ -503,6 +493,17 @@ void cWorldSnowManager::InitialiseObject()
 			snow->Initialise();
 		}
 	}
+}
+
+// Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
+// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
+int cWorldSnowManager::UpdateObject(float p_time)
+{
+	int i;
+	for (i = 0; i < m_Count; i++) {
+		m_Snow[i]->Update();
+	}
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46ead0 FOLDED

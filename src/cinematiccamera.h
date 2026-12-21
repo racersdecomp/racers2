@@ -76,6 +76,7 @@ public:
 class cCinematicNullCamera : public cCinematicCamera {
 public:
 	cCinematicNullCamera();
+	virtual int ReInitialisable() { return 0; } // PS2 repeats cCinematicCamera's answer here; slot 5: 0x403910
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int CanFilmPosition(const Vector& p_pos) { return 1; } // 0x49a640
 	virtual int HasTrackSpline() { return 0; }                    // 0x403910

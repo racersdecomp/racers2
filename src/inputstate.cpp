@@ -127,6 +127,12 @@ void cSecondaryControls::Initialise()
 	}
 }
 
+// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cSecondaryControls::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x42b1e0
 cSecondaryControls& cSecondaryControls::SetControllerActive(int p_device)
 {
@@ -210,10 +216,4 @@ int cSecondaryControls::GetPauseButton(eDeviceType p_set)
 		n = 10;
 	}
 	return table[n];
-}
-
-// PS2 name (no PC body; return type not attested). Empty on PC, ICF-folded into the shared ret 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cSecondaryControls::ShutDown()
-{
 }

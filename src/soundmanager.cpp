@@ -591,6 +591,12 @@ cSoundVoice* cPS2SoundInterface::SfxGetSound(cObject* p_owner, const String24* p
 	return NULL;
 }
 
+// Out of line in the original: the slot points at the extern ret-4 body.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cPS2SoundInterface::FlushCache(int)
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4b0290
 int cPS2SoundInterface::GetSoundStatus(int p_index)
 {
@@ -1372,10 +1378,4 @@ void cPS2SoundInterface::Restore()
 inline int cPS2SoundInterface::IsSuspended()
 {
 	return m_Suspended;
-}
-
-// Out of line in the original: the slot points at the extern ret-4 body.
-// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cPS2SoundInterface::FlushCache(int)
-{
 }
