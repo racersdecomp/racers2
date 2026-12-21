@@ -105,7 +105,8 @@ cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, u
 }
 
 // The DIEFFECT builders. Each keeps its effect in a static buffer, initialised once, with the
-// type-specific parameters behind the 0x38-byte (DX5-sized) structure; rgdwAxes is shared (X, Y).
+// type-specific parameters behind the 0x38-byte DIEFFECT; rgdwAxes is shared (X, Y).
+// The buffer ends with a three-axis direction array (the periodic builders write all three).
 // Every field is written through the static pointer, which must be reloaded per store.
 // GLOBAL: LEGORACERS2 0x54b0fc
 static DWORD s_effectAxes[2] = {0, 4};
@@ -123,7 +124,7 @@ static DWORD s_effectAxes[2] = {0, 4};
 // FUNCTION: LEGORACERS2 0x4ec820
 LPCDIEFFECT BuildConstantForceEffect(int p_numAxes, float p_x, float p_y)
 {
-	static char s_buf[0x44];
+	static char s_buf[sizeof(DIEFFECT) + sizeof(DICONSTANTFORCE) + 3 * sizeof(LONG)];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
 	static LONG* s_mag = (LONG*) ((DIEFFECT*) s_eff + 1);
@@ -179,7 +180,7 @@ LPCDIEFFECT BuildConstantForceEffect(int p_numAxes, float p_x, float p_y)
 // FUNCTION: LEGORACERS2 0x4eca50
 LPCDIEFFECT BuildSpringEffect(int p_numAxes, float p_coefficient)
 {
-	static char s_buf[0x58];
+	static char s_buf[sizeof(DIEFFECT) + sizeof(DICONDITION) + 3 * sizeof(LONG)];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
 	static LONG* s_cond = (LONG*) ((DIEFFECT*) s_eff + 1);
@@ -219,7 +220,7 @@ LPCDIEFFECT BuildSpringEffect(int p_numAxes, float p_coefficient)
 // FUNCTION: LEGORACERS2 0x4ecbe0
 LPCDIEFFECT BuildFrictionEffect(int p_numAxes, float p_coefficient)
 {
-	static char s_buf[0x58];
+	static char s_buf[sizeof(DIEFFECT) + sizeof(DICONDITION) + 3 * sizeof(LONG)];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
 	static LONG* s_cond = (LONG*) ((DIEFFECT*) s_eff + 1);
@@ -259,7 +260,7 @@ LPCDIEFFECT BuildFrictionEffect(int p_numAxes, float p_coefficient)
 // FUNCTION: LEGORACERS2 0x4ecd70
 LPCDIEFFECT BuildJoltEffect(int p_numAxes, float p_x, float p_y)
 {
-	static char s_buf[0x38 + 4 + 0x14 + 8];
+	static char s_buf[sizeof(DIEFFECT) + sizeof(DICONSTANTFORCE) + sizeof(DIENVELOPE) + 3 * sizeof(LONG)];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
 	static LONG* s_mag = (LONG*) ((DIEFFECT*) s_eff + 1);
@@ -323,7 +324,7 @@ LPCDIEFFECT BuildJoltEffect(int p_numAxes, float p_x, float p_y)
 // FUNCTION: LEGORACERS2 0x4ed030
 LPCDIEFFECT BuildSineEffect(int p_numAxes, float p_frequency, float p_magnitude)
 {
-	static char s_buf[0x38 + 0x10 + 0xc];
+	static char s_buf[sizeof(DIEFFECT) + sizeof(DIPERIODIC) + 3 * sizeof(LONG)];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
 	static LONG* s_per = (LONG*) ((DIEFFECT*) s_eff + 1);
@@ -374,7 +375,7 @@ LPCDIEFFECT BuildSineEffect(int p_numAxes, float p_frequency, float p_magnitude)
 // FUNCTION: LEGORACERS2 0x4ed250
 LPCDIEFFECT BuildRumbleEffect(int p_numAxes, float p_frequency, float p_magnitude, float p_duration)
 {
-	static char s_buf[0x38 + 0x10 + 0x14 + 0xc];
+	static char s_buf[sizeof(DIEFFECT) + sizeof(DIPERIODIC) + sizeof(DIENVELOPE) + 3 * sizeof(LONG)];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
 	static LONG* s_per = (LONG*) ((DIEFFECT*) s_eff + 1);
