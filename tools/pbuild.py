@@ -39,8 +39,7 @@ import time
 # decides which engine-library member is pulled first and which copy of a folded thunk survives, so TEMP must have the same
 # length in every worktree. 115 is a fit (all of 55..174 agree on 12-21): it gives Mouse Device before Keyboard Device (0x4ec420, original order) and the
 # thunk layout the tree had before the 2026-12-21 rename. Changing it, or a unit's path length, can move both.
-# LR2_TEMP_LEN: tools/build.py offsets the length of the checkout path with it, so that any folder gives the same order.
-TEMP_LEN = int(os.environ.get('LR2_TEMP_LEN') or 115)
+TEMP_LEN = 115
 VERSION = 'pb2-t%d' % TEMP_LEN
 CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
 # Restore by NTFS hard link instead of copy. A linked object

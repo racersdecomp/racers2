@@ -4,10 +4,11 @@
   python tools/build.py <disc image .iso | disc drive or folder | LEGO Racers 2.exe>
 
 Checks the prerequisites, copies the original exe to iso/install/, installs the toolchain (tools/fetch_toolchain.py)
-and .venv (requirements.txt), builds (tools/cmp.sh), links without /debug (tools/liblink.py --nodebug) and compares
+and .venv (requirements.txt), builds (tools/cmp.sh, in build-exe/, through a temporary subst drive), links without /debug (tools/liblink.py --nodebug) and compares
 the SHA-256 with the original. Finished steps are skipped, so it can be run again after any failure; the argument may
 be left out once iso/install/ has the exe. Exit code 0 only for an identical exe.
 """
+import contextlib
 import hashlib
 import os
 import shutil
@@ -17,9 +18,7 @@ import tempfile
 
 # must parse on old Pythons, so that the version check below can speak: no f-strings
 MIN_PYTHON = (3, 11)  # reccmp's requirement
-# pbuild.py's TEMP length (115) is right for a checkout path of this many characters. The compiler orders thunks by
-# the two lengths together (pbuild.py), so another path length is made up for in TEMP.
-REF_ROOT_LEN, REF_TEMP_LEN = 36, 115
+BUILD_DIR = 'build-exe'  # its own directory: it is configured for a subst drive, which cmp.sh's build/ is not
 EXE_NAME = 'LEGO Racers 2.exe'
 EXE_SIZE = 1400832
 EXE_SHA256 = '074899f5e94ecae323f4928b9bfed6d67d7c9414cd625ff506fe3bf4a748f168'
@@ -51,9 +50,9 @@ def step(msg):
     print('== ' + msg, flush=True)
 
 
-def run(args, what, env=None):
+def run(args, what, env=None, cwd=ROOT):
     sys.stdout.flush()
-    if subprocess.call(args, cwd=ROOT, env=env) != 0:
+    if subprocess.call(args, cwd=cwd, env=env) != 0:
         fail(what + ' (see the messages above)')
 
 
@@ -89,8 +88,6 @@ def check_prerequisites():
     if sys.version_info < MIN_PYTHON:
         fail('Python %d.%d or newer is needed, this is %s (https://www.python.org/downloads/)'
              % (MIN_PYTHON + (sys.version.split()[0],)))
-    if ' ' in ROOT:
-        fail('the checkout path has a space in it, which the build does not handle: move it from "%s"' % ROOT)
     bash = find_bash()
     sys.path.insert(0, TOOLS)
     import fetch_toolchain
@@ -191,51 +188,80 @@ def venv(shared):
     return python
 
 
-def temp_length():
-    n = REF_TEMP_LEN + REF_ROOT_LEN - len(ROOT)
-    while n < 75:  # room for the user's own %TEMP% prefix; the order repeats about every 80 characters
-        n += 80
-    return n
+def substituted():
+    """{drive letter: folder} of the current subst drives"""
+    r = subprocess.run(['subst'], stdout=subprocess.PIPE, encoding='oem', errors='replace')
+    return dict((line[0].upper(), line.split(' => ', 1)[1]) for line in r.stdout.splitlines() if ' => ' in line)
 
 
-def drop_stale_objects(length):
-    """objects compiled with another TEMP length keep their order, and nmake would not rebuild them"""
-    bdir = os.path.join(ROOT, 'build')
-    stamp = os.path.join(bdir, 'build_py_temp_len.txt')
-    if os.path.isfile(stamp):
-        with open(stamp) as f:
-            if f.read() == str(length):
-                return
-    for d, _, names in os.walk(os.path.join(bdir, 'CMakeFiles')):
-        for n in names:
-            if n.endswith('.obj'):
-                os.remove(os.path.join(d, n))
-    os.makedirs(bdir, exist_ok=True)
-    with open(stamp, 'w') as f:
-        f.write(str(length))
+@contextlib.contextmanager
+def fixed_path():
+    """The checkout under a subst drive, as X:\\, removed afterwards. The compiler orders some functions by the lengths
+    of its source and include paths (tools/pbuild.py), so the exe is identical only if those do not depend on where the
+    checkout is."""
+    letter = None
+    for used, folder in substituted().items():  # left behind by a run that was killed
+        if os.path.normcase(folder) == os.path.normcase(ROOT):
+            letter = used
+    if not letter:
+        for free in 'XYZWVUTSRQPONMLKJIHG':
+            if not os.path.exists(free + ':\\') and subprocess.call(['subst', free + ':', ROOT],
+                                                                  stdout=subprocess.DEVNULL) == 0:
+                letter = free
+                break
+    if not letter:
+        fail('no free drive letter for the temporary "subst" drive the build runs on')
+    try:
+        print('building %s as %s:\\' % (ROOT, letter))
+        yield letter + ':\\'
+    finally:
+        subprocess.call(['subst', letter + ':', '/d'])
 
 
-def build(bash):
+def configured_for(bdir):
+    cache = os.path.join(bdir, 'CMakeCache.txt')
+    if os.path.isfile(cache):
+        with open(cache, errors='replace') as f:
+            for line in f:
+                if line.startswith('CMAKE_HOME_DIRECTORY'):
+                    return line.split('=', 1)[1].strip()
+    return None
+
+
+def build_in(bash, root):
     env = {k: v for k, v in os.environ.items() if k.upper() not in BUILD_VARS}
-    length = temp_length()
-    env.update(LR2_NOCACHE='1', LR2_TEMP_LEN=str(length))
-    drop_stale_objects(length)
+    env.update(LR2_BUILD=BUILD_DIR, LR2_NOCACHE='1')
+    bdir = os.path.join(root, BUILD_DIR)
+    home = configured_for(bdir)
+    if home and os.path.normcase(os.path.normpath(home)) != os.path.normcase(os.path.normpath(root)):
+        shutil.rmtree(bdir)  # this script's own directory, configured under another drive letter
     step('build (tools/cmp.sh)')
-    root = ROOT.replace('\\', '/')
-    run([bash, root + '/tools/cmp.sh'], 'tools/cmp.sh failed', env)
+    run([bash, root.replace('\\', '/').rstrip('/') + '/tools/cmp.sh'], 'tools/cmp.sh failed', env, root)
     # cmp.sh exits 0 in cases that cannot give the identical exe, so look at what it left
     for name, why in (('LEGORacers2.exe', 'no exe was built'),
                       ('lr2rsrc.res', 'the resources were not copied from the original exe (tools/mkres.py)')):
-        if not os.path.isfile(os.path.join(ROOT, 'build', name)):
-            fail('tools/cmp.sh reported success but %s: build/%s is missing' % (why, name))
+        if not os.path.isfile(os.path.join(bdir, name)):
+            fail('tools/cmp.sh reported success but %s: %s/%s is missing' % (why, BUILD_DIR, name))
     step('link without /debug (tools/liblink.py --nodebug)')
-    run([bash, '-c', 'source tools/env.sh && python tools/liblink.py --nodebug build'],
-        'the link without /debug failed', env)
+    run([bash, '-c', 'source tools/env.sh && python tools/liblink.py --nodebug ' + BUILD_DIR],
+        'the link without /debug failed', env, root)
+
+
+def build(bash, shared, original):
+    # reccmp-user.yml outlives the subst drive: write it now, with the real path
+    run([sys.executable, os.path.join(TOOLS, 'make_reccmp_user.py'), original], 'could not write reccmp-user.yml',
+        dict(os.environ, LR2_SHARED=shared))
+    if os.path.normcase(shared) != os.path.normcase(ROOT):
+        # a git worktree: the toolchain is in the main checkout, and the worktree is built where it is, as cmp.sh does
+        build_in(bash, ROOT)
+        return
+    with fixed_path() as root:
+        build_in(bash, root)
 
 
 def compare(original):
     step('compare with the original')
-    out = os.path.join(ROOT, 'build', 'nodebug', 'LEGORacers2.exe')
+    out = os.path.join(ROOT, BUILD_DIR, 'nodebug', 'LEGORacers2.exe')
     if not os.path.isfile(out):
         fail('no output: ' + out)
     got = sha256(out)
@@ -252,7 +278,7 @@ def compare(original):
     print('DIFFERENT from the original (SHA-256 %s)' % EXE_SHA256)
     print('size %d, original %d; %d differing bytes in the common length%s'
           % (len(ours), len(orig), len(diff), ', the first at file offset 0x%x' % diff[0] if diff else ''))
-    print('to rebuild from scratch, delete the build folder and run this again')
+    print('to rebuild from scratch, delete the %s folder and run this again' % BUILD_DIR)
     return 1
 
 
@@ -266,8 +292,9 @@ def main():
     get_original(args[0] if args else None, shared, sevenzip)
     toolchain(shared)
     venv(shared)
-    build(bash)
-    return compare(os.path.join(shared, 'iso', 'install', EXE_NAME))
+    original = os.path.join(shared, 'iso', 'install', EXE_NAME)
+    build(bash, shared, original)
+    return compare(original)
 
 
 if __name__ == '__main__':
