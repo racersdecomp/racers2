@@ -31,8 +31,17 @@
 // GLOBAL: LEGORACERS2 0x53205c
 static const float k_unk0x53205c = 0.05f;
 
+// GLOBAL: LEGORACERS2 0x532060
+static const float k_unk0x532060 = 0.6f;
+
+// GLOBAL: LEGORACERS2 0x532064
+static const float k_unk0x532064 = 10.0f;
+
 // GLOBAL: LEGORACERS2 0x532068
 static const float k_unk0x532068 = 0.9f;
+
+// GLOBAL: LEGORACERS2 0x53206c
+static const float k_unk0x53206c = 50.0f;
 
 // GLOBAL: LEGORACERS2 0x532070
 static const float k_unk0x532070 = 0.3f;
@@ -84,9 +93,6 @@ static const float k_unk0x5320ac = 6.0f;
 
 // GLOBAL: LEGORACERS2 0x5320b0
 static const float k_unk0x5320b0 = 4096.0f;
-
-// GLOBAL: LEGORACERS2 0x532208
-static const float k_unk0x532208 = 0.014285714f;
 
 // GLOBAL: LEGORACERS2 0x5320b4
 static const float k_unk0x5320b4 = 0.1f;
@@ -661,13 +667,13 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			m_FallbackPos = *body->GetPos();
 			m_PathOffset = m_LateralOffset;
 		}
-		steer = steer - (m_PathOffset - m_LateralOffset) * 0.6f;
+		steer = steer - (m_PathOffset - m_LateralOffset) * k_unk0x532060;
 		UpdateDesiredPathOffset();
 		lat = m_LateralOffset;
 		if (lat < 0.0f) {
 			lat = -lat;
 		}
-		if (absLat < 10.0f && lat > k_unk0x532068 && m_Speed > k_unk0x532090) {
+		if (absLat < k_unk0x532064 && lat > k_unk0x532068 && m_Speed > k_unk0x532090) {
 			m_Input.m_Buttons[1] = m_Input.m_Buttons[1] | 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_StateTimer += p_time;
@@ -688,7 +694,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			m_StraightTime = 0.0f;
 		}
 		unsigned short extra = node->m_SlowDown;
-		float speedScale = (float) extra * 0.01f;
+		float speedScale = (float) extra / 100.0f;
 		if (IsCar(m_pCar)) {
 			speedScale = (((cLegoCar*) m_pCar)->m_pRacer->m_EngineUpgrade + 1.0f) * speedScale;
 		}
@@ -1016,10 +1022,10 @@ int cCarAIObject::DoObstacleAvoid()
 	}
 	float angle;
 	if (side.Dot(aim) < 0.0f) {
-		angle = -((g_pi * 0.0055555557f) * 50.0f);
+		angle = -((g_pi * 0.0055555557f) * k_unk0x53206c);
 	}
 	else {
-		angle = (g_pi * 0.0055555557f) * 50.0f;
+		angle = (g_pi * 0.0055555557f) * k_unk0x53206c;
 	}
 	RotVectorAroundAnAxis(aim, axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_Dir = aim;
@@ -1520,7 +1526,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 	}
 	float quarter = m_unk0x250 * 0.25f;
 	float limit = quarter + m_Skill * 0.25f;
-	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
+	if ((near2 * 10.0f + far2 * 5.0f) * (1.0f / 70.0f) > limit) {
 		m_Input.SetBit3(1);
 		if (p_flag != 0) {
 			cRandom* rand = cRandom::GetRandomWrapper();

@@ -55,15 +55,14 @@ enum eLegoCheats {
 // SIZE 0x17c
 class cLegoCheatDetector {
 public:
-	static const sComboStep* m_pLegoCheatInits[16]; // PS2 cLegoCheatDetector::m_pLegoCheatInits (0x53ec88)
-	// PS2 statics (LR2.MAP, Lego Cheats.cpp, dead-stripped): the timing limits CheckForCheatsActivated tests; the PC
-	// code uses literals (10.0f = the total limit). Never defined here; types UNSURE (float seconds).
+	// PS2 names: how long a whole code may take, and the longest gap between two presses (the second for a held
+	// repeat), in seconds.
+	static const float m_TotalTimeLimit;
 	static const float m_PressTimeLimit;
 	static const float m_QuickPressTimeLimit;
-	static const float m_TotalTimeLimit;
+	static const sComboStep* m_pLegoCheatInits[16]; // PS2 cLegoCheatDetector::m_pLegoCheatInits (0x53ec88)
 	cLegoCheatDetector() { Clear(); }
-	// the current time: 0x434150, declared on cPauseMode (pausemode.h) - the same code
-	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
+	float GetCurrentTimeInSeconds(); // folded with cLoadingScreensManager's (0x434150)
 	void Initialise();                    // set up the patterns
 	void Clear();                    // clear the history
 	void Update(cSecondaryControls* p_input);

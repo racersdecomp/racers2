@@ -21,22 +21,8 @@
 // The frame timer (GetLoopTimeController, objectlist.h) is a function-local static shared with
 // cObjectList's frame function.
 
-// GLOBAL: LEGORACERS2 0x52f7d4
-const float g_k0x52f7d4 = 1.0f;
-// GLOBAL: LEGORACERS2 0x52f7d8
-const float g_k0x52f7d8 = 0.25f;
 
-// This unit's own constants. The values shared with other units (255.0, 2.0, 0.6) stay literals.
-// GLOBAL: LEGORACERS2 0x52f7b8
-const float g_k0x52f7b8 = 0.0f;
-// GLOBAL: LEGORACERS2 0x52f7bc
-const float g_k0x52f7bc = 5.0f;
-// GLOBAL: LEGORACERS2 0x52f7c4
-const float g_k0x52f7c4 = 4.0f;
-// GLOBAL: LEGORACERS2 0x52f7c8
-const float g_k0x52f7c8 = 2.0f;
-// GLOBAL: LEGORACERS2 0x52f7cc
-const float g_k0x52f7cc = 2.0f;
+// The brightness of a lit lamp. The start timing constants are in startlights.h.
 // GLOBAL: LEGORACERS2 0x52f7e0
 const float g_k0x52f7e0 = 5.0f;
 
@@ -434,10 +420,10 @@ int cStartLightsManager::UpdateObject(float p_time)
 			SetLightColour(0, tStartLightsColourGreen);
 			SetLightColour(1, tStartLightsColourGreen);
 			SetLightColour(2, tStartLightsColourGreen);
-			m_StageTimeLeft = g_k0x52f7c4;
+			m_StageTimeLeft = RS_FirstLightTime;
 			break;
 		case tStartLightsStateGoFade:
-			m_StageTimeLeft = g_k0x52f7c8;
+			m_StageTimeLeft = RS_NextLightTime;
 			break;
 		case tStartLightsStateFinished:
 			m_Brightness = 0.0f;
@@ -449,7 +435,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 		}
 	}
 	else if (state == tStartLightsStateGoFade) {
-		float glow = (1.0f / g_k0x52f7c8) * p_time;
+		float glow = (1.0f / RS_NextLightTime) * p_time;
 		glow *= g_k0x52f7e0;
 		m_Brightness = glow;
 		m_pLightSource->DiffuseColour = sStartLightsColour(0.0f, glow, 0.0f, 0.0f);
@@ -537,7 +523,7 @@ float cStartLightsManager::CalcCurrPossStartLinePower()
 		return 0.0f;
 	}
 
-	return (g_k0x52f7d4 - g_k0x52f7d8) * (RS_PowerStepTime - (float) fabs(timeOffset)) * RS_PowerDownInv + g_k0x52f7d8;
+	return (RS_PowerPeak - RS_PowerBase) * (RS_PowerStepTime - (float) fabs(timeOffset)) * RS_PowerDownInv + RS_PowerBase;
 }
 
 // FUNCTION: LEGORACERS2 0x410330
@@ -607,7 +593,7 @@ int cStartOfRace::UpdateObject(float p_time)
 		break;
 	case tStartOfRaceStateFlyover:
 		m_Time = p_time + m_Time;
-		if (m_Time >= g_k0x52f7b8) {
+		if (m_Time >= RS_StartDelay) {
 			gTheGameManager.SetCamerasActive();
 			m_Time = 0.0f;
 			if (gTheGameManager.pRaceManager->m_IsReplay != 0) {
@@ -645,7 +631,7 @@ int cStartOfRace::UpdateObject(float p_time)
 		break;
 	case tStartOfRaceStateDelay:
 		m_Time = p_time + m_Time;
-		if (m_Time >= g_k0x52f7bc) {
+		if (m_Time >= RS_LightsTime) {
 			m_pLights->Begin(1);
 			m_State = tStartOfRaceStateCountdown;
 			m_Time = 0.0f;
@@ -689,7 +675,7 @@ int cStartOfRace::UpdateObject(float p_time)
 		break;
 	case tStartOfRaceStateGo:
 		m_Time = p_time + m_Time;
-		if (m_Time > g_k0x52f7cc) {
+		if (m_Time > RS_GoTime) {
 			m_State = tStartOfRaceStateDone;
 			break;
 		}

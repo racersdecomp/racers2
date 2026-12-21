@@ -8,12 +8,6 @@
 // Compilation unit 0x4fc030 - 0x4fc750. Starts with
 // the compiler-generated initialiser of this unit's TWOPI (0x6f99cc) at 0x4fc030 / 0x4fc040.
 
-// GLOBAL: LEGORACERS2 0x533b9c
-const float g_unk0x533b9c = 0.06666667f;
-
-// GLOBAL: LEGORACERS2 0x537234
-const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
-
 // Every cross product below is Vector::Cross on a local; the last one (rj) is past the inline budget and is called
 // (0x4d5be0).
 
@@ -100,7 +94,8 @@ float EmbeddedPushFraction(float p_speed)
 		clamped = p_speed;
 	}
 
-	return (clamped - 5.0f) * g_unk0x537234 * g_unk0x533b9c + 0.3f;
+	float t = (clamped - 5.0f) / 15.0f;
+	return t * (0.7f - 0.3f) + 0.3f;
 }
 
 // Splits a unit of weight between two masses in inverse proportion (half each when the masses sum below 1). No PS2

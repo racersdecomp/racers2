@@ -23,11 +23,11 @@
 // GLOBAL: LEGORACERS2 0x531fb8
 static const float k_unk0x531fb8 = 0.7f;
 
-// GLOBAL: LEGORACERS2 0x531fc0
-static const float k_unk0x531fc0 = 0.6f;
-
 // GLOBAL: LEGORACERS2 0x531fbc
 static const float k_unk0x531fbc = 18.0f;
+
+// GLOBAL: LEGORACERS2 0x531fc0
+static const float k_unk0x531fc0 = 0.6f;
 
 // VTABLE: LEGORACERS2 0x531fc4
 class cRegisterBonusAIObject : public cObjectFactory {

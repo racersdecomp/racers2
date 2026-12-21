@@ -18,6 +18,9 @@
 // 0x4a7230 (jmp thunk) / 0x4a7240: compiler-generated dynamic initialiser of this unit's copy of
 // maths.h's TWOPI (0x58a16c, pi at 0x53544c). Not annotated.
 
+// GLOBAL: LEGORACERS2 0x535458
+const float cModel::MAX_RADIUS = 10000.0f;
+
 // GLOBAL: LEGORACERS2 0x549bd8
 float cModel::MipScreenSize = 0.2f;
 

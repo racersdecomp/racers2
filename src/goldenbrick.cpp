@@ -82,8 +82,8 @@ void cGoldenBrick::InitialiseObject()
 
 			m_Rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			m_Counter = 0;
-			CalculateRotationQuat(m_Spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
-			CalculateRotationQuat(m_Step, Vector(0.0f, -1.0f, 0.0f), (((cGoldenBrick::m_ShardRotSpeed * g_pi) + (cGoldenBrick::m_ShardRotSpeed * g_pi)) * (1.0f / 60.0f)) * cAtomPhysics::PhysicsDeltaTime);
+			CalculateRotationQuat(m_Spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) / m_NumShards);
+			CalculateRotationQuat(m_Step, Vector(0.0f, -1.0f, 0.0f), (((cGoldenBrick::m_ShardRotSpeed * g_pi) + (cGoldenBrick::m_ShardRotSpeed * g_pi)) / 60.0f) * cAtomPhysics::PhysicsDeltaTime);
 			CalculateRotationQuat(m_Tilt, Vector(1.0f, 0.0f, 0.0f), cGoldenBrick::m_ShardTiltAngle);
 		}
 		else {

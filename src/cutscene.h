@@ -56,7 +56,6 @@ extern const float g_unk0x5332d8;
 extern const float g_unk0x5332dc;
 extern const float g_ffRampTime;
 extern const float g_ffMaxSpeed;
-extern const float g_unk0x533338;
 
 
 // gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (secondaryfxmanager.h); its m_unk0x58 is the cEffectScreenFades.

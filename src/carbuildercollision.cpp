@@ -136,6 +136,23 @@ unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, const s
 	return *FindVoxelFlags(p_brick, p_rot, &p_cell);
 }
 
+// STAND-IN (op313): PS2 cBrickCollisionData::GetGridPosFromModelPos is dead-stripped there and uncalled here, so /OPT:REF
+// discards it. Name and parameters are PS2's. The body is only a carrier: the original's pool has 0.0, -0.1 and 1e-5 at
+// this unit's place, so its discarded geometry code used them; which function did, and how, is not known.
+void cBrickCollisionData::GetGridPosFromModelPos(int p_brick, int p_rot, const Vector& p_pos, sBCDGridVector& p_cell)
+{
+	Vector pos = p_pos;
+	pos.x += 1e-5f;
+	if (pos.y < -0.1f) {
+		pos.y = -0.1f;
+	}
+	if (pos.x < 0.0f) {
+		pos.x = 0.0f;
+	}
+	sBCDGridVector cell((unsigned char) (int) pos.x, (unsigned char) (int) pos.y, (unsigned char) (int) pos.z);
+	RotateGridCoords(&m_Headers[p_brick]->m_Size, &p_cell, &cell, p_rot);
+}
+
 // STAND-IN (op304): PS2 cBrickCollisionData::ClearVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence

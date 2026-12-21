@@ -47,11 +47,8 @@ const char* ScriptNameDirs[5] = {"sandy island", "arctic", "adventurers", "mars"
 const char* Triggers[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
 									  "policemanchallenge"};
 
-// GLOBAL: LEGORACERS2 0x541c58
-const char* Racers[4] = {"workman2", "postman", "fireman", "policeman"};
-
-// The tables above are declared before Positions: the strings of data initialisers are emitted in reverse
-// declaration order, and the original has Positions's strings first (D14).
+// Positions stands between Triggers and Racers: the strings of data initialisers are emitted in reverse declaration
+// order, and the original has Racers's strings, then Positions's, then Triggers's (D14).
 
 // Keep this float directly before Positions: the 1-based index into the name table compiles to an address
 // relative to it, which the hook harness redirects by the object pointed at.
@@ -63,6 +60,9 @@ const float c_unk0x530c78 = 0.7f;
 const char* const Positions[8] = {"intro3_workman2pos", "default_workman2pos", "intro3_postmanpos",
 									  "default_postmanpos", "intro3_firemanpos", "default_firemanpos",
 									  "intro3_policemanpos", "default_policemanpos"};
+
+// GLOBAL: LEGORACERS2 0x541c58
+const char* Racers[4] = {"workman2", "postman", "fireman", "policeman"};
 
 // Which character is where, by foyer state: (position name index, challenge visible) pairs.
 // GLOBAL: LEGORACERS2 0x530c9c

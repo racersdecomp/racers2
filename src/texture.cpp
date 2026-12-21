@@ -19,6 +19,10 @@
 // GLOBAL: LEGORACERS2 0x5363c0
 extern const char MIPExtention[] = ".MIP";
 
+// STAND-IN (op313): 0x4c, read by nothing; the code that did was discarded. UNSURE-NAME, UNSURE-TYPE
+// GLOBAL: LEGORACERS2 0x5363c8
+extern const int g_unk0x5363c8 = 0x4c;
+
 // FUNCTION: LEGORACERS2 0x4bf920
 int cTexture::LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image)
 {
@@ -290,7 +294,7 @@ int cMultiFrameTexture::Load()
 done:
 	cMemorySystem::GetMemorySys()->FreeMemory(buf);
 	if (NumFrames > 0) {
-		scale = (float) (int) cAtomPhysics::PhysicsFPS * (1.0f / 30.0f);
+		scale = (float) (int) cAtomPhysics::PhysicsFPS / 30.0f;
 		scale *= cAtomPhysics::PhysicsDeltaMS;
 		gpRenderer->SetupTextureRedirection(m_Id, TextureIndices[0]);
 		for (i = 1; i < NumFrames; i++) {

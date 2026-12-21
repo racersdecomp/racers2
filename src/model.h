@@ -219,9 +219,8 @@ public:
 	void ResetCollData(cCollisionShell* p_data, unsigned int p_size);
 	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_unk); // UNSURE-NAME: PS2 cModel::Read?
 
-	// Mip selection (PS2 cModel statics, set by cRenderer::SetOptions). MAX_RADIUS is declared on PS2 only;
-	// the PC code takes 25.0 from the shared constant pool, so it has no definition here.
-	static const float MAX_RADIUS;
+	static const float MAX_RADIUS; // PS2 name: the radius of the generated models (spline, AI quad)
+	// Mip selection (PS2 cModel statics, set by cRenderer::SetOptions).
 	static float MipScreenSize; // instances whose screen size is below it draw their second group
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
 	int ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size);
