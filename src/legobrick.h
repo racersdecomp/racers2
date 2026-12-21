@@ -92,13 +92,14 @@ public:
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
-	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x43a2a0 (shared)
 
 	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
 	int DetatchNextBrick(float p_a);       // take off the first brick on the car
 	int AttatchNextBrick(float p_a);       // put back the last loose brick
 	void DetatchBrickFromCar(int p_index, float p_unused); // take brick p_index off the car
 	void AttatchBrickToCar(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
+	// FUNCTION: LEGORACERS2 0x43a2a0 FOLDED
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 
 	cLegoCar* m_pCar; // 0x58 UNSURE-NAME
 	sBrickCreationWrapper* m_pLayout; // 0x5c UNSURE-NAME: the last brick is the car body
