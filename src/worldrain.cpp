@@ -194,12 +194,12 @@ void cWorldRain::Initialise()
 		desc.Positions[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.Texture.Page = m_TexDrop2;
 		desc.Transparency = tAdditiveColour;
-		m_Splash[i].m_pA = g_overlayManager.GetOverlay(desc);
+		m_Splash[i].m_pA = gOverlayManager.GetOverlay(desc);
 		m_Splash[i].m_pA->SetVisibility(0);
 
 		desc.Texture.Page = m_TexDrop1;
 		desc.Transparency = tSubtractiveColour;
-		m_Splash[i].m_pB = g_overlayManager.GetOverlay(desc);
+		m_Splash[i].m_pB = gOverlayManager.GetOverlay(desc);
 		m_Splash[i].m_pB->SetVisibility(0);
 		m_Splash[i].m_Active = 0;
 	}
@@ -211,7 +211,7 @@ void cWorldRain::Initialise()
 	desc.Positions[0] = sPoint(0.0f, 0.0f);
 	desc.Positions[1] = sPoint(1.0f, 1.0f);
 	desc.Transparency = tSaturativeAlpha;
-	m_pFlash = g_overlayManager.GetOverlay(desc);
+	m_pFlash = gOverlayManager.GetOverlay(desc);
 	m_pFlash->SetVisibility(0);
 
 	// Thunder sounds: names, files and descriptions built once.

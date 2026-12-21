@@ -795,7 +795,7 @@ inline void sCreditsString::Create(int p_id, const sTextStringProps* p_desc, flo
 		pos.m_Y += p_delta;
 	}
 
-	m_pText = g_overlayManager.GetTextString(*p_desc, p_id);
+	m_pText = gOverlayManager.GetTextString(*p_desc, p_id);
 	FitToScreenWidth();
 	m_pText->SetText(p_id, 9, 0);
 	if (m_pText != 0) {

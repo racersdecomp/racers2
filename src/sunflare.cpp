@@ -79,7 +79,7 @@ void cSunFlare::InitialiseObject()
 		desc.Texture.Page = m_Texture[FlareTextures[i]];
 		desc.Texture.Uv[0] = cTextureUV(0.0f, 0.0f);
 		desc.Texture.Uv[1] = cTextureUV(1.0f, 1.0f);
-		m_Sprite[i] = g_overlayManager.GetOverlay(desc);
+		m_Sprite[i] = gOverlayManager.GetOverlay(desc);
 		m_Sprite[i]->SetVisibility(0);
 	}
 
@@ -92,7 +92,7 @@ void cSunFlare::InitialiseObject()
 	desc.Texture.Page = -1;
 	desc.Texture.Uv[0] = cTextureUV(0.0f, 0.0f);
 	desc.Texture.Uv[1] = cTextureUV(1.0f, 1.0f);
-	m_Sprite[i] = g_overlayManager.GetOverlay(desc);
+	m_Sprite[i] = gOverlayManager.GetOverlay(desc);
 	m_Sprite[i]->SetVisibility(0);
 
 	m_maxFade = 1.0f;

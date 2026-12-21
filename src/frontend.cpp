@@ -174,7 +174,7 @@ void cMenuManager::InitialiseObject()
 	desc.m_font = 0;
 	desc.Layer = 9;
 	for (int i = 0; i < 14; i++) {
-		pStrings[i] = g_overlayManager.GetTextString(desc, -1);
+		pStrings[i] = gOverlayManager.GetTextString(desc, -1);
 	}
 }
 
@@ -202,7 +202,7 @@ void cMenuManager::ModeInitialise(eMenuMode p_flag)
 	desc.Texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	desc.OverlayFlags = tOverlayFlagCentred;
 	desc.Layer = 8;
-	pTabOverlay = g_overlayManager.GetOverlay(desc);
+	pTabOverlay = gOverlayManager.GetOverlay(desc);
 	pTabOverlay->SetVisibility(0);
 }
 

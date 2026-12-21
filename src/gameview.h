@@ -37,7 +37,7 @@ struct sHudColor {
 typedef cFont sHudFont;
 
 // The sprite and text handles and the overlay manager are overlay.h's cOverlay, cTextString
-// and g_overlayManager (0x655228); sOverlayProps / sTextStringProps are views of sOverlayProps /
+// and gOverlayManager (0x655228); sOverlayProps / sTextStringProps are views of sOverlayProps /
 // sTextStringProps with the constructor shapes these units need (cast when passing them).
 
 // ---------------------------------------------------------------------------

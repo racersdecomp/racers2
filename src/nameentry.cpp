@@ -99,17 +99,17 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 	int i;
 	int j;			// also the letters-per-row count below: the original shares one variable
 	for (i = 0; i < 8; i++) {
-		m_NameText[i] = g_overlayManager.GetTextString(desc, -1);
-		m_CursorText[i] = g_overlayManager.GetTextString(desc, -1);
+		m_NameText[i] = gOverlayManager.GetTextString(desc, -1);
+		m_CursorText[i] = gOverlayManager.GetTextString(desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (j = 0; j < 10; j++) {
-			m_Keys[i][j] = g_overlayManager.GetTextString(desc, -1);
+			m_Keys[i][j] = gOverlayManager.GetTextString(desc, -1);
 		}
 	}
 
 	wchar_t* letters;
-	cLocalisationStringsManager* loc = g_overlayManager.pLocalisationManager;
+	cLocalisationStringsManager* loc = gOverlayManager.pLocalisationManager;
 	if (loc->GetString(0xb5, letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
@@ -181,7 +181,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		spriteDesc.OverlayFlags = tOverlayFlagCentred;
 		spriteDesc.Transparency = tAdditiveAlphaOptimised;
 		for (i = 0; i < 3; i++) {
-			cOverlay* sprite = g_overlayManager.GetOverlay(spriteDesc);
+			cOverlay* sprite = gOverlayManager.GetOverlay(spriteDesc);
 			m_Sprites[i] = sprite;
 			sprite->SetTextureRect(*table->FUN_inline_Entry(0xaf + i));
 			m_Sprites[i]->SetLayer(9);

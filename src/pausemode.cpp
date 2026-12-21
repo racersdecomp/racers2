@@ -166,5 +166,5 @@ void cPauseModeController::EndPauseMode()
 // FUNCTION: LEGORACERS2 0x4bb9b0
 void cPauseModeController::UpdatePauseMode(float p_dt)
 {
-	g_overlayManager.UpdateObject(p_dt);
+	gOverlayManager.UpdateObject(p_dt);
 }

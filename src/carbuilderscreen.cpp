@@ -488,7 +488,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		if (i > 1) {
 			id = 0x395;
 		}
-		*text = g_overlayManager.GetTextString(desc, -1);
+		*text = gOverlayManager.GetTextString(desc, -1);
 		(*text)->SetText(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
@@ -513,11 +513,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_Texts[3]->SetPosition(sPoint(g_cbTextShadowOffset + g_cbSubtitleX, g_cbSubtitleY + g_cbTextShadowOffset), -1);
 
 	desc.Scale = 1.0f;
-	m_Counters[0] = g_overlayManager.GetTextString(desc, -1);
+	m_Counters[0] = gOverlayManager.GetTextString(desc, -1);
 	m_Counters[0]->SetPosition(CarBuilderString3DPos, -1);
 	m_Counters[0]->SetLayer(6);
 	m_Counters[0]->SetText(0x61, 2, 0.0f);
-	m_Counters[1] = g_overlayManager.GetTextString(desc, -1);
+	m_Counters[1] = gOverlayManager.GetTextString(desc, -1);
 	m_Counters[1]->SetPosition(CarBuilderStringBricksLeftPos, -1);
 	m_Counters[1]->SetLayer(6);
 	m_Counters[1]->SetScale(g_unk0x532918);

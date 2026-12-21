@@ -161,8 +161,8 @@ void cGameManager::InitialiseInitRaceData()
 void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	m_PlayerName[p_index] = p_name;
-	if (g_overlayManager.pSpecialCharManager != 0) {
-		static_cast<cLegoSpecialCharManager*>(g_overlayManager.pSpecialCharManager)->SetPlayerName(p_name, p_index);
+	if (gOverlayManager.pSpecialCharManager != 0) {
+		static_cast<cLegoSpecialCharManager*>(gOverlayManager.pSpecialCharManager)->SetPlayerName(p_name, p_index);
 	}
 }
 

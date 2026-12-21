@@ -132,7 +132,7 @@ void cBonusGameManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		sTextStringProps textDesc;
-		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
+		m_pEndString = gOverlayManager.GetTextString(textDesc, -1);
 		sPoint pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(pos, -1);
 		m_pEndString->SetFont(*gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle]);

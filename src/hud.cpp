@@ -163,7 +163,7 @@ void cHUD::InitialiseObject()
 	textDesc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
-		pStrings[i] = g_overlayManager.GetTextString(textDesc, -1);
+		pStrings[i] = gOverlayManager.GetTextString(textDesc, -1);
 	}
 
 	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
@@ -175,7 +175,7 @@ void cHUD::InitialiseObject()
 	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
-	pOverlays[0] = g_overlayManager.GetOverlay(desc);
+	pOverlays[0] = gOverlayManager.GetOverlay(desc);
 	pOverlays[0]->SetVisibility(0);
 	pOverlays[0]->SetLayer(2);
 
@@ -186,7 +186,7 @@ void cHUD::InitialiseObject()
 	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
-	pOverlays[1] = g_overlayManager.GetOverlay(desc);
+	pOverlays[1] = gOverlayManager.GetOverlay(desc);
 	pOverlays[1]->SetVisibility(0);
 	pOverlays[1]->SetLayer(2);
 
@@ -197,7 +197,7 @@ void cHUD::InitialiseObject()
 	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
-	pOverlays[2] = g_overlayManager.GetOverlay(desc);
+	pOverlays[2] = gOverlayManager.GetOverlay(desc);
 	pOverlays[2]->SetVisibility(0);
 	pOverlays[2]->SetLayer(2);
 
@@ -214,7 +214,7 @@ void cHUD::InitialiseObject()
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
 	for (i = 0; i < 6; i++) {
-		pOverlays[3 + i] = g_overlayManager.GetOverlay(desc);
+		pOverlays[3 + i] = gOverlayManager.GetOverlay(desc);
 		pOverlays[3 + i]->SetVisibility(0);
 		pOverlays[3 + i]->SetLayer(2);
 		desc.Positions[0].m_X += size.m_X;
@@ -233,7 +233,7 @@ void cHUD::InitialiseObject()
 	desc.Positions[1].m_Y += size3.m_Y;
 	desc.Texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
-		pOverlays[10 + i] = g_overlayManager.GetOverlay(desc);
+		pOverlays[10 + i] = gOverlayManager.GetOverlay(desc);
 		pOverlays[10 + i]->SetVisibility(0);
 		pOverlays[10 + i]->SetLayer(1);
 		desc.Positions[0].m_X += size3.m_X;
@@ -248,7 +248,7 @@ void cHUD::InitialiseObject()
 		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.Angle = 0;
 		desc.OverlayFlags = 0;
-		pOverlays[9] = g_overlayManager.GetOverlay(desc);
+		pOverlays[9] = gOverlayManager.GetOverlay(desc);
 		pOverlays[9]->SetVisibility(0);
 		pOverlays[9]->SetLayer(2);
 	}
@@ -258,7 +258,7 @@ void cHUD::InitialiseObject()
 		desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(position);
 		desc.Positions[1] += *m_manager->GetHUDPosition(0x15);
 		desc.Texture = *table->FUN_inline_Entry(31);
-		pOverlays[13] = g_overlayManager.GetOverlay(desc);
+		pOverlays[13] = gOverlayManager.GetOverlay(desc);
 		pOverlays[13]->SetVisibility(0);
 		pOverlays[13]->SetLayer(1);
 
@@ -269,10 +269,10 @@ void cHUD::InitialiseObject()
 		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.Angle = 0;
 		desc.OverlayFlags = tOverlayFlagCentred;
-		pOverlays[14] = g_overlayManager.GetOverlay(desc);
+		pOverlays[14] = gOverlayManager.GetOverlay(desc);
 		pOverlays[14]->SetVisibility(0);
 		pOverlays[14]->SetLayer(2);
-		pOverlays[15] = g_overlayManager.GetOverlay(desc);
+		pOverlays[15] = gOverlayManager.GetOverlay(desc);
 		pOverlays[15]->SetVisibility(0);
 		pOverlays[15]->SetLayer(2);
 
@@ -281,7 +281,7 @@ void cHUD::InitialiseObject()
 		desc.Texture = *table->FUN_inline_Entry(27);
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.OverlayFlags = tOverlayFlagCentred;
-		pOverlays[16] = g_overlayManager.GetOverlay(desc);
+		pOverlays[16] = gOverlayManager.GetOverlay(desc);
 		pOverlays[16]->SetVisibility(0);
 		pOverlays[16]->SetLayer(2);
 
@@ -298,7 +298,7 @@ void cHUD::InitialiseObject()
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.Angle = 0;
 		desc.OverlayFlags = tOverlayFlagCentred;
-		pOverlays[17] = g_overlayManager.GetOverlay(desc);
+		pOverlays[17] = gOverlayManager.GetOverlay(desc);
 		pOverlays[17]->SetVisibility(0);
 		pOverlays[17]->SetLayer(2);
 
@@ -310,14 +310,14 @@ void cHUD::InitialiseObject()
 		desc.Angle = 0;
 		desc.OverlayFlags = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
-			pOverlays[18 + i] = g_overlayManager.GetOverlay(desc);
+			pOverlays[18 + i] = gOverlayManager.GetOverlay(desc);
 			pOverlays[18 + i]->SetVisibility(0);
 			pOverlays[18 + i]->SetLayer(3);
 		}
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.OverlayFlags = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
-			pOverlays[26 + i] = g_overlayManager.GetOverlay(desc);
+			pOverlays[26 + i] = gOverlayManager.GetOverlay(desc);
 			pOverlays[26 + i]->SetVisibility(0);
 			pOverlays[26 + i]->SetLayer(2);
 		}
@@ -337,12 +337,12 @@ void cHUD::InitialiseObject()
 		map.Texture.Page = texture;
 		map.Transparency = tAdditiveAlphaOptimised;
 		map.Colour = cBGRA(0xff, 0xff, 0xff, 0);
-		bonus.m_pMapOverlay = pOverlays[34] = g_overlayManager.GetOverlay(map);
+		bonus.m_pMapOverlay = pOverlays[34] = gOverlayManager.GetOverlay(map);
 		pOverlays[34]->SetVisibility(0);
 		map.Transparency = tNotTransparent;
 		map.Colour = 0xffffffff;
 		for (i = 0; i < 0x18; i++) {
-			pOverlays[35 + i] = g_overlayManager.GetOverlay(map);
+			pOverlays[35 + i] = gOverlayManager.GetOverlay(map);
 			pOverlays[35 + i]->SetLayer(2);
 			pOverlays[35 + i]->SetVisibility(0);
 		}

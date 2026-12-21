@@ -26,7 +26,7 @@ void cScreenPrint::InitialiseObject()
 	float y = 0;
 	for (int i = 0; i < 4; i++) {
 		desc.SetPosition(0.1f, y + 0.7f);
-		Texts[i] = g_overlayManager.GetTextString(desc, -1);
+		Texts[i] = gOverlayManager.GetTextString(desc, -1);
 		y = y + 0.04f;
 	}
 }

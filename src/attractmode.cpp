@@ -84,7 +84,7 @@ int cDemoManager::StateActive(float p_dt)
 		desc.Position = sPoint(0.5f, 0.8f);
 		desc.Scale = 0.5f;
 		desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
-		m_pText = g_overlayManager.GetTextString(desc, -1);
+		m_pText = gOverlayManager.GetTextString(desc, -1);
 		m_pText->SetText(0x2b, 9, 0);
 		m_pText->SetVisibility(1);
 		return 1;

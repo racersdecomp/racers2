@@ -302,7 +302,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 			gpRenderer->FilterScreen();
 			if (camera->ViewOverlaysType != -1) {
-				g_overlayManager.RenderOverlay(0);
+				gOverlayManager.RenderOverlay(0);
 			}
 
 			if (cApplication::GetApp()->DrawOverdrawMap()) {
@@ -351,7 +351,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			if (camera->CameraIsActive != 0 && !camera->GetControl().NeedsIniting) {
 				camera->Use();
 				if (camera->ViewOverlaysType != -1) {
-					g_overlayManager.RenderOverlay(1);
+					gOverlayManager.RenderOverlay(1);
 				}
 			}
 		}

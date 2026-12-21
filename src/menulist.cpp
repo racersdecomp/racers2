@@ -53,7 +53,7 @@ void cLeagueTracks::Begin(int p_a, const sPoint& p_pos, int p_b)
 	int i;
 	sTextStringProps desc;
 	desc.m_font = pFont;
-	m_pTitle = g_overlayManager.GetTextString(desc, -1);
+	m_pTitle = gOverlayManager.GetTextString(desc, -1);
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 0;
 	if (m_pTitle) {
@@ -66,8 +66,8 @@ void cLeagueTracks::Begin(int p_a, const sPoint& p_pos, int p_b)
 	}
 	desc.Layer = 9;
 	for (i = 0; i < 10; i++) {
-		m_Labels[i] = g_overlayManager.GetTextString(desc, -1);
-		m_Values[i] = g_overlayManager.GetTextString(desc, -1);
+		m_Labels[i] = gOverlayManager.GetTextString(desc, -1);
+		m_Values[i] = gOverlayManager.GetTextString(desc, -1);
 	}
 	float halfName = m_unk0xb4 * 0.5f;
 	sPoint left = p_pos;

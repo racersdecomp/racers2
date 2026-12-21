@@ -177,7 +177,7 @@ void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 		desc.TileSize = tile;
 		desc.OverlayFlags = p_descs->m_Mode;
 
-		m_Sprites[m_Count] = g_overlayManager.GetOverlay(desc);
+		m_Sprites[m_Count] = gOverlayManager.GetOverlay(desc);
 		m_Sprites[m_Count]->SetLayer(p_descs->m_Layer);
 		m_Names[m_Count] = p_descs->m_pName;
 		m_Sprites[m_Count]->SetVisibility(0);
@@ -1165,7 +1165,7 @@ void cScrollingMenu::InitIconOverlays()
 	cOverlay** sprite = m_Sprites;
 
 	for (i = 0x20; i != 0; i--) {
-		cOverlay* icon = g_overlayManager.GetOverlay(desc);
+		cOverlay* icon = gOverlayManager.GetOverlay(desc);
 		icon->SetLayer(2);
 		icon->SetVisibility(0);
 		icon->SetTexturePage(-1);
@@ -1387,7 +1387,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 					sTextStringProps desc;
 					desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
 					desc.Layer = 3;
-					m_Texts[m_numTexts] = g_overlayManager.GetTextString(desc, -1);
+					m_Texts[m_numTexts] = gOverlayManager.GetTextString(desc, -1);
 				}
 				cTextString* text = m_Texts[m_numTexts];
 				m_numTexts++;
@@ -1639,7 +1639,7 @@ void cScrollingMenu::InitArrows()
 		desc.Texture.Uv[0] = cTextureUV(x * 0.0078125f, 0.1328125f);
 		desc.Texture.Uv[1] = cTextureUV((x + 55.0f) * 0.0078125f, 0.8671875f);
 
-		m_Arrows[i] = g_overlayManager.GetOverlay(desc);
+		m_Arrows[i] = gOverlayManager.GetOverlay(desc);
 		m_Arrows[i]->SetLayer(0xe);
 		m_Arrows[i]->SetVisibility(0);
 
@@ -1707,7 +1707,7 @@ void cScrollingTextString::Initialise()
 	desc.OverlayCamera = tOverlayCameraFull;
 	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
 
-	m_pText = g_overlayManager.GetTextString(desc, -1);
+	m_pText = gOverlayManager.GetTextString(desc, -1);
 	m_Width = 0.0f;
 }
 
@@ -1754,7 +1754,7 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 		m_pText->SetText(-1, 0, 0);
 	}
 	else {
-		cLocalisationStringsManager* localisation = g_overlayManager.pLocalisationManager;
+		cLocalisationStringsManager* localisation = gOverlayManager.pLocalisationManager;
 
 		wchar_t* string;
 

@@ -68,18 +68,18 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	sTextStringProps textDesc;
 	textDesc.m_font = m_pFont;
 	textDesc.Scale = 0.71428573f;
-	m_pFirstPromptText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pFirstPromptText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pFirstPromptText->SetLayer(6);
-	m_pFirstPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
+	m_pFirstPromptShadow = gOverlayManager.GetTextString(textDesc, -1);
 	m_pFirstPromptShadow->SetLayer(5);
 	m_pFirstPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
-	m_pSecondPromptText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pSecondPromptText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pSecondPromptText->SetLayer(6);
-	m_pSecondPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
+	m_pSecondPromptShadow = gOverlayManager.GetTextString(textDesc, -1);
 	m_pSecondPromptShadow->SetLayer(5);
 	m_pSecondPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
 	textDesc.Scale = 0.6857143f;
-	m_pPlayerNameText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pPlayerNameText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pPlayerNameText->SetPosition(sPoint(0.225f, 0.9f), -1);
 	m_pPlayerNameText->SetLayer(6);
 	m_pPlayerNameText->SetScale(0.6857143f);
@@ -92,8 +92,8 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	spriteDesc.Texture.Page = -1;
 	spriteDesc.Positions[1] = sPoint(0.25f, CB_TILE_HEIGHT);
 	// GetOverlay is called directly and gpRenderer read directly, as on PS2; wrappers change what gets inlined.
-	m_pPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
-	m_pPreviousPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
+	m_pPartOverlay = gOverlayManager.GetOverlay(spriteDesc);
+	m_pPreviousPartOverlay = gOverlayManager.GetOverlay(spriteDesc);
 	m_pPartOverlay->SetLayer(6);
 	m_pPreviousPartOverlay->SetLayer(6);
 	m_PegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", tMapTypeBase, -1, 1, 1);

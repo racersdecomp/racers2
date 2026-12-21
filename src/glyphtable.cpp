@@ -106,7 +106,7 @@ void cLegoSpecialCharManager::Initialise()
 	for (i = 0; i < 2; i++) {
 		SetPlayerName(gpGameData->m_PlayerName[i], i);
 	}
-	g_overlayManager.RegisterSpecialCharManager(this);
+	gOverlayManager.RegisterSpecialCharManager(this);
 }
 
 // FUNCTION: LEGORACERS2 0x433640

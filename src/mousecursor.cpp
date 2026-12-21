@@ -35,7 +35,7 @@ void cMouseControl::Begin()
 	desc.Positions[1] += g_cursorSize;
 	desc.Texture = *table->FUN_inline_Entry(0x10d);
 	desc.Layer = 0xf;
-	m_pCursorOverlay = g_overlayManager.GetOverlay(desc);
+	m_pCursorOverlay = gOverlayManager.GetOverlay(desc);
 	m_pCursorOverlay->SetVisibility(m_Active);
 }
 

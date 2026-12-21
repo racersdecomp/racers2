@@ -377,7 +377,7 @@ inline wchar_t* sButtonString::GetString(eDeviceType p_type, int p_index)
 		text = m_Text;
 	}
 	else {
-		g_overlayManager.pLocalisationManager->GetString(m_Id, text);
+		gOverlayManager.pLocalisationManager->GetString(m_Id, text);
 		if ((m_Id == 0x23c || m_Id == 0x390) && p_type == tJoystick && p_index != -1) {
 			int number = p_index + 1;
 			wchar_t* dest = UnicodeString;
@@ -497,13 +497,13 @@ void cControllerConfig::Begin(int p_id, const sPoint& p_pos, int p_index, const 
 
 	for (int i = 0; i < 15; i++) {
 		if (m_Texts[i] == 0) {
-			m_Texts[i] = g_overlayManager.GetTextString(desc, -1);
+			m_Texts[i] = gOverlayManager.GetTextString(desc, -1);
 		}
 	}
 
 	for (int j = 0; j < 11; j++) {
 		if (m_Binds[j] == 0) {
-			m_Binds[j] = g_overlayManager.GetTextString(desc, -1);
+			m_Binds[j] = gOverlayManager.GetTextString(desc, -1);
 		}
 	}
 

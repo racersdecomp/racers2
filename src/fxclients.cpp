@@ -888,7 +888,7 @@ void cExplosionScreenFlash::Initialise()
 	desc.Positions[0] = sPoint(0.0f, 0.0f);
 	desc.Positions[1] = sPoint(1.0f, 1.0f);
 	desc.Transparency = tSaturativeAlpha;
-	m_pSprite = g_overlayManager.GetOverlay(desc);
+	m_pSprite = gOverlayManager.GetOverlay(desc);
 	m_pSprite->SetVisibility(0);
 }
 

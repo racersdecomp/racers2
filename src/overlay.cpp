@@ -12,7 +12,7 @@
 // 0x4b2d10 (jmp thunk) / 0x4b2d20: compiler-generated dynamic initialiser of this unit's copy of
 // TWOPI (0x655220), from maths.h. Not annotated.
 
-// 0x4b2d30 - 0x4b2db0: compiler-generated dynamic initialiser of g_overlayManager (0x4b2d30
+// 0x4b2d30 - 0x4b2db0: compiler-generated dynamic initialiser of gOverlayManager (0x4b2d30
 // calls 0x4b2d40, which builds the description and calls the constructor, and 0x4b2da0, which
 // registers the destructor thunk 0x4b2db0 with atexit). Not annotated.
 
@@ -21,7 +21,7 @@
 #define OVERLAY_MANAGER_DESC &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(g_emptyName))
 
 // GLOBAL: LEGORACERS2 0x655228
-cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);
+cOverlayManager gOverlayManager(OVERLAY_MANAGER_DESC);
 
 // FUNCTION: LEGORACERS2 0x4b2de0
 void cOverlay::ReInitialise(const sOverlayProps* p_desc)
@@ -34,7 +34,7 @@ void cOverlay::ReInitialise(const sOverlayProps* p_desc)
 void cOverlay::Free()
 {
 	Flags = 0;
-	g_overlayManager.UpdateOverlayLists(this, Desc.Layer, -1);
+	gOverlayManager.UpdateOverlayLists(this, Desc.Layer, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e20
@@ -152,7 +152,7 @@ void cOverlay::SetAngle(float p_unk)
 // FUNCTION: LEGORACERS2 0x4b3070
 void cOverlay::SetLayer(int p_layer)
 {
-	g_overlayManager.UpdateOverlayLists(this, Desc.Layer, p_layer);
+	gOverlayManager.UpdateOverlayLists(this, Desc.Layer, p_layer);
 	Desc.Layer = p_layer;
 }
 
@@ -443,7 +443,7 @@ void cTextString::Free()
 {
 	Flags = 0;
 	Text[0] = 0;
-	g_overlayManager.UpdateTextStringLists(this, Desc.Layer, -1);
+	gOverlayManager.UpdateTextStringLists(this, Desc.Layer, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3950
@@ -480,7 +480,7 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 		Desc.WorkTime = g_pi * 2.0f / p_speed;
 	}
 
-	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
+	cSpecialCharManager* glyphs = gOverlayManager.pSpecialCharManager;
 	do {
 		int length = 1;
 
@@ -534,7 +534,7 @@ void cTextString::SetText(int p_id, int p_flags, float p_speed)
 		return;
 	}
 
-	cLocalisationStringsManager* localisation = g_overlayManager.pLocalisationManager;
+	cLocalisationStringsManager* localisation = gOverlayManager.pLocalisationManager;
 	if (localisation->GetString(p_id, *((wchar_t**) &p_id))) {
 		SetText((wchar_t*) p_id, p_flags, p_speed);
 	}
@@ -570,7 +570,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 		next = Markers[0];
 	}
 
-	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
+	cSpecialCharManager* glyphs = gOverlayManager.pSpecialCharManager;
 	while (*src) {
 		if (i == next) {
 			marker++;
@@ -610,7 +610,7 @@ void cTextString::CatText(const int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
 	wchar_t* string;
-	if (p_id != -1 && (localisation = g_overlayManager.pLocalisationManager)->GetString(p_id, string)) {
+	if (p_id != -1 && (localisation = gOverlayManager.pLocalisationManager)->GetString(p_id, string)) {
 		CatText(string, p_space);
 	}
 }
@@ -670,7 +670,7 @@ void cTextString::SetAlpha(unsigned char p_alpha)
 // FUNCTION: LEGORACERS2 0x4b3e10
 void cTextString::SetLayer(int p_layer)
 {
-	g_overlayManager.UpdateTextStringLists(this, Desc.Layer, p_layer);
+	gOverlayManager.UpdateTextStringLists(this, Desc.Layer, p_layer);
 	Desc.Layer = p_layer;
 }
 
@@ -750,7 +750,7 @@ void cTextString::GetStringBounds(sPoint& p_min, sPoint& p_max) const
 
 // Draws the text glyph by glyph from the pen position (m_desc.m_x, m_desc.m_y): '\n' moves the pen
 // down a line, '\r' back to the left edge, ' ' right by the space width; special glyphs (marker
-// positions) come from g_overlayManager.m_pSpecialCharManager. Scaling, the wave (0x20) and pulse (0x40) effects and the
+// positions) come from gOverlayManager.m_pSpecialCharManager. Scaling, the wave (0x20) and pulse (0x40) effects and the
 // fixed digit width (4) follow m_desc.m_flags.
 // FUNCTION: LEGORACERS2 0x4b3fd0
 void cTextString::Render(cTextureBlends& p_blends)
@@ -768,7 +768,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	float xScale = 1.0f;
 	float yScale = 1.0f;
 	cBGRA color = Desc.Colour;
-	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
+	cSpecialCharManager* glyphs = gOverlayManager.pSpecialCharManager;
 	float width;
 
 	int scaled = (Desc.TextFlags >> 3) & 1;
@@ -777,7 +777,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	}
 
 	if (Desc.OverlayCamera != tOverlayCameraFull) {
-		if (g_overlayManager.m_bSplitScreenHorizontal != 0) {
+		if (gOverlayManager.m_bSplitScreenHorizontal != 0) {
 			yScale += yScale;
 		}
 		else {
@@ -912,7 +912,7 @@ void cTextString::Update(float p_dt)
 float cTextString::CalcStringWidth()
 {
 	wchar_t* text = Text;
-	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
+	cSpecialCharManager* glyphs = gOverlayManager.pSpecialCharManager;
 	int next = -1;
 	int marker = 0;
 
@@ -930,7 +930,7 @@ float cTextString::CalcStringWidth()
 		scale = Desc.Scale;
 	}
 
-	if (Desc.OverlayCamera && !g_overlayManager.m_bSplitScreenHorizontal) {
+	if (Desc.OverlayCamera && !gOverlayManager.m_bSplitScreenHorizontal) {
 		scale += scale;
 		scaled = 1;
 	}

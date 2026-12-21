@@ -88,7 +88,7 @@ void cMenuItem::SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_lay
 
 	int i = 0;
 	do {
-		cOverlay* sprite = g_overlayManager.GetOverlay(desc);
+		cOverlay* sprite = gOverlayManager.GetOverlay(desc);
 		Brackets[i] = sprite;
 		sPoint pos = p_pos;
 		if (!i) {
@@ -295,7 +295,7 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 	textDesc.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	textDesc.m_font = pFont;
 	textDesc.Layer = 9;
-	m_pText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pText->SetText(0x1a, 1, 0);
 	sPoint textPos = m_Pos;
 	textPos += DialStringPosition;
@@ -307,7 +307,7 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 	cOverlayTextureManager* table = SpriteTable();
 	int i = 0;
 	do {
-		m_Sprites[i] = g_overlayManager.GetOverlay(desc);
+		m_Sprites[i] = gOverlayManager.GetOverlay(desc);
 		sPoint pos;
 		pos = m_Pos;
 		pos += DialOverlayPositions[i];
@@ -512,7 +512,7 @@ void cSlider::Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, 
 	desc.OverlayFlags = tOverlayFlagCentred;
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_Sprites[i] = g_overlayManager.GetOverlay(desc);
+		m_Sprites[i] = gOverlayManager.GetOverlay(desc);
 		// the original copies from table + 0xd60 = entry 0xab.
 		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
 		m_Sprites[i]->SetLayer((i == 3) + 9);
@@ -545,7 +545,7 @@ void cSlider::Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, 
 	textDesc.m_font = pFont;
 	textDesc.Layer = 9;
 	for (i = 0; i < 3; i++) {
-		m_Texts[i] = g_overlayManager.GetTextString(textDesc, -1);
+		m_Texts[i] = gOverlayManager.GetTextString(textDesc, -1);
 	}
 	m_Texts[0]->SetText(p_leftText, 0, 0);
 	m_Texts[0]->SetScale(c_sliderLabelScale);
@@ -820,7 +820,7 @@ void cOnOff::Begin(int p_id, const sPoint& p_pos, int p_state, int p_noCentre, i
 	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	desc.m_font = pFont;
 	desc.Layer = 9;
-	m_pText = g_overlayManager.GetTextString(desc, -1);
+	m_pText = gOverlayManager.GetTextString(desc, -1);
 	m_pText->SetPosition(p_pos, -1);
 	m_pText->SetText(label, 1, 0);
 	FindMenuItemBounds();
@@ -966,7 +966,7 @@ void cYesNo::Begin(int p_id, const sPoint& p_pos, int p_selected, int p_text2, i
 	desc.Layer = layer;
 	int i;
 	for (i = 0; i < 5; i++) {
-		pYesNoStrings[i] = g_overlayManager.GetTextString(desc, -1);
+		pYesNoStrings[i] = gOverlayManager.GetTextString(desc, -1);
 	}
 
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
@@ -1232,7 +1232,7 @@ void cNumberSelect::Begin(int p_id, const sPoint& p_pos, int p_value, int p_min,
 	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	desc.m_font = pFont;
 	desc.Layer = 9;
-	m_pText = g_overlayManager.GetTextString(desc, -1);
+	m_pText = gOverlayManager.GetTextString(desc, -1);
 	ConvertValueToText();
 	m_pText->SetPosition(p_pos, -1);
 	m_pText->SetText((unsigned char*) m_Digits, 1, 0);
@@ -1379,7 +1379,7 @@ void cStringSelect::Begin(int p_id, const sPoint& p_pos, int* p_labels, int p_co
 	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	desc.m_font = pFont;
 	desc.Layer = 9;
-	m_pText = g_overlayManager.GetTextString(desc, -1);
+	m_pText = gOverlayManager.GetTextString(desc, -1);
 	m_pText->SetScale(m_Scale);
 	SetText(m_Selected);
 	m_pText->SetPosition(p_pos, -1);

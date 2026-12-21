@@ -154,19 +154,19 @@ void cCircularThing::GrabOverlays(int p_fade)
 	for (int i = 0; i < 6; i++) {
 		if (m_IconAngles[i] >= 0.0f) {
 			if (p_fade) {
-				m_pFadeOverlays[i] = g_overlayManager.GetOverlay(desc);
+				m_pFadeOverlays[i] = gOverlayManager.GetOverlay(desc);
 				m_pFadeOverlays[i]->SetLayer(4);
 				m_pFadeOverlays[i]->SetSize(CircularThingIconSize);
-				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
+				m_pFadeShadowOverlays[i] = gOverlayManager.GetOverlay(desc);
 				m_pFadeShadowOverlays[i]->SetLayer(3);
 				m_pFadeShadowOverlays[i]->SetSize(CircularThingIconSize);
 				m_pFadeShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
 			}
 			else {
-				m_pOverlays[i] = g_overlayManager.GetOverlay(desc);
+				m_pOverlays[i] = gOverlayManager.GetOverlay(desc);
 				m_pOverlays[i]->SetLayer(4);
 				m_pOverlays[i]->SetSize(CircularThingIconSize);
-				m_pShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
+				m_pShadowOverlays[i] = gOverlayManager.GetOverlay(desc);
 				m_pShadowOverlays[i]->SetLayer(3);
 				m_pShadowOverlays[i]->SetSize(CircularThingIconSize);
 				m_pShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
@@ -178,14 +178,14 @@ void cCircularThing::GrabOverlays(int p_fade)
 	if (p_fade == 0 && created > 0) {
 		desc.Transparency = tAdditiveAlpha;
 		if (m_pOverlays[6] == 0) {
-			m_pOverlays[6] = g_overlayManager.GetOverlay(desc);
+			m_pOverlays[6] = gOverlayManager.GetOverlay(desc);
 			m_pOverlays[6]->SetLayer(2);
 			m_pOverlays[6]->SetPosition(CircularThingPos);
 			m_pOverlays[6]->SetSize(CircularThingSize);
 			m_pOverlays[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
 		}
 		if (m_pShadowOverlays[6] == 0) {
-			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(desc);
+			m_pShadowOverlays[6] = gOverlayManager.GetOverlay(desc);
 			m_pShadowOverlays[6]->SetLayer(1);
 			sPoint pos = CircularThingPos;
 			sPoint offset = CircularThingSize;
