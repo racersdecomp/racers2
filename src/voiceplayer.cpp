@@ -2,6 +2,7 @@
 #include "voiceplayer.h"
 #include "maths.h"
 #include "gameflow.h"
+#include "hud.h"
 #include "carbuilderscreen.h"
 #include "terrain.h"
 #include "textbox.h"

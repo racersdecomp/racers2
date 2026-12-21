@@ -12,6 +12,7 @@
 #include "cheatinput.h"
 #include "carbuilderscreen.h"
 #include "gameflow.h"
+#include "specialglyphs.h"
 #include "textbox.h"
 #include "aisupervisor.h"
 #include "checkpoint.h"
