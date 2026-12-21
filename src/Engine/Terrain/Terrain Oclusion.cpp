@@ -242,6 +242,27 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 	m_pMesh->pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 }
 
+// STAND-IN, size fitted: PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cOcclusionDeterminer::CalculateStatistics()
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand();
+	fill++; fill++;
+
+	int visible = 0;
+	for (int i = 0; i < m_VisSize; i++) {
+		if (m_pVisData[i]) {
+			visible++;
+		}
+	}
+
+	m_Hidden = visible == 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4d34d0
 cOcclusionDeterminer::~cOcclusionDeterminer()
 {
@@ -351,23 +372,6 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
 			}
 		}
 	}
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cOcclusionDeterminer::CalculateStatistics()
-{
-	rand(); rand(); rand(); rand();
-
-	int visible = 0;
-	for (int i = 0; i < m_VisSize; i++) {
-		if (m_pVisData[i]) {
-			visible++;
-		}
-	}
-
-	m_Hidden = visible == 0;
 }
 
 // Works out which boxes are hidden from the camera's position. Returns 1 if the camera is inside
@@ -871,6 +875,18 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain)
 	delete m_pVbB;
 }
 
+// STAND-IN, size fitted: PS2 cTerrain2::RayOccludedWorld is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cTerrain2::RayOccludedWorld(const Vector& p_from, const Vector& p_to, float& p_t, Vector& p_point, Vector& p_normal)
+{
+	volatile int fill;
+
+	fill++; fill++;
+
+	return 0;
+}
+
 // Hit test of one of the quads against a point; see CreateStaticInformation2.
 // FUNCTION: LEGORACERS2 0x4d4ec0
 int __cdecl InvisibleGridCheck(int p_x, int p_y)
@@ -1087,18 +1103,6 @@ inline Vector* VertexPosition(cSourceVertexBuffer* p_vb, int p_index) // HELPER-
 // original's inline budget runs out part-way, so the later tests call them.
 // The quad index is the parameter shifted in place and post-incremented per vertex (`shl edx, 2` / `inc edx`).
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cTerrain2::RayOccludedWorld is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-int cTerrain2::RayOccludedWorld(const Vector& p_from, const Vector& p_to, float& p_t, Vector& p_point, Vector& p_normal)
-{
-	volatile int fill;
-
-	fill++; fill++;
-
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4d5720
 int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, Vector& p_point)
 {
@@ -1225,6 +1229,16 @@ void cOcclusionDeterminer::SaveInformation(char* p_file)
 	}
 }
 
+// STAND-IN, size fitted: PS2 cOcclusionDeterminer::DrawBoundingBoxes is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cOcclusionDeterminer::DrawBoundingBoxes()
+{
+	volatile int fill;
+
+	fill++; fill++; fill++; fill++;
+}
+
 // Loads the map; returns 0 if the file is missing or does not match.
 // FUNCTION: LEGORACERS2 0x4d5f30
 int cOcclusionDeterminer::LoadInformation(char* p_file)
@@ -1312,15 +1326,4 @@ int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_
 		RayDir.x * scaleX, RayDir.z * scaleZ, m_Width, m_Height,
 		ProcessTerrainCell);
 	return Occluded;
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cOcclusionDeterminer::DrawBoundingBoxes is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cOcclusionDeterminer::DrawBoundingBoxes()
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand();
-	fill++; fill++; fill++;
 }

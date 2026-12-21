@@ -154,6 +154,14 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 	}
 }
 
+// STAND-IN, size fitted: PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+const Vector& cCollisionObject::GetPosition() const
+{
+	return m_Placement.m_Pos;
+}
+
 // FUNCTION: LEGORACERS2 0x4d8090
 void cCollisionObject::Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c)
 {
@@ -182,18 +190,6 @@ void cCollisionObject::Enable()
 			m_ppChildren[i]->Enable();
 		}
 	}
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-const Vector& cCollisionObject::GetPosition() const
-{
-	volatile int fill;
-
-	fill++; fill++;
-
-	return m_Placement.m_Pos;
 }
 
 // FUNCTION: LEGORACERS2 0x4d8190

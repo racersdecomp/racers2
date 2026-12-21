@@ -321,18 +321,6 @@ void cBattleManager::RestartBattle()
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-int cBattleManager::GetLoser(cLegoRacer* p_car)
-{
-	volatile int fill;
-
-	fill++; fill++;
-
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x406960
 void cBattleManager::QuitBattle()
 {
@@ -349,6 +337,18 @@ int cBattleManager::GetFightPosition(cLegoRacer* p_car)
 			return m_Slots[i].m_Rank;
 		}
 	}
+
+	return 0;
+}
+
+// STAND-IN, size fitted: PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cBattleManager::GetLoser(cLegoRacer* p_car)
+{
+	volatile int fill;
+
+	fill++; fill++;
 
 	return 0;
 }

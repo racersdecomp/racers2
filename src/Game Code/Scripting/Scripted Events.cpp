@@ -436,21 +436,18 @@ void cMobileFadeEvent::Execute()
 	m_pObject->SetFading(m_Fading);
 }
 
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320): PS2 class that no PC code uses; only its discarded functions are declared.
+// STAND-IN: PS2 class that no PC code uses; only its discarded functions are declared.
 class cLightEvent {
 public:
 	void Execute();
 };
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLightEvent::Execute is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cLightEvent::Execute is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cLightEvent::Execute()
 {
 	volatile int fill;
 
-	ForceGameObjectLinking();
-	fill++;
+	fill++; fill++;
 }

@@ -537,19 +537,6 @@ int cBonusGameManager::StateEndPause(float p_time)
 	return 1;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cBonusGameManager::StatePostRaceMenu(float p_time)
-{
-	volatile int fill;
-
-	rand(); rand();
-	fill++; fill++; fill++; fill++;
-
-	m_Timer += p_time;
-}
-
 // FUNCTION: LEGORACERS2 0x4979d0
 int cBonusGameManager::StateOutro(float p_time)
 {
@@ -578,6 +565,17 @@ int cBonusGameManager::StatePostAwardMenu(float p_time)
 		m_State = tBonusStatePostRaceMenu;
 	}
 	return 1;
+}
+
+// STAND-IN, size fitted: PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cBonusGameManager::StatePostRaceMenu(float p_time)
+{
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+
+	m_Timer += p_time;
 }
 
 // FUNCTION: LEGORACERS2 0x497a90
@@ -762,20 +760,6 @@ void cBonusGameManager::FreeTextures()
 	}
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cBonusGameManager::GetPickupIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-int cBonusGameManager::GetPickupIndex(cGeneralMobile*)
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
-
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x498100
 void cBonusGameManager::UpdateHUD()
 {
@@ -818,6 +802,19 @@ void cBonusGameManager::GetMapDotPosition(sPoint& p_out, const Vector& p_pos)
 	p_out.m_X = m_MapOrigin.m_X;
 	p_out.m_Y = m_MapOrigin.m_Y;
 	p_out += off;
+}
+
+// STAND-IN, size fitted: PS2 cBonusGameManager::GetPickupIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cBonusGameManager::GetPickupIndex(cGeneralMobile*)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++;
+
+	return 0;
 }
 
 // Returns 8 for every index below 5. The name is a guess.

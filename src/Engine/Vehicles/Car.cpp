@@ -236,9 +236,9 @@ int cCar::GetCameraMode()
 	return tCameraModeBackAbove;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cCar::OtherWheelOnAxleIsTouching is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN, size fitted: PS2 cCar::OtherWheelOnAxleIsTouching is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCar::OtherWheelOnAxleIsTouching(int)
 {
 }

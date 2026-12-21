@@ -90,6 +90,16 @@ cObject::~cObject()
 	cObjectList::GetpObjList()->RemoveObjectFromList(this);
 }
 
+// STAND-IN, size fitted: PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cObjectControl::SetEditorSleepAll(int p_sleep)
+{
+	volatile int fill;
+
+	fill++; fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x4a2f10
 void cObject::InitialiseObject()
 {
@@ -192,20 +202,6 @@ void cObject::LinkToOcclusion(cOcclusionDeterminer* p_a)
 		float radius = tmp;
 		Radius = radius;
 		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(pRenderObject->Pos, radius, Occlusion);
-	}
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cObjectControl::SetEditorSleepAll(int p_sleep)
-{
-	volatile int fill;
-
-	fill++; fill++; fill++;
-
-	if (EditorSleepAll != p_sleep) {
-		EditorSleepAll = p_sleep;
 	}
 }
 
@@ -589,6 +585,24 @@ int cLayerMask::IsLayerOn(unsigned char p_bit)
 	return (Bits[p_bit >> 5] & (1 << (p_bit % 32))) != 0;
 }
 
+// STAND-IN, size fitted: PS2 cObjectList::SetLayerSleep is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
+{
+	volatile int fill;
+
+	rand(); rand(); rand();
+	fill++;
+
+	for (int i = 0; i < NumOfWorldObjects; i++) {
+		cObjectControl& control = ppMainpObjectList[i]->GetControl();
+		if (control.LayerNumber == p_layer) {
+			control.EditorSleepAll = p_sleep;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4a3a60
 void cLayerMask::FlipLayer(unsigned char p_bit)
 {
@@ -657,18 +671,6 @@ void AppMainLoop()
 	cApplication::GetApp()->EndAppMainLoop();
 	FirstTime = 0;
 	TimeBar_Stop(total);
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectList::SetLayerSleep is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand();
-	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3ca0

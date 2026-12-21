@@ -12,19 +12,6 @@ int cObjectChecker::m_NumStored = 0;
 char cObjectChecker::m_Store[0x400];
 void* cObjectChecker::m_Orig[256];
 
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cObjectChecker::BackupObject(void* p_object, int p_size)
-{
-	volatile int fill;
-
-	ForceGameObjectLinking();
-	fill++;
-}
-
 // Skips to the end of the current line; returns 2 for a comment line, 0 when the line held a name
 // character, 1 when it held only blanks and 3 when the end was reached.
 // FUNCTION: LEGORACERS2 0x45dcb0
@@ -80,15 +67,27 @@ unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 	return tLineKindEnd;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void* cObjectChecker::GetBackup(void* p_object)
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cObjectChecker::BackupObject(void* p_object, int p_size)
 {
 	volatile int fill;
 
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++;
+	ForceGameObjectLinking();
+	fill++;
+}
+
+// STAND-IN, size fitted: PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 7 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void* cObjectChecker::GetBackup(void* p_object)
+{
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking();
 
 	return 0;
 }

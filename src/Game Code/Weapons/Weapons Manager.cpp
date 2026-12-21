@@ -547,6 +547,26 @@ void cWeaponPickupBandRenderer::Initialise()
 	Update();
 }
 
+// STAND-IN, size fitted: PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (160 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+	fill++;
+
+	for (int i = 0; i < m_PairCount; i++) {
+		if (m_Pairs[i].m_pItem == p_weapon) {
+			m_PairCount--;
+			m_Pairs[i] = m_Pairs[m_PairCount];
+			return;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x490dc0
 void cWeaponPickupBandRenderer::Shutdown()
 {
@@ -598,25 +618,6 @@ int cWeaponPickupBandRenderer::Update()
 	m_ShellBrightness = sinf(m_ShellAngles.y) * 0.25f + 0.75f;
 	m_BandBrightness = cosf(m_ShellAngles.y) * 0.25f + 0.75f;
 	return 1;
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (176 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-
-	for (int i = 0; i < m_PairCount; i++) {
-		if (m_Pairs[i].m_pItem == p_weapon) {
-			m_PairCount--;
-			m_Pairs[i] = m_Pairs[m_PairCount];
-			return;
-		}
-	}
 }
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).

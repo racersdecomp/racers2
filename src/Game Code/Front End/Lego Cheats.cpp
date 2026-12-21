@@ -162,6 +162,19 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 	}
 }
 
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cLegoCheatDetector::ShutDown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cLegoCheatDetector::ShutDown()
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x417700
 void cLegoCheatDetector::StoreButtonPress(int p_key, int p_stick)
 {
@@ -196,19 +209,6 @@ float cLegoCheatDetector::GetCurrentTimeInSeconds()
 	unsigned int usec;
 	gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
 	return (float) (int) (sec * 1000000 + usec) / 1000000.0f;
-}
-
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoCheatDetector::ShutDown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cLegoCheatDetector::ShutDown()
-{
-	volatile int fill;
-
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x417790

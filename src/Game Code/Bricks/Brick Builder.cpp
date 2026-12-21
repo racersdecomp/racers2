@@ -835,14 +835,6 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, const sBCDGridVector&
 	}
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cBrickManager::GetCurrentChassisUniqueID is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
-int cBrickManager::GetCurrentChassisUniqueID()
-{
-	return m_Car[0]->m_BrickId;
-}
-
 // FUNCTION: LEGORACERS2 0x402a10
 void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBCDGridVector& p_cell)
 {
@@ -1139,6 +1131,14 @@ void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreatio
 	cFile file(p_file.Name, tFileRead, 0);
 	file.Read(p_data, 0x2f4, 1);
 	file.CloseFile();
+}
+
+// STAND-IN, size fitted: PS2 cBrickManager::GetCurrentChassisUniqueID is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+int cBrickManager::GetCurrentChassisUniqueID()
+{
+	return m_Car[0]->m_BrickId;
 }
 
 // FUNCTION: LEGORACERS2 0x4033c0

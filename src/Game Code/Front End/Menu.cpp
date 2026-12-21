@@ -3687,14 +3687,6 @@ void cMenuManager::PlayMenuSound(int p_index)
 	gTheGameManager.pSecondaryManager->pSounds[p_index]->StartSound();
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
-int cMenuManager::GetMenuPos()
-{
-	return MouseActiveItem;
-}
-
 // FUNCTION: LEGORACERS2 0x423020
 int cMenuManager::IsOptionValid(int p_index)
 {
@@ -3799,6 +3791,14 @@ int cMenuManager::GetGrannyMenuType()
 		return -1;
 	}
 	return Level(depth - 2).m_Screen;
+}
+
+// STAND-IN, size fitted: PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+int cMenuManager::GetMenuPos()
+{
+	return MouseActiveItem;
 }
 
 // FUNCTION: LEGORACERS2 0x423230

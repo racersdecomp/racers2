@@ -7,6 +7,24 @@
 // Compilation unit 0x4fb020 - 0x4fb4d0: the triangle mesh of a collision hull. Starts with the
 // compiler-generated initialiser of this unit's TWOPI (0x6f9978) at 0x4fb020 / 0x4fb030.
 
+extern "C" int __cdecl rand(void); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+Vector scMesh::GetPmin() const
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++;
+
+	for (;;) {
+		fill++;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4fb040
 void scMesh::Reset()
 {
@@ -16,34 +34,31 @@ void scMesh::Reset()
 	m_numVerts = 0;
 }
 
-extern "C" int __cdecl rand(void); // for the stand-ins
+// FUNCTION: LEGORACERS2 0x4fb050
+void scMesh::Delete()
+{
+	if (m_pVerts) {
+		delete m_pVerts;
+	}
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-Vector scMesh::GetPmin() const
+	if (m_pTris) {
+		delete m_pTris;
+	}
+
+	Reset();
+}
+
+// STAND-IN, size fitted: PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (320 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+Vector scMesh::GetPmax() const
 {
 	volatile int fill;
 
 	rand(); rand(); rand(); rand();
 	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++;
-
-	for (;;) {
-		fill++;
-	}
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (288 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-Vector scMesh::GetPmax() const
-{
-	volatile int fill;
-
 	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++;
 
 	Vector max = m_pVerts[0].m_Position;
 	for (int i = 1; i < m_numVerts; i++) {
@@ -59,20 +74,6 @@ Vector scMesh::GetPmax() const
 	}
 
 	return max;
-}
-
-// FUNCTION: LEGORACERS2 0x4fb050
-void scMesh::Delete()
-{
-	if (m_pVerts) {
-		delete m_pVerts;
-	}
-
-	if (m_pTris) {
-		delete m_pTris;
-	}
-
-	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4fb080

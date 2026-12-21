@@ -163,6 +163,25 @@ void cLegoBrickObject::Activate()
 	GetControl().SetUpdateSleep(0);
 }
 
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::TurnMD2IntoALegoBrickObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cLegoBrickObject::TurnMD2IntoALegoBrickObject(char*)
+{
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking();
+}
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+void cLegoBrickObject::TagBrick()
+{
+	m_State |= 0x20;
+}
+
 // FUNCTION: LEGORACERS2 0x403d50
 void cLegoBrickObject::Deactivate()
 {
@@ -172,36 +191,18 @@ void cLegoBrickObject::Deactivate()
 	DeselectBrick();
 }
 
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoBrickObject::TurnMD2IntoALegoBrickObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cLegoBrickObject::TurnMD2IntoALegoBrickObject(char*)
-{
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
-void cLegoBrickObject::TagBrick()
-{
-	m_State |= 0x20;
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
-void cLegoBrickObject::UntagBrick()
-{
-	m_State &= ~0x20;
-}
-
 // FUNCTION: LEGORACERS2 0x403da0
 void cLegoBrickObject::SelectBrick()
 {
 	m_State |= 0x20;
+}
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+void cLegoBrickObject::UntagBrick()
+{
+	m_State &= ~0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x403db0
@@ -254,19 +255,6 @@ void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Ve
 	m_Speed = (FUN_inline_GoalY() - m_CurY) * scale;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 7 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cLegoBrickObject::HideBrick(int p_hide)
-{
-	volatile int fill;
-
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking();
-	fill++;
-}
-
 // FUNCTION: LEGORACERS2 0x403f90
 void cLegoBrickObject::EndFadingWireframeEffect()
 {
@@ -277,3 +265,15 @@ void cLegoBrickObject::EndFadingWireframeEffect()
 // ??_EcCarBuilderBrick@@WFI@AEPAXI@Z
 
 // Shared pool constants (not annotated, tools/shared_constants.txt): other units load them from memory.
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cLegoBrickObject::HideBrick(int p_hide)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++; fill++;
+}

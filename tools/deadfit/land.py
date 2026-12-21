@@ -21,8 +21,8 @@ import lr2paths   # noqa: E402
 
 W = 'build/deadfit/'
 ROOT = os.path.abspath('.')
-TAGLINE = re.compile(r'^// STAND-IN \((?:op304|op320)[^)]*\): PS2 (\S.*?) (?:is dead-stripped there|has )?')
-OLD = re.compile(r'(?:^|\n)(// STAND-IN \(op304\): PS2 (?:has )?(?P<n>[\w:~]+)[^\n]*\n(?://[^\n]*\n)*)(?P<b>[^/\n][^\n]*\n\{\n(?:.*?\n)??\}\n)', re.S)
+TAGLINE = re.compile(r'^// STAND-IN(?: \(op304\)|, size fitted)?: PS2 (\S.*?) (?:is dead-stripped there|has )?')
+OLD = re.compile(r'(?:^|\n)(// STAND-IN(?: \(op304\))?: PS2 (?:has )?(?P<n>[\w:~]+)[^\n]*\n(?://[^\n]*\n)*)(?P<b>[^/\n][^\n]*\n\{\n(?:.*?\n)??\}\n)', re.S)
 MAXROUND = 14
 EARLY = set()
 PERLINE = {'rand();': 6, 'ForceGameObjectLinking();': 3}
@@ -174,9 +174,9 @@ def filler(calls, incs, sig, tail=True, obj=''):
 
 
 def tag(name, dem, z, r, kept, padded):
-    t = '// STAND-IN (op320), size fitted (owner 12-21): PS2 %s is dead-stripped there and uncalled here, so /OPT:REF discards it.\n' % name
+    t = '// STAND-IN, size fitted: PS2 %s is dead-stripped there and uncalled here, so /OPT:REF discards it.\n' % name
     t += '// Its section (%d bytes, %d relocations) and its place decide which copy of a folded function survives; both are fitted,\n' % (z, r)
-    t += '// not evidence (notes/layout_rules.md section 12). '
+    t += '// not evidence (layout rules section 12). '
     t += ('The name and parameters are PS2\'s, the body is a reconstruction%s.\n' % (' behind filler' if padded else '')) if kept else 'Only the name and parameters are PS2\'s.\n'
     return t
 
@@ -198,10 +198,14 @@ def main():
     for o in objs:
         p = lr2paths.srcfile(o)
         t, c = rd(p)
+        pos = 0
         while True:
-            m = OLD.search(t)
+            m = OLD.search(t, pos)
             if not m:
                 break
+            if dem.get((m['n'], o), '') is not None:    # not one the fit moves (a carrier of pool constants): leave it
+                pos = m.end() - 1
+                continue
             old[(m['n'], o)] = m['b'].rstrip('\n')
             s = m.start() + (1 if t[m.start()] == '\n' else 0)
             t = t[:s] + t[m.end():].lstrip('\n')
@@ -235,7 +239,7 @@ def main():
 
     first = {}
     for cls, l in local.items():
-        first[l[0][0]] = '// STAND-IN (op320): PS2 class that no PC code uses; only its discarded functions are declared.\nclass %s {\npublic:\n%s};\n\n' % (
+        first[l[0][0]] = '// STAND-IN: PS2 class that no PC code uses; only its discarded functions are declared.\nclass %s {\npublic:\n%s};\n\n' % (
             cls, ''.join('\t%s\n' % d for _, d in l))
 
     def render(k):
@@ -256,7 +260,7 @@ def main():
                 if k[1] == o and k in items:
                     t = insert(t, items[k]['at'], render(k))
             if o in norand:
-                i = t.index('// STAND-IN (op320')
+                i = t.index('// STAND-IN')
                 t = t[:i] + ('void ForceGameObjectLinking();' if o in EARLY else 'extern "C" int __cdecl rand(void);') + ' // for the stand-ins\n\n' + t[i:]
             wr(p, t, c)
     live, norand = set(objs), set()

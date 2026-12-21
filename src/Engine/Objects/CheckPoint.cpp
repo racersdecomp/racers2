@@ -445,6 +445,26 @@ void cCheckPointSupervisor::ChangeRegisteredObject(cGeneralMobile* p_old, cGener
 	}
 }
 
+// STAND-IN, size fitted: PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (160 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
+{
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand();
+
+	for (int i = 0; i < m_RacerCount; i++) {
+		if (m_Racers[i].pObject == p_racer) {
+			m_RacerCount--;
+			for (int j = i; j < m_RacerCount; j++) {
+				m_Racers[j] = m_Racers[j + 1];
+			}
+
+			return;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4bc700
 void cCheckPointSupervisor::ResetTimers()
 {
@@ -466,28 +486,6 @@ void cCheckPointSupervisor::StartTimers()
 		cLapTimer* timer = m_Racers[i].pTimer;
 		if (timer && timer->Paused) {
 			timer->Paused = 0;
-		}
-	}
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (176 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
-{
-	volatile int fill;
-
-	rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-
-	for (int i = 0; i < m_RacerCount; i++) {
-		if (m_Racers[i].pObject == p_racer) {
-			m_RacerCount--;
-			for (int j = i; j < m_RacerCount; j++) {
-				m_Racers[j] = m_Racers[j + 1];
-			}
-
-			return;
 		}
 	}
 }

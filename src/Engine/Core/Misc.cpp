@@ -36,28 +36,30 @@ char* MyStringPrintf(const char* p_format, ...)
 
 extern "C" int __cdecl rand(void); // for the stand-ins
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 sFileName::IsTemporary is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// STAND-IN, size fitted: PS2 sFileName::IsTemporary is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
 int sFileName::IsTemporary() const
 {
 	volatile int fill;
 
-	rand();
 	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++;
 
 	int length = strlen(Name);
 
 	return length > 0 && Name[length - 1] == '~';
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 sFileName::MakeNamePermanent is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// STAND-IN, size fitted: PS2 sFileName::MakeNamePermanent is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
 void sFileName::MakeNamePermanent()
 {
-	rand(); rand(); rand(); rand(); rand(); rand();
+	volatile int fill;
+
 	rand(); rand(); rand();
+	fill++; fill++; fill++; fill++;
 
 	int length = strlen(Name);
 	if (length > 0 && Name[length - 1] == '~') {

@@ -143,25 +143,26 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 
 void ForceGameObjectLinking(); // for the stand-ins
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoFontManager::IsCharInFont is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cLegoFontManager::IsCharInFont is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cLegoFontManager::IsCharInFont(eLegoFontHandle, unsigned short) const
 {
 	volatile int fill;
 
-	ForceGameObjectLinking();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++;
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++; fill++; fill++;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cLegoFontManager::GetFontCharOrder is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cLegoFontManager::GetFontCharOrder is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cLegoFontManager::GetFontCharOrder(eLegoFontHandle) const
 {
 	volatile int fill;
 
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++; fill++; fill++;
+	fill++;
 }

@@ -98,23 +98,6 @@ char* scChilds::Read(char* p_base)
 	return base;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-int scChilds::ByteAlloc()
-{
-	volatile int fill;
-
-	fill++; fill++; fill++; fill++; fill++;
-
-	int size = sizeof(scChilds);
-	size += m_numChildren * sizeof(scPhysics);
-	size += m_numChildren * sizeof(int);
-	size += m_numShells * sizeof(cCollisionShell*);
-
-	return size;
-}
-
 // FUNCTION: LEGORACERS2 0x4fa7f0
 cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int& p_count)
 {
@@ -139,35 +122,49 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 	return objects;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scChilds::HasATerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+extern "C" int __cdecl rand(void); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+int scChilds::ByteAlloc()
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++;
+
+	int size = sizeof(scChilds);
+	size += m_numChildren * sizeof(scPhysics);
+	size += m_numChildren * sizeof(int);
+	size += m_numShells * sizeof(cCollisionShell*);
+
+	return size;
+}
+
+// STAND-IN, size fitted: PS2 scChilds::HasATerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int scChilds::HasATerrain()
 {
 	volatile int fill;
 
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++;
-
-	for (int i = 0; i < m_numShells; i++) {
-		if (m_ppShells[i]->m_Shape.m_pTerrain) {
-			return 1;
-		}
-	}
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++;
 
 	return 0;
+}
+
+// STAND-IN, size fitted: PS2 scChilds::IsEmpty is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+int scChilds::IsEmpty()
+{
+	return m_numChildren == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa8b0
 scPhysics* scChilds::GetPhysics(int p_index) const
 {
 	return m_pPhysics + p_index;
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scChilds::IsEmpty is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
-int scChilds::IsEmpty()
-{
-	return m_numChildren == 0;
 }

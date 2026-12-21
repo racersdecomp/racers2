@@ -170,42 +170,41 @@ void sFileName::ConvertToUpperCase()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4a2480
-void sFileName::GetFileName(sFileName& p_out, const char* p_name)
-{
-	strcpy(p_out.Name, Name);
-	strcat(p_out.Name, "\\");
-	strcat(p_out.Name, p_name);
-}
-
-// STAND-IN (op320): PS2 class that no PC code uses; only its discarded functions are declared.
+// STAND-IN: PS2 class that no PC code uses; only its discarded functions are declared.
 class sDirectoryName {
 public:
 	void GetSmallerName(String24& p_out);
 	void SetName(const char* p_name);
 };
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 sDirectoryName::GetSmallerName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 sDirectoryName::GetSmallerName is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void sDirectoryName::GetSmallerName(String24& p_out)
 {
 	volatile int fill;
 
-	rand(); rand();
+	rand(); rand(); rand();
 	fill++; fill++;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 sDirectoryName::SetName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 sDirectoryName::SetName is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void sDirectoryName::SetName(const char* p_name)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand(); rand();
 	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+}
+
+// FUNCTION: LEGORACERS2 0x4a2480
+void sFileName::GetFileName(sFileName& p_out, const char* p_name)
+{
+	strcpy(p_out.Name, Name);
+	strcat(p_out.Name, "\\");
+	strcat(p_out.Name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2500
@@ -221,9 +220,9 @@ cFileCat* cFileCat::GetFileCat()
 	return pFileCat;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::StartANewConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN, size fitted: PS2 cFileCat::StartANewConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (80 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cFileCat::StartANewConcatBuild()
 {
 	volatile int fill;
@@ -232,9 +231,9 @@ void cFileCat::StartANewConcatBuild()
 	fill++; fill++; fill++; fill++; fill++;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::AddFileToConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN, size fitted: PS2 cFileCat::AddFileToConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (96 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cFileCat::AddFileToConcatBuild(const char*, int)
 {
 	volatile int fill;
@@ -549,49 +548,47 @@ char* cFile::ChangeFileExtension(const char* p_name, const char* p_extension)
 	return OutFileName;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::ReadFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cFileCat::ReadFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cFileCat::ReadFlags()
 {
+	rand();
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::IsMipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cFileCat::IsMipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cFileCat::IsMipFile(char* p_name)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand(); rand();
-	fill++; fill++;
+	rand(); rand(); rand(); rand(); rand();
+	fill++;
 
 	return 0;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::IsNomipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cFileCat::IsNomipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cFileCat::IsNomipFile(char* p_name)
 {
 	volatile int fill;
 
-	rand(); rand();
-	fill++; fill++;
+	rand();
+	fill++; fill++; fill++;
 
 	return 0;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::ConvertNomipToMip is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// STAND-IN, size fitted: PS2 cFileCat::ConvertNomipToMip is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 11 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
 void cFileCat::ConvertNomipToMip(char* p_name)
 {
-	volatile int fill;
-
-	rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++;
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand();
 
 	int length = strlen(p_name);
 
@@ -600,13 +597,14 @@ void cFileCat::ConvertNomipToMip(char* p_name)
 	p_name[length - 1] = 'p';
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cFileCat::ConvertMipToNomip is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cFileCat::ConvertMipToNomip is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cFileCat::ConvertMipToNomip(char* p_name)
 {
 	volatile int fill;
 
-	rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand();
 	fill++;
 }

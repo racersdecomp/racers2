@@ -71,6 +71,25 @@ float cWorldSnow::GetRandomPos()
 	return (r - 0.5f) * 50.0f;
 }
 
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cWorldSnow::SetupParticle(cParticle* p_flake)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking();
+	fill++; fill++;
+
+	p_flake->Position.x = m_Pos.x + GetRandomPos();
+	p_flake->Position.y = m_Pos.y + GetRandomPos();
+	p_flake->Position.z = m_Pos.z + GetRandomPos();
+	GetRandomVelocity(&p_flake->Velocity);
+}
+
 // FUNCTION: LEGORACERS2 0x46da20
 void cWorldSnow::Initialise()
 {
@@ -383,21 +402,6 @@ void cWorldSnow::Shutdown()
 
 	cRenderer::Instance()->UnloadTexture(m_Tex2, 1);
 	cRenderer::Instance()->UnloadTexture(m_Tex1, 1);
-}
-
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (144 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cWorldSnow::SetupParticle(cParticle* p_flake)
-{
-	volatile int fill;
-
-	ForceGameObjectLinking();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x46e650

@@ -26,34 +26,34 @@ int scInfoList::Remove(scPartitionerInfo* p_item)
 
 extern "C" int __cdecl rand(void); // for the stand-ins
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scInfoList::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 scInfoList::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (144 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
 cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 {
 	volatile int fill;
 
 	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++;
 
-	return 0;
+	p_count = 0;
+	scNodePtr* node;
+	for (node = m_pHead; node; node = node->m_pNext) {
+		p_count++;
+	}
+
+	cCollisionObject** list = new cCollisionObject*[p_count];
+	for (int i = 0; i < p_count; i++) {
+		list[i] = GetCollisionObject(i);
+	}
+
+	return list;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5190
 scPartitionerInfo* scInfoList::GetInfo(int p_index)
 {
 	return (scPartitionerInfo*) GetItem(p_index);
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-cCollisionObject** scPartitioner::BuildObjectList(int& p_count)
-{
-	rand(); rand();
-
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f51a0
@@ -69,6 +69,18 @@ scPartitioner::scPartitioner(int p_a, const Vector& p_b, float p_c, int p_poolSi
 	m_pInfoList = new scInfoList(m_pNodeBuffer);
 	m_pStatic = new scPartitionerStatic(p_a, p_b, p_c, p_d, m_pNodeBuffer);
 	m_pMobile = new scPartitionerMobile(0x200, m_pNodeBuffer, m_pInfoList);
+}
+
+// STAND-IN, size fitted: PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+cCollisionObject** scPartitioner::BuildObjectList(int& p_count)
+{
+	volatile int fill;
+
+	fill++; fill++;
+
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5260

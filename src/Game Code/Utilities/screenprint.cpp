@@ -95,15 +95,9 @@ void cScreenPrint::PrintSpec(int p_slot, char* p_format, ...)
 	SetStringText(buf, p_slot);
 }
 
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cScreenPrint::Print is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 cScreenPrint::Print is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cScreenPrint::Print(char*, ...)
 {
-	volatile int fill;
-
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++;
 }

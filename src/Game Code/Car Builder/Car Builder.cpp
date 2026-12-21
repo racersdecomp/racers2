@@ -929,6 +929,18 @@ void cCarBuilderManager::End()
 	DestroyPreBuiltCars();
 }
 
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cCarBuilderManager::MakeDividerMenuItem is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cCarBuilderManager::MakeDividerMenuItem(int p_a, int* p_b, cScrollingMenu::sInitScrollingMenuItem& p_desc)
+{
+	volatile int fill;
+
+	fill++; fill++; fill++; fill++; fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x468ee0
 void cCarBuilderManager::Destroy()
 {
@@ -942,16 +954,6 @@ void cCarBuilderManager::Destroy()
 		delete m_pObject;
 	}
 	DestroyWheelModels();
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cCarBuilderManager::MakeDividerMenuItem is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-void cCarBuilderManager::MakeDividerMenuItem(int p_a, int* p_b, cScrollingMenu::sInitScrollingMenuItem& p_desc)
-{
-	volatile int fill;
-
-	fill++; fill++; fill++; fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x468f40
@@ -1354,6 +1356,21 @@ void cCarBuilderManager::SetUpLights()
 	}
 }
 
+// STAND-IN, size fitted: PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++;
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x469a30
 void cCarBuilderManager::ReturnLights()
 {
@@ -1402,23 +1419,6 @@ void cCarBuilderManager::SetUpCameras()
 	m_OrbitAngle = 0.0f;
 	m_OrbitSpeed = CarBuilderAngleStep;
 	UpdateCameras(0.0f);
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
-{
-	volatile int fill;
-
-	fill++; fill++;
-
-	while (*p_name && *p_name != '.') {
-		*p_out++ = *p_name++;
-	}
-
-	*p_out = 0;
-	return *p_name == '.';
 }
 
 // FUNCTION: LEGORACERS2 0x469c10
@@ -1522,39 +1522,6 @@ void cCarBuilderManager::SetBricksLeftText()
 	m_Counters[1]->SetText((unsigned char*) buffer, 8, 0);
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (384 bytes, 11 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
-{
-	volatile int fill;
-
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++;
-
-	switch (p_world) {
-	case tWorldSandyBay:
-		strcpy(p_out, "Sandy");
-		return 1;
-	case tWorldArctic:
-		strcpy(p_out, "Arctic");
-		return 1;
-	case tWorldDino:
-		strcpy(p_out, "Dino");
-		return 1;
-	case tWorldMars:
-		strcpy(p_out, "Mars");
-		return 1;
-	case tWorldXalax:
-		strcpy(p_out, "Xalax");
-		return 1;
-	}
-
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x46a000
 int cCarBuilderManager::GetState(int& p_out)
 {
@@ -1574,6 +1541,23 @@ int cCarBuilderManager::GetState(int& p_out)
 		return CBP_Finished;
 	}
 	return result;
+}
+
+// STAND-IN, size fitted: PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (224 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46a040

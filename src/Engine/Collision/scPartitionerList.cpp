@@ -150,32 +150,33 @@ int scNodeBuffer::GetItem(int p_index)
 
 extern "C" int __cdecl rand(void); // for the stand-ins
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scNodeBuffer::CheckValidNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+// STAND-IN, size fitted: PS2 scNodeBuffer::CheckValidNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
 int scNodeBuffer::CheckValidNode(scNodePtr* p_node) const
 {
-	rand(); rand(); rand(); rand(); rand(); rand();
+	volatile int fill;
 
-	return 0;
+	rand(); rand(); rand();
+	fill++; fill++; fill++; fill++;
+
+	if (p_node < m_pNodes || p_node >= m_pNodes + m_Capacity) {
+		return 0;
+	}
+
+	return !CheckDeletedNode(p_node);
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scNodeBuffer::CheckDeletedNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 7 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// STAND-IN, size fitted: PS2 scNodeBuffer::CheckDeletedNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int scNodeBuffer::CheckDeletedNode(scNodePtr* p_node) const
 {
 	volatile int fill;
 
 	rand(); rand(); rand(); rand(); rand(); rand();
-	rand();
-	fill++; fill++; fill++;
-
-	for (scNodePtr* node = m_pFree; node; node = node->m_pNext) {
-		if (node == p_node) {
-			return 1;
-		}
-	}
+	rand(); rand(); rand(); rand(); rand(); rand();
+	fill++; fill++;
 
 	return 0;
 }
@@ -210,39 +211,6 @@ scNodePtr* scNodeBuffer::NewAfter(int p_data, scNodePtr* p_prev)
 
 	m_Used++;
 	node->SetAfter(p_data, p_prev);
-	return node;
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scListPtr::BuildPointerList is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
-int* scListPtr::BuildPointerList(int& p_count) const
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand();
-	fill++;
-
-	return 0;
-}
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 scListPtr::GetNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-scNodePtr* scListPtr::GetNode(int p_index) const
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand(); rand();
-	fill++;
-
-	scNodePtr* node = m_pHead;
-	while (node && p_index > 0) {
-		node = node->m_pNext;
-		p_index--;
-	}
-
 	return node;
 }
 
@@ -360,3 +328,35 @@ int scListPtr::GetItem(int p_index)
 // before its TWOPI); only the size and position are reproduced.
 // UNSURE-NAME
 char g_nodePoolData[0x1000];
+
+// STAND-IN, size fitted: PS2 scListPtr::BuildPointerList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int* scListPtr::BuildPointerList(int& p_count) const
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++; fill++; fill++; fill++;
+
+	return 0;
+}
+
+// STAND-IN, size fitted: PS2 scListPtr::GetNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+scNodePtr* scListPtr::GetNode(int p_index) const
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++; fill++; fill++;
+
+	scNodePtr* node = m_pHead;
+	while (node && p_index > 0) {
+		node = node->m_pNext;
+		p_index--;
+	}
+
+	return node;
+}

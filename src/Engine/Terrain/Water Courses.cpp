@@ -56,9 +56,9 @@ sInitWaterCourse::sInitWaterCourse()
 	m_Reverse = 0;
 }
 
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cWaterCourse::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN, size fitted: PS2 cWaterCourse::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
 int cWaterCourse::GetObjectSize()
 {
 	return sizeof(*this);

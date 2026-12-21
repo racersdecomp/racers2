@@ -24,28 +24,6 @@ cSecondaryBackGroundManager::cSecondaryBackGroundManager()
 	}
 }
 
-void ForceGameObjectLinking(); // for the stand-ins
-
-// STAND-IN (op320), size fitted (owner 12-21): PS2 cSecondaryBackGroundManager::DisplayBackground is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cSecondaryBackGroundManager::DisplayBackground(int p_index)
-{
-	volatile int fill;
-
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++;
-
-	if (p_index != m_CurrBackGroundIndex) {
-		m_OldBackGroundIndex = m_CurrBackGroundIndex;
-		m_CurrBackGroundIndex = p_index;
-	}
-
-	for (int i = 0; i < 4; i++) {
-		m_pOverlays[i]->SetVisibility(p_index >= 0);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4267e0
 void cSecondaryBackGroundManager::Initialise()
 {
@@ -63,6 +41,30 @@ void cSecondaryBackGroundManager::ShutDown()
 	if (m_TexturesLoaded) {
 		gTheGameManager.pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
 		m_TexturesLoaded = 0;
+	}
+}
+
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cSecondaryBackGroundManager::DisplayBackground is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cSecondaryBackGroundManager::DisplayBackground(int p_index)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking();
+	fill++; fill++; fill++;
+
+	if (p_index != m_CurrBackGroundIndex) {
+		m_OldBackGroundIndex = m_CurrBackGroundIndex;
+		m_CurrBackGroundIndex = p_index;
+	}
+
+	for (int i = 0; i < 4; i++) {
+		m_pOverlays[i]->SetVisibility(p_index >= 0);
 	}
 }
 
