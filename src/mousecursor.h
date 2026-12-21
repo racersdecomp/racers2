@@ -3,7 +3,7 @@
 
 #include "overlay.h"
 
-struct cControlData;
+class cControlData;
 
 // The sprite / texture table at 0x554488 (the Game Manager's m_unk0x90, PS2 pOverlayTextureManager) is
 // hudgraphics.h cOverlayTextureManager; its records are cTextureRect.
