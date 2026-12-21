@@ -48,6 +48,7 @@ public:
 	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, dead-stripped; STAND-IN body
 	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, dead-stripped; STAND-IN body
 	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, dead-stripped; STAND-IN body
+	void InternalBlockInit(unsigned char*, unsigned char*, unsigned int); // the PS2 parameter types of the function above; no body
 	void ReadAllMemory(); // PS2 (empty there); STAND-IN body
 };
 

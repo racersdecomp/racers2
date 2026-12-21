@@ -6564,7 +6564,6 @@ e:op325	Ascii Parser.h:IsWhiteSpace	cAsciiParser::IsWhiteSpace
 e:op325	Ascii Parser.h:PreCatString	cAsciiParser::PostCatString
 e:op325	Ascii Parser.h:PrependString	cAsciiParser::PreCatString
 e:op325	LegoBrick Utils.h:DestroyALegoBrick	cLegoBrickUtils::DestroyALegoBrick
-e:op325	Textures.h:ComputeHash	cBaseTexture::ComputeHash
 e:op325	Bonus Games Common.h:GetNumberOfRacers	cBonusGameManager::GetNumberOfRacers
 e:op325	Controller Config.h:cControllerConfig::GetButtonText	cSecondaryManager::GetButtonString
 e:op325	Window Setup.h:GetForceFeedbackDevice	GetCommandLineSwitchString

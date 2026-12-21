@@ -9,6 +9,8 @@
 #include "Engine/Render/Models.h"
 
 
+int ComputeHash(const char* p_str); // name hash (byte sum); PS2: a member of cBaseTexture
+
 // The renderer's texture slots are cTexture (D3D Renderer Setup.h).
 
 // Animated texture / IFL sequence (vtable 0x536394): frame ids at +0x88, frame count at +0x188.
