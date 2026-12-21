@@ -46,6 +46,8 @@ import subprocess
 import sys
 import threading
 import zlib
+
+import lr2paths
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -218,12 +220,17 @@ class Syms:
 
 
 # ---------------------------------------------------------------- lists
+def unit_key(u):
+    """a unit as the hook table spells it: "Lego Wheel.cpp", Lego_Wheel.cpp or a pre-rename name -> Lego_Wheel.cpp"""
+    return lr2paths.unit_name(u).replace(" ", "_") if u.lower().endswith((".cpp", ".h")) else u
+
+
 def read_known_bad():
     out = []
     if KNOWN_BAD.exists():
         for line in KNOWN_BAD.read_text().splitlines():
             t = line.split("#", 1)
-            item = t[0].strip()
+            item = unit_key(t[0].strip())
             if item:
                 out.append((item, t[1].strip() if len(t) > 1 else ""))
     # (tools16) LR2_RT_DENY=0xADDR[,unit.cpp,...]: extra known-bad items for this invocation only (scenario --deny,
@@ -1201,7 +1208,7 @@ def resolve_set(syms, spec):
         bad = {x for x, _ in read_known_bad()}
         return sorted(u for u in units if u not in bad)
     out = []
-    for u in spec.split(","):
+    for u in map(unit_key, spec.split(",")):
         if u not in units:
             die(f"unknown or unhookable unit {u}")
         out.append(u)
@@ -1358,7 +1365,7 @@ def cmd_bisect(a):
 def cmd_unit(a):
     syms = Syms()
     units = syms.units()
-    u = a.unit
+    u = unit_key(a.unit)
     if u not in units:
         allu = syms.units(hookable_only=False)
         die(f"{u}: no hookable functions ({'none hookable' if u in allu else 'unknown unit'}); see hook_report.txt", 2)
@@ -1434,7 +1441,7 @@ def cmd_show(a):
     r["paths"] = {"dir": str(d)}
     print("\n".join(describe(syms, r, top=a.top)))
     if a.unit:
-        want = set(a.unit.split(","))
+        want = {unit_key(u) for u in a.unit.split(",")}
         rows = sorted(((n, o) for o, n in r["hits"].items() if o in syms.fn and syms.fn[o][4] in want), reverse=True)
         for n, o in rows:
             print(f"  hit {n:>10} {o:#x} {syms.fn[o][5]} ({syms.fn[o][4]})")
@@ -1894,7 +1901,7 @@ def cmd_coverage(a):
         big = ", ".join(f"{nm}" for _, _, nm in fl[:a.fns])
         print(f"  {u:<28} {k:4d}/{n:<4d} {b:6d}  {big}")
     if a.unit:
-        for u in a.unit.split(","):
+        for u in map(unit_key, a.unit.split(",")):
             e = per.get(u)
             if not e:
                 print(f"{u}: no hookable functions")

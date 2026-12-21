@@ -19,6 +19,7 @@ import argparse
 import os
 import re
 import sys
+import lr2paths
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -109,9 +110,9 @@ def main():
     objs, units = {}, {}
     srcdir = os.path.join(S.ROOT, 'src')
     import fscore
-    for n in sorted(os.listdir(srcdir)):
+    for n in lr2paths.src_names(srcdir=srcdir):
         if n.endswith(('.cpp', '.c')):
-            for m in fscore.ANN.findall(open(os.path.join(srcdir, n), errors='replace').read()):
+            for m in fscore.ANN.findall(open(lr2paths.srcfile(n, srcdir), errors='replace').read()):
                 units.setdefault(int(m, 16), n)
     for ad in addrs:
         unit = units.get(ad)

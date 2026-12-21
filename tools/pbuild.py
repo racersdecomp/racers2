@@ -34,7 +34,13 @@ import sys
 import threading
 import time
 
-VERSION = 'pb1'
+# cl's front end orders the vtables (and the adjustor thunks) of a unit by heap addresses, and those move with the length
+# of three strings: the TEMP path, the source path and the /D options (op319, MEASURED: notes/workers/op319.md). The order
+# decides which engine-library member is pulled first and which copy of a folded thunk survives, so TEMP must have the same
+# length in every worktree. 115 is a fit (all of 55..174 agree on 12-21): it gives Mouse Device before Keyboard Device (0x4ec420, original order) and the
+# thunk layout the tree had before the 2026-12-21 rename. Changing it, or a unit's path length, can move both.
+TEMP_LEN = 115
+VERSION = 'pb2-t%d' % TEMP_LEN
 CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
 # Restore by NTFS hard link instead of copy (notes/tooling.md "Object cache", notes/workers/lnk1.md). A linked object
 # IS the cache file, so: every cache file is read-only (the attribute is shared by all links: an in-place writer such
@@ -131,6 +137,17 @@ def valid_coff(path):
     except OSError:
         return False
     return len(h) == 20 and h[0] == 0x4c and h[1] == 0x01
+
+
+def fixed_temp(tag):
+    """A TEMP directory of exactly TEMP_LEN characters, private to `tag` (digits), under the user's temp directory."""
+    base = os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~'), 'Temp', 'lr2t')
+    leaf = '%016d' % (int(tag) % 10 ** 16)
+    d = os.path.join(base, 'x' * (TEMP_LEN - len(base) - len(leaf) - 2), leaf)
+    if len(d) != TEMP_LEN:
+        raise SystemExit('pbuild: cannot build a %d-character TEMP under %s' % (TEMP_LEN, base))
+    os.makedirs(d, exist_ok=True)
+    return d
 
 
 class Cache:
@@ -342,7 +359,8 @@ class Cache:
 # ---------------------------------------------------------------------------------------- command handling
 
 def split_args(s):
-    return [m.group(1) if m.group(1) is not None else m.group(2) for m in re.finditer(r'"([^"]*)"|(\S+)', s)]
+    # a quoted part can start inside a token: -I"C:\\x\\Game Code"
+    return [m.group(0).replace('"', '') for m in re.finditer(r'(?:"[^"]*"|[^\s"])+', s)]
 
 
 def load_flags(path):
@@ -406,11 +424,11 @@ def parse_items(mk_rel, norm):
     """Items (obj, source, normalised cl command) of one build.make; args None when the command is not understood."""
     text = open(mk_rel, errors='replace').read()
     flags = load_flags(os.path.join(os.path.dirname(mk_rel), 'flags.make'))
-    pat = re.compile(r'^(CMakeFiles\\[^\s:]+\.obj): (\S+\.(?:cpp|c))[ \t]*\n(?:CMakeFiles\\[^\s:]+\.obj: [^\n]*\n)*(?:\t[^\n]*\n)*?\t(\S*CL\.EXE) @<<\n(.*?)\n<<',
+    pat = re.compile(r'^(CMakeFiles\\[^\s:]+\.obj): ("[^"\n]+"|\S+\.(?:cpp|c))[ \t]*\n(?:CMakeFiles\\[^\s:]+\.obj: [^\n]*\n)*(?:\t[^\n]*\n)*?\t(\S*CL\.EXE) @<<\n(.*?)\n<<',
                      re.M | re.S | re.I)
     items = []
     for m in pat.finditer(text):
-        obj, src, cl, body = m.group(1), m.group(2), m.group(3), m.group(4)
+        obj, src, cl, body = m.group(1), m.group(2).strip('"'), m.group(3), m.group(4)
         try:
             size = os.path.getsize(src)
         except OSError:
@@ -610,6 +628,7 @@ def main():
     tmproot = os.path.join(bdir, 'pbuild-tmp')
     os.makedirs(tmproot, exist_ok=True)
     local = threading.local()
+    temps = []
     if not nocache and not croot:
         print('pbuild: LR2_SHARED not set (source tools/env.sh): object cache disabled', file=sys.stderr)
 
@@ -617,8 +636,8 @@ def main():
         # nmake names its inline (@<<) files from the PID in %TEMP% and fails with U1054 when many run at
         # once in one directory: give every worker thread its own TEMP
         if not hasattr(local, 'env'):
-            d = os.path.join(tmproot, str(threading.get_ident()))
-            os.makedirs(d, exist_ok=True)
+            d = fixed_temp('%d%06d' % (os.getpid(), threading.get_ident() % 10 ** 6))
+            temps.append(d)
             local.env = dict(os.environ, TEMP=d, TMP=d)
         tc = getattr(w, 'tc', None)
         if tc:   # this source uses another toolchain: its own Bin dirs, Include and Lib
@@ -741,6 +760,8 @@ def main():
     t_start = time.time()
     with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
         list(ex.map(build, work))
+    for d in temps:
+        shutil.rmtree(d, ignore_errors=True)
     save_links()
     if failed:
         print('pbuild: %d object(s) failed: %s' % (len(failed), ' '.join(failed)))

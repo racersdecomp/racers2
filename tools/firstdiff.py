@@ -41,6 +41,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
@@ -803,11 +804,11 @@ def mark_knockons(clusters, fo, fr):
 # ----------------------------------------------------------------------------------------------- tie prediction
 def find_unit(addr):
     pat = re.compile(r'//\s*(FUNCTION|STUB):\s*LEGORACERS2\s+0x0*%x\b' % addr, re.I)
-    for fn in sorted(os.listdir(os.path.join(ROOT, 'src'))):
+    for fn in sorted(lr2paths.src_names()):
         if not fn.endswith('.cpp'):
             continue
         try:
-            with open(os.path.join(ROOT, 'src', fn), encoding='latin-1') as fh:
+            with open(lr2paths.srcfile(fn), encoding='latin-1') as fh:
                 if pat.search(fh.read()):
                     return fn
         except OSError:
@@ -816,7 +817,7 @@ def find_unit(addr):
 
 
 def run_tiepredict(addr, unit, wanted_disps):
-    cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), os.path.join('src', unit), '--fn', '0x%x' % addr]
+    cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), lr2paths.srcrel(unit), '--fn', '0x%x' % addr]
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=400)
     except Exception as e:  # noqa

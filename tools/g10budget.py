@@ -38,6 +38,7 @@ import os
 import re
 import shutil
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -115,7 +116,7 @@ def moving(f, deltas):
 
 def cmd_header(a):
     h = a.header
-    hp = os.path.join(SRC, h)
+    hp = lr2paths.srcfile(h)
     if not os.path.exists(hp):
         sys.exit('no src/%s' % h)
     units = a.units.split(',') if a.units else gh.affected_units([h])
@@ -196,7 +197,7 @@ def cmd_header(a):
 
 
 def cmd_census(a):
-    units = a.units.split(',') if a.units else sorted(f for f in os.listdir(SRC) if f.endswith('.cpp'))
+    units = a.units.split(',') if a.units else sorted(f for f in lr2paths.src_names() if f.endswith('.cpp'))
     print('g10budget census: %d units, 1 logged compile each' % len(units), flush=True)
 
     def one(u):
@@ -327,10 +328,10 @@ def scan_origin_tag():
 def tree_hash():
     import hashlib
     m = hashlib.md5()
-    for f in sorted(os.listdir(SRC)):
+    for f in sorted(lr2paths.src_names()):
         if f.endswith(('.h', '.inl', '.cpp')):
             m.update(f.encode())
-            m.update(open(os.path.join(SRC, f), 'rb').read())
+            m.update(open(lr2paths.srcfile(f), 'rb').read())
     return m.hexdigest()[:12]
 
 
@@ -368,7 +369,7 @@ def cmd_plan(a):
     if a.compile:
         if any(d < 0 for d in spec.values()):
             print('note: a removal is compiled as 64 - n pads')
-        hd = {h: g.pad_header_top(g.read(os.path.join(SRC, h)), [g.PAD.replace('%d', h.split('.')[0] + '_%d') % n
+        hd = {h: g.pad_header_top(g.read(lr2paths.srcfile(h)), [g.PAD.replace('%d', h.split('.')[0] + '_%d') % n
                                                                  for n in range(d % 64)]) for h, d in spec.items()}
         us = [u for u in units if shift[u] % 64]
         with ThreadPoolExecutor(a.jobs) as ex:
@@ -448,7 +449,7 @@ def cmd_free(a):
         print('  a removal of n symbols is D = 64 - n; batch declarations so the total lands in the free set,')
         print('  or take any D and repair the listed functions: --plan "%s=+D" --compile' % a.free)
         return 0
-    hs = sorted(f for f in os.listdir(SRC) if f.endswith(('.h', '.inl')))
+    hs = sorted(f for f in lr2paths.src_names() if f.endswith(('.h', '.inl')))
     free, con = [], []
     for h in hs:
         hard, soft, n = free_set(h, rows, scores)
@@ -467,7 +468,7 @@ def cmd_scan(a):
     watch-list functions; one plain compile per group. Resumable (build/g10budget/scan/UNIT.json); --time limits a run."""
     import time
     t0 = time.time()
-    units = a.units.split(',') if a.units else sorted(f for f in os.listdir(SRC) if f.endswith('.cpp'))
+    units = a.units.split(',') if a.units else sorted(f for f in lr2paths.src_names() if f.endswith('.cpp'))
     pos = a.pos
     sd = os.path.join(ROOT, 'build', 'g10budget', 'scan-' + pos)
     os.makedirs(sd, exist_ok=True)

@@ -42,6 +42,7 @@ import re
 import shutil
 import sys
 import threading
+import lr2paths
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -516,7 +517,7 @@ def validate(path, out, jobs):
     def one(r):
         unit, fn, mut, basef, exp = r[:5]
         try:
-            x = analyse(os.path.join(tp.ROOT, 'src', unit), int(fn, 16), srcfile=mut, target_src=basef)
+            x = analyse(lr2paths.srcfile(unit), int(fn, 16), srcfile=mut, target_src=basef)
             v, d = x['verdict'], x['detail']
         except (SystemExit, Exception) as e:   # pylint: disable=broad-except
             v, d = 'FAILED', repr(e)[:100]

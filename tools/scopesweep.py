@@ -49,6 +49,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -971,9 +972,9 @@ def find_unit(addr, srcfile=None):
     if srcfile:
         return os.path.basename(srcfile), srcfile
     pat = re.compile(r'//\s*(?:FUNCTION|STUB):\s*LEGORACERS2\s+0x0*%x\b' % addr, re.I)
-    for n in sorted(os.listdir(SRC)):
+    for n in sorted(lr2paths.src_names()):
         if n.endswith('.cpp'):
-            p = os.path.join(SRC, n)
+            p = lr2paths.srcfile(n)
             if pat.search(open(p, encoding='latin-1').read()):
                 return n, p
     raise ValueError('0x%x not found' % addr)

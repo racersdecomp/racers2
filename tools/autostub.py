@@ -35,6 +35,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coffsym          # noqa: E402
@@ -123,7 +124,7 @@ class Entry:
 class Generator:
 	def __init__(self, srcdir, outpath, table, bdir, annotation_dirs):
 		self.srcdir, self.outpath, self.table = srcdir, outpath, table
-		headers = sorted(glob.glob(os.path.join(srcdir, '*.h')))
+		headers = lr2paths.src_files('.h', srcdir=srcdir)
 		self.index = lr2ann.HeaderIndex(headers)
 		sdk = sdk_baseclasses(bdir)
 		self.sdk = lr2ann.HeaderIndex(sorted(glob.glob(os.path.join(sdk, '*.h')))) if sdk and os.path.isdir(sdk) else None
@@ -144,7 +145,7 @@ class Generator:
 	def include_for_class(self, name):
 		h = self.index.class_header(name)
 		if h:
-			return '"%s"' % os.path.basename(h)
+			return '"%s"' % lr2paths.include_name(h, self.srcdir)
 		if self.sdk and self.sdk.class_header(name):
 			return '<streams.h>'
 		return None
@@ -183,7 +184,7 @@ class Generator:
 			      self.index.free.get(sym.name, [])[:1])
 			for h in hs:
 				if h:
-					e.includes.add('"%s"' % os.path.basename(h))
+					e.includes.add('"%s"' % lr2paths.include_name(h, self.srcdir))
 		return e, None
 
 	def annotate(self, entries):

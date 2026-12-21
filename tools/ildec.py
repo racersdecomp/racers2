@@ -212,7 +212,7 @@ def main():
                          'in the log / listing"); exit 1 if either measure is None')
     a = ap.parse_args()
     if a.selftest:
-        a.specs = ['src/legowheel.cpp:0x44c4f0', 'src/rendergroupcache.cpp:0x4be5e0']
+        a.specs = ['Lego Wheel.cpp:0x44c4f0', 'Renderer.cpp:0x4be5e0']
     if not a.specs:
         ap.error('give a spec or --selftest')
     bad = 0

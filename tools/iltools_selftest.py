@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import time
+import lr2paths
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLDIR)
@@ -79,7 +80,7 @@ def _headers(rev, d):
 
 def pin(commit, unit, dest, near=None):
     """-> (pre_path, post_path). near (e.g. '0x4d8950'): require that the function's text differs between the sides."""
-    pre, post = git_show(commit + '~1', 'src/' + unit), git_show(commit, 'src/' + unit)
+    pre, post = git_show(*lr2paths.src_rev(commit + '~1', unit).split(':', 1)), git_show(*lr2paths.src_rev(commit, unit).split(':', 1))
     if pre == post:
         raise SystemExit('selftest: %s does not change src/%s (pin is wrong)' % (commit, unit))
     if near:
@@ -160,7 +161,7 @@ def unfix(addr, dest, unit=None):
     """write src/<unit> with the landed fix at addr undone (UNFIX) to dest/<unit> -> that path"""
     u, reps = UNFIX[addr]
     assert unit in (None, u), (unit, u)
-    t = open(os.path.join(ROOT, 'src', u), 'rb').read().decode('latin-1').replace('\r\n', '\n')
+    t = open(lr2paths.srcfile(u), 'rb').read().decode('latin-1').replace('\r\n', '\n')
     m = re.search(r'FUNCTION:\s*LEGORACERS2\s+0x0*%x\b' % addr, t, re.I)
     if not m:
         raise SystemExit('selftest: 0x%x is not annotated in src/%s' % (addr, u))

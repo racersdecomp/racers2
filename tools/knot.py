@@ -701,7 +701,7 @@ STEP_LEVER = {
 def def_lines(unit, fn, src=None):
     """K (1-based, non-precoloured definitions = the numbering of `cursor K`) -> (source line, IL text, path, reg)
     from tools/reglog.py --defs (one compile under the logger)."""
-    upath = src or os.path.join(ROOT, 'src', unit)
+    upath = src or lr2paths.srcfile(unit)
     out = subprocess.run([sys.executable, os.path.join(HERE, 'reglog.py'), upath, '--fn', fn, '--defs'], cwd=ROOT,
                          capture_output=True, text=True, encoding='latin-1').stdout
     text = open(upath, encoding='latin-1').read().split('\n')
@@ -763,7 +763,7 @@ def global_precheck(unit, fn):
     """rrc3: local-pass events measured while a GLOBAL range has the wrong register are masked (a global web colour
     decides which registers a local pick finds busy). -> tiekey's VERDICT line (one logger compile, ~1 min)."""
     try:
-        out = subprocess.run([sys.executable, os.path.join(HERE, 'tiekey.py'), os.path.join('src', unit), '--fn', fn],
+        out = subprocess.run([sys.executable, os.path.join(HERE, 'tiekey.py'), lr2paths.srcrel(unit), '--fn', fn],
                              cwd=ROOT, capture_output=True, text=True, encoding='latin-1', timeout=900).stdout
     except Exception:      # pylint: disable=broad-except
         return None

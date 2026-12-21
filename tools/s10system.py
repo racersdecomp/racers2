@@ -39,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -203,7 +204,7 @@ def unit_items(unit, top=(), headers=None):
 
 
 def build_obj(unit):
-    p = os.path.join(ROOT, 'build', 'CMakeFiles', 'lr2.dir', 'src', unit + '.obj')
+    p = lr2paths.objfile(os.path.join(ROOT, 'build'), unit)
     return p if os.path.exists(p) else None
 
 
@@ -262,9 +263,9 @@ OBS = os.path.join(HERE, 's10_obs.tsv')
 def guard_units():
     import glob
     out = []
-    for o in sorted(glob.glob(os.path.join(ROOT, 'build', 'CMakeFiles', 'lr2.dir', 'src', '*.cpp.obj'))):
+    for o in sorted(glob.glob(os.path.join(ROOT, 'build', 'CMakeFiles', 'lr2.dir', 'src', '**', '*.cpp.obj'), recursive=True)):
         if any(is_guard(k) for _, k in bss_items(o)):
-            out.append(os.path.basename(o)[:-4])
+            out.append(lr2paths.unit_of_obj(o))
     return out
 
 
@@ -300,7 +301,7 @@ def source_forms(text):
 def tree_forms(units):
     out = {}
     for u in units:
-        p = os.path.join(SRC, u)
+        p = lr2paths.srcfile(u)
         out[u] = source_forms(open(p, encoding='utf-8', errors='replace').read()) if os.path.exists(p) else {}
     return out
 
@@ -619,7 +620,7 @@ def count_statics(text):
 
 def cmd_count(headers):
     for h in headers:
-        p = h if os.path.exists(h) else os.path.join(SRC, h)
+        p = h if os.path.exists(h) else lr2paths.srcfile(h)
         print('%-28s %d in-class static data member declaration(s)' % (os.path.basename(p), count_statics(
             open(p, errors='replace').read())))
     return 0
@@ -637,7 +638,7 @@ def cmd_diff(base, jobs=6):
         bt[h] = t.stdout.replace('\r\n', '\n') if t.returncode == 0 else ''
     print('\nS SYSTEM diff vs %s (headers: %s)' % (base, ' '.join(hdrs) or 'none'))
     for h in hdrs:
-        cur = open(os.path.join(SRC, h), errors='replace').read() if os.path.exists(os.path.join(SRC, h)) else ''
+        cur = open(lr2paths.srcfile(h), errors='replace').read() if os.path.exists(lr2paths.srcfile(h)) else ''
         d = count_statics(cur) - count_statics(bt[h])
         if d:
             print('  %-24s static data members %+d (counted)' % (h, d))

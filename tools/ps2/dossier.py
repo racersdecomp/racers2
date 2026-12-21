@@ -468,7 +468,7 @@ def validate(db):
     tb = [n for n in d['callees'] if n and 'cTextureBlends' in n and ('__ct' in n or 'cTextureBlends::cTextureBlends' in n)]
     check('0x4d2cb0: cTextureBlends constructor called on PS2, flagged inlined on PC',
           bool(tb) and any('cTextureBlends' in n for n in d['inlined']), str(tb[:1]))
-    src = open(os.path.join(ROOT, 'src', 'occlusion.cpp'), encoding='utf-8', errors='replace').read()
+    src = open(lr2paths.srcfile('occlusion.cpp'), encoding='utf-8', errors='replace').read()
     for a in (0x4d5cd0, 0x4d5da0):
         d = dossier(db, a, sink.append, layout=False)
         ps2 = [x for x in key(d['ps2seq']) if x != 'C']

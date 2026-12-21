@@ -27,6 +27,7 @@ import difflib
 import os
 import re
 import sys
+import lr2paths
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLDIR)
@@ -115,7 +116,7 @@ def find_line0(unit, addr):
 
 def collect(addr, src=None, variant=None):
     unit, name, line = rw.find_function(addr)
-    upath = src or os.path.join(ROOT, 'src', unit)
+    upath = src or lr2paths.srcfile(unit)
     fns, _ = rl.measure(upath, hex(addr), variant)
     if not fns:
         raise SystemExit('function not in the reglog log')

@@ -14,6 +14,7 @@ set(CMAKE_C_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 set(CMAKE_CXX_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 # /O2 (function-level COMDATs): cmake/lr2_flags.cmake, shared with hook/CMakeLists.txt.
 include("${CMAKE_SOURCE_DIR}/cmake/lr2_flags.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/lr2_sources.cmake")
 # With the default /O2 the config flags carry "/Ox /Gf" and /Gy is added per source below, so that the units in
 # LR2_NOGY_SOURCES (cmake/lr2_flags.cmake) can be built without function-level COMDATs (cl has no /Gy-).
 if(LR2_OPT STREQUAL "/O2")
@@ -43,11 +44,11 @@ set(LR2_SRC_DIR "${CMAKE_SOURCE_DIR}/src" CACHE PATH "Directory the sources are 
 if(LR2_ONLY)
   set(LR2_SOURCES "")
   foreach(f ${LR2_ONLY})
-    get_filename_component(n "${f}" NAME)
+    string(REGEX REPLACE "^src/" "" n "${f}")
     list(APPEND LR2_SOURCES "${LR2_SRC_DIR}/${n}")
   endforeach()
 else()
-  file(GLOB LR2_GLOBBED CONFIGURE_DEPENDS "${LR2_SRC_DIR}/*.cpp" "${LR2_SRC_DIR}/*.c")
+  lr2_glob_sources("${LR2_SRC_DIR}" LR2_GLOBBED)
   # Link in the ORIGINAL unit order (tools/link_order.txt from tools/linkorder.py): the C++ static initialisers
   # run in link order, and the standalone exe depends on it (the application object must exist before the
   # first object reaches the memory manager). Units not listed follow alphabetically.
@@ -128,7 +129,7 @@ endif()
 if(NOT LR2_ONLY)
   lr2_thirdparty_sources(lr2 "${CMAKE_SOURCE_DIR}" "${DX8SDK_DIR}" "${CMAKE_BINARY_DIR}")
 endif()
-# Game code (commentaryplayer.cpp) uses the public Xiph headers.
+# Game code (Commentary Player.cpp) uses the public Xiph headers.
 target_include_directories(lr2 PRIVATE "${CMAKE_SOURCE_DIR}/third_party/xiph/vorbis/include"
   "${CMAKE_SOURCE_DIR}/third_party/xiph/ogg/include")
 # /Gy for every source of the exe except the units the original built without it (see LR2_NOGY_SOURCES).
@@ -144,7 +145,7 @@ endif()
 # Extra options per unit (LR2_UNIT_OPTS, cmake/lr2_flags.cmake).
 lr2_apply_unit_opts(lr2)
 # The original linked the engine side from static libraries (op203, track LIB-LINK; MEASURED: LIBCMT's code and data
-# order, wincrt0 after the game's CRT references, only come out this way): the game objects up to app.obj on the
+# order, wincrt0 after the game's CRT references, only come out this way): the game objects up to "Load World.obj" on the
 # command line, then the DirectShow base classes (renbase .. mtype) as one library, then the engine + Xiph as another,
 # both searched right after strmiids.lib.
 # tools/liblink.py makes the two libraries from this target's objects at link time and links them in that order;
@@ -152,7 +153,7 @@ lr2_apply_unit_opts(lr2)
 option(LR2_LIBLINK "Link the strmbase and engine objects from static libraries, as the original" ON)
 if(LR2_LIBLINK AND NOT LR2_ONLY)
   set_property(TARGET lr2 PROPERTY RULE_LAUNCH_LINK
-    "python ${CMAKE_SOURCE_DIR}/tools/liblink.py --libs strmbase=renbase.cpp.obj engine=name.cpp.obj --last app.cpp.obj --after strmiids.lib --")
+    "python ${CMAKE_SOURCE_DIR}/tools/liblink.py --libs strmbase=renbase.cpp.obj engine=Misc.cpp.obj --last Load_World.cpp.obj --after strmiids.lib --")
   set_property(TARGET lr2 APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/tools/liblink.py"
     "${CMAKE_SOURCE_DIR}/tools/oldlink.py")
 endif()

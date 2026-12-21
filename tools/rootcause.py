@@ -37,6 +37,7 @@ sys.path.insert(0, HERE)
 import shapeclass as SC
 import regtriage as rt
 import cfgcmp
+import lr2paths
 
 SHARED = os.environ.get('LR2_SHARED') or r'C:\Users\dcole\src\lr2'
 ILOUT = os.path.join(os.path.dirname(os.path.abspath(SHARED)), 'lr2-wt', '_ilout')
@@ -429,9 +430,9 @@ def units_map():
     import fscore
     units = {}
     srcdir = os.path.join(ROOT, 'src')
-    for nm in sorted(os.listdir(srcdir)):
+    for nm in lr2paths.src_names(srcdir=srcdir):
         if nm.endswith(('.cpp', '.c')):
-            for m in fscore.ANN.findall(open(os.path.join(srcdir, nm), errors='replace').read()):
+            for m in fscore.ANN.findall(open(lr2paths.srcfile(nm, srcdir), errors='replace').read()):
                 units.setdefault(int(m, 16), nm)
     return units
 

@@ -12,6 +12,7 @@ set(DX8SDK_DIR "${LR2_ROOT}/tools/dx8sdk" CACHE PATH "DirectX 8.0 SDK root")
 # Same compile flags as the matching build, so the DLL's code is the code reccmp scores.
 set(CMAKE_C_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 set(CMAKE_CXX_FLAGS "/W3 /DWIN32 /D_WINDOWS")
+include("${LR2_ROOT}/cmake/lr2_sources.cmake")
 include("${LR2_ROOT}/cmake/lr2_flags.cmake")   # LR2_OPT: the main build's optimisation flags
 foreach(lang C CXX)
   set(CMAKE_${lang}_FLAGS_RELWITHDEBINFO "${LR2_OPT} /Z7 /DNDEBUG")
@@ -22,7 +23,8 @@ set(CMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO "/incremental:no /debug")
 set(CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO "/incremental:no /debug")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 
-file(GLOB LR2_SOURCES CONFIGURE_DEPENDS "${LR2_ROOT}/src/*.cpp" "${LR2_ROOT}/src/*.c")
+lr2_glob_sources("${LR2_ROOT}/src" LR2_SOURCES)
+lr2_order_sources("${LR2_ROOT}/src" LR2_SOURCES)   # static initialisers run in the original order (op319)
 add_library(lr2hook SHARED ${LR2_SOURCES} hookmain.cpp)
 # Extra options per unit (LR2_UNIT_OPTS, cmake/lr2_flags.cmake).
 lr2_apply_unit_opts(lr2hook)

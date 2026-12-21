@@ -49,6 +49,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -237,7 +238,7 @@ def measure(cpp, keep=False):
 
 # ------------------------------------------------------------------ source variants
 def src_path(unit):
-    return unit if os.path.isabs(unit) or os.path.exists(unit) else os.path.join(ROOT, 'src', unit)
+    return unit if os.path.isabs(unit) or os.path.exists(unit) else lr2paths.srcfile(unit)
 
 
 def read(p):
@@ -278,12 +279,14 @@ def variant(unit, k=0, headers=None, tag='v', top=0):
     p = os.path.join(d, os.path.basename(unit))
     open(p, 'w', newline='').write(text)
     if headers:
-        for h in glob.glob(os.path.join(ROOT, 'src', '*.h')) + glob.glob(os.path.join(ROOT, 'src', '*.inl')):
+        for h in lr2paths.src_files('.h') + lr2paths.src_files('.inl'):
             b = os.path.basename(h)
+            q = os.path.join(d, lr2paths.include_name(h))      # the tree below src/, as the #include lines spell it
+            os.makedirs(os.path.dirname(q), exist_ok=True)
             if b in headers:
-                open(os.path.join(d, b), 'w', newline='').write(headers[b])
+                open(q, 'w', newline='').write(headers[b])
             else:
-                shutil.copyfile(h, os.path.join(d, b))
+                shutil.copyfile(h, q)
     return p
 
 
@@ -551,7 +554,7 @@ def cmd_solve(top, verify=True):
         if g is None:
             return u, g, measure_variant(u)[0]
         h, lines = pads[g]
-        return u, g, measure_variant(u, headers={h: remove_lines(read(os.path.join(ROOT, 'src', h)), lines)})[0]
+        return u, g, measure_variant(u, headers={h: remove_lines(read(lr2paths.srcfile(h)), lines)})[0]
 
     jobs = [(u, None) for u in units] + [(u, g) for u in units for g in groups]
     with ThreadPoolExecutor(4) as ex:
@@ -666,7 +669,7 @@ def cmd_try(spec, units):
     heads = {}
 
     def text(h):
-        return heads[h] if h in heads else read(os.path.join(ROOT, 'src', h))
+        return heads[h] if h in heads else read(lr2paths.srcfile(h))
     parts = [p.split('=') for p in spec.split(',') if p]
     for key, n in parts:
         if key in pads:
@@ -781,7 +784,7 @@ def cmd_selftest():
         tot = good = unk = 0
         for u in units:
             for n in (0, 5, 17, 40):
-                heads = {'stubs.h': pad_header_top(read(os.path.join(ROOT, 'src', 'stubs.h')),
+                heads = {'stubs.h': pad_header_top(read(lr2paths.srcfile('stubs.h')),
                                                    [PAD.replace('%d', 'st_%d') % i for i in range(n)])} if n else None
                 for name, r, pl, al, stale in check_unit(u, tb, headers=heads, quiet=True):
                     tot += 1

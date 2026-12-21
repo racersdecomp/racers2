@@ -36,6 +36,8 @@ import subprocess
 import sys
 import threading
 import time
+import glob
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -73,7 +75,7 @@ def warn_stale(bdir, unit, src_override):
     except OSError:
         return
     srcdir = os.path.join(ROOT, 'src')
-    newer = [n for n in os.listdir(srcdir) if n != unit and os.path.getmtime(os.path.join(srcdir, n)) > t]
+    newer = [n for n in lr2paths.src_names(srcdir=srcdir) if n != unit and os.path.getmtime(lr2paths.srcfile(n, srcdir)) > t]
     if newer:
         print('fscore: WARNING %d file(s) in src/ are newer than the build (%s%s): scores can differ from a fresh '
               'build; run tools/cmp.sh first' % (len(newer), ', '.join(newer[:4]), ' ...' if len(newer) > 4 else ''),
@@ -151,9 +153,10 @@ def _snapshot_locked(bdir, base, sig, fresh):
         for f in ('flags.make', 'build.make'):
             shutil.copy2(os.path.join(bdir, 'CMakeFiles', 'lr2.dir', f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', f))
         od = os.path.join(bdir, 'CMakeFiles', 'lr2.dir', 'src')
-        for f in os.listdir(od):
-            if f.endswith('.obj'):   # data + mtime only: a restored object may be a read-only link of a cache file
-                o, d = os.path.join(od, f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', 'src', f)
+        for o in glob.glob(os.path.join(glob.escape(od), '**', '*.obj'), recursive=True):
+            if True:   # data + mtime only: a restored object may be a read-only link of a cache file
+                d = os.path.join(tmp, os.path.relpath(o, bdir))
+                os.makedirs(os.path.dirname(d), exist_ok=True)
                 shutil.copyfile(o, d)
                 st = os.stat(o)
                 os.utime(d, (st.st_atime, st.st_mtime))
@@ -200,10 +203,8 @@ def _snapshot_locked(bdir, base, sig, fresh):
 # ---------------------------------------------------------------- sources
 def find_unit(addr, srcdir):
     hits = []
-    for n in sorted(os.listdir(srcdir)):
-        if not n.endswith(('.cpp', '.c')):
-            continue
-        t = open(os.path.join(srcdir, n), errors='replace').read()
+    for n in lr2paths.src_names('.cpp', '.c', srcdir=srcdir):
+        t = open(lr2paths.srcfile(n, srcdir), errors='replace').read()
         if any(int(m, 16) == addr for m in ANN.findall(t)):
             hits.append(n)
     return hits
@@ -222,11 +223,11 @@ def apply_reps(text, reps, hdr_texts, srcdir):
     """tryv semantics; -> (text, {header: text}) or raises ValueError"""
     hdrs = dict(hdr_texts)
     for rep in reps:
-        if len(rep) == 3 and isinstance(rep[0], str) and rep[0].endswith('.h') and os.path.exists(os.path.join(srcdir, rep[0])):
-            h = rep[0]
+        if len(rep) == 3 and isinstance(rep[0], str) and rep[0].endswith('.h') and os.path.exists(lr2paths.srcfile(rep[0], srcdir)):
+            h = os.path.basename(lr2paths.srcfile(rep[0], srcdir))
             ht = hdrs.get(h)
             if ht is None:
-                ht = read_text(os.path.join(srcdir, h))
+                ht = read_text(lr2paths.srcfile(h, srcdir))
             if ht.count(rep[1]) != 1:
                 raise ValueError('header %s: %d occurrences of %r' % (h, ht.count(rep[1]), rep[1][:60]))
             hdrs[h] = ht.replace(rep[1], rep[2])
@@ -257,23 +258,24 @@ class Compiler:
             d = os.path.join(self.work, 'j%d' % self.n)
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
-        real = os.path.join(self.srcdir, unit)
+        real = lr2paths.srcfile(unit, self.srcdir)
+        unit = os.path.basename(real)
         argv = None
         if headers:
             # mirror src/ (hard links; copies where links fail) so the replaced header wins on every include path
             md = os.path.join(d, 'src')
             os.makedirs(md)
-            for n in os.listdir(self.srcdir):
-                p = os.path.join(self.srcdir, n)
-                if os.path.isfile(p) and not n.endswith(('.cpp', '.c')):
-                    if n in headers:
-                        continue
-                    try:
-                        os.link(p, os.path.join(md, n))
-                    except OSError:
-                        shutil.copy2(p, os.path.join(md, n))
-            for n, t in headers.items():
-                open(os.path.join(md, n), 'wb').write(t.encode('latin-1'))
+            for p in lr2paths.src_files('.h', '.inl', srcdir=self.srcdir):
+                n = os.path.basename(p)
+                q = os.path.join(md, os.path.relpath(p, self.srcdir))
+                os.makedirs(os.path.dirname(q), exist_ok=True)
+                if n in headers:
+                    open(q, 'wb').write(headers[n].encode('latin-1'))
+                    continue
+                try:
+                    os.link(p, q)
+                except OSError:
+                    shutil.copy2(p, q)
             scratch = os.path.join(md, unit)
         else:
             scratch = os.path.join(d, unit)
@@ -310,7 +312,7 @@ class Scoring:
             pass
 
     def base_obj(self, unit):
-        return os.path.join(self.snap, 'CMakeFiles', 'lr2.dir', 'src', unit + '.obj')
+        return lr2paths.objfile(self.snap, unit)
 
     def score(self, addr, unit, objpath, obj=None):
         """-> dict(ratio, effective, result) or None (not paired / missing in the object)"""
@@ -392,10 +394,10 @@ def run_score(a):
     t0 = time.time()
     warn_stale(bdir, unit, a.src)
     snap = snapshot(bdir, a.fresh_snapshot)
-    base_text = read_text(a.src or os.path.join(srcdir, unit))
+    base_text = read_text(a.src or lr2paths.srcfile(unit, srcdir))
     hdr0 = {}
     for h in a.header or []:
-        hdr0[os.path.basename(h)] = read_text(h)
+        hdr0[lr2paths.unit_name(os.path.basename(h))] = read_text(h)
     jobs = [('base', base_text, hdr0)]
     if a.variant:
         g = runpy.run_path(a.variant)
@@ -497,13 +499,13 @@ def run_validate(a):
     units = a.addr or []
     if not units:
         import random
-        allu = sorted(n for n in os.listdir(srcdir) if n.endswith('.cpp') and n != 'stubs_auto.cpp')
+        allu = [n for n in lr2paths.src_names('.cpp', srcdir=srcdir) if n != 'stubs_auto.cpp']
         random.seed(1)
         units = random.sample(allu, min(a.sample, len(allu)))
     comp = Compiler(snap)
     with cpu_hold(min(a.jobs, len(units))):
         with ThreadPoolExecutor(min(a.jobs, len(units))) as ex:
-            objs = list(ex.map(lambda u: comp.compile(u, read_text(os.path.join(srcdir, u))), units))
+            objs = list(ex.map(lambda u: comp.compile(u, read_text(lr2paths.srcfile(u, srcdir))), units))
     sc = Scoring(snap)
     from permuter import coff
     n = exact = within = 0
@@ -513,7 +515,7 @@ def run_validate(a):
             print('%s: COMPILE FAILED' % u)
             continue
         o = coff.Obj(obj)
-        text = read_text(os.path.join(srcdir, u))
+        text = read_text(lr2paths.srcfile(u, srcdir))
         un = ue = 0
         for ad in unit_funcs(text):
             e = sc.build.get(ad)

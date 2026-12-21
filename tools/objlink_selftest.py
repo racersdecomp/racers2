@@ -16,6 +16,7 @@ cache for every worktree. Checks, each prints PASS/FAIL (exit 1 on any FAIL):
            masked) identical to the first run.
 """
 import hashlib
+import lr2paths
 import os
 import shutil
 import stat
@@ -121,7 +122,7 @@ def linked_objs():
 
 
 def obj_of(unit):
-    return os.path.join(BDIR, 'CMakeFiles', 'lr2.dir', unit.replace('/', os.sep) + '.obj')
+    return os.path.join(BDIR, 'CMakeFiles', 'lr2.dir', unit.replace(' ', '_').replace('/', os.sep) + '.obj')
 
 
 def test_mtime(unit):
@@ -223,7 +224,7 @@ def test_cmp(unit):
 
 def main():
     a = sys.argv[1:]
-    unit = a[a.index('--unit') + 1] if '--unit' in a else 'src/random.cpp'
+    unit = a[a.index('--unit') + 1] if '--unit' in a else lr2paths.srcrel('random.cpp')
     if not pbuild.cache_dir():
         sys.exit('LR2_SHARED not set: source tools/env.sh')
     test_guard()

@@ -14,6 +14,7 @@ usage: python tools/progress_data.py [--closure | --register [--md] | --parked [
 import collections, csv, datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progress_common
+import lr2paths
 
 ROOT = progress_common.SHARED  # inputs live in the shared checkout
 OUT = progress_common.OUT      # outputs: notes/progress, or $LR2_PROGRESS_OUT
@@ -375,10 +376,10 @@ def _hits(stripped, raw, rxs, auto=None):
 def _view_macros(src):
     """regex matching uses of function-like macros that wrap a raw access / cast view (not their #define lines)"""
     names = set(); defs = []
-    for f in os.listdir(src):
+    for f in lr2paths.src_names(srcdir=src):
         if f.endswith(('.cpp', '.h')):
             for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\([^)\n]*\)((?:.*\\\n)*.*)',
-                                 _strip(_read(os.path.join(src, f)).replace('\r\n', '\n')), re.M):
+                                 _strip(_read(lr2paths.srcfile(f, src)).replace('\r\n', '\n')), re.M):
                 defs.append((m.group(1), m.group(2)))
     grew = True
     while grew:                                                  # op157: transitive (F(T, off) = AT(T, this, off))
@@ -393,9 +394,9 @@ def _view_macros(src):
 def _standin_cast(src):
     """S1: regex for casts to a stand-in type (by name; *Desc only when the struct has no base)"""
     twins = set()
-    for f in os.listdir(src):
+    for f in lr2paths.src_names(srcdir=src):
         if f.endswith(('.cpp', '.h')):
-            twins.update(re.findall(r'^[ \t]*(?:struct|class)[ \t]+(\w*Desc)\s*\{', _strip(_read(os.path.join(src, f))), re.M))
+            twins.update(re.findall(r'^[ \t]*(?:struct|class)[ \t]+(\w*Desc)\s*\{', _strip(_read(lr2paths.srcfile(f, src))), re.M))
     names = [r'\w*View\w*', r'\w*StandIn\w*', r'\w*Stand', r'[cs]Unk\w*'] + sorted(twins - {'sObjectDesc'})
     return re.compile(r'\(\s*(?:const\s+)?(?:%s)\s*(?:\*+\s*(?:const\s*)?|&\s*)\)\s*(?!const\b|throw\b)(?=[A-Za-z_(&*])'
                       % '|'.join(names))
@@ -409,10 +410,10 @@ def closure_rows(only=None):
     if not os.path.exists(rc):
         rc = os.path.join(shared, 'notes', 'reccmp.json')
     pk = os.path.join(shared, 'notes', 'parked.md')
-    cpps = sorted(f for f in os.listdir(src) if f.endswith('.cpp'))
+    cpps = sorted(f for f in lr2paths.src_names(srcdir=src) if f.endswith('.cpp'))
     a2f = {}
     for f in cpps:
-        for l in open(os.path.join(src, f), encoding='latin1', errors='replace'):
+        for l in open(lr2paths.srcfile(f, src), encoding='latin1', errors='replace'):
             m = re.search(r'FUNCTION: LEGORACERS2 (0x[0-9a-fA-F]+)', l)
             if m:
                 a2f.setdefault(int(m.group(1), 16), f)
@@ -441,8 +442,8 @@ def closure_rows(only=None):
         stem = f[:-4]
         if only and only not in (stem, f):
             continue
-        raw = _read(os.path.join(src, f)); t = _strip(raw)
-        hp = os.path.join(src, stem + '.h')
+        raw = _read(lr2paths.srcfile(f, src)); t = _strip(raw)
+        hp = lr2paths.srcfile(stem + '.h', src)
         hraw = _read(hp) if os.path.exists(hp) else ''
         ht = _strip(hraw)
         ents = reviewed.get(f, [])
@@ -630,6 +631,10 @@ def _reason(lines, i):
     return text if len(text) <= _REASON else text[:_REASON - 3].rstrip() + '...'
 
 
+def _rel(name, root):
+    return lr2paths.srcrel(name, os.path.join(root, 'src'))
+
+
 def _line_kinds(line):
     cm = _comment_of(line)
     kinds = [k for k in _REG_UNSURE.findall(cm) if k != 'UNSURE-NAME']
@@ -668,7 +673,7 @@ def register_rows(root=None):
             c = l.rstrip('\r\n').split('\t')
             if l.lstrip().startswith('#') or len(c) < 3:
                 continue
-            rel = 'src/' + c[1].strip()
+            rel = _rel(c[1].strip(), root)
             rx = re.compile(r'^\w.*\b%s\s*\(' % re.escape(c[0].strip()))
             n = next((i + 1 for i, t in enumerate(texts.get(rel, ())) if rx.match(t)), 0)
             hit = next((r for r in rows if n and r['file'] == rel and r['line'] == n), None)
@@ -684,9 +689,9 @@ def register_rows(root=None):
             if l.lstrip().startswith('#') or len(c) < 4 or c[1].strip() != 'debt':
                 continue
             pat = c[2].strip()
-            hit = ('src/' + c[0], 0)
+            hit = (_rel(c[0], root), 0)
             if pat not in ('-', '*'):
-                for rel in ('src/' + c[0], 'src/' + c[0][:-4] + '.h'):
+                for rel in (_rel(c[0], root), _rel(c[0][:-4] + '.h', root)):
                     n = next((i + 1 for i, s in enumerate(texts.get(rel, ())) if (
                         _LINEROW.match(pat) and str(i + 1) == pat.split('-')[0]) or (
                         not _LINEROW.match(pat) and re.search(pat, s))), 0)

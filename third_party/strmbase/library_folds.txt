@@ -26,7 +26,7 @@
 0x4038d0 ?PreRenderFunc@cObject@@UAEXXZ FOLDED
 0x403910 ?GetCameraMode@cObject@@UAEHXZ FOLDED
 # cTerrain2 / cLegoTerrain cAtomPhysics-side deleting-destructor thunk (2 members): the survivor flips between
-# terrain2.cpp.obj and legoterrain.cpp.obj with COMDAT changes (vt3).
+# Terrain Generic.cpp.obj and Lego Terrain.cpp.obj with COMDAT changes (vt3).
 0x4cc7f0 ??_EcTerrain2@@WFI@AEPAXI@Z FOLDED
 # /O2 (/Gy) game fold groups whose survivor is in stubs_auto.cpp or a strmbase body, where no src annotation
 # reaches; not found by foldpins.py because reccmp leaves them unpaired (lay5). 0x479030 is the shared `ret`
@@ -37,7 +37,7 @@
 # cWeaponThunderBall / cKillSphereSupervisor inline GetObjectSize (return 0x258, 2 members): the survivor flips between
 # weapthunderball and aitrack with COMDAT-count changes (sib3, units built without /Gy).
 0x48e510 ?GetObjectSize@cWeaponThunderBall@@UAEHXZ FOLDED
-# cInputDevice::VTable0x0c (in-class inline in inputtail.h, `return 0.0f`): no src annotation reaches an in-class
+# cInputDevice::VTable0x0c (in-class inline in PC Inputs.h, `return 0.0f`): no src annotation reaches an in-class
 # inline; its identical extern twin 0x45cbe0 stays apart (inline vs extern kind, D39).
 # d3dx8 CD3DXBlt::BltBox2D_A8P8 / _R8G8B8 (one body, 2 members): the PDB survivor flips with game COMDAT-count changes (op92).
 0x526ce3 ?BltBox2D_A8P8@CD3DXBlt@@IAEJXZ FOLDED
@@ -51,7 +51,7 @@
 0x52be65 ??_GCD3DXCodec_UYVY@@UAEPAXI@Z
 0x52be8b ??_ECD3DXCodec_DXT1@@UAEPAXI@Z
 0x52b768 ??_ECD3DXCodec_A4R4G4B4@@UAEPAXI@Z
-# The destructors those deleting destructors call fold the same way; naming one alias in app.cpp broke on every survivor
+# The destructors those deleting destructors call fold the same way; naming one alias in Load World.cpp broke on every survivor
 # change (sav49, sav65, op233).
 0x52b763 ??1CD3DXCodec_A4L4@@UAE@XZ
 0x52be81 ??1CD3DXCodec_UYVY@@UAE@XZ

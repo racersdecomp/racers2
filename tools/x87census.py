@@ -31,6 +31,7 @@ import json
 import os
 import re
 import sys
+import lr2paths
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -288,9 +289,9 @@ def main():
     sc = C.Score()
     units, objs = {}, {}
     srcdir = os.path.join(ROOT, 'src')
-    for n in sorted(os.listdir(srcdir)):
+    for n in lr2paths.src_names(srcdir=srcdir):
         if n.endswith(('.cpp', '.c')):
-            for m in fscore.ANN.findall(open(os.path.join(srcdir, n), errors='replace').read()):
+            for m in fscore.ANN.findall(open(lr2paths.srcfile(n, srcdir), errors='replace').read()):
                 units.setdefault(int(m, 16), n)
     tot = defaultdict(lambda: [0, 0.0, None])
     rowsby = defaultdict(set)

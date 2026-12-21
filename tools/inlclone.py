@@ -36,6 +36,7 @@ import json
 import os
 import re
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -639,9 +640,9 @@ def main():
     a = ap.parse_args()
 
     files = {}
-    for n in sorted(os.listdir(SRC)):
+    for n in sorted(lr2paths.src_names()):
         if n.endswith(('.h', '.cpp')):
-            raw = read_text(os.path.join(SRC, n))
+            raw = read_text(lr2paths.srcfile(n))
             toks = tokenize(strip_comments(raw))
             defs, classes = find_defs(toks, n)
             files[n] = (raw, toks, defs, classes)

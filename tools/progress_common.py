@@ -31,6 +31,7 @@ import glob
 import json
 import os
 import re
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -213,7 +214,7 @@ def fitted_forms(root=None):
     fitted_helpers (rows of tools/helperfit.tsv), unsure_forms (UNSURE-FORM)."""
     root = root or ROOT
     n = dict.fromkeys(('pad_calls', 'dead_debug_blocks', 'header_pads', 'fitted_helpers', 'unsure_forms'), 0)
-    for p in glob.glob(os.path.join(root, 'src', '*.cpp')) + glob.glob(os.path.join(root, 'src', '*.h')):
+    for p in lr2paths.src_files('.cpp') + lr2paths.src_files('.h'):
         for line in open(p, encoding='utf-8', errors='replace'):
             code, _, comment = line.partition('//')
             n['pad_calls'] += len(re.findall(r'(?<!void )\bFUN_inline_Pad\w*\s*\(', code))

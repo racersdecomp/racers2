@@ -45,6 +45,7 @@ from pathlib import Path
 
 import capstone
 import pefile
+import lr2paths
 from reccmp.compare.core import Compare
 from reccmp.project.detect import RecCmpProject
 from reccmp.types import EntityType, ImageId
@@ -66,7 +67,7 @@ HARMLESS = (EntityType.STRING, EntityType.FLOAT, EntityType.WIDECHAR, EntityType
 def parse_annotations(src: Path):
     """orig address -> list of (kind, file name, line number, declared name or None)."""
     out = defaultdict(list)
-    for f in sorted(list(src.glob("*.cpp")) + list(src.glob("*.h"))):
+    for f in map(Path, lr2paths.src_files(".cpp", ".h", srcdir=str(src))):
         lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
         for n, line in enumerate(lines, 1):
             m = ANNOT.search(line)
@@ -429,7 +430,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         rva = m.recomp_addr - base
         size = m.get("recomp_size") or 0
         code = [a for a in annots.get(orig, []) if a[0] in CODE_KINDS]
-        unit = code[0][1] if code else "crt"
+        unit = code[0][1].replace(" ", "_") if code else "crt"   # blank-separated table; also the lr2hook.txt spelling
         name = (m.name or m.get("symbol") or "?").replace(" ", "_")
         covered_rva.add(rva)
         implemented = (code and all(a[0] in ("FUNCTION", "SYNTHETIC", "TEMPLATE") for a in code)

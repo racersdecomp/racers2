@@ -57,6 +57,7 @@ import re
 import shutil
 import sys
 import time
+import lr2paths
 from collections import defaultdict
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -92,10 +93,10 @@ def extra_globals():
     if _GX is None:
         _GX = {}
         d = os.path.join(ROOT, 'src')
-        for fn in sorted(os.listdir(d)):
+        for fn in lr2paths.src_names(srcdir=d):
             if not fn.endswith(('.h', '.cpp')):
                 continue
-            tx = open(os.path.join(d, fn), encoding='latin-1').read()
+            tx = open(lr2paths.srcfile(fn, d), encoding='latin-1').read()
             for m in re.finditer(r'(?m)^[ \t]*#define[ \t]+(g_\w+)[ \t]+LR2_GM_MEMBER\(\s*([^,]+?)\s*,', tx):
                 _GX.setdefault(m.group(1), ' '.join(m.group(2).split()))
             for m in re.finditer(r'(?m)^[ \t]*#define[ \t]+(g_\w+)[ \t]+\(\*\(([A-Za-z_][\w ]*\**)\s*\*\)', tx):
@@ -793,7 +794,7 @@ def read_addrs(a):
 
 
 def unit_path(a, unit):
-    return os.path.abspath(a.src) if a.src else os.path.join(ROOT, 'src', unit)
+    return os.path.abspath(a.src) if a.src else lr2paths.srcfile(unit)
 
 
 def cmd_run(a):

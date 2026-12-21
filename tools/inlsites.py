@@ -53,6 +53,7 @@ import re
 import struct
 import subprocess
 import sys
+import lr2paths
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1217,7 +1218,7 @@ def report(cat, funcs, ours, tol, path, min_bytes, jobs):
     weak = []
     units = {}
     for ad, nm, obj, isf in ours.syms:
-        units[ad] = obj.replace('.cpp.obj', '.cpp').replace('.c.obj', '.c').replace('.obj', '')
+        units[ad] = lr2paths.unit_of_obj(obj)
     nstub = 0
     nflip = 0
     for a, r in R.items():

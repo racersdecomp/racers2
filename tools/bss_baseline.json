@@ -5,26 +5,26 @@
  "pairs_kept": 4345,
  "size_diff": 0,
  "units": {
-  "legobrick": {
+  "Lego Car Bricks": {
    "bad_guards": [
     "_?$S139@?BI@??UpdateObject@cLegoCarBrick@@UAEHM@Z@4EA",
     "_?$S141@?1??GetInitOrientation@cLegoCarBrick@@QBEABVQuaternion@@XZ@4EA"
    ],
    "breaks": 2
   },
-  "netsession": {
+  "PC Network": {
    "bad_guards": [],
    "breaks": 1
   },
-  "occlusion": {
+  "Terrain Oclusion": {
    "bad_guards": [],
    "breaks": 3
   },
-  "physglobals": {
+  "Physics Globals": {
    "bad_guards": [],
    "breaks": 2
   },
-  "unk5370a4": {
+  "Platform Specific Accelerator": {
    "bad_guards": [],
    "breaks": 1
   }

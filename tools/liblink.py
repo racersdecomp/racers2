@@ -6,8 +6,8 @@
 
 CMakeLists.txt puts this in front of the exe's link command (RULE_LAUNCH_LINK) for full builds. The objects of the
 link (the @objects*.rsp response files CMake writes, in tools/link_order.txt order) are split:
-  - command line: every object up to and including LAST_CMD_OBJ (default app.cpp.obj), as before;
-  - one static library per --libs entry (default strmbase=renbase.cpp.obj engine=name.cpp.obj): the objects from
+  - command line: every object up to and including LAST_CMD_OBJ (default Load_World.cpp.obj), as before;
+  - one static library per --libs entry (default strmbase=renbase.cpp.obj engine=Misc.cpp.obj): the objects from
     FIRST_OBJ up to the next library's first object, in their current order. LIB.EXE (next to LINK.EXE) builds
     them in the build directory. They go on the link line right after the library LIB (--after, e.g. strmiids.lib);
     without --after they follow the command-line objects, ahead of every other library.
@@ -55,8 +55,8 @@ def main():
         sys.exit('liblink.py: missing -- before the link command')
     k = argv.index('--')
     opts, cmd = argv[:k], argv[k + 1:]
-    libs = [('strmbase', 'renbase.cpp.obj'), ('engine', 'name.cpp.obj')]
-    last = 'app.cpp.obj'
+    libs = [('strmbase', 'renbase.cpp.obj'), ('engine', 'Misc.cpp.obj')]
+    last = 'Load_World.cpp.obj'
     after = None
     i = 0
     given = []

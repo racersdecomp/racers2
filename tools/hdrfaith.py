@@ -27,6 +27,7 @@ often the PS2 definition order of a class's virtual functions agrees with their 
 order of the virtuals) to say how far definition order predicts declaration order.
 """
 import argparse, collections, csv, json, os, re, sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -140,10 +141,10 @@ def member_of(h, inline):
 def parse_headers(src):
     """-> {class: dict(header, members, line)} for every class/struct with a body in src/*.h"""
     classes = {}
-    for fn in sorted(os.listdir(src)):
+    for fn in lr2paths.src_names(srcdir=src):
         if not fn.endswith(".h"):
             continue
-        raw = open(os.path.join(src, fn), encoding="latin-1").read()
+        raw = open(lr2paths.srcfile(fn, src), encoding="latin-1").read()
         t = strip_code(raw)
         for m in re.finditer(r"\b(class|struct)\s+(\w+)\s*(:[^{;()]*)?\{", t):
             name = m.group(2)
@@ -157,10 +158,10 @@ def parse_headers(src):
 
 def includes(src):
     inc = {}
-    for fn in os.listdir(src):
+    for fn in lr2paths.src_names(srcdir=src):
         if fn.endswith((".h", ".cpp")):
-            t = open(os.path.join(src, fn), encoding="latin-1").read()
-            inc[fn] = re.findall(r'^\s*#\s*include\s+"([^"]+)"', t, flags=re.M)
+            t = open(lr2paths.srcfile(fn, src), encoding="latin-1").read()
+            inc[fn] = [os.path.basename(x) for x in re.findall(r'^\s*#\s*include\s+"([^"]+)"', t, flags=re.M)]
     return inc
 
 
@@ -187,10 +188,10 @@ def reach_units(inc):
 def annotated(src):
     """our annotated functions: address -> (qualified name, unit)"""
     out = {}
-    for fn in os.listdir(src):
+    for fn in lr2paths.src_names(srcdir=src):
         if not fn.endswith((".cpp", ".h")):
             continue
-        lines = open(os.path.join(src, fn), encoding="latin-1").read().split("\n")
+        lines = open(lr2paths.srcfile(fn, src), encoding="latin-1").read().split("\n")
         for i, l in enumerate(lines):
             m = re.match(r"\s*// (?:FUNCTION|STUB|LIBRARY): LEGORACERS2 (0x[0-9a-f]+)", l)
             if not m:

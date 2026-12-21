@@ -16,6 +16,7 @@ while2for). ilmap.gen_for() appends them when this module imports (one guarded i
 import os
 import re
 import sys
+import lr2paths
 
 CRLF, LF = chr(13) + chr(10), chr(10)
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -447,7 +448,7 @@ def cmd_rows(path):
 def cmd_gens(addr, h, src):
     il = _ilm()
     unit = il.unit_of(addr, src)
-    path = src or os.path.join(ROOT, "src", unit)
+    path = src or lr2paths.srcfile(unit)
     lines = open(path, newline='').read().splitlines(True)
     span = il.fn_span(lines, addr)
     for d, new in gen_fe(lines, span, h):
@@ -463,7 +464,7 @@ def cmd_measure(unit, addr, spec, name=None, target=None):
     import runpy
     V = runpy.run_path(spec)['VARIANTS']
     name = name or next(iter(V))
-    path = os.path.join(ROOT, "src", il.unit_of(addr))
+    path = lr2paths.srcfile(il.unit_of(addr))
     text = open(path, newline='').read()
     new = text
     crlf = CRLF in text

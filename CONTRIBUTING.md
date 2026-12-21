@@ -73,6 +73,16 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   your functions below 70% without CLOSE-REVIEWED / REVIEWED-OK in the notes file. `--static` runs
   a-d only (seconds). Fix every FAIL or explain it in your report.
 
+## Source tree
+
+- `src/Game Code/<folder>/` holds the game's own objects, `src/Engine/<folder>/` the engine library. Names are Title Case
+  with blanks, taken from the PS2 build where known. `tools/filenames.tsv` maps the names from before 2026-12-21.
+- Include a header by its path below `src/`: `#include "Engine/Core/Memory.h"`. Base names are unique in the tree.
+- A new unit also needs a line in `tools/link_order.txt` (path below `src/`).
+- Tools take a unit by its base name (`"Lego Wheel.cpp"`) and find it with `tools/lr2paths.py`: quote names in the shell, and
+  never build a path as `src/<name>` in a tool.
+
+## Working in parallel
 ## Matching notes
 
 - The toolchain reproduces the original's exactly, and optimisation flags have been ruled out. Never
@@ -111,6 +121,7 @@ When you are assigned units:
 3. Create one `.cpp`/`.h` pair per unit, named after its main class, and put it in the
    matching folder under `src/Game Code/<folder>/` or `src/Engine/<folder>/`. Touch shared headers
    only for classes you own.
+=======
 4. Decompile functions in ascending address order, smallest first when learning the class. Work each
    until reccmp reports 100% or you have made several distinct, hypothesis-driven attempts. Functions
    over about 800 bytes may be left as documented `// STUB:`s if time is short.

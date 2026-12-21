@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -48,10 +49,10 @@ def read_text(path):
 
 
 def find_function(addr):
-    for n in sorted(os.listdir(SRC)):
+    for n in sorted(lr2paths.src_names()):
         if not n.endswith(('.cpp', '.c')):
             continue
-        t = read_text(os.path.join(SRC, n))
+        t = read_text(lr2paths.srcfile(n))
         for m in ANN.finditer(t):
             if int(m.group(1), 16) == addr:
                 lines = t.split('\n')
@@ -424,10 +425,10 @@ def class_bodies():
     global _CLASS_CACHE
     if _CLASS_CACHE is None:
         _CLASS_CACHE = {}
-        for n in sorted(os.listdir(SRC)):
+        for n in sorted(lr2paths.src_names()):
             if not n.endswith('.h'):
                 continue
-            t = '\n'.join(code_of(l) for l in read_text(os.path.join(SRC, n)).split('\n'))
+            t = '\n'.join(code_of(l) for l in read_text(lr2paths.srcfile(n)).split('\n'))
             for m in re.finditer(r'\b(?:class|struct)\s+(\w+)\s*(:[^{;]*)?\{', t):
                 i, d = m.end(), 1
                 while i < len(t) and d:
@@ -467,10 +468,10 @@ DEF_RX = re.compile(r'^\s*(?:inline\s+|static\s+inline\s+)?(?:const\s+)?[\w:<>]+
 
 def header_inlines():
     out = []
-    for n in sorted(os.listdir(SRC)):
+    for n in sorted(lr2paths.src_names()):
         if not n.endswith('.h'):
             continue
-        lines = read_text(os.path.join(SRC, n)).split('\n')
+        lines = read_text(lr2paths.srcfile(n)).split('\n')
         scope = []  # (class, depth)
         depth = 0
         i = 0

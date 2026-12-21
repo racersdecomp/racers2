@@ -123,7 +123,7 @@ class DataMap:
                 n = s[1:].split("@", 1)[0] if s.startswith("?") else s.lstrip("_")
                 pub.setdefault(n, int(m.group(2), 16))
         self.pairs = []
-        for f in sorted(list((ROOT / "src").glob("*.cpp")) + list((ROOT / "src").glob("*.h"))):
+        for f in sorted(list((ROOT / "src").rglob("*.cpp")) + list((ROOT / "src").rglob("*.h"))):
             lines = f.read_text(errors="replace").splitlines()
             for i, l in enumerate(lines):
                 m = self.ANN.search(l)

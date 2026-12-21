@@ -36,6 +36,7 @@ import re
 import shutil
 import subprocess
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -189,7 +190,7 @@ def main():
     SHAPE = a.shape
     addr = int(a.addr, 16)
     unit = a.unit or unit_of(addr)
-    src = a.src or os.path.join(ROOT, 'src', unit)
+    src = a.src or lr2paths.srcfile(unit)
     import c2replay
     sc = c2replay.Score()
 

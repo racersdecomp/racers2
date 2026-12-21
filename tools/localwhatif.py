@@ -42,6 +42,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -178,7 +179,7 @@ def main():
                 d[j] = 'cursor %d %d' % (k - 1, i)
                 alt['C-earlier%d/%s' % (j + 1, SCR[i])] = d
     sd = a.set or os.path.join(work, 'set_' + os.path.splitext(unit)[0])
-    cap = [sys.executable, os.path.join(HERE, 'c2replay.py'), 'capture', 'src/' + unit, '--out', sd]
+    cap = [sys.executable, os.path.join(HERE, 'c2replay.py'), 'capture', lr2paths.srcrel(unit), '--out', sd]
     if a.src:
         cap += ['--src', a.src]
     if not a.set:

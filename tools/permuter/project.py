@@ -38,7 +38,7 @@ class Project:
         bm = open(os.path.join(self.bdir, "CMakeFiles", "lr2.dir", "build.make")).read()
         rules = {}
         for m in re.finditer(r"^ (/nologo .*?) /Fo(\S+) /Fd(\S+) -c (.+)$", bm, re.M):
-            cmd, src = m.group(1), m.group(4).strip()
+            cmd, src = m.group(1), m.group(4).strip().strip(chr(34))   # quoted: paths with blanks
             rules[os.path.normcase(os.path.abspath(src))] = (cmd, m.group(2))
         self._rules = rules
         exe = re.search(r"^# compile CXX with (.*)$", fm, re.M)

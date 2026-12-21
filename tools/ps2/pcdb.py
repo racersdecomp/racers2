@@ -101,10 +101,10 @@ def main():
     units = {}
     ann =re.compile(r"^//\s*(FUNCTION|STUB|SYNTHETIC|LIBRARY|VTABLE): LEGORACERS2 (0x[0-9a-fA-F]+)")
     vt_units = {}
-    for fn in os.listdir(a.src):
+    for fn in lr2paths.src_names(srcdir=a.src):
         if not fn.endswith((".cpp", ".h")):
             continue
-        with open(os.path.join(a.src, fn), encoding="latin-1") as f:
+        with open(lr2paths.srcfile(fn, a.src), encoding="latin-1") as f:
             lines = f.readlines()
         for i, ln in enumerate(lines):
             m = ann.match(ln)

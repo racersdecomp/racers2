@@ -39,6 +39,7 @@ import subprocess
 import sys
 import threading
 import time
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -523,7 +524,7 @@ def search(spec, a, sc, lock, outf):
     cls_n = {}
     for e in moves:
         cls_n[e['cls']] = cls_n.get(e['cls'], 0) + 1
-    srcfile = os.path.join('src', srcname)
+    srcfile = lr2paths.srcrel(srcname)
     rows = []
     for r in ok:
         if base is not None and r['score'] < base + 0.005:
@@ -904,7 +905,7 @@ def case_set(root, unit, rev):
         return C.ensure(unit, out=d)
     old = os.path.join(ROOT, 'build', 'scratch-ilsweep', 'old', tag)
     os.makedirs(old, exist_ok=True)
-    txt = subprocess.run(['git', 'show', '%s:src/%s' % (rev, unit)], cwd=ROOT, capture_output=True).stdout
+    txt = subprocess.run(['git', 'show', lr2paths.src_rev(rev, unit)], cwd=ROOT, capture_output=True).stdout
     open(os.path.join(old, unit), 'wb').write(txt)
     return C.ensure(unit, src=os.path.join(old, unit), out=d)
 
