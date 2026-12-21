@@ -26,7 +26,7 @@ cCollisionObject* pDebugStaticObject = 0;
 // GLOBAL: LEGORACERS2 0x6ff040
 cCollisionObject* pDebugMobileObject = 0;
 
-// LIB-PULL-PAD (op203, track LIB-LINK; temporary scaffolding): an external symbol for the engine-library pull pad (see the
+// LIB-PULL-PAD (track LIB-LINK; temporary scaffolding): an external symbol for the engine-library pull pad (see the
 // /include directive naming it). An empty function: /OPT:ICF folds it into an existing identical body, so it adds no bytes.
 void Unk511ff0LinkAnchor()
 {

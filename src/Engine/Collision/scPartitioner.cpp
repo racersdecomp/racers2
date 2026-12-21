@@ -24,10 +24,10 @@ int scInfoList::Remove(scPartitionerInfo* p_item)
 	return -1;
 }
 
-// STAND-IN (op304): PS2 scInfoList::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scInfoList::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 {
@@ -127,10 +127,10 @@ void scPartitioner::UpdateMobile(scPartitionerInfo* p_item)
 	other->m_Z.Update(p_item->m_pNodeZ);
 }
 
-// STAND-IN (op304): PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 cCollisionObject** scPartitioner::BuildObjectList(int& p_count)
 {

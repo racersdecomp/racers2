@@ -64,7 +64,7 @@ enum eCarBuilderState {
 	CBS_Finished = 3    // car chosen: NPC text, then Update returns 1
 };
 
-// Update's return value (UNSURE-NAME, op152): named from what Update returns them for and what
+// Update's return value (UNSURE-NAME): named from what Update returns them for and what
 // cSecondaryManager::UpdateObject does with them (finished -> next screen / race; back -> character builder or menu).
 enum eCarBuilderResult {
 	CBRes_None = 0,     // still running
@@ -169,8 +169,8 @@ public:
 	cLegoMiniFig* m_pMiniFig;           // 0x27d8 the driver. UNSURE-NAME
 	int m_MiniFigHandle;               // 0x27dc -1 when not borrowed. UNSURE-NAME
 	cModel** m_ppWheelModels;            // 0x27e0
-	int GetBrickRootName(char*, char*); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetCarBuilderWorldDir(int, char*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetBrickRootName(char*, char*); // PS2, dead-stripped; STAND-IN body
+	int GetCarBuilderWorldDir(int, char*); // PS2, dead-stripped; STAND-IN body
 };
 
 

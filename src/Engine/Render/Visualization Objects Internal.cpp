@@ -297,10 +297,10 @@ int VizArrowGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_in
 	return 1;
 }
 
-// STAND-IN (op304): PS2 vzVertexPack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 vzVertexPack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none for the size itself; the body has one string, as on PS2.
 int vzVertexPack::CheckIfReset()
 {
@@ -505,20 +505,20 @@ vzPhysics::vzPhysics(const Vector& p_translation, const Matrix& p_rotation, cons
 {
 }
 
-// STAND-IN (op304): PS2 vzVertexPack::GetVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 vzVertexPack::GetVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 int vzVertexPack::GetVertex(int p_index)
 {
 	return (int) m_pData + p_index * m_Stride;
 }
 
-// STAND-IN (op304): PS2 vzTrianglePack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 vzTrianglePack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none for the size itself; the body has the string of vzVertexPack::CheckIfReset (PS2 lists no other).
 int vzTrianglePack::CheckIfReset()
 {
@@ -529,10 +529,10 @@ int vzTrianglePack::CheckIfReset()
 	return 1;
 }
 
-// STAND-IN (op304): PS2 vzTrianglePack::GetIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 vzTrianglePack::GetIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 int vzTrianglePack::GetIndex(int p_triangle, int p_corner)
 {

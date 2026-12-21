@@ -246,7 +246,7 @@ public:
 	int m_LayerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_RockTextureId;              // 0x4a58 DRILLER_ROCK.TGA, put on the rock debris model. UNSURE-NAME
 	cShadeProps m_Material;      // 0x4a5c
-	sHMapPoint* GetPoint(int p_x, int p_y) { return &m_pPoints[p_y * m_Width + p_x]; } // op64 (Terrain Generic.cpp). UNSURE-NAME
+	sHMapPoint* GetPoint(int p_x, int p_y) { return &m_pPoints[p_y * m_Width + p_x]; } // (Terrain Generic.cpp). UNSURE-NAME
 	sHMapPoint* m_pPoints;          // 0x4a78
 	sTerrainTile** m_ppTextureOrder;    // 0x4a7c tiles sorted by texture layers ("Texture ordering for terrain"). UNSURE-NAME
 	cCollisionShell* m_pCollisionShell;   // 0x4a80 UNSURE-NAME
@@ -264,14 +264,14 @@ public:
 	int m_numEdgeMips;                // 0x4ae8 mip levels with edge data (CreateMipEdges). UNSURE-NAME
 	int m_numMips;                    // 0x4aec mip levels (CreateMipLevels). UNSURE-NAME
 	int RayOccludedWorld(const Vector& p_from, const Vector& p_to, float& p_t, Vector& p_point, Vector& p_normal); // PS2, unreferenced (no PC code)
-	void eCreateOcclusion(); // PS2, dead-stripped; STAND-IN body (op304)
-	void eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z); // PS2, dead-stripped; STAND-IN body (op304)
-	void eGetHeight(int p_x, int p_z, unsigned short& p_height); // PS2, dead-stripped; STAND-IN body (op304)
-	void eGetVertPosition(int p_x, int p_z, Vector& p_pos); // PS2, dead-stripped; STAND-IN body (op304)
-	void eResetOffsetFlags(); // PS2, dead-stripped; STAND-IN body (op304)
-	void eSetHeight(int p_x, int p_z, const unsigned short& p_height); // PS2, dead-stripped; STAND-IN body (op304)
-	void eSetOffset(int p_x, int p_z, short p_offset); // PS2, dead-stripped; STAND-IN body (op304)
-	void eSetVertPosition(int p_x, int p_z, const Vector& p_pos); // PS2, dead-stripped; STAND-IN body (op304)
+	void eCreateOcclusion(); // PS2, dead-stripped; STAND-IN body
+	void eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z); // PS2, dead-stripped; STAND-IN body
+	void eGetHeight(int p_x, int p_z, unsigned short& p_height); // PS2, dead-stripped; STAND-IN body
+	void eGetVertPosition(int p_x, int p_z, Vector& p_pos); // PS2, dead-stripped; STAND-IN body
+	void eResetOffsetFlags(); // PS2, dead-stripped; STAND-IN body
+	void eSetHeight(int p_x, int p_z, const unsigned short& p_height); // PS2, dead-stripped; STAND-IN body
+	void eSetOffset(int p_x, int p_z, short p_offset); // PS2, dead-stripped; STAND-IN body
+	void eSetVertPosition(int p_x, int p_z, const Vector& p_pos); // PS2, dead-stripped; STAND-IN body
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

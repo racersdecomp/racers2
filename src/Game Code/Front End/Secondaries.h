@@ -54,8 +54,8 @@ extern int pNVRResource;
 // have constructors (sPlayerName 0x40aef0). Defined in Secondaries.cpp; no other unit uses it.
 extern unsigned int LoadSaveDataBuffer[0x277c];
 // gTheGameManager.m_pOverlayTextureManager: a Game Manager member / pointer (Game Data.h, Terrain.h); cGfG554488 is a view.
-extern const char* g_savedGamesDir; // UNSURE-NAME (op152): "Saved Games", the save folder
-extern const char* g_saveFileName;  // UNSURE-NAME (op152): "GameSave", the save file in it
+extern const char* g_savedGamesDir; // UNSURE-NAME: "Saved Games", the save folder
+extern const char* g_saveFileName;  // UNSURE-NAME: "GameSave", the save file in it
 
 // gTheGameManager.m_pStoryManager: a Game Manager member / pointer (Game Data.h, Terrain.h); cGfProfile is a view.
 
@@ -136,7 +136,7 @@ typedef cGameManager cGfSaveSystem;
 // gTheGameManager.m_gameState: Game Data.h.
 // gTheGameManager.m_waiting: Game Data.h.
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
-extern const char* g_frontEndSoundFiles[10]; // UNSURE-NAME (op152): LoadSounds' front-end sound file names // followed in memory by DefaultCarNames (Game Data.h): the original indexes past 10
+extern const char* g_frontEndSoundFiles[10]; // UNSURE-NAME: LoadSounds' front-end sound file names // followed in memory by DefaultCarNames (Game Data.h): the original indexes past 10
 inline cGfSaveSystem* GfSave()
 {
 	return &gTheGameManager;
@@ -227,7 +227,7 @@ public:
 	int CalculateCheckSum(const void* p_data, int p_size); // PS2 signature
 
 	int CopyLoadedDataFromBuffer(); // PS2 name (PS2 body tests the 0xf00cf00c magic + checksums, returns 0 on failure)
-	int ReadSaveGameFile(); // UNSURE-NAME (op152): reads the save file into the buffer, CopyLoadedDataFromBuffer, SetUpStuffAfterLoadingGameData
+	int ReadSaveGameFile(); // UNSURE-NAME: reads the save file into the buffer, CopyLoadedDataFromBuffer, SetUpStuffAfterLoadingGameData
 	void SetUpStuffAfterLoadingGameData();
 	int SetScreenResolution(const sScreenResStore& p_mode); // PS2 SetScreenResolution(const sScreenResStore&)
 	int GetButtonPressed(int p_mask);

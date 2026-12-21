@@ -30,8 +30,8 @@ public:
 	float m_D[16]; // 0x40 derivative rows (0, c1, 2 c2, 3 c3)
 	int m_Type;    // 0x80
 	float m_Param; // 0x84
-	float CalcLenIntegral(float p_a, float p_b, float p_c, float p_d); // PS2, dead-stripped; STAND-IN body (op304)
-	float GetCurve(int p_index, float p_t); // PS2, dead-stripped; STAND-IN body (op304)
+	float CalcLenIntegral(float p_a, float p_b, float p_c, float p_d); // PS2, dead-stripped; STAND-IN body
+	float GetCurve(int p_index, float p_t); // PS2, dead-stripped; STAND-IN body
 };
 
 // One control point of a spline (0x20 bytes, also the layout in the object description).

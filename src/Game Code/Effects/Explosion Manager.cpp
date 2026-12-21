@@ -74,7 +74,7 @@ inline void sFxPool::Init(cExplosionRenderer* p_data, int p_stride, int p_count)
 // The boulder's name buffer is read through an accessor too (fx35): more candidate sites after the pools move the
 // pools' nested inline shares (I7).
 
-// The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
+// The voice is passed by reference: the virtual call then goes through a copy of the call result in ecx while
 // the member store reads eax.
 static inline void SetVoiceFlags(cSoundVoice* const& p_voice, int p_value)
 {

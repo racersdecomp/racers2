@@ -120,7 +120,7 @@ public:
 	cRenderGroup* m_pRenderGroup;       // 0xd0 UNSURE-NAME
 	sInitWaterSheet m_Desc;            // 0xd4
 	unsigned char m_AlphaTable[0x100]; // 0x2a8 vertex alpha, indexed by the normal's Y * 255. UNSURE-NAME
-	int GetObjectSize(); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetObjectSize(); // PS2, dead-stripped; STAND-IN body
 };
 
 // The description as the editor stores it: the same head and texture names, the other fields in

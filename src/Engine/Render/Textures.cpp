@@ -19,7 +19,7 @@
 // GLOBAL: LEGORACERS2 0x5363c0
 extern const char MIPExtention[] = ".MIP";
 
-// STAND-IN (op313): 0x4c, read by nothing; the code that did was discarded. UNSURE-NAME, UNSURE-TYPE
+// STAND-IN: 0x4c, read by nothing; the code that did was discarded. UNSURE-NAME, UNSURE-TYPE
 // GLOBAL: LEGORACERS2 0x5363c8
 extern const int g_unk0x5363c8 = 0x4c;
 

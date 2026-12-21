@@ -44,10 +44,10 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 	return 1;
 }
 
-// STAND-IN (op304): PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void scTriangle::ComputePlane()
 {
@@ -360,10 +360,10 @@ inline int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 	return -1;
 }
 
-// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
 {
@@ -391,10 +391,10 @@ void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
 	}
 }
 
-// STAND-IN (op304): PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void scTriangle::ResetTerrain(scVertex* p_a, scVertex* p_b, scVertex* p_c)
 {

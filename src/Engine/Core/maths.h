@@ -15,7 +15,7 @@ const float TWOPI = g_pi * 2.0f;
 // A float's absolute value: the sign bit masked off an unsigned copy of the bits (fabs compiles to the fabs
 // instruction, the original masks a stored copy). The one shared copy for every unit (hst2 retired 16 file-local
 // twins). No PS2 name (MW emits fabs.s).
-// UNSURE-NAME (op65: was FUN_inline_AbsBits)
+// UNSURE-NAME (was FUN_inline_AbsBits)
 inline float AbsBits(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
@@ -120,7 +120,7 @@ struct Vector {
 		d -= p_v;
 		return d.GetLengthSquared();
 	}
-	// Componentwise minimum / maximum (op92, UNSURE-NAME; PS2 silent: MW expanded every site). Inline, not plain: the
+	// Componentwise minimum / maximum (UNSURE-NAME; PS2 silent: MW expanded every site). Inline, not plain: the
 	// original expands Min and calls the out-of-line copy for Max, so 0x43f1c0 / 0x43f200 are the out-of-line copies of these.
 	// FUNCTION: LEGORACERS2 0x43f1c0
 	void Min(const Vector& p_other)
@@ -149,12 +149,12 @@ struct Vector {
 		}
 	}
 	// Equal to within 0.0001 on every axis. MW expanded every site, so PS2 names no copy; the differences against a
-	// zero vector (0.0 - x on PS2, `fchs` here) and the two nested 1 / 0 results show the operator. UNSURE-NAME (op241)
+	// zero vector (0.0 - x on PS2, `fchs` here) and the two nested 1 / 0 results show the operator. UNSURE-NAME
 	int operator==(const Vector& p_other) const
 	{
 		return AbsBits(p_other.x - x) <= 0.0001f && AbsBits(p_other.y - y) <= 0.0001f && AbsBits(p_other.z - z) <= 0.0001f;
 	}
-	// UNSURE-NAME (op241)
+	// UNSURE-NAME
 	int operator!=(const Vector& p_other) const
 	{
 		return AbsBits(p_other.x - x) > 0.0001f || AbsBits(p_other.y - y) > 0.0001f || AbsBits(p_other.z - z) > 0.0001f;
@@ -199,7 +199,7 @@ struct Vector {
 // structure lead 15). LinearInterpolatation calls Vector::LinearInterpolation on V and on its
 // arguments, and operator*= copies the xyz parts as a unit.
 // SIZE 0x10
-// `class`: with it GetAttachedQ's static and its guard both take their .bss places in mobilebody (op312).
+// `class`: with it GetAttachedQ's static and its guard both take their .bss places in mobilebody.
 class Quaternion {
 public:
 	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
@@ -218,7 +218,7 @@ public:
 		return *this;
 	}
 	// The scalars exactly, the vector parts to within Vector's tolerance. UNSURE-PAREN: without the brackets VC6
-	// compares R as an integer, the original with the FPU. UNSURE-NAME (op241)
+	// compares R as an integer, the original with the FPU. UNSURE-NAME
 	int operator==(const Quaternion& p_other) const { return (R) == (p_other.R) && V == p_other.V; }
 	float Normalise();                                                   // normalise, returns the old length
 	Quaternion& operator=(const cCompressedQuat& p_packed);                       // unpack
@@ -280,7 +280,7 @@ public:
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
 	Matrix& TransposedDiagMatMul(const MatDiag& p_d, const Matrix& p_m);    // diag(d) * transpose(m) (PS2 signature)
 
-	// UNSURE-NAME (Get / SetColumn / SetElement / GetColumn: op65, were FUN_inline_)
+	// UNSURE-NAME (Get / SetColumn / SetElement / GetColumn: were FUN_inline_)
 	float Get(int p_index) const { return (&m[0][0])[p_index]; }
 
 	void SetColumn(int p_col, float p_x, float p_y, float p_z)
@@ -323,7 +323,7 @@ struct MatDiag {
 		Diag[2] = p_z;
 	}
 
-	// UNSURE-NAME (op65: cMobilePhysics scales its body-frame inverse inertia with it; PS2 stores the three
+	// UNSURE-NAME (cMobilePhysics scales its body-frame inverse inertia with it; PS2 stores the three
 	// copied elements, then the three scaled ones, as Vector *= does)
 	MatDiag& operator*=(float p_s)
 	{

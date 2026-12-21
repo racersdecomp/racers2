@@ -7,10 +7,10 @@
 // Compilation unit 0x4fb020 - 0x4fb4d0: the triangle mesh of a collision hull. Starts with the
 // compiler-generated initialiser of this unit's TWOPI (0x6f9978) at 0x4fb020 / 0x4fb030.
 
-// STAND-IN (op304): PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 Vector scMesh::GetPmin() const
 {
@@ -193,10 +193,10 @@ int scMesh::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionI
 	return hit;
 }
 
-// STAND-IN (op304): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 Vector scMesh::GetPmax() const
 {

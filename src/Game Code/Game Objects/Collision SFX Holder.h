@@ -29,7 +29,7 @@ public:
 
 	int m_Count;                  // 0x58
 	cSoundVoice* m_Voices[0x20];  // 0x5c
-	void CalculateSlideVolume(float); // PS2, dead-stripped; STAND-IN body (op304)
+	void CalculateSlideVolume(float); // PS2, dead-stripped; STAND-IN body
 };
 
 #endif // IMPACTSOUNDS_H

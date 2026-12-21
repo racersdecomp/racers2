@@ -42,9 +42,9 @@ cMemorySystem* cMemorySystem::GetMemorySys()
 
 // 0x4a3f20: compiler-generated destructor thunk for MemSys, registered with atexit.
 
-// STAND-IN (op304): PS2 has cMemorySystem::ReadAllMemory as an empty function; nothing calls it here, so /OPT:REF discards it.
+// STAND-IN: PS2 has cMemorySystem::ReadAllMemory as an empty function; nothing calls it here, so /OPT:REF discards it.
 // Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
+// ICF fold survivors, see layout rules section 12).
 // Size evidence: PS2's body is empty.
 void cMemorySystem::ReadAllMemory()
 {
@@ -428,10 +428,10 @@ void cMemorySystem::InternalFixgpCurr()
 	gpCurr = last;
 }
 
-// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
 {
@@ -444,10 +444,10 @@ void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
 	ExitFunction();
 }
 
-// STAND-IN (op304): PS2 cMemorySystem::InternalShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cMemorySystem::InternalShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cMemorySystem::InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high)
 {
@@ -510,10 +510,10 @@ sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 	return block;
 }
 
-// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cMemorySystem::ShrinkBlockHigh(void* p_ptr, unsigned int p_size)
 {

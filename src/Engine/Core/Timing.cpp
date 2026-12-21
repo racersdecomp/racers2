@@ -172,7 +172,7 @@ __int64 cMDTimer::GetRelativeTimeInMicroSeconds()
 	return usec;
 }
 
-// STAND-IN (op290, research/discarded_imports_1220.md): the original pulls 2 KERNEL32 imports we have no caller for
+// STAND-IN: the original pulls 2 KERNEL32 imports we have no caller for
 // between this class's constructor and WinMain. The linker discards both (/OPT:REF). Names, bodies and the imports
 // (GetLocalTime, GetSystemTime) are invented; only the count and the range are evidenced.
 void cMDTimer::GetLocalDate(SYSTEMTIME* p_time)
@@ -180,7 +180,7 @@ void cMDTimer::GetLocalDate(SYSTEMTIME* p_time)
 	GetLocalTime(p_time);
 }
 
-// STAND-IN (op290): see GetLocalDate.
+// STAND-IN: see GetLocalDate.
 void cMDTimer::GetUniversalDate(SYSTEMTIME* p_time)
 {
 	GetSystemTime(p_time);

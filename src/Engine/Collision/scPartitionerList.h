@@ -56,7 +56,7 @@ public:
 	int GetItem(int p_index);                                     // 0x507520
 	scNodePtr* Find(int p_data, scNodePtr* p_node);               // 0x507530
 	scNodePtr* NewAfter(int p_data, scNodePtr* p_prev);         // 0x507550
-	// PS2 members, dead-stripped there; STAND-IN bodies (op304):
+	// PS2 members, dead-stripped there; STAND-IN bodies:
 	int CheckDeletedNode(scNodePtr* p_node) const;
 	int CheckValidNode(scNodePtr* p_node) const;
 
@@ -82,7 +82,7 @@ public:
 	int RemoveNode(scNodePtr* p_node);                   // 0x507740
 	int GetTag(scNodePtr* p_node);                      // 0x507770
 	int GetItem(int p_index);                          // 0x507780
-	// PS2 members, dead-stripped there; STAND-IN bodies (op304):
+	// PS2 members, dead-stripped there; STAND-IN bodies:
 	int* BuildPointerList(int& p_count) const;
 	scNodePtr* GetNode(int p_index) const;
 

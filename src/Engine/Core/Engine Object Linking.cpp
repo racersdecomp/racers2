@@ -3,6 +3,6 @@
 // objects the original's Rich header counts beyond ours (see Debug Helper.cpp). Identity UNVERIFIED.
 // The PC body of ForceEngineObjectLinking is 0x4e7080 (Engine Linking.cpp), called by InitialiseAllObjects.
 // Linked from the command line (tools/link_order.txt, before Load World.cpp): nothing references it, and an unreferenced member of
-// engine.lib is never linked (op203), so there it dropped out of the Rich count (278 instead of 281; op298).
+// engine.lib is never linked, so there it dropped out of the Rich count (278 instead of 281).
 
 void ForceEngineObjectLinking();

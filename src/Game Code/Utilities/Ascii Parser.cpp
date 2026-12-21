@@ -12,10 +12,10 @@ int cObjectChecker::m_NumStored = 0;
 char cObjectChecker::m_Store[0x400];
 void* cObjectChecker::m_Orig[256];
 
-// STAND-IN (op304): PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none. PS2's body owns one literal of unknown use that this one lacks.
 void cObjectChecker::BackupObject(void* p_object, int p_size)
 {
@@ -109,10 +109,10 @@ static inline int IsBlankChar(char p_c)
 	return IsWhiteSpace(p_c);
 }
 
-// STAND-IN (op304): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void* cObjectChecker::GetBackup(void* p_object)
 {

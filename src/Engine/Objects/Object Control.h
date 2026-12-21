@@ -173,7 +173,7 @@ public:
 	void CalcCollisionPointsOnOtherObjects(cCollisionInfo* p_info, int p_count); // PS2, unreferenced (no PC code)
 	void CalcCollisionVel(cCollisionInfo* p_info); // PS2, unreferenced (no PC code)
 	void GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out); // PS2, unreferenced (no PC code)
-	void SetLayerSleep(unsigned char p_layer, int p_sleep); // PS2, dead-stripped; STAND-IN body (op304)
+	void SetLayerSleep(unsigned char p_layer, int p_sleep); // PS2, dead-stripped; STAND-IN body
 };
 
 

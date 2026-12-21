@@ -89,7 +89,7 @@ public:
 class cReactiveForceObject : public cPassiveForceObject {
 public:
 	cReactiveForceObject() : m_JustPrepared(0) {}
-	cReactiveForceObject(cCollisionInfo* p_info); // STAND-IN (op313), Base Force Objects.cpp
+	cReactiveForceObject(cCollisionInfo* p_info); // STAND-IN, Base Force Objects.cpp
 
 	void GetWorldAccelDiff(Vector& p_out);      // relative acceleration
 	void GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir);

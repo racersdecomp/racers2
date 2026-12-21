@@ -67,10 +67,10 @@ void cOverlay::SetPosition(const sPoint& p_pos)
 	}
 }
 
-// STAND-IN (op304): PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
 {
@@ -148,20 +148,20 @@ void cOverlay::SetColour(const cBGRA& p_color)
 	Desc.Colour = p_color;
 }
 
-// STAND-IN (op304): PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cOverlayManager::CopyOverlay(cOverlay* p_overlay)
 {
 	GetOverlay(p_overlay->Desc);
 }
 
-// STAND-IN (op304): PS2 cOverlayManager::UnregisterSpecialCharManager is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cOverlayManager::UnregisterSpecialCharManager is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cOverlayManager::UnregisterSpecialCharManager(cSpecialCharManager* p_manager)
 {
@@ -331,10 +331,10 @@ void cOverlayManager::UpdateTextStringLists(const cTextString* p_item, int p_fro
 	}
 }
 
-// STAND-IN (op304): PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cTextString::GetClipWindow(sPoint& p_min, sPoint& p_max)
 {
@@ -849,7 +849,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 	quad.Transparency = tAdditiveAlphaOptimised;
 
-	wchar_t*& textRef = text; // UNSURE-REF: reference local reproduces original order; author intent unverified (keeps quad.m_transparency = 7 above the first *text load; ng31, op140)
+	wchar_t*& textRef = text; // UNSURE-REF: reference local reproduces original order; author intent unverified (keeps quad.m_transparency = 7 above the first *text load)
 	while (*textRef) {
 		wchar_t c = *textRef;
 		switch (c) {

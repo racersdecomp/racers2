@@ -441,10 +441,10 @@ float cSpline::ReCalculateSplineLength()
 	return m_Length = total;
 }
 
-// STAND-IN (op304): PS2 cCubicSpline::GetCurve is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cCubicSpline::GetCurve is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 float cCubicSpline::GetCurve(int p_index, float p_t)
 {
@@ -632,10 +632,10 @@ float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 	return t;
 }
 
-// STAND-IN (op304): PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 float cCubicSpline::CalcLenIntegral(float p_a, float p_b, float p_c, float p_d)
 {
