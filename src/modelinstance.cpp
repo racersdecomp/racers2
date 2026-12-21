@@ -149,7 +149,7 @@ void cRenderObject::RenderShadow()
 // FUNCTION: LEGORACERS2 0x4a9d20
 const Vector* cRenderObject::GetCentreOffset() const
 {
-	static Vector Centre = Vector(0.0f, 0.0f, 0.0f);
+	static const Vector Centre = Vector(0.0f, 0.0f, 0.0f); // const on PS2 (.rodata Centre$1049)
 
 	if (pBounds) {
 		return &pBounds->Centre;

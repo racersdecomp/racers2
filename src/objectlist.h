@@ -7,7 +7,7 @@ class cAtomPhysics;
 class cCamera;
 class cRenderObject;
 struct sFileName;
-struct Quaternion;
+class Quaternion;
 class cOcclusionDeterminer; // occlusion.h
 
 // Object type (PS2 eObjType): priority in bits 0-7, main type in bits 8-31. The object list sorts on the whole

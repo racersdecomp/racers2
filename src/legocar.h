@@ -16,18 +16,30 @@ class cPhysicsCollInfo;
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
+// The handling values a car description points at (12 bytes on PS2). CreateALegoCar's other four statics fix its
+// signature, and with it the type cannot be Vector; the real type name is unknown, this one keys into the right place (op312).
+// SIZE 0xc
+// UNSURE-NAME (type name chosen by .bss order; the namefit registry holds functions and variables only)
+struct sHandlingValues {
+	sHandlingValues(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
+
+	float m_x; // 0x00 UNSURE-NAME
+	float m_y; // 0x04 UNSURE-NAME
+	float m_z; // 0x08 UNSURE-NAME
+};
+
 // Description of a cLegoCar (PS2 sInitLegoCar): sInitCar plus the driver, the brick set and the handling values.
 class cLegoRacer;
 // SIZE 0x110
 struct sInitLegoCar : public sInitCar {
-	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, sBrickCreationWrapper* p_bricks, Vector* p_handling)
+	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, sBrickCreationWrapper* p_bricks, sHandlingValues* p_handling)
 		: sInitCar(p_car), m_pRacer(p_driver), m_pBricks(p_bricks), m_unk0x10c(p_handling)
 	{
 	}
 
 	cLegoRacer* m_pRacer; // 0x104 the driver. UNSURE-NAME
 	sBrickCreationWrapper* m_pBricks; // 0x108 the car's brick set. UNSURE-NAME
-	Vector* m_unk0x10c;  // 0x10c
+	sHandlingValues* m_unk0x10c;  // 0x10c
 };
 
 // VTABLE: LEGORACERS2 0x5315a4

@@ -1128,7 +1128,6 @@ sTerrainEdgeFlags g_TerrainNoEdges;
 // FUNCTION: LEGORACERS2 0x4caeb0
 void cTerrain2::CreateMipEdges()
 {
-	int debug = 0; // DEAD-DEBUG-PAD: off switch of the edge buffer report
 	int i;
 	for (i = 0; i < 4; i++) {
 		sTerrainTile* tiles = m_pTiles;
@@ -1143,14 +1142,10 @@ void cTerrain2::CreateMipEdges()
 		// are width + height entries each, size in all.
 		int level = width + height;
 		int count = m_TileCount;
-		int other = (width + height) * 2;
-		int bytes = count * other * 2;
-		int last = other - 1;
-		int size = last + 1; // UNSURE-FORM: equals other; read back from the last index
-		// DEAD-DEBUG-PAD: stands for a compiled-out report that reads last. RECONSTRUCTION: its text is not known.
-		if (debug) {
-			MyPrintf("Terrain edges: mip %d, last entry %d\n", i, last);
-		}
+		int total = (width + height) * 2;
+		int bytes = count * total * 2;
+		int last = total - 1;
+		int size = last + 1; // UNSURE-FORM: equals total; read back from the last index
 
 		unsigned short* edges =
 			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(bytes, "Terrain Edge Mip Data");
@@ -1159,6 +1154,7 @@ void cTerrain2::CreateMipEdges()
 			for (int y = 0; y < m_TilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_pTiles[tileIndex];
 				GetGridInfo(x, y);
+				int lastEntry = tileIndex * size + last; // UNSURE-FORM: leftover local, never read
 				sMapGrid* left = 0;
 				sMapGrid* up = 0;
 				if (x > 0) {

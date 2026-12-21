@@ -11,6 +11,12 @@
 
 #include <stddef.h>
 
+// match-only GUARD-PAD (rules D35, D37): 7 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06;
+};
+
 // LIBRARY: LEGORACERS2 0x51a038
 // __ftol
 
@@ -172,10 +178,10 @@ cControllerMapper* cController::GetMapping(unsigned int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e40
-cControlData* cController::GetData(unsigned int p_frame)
+const cControlData* cController::GetData(unsigned int p_frame)
 {
 	if (p_frame > m_HighInputFrame) {
-		static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+		static const cControlData NullData; // PS2 name; const there (.rodata NullData$537)
 		return &NullData;
 	}
 
@@ -185,12 +191,12 @@ cControlData* cController::GetData(unsigned int p_frame)
 // 0x4b7ea0: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7eb0
-cControlData* cController::GetLastUsedData()
+const cControlData* cController::GetLastUsedData()
 {
 	if (pData == NULL)
 		return &CurrentData;
 
-	static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+	static cControlData NullData; // PS2 name; not const there (.sbss NullData$555)
 	if (m_HighInputFrame == -1) {
 		return &NullData;
 	}

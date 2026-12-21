@@ -55,6 +55,12 @@
 #include "scinterface.h"
 #include "window.h"
 
+// match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01;
+};
+
 
 
 // Unit 0x406dd0 - 0x40a870. Compiler-generated static initialisers, in order: 0x406dd0/0x406de0

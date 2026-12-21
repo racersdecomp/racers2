@@ -4,6 +4,7 @@
 usage (worktree root, after tools/cmp.sh):
   python tools/exe_score.py [--build build] [--out notes/exe_score.md] [--json-row OUT.json] [--no-dataaudit]
   python tools/exe_score.py --selftest
+  python tools/exe_score.py --guards [--update-baseline]   .bss guard/order gate (precheck check `bss`)
 
 Every number is tagged MEASURED (counted from the two exes / the build, no judgement) or ESTIMATE (depends on a
 heuristic stated next to it). Items:
@@ -466,6 +467,194 @@ def selftest():
     print('exe_score selftest OK')
 
 
+# ---------------------------------------------------------------- --guards: .bss layout gate (son407, from op312's gc2.py)
+# A header edit can move a fitted once-guard pad (op309's include change broke 8 units). The .bss figures below are
+# compared with tools/bss_baseline.json and any decrease is a FAIL; the baseline is raised with --update-baseline.
+BSS_BASELINE = os.path.join(HERE, 'bss_baseline.json')
+
+
+def _bkt(k):
+    """the 1024-bucket hash the VC6 linker/compiler walks statics in"""
+    h = 0
+    for c in k.encode('latin1'):
+        h = (c + (h >> 4) + 4 * h) & 0xffffffff
+    return ((h >> 16) ^ h) & 0x3ff
+
+
+def _skey(n):
+    n0 = n[1:] if n.startswith('_') else n
+    if re.match(r'^\?[^@]+@@3', n0):
+        return n0[1:n0.index('@@')]
+    return n0
+
+
+def _lis_set(b):
+    best, pr = [1] * len(b), [-1] * len(b)
+    for i in range(len(b)):
+        for j in range(i):
+            if b[j] <= b[i] and best[j] + 1 > best[i]:
+                best[i], pr[i] = best[j] + 1, j
+    i = max(range(len(b)), key=lambda x: best[x]) if b else -1
+    out = set()
+    while i >= 0:
+        out.add(i)
+        i = pr[i]
+    return out
+
+
+def _coff(path):
+    """-> ([(section name, raw size, flags)], [(symbol, value, section no, storage class)]) of one COFF object"""
+    import struct
+    d = open(path, 'rb').read()
+    _mach, ns, _ts, ps, nsym, oh, _ch = struct.unpack_from('<HHIIIHH', d, 0)
+    secs = []
+    for i in range(ns):
+        o = 20 + oh + 40 * i
+        nm = d[o:o + 8].rstrip(b'\0').decode('latin1')
+        _vs, _va, rs = struct.unpack_from('<III', d, o + 8)
+        secs.append((nm, rs, struct.unpack_from('<I', d, o + 36)[0]))
+    st = ps + 18 * nsym
+    out, i = [], 0
+    while i < nsym:
+        o = ps + 18 * i
+        raw = d[o:o + 8]
+        if raw[:4] == b'\0\0\0\0':
+            q = st + struct.unpack('<I', raw[4:])[0]
+            nm = d[q:d.index(b'\0', q)].decode('latin1')
+        else:
+            nm = raw.rstrip(b'\0').decode('latin1')
+        v, sn, _ty, sc, na = struct.unpack_from('<IhHBB', d, o + 8)
+        out.append((nm, v, sn, sc))
+        i += 1 + na
+    return secs, out
+
+
+def _bss_units(m, bdir):
+    """-> [(unit name, [(offset in unit .bss, original address or None, name)])]: every object's .bss placed by the map
+    (names the map lists), else by the unit's 2pi initialiser thunk (op312's uall.py)"""
+    import struct
+    bss_o = m.orig.bss
+    pair = {}
+    for lo, hi, o_, name in m.ranges:
+        if any(a_ <= o_ < b for a_, b in bss_o) and '.dll::' not in name.lower():
+            pair.setdefault(lo, o_)
+    mp, txt = {}, []
+    for line in open(os.path.join(bdir, 'LEGORacers2.map'), errors='replace'):
+        w = line.split()
+        if len(w) >= 4 and re.match(r'^000[1-4]:', w[0]) and re.match(r'^[0-9a-f]{8}$', w[2]):
+            v = int(w[2], 16)
+            mp.setdefault(w[-1].split(':')[-1], {})[w[1]] = v
+            if v < 0x52f000:
+                txt.append((v, w[-1].split(':')[-1]))
+    txt.sort()
+    tk = [t[0] for t in txt]
+    pat = re.compile(rb'\xd9\x05(....)\xdc\xc0\xd9\x1d(....)\xc3', re.S)
+
+    def scan(img):
+        blob = img.read(GAME_START, GAME_END - GAME_START)
+        return [(x.start() + GAME_START, struct.unpack('<I', x.group(2))[0]) for x in pat.finditer(blob)]
+    sa, sb = scan(m.orig), scan(m.ours)
+    tp = {y[1]: x[1] for x, y in zip(sa, sb)} if len(sa) == len(sb) else {}
+    pi_of = {}
+    for ra, rg in sb:
+        pi_of.setdefault(txt[bisect.bisect_right(tk, ra) - 1][1], []).append(rg)
+    odir = os.path.join(bdir, 'CMakeFiles', 'lr2.dir', 'src')
+    units = []
+    for f in sorted(os.listdir(odir)):
+        if not f.endswith('.cpp.obj'):
+            continue
+        secs, syms = _coff(os.path.join(odir, f))
+        names = mp.get(f, {})
+        for sn in [i + 1 for i, x in enumerate(secs) if x[0] == '.bss']:
+            ss = sorted((v, n) for n, v, s_, c in syms if s_ == sn and n != '.bss')
+            votes = Counter(names[n] - v for v, n in ss if n in names)
+            base = votes.most_common(1)[0][0] if votes else None
+            if base is None and f in pi_of:
+                pv = [v for v, n in ss if 'DOUBLE_PI' in n or 'twoPi' in n or 'TWOPI' in n.upper()]
+                if len(pv) == 1 and len(pi_of[f]) == 1:
+                    base = pi_of[f][0] - pv[0]
+            if base is None:
+                continue
+            units.append((f[:-8], [(v, tp.get(base + v) or pair.get(base + v), n, base + v) for v, n in ss]))
+    return units, pair
+
+
+def guard_figures(bdir):
+    """-> dict(size_diff, pairs_kept, pairs, guards_ok, guards, units={unit: dict(bad_guards=[...], breaks=n)})"""
+    import equiv
+    m = equiv.Model(bdir)
+    bss_o = m.orig.bss
+    units_, _ = _bss_units(m, bdir)
+    # order over ALL paired .bss variables (exe_score's own figure), backward steps blamed on the unit of the later one
+    allp = sorted((o_, lo) for lo, hi, o_, name in m.ranges
+                  if any(a_ <= o_ < b for a_, b in bss_o) and '.dll::' not in name.lower())
+    ours = [va for _, va in allp]
+    kept = sum(1 for a_, b in zip(ours, ours[1:]) if b > a_)
+    unit_of = {o_: u for u, L in units_ for _v, o_, _n, _va in L if o_}
+    breaks = Counter()
+    for (o1, v1), (o2, v2) in zip(allp, allp[1:]):
+        if v2 < v1:
+            breaks[unit_of.get(o2, '?')] += 1
+    units, g_ok, g_tot = {}, 0, 0
+    for u, L in units_:
+        ent = dict(bad_guards=[], breaks=breaks.get(u, 0))
+        if not any(x[1] for x in L):
+            continue
+        ks = [_bkt(_skey(x[2])) for x in L]
+        order = sorted(range(len(L)), key=lambda i: L[i][0])
+        mx = max(ks)
+        j = max(k for k, i in enumerate(order) if ks[i] == mx)
+        z = set(order[j + 1:])                          # the '= 0' tail is not hash-walked
+        W = [(L[i][1], L[i][2]) for i in sorted((i for i in range(len(L)) if L[i][1]), key=lambda i: L[i][1]) if i not in z]
+        fx = [(o_, _bkt(_skey(n))) for o_, n in W if not _skey(n).startswith('?$S')]
+        F = [fx[i] for i in sorted(_lis_set([b for _, b in fx]))]
+        for o_, n in W:
+            if not _skey(n).startswith('?$S'):
+                continue
+            g_tot += 1
+            lo = max([b for x, b in F if x < o_] or [0])
+            hi = min([b for x, b in F if x > o_] or [1023])
+            if lo <= _bkt(_skey(n)) <= hi:
+                g_ok += 1
+            else:
+                ent['bad_guards'].append(n)
+        if ent['bad_guards'] or ent['breaks']:
+            units[u] = ent
+    if breaks.get('?'):
+        units['?'] = dict(bad_guards=[], breaks=breaks['?'])
+    ours_sz = sum(b - a_ for a_, b in m.ours.bss)
+    return dict(size_diff=ours_sz - sum(b - a_ for a_, b in bss_o), pairs_kept=kept, pairs=len(ours) - 1,
+                guards_ok=g_ok, guards=g_tot, units=units)
+
+
+def guards_gate(bdir, update=False):
+    """-> list of FAIL lines (empty = pass); prints the figures"""
+    cur = guard_figures(bdir)
+    print('bss: size diff %+d, adjacent pairs kept %d / %d, guards in place %d / %d' % (
+        cur['size_diff'], cur['pairs_kept'], cur['pairs'], cur['guards_ok'], cur['guards']))
+    base = json.load(open(BSS_BASELINE)) if os.path.exists(BSS_BASELINE) else None
+    if update or base is None:
+        json.dump(cur, open(BSS_BASELINE, 'w'), indent=1, sort_keys=True)
+        print('bss: baseline written to %s' % BSS_BASELINE)
+        return []
+    bad = []
+    if abs(cur['size_diff']) > abs(base['size_diff']):
+        bad.append('.bss size differs from the original by %+d (baseline %+d)' % (cur['size_diff'], base['size_diff']))
+    if cur['pairs_kept'] < base['pairs_kept']:
+        bad.append('.bss adjacent pairs kept %d < baseline %d' % (cur['pairs_kept'], base['pairs_kept']))
+    if cur['guards_ok'] < base['guards_ok']:
+        bad.append('once-guards in place %d < baseline %d' % (cur['guards_ok'], base['guards_ok']))
+    for u, e in sorted(cur['units'].items()):
+        b = base['units'].get(u, dict(bad_guards=[], breaks=0))
+        new = [g for g in e['bad_guards'] if g not in b['bad_guards']]
+        if new or e['breaks'] > b['breaks']:
+            bad.append('  unit %s: %d new bad guard(s) %s, order breaks %d (baseline %d)' % (
+                u, len(new), ' '.join(g[:40] for g in new[:3]), e['breaks'], b['breaks']))
+    if not bad and (cur['pairs_kept'] > base['pairs_kept'] or cur['guards_ok'] > base['guards_ok']):
+        print('bss: better than the baseline: raise it with `python tools/exe_score.py --guards --update-baseline`')
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--build', default=builddir.default())
@@ -474,7 +663,14 @@ def main():
     ap.add_argument('--no-dataaudit', action='store_true')
     ap.add_argument('--debug-exe', action='store_true', help='measure every figure on the /debug exe')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--guards', action='store_true', help='.bss guard / order gate against tools/bss_baseline.json (~15 s); exit 1 on a decrease')
+    ap.add_argument('--update-baseline', action='store_true', help='with --guards: write the current figures as the new baseline')
     a = ap.parse_args()
+    if a.guards:
+        bad = guards_gate(os.path.abspath(a.build), a.update_baseline)
+        for b in bad:
+            print('FAIL', b)
+        return 1 if bad else 0
     if a.selftest:
         return selftest()
     R = collect(a)
@@ -487,4 +683,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
