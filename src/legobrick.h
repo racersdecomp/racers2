@@ -98,6 +98,8 @@ public:
 	int AttatchNextBrick(float p_a);       // put back the last loose brick
 	void DetatchBrickFromCar(int p_index, float p_unused); // take brick p_index off the car
 	void AttatchBrickToCar(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
+	// FUNCTION: LEGORACERS2 0x43a2a0 FOLDED
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 
 	cLegoCar* m_pCar; // 0x58 UNSURE-NAME
 	sBrickCreationWrapper* m_pLayout; // 0x5c UNSURE-NAME: the last brick is the car body

@@ -26,11 +26,7 @@ const float cCinematicOperator::MAX_ZOOM_FACTOR = 20.0f;
 // GLOBAL: LEGORACERS2 0x5324d8
 const float cCinematicOperator::ZOOM_FACTOR_RANGE = 14.0f;
 // GLOBAL: LEGORACERS2 0x5324dc
-const float c_cineG = 0.5f;
-// GLOBAL: LEGORACERS2 0x532554
-const float c_cineTwo = 2.0f;
-// GLOBAL: LEGORACERS2 0x532558
-const float c_cineDegrees = 180.0f;
+const float cCinematicOperator::INV_INTERPOLATE_TIME = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x56fb18
 const Vector cCinematicOperator::WORLD_FORWARD_VECTOR = Vector(0.0f, 0.0f, 1.0f);

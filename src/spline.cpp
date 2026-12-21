@@ -871,8 +871,7 @@ void cSpline::MakeModel(cModel* p_model)
 		mesh->pPrimitiveBuffer->Close(1, 1);
 	}
 
-	static const float c_splineRadius = 10000.0f;
-	p_model->FUN_inline_SetRadius(c_splineRadius);
+	p_model->FUN_inline_SetRadius(cModel::MAX_RADIUS);
 }
 
 // FUNCTION: LEGORACERS2 0x4ba270 FOLDED

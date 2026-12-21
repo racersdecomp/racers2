@@ -517,8 +517,7 @@ void cAIQuad::MakeModel()
 	source.SetTextureCoord(3, sPoint(0.0f, 1.0f));
 
 	(m_pModel->pDetailLevels[0].pRenderGroups[0].FUN_inline_GetVertices())->AddVertices(source, 0);
-	static const float c_aiQuadRadius = 10000.0f;
-	m_pModel->FUN_inline_SetRadius(c_aiQuadRadius);
+	m_pModel->FUN_inline_SetRadius(cModel::MAX_RADIUS);
 
 	cRenderGroup* mesh2 = m_pModel->pDetailLevels[0].pRenderGroups;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);

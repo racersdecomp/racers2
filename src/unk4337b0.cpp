@@ -309,10 +309,10 @@ void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 
 // The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
 // FUNCTION: LEGORACERS2 0x434150
-float cPauseMode::GetCurrentTimeInSeconds()
+float cLoadingScreensManager::GetCurrentTimeInSeconds()
 {
 	unsigned int sec;
 	unsigned int usec;
 	gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
-	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
+	return (float) (int) (sec * 1000000 + usec) / 1000000.0f;
 }

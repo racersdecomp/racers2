@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "pausemode.h"
+#include "timer.h"
 #include "controller.h"
 #include "inputdevice.h"
 #include "soundmanager.h"
@@ -101,6 +102,16 @@ void cPauseMode::UpdatePauseMode()
 
 		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(GetLoopTimeController()->m_Ticks);
 	}
+}
+
+// The linker folds it with cLoadingScreensManager's.
+// FUNCTION: LEGORACERS2 0x434150 FOLDED
+float cPauseMode::GetCurrentTimeInSeconds()
+{
+	unsigned int sec;
+	unsigned int usec;
+	gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
+	return (float) (int) (sec * 1000000 + usec) / 1000000.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb8f0

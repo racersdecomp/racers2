@@ -11,17 +11,15 @@
 // (0x4ef910 thunk, 0x4ef920 initialiser). The functions at 0x4efd30, 0x4efdd0, 0x4efe40, 0x4f0e60,
 // 0x4f0ed0, 0x4f0f20, 0x4f0fb0 in the vtable are shared with the other drivers.
 
-// IID_IDirectSound3DBuffer
-// GLOBAL: LEGORACERS2 0x5382d8
-static const GUID g_iidSound3DBuffer = {0x279afa86, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}};
-
-// IID_IDirectSound3DListener
-// GLOBAL: LEGORACERS2 0x5382e8
-static const GUID g_iidSound3DListener = {0x279afa84, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}};
-
-// DS3DALG_NO_VIRTUALIZATION
+// Data of dxguid.lib, named so reccmp pairs the original's copies.
 // GLOBAL: LEGORACERS2 0x5382b8
-static const GUID g_dsAlgorithm = {0xc241333f, 0x1c1b, 0x11d2, {0x94, 0xf5, 0x00, 0xc0, 0x4f, 0xc2, 0x8a, 0xca}};
+// DS3DALG_NO_VIRTUALIZATION
+
+// GLOBAL: LEGORACERS2 0x5382d8
+// IID_IDirectSound3DBuffer
+
+// GLOBAL: LEGORACERS2 0x5382e8
+// IID_IDirectSound3DListener
 
 // FUNCTION: LEGORACERS2 0x4ef930
 cSound3D::cSound3D(HWND p_hwnd)
@@ -73,7 +71,7 @@ void cSound3D::Init(HWND p_hwnd)
 			return;
 		}
 
-		int result = (*primary)->QueryInterface(g_iidSound3DListener, (void**) &m_pListener);
+		int result = (*primary)->QueryInterface(IID_IDirectSound3DListener, (void**) &m_pListener);
 
 		if (result) {
 			PrintDirectSoundError(result, "DS3d listener creation");
@@ -424,7 +422,7 @@ void cSound3D::Create3DBuffer(cSoundInstance* p_voice)
 	if (p_voice->m_pOwner) {
 		IDirectSound3DBuffer** buf3d = &p_voice->m_pBuffer3D;
 
-		if (!p_voice->m_Buffer->QueryInterface(g_iidSound3DBuffer, (void**) buf3d)) {
+		if (!p_voice->m_Buffer->QueryInterface(IID_IDirectSound3DBuffer, (void**) buf3d)) {
 			if ((p_voice->m_minDistance > p_voice->m_maxDistance) || (p_voice->m_maxDistance < 0.0f) || (p_voice->m_minDistance < 0.0f)) {
 				MyPrintf("Sound Distance weirdness: min %f 	max %f OBJECT %s", (double) p_voice->m_minDistance, (double) p_voice->m_maxDistance, p_voice->m_OwnerName.Name);
 			}

@@ -27,8 +27,7 @@ public:
 	void Update(int p_paused); // update
 	void UpdateBricks(float p_dt);   // move the bars
 	void InitialiseOverlays();     // create the sprites
-	// 0x434150: current time in seconds (does not use this; pausemode.h cPauseMode, annotated there)
-	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
+	float GetCurrentTimeInSeconds(); // PS2 name; does not use this
 	void SetOverlayPositions();     // position the sprites
 	void SetBrickPositionAndSize(int p_bar, float p_level);
 	// 0x502a10 (store a value; the link folds it with cVizBatch::SetBuffer, vizshapes.cpp).

@@ -14,12 +14,30 @@ class cSoundVoice;
 // cStartLightsManager::CalcCurrPossStartLinePower reads the derived pair; cCarAIObject::StartSequenceInitiated and
 // the Berg / Mech AI overrides read the plain pair.
 // UNSURE-NAME: all four names (the PS2 build has no symbols for the values); the order of the names matters for .bss.
+// VC6 emits a header const only in a unit that reads it, in declaration order, so the .rdata runs of startlights,
+// racemanager and battlemanager fix the position of each constant here. The timing names are UNSURE-NAME too.
+// GLOBAL: LEGORACERS2 0x52f7b8
+const float RS_StartDelay = 0.0f;
+// GLOBAL: LEGORACERS2 0x52f7bc
+const float RS_LightsTime = 5.0f;
 const float RS_PowerWindowTime = 0.8f;
 // When the power peaks, from the start of the light sequence. UNSURE-NAME (NAME-FIT)
 const float RS_PowerOptimumTime = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
+// GLOBAL: LEGORACERS2 0x52f7c4
+const float RS_FirstLightTime = 4.0f;
+// GLOBAL: LEGORACERS2 0x52f7c8
+const float RS_NextLightTime = 2.0f;
+// GLOBAL: LEGORACERS2 0x52f7cc
+const float RS_GoTime = 2.0f;
 const float RS_PowerStepTime = 0.25f;
 // The rate of the falloff around the peak. UNSURE-NAME (NAME-FIT)
 const float RS_PowerDownInv = 1.0f / RS_PowerStepTime;
+// GLOBAL: LEGORACERS2 0x52f7d4
+const float RS_PowerPeak = 1.0f;
+// GLOBAL: LEGORACERS2 0x52f7d8
+const float RS_PowerBase = 0.25f;
+// How long the race / battle manager holds its result stage; read by those two units only.
+const float RS_ResultTime = 5.0f;
 // PS2 name; never read. A declaration only: the PC .bss of the includers has no slot for it (gamemanager's
 // constants run 0x55e128-0x55e140 without a gap; pausescreen and cheatinput likewise), where a header
 // `static int` gives every includer 4 bytes. UNSURE: type and position in the header are not attested.

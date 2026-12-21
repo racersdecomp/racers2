@@ -35,9 +35,6 @@
 // Static initialisers: 0x40b8d0 (2 pi, from maths.h), 0x40b8f0, 0x40b920, 0x40b950 (the "noname"
 // name), 0x40b970 and 0x40b9a0 (constants derived from the unit's own values).
 
-// GLOBAL: LEGORACERS2 0x52f72c
-const float g_k0x52f72c = 5.0f;
-
 // GLOBAL: LEGORACERS2 0x52f734
 const float g_k0x52f734 = 0.03f;
 // GLOBAL: LEGORACERS2 0x52f738
@@ -255,7 +252,7 @@ int cRaceManager::UpdateObject(float p_time)
 		if (m_IsReplay != 0) {
 			gTheGameManager.pSecondaryManager->StartMenu(tMenuPostRace);
 			m_State = tRaceManagerStatePostRaceMenu;
-			m_Time = g_k0x52f72c;
+			m_Time = RS_ResultTime;
 		}
 		else {
 			m_Time = 0;
@@ -314,7 +311,7 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	case tRaceManagerStateFinishing:
 		AdjustDynamicCatchup();
-		if (m_Time >= g_k0x52f72c) {
+		if (m_Time >= RS_ResultTime) {
 			if (gpRaceData->GameType == tGameTypeNetwork && FUN_inline_Session()->m_Mode == eNetControlModeClient) {
 				m_State = tRaceManagerStatePostRaceMenu;
 				m_IsReplay = 0;

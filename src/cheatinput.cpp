@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "startlights.h"
 #include "cheatinput.h"
+#include "timer.h"
 
 #include "maths.h"
 #include "gamemanager.h"
@@ -66,6 +67,13 @@ const sComboStep LegoCheatEnableStreamReplay[] = { { 0, 10, 1 }, { -1, -1, 0 } }
 
 // GLOBAL: LEGORACERS2 0x5301a0
 const sComboStep LegoCheatEnableStreamStore[] = { { 1, 10, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x5301b8
+const float cLegoCheatDetector::m_TotalTimeLimit = 10.0f;
+// GLOBAL: LEGORACERS2 0x5301bc
+const float cLegoCheatDetector::m_PressTimeLimit = 2.0f;
+// GLOBAL: LEGORACERS2 0x5301c0
+const float cLegoCheatDetector::m_QuickPressTimeLimit = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x53ec88
 const sComboStep* cLegoCheatDetector::m_pLegoCheatInits[16] = {
@@ -190,6 +198,16 @@ void cLegoCheatDetector::StoreButtonPress(int p_key, int p_stick)
 	CheckForCheatsActivated();
 }
 
+// The linker folds it with cLoadingScreensManager's.
+// FUNCTION: LEGORACERS2 0x434150 FOLDED
+float cLegoCheatDetector::GetCurrentTimeInSeconds()
+{
+	unsigned int sec;
+	unsigned int usec;
+	gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
+	return (float) (int) (sec * 1000000 + usec) / 1000000.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x417790
 void cLegoCheatDetector::CheckForCheatsActivated()
 {
@@ -207,13 +225,13 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 				float time;
 				while (1) {
 					if (m_ButtonPresses[index].m_Key == step->m_Key && m_ButtonPresses[index].m_unk0x04 == step->m_unk0x08
-						&& (time = m_ButtonPresses[index].m_Time, now - time <= 10.0f)) {
+						&& (time = m_ButtonPresses[index].m_Time, now - time <= m_TotalTimeLimit)) {
 						float limit;
 						if (repeat) {
-							limit = 0.3f;
+							limit = m_QuickPressTimeLimit;
 						}
 						else {
-							limit = 2.0f;
+							limit = m_PressTimeLimit;
 						}
 						if (previous - time > limit) {
 							break;
