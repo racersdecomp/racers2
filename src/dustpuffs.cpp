@@ -90,15 +90,9 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 		return 0;
 	}
 
-	// static locals in the original: s_fadeOut 0x571c90, TWOPI 0x571c94, s_fadeIn 0x571c98, guard $S5
-	// 0x571c8c (not reccmp GLOBALs: D8). NECESSARY names (originals unknown): their buckets (D10/D37, key
-	// ?s_...@?4??UpdateParticle@cEffectDustPuffs@@...) put the guard between the two floats so that s_fadeIn
-	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
-	// class means re-choosing them.
-
-	static float FadeUpReciprocal = Reciprocal(5.0f);
-
-	static float LifeTimeReciprocal = Reciprocal(10.0f);
+	// PS2 names; both const there (.rodata). 0x571c98 and 0x571c90, guard 0x571c8c.
+	static const float FadeUpReciprocal = Reciprocal(5.0f);
+	static const float LifeTimeReciprocal = Reciprocal(10.0f);
 
 	int age = p_node->m_userInts[0];
 	if (age >= 15) {
