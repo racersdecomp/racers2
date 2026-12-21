@@ -418,7 +418,7 @@ int cWeaponIcespikes::PreventCollisionImpulse(cCollisionInfo* p_contact)
 		return 1;
 	}
 
-	other->ProcessMessage(g_hitAnIceSpike, this);
+	other->ProcessMessage(LRMSG_HitIceSpike, this);
 	ShatterSpike();
 	return 0;
 }

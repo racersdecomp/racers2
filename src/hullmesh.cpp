@@ -5,7 +5,7 @@
 #include "memmanager.h"
 
 // Compilation unit 0x4fb020 - 0x4fb4d0: the triangle mesh of a collision hull. Starts with the
-// compiler-generated initialiser of this unit's DOUBLE_PI (0x6f9978) at 0x4fb020 / 0x4fb030.
+// compiler-generated initialiser of this unit's TWOPI (0x6f9978) at 0x4fb020 / 0x4fb030.
 
 // FUNCTION: LEGORACERS2 0x4fb040
 void scMesh::Reset()

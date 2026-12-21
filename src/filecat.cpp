@@ -1,10 +1,10 @@
 // cFile methods that route through cFileCat, the out-of-line sFileName methods, and cFileCat.
 //
 // One compilation unit (0x4a2190 - 0x4a2da0). It starts with the compiler-generated dynamic
-// initialiser of maths.h's DOUBLE_PI (0x4a2190 jmp -> 0x4a21a0: this unit's copy at 0x578b08, pi at
+// initialiser of maths.h's TWOPI (0x4a2190 jmp -> 0x4a21a0: this unit's copy at 0x578b08, pi at
 // 0x535230); the next initialiser pair (start of the next unit) is at 0x4a2db0. The data shows the
 // cFile/sFileName part and cFileCat are one file: the "~" literal used by 0x4a2380 (0x549900) sits
-// between gCompressInfName/"Compress.Inf" (0x5498ec) and "FileList.Inf", and the DOUBLE_PI copy
+// between gCompressInfName/"Compress.Inf" (0x5498ec) and "FileList.Inf", and the TWOPI copy
 // (0x578b08) lies between cFileCat's TempFileName and its instance (0x578b10).
 #include "maths.h"
 #include "file.h"
@@ -211,11 +211,11 @@ cFileCat* cFileCat::GetFileCat()
 {
 	static cFileCat* pFileCat = 0;
 
-	if (!pFileCat) {
-		static cFileCat FileCat;
-		pFileCat = &FileCat;
-	}
+	if (pFileCat)
+		return pFileCat;
 
+	static cFileCat FileCat;
+	pFileCat = &FileCat;
 	return pFileCat;
 }
 

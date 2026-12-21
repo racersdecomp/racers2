@@ -856,3 +856,4 @@
 0x4c5bb0	cModel::ProduceShadowInfo	100	99.65%	w/op291 2026-12-20	header count ($S guard numbering / .bss names): cSourceVertexBuffer moved to vertexbuffer.h with maths.h, memmanager.h, vec2.h includes; function code unchanged	full cmp.sh
 0x439bd0	cBonusVortex::Render	100	99.73%	w/op291@2104fe5f 2026-12-20	tie (header count, $S guard numbering: end-of-array compare names another .bss symbol); function unchanged	full cmp.sh; data-symbol diff only
 0x4882e0	cWeaponNemesis::Render	100	99.75%	w/op291@2104fe5f 2026-12-20	tie (header count, $S guard numbering: cmp edi, end of array names MF_IntoRunBlend instead of $S183); function unchanged	full cmp.sh; data-symbol diff only
+0x446790	cLegoMechRacer::SetupFootsteps	100*	100	w/op305 2026-12-20	REPAIRED: cPS2SoundInterface::FirstTime declared as a class static (PS2 form); the op301 drop is gone	full cmp.sh

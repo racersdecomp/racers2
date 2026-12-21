@@ -38,7 +38,7 @@
 #include "aicontroller.h"
 
 
-// 0x42dd50 / 0x42dd60: DOUBLE_PI initialiser from maths.h. The other compiler-generated initialiser
+// 0x42dd50 / 0x42dd60: TWOPI initialiser from maths.h. The other compiler-generated initialiser
 // thunks of this unit (0x42dd70 ... 0x42df70, each a 5-byte jmp followed by the initialiser) build
 // the globals below in the order they are declared.
 
@@ -67,9 +67,9 @@ float g_arrowTimerRate = 1.0f / g_arrowSpeed;
 // GLOBAL: LEGORACERS2 0x530758
 const float g_unk0x530758 = 1.0f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56bc78
-float g_hudTimerRate = 1.0f / g_unk0x530758;
+float g_timerRate = 1.0f / g_unk0x530758;
 
 // GLOBAL: LEGORACERS2 0x53075c
 const float g_unk0x53075c = 3.83f;
@@ -163,7 +163,7 @@ void cHUD::InitialiseObject()
 	textDesc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
-		pStrings[i] = g_overlayManager.GetTextString(textDesc, -1);
+		pStrings[i] = gOverlayManager.GetTextString(textDesc, -1);
 	}
 
 	cOverlayTextureManager* table = gTheGameManager.pOverlayTextureManager;
@@ -175,7 +175,7 @@ void cHUD::InitialiseObject()
 	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
-	pOverlays[0] = g_overlayManager.GetOverlay(desc);
+	pOverlays[0] = gOverlayManager.GetOverlay(desc);
 	pOverlays[0]->SetVisibility(0);
 	pOverlays[0]->SetLayer(2);
 
@@ -186,7 +186,7 @@ void cHUD::InitialiseObject()
 	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
-	pOverlays[1] = g_overlayManager.GetOverlay(desc);
+	pOverlays[1] = gOverlayManager.GetOverlay(desc);
 	pOverlays[1]->SetVisibility(0);
 	pOverlays[1]->SetLayer(2);
 
@@ -197,7 +197,7 @@ void cHUD::InitialiseObject()
 	desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
-	pOverlays[2] = g_overlayManager.GetOverlay(desc);
+	pOverlays[2] = gOverlayManager.GetOverlay(desc);
 	pOverlays[2]->SetVisibility(0);
 	pOverlays[2]->SetLayer(2);
 
@@ -214,7 +214,7 @@ void cHUD::InitialiseObject()
 	desc.Angle = 0;
 	desc.OverlayFlags = 0;
 	for (i = 0; i < 6; i++) {
-		pOverlays[3 + i] = g_overlayManager.GetOverlay(desc);
+		pOverlays[3 + i] = gOverlayManager.GetOverlay(desc);
 		pOverlays[3 + i]->SetVisibility(0);
 		pOverlays[3 + i]->SetLayer(2);
 		desc.Positions[0].m_X += size.m_X;
@@ -233,7 +233,7 @@ void cHUD::InitialiseObject()
 	desc.Positions[1].m_Y += size3.m_Y;
 	desc.Texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
-		pOverlays[10 + i] = g_overlayManager.GetOverlay(desc);
+		pOverlays[10 + i] = gOverlayManager.GetOverlay(desc);
 		pOverlays[10 + i]->SetVisibility(0);
 		pOverlays[10 + i]->SetLayer(1);
 		desc.Positions[0].m_X += size3.m_X;
@@ -248,7 +248,7 @@ void cHUD::InitialiseObject()
 		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.Angle = 0;
 		desc.OverlayFlags = 0;
-		pOverlays[9] = g_overlayManager.GetOverlay(desc);
+		pOverlays[9] = gOverlayManager.GetOverlay(desc);
 		pOverlays[9]->SetVisibility(0);
 		pOverlays[9]->SetLayer(2);
 	}
@@ -258,7 +258,7 @@ void cHUD::InitialiseObject()
 		desc.Positions[1] = desc.Positions[0] = *m_manager->GetHUDPosition(position);
 		desc.Positions[1] += *m_manager->GetHUDPosition(0x15);
 		desc.Texture = *table->FUN_inline_Entry(31);
-		pOverlays[13] = g_overlayManager.GetOverlay(desc);
+		pOverlays[13] = gOverlayManager.GetOverlay(desc);
 		pOverlays[13]->SetVisibility(0);
 		pOverlays[13]->SetLayer(1);
 
@@ -269,10 +269,10 @@ void cHUD::InitialiseObject()
 		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.Angle = 0;
 		desc.OverlayFlags = tOverlayFlagCentred;
-		pOverlays[14] = g_overlayManager.GetOverlay(desc);
+		pOverlays[14] = gOverlayManager.GetOverlay(desc);
 		pOverlays[14]->SetVisibility(0);
 		pOverlays[14]->SetLayer(2);
-		pOverlays[15] = g_overlayManager.GetOverlay(desc);
+		pOverlays[15] = gOverlayManager.GetOverlay(desc);
 		pOverlays[15]->SetVisibility(0);
 		pOverlays[15]->SetLayer(2);
 
@@ -281,7 +281,7 @@ void cHUD::InitialiseObject()
 		desc.Texture = *table->FUN_inline_Entry(27);
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.OverlayFlags = tOverlayFlagCentred;
-		pOverlays[16] = g_overlayManager.GetOverlay(desc);
+		pOverlays[16] = gOverlayManager.GetOverlay(desc);
 		pOverlays[16]->SetVisibility(0);
 		pOverlays[16]->SetLayer(2);
 
@@ -298,7 +298,7 @@ void cHUD::InitialiseObject()
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.Angle = 0;
 		desc.OverlayFlags = tOverlayFlagCentred;
-		pOverlays[17] = g_overlayManager.GetOverlay(desc);
+		pOverlays[17] = gOverlayManager.GetOverlay(desc);
 		pOverlays[17]->SetVisibility(0);
 		pOverlays[17]->SetLayer(2);
 
@@ -310,14 +310,14 @@ void cHUD::InitialiseObject()
 		desc.Angle = 0;
 		desc.OverlayFlags = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
-			pOverlays[18 + i] = g_overlayManager.GetOverlay(desc);
+			pOverlays[18 + i] = gOverlayManager.GetOverlay(desc);
 			pOverlays[18 + i]->SetVisibility(0);
 			pOverlays[18 + i]->SetLayer(3);
 		}
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.OverlayFlags = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
-			pOverlays[26 + i] = g_overlayManager.GetOverlay(desc);
+			pOverlays[26 + i] = gOverlayManager.GetOverlay(desc);
 			pOverlays[26 + i]->SetVisibility(0);
 			pOverlays[26 + i]->SetLayer(2);
 		}
@@ -337,12 +337,12 @@ void cHUD::InitialiseObject()
 		map.Texture.Page = texture;
 		map.Transparency = tAdditiveAlphaOptimised;
 		map.Colour = cBGRA(0xff, 0xff, 0xff, 0);
-		bonus.m_pMapOverlay = pOverlays[34] = g_overlayManager.GetOverlay(map);
+		bonus.m_pMapOverlay = pOverlays[34] = gOverlayManager.GetOverlay(map);
 		pOverlays[34]->SetVisibility(0);
 		map.Transparency = tNotTransparent;
 		map.Colour = 0xffffffff;
 		for (i = 0; i < 0x18; i++) {
-			pOverlays[35 + i] = g_overlayManager.GetOverlay(map);
+			pOverlays[35 + i] = gOverlayManager.GetOverlay(map);
 			pOverlays[35 + i]->SetLayer(2);
 			pOverlays[35 + i]->SetVisibility(0);
 		}
@@ -361,15 +361,15 @@ void cHUD::InitialiseObject()
 	String24 sample("Power spin");
 
 	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
-	// ?s_file@?1??InitialiseObject@cHUD@@QAEXXZ@4VsFileName@@A
-	static sFileName s_file("Game Data\\sounds\\front end\\Powrspin.vag");
+	// ?SFXFileSpin@?1??InitialiseObject@cHUD@@QAEXXZ@4VsFileName@@A
+	static sFileName SFXFileSpin("Game Data\\sounds\\front end\\Powrspin.vag");
 
 	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
-	// ?s_desc@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
+	// ?SFXSpin@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
 	// Built with m_unk0xd8 = 0, like the start-light sounds (0x40f7e0).
-	static sInitSoundEffect s_desc(sample, s_file, Name, 0);
+	static sInitSoundEffect SFXSpin(sample, SFXFileSpin, Name, 0);
 
-	sound->SfxAddSound(&s_desc, this, 0);
+	sound->SfxAddSound(&SFXSpin, this, 0);
 	m_pSFXPowerSpin = sound->SfxGetSound(this, &sample);
 }
 
@@ -814,7 +814,7 @@ int cHUD::UpdateObject(float p_time)
 	}
 	case HUDStateFadeUp:
 		Timer = p_time + Timer;
-		p_time = Timer * g_hudTimerRate;
+		p_time = Timer * g_timerRate;
 		if (p_time >= 1.0f) {
 			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;

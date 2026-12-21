@@ -55,14 +55,14 @@ extern const float g_ffMaxSpeed = 3.0f; // fast forward top speed. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x533338
 extern const float g_unk0x533338 = -1.0f / 30.0f;
 
-// At most 64 entries: this unit's start-up globals follow at 0x572f1c (startlights.h RS_PowerPeakTime), 0x572f20 and
+// At most 64 entries: this unit's start-up globals follow at 0x572f1c (startlights.h RS_PowerOptimumTime), 0x572f20 and
 // 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
 cEventList* cEventList::m_pEventTable[64];
 
 // PS2 cEventList statics of Scripted Event List.cpp.
 // GLOBAL: LEGORACERS2 0x572f28
-char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
+char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's NoName
 
 // The explicitly zero-initialised statics: they follow the hashed .bss walk in declaration order (rule D10).
 // GLOBAL: LEGORACERS2 0x572f80
@@ -107,18 +107,18 @@ void cEventList::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		m_pActors = new cScriptActor[12];
 
-		// The guard of s_desc.
+		// The guard of init.
 		// static local at 0x572ddc (not a reccmp GLOBAL: D8)
 		// ?$S23@?4??InitialiseObject@cEventList@@UAEXXZ@4EA
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
-		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
-		static sInitSplineLinker s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+		// ?init@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
+		static sInitSplineLinker init(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 										String24(g_emptyName), String24(g_emptyName));
 
 		int i;
 		for (i = 0; i < 2; i++) {
-			m_Overlays[i] = new cSplineLinker(&s_desc);
+			m_Overlays[i] = new cSplineLinker(&init);
 			m_Overlays[i]->InitialiseObject();
 			m_Overlays[i]->GetControl().SetUpdateSleep(1);
 		}

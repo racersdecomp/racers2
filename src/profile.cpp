@@ -35,7 +35,7 @@ const float c_profile60Hz = 1000.0f / 60.0f;
 
 static inline cTextString* ProfCreateText(sTextStringProps* p_desc)
 {
-	return g_overlayManager.GetTextString(*(const sTextStringProps*) p_desc, -1);
+	return gOverlayManager.GetTextString(*(const sTextStringProps*) p_desc, -1);
 }
 
 // Set the bar scale and position the marker lines for it.

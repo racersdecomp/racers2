@@ -4,7 +4,7 @@
 #include "memmanager.h"
 
 // Compilation unit 0x4f5120 - 0x4f5480. 0x4f5120 (jmp thunk) / 0x4f5130: compiler-generated
-// dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e78), from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of TWOPI (0x6e4e78), from maths.h. Not annotated.
 
 // STAND-IN (op304): PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the

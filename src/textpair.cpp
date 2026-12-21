@@ -49,7 +49,7 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 			sTextStringProps desc;
 			desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
 			desc.Layer = 0xb;
-			*text = g_overlayManager.GetTextString(desc, -1);
+			*text = gOverlayManager.GetTextString(desc, -1);
 		}
 		(*text)->SetText(-1, 0, 0);
 		text++;

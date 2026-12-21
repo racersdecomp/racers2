@@ -539,7 +539,7 @@ float cStartLightsManager::CalcCurrPossStartLinePower()
 	}
 
 	float timeOffset = (RS_PowerWindowTime - m_StageTimeLeft) + (float) (m_State - 1) * RS_PowerWindowTime;
-	timeOffset -= RS_PowerPeakTime;
+	timeOffset -= RS_PowerOptimumTime;
 
 	if (timeOffset < -RS_PowerStepTime) {
 		return -1.0f;

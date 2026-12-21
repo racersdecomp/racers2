@@ -39,7 +39,7 @@ public:
 	void Initialise();          // load the model
 	void ShutDown();          // release the model
 	void RenderShadow();
-	Vector* GetCentreOffset() const;        // centre
+	const Vector* GetCentreOffset() const;        // centre
 	void SetPosition(const Vector& p_pos);
 	void SetOrientation(const Quaternion& p_rot);
 	void SetShadowable(int p_a, char* p_b, int p_c);

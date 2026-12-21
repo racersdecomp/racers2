@@ -234,12 +234,12 @@ public:
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
-extern cOverlayManager g_overlayManager;
+extern cOverlayManager gOverlayManager;
 
 // Shared overlay creation wrapper (was CbCreateSprite in unk463b60.cpp and ProfCreate in profile.cpp). UNSURE-NAME
 inline cOverlay* CreateOverlay(const sOverlayProps* p_desc)
 {
-	return g_overlayManager.GetOverlay(*p_desc);
+	return gOverlayManager.GetOverlay(*p_desc);
 }
 
 #endif // OVERLAY_H

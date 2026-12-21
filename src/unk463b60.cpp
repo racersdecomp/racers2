@@ -18,7 +18,7 @@ static const float k_unk0x532730 = 0.9f;
 
 // UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x570d80
-static float g_scrollLimitX = k_unk0x532730 - 0.05f;
+static float g_ScrollMaxX = k_unk0x532730 - 0.05f;
 
 // PS2 Character Builder.cpp fig_init.
 // GLOBAL: LEGORACERS2 0x570d00
@@ -32,7 +32,7 @@ static cRGBA CharacterBuilderAmbLightCol(0x96, 0x96, 0x96, 0xff);
 
 // The array's name fixes its .bss order (last in this unit): do not rename it.
 // GLOBAL: LEGORACERS2 0x570d88
-static sLightInit s_characterLights[2] = {
+static sLightInit CharacterBuilderDirLightInit[2] = {
 	sLightInit(sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
 	sLightInit(sColour(0.7f, 0.7f, 0.7f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
@@ -68,18 +68,18 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	sTextStringProps textDesc;
 	textDesc.m_font = m_pFont;
 	textDesc.Scale = 0.71428573f;
-	m_pFirstPromptText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pFirstPromptText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pFirstPromptText->SetLayer(6);
-	m_pFirstPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
+	m_pFirstPromptShadow = gOverlayManager.GetTextString(textDesc, -1);
 	m_pFirstPromptShadow->SetLayer(5);
 	m_pFirstPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
-	m_pSecondPromptText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pSecondPromptText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pSecondPromptText->SetLayer(6);
-	m_pSecondPromptShadow = g_overlayManager.GetTextString(textDesc, -1);
+	m_pSecondPromptShadow = gOverlayManager.GetTextString(textDesc, -1);
 	m_pSecondPromptShadow->SetLayer(5);
 	m_pSecondPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
 	textDesc.Scale = 0.6857143f;
-	m_pPlayerNameText = g_overlayManager.GetTextString(textDesc, -1);
+	m_pPlayerNameText = gOverlayManager.GetTextString(textDesc, -1);
 	m_pPlayerNameText->SetPosition(sPoint(0.225f, 0.9f), -1);
 	m_pPlayerNameText->SetLayer(6);
 	m_pPlayerNameText->SetScale(0.6857143f);
@@ -92,8 +92,8 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	spriteDesc.Texture.Page = -1;
 	spriteDesc.Positions[1] = sPoint(0.25f, CB_TILE_HEIGHT);
 	// GetOverlay is called directly and gpRenderer read directly, as on PS2; wrappers change what gets inlined.
-	m_pPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
-	m_pPreviousPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
+	m_pPartOverlay = gOverlayManager.GetOverlay(spriteDesc);
+	m_pPreviousPartOverlay = gOverlayManager.GetOverlay(spriteDesc);
 	m_pPartOverlay->SetLayer(6);
 	m_pPreviousPartOverlay->SetLayer(6);
 	m_PegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", tMapTypeBase, -1, 1, 1);
@@ -252,8 +252,8 @@ void cCharacterBuilderManager::Begin(int p_player)
 	float firstWidth = m_pFirstPromptText->StringWidth;
 	float secondWidth = m_pSecondPromptText->StringWidth;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
-	if (x > g_scrollLimitX) {
-		x = g_scrollLimitX;
+	if (x > g_ScrollMaxX) {
+		x = g_ScrollMaxX;
 	}
 	float minX = firstWidth + k_unk0x532734;
 	if (x < minX) {
@@ -420,7 +420,7 @@ void cCharacterBuilderManager::SetUpLights()
 	m_pAmbientLight->Desc.Colour = CharacterBuilderAmbLightCol;
 	m_pAmbientLight->SetLightInfo();
 	for (int i = 0; i < 2; i++) {
-		sLightInit* def = &s_characterLights[i];
+		sLightInit* def = &CharacterBuilderDirLightInit[i];
 		if (m_DirectionalLightSlots[i] == -1) {
 			m_DirectionalLightSlots[i] = FUN_inline_SecondaryManager()->GetDirectionalLight(m_DirectionalLights[i]);
 			def->m_Direction.Normalise();

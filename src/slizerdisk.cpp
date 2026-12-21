@@ -67,9 +67,9 @@ sInitWeaponSlizer DefaultLWSlizerInit = sInitLegoWeapon(sInitGeneralMobile(sInit
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x576218
-float g_slizerSpinRate = 1.0f / g_slizerSpinPeriod;
+float g_slizerSpinFreq = 1.0f / g_slizerSpinPeriod;
 
 // GLOBAL: LEGORACERS2 0x576360
 const Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
@@ -84,17 +84,17 @@ inline unsigned int PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_
 // GLOBAL: LEGORACERS2 0x576220
 unsigned int SLIZER_PARTICLE_COLOUR = PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x576358
-float g_slizerSpeedRange = g_slizerMaxSpeed - g_slizerMinSpeed;
+float g_slizerSpeedLoss = g_slizerMaxSpeed - g_slizerMinSpeed;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x57621c
-float g_slizerRampTime = 0.8f * g_slizerLifeTime;
+float g_slizerDecelPeriod = 0.8f * g_slizerLifeTime;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x576488
-float g_slizerRampRate = 1.0f / g_slizerRampTime;
+float g_slizerDecelInv = 1.0f / g_slizerDecelPeriod;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576210
@@ -269,9 +269,9 @@ struct sSlizerAngles {
 	float m_f[15];
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x57669c
-sSlizerAngles g_slizerAngles;
+sSlizerAngles g_SpinAngles;
 
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
@@ -327,7 +327,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (m_SpinPhase > g_slizerSpinPeriod) {
 			m_SpinPhase = m_SpinPhase - g_slizerSpinPeriod;
 		}
-		m_SpinAngle = (g_slizerSpinRate * g_pi * m_SpinPhase) * 2.0f;
+		m_SpinAngle = (g_slizerSpinFreq * g_pi * m_SpinPhase) * 2.0f;
 		Vector* dir = &m_Up;
 		m_Up.x = MADD((m_TargetUp.x - m_Up.x) * p_time, 10.0f, m_Up.x);
 		m_Up.y = MADD((m_TargetUp.y - m_Up.y) * p_time, 10.0f, m_Up.y);
@@ -363,8 +363,8 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (distSq > 1000000.0f) {
 			DeactivateWeapon();
 		}
-		float t = m_Time < g_slizerRampTime ? m_Time : g_slizerRampTime;
-		m_Speed = g_slizerMaxSpeed - (g_slizerRampRate * g_slizerSpeedRange) * t;
+		float t = m_Time < g_slizerDecelPeriod ? m_Time : g_slizerDecelPeriod;
+		m_Speed = g_slizerMaxSpeed - (g_slizerDecelInv * g_slizerSpeedLoss) * t;
 		return 1;
 	}
 	return result;
@@ -479,7 +479,7 @@ void cWeaponSlizer::CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo&
 		if (other == this) {
 			other = contact->m_Objects[1]->pOwner;
 		}
-		other->ProcessMessage(g_hitBySlizer, this);
+		other->ProcessMessage(LRMSG_HitBySlizer, this);
 	}
 	if (m_State == tWeaponStateReleased) {
 		if (++m_BounceCount == 0x32) {

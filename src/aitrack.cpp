@@ -12,7 +12,7 @@
 #include "spline.h"
 
 // Compilation unit 0x4b4ef0 - 0x4b7530. 0x4b4ef0 (jmp thunk) / 0x4b4f00: compiler-generated
-// maths.h 2 pi initialiser (not annotated); it is also this unit's DOUBLE_PI at 0x679c04.
+// maths.h 2 pi initialiser (not annotated); it is also this unit's TWOPI at 0x679c04.
 
 // The racers / other mobile objects live in these lists (objectlist.cpp).
 
@@ -426,7 +426,7 @@ void cAIQuad::InitialiseObject()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_pModel = 0;
-		CreateRenderObject(DummyFilename2, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
+		CreateRenderObject(DummyFilename2, &Vector(0.0f, 0.0f, 0.0f), &DefaultOrientation, 1);
 		m_pModel = new cModel;
 		MakeModel();
 		pRenderObject->pModel = m_pModel;

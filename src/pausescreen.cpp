@@ -19,7 +19,7 @@
 #include "secondaryfxmanager.h"
 #include "fade.h"
 
-// The unit starts with maths.h's DOUBLE_PI initialiser, followed by compiler-generated initialisers of
+// The unit starts with maths.h's TWOPI initialiser, followed by compiler-generated initialisers of
 // derived constants (not reproduced).
 
 // FUNCTION: LEGORACERS2 0x40b4e0
@@ -158,7 +158,7 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 		desc.Texture.Uv[1].Set(1.0f, 0.0f);
 		desc.Colour = cBGRA(0xff, 0xff, 0xff, 0x80);
 		desc.Transparency = tSubtractiveAlpha;
-		m_pSprite = g_overlayManager.GetOverlay(desc);
+		m_pSprite = gOverlayManager.GetOverlay(desc);
 		m_pSprite->SetLayer(0);
 	}
 	gTheGameManager.pReverbAreaManager->EnterPauseMode();

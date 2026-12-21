@@ -14,7 +14,7 @@
 // LIBRARY: LEGORACERS2 0x51a038
 // __ftol
 
-// 0x4b7b60 / 0x4b7b70: dynamic initialiser of this unit's copy of DOUBLE_PI (0x679d38, maths.h).
+// 0x4b7b60 / 0x4b7b70: dynamic initialiser of this unit's copy of TWOPI (0x679d38, maths.h).
 
 // FUNCTION: LEGORACERS2 0x4b7b80
 cController::cController(int p_record)
@@ -185,9 +185,8 @@ cControlData* cController::GetData(unsigned int p_frame)
 // FUNCTION: LEGORACERS2 0x4b7eb0
 cControlData* cController::GetLastUsedData()
 {
-	if (pData == NULL) {
+	if (pData == NULL)
 		return &CurrentData;
-	}
 
 	static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 	if (m_HighInputFrame == -1) {

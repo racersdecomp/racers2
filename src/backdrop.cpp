@@ -9,7 +9,7 @@
 #include "hudgraphics.h"
 #include "terrain.h"
 
-// 0x4267a0 (jmp thunk) / 0x4267b0: dynamic initialiser of this unit's DOUBLE_PI (0x561a34), from
+// 0x4267a0 (jmp thunk) / 0x4267b0: dynamic initialiser of this unit's TWOPI (0x561a34), from
 // maths.h. Not annotated.
 
 // Duration of the fade, in seconds.
@@ -141,7 +141,7 @@ void cSecondaryBackGroundManager::Begin()
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.Layer = 0;
 		for (int i = 0; i < 8; i++) {
-			m_pOverlays[i] = g_overlayManager.GetOverlay(desc);
+			m_pOverlays[i] = gOverlayManager.GetOverlay(desc);
 			m_pOverlays[i]->SetVisibility(0);
 			sPoint pos;
 			pos.m_X = 0.5f;

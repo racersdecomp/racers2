@@ -16,7 +16,7 @@ class cSoundVoice;
 // UNSURE-NAME: all four names (the PS2 build has no symbols for the values); the order of the names matters for .bss.
 const float RS_PowerWindowTime = 0.8f;
 // When the power peaks, from the start of the light sequence. UNSURE-NAME (NAME-FIT)
-const float RS_PowerPeakTime = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
+const float RS_PowerOptimumTime = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
 const float RS_PowerStepTime = 0.25f;
 // The rate of the falloff around the peak. UNSURE-NAME (NAME-FIT)
 const float RS_PowerDownInv = 1.0f / RS_PowerStepTime;

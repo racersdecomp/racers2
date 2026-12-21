@@ -51,7 +51,7 @@ void cPostRaceInfo::Begin(int p_id, const sPoint& p_pos)
 	switch (gpRaceData->RaceType) {
 	case tRaceTypeLeague: {
 		sPoint pos = p_pos;
-		m_Texts[0] = g_overlayManager.GetTextString(desc, -1);
+		m_Texts[0] = gOverlayManager.GetTextString(desc, -1);
 		m_Texts[0]->SetScale(k_unk0x530494);
 		int id;
 		if (gpRaceData->CurrLeagueRace < gpRaceData->NumLeagueRaces) {
@@ -66,13 +66,13 @@ void cPostRaceInfo::Begin(int p_id, const sPoint& p_pos)
 		do {
 			pos.m_Y = k_unk0x530488 + pos.m_Y;
 			pos.m_X = p_pos.m_X - k_unk0x53048c;
-			*text = g_overlayManager.GetTextString(desc, -1);
+			*text = gOverlayManager.GetTextString(desc, -1);
 			(*text)->SetScale(k_unk0x530494);
 			(*text)->SetText(gpGameData->m_PlayerName[i].Chars, 1, 0);
 			(*text)->SetPosition(pos, -1);
 			pos.m_X = k_unk0x530490 + p_pos.m_X;
 			text++;
-			*text = g_overlayManager.GetTextString(desc, -1);
+			*text = gOverlayManager.GetTextString(desc, -1);
 			(*text)->SetScale(k_unk0x530494);
 			int n;
 			if (i == 0) {

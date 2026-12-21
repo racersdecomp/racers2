@@ -13,7 +13,7 @@
 // VC6 leaks the variable of a for loop into the enclosing scope.
 #define for if (0) {} else for
 
-// Compilation unit 0x4fdd20 - 0x4ff8f0. 0x4fdd10 / 0x4fdd20 (the DOUBLE_PI initialiser from maths.h),
+// Compilation unit 0x4fdd20 - 0x4ff8f0. 0x4fdd10 / 0x4fdd20 (the TWOPI initialiser from maths.h),
 // 0x4ff840 (destructor of the static in CreateRequiredGrids) and 0x4ff850 / 0x4ff860 (initialiser of
 // gRegisterSea) are compiler-generated and not annotated.
 

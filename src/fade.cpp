@@ -33,7 +33,7 @@ void cEffectScreenFades::GetOverlay()
 		desc.Texture.Uv[1].V = 0.0f;
 		desc.Transparency = tAdditiveAlphaOptimised;
 		desc.Layer = 10;
-		m_pOverlay = g_overlayManager.GetOverlay(desc);
+		m_pOverlay = gOverlayManager.GetOverlay(desc);
 		m_pOverlay->SetVisibility(0);
 	}
 }

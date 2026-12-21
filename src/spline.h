@@ -124,7 +124,7 @@ public:
 void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up); // p_up perpendicular to p_tangent (kept if degenerate), normalised. UNSURE-NAME
 void LoadSplineMaterial(short* p_material, short* p_texture); // PS2 LoadSplineMaterial(short&,short&)
 
-extern Quaternion g_splineIdentity;
+extern Quaternion DefaultOrientation;
 
 extern cObjectFactory* pRegisterSpline;
 

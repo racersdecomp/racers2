@@ -8,13 +8,13 @@
 #include <string.h>
 
 // Compilation unit 0x4f63a0 - 0x4f6820. 0x4f63a0 (jmp thunk) / 0x4f63b0: compiler-generated
-// dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e94), from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of TWOPI (0x6e4e94), from maths.h. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x6e4e98
 int cAnimHandler::m_ActiveHandlers;
 
 // GLOBAL: LEGORACERS2 0x6e4e9c
-cAnimHandler* cAnimHandler::m_pHandler;
+cAnimHandler* cAnimHandler::m_pHandler = 0;
 
 // FUNCTION: LEGORACERS2 0x4f63c0
 cAnimHandler* cAnimHandler::GetHandler()

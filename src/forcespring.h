@@ -32,7 +32,7 @@ public:
 // VTABLE: LEGORACERS2 0x536c50
 class cContactForceController : public cObject {
 public:
-	// Inline: the original has no out-of-line constructor. 0x4e66c0 is g_forceList's compiler-generated
+	// Inline: the original has no out-of-line constructor. 0x4e66c0 is ContactController's compiler-generated
 	// dynamic initialiser (this constructor inlined, absolute this = 0x67dd40), which the CRT calls with
 	// no this; a thiscall constructor annotated there made the hook harness construct at ecx garbage.
 	cContactForceController() : cObject(tForceContactControl, 0, 0), m_Count(0) {}

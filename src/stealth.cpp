@@ -37,10 +37,10 @@ const sStealthKey StealthFadeTable[8] = {
 };
 
 // GLOBAL: LEGORACERS2 0x576920
-float cWeaponStealth::m_FadeDownTimeInv = 1.0f / cWeaponStealth::m_FadeDownTime;
+const float cWeaponStealth::m_FadeDownTimeInv = 1.0f / cWeaponStealth::m_FadeDownTime;
 
 // GLOBAL: LEGORACERS2 0x5766d8
-float cWeaponStealth::m_FadeUpTimeInv = 1.0f / StealthFadeTable[0].m_value;
+const float cWeaponStealth::m_FadeUpTimeInv = 1.0f / StealthFadeTable[0].m_value;
 
 // FUNCTION: LEGORACERS2 0x48db50
 cWeaponStealth::cWeaponStealth(sInitLegoWeapon* p_desc) : cWeapon(p_desc)

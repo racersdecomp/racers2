@@ -13,8 +13,9 @@
 // Sound file and DirectSound helpers (0x502cf0 - 0x5033c0, see oggutil.h). The unit starts with the
 // maths.h initialiser (0x502cf0 thunk, 0x502d00).
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6fc190
-WAVEFORMATEX g_aiffFormat;
+WAVEFORMATEX g_aiffWaveFormat;
 
 // Body of the AIFF "COMM" chunk, fields big-endian. The sample rate is an 80-bit extended: two
 // exponent bytes, then the mantissa, of which only the top 16 bits are read.
@@ -81,15 +82,15 @@ int ParseAiff(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_leng
 				int bits = SwapBigEndian16(comm->m_sampleSize);
 				int channels = SwapBigEndian16(comm->m_numChannels);
 				if (channels == 1 && (bits == 8 || bits == 16)) {
-					g_aiffFormat.wFormatTag = WAVE_FORMAT_PCM;
-					g_aiffFormat.nChannels = 1;
-					g_aiffFormat.nSamplesPerSec = rate;
-					g_aiffFormat.nAvgBytesPerSec = (int) (bits * rate) / 8;
-					g_aiffFormat.wBitsPerSample = (WORD) bits;
-					g_aiffFormat.cbSize = 0;
-					g_aiffFormat.nBlockAlign = (WORD) (bits / 8);
+					g_aiffWaveFormat.wFormatTag = WAVE_FORMAT_PCM;
+					g_aiffWaveFormat.nChannels = 1;
+					g_aiffWaveFormat.nSamplesPerSec = rate;
+					g_aiffWaveFormat.nAvgBytesPerSec = (int) (bits * rate) / 8;
+					g_aiffWaveFormat.wBitsPerSample = (WORD) bits;
+					g_aiffWaveFormat.cbSize = 0;
+					g_aiffWaveFormat.nBlockAlign = (WORD) (bits / 8);
 					if (p_format) {
-						*p_format = &g_aiffFormat;
+						*p_format = &g_aiffWaveFormat;
 					}
 					if (p_data) {
 						*p_data = ssnd;

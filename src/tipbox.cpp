@@ -33,7 +33,7 @@ enum eMenuBoxPiece {
 	tMenuBoxPieceCentre = 8
 };
 
-// 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's DOUBLE_PI (0x5611c0, maths.h).
+// 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's TWOPI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp
 // thunk) are not annotated either. The ten sPoint constants carry their PS2 Menu Box.cpp names.
 
@@ -45,8 +45,9 @@ const float c_tipHalf = 0.5f;
 // GLOBAL: LEGORACERS2 0x561170
 const float g_menuBoxTabDuration = c_tipHalf * 0.15f;
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56118c
-const float g_menuBoxMainTime = c_tipHalf * 0.35f;
+const float g_menuBoxOpenTime = c_tipHalf * 0.35f;
 
 // GLOBAL: LEGORACERS2 0x5611d0
 const float g_tipBoxOverallTime = c_tipHalf;
@@ -55,10 +56,11 @@ const float g_tipBoxOverallTime = c_tipHalf;
 const float g_menuBoxMainStart = g_tipBoxOverallTime - g_menuBoxTabDuration;
 
 // GLOBAL: LEGORACERS2 0x5611a0
-const float g_menuBoxExpandTime = g_menuBoxMainStart - g_menuBoxMainTime;
+const float g_menuBoxExpandTime = g_menuBoxMainStart - g_menuBoxOpenTime;
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5611b0
-const float g_menuBoxGrowEndTime = g_menuBoxExpandTime - g_menuBoxMainTime;
+const float MenuBoxGrowEndTime = g_menuBoxExpandTime - g_menuBoxOpenTime;
 
 // Corner/border sizes of the frame styles (standard, pause, viewport, tab), tab offset and shadow scale
 // (PS2 Menu Box.cpp .rodata 0x38c030-0x38c078).
@@ -206,12 +208,12 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 		if (p_main) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_pOverlays[i]) {
-					m_pOverlays[i] = g_overlayManager.GetOverlay(desc);
+					m_pOverlays[i] = gOverlayManager.GetOverlay(desc);
 					m_pOverlays[i]->SetVisibility(0);
 					m_pOverlays[i]->SetLayer(m_OverlayLayer);
 				}
 				if (!m_pShadowOverlays[i]) {
-					m_pShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
+					m_pShadowOverlays[i] = gOverlayManager.GetOverlay(desc);
 					m_pShadowOverlays[i]->SetVisibility(0);
 					m_pShadowOverlays[i]->SetLayer(5);
 					m_pShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
@@ -221,12 +223,12 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 		if (p_extra) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_pTabOverlays[i]) {
-					m_pTabOverlays[i] = g_overlayManager.GetOverlay(desc);
+					m_pTabOverlays[i] = gOverlayManager.GetOverlay(desc);
 					m_pTabOverlays[i]->SetVisibility(0);
 					m_pTabOverlays[i]->SetLayer(7);
 				}
 				if (!m_pTabShadowOverlays[i]) {
-					m_pTabShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
+					m_pTabShadowOverlays[i] = gOverlayManager.GetOverlay(desc);
 					m_pTabShadowOverlays[i]->SetVisibility(0);
 					m_pTabShadowOverlays[i]->SetLayer(5);
 					m_pTabShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
@@ -396,8 +398,8 @@ void cMenuBox::Update(float p_time)
 	}
 	if (m_FadeMode == tMenuBoxFadeModeGrowBox) {
 		step = p_time;
-		if (m_Timer < g_menuBoxGrowEndTime) {
-			step = (m_Timer - g_menuBoxGrowEndTime) + p_time;
+		if (m_Timer < MenuBoxGrowEndTime) {
+			step = (m_Timer - MenuBoxGrowEndTime) + p_time;
 		}
 		if (m_CurrMenuBoxType != tMenuBoxStyleNone) {
 			sPoint v = m_FadeRate;
@@ -406,7 +408,7 @@ void cMenuBox::Update(float p_time)
 			SetUpMenuBoxOverlays(m_CurrMenuBoxType, m_CurrMenuBoxPos, m_CurrMenuBoxSize, 0);
 		}
 		p_time = p_time - step;
-		if (m_Timer <= g_menuBoxGrowEndTime) {
+		if (m_Timer <= MenuBoxGrowEndTime) {
 			m_FadeMode = tMenuBoxFadeModeGrowTab;
 			SetUpShrinkGrow(tMenuBoxFadeModeGrowTab);
 		}
@@ -501,7 +503,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 	case tMenuBoxFadeModeShrinkBox:
 		target = sPoint(m_CurrMenuBoxSize.m_X, 0.0f);
 		cur = m_CurrMenuBoxSize;
-		inv = 1.0f / g_menuBoxMainTime;
+		inv = 1.0f / g_menuBoxOpenTime;
 		break;
 	case tMenuBoxFadeModeGrowBox:
 		if (m_CurrMenuBoxSize.m_Y < 0.01f) {
@@ -509,7 +511,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 		}
 		target = m_NextMenuBoxSize;
 		cur = m_CurrMenuBoxSize;
-		inv = 1.0f / g_menuBoxMainTime;
+		inv = 1.0f / g_menuBoxOpenTime;
 		m_CurrMenuBoxType = m_NextMenuBoxType;
 		m_CurrMenuBoxPos = m_NextMenuBoxPos;
 		m_CurrMenuTrans = m_NextMenuTrans;

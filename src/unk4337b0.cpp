@@ -137,7 +137,7 @@ void cLoadingScreensManager::Update(int Begin)
 		SetOverlayPositions();
 		if (gpRenderer->BeginRendering() == 1) {
 			gTheGameManager.pSecondaryManager->pCamera->Use();
-			g_overlayManager.RenderOverlay(0);
+			gOverlayManager.RenderOverlay(0);
 			gpRenderer->FinishRendering();
 			gpRenderer->DisplayBackSurface();
 			gpRenderer->EraseBackSurface(7);
@@ -214,7 +214,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	sPoint Size(0.5f, 0.5f);
 	ppOverlay = m_pOverlays;
 	for (i = 0; i < 4; i++, ppOverlay++) {
-		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
+		*ppOverlay = gOverlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + i));
 		Pos.m_X = (float) (i & 1) * Size.m_X;
@@ -228,7 +228,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	OverlayProps.Layer = 7;
 	ppOverlay = &m_pOverlays[4];
 	for (i = 0; i < 3; i++, ppOverlay++) {
-		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
+		*ppOverlay = gOverlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 4 + i));
 		pOverlay->SetPosition(sPoint(0.0f, 0.0f));
@@ -237,7 +237,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	}
 
 	OverlayProps.Layer = 8;
-	m_pOverlays[7] = g_overlayManager.GetOverlay(OverlayProps);
+	m_pOverlays[7] = gOverlayManager.GetOverlay(OverlayProps);
 	cOverlay* pOverlay = m_pOverlays[7];
 	pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 7));
 	Pos = LoadingBarPosLeft;
@@ -255,13 +255,13 @@ void cLoadingScreensManager::InitialiseOverlays()
 	OverlayProps.Layer = 7;
 	ppOverlay = &m_pOverlays[8];
 	for (i = 0; i < 5; i++) {
-		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
+		*ppOverlay = gOverlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 8));
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 
-		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
+		*ppOverlay = gOverlayManager.GetOverlay(OverlayProps);
 		pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 9));
 		pOverlay->SetVisibility(1);

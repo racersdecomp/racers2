@@ -2,7 +2,7 @@
 #include "collisionbody.h"
 
 // Compilation unit 0x4f50c0 - 0x4f5120. 0x4f50c0 (jmp thunk) / 0x4f50d0: compiler-generated
-// initialiser of this unit's DOUBLE_PI (from maths.h), not annotated.
+// initialiser of this unit's TWOPI (from maths.h), not annotated.
 
 // STAND-IN (op304): PS2 scPhysics::PositionHasChanged is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the

@@ -811,7 +811,7 @@ void cLegoRacer::CheckRage(float p_time)
 void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 {
 	const String24* name = &p_name;
-	if (*name == g_hitAPickup) {
+	if (*name == LRMSG_HitPickup) {
 		if (m_pGhostCar == 0 || m_pGhostCar->m_GhostMode != tGhostModePlayback) {
 			sAIMessage message;
 			message.m_pRacer = this;
@@ -831,31 +831,31 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 		entity->ProcessMessage(LRMSG_HitRacer, (void*) p_data);
 		return;
 	}
-	if (*name == g_hitAGoldenBrick) {
+	if (*name == LRMSG_HitGoldenBrick) {
 		if (m_RacerControl == tRacerControlHuman) {
 			PlaySound(tSoundGold);
 			gTheGameManager.pStoryManager->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
-	if (*name == g_hitABonusVortex) {
+	if (*name == LRMSG_HitBonusVortex) {
 		if (m_RacerControl == tRacerControlHuman) {
 			gTheGameManager.pStoryManager->BonusVortexActivated((cBonusVortex*) p_data);
 		}
 	}
-	if (*name == g_hitByCorkScrew) {
+	if (*name == LRMSG_HitByCorkScrew) {
 		HitRacerWithWeapon(4, 255.0f, 0);
 	}
-	if (*name == g_hitBySlizer) {
+	if (*name == LRMSG_HitBySlizer) {
 		HitRacerWithWeapon(5, 0.0f, 0);
 		((cLegoAIObject*) p_data)->PinkMe();
 	}
 	if (*name == LRMSG_HitByBloodhound) {
 		HitRacerWithWeapon(3, 170.0f, 0);
 	}
-	if (*name == g_hitAnIceSpike) {
+	if (*name == LRMSG_HitIceSpike) {
 		HitRacerWithWeapon(9, 200.0f, 0);
 	}
-	if (*name == g_hitABonusPickup) {
+	if (*name == LRMSG_HitBonusPickup) {
 		if (m_RacerControl == tRacerControlHuman) {
 			FUN_inline_AIOverlay()->VTable0x68((void*) p_data);
 		}

@@ -1629,7 +1629,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_MinimalFrontEndWorldID = p_world;
 	gpRenderer->SetVideoRAMScheme(gpGameData->m_vRAMSchemeSecondaries);
 	gpRenderer->SetLoadingState(0);
-	g_overlayManager.SetNumLayersOnTop(2);
+	gOverlayManager.SetNumLayersOnTop(2);
 	cLoadingScreensManager* progress = gTheGameManager.pLoadingScreensManager;
 	progress->Begin(1);
 	if (gpRenderer->SetLoadingState(2) == 0) {
@@ -1782,7 +1782,7 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 			SetRaceData();
 		}
 
-		g_overlayManager.SetNumLayersOnTop(0);
+		gOverlayManager.SetNumLayersOnTop(0);
 		GfSave()->StopMusic();
 		pMouseControl->End();
 		if (m_MinimalFrontEndWorldID == -1) {
@@ -1891,7 +1891,7 @@ void cSecondaryManager::SetNewLanguage(int p_index)
 {
 	void* data = 0;
 	if (m_FrontEndStarted == 0 || (data = m_pLanguageStrings[p_index]) != 0) {
-		g_overlayManager.pLocalisationManager->LoadLocalisationFile(p_index, data, 0x10);
+		gOverlayManager.pLocalisationManager->LoadLocalisationFile(p_index, data, 0x10);
 		GfSave()->SetDefaultPlayerNames();
 	}
 }
@@ -2171,8 +2171,8 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				sTextStringProps desc;
 				desc.m_font = gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle];
 				desc.Layer = 0xf;
-				m_pCDCheckStrings[0] = g_overlayManager.GetTextString(desc, -1);
-				m_pCDCheckStrings[1] = g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[0] = gOverlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[1] = gOverlayManager.GetTextString(desc, -1);
 
 				float scale = 0.5f;
 				m_pCDCheckStrings[0]->SetScale(scale);

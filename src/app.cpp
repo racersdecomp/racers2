@@ -25,7 +25,7 @@
 #include "vizshapes.h"
 #include "profile.h"
 
-// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
+// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's TWOPI (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x549780
 int g_buttonCheckStates[2] = {BST_UNCHECKED, BST_CHECKED}; // BM_SETCHECK state per bool. UNSURE-NAME
@@ -256,20 +256,18 @@ cLegoWorld::cLegoWorld(sFileName& p_name)
 // FUNCTION: LEGORACERS2 0x49ae80
 void cLegoWorld::InitialiseObject()
 {
-	// Memory tag of the world file buffers ("Loading world <file>").
-	static char LoadingMessage[MAX_PATH];
-
 	if (!(GetControl().GetMemAlloced())) {
 		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		ppLoadedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}
 
+	// Memory tag of the world file buffers ("Loading world <file>").
+	static char LoadingMessage[MAX_PATH];
+
 	cObject::InitialiseObject();
 
 	sObjectDesc* layerDesc = NULL;
-	sGmWorldRecord* layerRecord;
-	int layerDescSize;
 
 	cFile file(FileName.Name, tFileRead, 0);
 	int fileSize = file.Size();
@@ -307,6 +305,9 @@ void cLegoWorld::InitialiseObject()
 
 	pWorldFile = (sGmWorldRecord*) cMemorySystem::GetMemorySys()->GetMemory(fileSize, LoadingMessage);
 	dst = (char*) pWorldFile;
+
+	sGmWorldRecord* layerRecord;
+	int layerDescSize;
 
 	for (next = first; next < end;) {
 		char* record = next;

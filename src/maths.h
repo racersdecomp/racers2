@@ -10,7 +10,7 @@
 // dynamic initialiser in each unit (0x4a4c70 here, 0x4a5e70 in the next unit). reccmp pairs each unit's copy
 // through tools/staticpairs.py (kind 'hdr'), so units need no names of their own (hl2).
 const float g_pi = 3.1415927f;
-const float DOUBLE_PI = g_pi * 2.0f;
+const float TWOPI = g_pi * 2.0f;
 
 // A float's absolute value: the sign bit masked off an unsigned copy of the bits (fabs compiles to the fabs
 // instruction, the original masks a stored copy). The one shared copy for every unit (hst2 retired 16 file-local
@@ -334,7 +334,7 @@ int Power2(int p_n);
 int Power2Shift(int p_n);
 void InitSineTable(float* p_table, int p_count);
 
-// The shared 256-entry sine table (bss 0x578cc0, directly after this unit's DOUBLE_PI at 0x578cbc)
+// The shared 256-entry sine table (bss 0x578cc0, directly after this unit's TWOPI at 0x578cbc)
 // and its ready flag (0x5790c0, directly after the table). Several units fill it lazily inline:
 // `if (!g_sineTableReady) { InitSineTable(g_sineTable, 256); g_sineTableReady = 1; }` and then read
 // g_sineTable[i] (i = a byte). Defined in maths.cpp.

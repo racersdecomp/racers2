@@ -75,9 +75,9 @@ const float g_unk0x5302a4 = 0.7f;
 // GLOBAL: LEGORACERS2 0x5302a8
 const float g_unk0x5302a8 = 0.7f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56123c
-float g_menuTitleOffset = -(g_menuTitleGap * 0.5f + g_menuRowGap * 2.5f);
+float g_menuTitleYOffset = -(g_menuTitleGap * 0.5f + g_menuRowGap * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
 const sPoint DefaultHelpTextOutMenuPos(0.5f, 0.95f);
@@ -174,7 +174,7 @@ void cMenuManager::InitialiseObject()
 	desc.m_font = 0;
 	desc.Layer = 9;
 	for (int i = 0; i < 14; i++) {
-		pStrings[i] = g_overlayManager.GetTextString(desc, -1);
+		pStrings[i] = gOverlayManager.GetTextString(desc, -1);
 	}
 }
 
@@ -202,7 +202,7 @@ void cMenuManager::ModeInitialise(eMenuMode p_flag)
 	desc.Texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	desc.OverlayFlags = tOverlayFlagCentred;
 	desc.Layer = 8;
-	pTabOverlay = g_overlayManager.GetOverlay(desc);
+	pTabOverlay = gOverlayManager.GetOverlay(desc);
 	pTabOverlay->SetVisibility(0);
 }
 
@@ -1052,7 +1052,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		MenuPos = PauseMenuPos;
 	}
 	// The layout values are copied into locals (the screens below change some of them).
-	float titleOffset = g_menuTitleOffset;
+	float titleOffset = g_menuTitleYOffset;
 	float titleScale = g_unk0x5302a0;
 	float titleGap = g_menuTitleGap;
 	float rowGap = g_menuRowGap;
@@ -1229,13 +1229,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		at.m_Y = at.m_Y + 0.12f;
 		slider = (cSlider*) GetMenuItem(3);
 		if (slider != 0) {
-			static String24 s_modeNames[50];
+			// UNSURE-NAME (NAME-FIT)
+			static String24 modeNames[50];
 			cSecondaryManager* flow = gTheGameManager.pSecondaryManager;
 			int count = flow->m_NumAvailableScreenReses;
 			if (count > 1) {
 				int modeIndex;
 				for (modeIndex = 0; modeIndex < count; modeIndex++) {
-					sprintf(s_modeNames[modeIndex].Name, "%d x %d x %d", flow->m_AvailableScreenResTable[modeIndex].m_Width,
+					sprintf(modeNames[modeIndex].Name, "%d x %d x %d", flow->m_AvailableScreenResTable[modeIndex].m_Width,
 						flow->m_AvailableScreenResTable[modeIndex].m_Height, flow->m_AvailableScreenResTable[modeIndex].m_Bpp);
 				}
 				int found;
@@ -1264,7 +1265,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					found = count - 1;
 				}
 				float step = 1.0f / (float) (count - 1);
-				slider->Begin(3, &at, (float) found * step, step, s_modeNames, 0x20d, 0x20f, 0.3f);
+				slider->Begin(3, &at, (float) found * step, step, modeNames, 0x20d, 0x20f, 0.3f);
 			} else {
 				pStrings[3]->SetText(-1, 0, 0);
 			}

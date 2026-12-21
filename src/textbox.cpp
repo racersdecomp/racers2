@@ -228,7 +228,7 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 	do {
 		desc.Texture = *tpl;
 		if (*sprite == 0) {
-			*sprite = g_overlayManager.GetOverlay(desc);
+			*sprite = gOverlayManager.GetOverlay(desc);
 		}
 		(*sprite)->SetLayer(5);
 		sprite++;
@@ -237,13 +237,13 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 	} while (i != 0);
 
 	if (pOverlay[9] == 0) {
-		pOverlay[9] = g_overlayManager.GetOverlay(desc);
+		pOverlay[9] = gOverlayManager.GetOverlay(desc);
 	}
 	pOverlay[9]->SetLayer(6);
 
 	desc.Texture = *res->FUN_inline_Entry(49);
 	if (pOverlay[10] == 0) {
-		pOverlay[10] = g_overlayManager.GetOverlay(desc);
+		pOverlay[10] = gOverlayManager.GetOverlay(desc);
 	}
 	pOverlay[10]->SetLayer(6);
 
@@ -252,13 +252,13 @@ void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size,
 	textDesc.m_font = FUN_inline_FontHolder()->m_pFonts[FontHandleTextBox];
 	textDesc.Layer = 6;
 	if (pNameString == 0) {
-		pNameString = g_overlayManager.GetTextString(textDesc, -1);
+		pNameString = gOverlayManager.GetTextString(textDesc, -1);
 	}
 	cTextString** line = &pString[0];
 	int j = 4;
 	do {
 		if (*line == 0) {
-			*line = g_overlayManager.GetTextString(textDesc, -1);
+			*line = gOverlayManager.GetTextString(textDesc, -1);
 		}
 		line++;
 		j--;
@@ -549,7 +549,7 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 	p_consumed = 0;
 	p_copied = 0;
 	int inside = 0;
-	cSpecialCharManager* glyphs = g_overlayManager.pSpecialCharManager;
+	cSpecialCharManager* glyphs = gOverlayManager.pSpecialCharManager;
 	int full = 0;
 
 	for (;;) {

@@ -35,10 +35,10 @@ static const float k_unk0x5303f8 = 1.8f;
 static const float k_unk0x53041c = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x5619f0
-float BottomRowOffset2X = AlphabetGridGap.m_X * 3.0f; // offsets of the second and third button
+float BottomRowOffset1X = AlphabetGridGap.m_X * 3.0f; // offsets of the second and third button
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5619f4
-float BottomRowOffset3X = AlphabetGridGap.m_X * 1.25f;
+float BottomRowOffset2X = AlphabetGridGap.m_X * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
 const sPoint BottomRowSpaceBarSize(0.25f, 1.0f / 24.0f); // size of the first button
@@ -99,17 +99,17 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 	int i;
 	int j;			// also the letters-per-row count below: the original shares one variable
 	for (i = 0; i < 8; i++) {
-		m_NameText[i] = g_overlayManager.GetTextString(desc, -1);
-		m_CursorText[i] = g_overlayManager.GetTextString(desc, -1);
+		m_NameText[i] = gOverlayManager.GetTextString(desc, -1);
+		m_CursorText[i] = gOverlayManager.GetTextString(desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (j = 0; j < 10; j++) {
-			m_Keys[i][j] = g_overlayManager.GetTextString(desc, -1);
+			m_Keys[i][j] = gOverlayManager.GetTextString(desc, -1);
 		}
 	}
 
 	wchar_t* letters;
-	cLocalisationStringsManager* loc = g_overlayManager.pLocalisationManager;
+	cLocalisationStringsManager* loc = gOverlayManager.pLocalisationManager;
 	if (loc->GetString(0xb5, letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
@@ -181,7 +181,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		spriteDesc.OverlayFlags = tOverlayFlagCentred;
 		spriteDesc.Transparency = tAdditiveAlphaOptimised;
 		for (i = 0; i < 3; i++) {
-			cOverlay* sprite = g_overlayManager.GetOverlay(spriteDesc);
+			cOverlay* sprite = gOverlayManager.GetOverlay(spriteDesc);
 			m_Sprites[i] = sprite;
 			sprite->SetTextureRect(*table->FUN_inline_Entry(0xaf + i));
 			m_Sprites[i]->SetLayer(9);
@@ -195,10 +195,10 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		pos.m_Y = pos.m_Y + k_unk0x5303e4;
 		m_Sprites[tNameEntryButtonSpace]->SetPosition(pos);
 		m_Sprites[tNameEntryButtonSpace]->SetSize(BottomRowSpaceBarSize);
-		pos.m_X = pos.m_X + BottomRowOffset2X;
+		pos.m_X = pos.m_X + BottomRowOffset1X;
 		m_Sprites[tNameEntryButtonBackspace]->SetPosition(pos);
 		m_Sprites[tNameEntryButtonBackspace]->SetSize(BottomRowButtonSize);
-		pos.m_X = pos.m_X + BottomRowOffset3X;
+		pos.m_X = pos.m_X + BottomRowOffset2X;
 		m_Sprites[tNameEntryButtonOk]->SetPosition(pos);
 		m_Sprites[tNameEntryButtonOk]->SetSize(BottomRowButtonSize);
 

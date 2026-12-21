@@ -38,7 +38,7 @@
 //
 // The unit starts with dynamic initialisers: each global with a constructor / non-constant
 // initialiser has its own 5-byte jmp thunk (0x4663c0, 0x4663e0, ...) and initialiser (not annotated
-// here, listed next to the global). 0x4663d0 is this unit's DOUBLE_PI copy (0x5714d4).
+// here, listed next to the global). 0x4663d0 is this unit's TWOPI copy (0x5714d4).
 
 // Constants of this unit (.rdata, loaded rather than folded).
 // GLOBAL: LEGORACERS2 0x5327b0
@@ -174,9 +174,9 @@ sCarBuilderEntry::sCarBuilderEntry()
 }
 
 // 0x467420
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x571480
-float g_maxModelSize = g_cbSubtitleX - 0.05f;
+float g_maxCarModelSize = g_cbSubtitleX - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
@@ -232,14 +232,14 @@ const Vector ThreeDCameraTargetOffset(0.0f, 2.0f, 0.0f);
 float CarBuilderAngleStep = g_pi * 0.2f;
 
 // 0x4676d0
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5714ac
-float g_modelTiltAngle = g_pi * 0.1f;
+float g_displayTiltAngle = g_pi * 0.1f;
 
 // 0x467700
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5715f4
-float g_spinSpeed = g_pi * 4.0f;
+float g_modelRotationSpeed = g_pi * 4.0f;
 
 // 0x467730
 // GLOBAL: LEGORACERS2 0x5715d0
@@ -488,7 +488,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		if (i > 1) {
 			id = 0x395;
 		}
-		*text = g_overlayManager.GetTextString(desc, -1);
+		*text = gOverlayManager.GetTextString(desc, -1);
 		(*text)->SetText(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
@@ -500,8 +500,8 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	float width0 = m_Texts[0]->StringWidth;
 	float width2 = m_Texts[2]->StringWidth;
 	size = (g_cbSubtitleX - width2) + width0 * 0.5f;
-	if (size > g_maxModelSize) {
-		size = g_maxModelSize;
+	if (size > g_maxCarModelSize) {
+		size = g_maxCarModelSize;
 	}
 	float lower = width0 + g_unk0x53290c;
 	if (size < lower) {
@@ -513,11 +513,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_Texts[3]->SetPosition(sPoint(g_cbTextShadowOffset + g_cbSubtitleX, g_cbSubtitleY + g_cbTextShadowOffset), -1);
 
 	desc.Scale = 1.0f;
-	m_Counters[0] = g_overlayManager.GetTextString(desc, -1);
+	m_Counters[0] = gOverlayManager.GetTextString(desc, -1);
 	m_Counters[0]->SetPosition(CarBuilderString3DPos, -1);
 	m_Counters[0]->SetLayer(6);
 	m_Counters[0]->SetText(0x61, 2, 0.0f);
-	m_Counters[1] = g_overlayManager.GetTextString(desc, -1);
+	m_Counters[1] = gOverlayManager.GetTextString(desc, -1);
 	m_Counters[1]->SetPosition(CarBuilderStringBricksLeftPos, -1);
 	m_Counters[1]->SetLayer(6);
 	m_Counters[1]->SetScale(g_unk0x532918);

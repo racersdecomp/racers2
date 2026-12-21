@@ -32,12 +32,12 @@ static inline void SetRigFade(cAnimMaster* p_display, float p_value, int p_slot)
 // GLOBAL: LEGORACERS2 0x5331b8
 extern const float g_rigFadeTime = 0.4f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x572b30
-float g_rigFadeRate = 1.0f / g_rigFadeTime;
+float g_rigFadePerSecond = 1.0f / g_rigFadeTime;
 
 // GLOBAL: LEGORACERS2 0x572b58
-float cScriptActor::m_Speed;
+float cScriptActor::m_Speed = 0.0f;
 
 // FUNCTION: LEGORACERS2 0x47c060
 cScriptActor::cScriptActor() : m_pOwner(0), m_Mode(0), m_NameA(), m_FaceTexturesRequired(0), m_NameB()
@@ -173,7 +173,7 @@ void cScriptActor::Update(float p_dt)
 	m_Elapsed = p_dt + m_Elapsed;
 
 	if (m_Elapsed < g_rigFadeTime) {
-		SetRigFade(display, g_rigFadeRate * m_Elapsed, m_Slot);
+		SetRigFade(display, g_rigFadePerSecond * m_Elapsed, m_Slot);
 	} else if (m_Elapsed < m_Duration) {
 		display->StopAnim(m_Slot);
 

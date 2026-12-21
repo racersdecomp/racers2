@@ -21,7 +21,7 @@ const float cWeaponPickup::m_SpawnTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x5339e4
 const float cWeaponPickup::m_WaitTime = 10.0f;
 
-// 0x577078: g_hitAPickup (eventnames.cpp).
+// 0x577078: LRMSG_HitPickup (eventnames.cpp).
 
 // Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
 // strings of the functions before it.
@@ -200,7 +200,7 @@ int cWeaponPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	if (this == other) {
 		other = hit->m_pB->m_pOwner;
 	}
-	other->ProcessMessage(g_hitAPickup, this);
+	other->ProcessMessage(LRMSG_HitPickup, this);
 	return 1;
 }
 

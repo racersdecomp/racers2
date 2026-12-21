@@ -1,7 +1,7 @@
 #include "random.h"
 #include "controller.h"
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x4b9920/0x4b9930, DOUBLE_PI at 0x679e44) and
+// Compiler-generated: the maths.h 2 pi initialiser (0x4b9920/0x4b9930, TWOPI at 0x679e44) and
 // the empty atexit destructor of GetRandomWrapper's static (0x4b9a10).
 
 // FUNCTION: LEGORACERS2 0x4b9940

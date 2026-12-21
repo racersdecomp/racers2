@@ -14,7 +14,7 @@
 #include "occlusion.h"
 #include "camera.h"
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x46d7d0 / 0x46d7e0, DOUBLE_PI at 0x571b98).
+// Compiler-generated: the maths.h 2 pi initialiser (0x46d7d0 / 0x46d7e0, TWOPI at 0x571b98).
 
 
 
@@ -128,7 +128,7 @@ void cWorldSnow::Initialise()
 		desc.Positions[0] = desc.Positions[1] = sPoint(0.0f, 0.0f);
 		desc.Positions[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.Angle = 0.0f;
-		m_Slots[i].m_pSprite = g_overlayManager.GetOverlay(desc);
+		m_Slots[i].m_pSprite = gOverlayManager.GetOverlay(desc);
 		m_Slots[i].m_pSprite->SetVisibility(0);
 		m_Slots[i].m_Active = 0;
 	}

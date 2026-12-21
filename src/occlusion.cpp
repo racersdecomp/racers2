@@ -20,7 +20,7 @@
 // (0x4d6290/0x4d62a0).
 
 // GLOBAL: LEGORACERS2 0x67bafc
-cOcclusionDeterminer* cOcclusionDeterminer::pOcclusionDeter;
+cOcclusionDeterminer* cOcclusionDeterminer::pOcclusionDeter = 0;
 
 // State shared between the member functions and the grid callbacks.
 // GLOBAL: LEGORACERS2 0x67b854
@@ -33,11 +33,11 @@ int gExitCluster;
 int gNumInvisibleGrids;
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67ba68
-int gRayOccluded;
+static int Occluded;
 // GLOBAL: LEGORACERS2 0x67ba70
 float gMaxGridHeight;
 // GLOBAL: LEGORACERS2 0x67bae0
-const Vector* pRayStart;
+static const Vector* pRayPos;
 // GLOBAL: LEGORACERS2 0x67b864
 float* pOcclusionDistance;
 // GLOBAL: LEGORACERS2 0x67b84c
@@ -1253,8 +1253,8 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 {
 	Vector quad[4];
 	if (gpTerrain->GetCornerPoints(p_x, p_y, quad)) {
-		if (RayIntersectCell(quad, pRayStart, &RayDir, pOcclusionDistance, pOcclusionPosition, pOcclusionNormal)) {
-			gRayOccluded = 1;
+		if (RayIntersectCell(quad, pRayPos, &RayDir, pOcclusionDistance, pOcclusionPosition, pOcclusionNormal)) {
+			Occluded = 1;
 			pOcclusionNormal->Normalise();
 			return 0;
 		}
@@ -1267,8 +1267,8 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d6160
 int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_t, Vector& p_out1, Vector& p_out2)
 {
-	gRayOccluded = 0;
-	pRayStart = &p_start;
+	Occluded = 0;
+	pRayPos = &p_start;
 	RayDir.x = p_end.x;
 	RayDir.y = p_end.y;
 	RayDir.z = p_end.z;
@@ -1291,5 +1291,5 @@ int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_
 	Rasterise(ax * scaleX + m_HalfWidth, az * scaleZ + m_HalfHeight,
 		RayDir.x * scaleX, RayDir.z * scaleZ, m_Width, m_Height,
 		ProcessTerrainCell);
-	return gRayOccluded;
+	return Occluded;
 }

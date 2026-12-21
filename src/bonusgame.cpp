@@ -33,7 +33,7 @@
 #include <stdio.h>
 #include "window.h"
 
-// 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5784b0).
+// 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (TWOPI copy at 0x5784b0).
 
 // GLOBAL: LEGORACERS2 0x534558
 const float c_unk0x534558 = 1.0f;
@@ -132,7 +132,7 @@ void cBonusGameManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		sTextStringProps textDesc;
-		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
+		m_pEndString = gOverlayManager.GetTextString(textDesc, -1);
 		sPoint pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(pos, -1);
 		m_pEndString->SetFont(*gTheGameManager.pFontManager->m_pFonts[FontHandleMenuTitle]);

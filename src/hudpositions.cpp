@@ -22,7 +22,7 @@ static float g_halfSafeMargin = (1.0f - g_safeAreaScale) * 0.5f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bb48
-static sPoint g_safeAreaOffset(g_halfSafeMargin, g_halfSafeMargin);
+static sPoint PS2_SCREEN_OFFSET(g_halfSafeMargin, g_halfSafeMargin);
 
 // FUNCTION: LEGORACERS2 0x42d9c0
 void cHUDPositions::InitialiseHUDPositions()

@@ -12,7 +12,7 @@
 #include "gameflow.h"
 #include "soundmanager.h"
 
-// The unit starts with maths.h's DOUBLE_PI initialiser (0x40a870 jmp -> 0x40a880, not annotated),
+// The unit starts with maths.h's TWOPI initialiser (0x40a870 jmp -> 0x40a880, not annotated),
 // followed by compiler-generated initialisers of derived constants and of a static String24
 // ("noname", 0x40a900), not reproduced.
 
@@ -161,8 +161,8 @@ void cGameManager::InitialiseInitRaceData()
 void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	m_PlayerName[p_index] = p_name;
-	if (g_overlayManager.pSpecialCharManager != 0) {
-		static_cast<cLegoSpecialCharManager*>(g_overlayManager.pSpecialCharManager)->SetPlayerName(p_name, p_index);
+	if (gOverlayManager.pSpecialCharManager != 0) {
+		static_cast<cLegoSpecialCharManager*>(gOverlayManager.pSpecialCharManager)->SetPlayerName(p_name, p_index);
 	}
 }
 

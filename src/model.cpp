@@ -16,13 +16,13 @@
 #include <string.h>
 
 // 0x4a7230 (jmp thunk) / 0x4a7240: compiler-generated dynamic initialiser of this unit's copy of
-// maths.h's DOUBLE_PI (0x58a16c, pi at 0x53544c). Not annotated.
+// maths.h's TWOPI (0x58a16c, pi at 0x53544c). Not annotated.
 
 // GLOBAL: LEGORACERS2 0x549bd8
 float cModel::MipScreenSize = 0.2f;
 
 // GLOBAL: LEGORACERS2 0x58a170
-int cModel::NoMipping;
+int cModel::NoMipping = 0;
 
 inline int cModel::IsVisible(float p_radius, const Vector* p_pos) const
 {

@@ -238,9 +238,10 @@ struct sAIQuadCorner : public Vector {
 // SIZE 0xc0
 // VTABLE: LEGORACERS2 0x535dc0
 class cAIQuad : public cObject {
-public:
 	static short BitMapNum; // PS2 cAIQuad::BitMapNum (0x679c44)
 	static short MaterialIndex; // PS2 cAIQuad::MaterialIndex (0x679bc4)
+
+public:
 	cAIQuad(sInitAIQuad* p_desc); // 0x4b57f0
 	virtual ~cAIQuad();           // 0x4b5a50 (deleting destructor 0x4b5860)
 

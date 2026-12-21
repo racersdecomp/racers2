@@ -84,14 +84,14 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sPoint& p_pos, eLobbyDetailsMod
 	cTextString** slot = m_Texts;
 	int i = 12;
 	do {
-		*slot = g_overlayManager.GetTextString(textDesc, -1);
+		*slot = gOverlayManager.GetTextString(textDesc, -1);
 		slot++;
 		i--;
 	} while (i);
 
 	sOverlayProps spriteDesc;
 	spriteDesc.OverlayFlags = tOverlayFlagCentred;
-	m_pSprite = g_overlayManager.GetOverlay(spriteDesc);
+	m_pSprite = gOverlayManager.GetOverlay(spriteDesc);
 	m_pSprite->SetVisibility(0);
 	m_pSprite->SetLayer(8);
 

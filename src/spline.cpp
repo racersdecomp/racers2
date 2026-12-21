@@ -16,7 +16,7 @@
 #include "globalvecs.h"
 
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
-// 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
+// 0x4d0bd0/0x4d0be0 (gMySpline), 0x4d0c00/0x4d0c10 (DefaultOrientation), 0x4d0c60/0x4d0c70 (the
 // model name). The unit ends at 0x4d2c90 with the occlusion unit's 2 pi pair.
 
 // The spline points as the constructor allocates them: new[] of an inline default constructor.
@@ -43,13 +43,13 @@ short cSpline::BitMapNum; // arrow texture
 
 // The initialisers 0x4d0be0 / 0x4d0c10 / 0x4d0c70 follow the factory function.
 // GLOBAL: LEGORACERS2 0x67b710
-cCubicSpline g_splineBasis(3, 1.2f);
+cCubicSpline gMySpline(3, 1.2f);
 
 // GLOBAL: LEGORACERS2 0x67b700
-Quaternion g_splineIdentity = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+Quaternion DefaultOrientation = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 
 // GLOBAL: LEGORACERS2 0x67b7c8
-sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
+sFileName DummyFilename = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
 // STAND-IN (op304): PS2 cSpline::UpdateNormal is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
@@ -89,7 +89,7 @@ cSpline::cSpline(sInitSpline* p_desc)
 		zero.x = 0;
 		zero.y = 0;
 		zero.z = 0;
-		CreateRenderObject(g_splineModelName, &zero, &g_splineIdentity, 1);
+		CreateRenderObject(DummyFilename, &zero, &DefaultOrientation, 1);
 		cModel* model = new cModel;
 		m_pModel = model;
 		MakeModel(model);
@@ -496,7 +496,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	// number of steps per unit of curve parameter
 	const int k_numSteps = 16;
 	const float k_step = 1.0f / (float)k_numSteps; // the static below is initialised at run time from this constant
-	static float step = k_step;
+	static float Stepper = k_step;
 	float total = 0.0f;
 	float s = p_t0;
 	Vector pos; // UNSURE-INIT
@@ -505,7 +505,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	int inRange = 1;
 	if (p_t0 < p_t) {
 		do {
-			s = step + s;
+			s = Stepper + s;
 			if (s > p_t) {
 				inRange = 0;
 				s = p_t;

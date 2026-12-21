@@ -23,7 +23,7 @@ struct sAsyncRead {
 	OVERLAPPED m_overlapped; // 0x1c
 };
 
-// The name's .bss hash bucket must precede DOUBLE_PI's, so renaming this moves data.
+// The name's .bss hash bucket must precede TWOPI's, so renaming this moves data.
 // GLOBAL: LEGORACERS2 0x6e4810
 sAsyncRead g_asyncReadTable[32];
 

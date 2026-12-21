@@ -17,7 +17,7 @@
 #define for if (0) {} else for
 
 // Compilation unit 0x500280 - 0x501b20. 0x500270 (jmp thunk) / 0x500280 is the compiler-generated
-// dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h (not annotated).
+// dynamic initialiser of this unit's copy of TWOPI, from maths.h (not annotated).
 // 0x501ac0 (jmp thunk) / 0x501ad0 is the static initialiser of gRegisterWaterCourse.
 
 // Four floats built as one temporary and copied (the description's colours).

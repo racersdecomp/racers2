@@ -1,5 +1,5 @@
 // One compilation unit (0x508490 - 0x508d70): the collision grid and the contact buffer. It opens
-// with the compiler-generated dynamic initialiser of maths.h's DOUBLE_PI (0x508490 jmp -> 0x5084a0,
+// with the compiler-generated dynamic initialiser of maths.h's TWOPI (0x508490 jmp -> 0x5084a0,
 // this unit's copy at 0x6fdfc8, pi at 0x5375dc), so the unit includes maths.h first.
 #include "maths.h"
 #include "collisiongrid.h"
@@ -17,10 +17,10 @@ cCollisionObject* Statics[0x80];
 const Vector* pRayDir;
 
 // GLOBAL: LEGORACERS2 0x6fd7c0
-int Occluded;
+static int Occluded;
 
 // GLOBAL: LEGORACERS2 0x6fdfc4
-const Vector* pRayPos;
+static const Vector* pRayPos;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
 cCollisionInfo* pCollInfo;

@@ -108,9 +108,9 @@ static const float AIProfiles[8][5] = {
 	{0.6f, 0.9f, 0.8f, 0.8f, 0.8f},
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56f7c8
-static float g_nearCarRangeSq = k_unk0x5320ac * k_unk0x5320ac;
+static float g_nearCarDistanceSq = k_unk0x5320ac * k_unk0x5320ac;
 
 // GLOBAL: LEGORACERS2 0x56f7dc
 static float PickupMaxDotP = (float) cos((float) (g_pi * 0.0055555557f) * 20.0f);
@@ -780,7 +780,7 @@ void cCarAIObject::UpdateDesiredPathOffset()
 		up.y = matrix->Get(4);
 		up.z = matrix->Get(7);
 		for (int i = 0; i < m_NearCount && !found; i++) {
-			if (IsCar(m_Near[i].m_pBody->pOwner) && m_Near[i].m_Dist < g_nearCarRangeSq) {
+			if (IsCar(m_Near[i].m_pBody->pOwner) && m_Near[i].m_Dist < g_nearCarDistanceSq) {
 				Vector toOther = *m_Near[i].m_pBody->GetPos();
 				toOther -= *m_pCar->GetPos();
 				int quadrant = FindQuadrant(right, toOther, up);

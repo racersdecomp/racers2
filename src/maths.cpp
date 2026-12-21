@@ -4,13 +4,13 @@
 
 
 // 0x4a4c60 (jmp thunk) / 0x4a4c70: compiler-generated dynamic initialiser of this unit's copy of
-// DOUBLE_PI (0x578cbc), from maths.h. Not annotated.
+// TWOPI (0x578cbc), from maths.h. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x578cc0
 float g_sineTable[256];
 
 // GLOBAL: LEGORACERS2 0x5790c0
-int g_sineTableReady;
+int g_sineTableReady = 0;
 
 // FUNCTION: LEGORACERS2 0x4a4c80
 float Vector::Normalise()
