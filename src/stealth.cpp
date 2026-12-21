@@ -20,8 +20,10 @@ const float cWeaponStealth::m_FadeDownTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533d5c
 const float cWeaponStealth::m_StealthTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x533d60
-const sStealthKey StealthFadeTable[8] = {
-	{0.5f, 0.0f},
+const float cWeaponStealth::m_FadeUpTime = 0.5f;
+// PS2: file-local, seven keys.
+// GLOBAL: LEGORACERS2 0x533d68
+static const sStealthKey StealthFadeTable[7] = {
 	{0.0f, 0.0f},
 	{0.85f, 0.167f},
 	{0.5f, 0.333f},
@@ -35,7 +37,7 @@ const sStealthKey StealthFadeTable[8] = {
 const float cWeaponStealth::m_FadeDownTimeInv = 1.0f / cWeaponStealth::m_FadeDownTime;
 
 // GLOBAL: LEGORACERS2 0x5766d8
-const float cWeaponStealth::m_FadeUpTimeInv = 1.0f / StealthFadeTable[0].m_value;
+const float cWeaponStealth::m_FadeUpTimeInv = 1.0f / cWeaponStealth::m_FadeUpTime;
 
 // FUNCTION: LEGORACERS2 0x48db50
 cWeaponStealth::cWeaponStealth(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
@@ -137,7 +139,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 		case tStealthFadeUp:
 			m_PhaseTime += p_time;
 			p_time = CalcFadeValue(m_FadeFrom, m_FadeTo, m_PhaseTime * cWeaponStealth::m_FadeUpTimeInv);
-			if (m_PhaseTime > StealthFadeTable[0].m_value) {
+			if (m_PhaseTime > cWeaponStealth::m_FadeUpTime) {
 				p_time = 0;
 				DeactivateWeapon();
 				if (m_pStolenWeapon) {
@@ -159,13 +161,13 @@ int cWeaponStealth::UpdateObject(float p_time)
 			break;
 		case tStealthFadeDown:
 			m_PhaseTime += p_time;
-			if (m_PhaseTime > cWeaponStealth::m_FadeDownTime * StealthFadeTable[m_FadeKey + 1].m_time) {
+			if (m_PhaseTime > cWeaponStealth::m_FadeDownTime * StealthFadeTable[m_FadeKey].m_time) {
 				do {
 					int n = m_FadeKey + 1;
 					m_FadeKey = n;
 					if (n <= 6) {
-						m_FadeFrom = StealthFadeTable[n].m_value;
-						m_FadeTo = StealthFadeTable[n + 1].m_value;
+						m_FadeFrom = StealthFadeTable[n - 1].m_value;
+						m_FadeTo = StealthFadeTable[n].m_value;
 						if (n == 6) {
 							cLegoRacer* owner = m_pOwnerRacer;
 							cCamera* camera = owner->m_pCamera;
@@ -175,15 +177,15 @@ int cWeaponStealth::UpdateObject(float p_time)
 					} else {
 						m_SubState = one;
 						m_PhaseTime = 0;
-						m_FadeTo = StealthFadeTable[7].m_value;
-						m_FadeFrom = StealthFadeTable[7].m_value;
+						m_FadeTo = StealthFadeTable[6].m_value;
+						m_FadeFrom = StealthFadeTable[6].m_value;
 						break;
 					}
-				} while (cWeaponStealth::m_FadeDownTime * StealthFadeTable[m_FadeKey + 1].m_time < m_PhaseTime);
+				} while (cWeaponStealth::m_FadeDownTime * StealthFadeTable[m_FadeKey].m_time < m_PhaseTime);
 			}
 			if (m_FadeKey <= 6) {
-				p_time = (cWeaponStealth::m_FadeDownTimeInv * m_PhaseTime - StealthFadeTable[m_FadeKey].m_time) /
-					(StealthFadeTable[m_FadeKey + 1].m_time - StealthFadeTable[m_FadeKey].m_time);
+				p_time = (cWeaponStealth::m_FadeDownTimeInv * m_PhaseTime - StealthFadeTable[m_FadeKey - 1].m_time) /
+					(StealthFadeTable[m_FadeKey].m_time - StealthFadeTable[m_FadeKey - 1].m_time);
 				m_pOwnerRacer->m_FadeValue = CalcFadeValue(m_FadeFrom, m_FadeTo, p_time);
 			}
 			break;
