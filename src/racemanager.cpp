@@ -89,7 +89,7 @@ cRaceManager::~cRaceManager()
 void cRaceManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sInitStartOfRace desc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start of Race Manager"), &String24(g_emptyName)));
+	sInitStartOfRace desc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start of Race Manager"), &String24("")));
 	m_pStartOfRace = new cStartOfRace(&desc);
 	m_pStartOfRace->InitialiseObject();
 	cObjectControl& flags = m_pStartOfRace->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified

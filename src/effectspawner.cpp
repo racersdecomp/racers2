@@ -90,7 +90,7 @@ void cExplosionManager::Initialise()
 
 	RockMapped = 0;
 	if (pElements == 0) {
-		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_emptyName)),
+		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24("")),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2", 0, 0, 0);

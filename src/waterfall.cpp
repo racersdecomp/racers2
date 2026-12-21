@@ -762,7 +762,7 @@ void cSteamPoint::InitialiseObject()
 		*particle = 0;
 	}
 
-	String24 empty(g_emptyName);
+	String24 empty("");
 	if (!(m_Desc.m_Target == empty)) {
 		cObject* object = cObject::GetcObject(m_Desc.m_Target, 1, 0);
 		m_pAttached = object->pPhysicsObject;

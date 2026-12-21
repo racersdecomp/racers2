@@ -51,7 +51,6 @@ vzCylinderV 0x54baa4  # Vertex and index tables for the shapes drawn by the visu
 vzCylinderI 0x54baa8
 vzSphereV 0x54babc
 vzSphereI 0x54bac0
-g_emptyName 0x553888 [4]
 gTheGameManager 0x5543f8
 NiceBlueColour 0x561238
 NiceRedColour 0x561714

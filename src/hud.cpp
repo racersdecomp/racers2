@@ -156,7 +156,7 @@ void cHUD::InitialiseObject()
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
 		// the two names are explicit temporaries, left to right inside the nested header
 		sInitGeneralMobile desc(
-			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_emptyName)),
+			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24("")),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
 		desc.State.SetAIData(tAIDataIgnored); // PS2: AIData = 1, a bitfield store into the built head
@@ -2070,7 +2070,7 @@ void cHUDManager::InitialiseObject()
 		CalcMapParameters();
 	}
 
-	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 	sInitHUD desc(head, this);
 	if (gpRaceData->GameType == tGameTypeSplitScreen) {
 		NumHUDs = 2;

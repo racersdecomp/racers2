@@ -20,7 +20,7 @@ struct sLightningMaterial {
 
 // Description of a lightning object, 0x70 bytes; cLightning keeps a copy.
 struct sInitLightning : public sInitCObject {
-	sInitLightning() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+	sInitLightning() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")) {}
 
 	Vector m_Start;            // 0x34
 	Vector m_End;              // 0x40

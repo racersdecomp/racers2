@@ -45,19 +45,19 @@ const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sInitSpinner MyInitSpinnerCO = sInitSpinner(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitSpinner MyInitSpinnerCO = sInitSpinner(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sInitGeneralMobile MyInitDrillTipGM = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitGeneralMobile MyInitDrillTipGM = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	"game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", 0, 0, 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");

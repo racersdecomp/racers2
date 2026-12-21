@@ -21,7 +21,7 @@ struct sGuardPad {
 
 // GLOBAL: LEGORACERS2 0x56cdb8
 sInitSkeleton BergInitSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0), 1000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		"game data\\animation\\theberg\\theberg.md2", 1),

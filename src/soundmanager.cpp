@@ -665,11 +665,11 @@ void cSoundVoice::Reset()
 	m_pOwner = NULL;
 	m_Flags = 0;
 	{
-		String24 name(g_emptyName);
+		String24 name("");
 		m_OwnerName = name;
 	}
 	{
-		String24 name(g_emptyName);
+		String24 name("");
 		m_Name = name;
 	}
 	m_Pan = m_Volume = m_Pitch = 1.0f;
@@ -972,7 +972,7 @@ void cSoundSample::Reset()
 {
 	m_InUse = 0;
 	m_RefCount = 0;
-	m_Name.SetName(g_emptyName);
+	m_Name.SetName("");
 	m_DataSize = 0;
 	m_pData = 0;
 	m_pBuffer = 0;
@@ -1219,7 +1219,7 @@ void cSoundUnk0x34::Reset()
 {
 	m_Active = 0;
 	m_Paused = 0;
-	String24 name(g_emptyName);
+	String24 name("");
 	m_pObject = 0;
 	m_Name = name;
 	m_Reverb = 0;

@@ -44,7 +44,7 @@ struct sRainSplash {
 // cWorldRain constructor parameter).
 // SIZE 0x38
 struct sInitRain : public sInitCObject {
-	sInitRain() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+	sInitRain() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")) {}
 
 	int m_numDrops; // 0x34
 };

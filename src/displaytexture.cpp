@@ -1396,7 +1396,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 // FUNCTION: LEGORACERS2 0x4dabe0
 int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 {
-	char buffer[260] = { g_emptyName[0] };
+	char buffer[260] = "";
 	char* out = buffer;
 	char* found = strstr(p_haystack, p_needle);
 	if (found) {

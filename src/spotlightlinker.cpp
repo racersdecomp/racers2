@@ -4,7 +4,7 @@
 
 // FUNCTION: LEGORACERS2 0x501b40
 cSpotLightLinker::cSpotLightLinker(sInitSpotLightLinker* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_LightName(g_emptyName), m_Speed(p_desc->m_Speed), m_Distance(0), m_StartPercent(p_desc->m_StartPercent), m_Flags(0)
+	: cObject(tGeneral, p_desc, 0), m_LightName(""), m_Speed(p_desc->m_Speed), m_Distance(0), m_StartPercent(p_desc->m_StartPercent), m_Flags(0)
 {
 }
 
@@ -13,7 +13,7 @@ void cSpotLightLinker::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	m_LightName = ((sInitSpotLightLinker*) pDesc)->m_LightName;
-	String24 empty(g_emptyName);
+	String24 empty("");
 	if (m_LightName == empty) {
 		m_Flags |= 0x80;
 	}

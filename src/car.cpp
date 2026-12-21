@@ -44,7 +44,7 @@ inline cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		place.InitAtomPhys.Pos.z += desc->m_Body.InitAtomPhys.Pos.z;
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sInitGeneralMobile head(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0);
+		sInitGeneralMobile head(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")), place, model, 0, 0, 0);
 		sInitWheel d(head, Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 		if (i < 2) {
 			d.m_ControlFactors.x = 1.0f;

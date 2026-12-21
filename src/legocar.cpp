@@ -109,7 +109,7 @@ void cLegoCar::InitialiseObject()
 {
 	int created = 0;
 	static sInitWheel WheelIniter(sInitGeneralMobile(
-		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		gLegoWheelModelFileNames[0]
@@ -200,7 +200,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_brickManager)
-		sInitCarBrickManager bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_pBricks, this);
+		sInitCarBrickManager bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")), m_pBricks, this);
 		m_pBrickManager = new cCarBrickManager(&bricksDesc);
 		m_pBrickManager->GetControl().SetNoAutoDelete(1);
 		// sounds
@@ -835,7 +835,7 @@ int cLegoCar::UpdatePhysics()
 // The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
 // The flags are an argument and the names are in the init list: both affect inlining and evaluation order.
 struct sLcDefaultHeader : public sInitCObject {
-	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
+	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24("")) {}
 };
 
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local

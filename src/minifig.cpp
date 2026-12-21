@@ -56,7 +56,7 @@ const float g_unk0x531b3c = 1.75f;
 
 // FUNCTION: LEGORACERS2 0x44e420
 sInitLegoMiniFig::sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
-	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 	  m_pRacer(p_a), m_Mode(p_b), m_HeadID(p_c), m_FaceID(0), m_TorsoID(p_d), m_LegsID(p_e), m_SkeletonName(p_name)
 {
 }
@@ -65,7 +65,7 @@ sInitLegoMiniFig::sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, i
 // from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
 sInitSkeleton MyInitSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\characters\\bodies\\models\\minifig body.md2", 1),
@@ -73,14 +73,14 @@ sInitSkeleton MyInitSkel = sInitSkeleton(
 	"game data\\characters\\bodies\\models\\minifig body.skn");
 
 // GLOBAL: LEGORACERS2 0x56f530
-sInitGeneralMobile MyInitHeadGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24(g_emptyName)),
+sInitGeneralMobile MyInitHeadGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24("")),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	"game data\\characters\\heads\\models\\alexis.md2", 1, 0, 0);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sInitSkeleton MyMartianSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\aliens\\alien bodies\\models\\alien body.md2", 1),
@@ -89,7 +89,7 @@ sInitSkeleton MyMartianSkel = sInitSkeleton(
 
 // GLOBAL: LEGORACERS2 0x56f218
 sInitSkeleton MyRamaSkel = sInitSkeleton(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		"game data\\ramas\\rama bodies\\models\\rama body.md2", 1),

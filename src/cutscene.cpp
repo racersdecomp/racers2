@@ -45,7 +45,7 @@ struct sGuardPad {
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(""));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -120,8 +120,8 @@ void cEventList::InitialiseObject()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?init@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
-		static sInitSplineLinker init(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
-										String24(g_emptyName), String24(g_emptyName));
+		static sInitSplineLinker init(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24("")),
+										String24(""), String24(""));
 
 		int i;
 		for (i = 0; i < 2; i++) {

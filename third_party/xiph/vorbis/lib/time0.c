@@ -21,23 +21,18 @@
 #include "registry.h"
 #include "misc.h"
 
-/* The empty string returned below is the game's shared empty name buffer
-   (g_emptyName, defined in src/carbuilder.cpp; original address 0x553888).
-   It has C linkage so this C code and the C++ game code name one object. */
-extern char g_emptyName[];
-
 static void time0_pack (vorbis_info_time *i,oggpack_buffer *opb){
 }
 static vorbis_info_time *time0_unpack (vorbis_info *vi,oggpack_buffer *opb){
-  return g_emptyName;
+  return("");
 
 }
 static vorbis_info_time *time0_copy_info (vorbis_info_time *vi){
-  return g_emptyName;
+  return("");
 }
 static vorbis_look_time *time0_look (vorbis_dsp_state *vd,vorbis_info_mode *mi,
                               vorbis_info_time *i){
-  return g_emptyName;
+  return("");
 }
 static void time0_free_info(vorbis_info_time *i){
 }

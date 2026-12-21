@@ -18,7 +18,7 @@
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(g_emptyName))
+#define OVERLAY_MANAGER_DESC &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(""))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager gOverlayManager(OVERLAY_MANAGER_DESC);
