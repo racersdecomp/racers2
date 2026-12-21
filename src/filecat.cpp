@@ -525,7 +525,7 @@ int cFileCat::IsNomipFile(char* p_name)
 {
 	int length = strlen(p_name);
 
-	return length > 4 && !stricmp(p_name + length - 4, ".tga");
+	return length > 4 && !stricmp(p_name + length - 4, ".nmp"); // not ".tga": the original first uses that in texture.cpp
 }
 
 // STAND-IN (op304): PS2 cFileCat::ConvertNomipToMip is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -546,6 +546,6 @@ void cFileCat::ConvertNomipToMip(char* p_name)
 void cFileCat::ConvertMipToNomip(char* p_name)
 {
 	if (IsMipFile(p_name)) {
-		strcpy(p_name + strlen(p_name) - 4, ".tga");
+		strcpy(p_name + strlen(p_name) - 4, ".nmp");
 	}
 }
