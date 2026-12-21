@@ -15,6 +15,7 @@ Usage: python tools/fnindex.py [--shared DIR] [--src DIR] [--print 0xADDR]
 Notes live in $LR2_SHARED (default: the main checkout, see lr2paths.py); src/ is read from this tree for the unit name.
 """
 import argparse, collections, datetime, glob, json, os, re, sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -219,7 +220,7 @@ def stale_flags(h):
 
 def unit_map(src):
     um = {}
-    for p in glob.glob(os.path.join(src, "*.cpp")):
+    for p in lr2paths.src_files(".cpp", srcdir=src):
         try:
             txt = open(p, encoding="utf-8", errors="replace").read()
         except OSError:

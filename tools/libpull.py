@@ -11,7 +11,7 @@ each library in turn walks that list front to back (BFS): an entry still undefin
 the defining member, whose own undefined externals are appended. This reproduced the real link order of a two-library
 link (strmbase lib, then engine lib) exactly.
 
-Defaults: objects up to and including app.cpp.obj on the command line, then a library of the next seven strmbase
+Defaults: objects up to and including Load_World.cpp.obj on the command line, then a library of the next seven strmbase
 objects (renbase .. mtype), then one library with everything else (engine + the rest of strmbase + Xiph). The objects
 and their order come from build/CMakeFiles/lr2.dir/objects1.rsp; symbol tables (dumpbin /symbols) are cached in
 build/libpull_syms/.
@@ -24,6 +24,7 @@ import difflib
 import os
 import re
 import subprocess
+import lr2paths
 
 RX = re.compile(r'^[0-9A-F]{3,} ([0-9A-F]{8}) (SECT[0-9A-F]+|UNDEF|ABS)\s.*External\s+\| (\S+)')
 
@@ -57,7 +58,7 @@ def symbols(build, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', default='build')
-    ap.add_argument('--cmd', default='app.cpp.obj', help='last command-line object')
+    ap.add_argument('--cmd', default='Load_World.cpp.obj', help='last command-line object')
     ap.add_argument('--lib', action='append', help='first object of each library (default: renbase, name)')
     ap.add_argument('--why', action='store_true')
     ap.add_argument('--diff', action='store_true')
@@ -68,7 +69,7 @@ def main():
     for p, n in zip(paths, names):
         D[n], U[n] = symbols(a.build, p)
     ncmd = names.index(a.cmd) + 1
-    firsts = a.lib or ['renbase.cpp.obj', 'name.cpp.obj']
+    firsts = a.lib or ['renbase.cpp.obj', 'Misc.cpp.obj']
     cuts = [names.index(f) for f in firsts[1:]] + [len(names)]
     libs, s = [], ncmd
     for c in cuts:

@@ -36,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import lr2paths
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -147,7 +148,7 @@ def main():
     for h in a.header:
         hp = os.path.join(a.src, h)
         if not os.path.exists(hp):
-            hp = os.path.join(ROOT, "src", h)
+            hp = lr2paths.srcfile(h)
         inc = '#include "%s"' % h
         if inc not in text:
             sys.exit("no %s in the unit" % inc)

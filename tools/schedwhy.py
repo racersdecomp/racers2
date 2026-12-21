@@ -84,6 +84,7 @@ import difflib
 import os
 import re
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -1839,7 +1840,7 @@ def analyse(addr, verbose=False, quiet=False):
         return res
     if not unit:
         return [(c['n'] + 1, 'UNMAPPED', 'unit file not found') for c in sch]
-    upath = os.path.join(fd.ROOT, 'src', unit) if not os.path.isabs(unit) else unit
+    upath = lr2paths.srcfile(unit) if not os.path.isabs(unit) else unit
     m = sl.measure(upath, '0x%x' % addr)
     wins = m['wins']
     base = brace_line(upath, addr)       # c2's line numbers count from the function's opening brace (= 1)

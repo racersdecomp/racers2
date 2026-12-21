@@ -175,7 +175,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `diffsites.py` - split every non-exact function's diff into SITES and classify each site.
 - `exefresh.py` - is `build/LEGORacers2.exe` built from the sources now in this tree?
 - `localstatics.py` - static-symbol references of our functions, read from the object files.
-- `lr2paths.py` - machine-independent locations of the shared (non-git) material.
+- `lr2paths.py` - machine-independent locations of the shared (non-git) material; source files and objects by base name (`srcfile`, `src_files`, `objfile`, `unit_of_obj`; `lr2paths.py rel NAME` in the shell).
 - `mkres.py` - copy the resources of the installed original exe into a Win32 `.res` for our link.
 - `objscore.py` - thin shim (one week): `fscore.py --obj` scores functions of an EXISTING object file.
 - `pbuild.py` - compile a configured NMake build dir's objects in parallel through the machine-wide object cache, then let `cmake --build` link.
@@ -375,7 +375,8 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `g10_tables.tsv`
 - `g10watch.txt` - G10 watch list.
 - `ilcorpus_map.json` - data for `ilcorpus.py`.
-- `link_order.txt` - unit link order (see `linkorder.py`).
+- `filenames.tsv` - source names before 2026-12-21 -> path now (read by `lr2paths.py`).
+- `link_order.txt` - unit link order, paths below `src/` (see `linkorder.py`).
 - `lint_baseline.txt` - lint gate baseline.
 - `orig_sizes.csv` - original function sizes for reccmp.
 - `reccmp_const_imm.txt` - reccmp false-drop waivers.

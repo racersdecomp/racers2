@@ -7,7 +7,7 @@ prints this table after its precheck so the coordinator sees their state per lan
   python tools/g10watch.py                       build/precheck_cur.json (or build/reccmp.json) vs integration's cache
   python tools/g10watch.py BASE.json CUR.json
 """
-import json
+import re, json
 import os
 import subprocess
 import sys
@@ -20,7 +20,7 @@ def watchlist(path=LIST):
     rows = []
     try:
         for ln in open(path):
-            p = ln.split(None, 2)
+            p = re.split(r'\t| {2,}', ln.strip(), maxsplit=2)
             if p and not p[0].startswith('#'):
                 rows.append((p[0].lower(), p[1] if len(p) > 1 else '', p[2].strip() if len(p) > 2 else ''))
     except OSError:

@@ -66,7 +66,7 @@ def main():
             if m:
                 ps2[int(m.group(1), 16)] = m.group(3).strip()
     ann = {}
-    for f in glob.glob(os.path.join(ROOT, 'src', '*.cpp')) + glob.glob(os.path.join(ROOT, 'src', '*.h')):
+    for f in lr2paths.src_files('.cpp') + lr2paths.src_files('.h'):
         L = open(f, errors='replace').read().split('\n')
         for i, l in enumerate(L):
             m = re.search(r'//\s*GLOBAL:\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)', l)

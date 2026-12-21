@@ -34,6 +34,7 @@ import os
 import re
 import sys
 import time
+import lr2paths
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -67,7 +68,7 @@ def scores():
 
 
 def pick(unit, k, sc):
-    text = open(os.path.join(ROOT, 'src', unit), errors='replace').read()
+    text = open(lr2paths.srcfile(unit), errors='replace').read()
     addrs = [int(m, 16) for m in ANN.findall(text)]
     full = [a for a in addrs if sc.get(a) == 1.0]
     held = [a for a in addrs if sc.get(a) is not None and sc.get(a) < 1.0]
@@ -82,7 +83,7 @@ def base_set(unit, text=None):
     """the unit's base capture in HERE/sets/corpus/<unit>; recaptured when src/<unit> changed since (src.sha1)"""
     base = os.path.join(HERE, 'sets', 'corpus', unit)
     if text is None:
-        text = open(os.path.join(ROOT, 'src', unit), newline='', errors='replace').read()
+        text = open(lr2paths.srcfile(unit), newline='', errors='replace').read()
     h = hashlib.sha1(text.encode('utf-8', 'replace')).hexdigest()
     stamp = os.path.join(base, 'src.sha1')
     M._init()
@@ -118,7 +119,7 @@ def build(a):
         if a.budget and time.time() - t00 > a.budget:
             print('BUDGET reached: rerun to continue')
             break
-        path = os.path.join(ROOT, 'src', unit)
+        path = lr2paths.srcfile(unit)
         text = open(path, newline='', errors='replace').read()
         fns = [f for f in pick(unit, a.per_unit, sc) if (unit, '0x%x' % f) not in donefn]
         if not fns:
@@ -487,7 +488,7 @@ def show(a):
     """recompute one corpus row: corpus.py show UNIT 0xADDR KIND [N]  (the N-th variant of KIND)"""
     unit, addr, kind = a.args[0], int(a.args[1], 16), a.args[2]
     n = int(a.args[3]) if len(a.args) > 3 else 0
-    path = os.path.join(ROOT, 'src', unit)
+    path = lr2paths.srcfile(unit)
     text = open(path, newline='', errors='replace').read()
     allv = G.all_vars(path, addr, None, file_text=text)
     vs = [v for v in allv if v.kind == kind]

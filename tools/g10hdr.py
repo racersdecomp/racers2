@@ -30,6 +30,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,14 +50,14 @@ def git(*a):
     return lr2common.git(*a, cwd=ROOT, check=False)
 def changed_headers(base):
     out = git('diff', '--name-only', base, '--', 'src')
-    return [os.path.basename(p) for p in out.split() if p.endswith(('.h', '.inl'))]
+    return [os.path.basename(p) for p in out.splitlines() if p.endswith(('.h', '.inl'))]
 
 
 def affected_units(headers):
     inc = {}
-    for f in os.listdir(SRC):
+    for f in lr2paths.src_names():
         if f.endswith(('.h', '.inl', '.cpp')):
-            inc[f] = set(os.path.basename(x) for x in INC.findall(g.read(os.path.join(SRC, f))))
+            inc[f] = set(os.path.basename(x) for x in INC.findall(g.read(lr2paths.srcfile(f))))
     hit = set(headers)
     grow = True
     while grow:
@@ -152,7 +153,7 @@ def main():
     g.in_slot()
     base = {}
     for h in hdrs:
-        t = subprocess.run(['git', 'show', '%s:src/%s' % (a.base, h)], cwd=ROOT, capture_output=True, text=True,
+        t = subprocess.run(['git', 'show', lr2paths.src_rev(a.base, h)], cwd=ROOT, capture_output=True, text=True,
                            errors='replace')
         base[h] = t.stdout.replace('\r\n', '\n') if t.returncode == 0 else ''   # new header: empty at base
     cur = {'__all_headers__': ''}
@@ -165,7 +166,7 @@ def main():
         """the unit as it is at the base revision (its call sites may follow the header change, e.g. a rename)."""
         d = os.path.join(work, 'base-' + u.replace('.cpp', ''))
         os.makedirs(d, exist_ok=True)
-        t = subprocess.run(['git', 'show', '%s:src/%s' % (a.base, u)], cwd=ROOT, capture_output=True, text=True,
+        t = subprocess.run(['git', 'show', lr2paths.src_rev(a.base, u)], cwd=ROOT, capture_output=True, text=True,
                            errors='replace')
         if t.returncode:
             raise RuntimeError('no %s at %s' % (u, a.base))

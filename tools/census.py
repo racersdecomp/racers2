@@ -23,6 +23,7 @@ tools (shapeclass ~1.5 min for all rows, seconds when few units changed; zeroweb
 with --full, else a stale cache entry is reused and marked stale. --fast = never run anything, cache only (postship).
 """
 import argparse, hashlib, json, os, re, subprocess, sys, time
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -115,7 +116,7 @@ def gather(rows, full, fast, no_run):
             fn, todo = {}, []
             tv = sha(os.path.join(HERE, script))[:8] + sha(os.path.join(HERE, 'regtriage.py'))[:8]
             for r in rows:
-                h = sha(os.path.join(ROOT, 'src', r['unit'])) + ':%s:%s' % (r['score'], tv)
+                h = sha(lr2paths.srcfile(r['unit'])) + ':%s:%s' % (r['score'], tv)
                 if r['addr'] in old and old[r['addr']][0] == h:
                     fn[r['addr']] = old[r['addr']]
                 else:

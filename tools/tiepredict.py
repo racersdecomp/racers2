@@ -52,6 +52,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
@@ -177,7 +178,7 @@ def resolve_unit(unit):
     to reach cl.exe and come back as an unexplained "compile failed under the logger")."""
     m = re.match(r'^(.*):(0x[0-9a-fA-F]+)$', unit)
     unit, addr = (m.group(1), m.group(2)) if m else (unit, None)
-    for p in (unit, os.path.join(ROOT, unit), os.path.join(ROOT, 'src', unit), os.path.join(ROOT, 'src', unit + '.cpp')):
+    for p in (unit, os.path.join(ROOT, unit), lr2paths.srcfile(unit), lr2paths.srcfile(unit + '.cpp')):
         if os.path.isfile(p):
             return os.path.abspath(p), addr
     sys.exit('no such unit: %s (looked in . , %s and its src/)' % (unit, ROOT))

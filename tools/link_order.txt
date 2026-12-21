@@ -1,282 +1,282 @@
 # Original link order of src/ (tools/linkorder.py; read by CMakeLists.txt). Regenerate after adding a unit.
-carbuilder.cpp
-unk403430.cpp
-carbuildercollision.cpp
-unk403790.cpp
-carbuilderbrick.cpp
-carbuilderwheel.cpp
-uniquebricks.cpp
-uniquebrickmodels.cpp
-battlemanager.cpp
-attractmode.cpp
-gamemgr.cpp
-gamemanager.cpp
-pausescreen.cpp
-racemanager.cpp
-startlights.cpp
-gameprogress.cpp
-gfmenuc.cpp
-controlconfig.cpp
-menulist.cpp
-cheatinput.cpp
-tipbox.cpp
-menuitems.cpp
-frontend.cpp
-textpair.cpp
-mousecursor.cpp
-nameentry.cpp
-menuunk530460.cpp
-menuunk530498.cpp
-backdrop.cpp
-gameflow.cpp
-inputstate.cpp
-hudmodelselect.cpp
-hudiconselect.cpp
-fontset.cpp
-mapmarker.cpp
-hudpositions.cpp
-hud.cpp
-glyphtable.cpp
-unk433790.cpp
-unk4337b0.cpp
-hudgraphics.cpp
-textbox.cpp
-awarddisplay.cpp
-bonusvortex.cpp
-foyer.cpp
-goldenbrick.cpp
-foyerhotspot.cpp
-minifigfactory.cpp
-flare.cpp
-impactsounds.cpp
-reverb.cpp
-bergai.cpp
-legobrick.cpp
-legocar.cpp
-mech.cpp
-unk447190.cpp
-aisupervisor.cpp
-legoterrain.cpp
-legowheel.cpp
-unk44ca50.cpp
-chardb.cpp
-minifig.cpp
-thepits.cpp
-thrustermobile.cpp
-skelmobile.cpp
-aicontroller.cpp
-bonusai.cpp
-carai.cpp
-mechai.cpp
-cinematiccamera.cpp
-cinematicmanager.cpp
-cinecontroller.cpp
-cineslot.cpp
-cinespline.cpp
-textparse.cpp
-materialfx.cpp
-screenprinter.cpp
-voiceplayer.cpp
-unk4604a0.cpp
-scrollingmenu.cpp
-unk463b20.cpp
-unk463b40.cpp
-unk463b60.cpp
-unk4654c0.cpp
-unk4658d0.cpp
-carbuilderscreen.cpp
-carbrickdisplay.cpp
-clouds.cpp
-worldrain.cpp
-worldsnow.cpp
-sunflare.cpp
-boulderspitter.cpp
-unk0x684.cpp
-smokeparticles.cpp
-dustpuffs.cpp
-effectsmanager.cpp
-fxclients.cpp
-effectspawner.cpp
-firework.cpp
-rageflame.cpp
-flarelist.cpp
-geyser.cpp
-laser.cpp
-fade.cpp
-secondaryfxmanager.cpp
-shootingstars.cpp
-skidmark.cpp
-starfx.cpp
-wave.cpp
-windfx.cpp
-sharedchars.cpp
-camerarig.cpp
-eventkeywords.cpp
-eventlist.cpp
-unk5331f0.cpp
-scripttrigger.cpp
-cutscene.cpp
-event.cpp
-pickup.cpp
-bloodhound.cpp
-corkscrew.cpp
-icecrystal.cpp
-tornado.cpp
-oilslick.cpp
-weaponpickup.cpp
-shockwave.cpp
-slizerdisk.cpp
-stealth.cpp
-tbweapon.cpp
-pickupmanager.cpp
-eventnames.cpp
-legostomper.cpp
-gamenet.cpp
-chatbox.cpp
-bonusdino.cpp
-bonusarctic.cpp
-bonuspickup.cpp
-bonusgame.cpp
-bonusxalax.cpp
-bonusmars.cpp
-bonuspeople.cpp
-movierenderer.cpp
-movieplayer.cpp
-factoryrefs.cpp
-ensureobjectslinked.cpp
-debughelper.cpp
-fpucontrol.cpp
-enginelinking.cpp
-app.cpp
-name.cpp
-filecat.cpp
-objectlist.cpp
-generalstatic.cpp
-memmanager.cpp
-file.cpp
-maths.cpp
-mobilebody.cpp
-model.cpp
-modelinstance.cpp
-objectrender.cpp
-debug.cpp
-display.cpp
-inputtail.cpp
-soundmanager.cpp
-netsession.cpp
-timer.cpp
-overlay.cpp
-window.cpp
-aitrack.cpp
-localisation.cpp
-controller.cpp
-controlpoll.cpp
-unk679e34.cpp
-random.cpp
-camera.cpp
-screenshot.cpp
-pausemode.cpp
-checkpoint.cpp
-generalmobile.cpp
-objectfactory.cpp
-particlepool.cpp
-rendergroupcache.cpp
-lightdata.cpp
-texture.cpp
-laptimes.cpp
-unk53648c.cpp
-skeleton.cpp
-patch.cpp
-winmain.cpp
-font.cpp
-terrainquery.cpp
-specialglyphs.cpp
-animmaster.cpp
-shadowvolume.cpp
-car.cpp
-terrain2.cpp
-wheel.cpp
-constraint.cpp
-constraintend.cpp
-waterfall.cpp
-spline.cpp
-occlusion.cpp
-splineskeleton.cpp
-splinelinker.cpp
-spinner.cpp
-collisionbody.cpp
-displaytexture.cpp
-displayrender.cpp
-renderstate.cpp
-unk4e6390.cpp
-layermanager.cpp
-collisionupdate.cpp
-enginefactoryrefs.cpp
-profile.cpp
-platform.cpp
-surfacemanager.cpp
-blendvertices.cpp
-visualise.cpp
-skybox.cpp
-d3dbuffer.cpp
-unk4ea420.cpp
-terrainrender.cpp
-mouse.cpp
-keyboard.cpp
-joystick.cpp
-hwnd.cpp
-soundcommentary.cpp
-cdaudio.cpp
-sound3d.cpp
-soundstereo.cpp
-soundmono.cpp
-objectaccess.cpp
-wavstream.cpp
-commentaryplayer.cpp
-network.cpp
-globalvecs.cpp
-mmtimer.cpp
-collision.cpp
-placement.cpp
-collisionworld.cpp
-image.cpp
-unk5370a4.cpp
-skelbone.cpp
-unk4f6300.cpp
-anmcache.cpp
-animtrack.cpp
-unk4f6dd0.cpp
-watersheet.cpp
-gridtrace.cpp
-physglobals.cpp
-hullgeom.cpp
-hullnodelist.cpp
-hullnode.cpp
-hullpack.cpp
-hullinst.cpp
-hullmesh.cpp
-broadphaseitem.cpp
-unk4fb7d0.cpp
-spriteclip.cpp
-forcespring.cpp
-contactresponse.cpp
-lightning.cpp
-sea.cpp
-soundfactory.cpp
-light.cpp
-watercourse.cpp
-spotlightlinker.cpp
-vizshapes.cpp
-oggutil.cpp
-unk5052c0.cpp
-obb.cpp
-ptrlist.cpp
-sclist32.cpp
-collisiongrid.cpp
-hulllist.cpp
-sphere.cpp
-hullcells.cpp
-hullquery.cpp
-hulltriangle.cpp
-bezier.cpp
+Game Code/Bricks/Brick Builder.cpp
+Game Code/Bricks/Brick Catalogue.cpp
+Game Code/Bricks/Brick Collision.cpp
+Game Code/Bricks/Brick Modifier.cpp
+Game Code/Bricks/Lego Bricks.cpp
+Game Code/Bricks/LegoBrick Utils.cpp
+Game Code/Bricks/Unique Blocks.cpp
+Game Code/Bricks/Unique Modifier.cpp
+Game Code/Game Control/Battle Control.cpp
+Game Code/Game Control/Demo Mode.cpp
+Game Code/Game Control/Game Control.cpp
+Game Code/Game Control/Game Data.cpp
+Game Code/Game Control/Pause Mode.cpp
+Game Code/Game Control/Race Control.cpp
+Game Code/Game Control/Race Start.cpp
+Game Code/Game Control/Story Control.cpp
+Game Code/Front End/Circular Thing.cpp
+Game Code/Front End/Controller Config.cpp
+Game Code/Front End/League Tracks.cpp
+Game Code/Front End/Lego Cheats.cpp
+Game Code/Front End/Menu Box.cpp
+Game Code/Front End/Menu Items.cpp
+Game Code/Front End/Menu.cpp
+Game Code/Front End/Message Box.cpp
+Game Code/Front End/Mouse Control.cpp
+Game Code/Front End/Name Entry.cpp
+Game Code/Front End/Network menu.cpp
+Game Code/Front End/Post Race.cpp
+Game Code/Front End/Secondaries Background.cpp
+Game Code/Front End/Secondaries.cpp
+Game Code/Front End/Secondary Controls.cpp
+Game Code/Front End/Select Car.cpp
+Game Code/Front End/Select Racer.cpp
+Game Code/Overlay/Font.cpp
+Game Code/Overlay/HUD Map.cpp
+Game Code/Overlay/HUD Positions.cpp
+Game Code/Overlay/hud.cpp
+Game Code/Overlay/Lego Special Chars.cpp
+Game Code/Overlay/Loading Bar.cpp
+Game Code/Overlay/Loading Screens.cpp
+Game Code/Overlay/Overlay Textures.cpp
+Game Code/Overlay/Text Box.cpp
+Game Code/Foyer/Award Display.cpp
+Game Code/Foyer/Bonus Vortex.cpp
+Game Code/Foyer/foyer.cpp
+Game Code/Foyer/Golden Brick.cpp
+Game Code/Foyer/Hotspots.cpp
+Game Code/Game Objects/CDF MiniFigs.cpp
+Game Code/Game Objects/cFlare.cpp
+Game Code/Game Objects/Collision SFX Holder.cpp
+Game Code/Game Objects/cReverbArea.cpp
+Game Code/Game Objects/Lego Berg Racer.cpp
+Game Code/Game Objects/Lego Car Bricks.cpp
+Game Code/Game Objects/Lego Car.cpp
+Game Code/Game Objects/Lego Mech Racer.cpp
+Game Code/Game Objects/Lego Normal Racer.cpp
+Game Code/Game Objects/Lego Racer.cpp
+Game Code/Game Objects/Lego Terrain.cpp
+Game Code/Game Objects/Lego Wheel.cpp
+Game Code/Game Objects/MagnaTrack.cpp
+Game Code/Game Objects/Minifig Bodyparts.cpp
+Game Code/Game Objects/Minifigs.cpp
+Game Code/Game Objects/The Pits.cpp
+Game Code/Game Objects/Thruster Mobile.cpp
+Game Code/Game Objects/Walker Skeleton.cpp
+Game Code/AI/Berg AI.cpp
+Game Code/AI/Bonusgame AI.cpp
+Game Code/AI/Car AI.cpp
+Game Code/AI/Mech AI.cpp
+Game Code/Cinematics/CinematicCamera.cpp
+Game Code/Cinematics/CinematicDirector.cpp
+Game Code/Cinematics/CinematicGameInterfaceLR2.cpp
+Game Code/Cinematics/CinematicOperator.cpp
+Game Code/Cinematics/CinematicSpline.cpp
+Game Code/Utilities/Ascii Parser.cpp
+Game Code/Utilities/Material Animators.cpp
+Game Code/Utilities/screenprint.cpp
+Game Code/NPC/NPC Text.cpp
+Game Code/NPC/NPC.cpp
+Game Code/Character Builder/Builder Common.cpp
+Game Code/Character Builder/Builder Overlays.cpp
+Game Code/Character Builder/Character Builder Menu Test.cpp
+Game Code/Character Builder/Character Builder.cpp
+Game Code/Car Builder/Car Builder Menu.cpp
+Game Code/Car Builder/Car Builder Overlays.cpp
+Game Code/Car Builder/Car Builder.cpp
+Game Code/Car Builder/Car Display.cpp
+Game Code/Weather/Clouds.cpp
+Game Code/Weather/Rain.cpp
+Game Code/Weather/Snow.cpp
+Game Code/Weather/Sunshine.cpp
+Game Code/Effects/Boulder Spitter.cpp
+Game Code/Effects/Camera Shaker.cpp
+Game Code/Effects/Car Smoke.cpp
+Game Code/Effects/Dust Puffs.cpp
+Game Code/Effects/Effects Manager.cpp
+Game Code/Effects/Explosion Effects.cpp
+Game Code/Effects/Explosion Manager.cpp
+Game Code/Effects/FireWorks.cpp
+Game Code/Effects/Flame Trail.cpp
+Game Code/Effects/FlareFX.cpp
+Game Code/Effects/Geyser.cpp
+Game Code/Effects/Laser.cpp
+Game Code/Effects/Screen Fades.cpp
+Game Code/Effects/Secondary Effects Manager.cpp
+Game Code/Effects/Shooting Stars.cpp
+Game Code/Effects/Skidmark.cpp
+Game Code/Effects/Sparkles.cpp
+Game Code/Effects/Waveforms.cpp
+Game Code/Effects/Wind.cpp
+Game Code/Scripting/Actor Factory.cpp
+Game Code/Scripting/Script Actor.cpp
+Game Code/Scripting/Script Key Value Pairs.cpp
+Game Code/Scripting/Script Parsing.cpp
+Game Code/Scripting/Script Trigger Manager.cpp
+Game Code/Scripting/Script Trigger.cpp
+Game Code/Scripting/Scripted Event List.cpp
+Game Code/Scripting/Scripted Events.cpp
+Game Code/Weapons/Lego Weapons.cpp
+Game Code/Weapons/Weapon Bloodhound.cpp
+Game Code/Weapons/Weapon CorkScrew.cpp
+Game Code/Weapons/Weapon Icespikes.cpp
+Game Code/Weapons/Weapon Nemesis.cpp
+Game Code/Weapons/Weapon Oilslick.cpp
+Game Code/Weapons/Weapon Pickups.cpp
+Game Code/Weapons/Weapon Shockwave.cpp
+Game Code/Weapons/Weapon Slizer.cpp
+Game Code/Weapons/Weapon Stealth.cpp
+Game Code/Weapons/Weapon ThunderBall.cpp
+Game Code/Weapons/Weapons Manager.cpp
+Game Code/Game Objects/Lego Object Messages.cpp
+Game Code/Game Objects/Stomper Mech.cpp
+Game Code/Network/Network Control.cpp
+Game Code/Network/Network Helper.cpp
+Game Code/Bonus Games/Adventurers Bonus Game.cpp
+Game Code/Bonus Games/Arctic Bonus Game.cpp
+Game Code/Bonus Games/Bonus Game Pickups.cpp
+Game Code/Bonus Games/Bonus Games Common.cpp
+Game Code/Bonus Games/CC Bonus Game.cpp
+Game Code/Bonus Games/LOM Bonus Game.cpp
+Game Code/Bonus Games/Sandy Bonus Game.cpp
+Game Code/Movies/DirectShow Renderer.cpp
+Game Code/Movies/Movie Player.cpp
+Game Code/Ensure Objects Linked.cpp
+Game Code/Game Object Linking.cpp
+Engine/Core/Debug Helper.cpp
+Engine/Core/FPU control.cpp
+Engine/Core/Engine Object Linking.cpp
+Game Code/Load World.cpp
+Engine/Core/Misc.cpp
+Engine/Core/File Support Generic.cpp
+Engine/Objects/Object Control.cpp
+Engine/Objects/GenStatic.cpp
+Engine/Core/Memory.cpp
+Engine/Core/File Support.cpp
+Engine/Core/maths.cpp
+Engine/Physics/Rigid Physics.cpp
+Engine/Render/Models.cpp
+Engine/Render/Render Object.cpp
+Engine/Objects/Object Rendering.cpp
+Engine/Core/Debug Handling.cpp
+Engine/Direct3D/D3D Renderer Setup.cpp
+Engine/Input/PC Inputs.cpp
+Engine/Sound/PC Sound Engine.cpp
+Engine/Networking/PC Network.cpp
+Engine/Core/Timing.cpp
+Engine/Render/Overlay.cpp
+Engine/Windows/Window Setup.cpp
+Engine/Vehicles/AI System.cpp
+Engine/Core/Localisation Strings.cpp
+Engine/Input/Control Generic.cpp
+Engine/Input/Control Interface.cpp
+Engine/Collision/scInterface.cpp
+Engine/Core/Random.cpp
+Engine/Render/Camera.cpp
+Engine/Windows/Screen Shot.cpp
+Engine/Objects/Pause.cpp
+Engine/Objects/CheckPoint.cpp
+Engine/Objects/GenMobile.cpp
+Engine/Core/ClassRegister.cpp
+Engine/Render/Particles.cpp
+Engine/Render/Renderer.cpp
+Engine/Direct3D/D3D Lighting.cpp
+Engine/Render/Textures.cpp
+Engine/Objects/LapTimer.cpp
+Engine/Core/NVR system.cpp
+Engine/Animation/skeleton.cpp
+Engine/Splines/Patches.cpp
+Engine/Windows/WinMain.cpp
+Engine/Render/Fonts.cpp
+Engine/Terrain/Terrain Collision.cpp
+Engine/Render/Special Chars.cpp
+Engine/Animation/Anim Master.cpp
+Engine/Render/Shadows.cpp
+Engine/Vehicles/Car.cpp
+Engine/Terrain/Terrain Generic.cpp
+Engine/Vehicles/Wheel.cpp
+Engine/Physics/Base Force Objects.cpp
+Engine/Physics/Material Point.cpp
+Engine/Terrain/Waterfalls.cpp
+Engine/Splines/Splines.cpp
+Engine/Terrain/Terrain Oclusion.cpp
+Engine/Animation/SplineSkeleton.cpp
+Engine/Splines/SplineLinker.cpp
+Engine/Objects/cSpinner.cpp
+Engine/Collision/scShell.cpp
+Engine/Direct3D/D3D Textures.cpp
+Engine/Direct3D/D3D Rendering.cpp
+Engine/Direct3D/D3D Render States.cpp
+Engine/Objects/World.cpp
+Engine/Render/Layers.cpp
+Engine/Objects/Object Motion.cpp
+Engine/Core/Engine Linking.cpp
+Engine/Core/Timer bars.cpp
+Engine/Windows/Platform Support.cpp
+Engine/Physics/Physical Surface Properties.cpp
+Engine/Animation/Skin Process.cpp
+Engine/Render/Visualization Objects.cpp
+Engine/Terrain/Skybox.cpp
+Engine/Direct3D/D3D Buffers.cpp
+Engine/Direct3D/D3D Movie Texture.cpp
+Engine/Direct3D/D3D Render Terrain.cpp
+Engine/Input/Mouse Device.cpp
+Engine/Input/Keyboard Device.cpp
+Engine/Input/Joystick Device.cpp
+Engine/Windows/Main Window.cpp
+Engine/Sound/Sound Streaming.cpp
+Engine/Sound/CD Music.cpp
+Engine/Sound/Sound 3D.cpp
+Engine/Sound/Sound Stereo.cpp
+Engine/Sound/Sound Mono.cpp
+Engine/Sound/Sound Engine External.cpp
+Engine/Sound/Wav Stream.cpp
+Engine/Sound/Commentary Player.cpp
+Engine/Networking/Network.cpp
+Engine/Splines/ControlPoints.cpp
+Engine/Windows/Multimedia Timer.cpp
+Engine/Collision/scInterface Implementation.cpp
+Engine/Collision/scPhysics.cpp
+Engine/Collision/scPartitioner.cpp
+Engine/Render/TGA Reader.cpp
+Engine/Direct3D/Platform Specific Accelerator.cpp
+Engine/Animation/bone.cpp
+Engine/Core/Init Engine.cpp
+Engine/Animation/Anim Handler.cpp
+Engine/Animation/Anim Player.cpp
+Engine/Terrain/Terrain Editor.cpp
+Engine/Terrain/Water.cpp
+Engine/Physics/Raytracing.cpp
+Engine/Physics/Physics Globals.cpp
+Engine/Collision/scShape.cpp
+Engine/Collision/scHierarchy.cpp
+Engine/Collision/scFile Read.cpp
+Engine/Collision/scFile Write.cpp
+Engine/Collision/scTerrain.cpp
+Engine/Collision/scMesh.cpp
+Engine/Collision/scPartitionerInfo.cpp
+Engine/Direct3D/D3D Material Copy.cpp
+Engine/Direct3D/D3D Overlay Clipping.cpp
+Engine/Physics/Force Objects.cpp
+Engine/Physics/Collision Physics.cpp
+Engine/Render/Lightning.cpp
+Engine/Terrain/Sea.cpp
+Engine/Sound/cSound.cpp
+Engine/Render/Lighting.cpp
+Engine/Terrain/Water Courses.cpp
+Engine/Render/SpotLightLinker.cpp
+Engine/Render/Visualization Objects Internal.cpp
+Engine/Sound/Sound Utilities.cpp
+Engine/Collision/Collision Helper.cpp
+Engine/Collision/scOBBox.cpp
+Engine/Collision/scPartitionerList.cpp
+Engine/Collision/scPartitionerMobile.cpp
+Engine/Collision/scPartitionerStatic.cpp
+Engine/Collision/scAABBtree.cpp
+Engine/Collision/scSphere.cpp
+Engine/Collision/scAABBtree AABBox Intersection.cpp
+Engine/Collision/scAABBtree Ray Intersection.cpp
+Engine/Collision/scTriangle.cpp
+Engine/Splines/Bezier.cpp
 stubs_auto.cpp

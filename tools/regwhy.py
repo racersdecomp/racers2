@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -51,9 +52,7 @@ def find_function(addr):
 
 def our_listing(unit, name, text=None, headers=None):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
-    sys.path.insert(0, os.path.join(SHARED, "notes", "scratch_keep", "sched1"))
-    sys.path.insert(0, os.path.join(ROOT, "scr", "sched1"))
-    import sx  # the scratch harness (notes/scratch_keep/sched1): the build's exact compile command
+    import sx  # the scratch harness (tools/sx.py): the build's exact compile command
     h = sx.Harness(root=ROOT, scorer=False)
     src = h.src(unit)
     tag = "regwhy"
@@ -371,7 +370,7 @@ def scratch_report(oi, ui):
 def srctext(unit, ln):
     """text of source line `ln` of src/<unit> ('' when it is not in that file)"""
     try:
-        return open(os.path.join(ROOT, "src", unit), errors="replace").read().splitlines()[ln - 1].strip()[:70]
+        return open(lr2paths.srcfile(unit), errors="replace").read().splitlines()[ln - 1].strip()[:70]
     except Exception:
         return ""
 
@@ -469,7 +468,7 @@ def regprio_line(unit, addr):
     references and block range, so a SWAP row shows how close the two neighbours really are. '' on failure."""
     try:
         import regprio
-        res = regprio.measure(os.path.join(ROOT, "src", unit), hex(addr))
+        res = regprio.measure(lr2paths.srcfile(unit), hex(addr))
         out = []
         for o in regprio.final_commits(res["out"]):
             kind, key, txt, val, reg = o[:5]

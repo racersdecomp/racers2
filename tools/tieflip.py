@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,9 +34,9 @@ TAG = '// match-only: tie-break padding (file-wide symbol counter, see docs/inte
 
 def find_unit(addr):
 	pat = re.compile(r'// FUNCTION: LEGORACERS2 0x0*%x\b' % addr, re.I)
-	for f in sorted(os.listdir(os.path.join(ROOT, 'src'))):
+	for f in sorted(lr2paths.src_names()):
 		if f.endswith('.cpp') and f != 'stubs_auto.cpp':
-			if pat.search(open(os.path.join(ROOT, 'src', f), errors='replace').read()):
+			if pat.search(open(lr2paths.srcfile(f), errors='replace').read()):
 				return f
 	sys.exit('no FUNCTION annotation for 0x%x in src/*.cpp' % addr)
 

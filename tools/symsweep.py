@@ -42,6 +42,7 @@ import os
 import re
 import sys
 import time
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -247,7 +248,7 @@ def run(a):
                 for b in bad:
                     print('symsweep: REFUSING %s: %s' % (unit, b))
                 continue
-            base_text = fscore.read_text(os.path.join(srcdir, unit))
+            base_text = fscore.read_text(lr2paths.srcfile(unit, srcdir))
             for r in sweep_unit(unit, ads, a, snap, base_text, comp, sc):
                 rows.append(r)
                 print(fmt(r), flush=True)
@@ -398,7 +399,7 @@ def census(a):
             if bad and not a.force:
                 print('census: REFUSING 0x%x: %s' % (ad, '; '.join(bad)))
                 continue
-            base_text = fscore.read_text(os.path.join(srcdir, unit)).replace('\r\n', '\n')
+            base_text = fscore.read_text(lr2paths.srcfile(unit, srcdir)).replace('\r\n', '\n')
             ann, lo, hi = body_info(base_text, ad)
             lines = base_text.split('\n')
             body = '\n'.join(lines[ann:hi + 1])
@@ -540,7 +541,7 @@ def selftest():
     if os.path.exists(os.path.join(bdir, 'reccmp.json')):
         import json
         srcdir = os.path.join(ROOT, 'src')
-        before = {n: os.path.getmtime(os.path.join(srcdir, n)) for n in os.listdir(srcdir)}
+        before = {n: os.path.getmtime(lr2paths.srcfile(n, srcdir)) for n in lr2paths.src_names(srcdir=srcdir)}
         d = json.load(open(os.path.join(bdir, 'reccmp.json')))['data']
         pick = None
         for e in d:
@@ -560,7 +561,7 @@ def selftest():
             m = re.search(r'base\s+([\d.]+)', line)
             bm = [e['matching'] for e in d if int(e['address'], 16) == pick][0] * 100
             check('live sweep 0x%x k=0 == build' % pick, rc == 0 and m is not None and abs(float(m.group(1)) - bm) < 0.006)
-            after = {n: os.path.getmtime(os.path.join(srcdir, n)) for n in os.listdir(srcdir)}
+            after = {n: os.path.getmtime(lr2paths.srcfile(n, srcdir)) for n in lr2paths.src_names(srcdir=srcdir)}
             check('src/ untouched', before == after)
         else:
             print('selftest live part skipped: no partial function found')

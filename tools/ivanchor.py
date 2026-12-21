@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -141,10 +142,10 @@ _CLS = {}
 def _classes():
     if _CLS:
         return _CLS
-    for f in sorted(os.listdir(os.path.join(fd.ROOT, 'src'))):
+    for f in sorted(lr2paths.src_names()):
         if not f.endswith('.h'):
             continue
-        txt = open(os.path.join(fd.ROOT, 'src', f), encoding='latin-1').read()
+        txt = open(lr2paths.srcfile(f), encoding='latin-1').read()
         txt = re.sub(r'/\*.*?\*/', '', re.sub(r'//[^\n]*', '', txt), flags=re.S)
         for m in re.finditer(r'\b(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+))?\s*\{', txt):
             d, k = 1, m.end()
@@ -327,7 +328,7 @@ def batch(path, nomerges):
         except Exception as e:
             print('| 0x%x | %s | %s | - | error: %s | | | |' % (addr, unit, name, str(e)[:60]))
             continue
-        mg = [] if nomerges or not rows else merges_cells(os.path.join(fd.ROOT, 'src', unit), name)
+        mg = [] if nomerges or not rows else merges_cells(lr2paths.srcfile(unit), name)
         if not rows:
             print('| 0x%x | %s | %s | - | - | - | no IV loop | |' % (addr, unit, name))
         for n, o, r, v in rows:

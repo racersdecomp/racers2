@@ -38,6 +38,7 @@ import subprocess
 import sys
 import threading
 import time
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -876,7 +877,7 @@ def cmd_apply(a):
     eq0 = equiv([w['addr'] for w in wins], 'before', logf)
 
     def edit(st, undo=False):
-        p = os.path.join(ROOT, 'src', st['unit'])
+        p = lr2paths.srcfile(st['unit'])
         text = open(p, encoding='latin-1', newline='').read()
         crlf = text.count('\r\n') > text.count('\n') // 2
         new = st['new']
@@ -957,7 +958,7 @@ def cmd_apply(a):
     for st in applied:
         print('  %s %-24s %.2f -> 100  equiv %s (before %s)  %s' % (st['addr'], st['unit'], st['base'], st.get('equiv'), st.get('equiv_before'), '+'.join(st['lineage'])))
     if applied and a.commit:
-        files = sorted({'src/' + st['unit'] for st in applied})
+        files = sorted({lr2paths.srcrel(st['unit']) for st in applied})
         msg = 'lastmile: %d near-misses to 100%% (%s)\n\n%s\n' % (len(applied), ', '.join(st['addr'] for st in applied),
                                                               '\n'.join('%s %s: %s' % (st['addr'], st['unit'], ' + '.join(st['lineage'])) for st in applied))
         if a.trailer_file:

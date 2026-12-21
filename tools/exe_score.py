@@ -38,6 +38,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -566,12 +567,12 @@ def _bss_units(m, bdir):
     pi_of = {}
     for ra, rg in sb:
         pi_of.setdefault(txt[bisect.bisect_right(tk, ra) - 1][1], []).append(rg)
-    odir = os.path.join(bdir, 'CMakeFiles', 'lr2.dir', 'src')
     units = []
-    for f in sorted(os.listdir(odir)):
-        if not f.endswith('.cpp.obj'):
+    objs = {os.path.basename(lr2paths.objfile(bdir, u)): lr2paths.objfile(bdir, u) for u in lr2paths.src_names('.cpp')}
+    for f, path in sorted(objs.items()):
+        if not os.path.exists(path):   # stubs_auto.cpp while it is empty
             continue
-        secs, syms = _coff(os.path.join(odir, f))
+        secs, syms = _coff(path)
         names = mp.get(f, {})
         for sn in [i + 1 for i, x in enumerate(secs) if x[0] == '.bss']:
             ss = sorted((v, n) for n, v, s_, c in syms if s_ == sn and n != '.bss')
@@ -583,7 +584,7 @@ def _bss_units(m, bdir):
                     base = pi_of[f][0] - pv[0]
             if base is None:
                 continue
-            units.append((f[:-8], [(v, tp.get(base + v) or pair.get(base + v), n, base + v) for v, n in ss]))
+            units.append((lr2paths.unit_of_obj(f)[:-4], [(v, tp.get(base + v) or pair.get(base + v), n, base + v) for v, n in ss]))
     return units, pair
 
 

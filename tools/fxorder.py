@@ -41,6 +41,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -164,7 +165,7 @@ def disp_of(m):
 
 
 def tiepredict(unit, addr, src=None):
-    cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), src or os.path.join(ROOT, 'src', unit), '--fn', '0x%x' % addr, '--ids']
+    cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), src or lr2paths.srcfile(unit), '--fn', '0x%x' % addr, '--ids']
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', cwd=ROOT)
     return p.stdout + p.stderr
 
@@ -324,7 +325,7 @@ def one(a, addr):
 
 def probe(a, addr, unit):
     """symbol-count probe: k dead locals at the top of the function (each shifts every later own id by one)"""
-    src = a.src or os.path.join(ROOT, 'src', unit)
+    src = a.src or lr2paths.srcfile(unit)
     text = open(src, encoding='utf-8', errors='replace').read()
     m = re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x0*%x\b[^\n]*\n' % addr, text)
     if not m:

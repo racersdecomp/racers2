@@ -15,6 +15,7 @@ import builddir
 import re
 import struct
 import sys
+import lr2paths
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +64,7 @@ class Pe:
 
 def annotations():
     out = {}
-    for f in sorted((ROOT / 'src').glob('*.[ch]*')):
+    for f in map(Path, lr2paths.src_files()):
         lines = f.read_text(errors='replace').splitlines()
         for i, l in enumerate(lines):
             m = ANN.search(l)

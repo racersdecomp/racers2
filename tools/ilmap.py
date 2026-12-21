@@ -45,6 +45,7 @@ import re
 import subprocess
 import sys
 import time
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -197,7 +198,7 @@ def class_body(cls):
     if cls not in CLASS_CACHE:
         body = []
         rx = re.compile(r'^\s*(?:class|struct)\s+%s\b[^;]*$' % re.escape(cls))
-        for f in sorted(glob.glob(os.path.join(ROOT, 'src', '*.h'))):
+        for f in sorted(lr2paths.src_files('.h')):
             ls = open(f, errors='replace').read().splitlines()
             for i, l in enumerate(ls):
                 if rx.match(l):
@@ -230,7 +231,7 @@ def header_type(member, cls=None):
         return found
     found = scan(class_body(cls)) if cls else []
     if not found:
-        for f in glob.glob(os.path.join(ROOT, 'src', '*.h')):
+        for f in lr2paths.src_files('.h'):
             found += scan(open(f, errors='replace'))
     t = max(set(found), key=found.count) if found else None
     TYPE_CACHE[(member, cls)] = t
@@ -295,7 +296,7 @@ GM = {}
 def gm_macros():
     """macro name -> (type, offset) from src/gmglobals.h (LR2_GM_MEMBER(T, off))"""
     if not GM:
-        p = os.path.join(ROOT, 'src', 'gmglobals.h')
+        p = lr2paths.srcfile('gmglobals.h')
         if os.path.exists(p):
             for m in re.finditer(r'#define\s+(\w+)\s+LR2_GM_MEMBER\(\s*([^,]+?)\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*\)', open(p).read()):
                 GM[m.group(1)] = (m.group(2), int(m.group(3), 0))
@@ -707,7 +708,7 @@ def search(addr, target, src=None, hints=None, beam=4, jobs=4, gens=False, confi
     import ilinv
     t0 = time.time()
     unit = unit_of(addr, src)
-    start_path = src or os.path.join(ROOT, 'src', unit)
+    start_path = src or lr2paths.srcfile(unit)
     start = open(start_path, newline='', errors='replace').read()
     mangled = ilinv.mangled_for(addr, unit, target)
     T = M.ref_fn(target, mangled)
@@ -833,7 +834,7 @@ def spec_only(addr, hints, src=None, out=None, cap=60, per=8, log=print):
     (hints chained, at most `per` candidates per hint, `cap` in all) as one fscore spec, scored on the real bytes:
     tools/fscore.py 0xADDR --variant spec.py --others"""
     unit = unit_of(addr, src)
-    start = open(src or os.path.join(ROOT, 'src', unit), newline='', errors='replace').read()
+    start = open(src or lr2paths.srcfile(unit), newline='', errors='replace').read()
     hints = [p for h in hints for p in split_hints(h)]
     level = [([], start)]
     allv = []

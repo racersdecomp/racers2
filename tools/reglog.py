@@ -43,6 +43,7 @@ import argparse
 import os
 import shutil
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -446,7 +447,7 @@ SELFTEST_UNITS = ('hud.cpp', 'waterfall.cpp', 'menuitems.cpp')
 def selftest():
     T = [0, 0, 0, 0, 0]
     for u in SELFTEST_UNITS:
-        path = os.path.join(tp.ROOT, 'src', u)
+        path = lr2paths.srcfile(u)
         if not os.path.exists(path):
             print('selftest: %s missing, skipped' % u)
             continue

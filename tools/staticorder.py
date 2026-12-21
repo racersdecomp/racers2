@@ -146,7 +146,7 @@ def find_objs(build):
     root = os.path.join(build, 'CMakeFiles', 'lr2.dir', 'src')
     if not os.path.isdir(root):
         root = build
-    return [os.path.join(root, f) for f in sorted(os.listdir(root)) if f.endswith('.obj')]
+    return sorted(os.path.join(dp, f) for dp, _, fs in os.walk(root) for f in fs if f.endswith('.obj'))
 
 
 WORDS = ('pos zpos vec dir axis up side fwd rot quat matrix mat tm xform frame time timer last prev next cur '

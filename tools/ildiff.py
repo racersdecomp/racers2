@@ -49,6 +49,7 @@ import json
 import os
 import re
 import sys
+import lr2paths
 from collections import Counter, defaultdict
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -134,7 +135,7 @@ def mangled_name(meta, addr):
 
 def annotated_name(u, addr):
     """member / function name under `// FUNCTION: LEGORACERS2 addr` in the source the set was captured from, or None"""
-    p = os.path.join(u.dir, 'src', u.meta['unit'])
+    p = os.path.join(u.dir, 'src', os.path.basename(u.meta['unit']))
     if not os.path.exists(p):
         return None
     m = re.search(r'FUNCTION:\s*LEGORACERS2\s+0x0*%x\b[^\n]*\n(?:[ \t]*//[^\n]*\n)*[^\n(]*?\b(\w+)\s*\(' % addr,

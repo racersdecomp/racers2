@@ -11,7 +11,7 @@
 # Both builds go through pbuild (cmp.sh, hook_build.sh).
 
 # SHFOLDER.dll import library (lay12): the original imports SHGetFolderPathA from SHFOLDER.dll directly
-# (gamemgr.cpp 0x40a7d0) and VC98 has no shfolder.lib, so one is made at build time from cmake/shfolder/ with the
+# (Game Control.cpp 0x40a7d0) and VC98 has no shfolder.lib, so one is made at build time from cmake/shfolder/ with the
 # toolchain's own LIB. Links it into <target>.
 function(lr2_shfolder_import target root bin_dir)
   set(dir "${root}/cmake/shfolder")
@@ -141,9 +141,9 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # mapping0.c in the original (lay21: src/xiphgap/unk511ff0.cpp; outside the src/*.cpp glob). Game flags.
   list(FIND xiph_sources "${xiph}/vorbis/lib/mapping0.c" gap_at)
   list(INSERT xiph_sources ${gap_at} "${root}/src/xiphgap/unk511ff0.cpp")
-  # Region A (block, info, framing, synthesis; notes/vorbis_library.md "Boundaries") sits right after oggutil.obj in the
-  # original, ahead of the game's unk5052c0.cpp: its code (0x5033f0-0x5052b8) and its strings ("buffered" .. "OggS",
-  # 0x54c0cc, ahead of sclist32's) both say so. Region B (bitwise.c on) follows the game units.
+  # Region A (block, info, framing, synthesis; notes/vorbis_library.md "Boundaries") sits right after "Sound Utilities.obj" in the
+  # original, ahead of the game's Collision Helper.cpp: its code (0x5033f0-0x5052b8) and its strings ("buffered" .. "OggS",
+  # 0x54c0cc, ahead of scPartitionerMobile's) both say so. Region B (bitwise.c on) follows the game units.
   set(xiph_a "")
   foreach(f vorbis/lib/block vorbis/lib/info ogg/src/framing vorbis/lib/synthesis)
     list(APPEND xiph_a "${xiph}/${f}.c")
@@ -153,7 +153,7 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   set(ogg_at -1)
   set(i 0)
   foreach(s IN LISTS srcs)
-    if(ogg_at EQUAL -1 AND s MATCHES "/oggutil\\.cpp$")
+    if(ogg_at EQUAL -1 AND s MATCHES "/Sound Utilities\\.cpp$")
       set(ogg_at ${i})
     endif()
     math(EXPR i "${i} + 1")
@@ -216,7 +216,7 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
     message(FATAL_ERROR "tools/sdkpatch.py failed on ${strm}/amfilter.cpp")
   endif()
   # ctlutil.cpp, wxlist.cpp, mtype.cpp (sdk1): the three strmbase objects the original links right after app.obj
-  # (notes/layout_rules.md 7.2, lay8), directly in front of the game's name.cpp. Each is the SDK file as a whole
+  # (notes/layout_rules.md 7.2, lay8), directly in front of the game's Misc.cpp. Each is the SDK file as a whole
   # (tools/sdkpatch.py copies it into the binary directory, applying the recipe's edits, if any), compiled with /Gy
   # so that the members the game never calls (CMediaControl, CMediaEvent, CSourceSeeking, most of CBaseList and
   # CMediaType ...) drop out at /OPT:REF, as in the original. Their reccmp annotations are ours and live in
@@ -240,12 +240,12 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
     endif()
   endforeach()
   # Link position (notes/layout_rules.md 7.2, lay8): renbase, amfilter, combase, wxutil, ctlutil, wxlist, mtype follow
-  # app.obj in the original (7 strmbase objects, Rich 11/8168 x7), so they go into SOURCES right after the app.cpp entry.
+  # app.obj in the original (7 strmbase objects, Rich 11/8168 x7), so they go into SOURCES right after the Load World.cpp entry.
   get_target_property(srcs ${target} SOURCES)
   set(idx -1)
   set(i 0)
   foreach(s IN LISTS srcs)
-    if(idx EQUAL -1 AND s MATCHES "/app\\.cpp$")
+    if(idx EQUAL -1 AND s MATCHES "/Load World\\.cpp$")
       math(EXPR idx "${i} + 1")
     endif()
     math(EXPR i "${i} + 1")

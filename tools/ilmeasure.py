@@ -17,6 +17,7 @@ import os
 import shutil
 import sys
 import threading
+import lr2paths
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLDIR)
@@ -157,7 +158,7 @@ def _mangled(ref_or_set, addr):
 
 def cli(a):
     unit = os.path.basename(a.unit)
-    src = a.src or os.path.join(ROOT, 'src', unit)
+    src = a.src or lr2paths.srcfile(unit)
     if not os.path.exists(src):
         sys.exit('ilmeasure: no source %s' % src)
     if a.ref and not os.path.exists(os.path.join(a.ref, 'meta.json')):

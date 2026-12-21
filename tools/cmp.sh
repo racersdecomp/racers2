@@ -27,21 +27,22 @@ srcdir="$root/src"
 if [ -n "$LR2_ONLY" ]; then
   proj="$bdir/view"; srcdir="$proj/src"
   mkdir -p "$srcdir"
-  keep=" "
-  for h in "$root"/src/*.h; do cp -pu "$h" "$srcdir/"; keep="$keep$(basename "$h") "; done
+  # headers and the listed units keep their path below src/ (names have spaces: one path per line in only.keep)
+  (cd "$root" && find src -name '*.h' -print0 | xargs -0 cp -pu --parents -t "$proj/" && find src -name '*.h') > "$proj/only.keep"
   IFS=';' read -ra only <<< "$LR2_ONLY"
   only_eff=""
   for f in "${only[@]}"; do
     [ "$(basename "$f")" = stubs_auto.cpp ] && continue   # the mirror gets its own generated copy
+    f="$(python "$root/tools/lr2paths.py" rel "$f" | tr -d '\r')"   # base names and pre-rename names work too
     [ -f "$root/$f" ] || { echo "LR2_ONLY names a missing file: $f"; exit 1; }
-    cp -pu "$root/$f" "$srcdir/"; keep="$keep$(basename "$f") "; only_eff="$only_eff$f;"
+    (cd "$root" && cp -pu --parents -t "$proj/" "$f"); echo "$f" >> "$proj/only.keep"; only_eff="$only_eff$f;"
   done
   if [ "${LR2_AUTOSTUB:-1}" != 0 ]; then
-    keep="${keep}stubs_auto.cpp "; LR2_ONLY="${only_eff}src/stubs_auto.cpp"
+    echo src/stubs_auto.cpp >> "$proj/only.keep"; LR2_ONLY="${only_eff}src/stubs_auto.cpp"
   else
     LR2_ONLY="${only_eff%;}"
   fi
-  for f in "$srcdir"/*; do case "$keep" in *" $(basename "$f") "*) ;; *) rm -f "$f";; esac; done
+  (cd "$proj" && find src -type f | grep -vxFf only.keep | while IFS= read -r f; do rm -f "$f"; done)
   cp -p "$root/reccmp-project.yml" "$proj/"
   mkdir -p "$proj/tools" && cp -p "$root/tools/orig_sizes.csv" "$proj/tools/"
 fi

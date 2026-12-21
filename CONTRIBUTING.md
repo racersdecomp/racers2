@@ -76,6 +76,15 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   your functions below 70% without CLOSE-REVIEWED / REVIEWED-OK in the notes file. `--static` runs
   a-d only (seconds). Fix every FAIL or explain it in your report.
 
+## Source tree
+
+- `src/Game Code/<folder>/` holds the game's own objects, `src/Engine/<folder>/` the engine library. Names are Title Case
+  with blanks, taken from the PS2 build where known. `tools/filenames.tsv` maps the names from before 2026-12-21.
+- Include a header by its path below `src/`: `#include "Engine/Core/Memory.h"`. Base names are unique in the tree.
+- A new unit also needs a line in `tools/link_order.txt` (path below `src/`).
+- Tools take a unit by its base name (`"Lego Wheel.cpp"`) and find it with `tools/lr2paths.py`: quote names in the shell, and
+  never build a path as `src/<name>` in a tool.
+
 ## Working in parallel
 
 `src/stubs.cpp` / `src/stubs.h` hold `// STUB:` placeholders and provisional class declarations for
@@ -127,7 +136,7 @@ listed "unit" may really be two or three; check for other evidence of a boundary
 When you are assigned units:
 
 1. Read this whole file, then `src/stubs.h`, `src/stubs.cpp` and a couple of matched files
-   (`src/generalstatic.cpp`, `src/objectlist.cpp`, `src/name.cpp`) for style.
+   (`src/Engine/Objects/GenStatic.cpp`, `src/Engine/Objects/Object Control.cpp`, `src/Engine/Core/Misc.cpp`) for style.
 2. Work out what the classes are from strings (`notes/string_map.txt`), vtables
    (`ghidra_out2/vtables.csv`), callers (`tools/x86dis.py ... xref`) and the code itself
    (`ghidra_out2/decomp.c`, `tools/x86dis.py ... func`).

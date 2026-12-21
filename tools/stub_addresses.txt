@@ -13,16 +13,16 @@ cAnimPlayer::cAnimPlayer(int) 0x4f6840
 cAnimPlayer::~cAnimPlayer() 0x4f68a0
 cMarsBonusGame::LoadTextures() -  # Slot 0x60 of cMarsBonusGame is cCarCrazeBonusGame::LoadTextures (0x4983b0) in the original.
 cCinematicGameInterfaceLR2::VTable0x04() -  # Slots 1 and 2 of cCinematicGameInterfaceLR2 are the shared empty function 0x479030.
-cController::FUN_00479030() -  # 0x479030 is the shared bare ret, annotated as cSecondaryEffectsManager::Render (secondaryfxmanager.cpp); these copies are folded into it in the original.
+cController::FUN_00479030() -  # 0x479030 is the shared bare ret, annotated as cSecondaryEffectsManager::Render (Secondary Effects Manager.cpp); these copies are folded into it in the original.
 cHudWidget::cHudWidget(int) 0x4196f0
-cWeaponIcespikes::ActivateWeapon(int) -  # 0x488b00 is cWeaponOilslick::ActivateWeapon (oilslick.cpp).
+cWeaponIcespikes::ActivateWeapon(int) -  # 0x488b00 is cWeaponOilslick::ActivateWeapon (Weapon Oilslick.cpp).
 cInputManager::Initialise() 0x4aed30
 cLegoRacer2Application::SetGraphicsSettings(const sAppGraphicsSettings&, int) 0x49b5a0
 cLegoRacer2Application::LoadConfigFile() 0x49b5d0
 cLegoRacer2Application::SaveConfigFile() 0x49b780
 cLegoRacer2Application::PerformPreEngineInit() -  # Placeholder virtual functions (unannotated, see above). cLegoRacer2Application slots whose functions (0x479030, 0x486a70) are shared with other classes.
 cMobilePhysics::VTable0x00(int) -  # cMobilePhysics's virtual functions that are not inline (placeholders, unannotated).
-cStoryManager::RegisterGoldenBrick(cGoldenBrick*) 0x4111b0  # Stand-ins for code outside the golden brick unit (0x43b370). Remove each when its real unit lands. cStoryManager::RegisterGoldenBrick (gameprogress.cpp in worktree g15): returns 1 when the brick is not yet in the save game. Returns 0 here, so no brick is created until the real one is linked in.
+cStoryManager::RegisterGoldenBrick(cGoldenBrick*) 0x4111b0  # Stand-ins for code outside the golden brick unit (0x43b370). Remove each when its real unit lands. cStoryManager::RegisterGoldenBrick (Story Control.cpp in worktree g15): returns 1 when the brick is not yet in the save game. Returns 0 here, so no brick is created until the real one is linked in.
 cScrollingMenu::cScrollingMenu(int) 0x4609e0
 cScrollingMenu::~cScrollingMenu() 0x460a50
 cSoundSample::cSoundSample() 0x4b0a20
@@ -41,8 +41,8 @@ cUnk0x4c3540::cUnk0x4c3540(int, const char*, const char*, int, int) 0x4c3540  # 
 scShape::scShape() 0x4f9100
 scShape::scShape(int) 0x4f9110
 scShape::~scShape() 0x4f9640
-cBodypartManager::CacheFace(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
-cUnk0x5544a4::DoesRacerHaveAWeapon(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
+cBodypartManager::CacheFace(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (SplineSkeleton.h): drop these 3 stubs there.
+cUnk0x5544a4::DoesRacerHaveAWeapon(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in Lego Car.cpp.
 cGeneralMobileReplayChecker::~cGeneralMobileReplayChecker() -  # The 0x479030 copy (empty, shared): not annotated twice.
 gpGameData 0x53e3bc
 gpRaceData 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
@@ -89,10 +89,10 @@ CUnknown::NonDelegatingAddRef() 0x4a04d0
 CUnknown::NonDelegatingRelease() 0x4a04f0
 ?Reset@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::Reset: not referenced by our code, but names a call target in the original
 ?Render@cShadowRenderCache@@UAEXXZ 0x4bd900 keep  # cShadowRenderCache::Render: not referenced by our code, but names a call target in the original
-cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::GetObjectSize (frontend.cpp; this slot points at the same folded body): unannotated.
-cMenuBoxManager::Begin(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
+cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::GetObjectSize (Menu.cpp; this slot points at the same folded body): unannotated.
+cMenuBoxManager::Begin(int) 0x4194c0  # Callees of the front-end unit (w/g36, Menu.cpp) that are not decompiled yet.
 cCircularThing::cCircularThing() 0x4122d0
-cWeaponPickupBandRenderer::Initialise() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
+cWeaponPickupBandRenderer::Initialise() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in Weapons Manager.h).
 cUnk0x554478::GetFightPosition(cObject*) 0x406980  # Callees of the HUD unit (w/g40, hud.cpp) that are not decompiled yet.
 LoadSaveDataBuffer 0x561b60  # w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
 pNVRResource 0x56b950

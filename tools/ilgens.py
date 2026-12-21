@@ -26,6 +26,7 @@ import argparse
 import os
 import re
 import sys
+import lr2paths
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLDIR)
@@ -110,10 +111,10 @@ def revert_commit(commit, unit, text=None, near=None):
     -> (text, applied, failed). Used by the selftests: the pre-fix copy is rebuilt from git, never from old scratch."""
     import subprocess
     if text is None:
-        text = open(os.path.join(ROOT, 'src', unit), 'rb').read().decode('latin-1')
+        text = open(lr2paths.srcfile(unit), 'rb').read().decode('latin-1')
     crlf = '\r\n' in text
     t = text.replace('\r\n', '\n')
-    d = subprocess.run(['git', 'diff', '-U2', '--no-color', commit + '~1', commit, '--', 'src/' + unit], cwd=ROOT,
+    d = subprocess.run(['git', 'diff', '-U2', '--no-color', commit + '~1', commit, '--', lr2paths.srcrel(unit)], cwd=ROOT,
                        capture_output=True).stdout.decode('latin-1').replace('\r\n', '\n')
     hunks, cur = [], None
     for line in d.split('\n'):
@@ -678,9 +679,9 @@ def global_macros():
     """`#define name ((T*) inner)` in src -> {name: (T*, inner)}"""
     if not _GM:
         d = os.path.join(ROOT, 'src')
-        for fn in sorted(os.listdir(d)):
+        for fn in lr2paths.src_names(srcdir=d):
             if fn.endswith(('.h', '.cpp')):
-                tx = open(os.path.join(d, fn), encoding='latin-1').read()
+                tx = open(lr2paths.srcfile(fn, d), encoding='latin-1').read()
                 for m in re.finditer(r'(?m)^\s*#define\s+(\w+)\s+\(\(\s*([A-Za-z_]\w*\s*\*+)\s*\)\s*([A-Za-z_]\w*)\s*\)\s*$', tx):
                     _GM.setdefault(m.group(1), (' '.join(m.group(2).split()), m.group(3)))
         _GM['_'] = None
@@ -702,9 +703,9 @@ def global_types():
         except Exception:  # pylint: disable=broad-except
             pass
         d = os.path.join(ROOT, 'src')
-        for fn in sorted(os.listdir(d)):
+        for fn in lr2paths.src_names(srcdir=d):
             if fn.endswith(('.h', '.cpp')):
-                tx = open(os.path.join(d, fn), encoding='latin-1').read()
+                tx = open(lr2paths.srcfile(fn, d), encoding='latin-1').read()
                 for m in re.finditer(r'(?m)^\s*extern\s+([A-Za-z_]\w*(?:\s*\*)+)\s*([A-Za-z_]\w*)\s*;', tx):
                     _GT.setdefault(m.group(2), ' '.join(m.group(1).split()).replace(' *', '*'))
         # pointer types only (a scalar global named in a local is a different, rarer form)
@@ -780,7 +781,7 @@ def main():
     path = a.src
     if not path:
         import fscore
-        path = os.path.join(ROOT, 'src', os.path.basename(fscore.find_unit(addr, os.path.join(ROOT, 'src'))[0]))
+        path = lr2paths.srcfile(fscore.find_unit(addr, os.path.join(ROOT, 'src'))[0])
     errs = []
     vs = all_vars(path, addr, a.families.split(',') if a.families else None, errors=errs)
     from collections import Counter

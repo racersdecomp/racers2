@@ -32,6 +32,7 @@ import re
 import shutil
 import subprocess
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
@@ -76,7 +77,7 @@ def driver(env=None):
 
 
 def unit_path(unit):
-    for p in (unit, os.path.join(ROOT, 'src', unit), os.path.join(ROOT, unit)):
+    for p in (unit, lr2paths.srcfile(unit), os.path.join(ROOT, unit)):
         if os.path.isfile(p):
             return os.path.abspath(p)
     sys.exit('c2replay: no such unit ' + unit)
@@ -96,11 +97,17 @@ def same_obj(a, b):
     return masked(a) == masked(b)
 
 
-def pass_lines(text):
-    """the two `dll args' lines of cl -Bd -> [(dll, [args])]"""
+def pass_lines(text, argv=()):
+    """the two `dll args' lines of cl -Bd -> [(dll, [args])]; cl prints them without quotes, so the blanks of the values
+    known from the cl command (argv: source path, object name) are protected before the split"""
     out = []
+    vals = {v for a in argv if ' ' in a for v in (a, a[2:], a[3:]) if ' ' in v}
+    vals |= {v.replace('/', '\\') for v in vals}
     for m in re.finditer(r"^`(.*)'\s*$", text, re.M):
-        parts = m.group(1).split(' ')
+        line = m.group(1)
+        for v in sorted(vals, key=len, reverse=True):
+            line = line.replace(v, v.replace(' ', '\0'))
+        parts = [x.replace('\0', ' ') for x in line.split(' ')]
         out.append((parts[0], parts[1:]))
     return out
 
@@ -338,7 +345,7 @@ def capture(unit, src=None, out=None, quiet=False, extra=(), fe_only=False):
     r = subprocess.run(argv, cwd=d, capture_output=True, text=True, errors='replace', env=env2, creationflags=NOWIN,
                        timeout=900)
     log = r.stdout + r.stderr
-    passes = pass_lines(log)
+    passes = pass_lines(log, argv)
     files = [s for s in SUFFIXES if os.path.exists(os.path.join(d, 'il' + s))]
     if fe_only:
         if len(passes) != 2 or 'ex' not in files or ': error C' in log:

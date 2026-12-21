@@ -56,6 +56,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -124,9 +125,9 @@ def load_classes(path=CLASSES):
 
 def headers_seen():
     inc = {}
-    for f in os.listdir(SRC):
+    for f in lr2paths.src_names():
         if f.endswith(('.h', '.inl', '.cpp')):
-            inc[f] = [os.path.basename(x) for x in INC.findall(open(os.path.join(SRC, f), errors='replace').read())]
+            inc[f] = [os.path.basename(x) for x in INC.findall(open(lr2paths.srcfile(f), errors='replace').read())]
 
     def closure(f):
         seen, st = set(), [f]
@@ -295,7 +296,7 @@ def compile_plan(units, spec, jobs):
     """plain compiles: per unit (hashes as is, hashes with d pads at the top of every edited header)."""
     import g10predict as g
     import g10budget as gb
-    hd = {h: g.pad_header_top(g.read(os.path.join(SRC, h)), [g.PAD.replace('%d', re.sub(r'\W', '_', h) + '_%d') % n
+    hd = {h: g.pad_header_top(g.read(lr2paths.srcfile(h)), [g.PAD.replace('%d', re.sub(r'\W', '_', h) + '_%d') % n
                                                              for n in range(d % 64)]) for h, d in spec.items()}
 
     def one(u):
@@ -316,7 +317,7 @@ def cmd_plan(rows, closure, plan, fast, jobs):
         if s:
             sspec[h.strip()] = int(s)
     for h in spec:
-        if not os.path.exists(os.path.join(SRC, h)):
+        if not os.path.exists(lr2paths.srcfile(h)):
             sys.exit('no src/%s' % h)
     ut = unit_table(rows)
     shift = {u: sum(v for h, v in spec.items() if h in closure(u)) for u in ut}
@@ -385,7 +386,7 @@ def cmd_diff(rows, base, jobs):
         return 0
     bt = {}
     for h in hdrs:
-        t = subprocess.run(['git', 'show', '%s:src/%s' % (base, h)], cwd=ROOT, capture_output=True, text=True,
+        t = subprocess.run(['git', 'show', lr2paths.src_rev(base, h)], cwd=ROOT, capture_output=True, text=True,
                            errors='replace')
         bt[h] = t.stdout.replace('\r\n', '\n') if t.returncode == 0 else ''
 
@@ -608,10 +609,10 @@ def cmd_resolve_pads(rows, dry):
     scan, cls = load_scan(), load_classes()
     tsv = open(PADS_TSV, encoding='utf-8', newline='').read().split('\n')
     changed = 0
-    for fn in sorted(os.listdir(SRC)):
+    for fn in sorted(lr2paths.src_names()):
         if not fn.endswith('.cpp'):
             continue
-        path = os.path.join(SRC, fn)
+        path = lr2paths.srcfile(fn)
         lines = open(path, encoding='utf-8', errors='surrogateescape', newline='').read().splitlines(True)
         head = next((l for l in lines if PAD_HEAD.match(l)), None)
         if not head:

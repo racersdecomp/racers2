@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import time
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -249,7 +250,7 @@ def triage_of_entry(e):
 
 # ---------------------------------------------------------------------------------------------- one commit pair
 def pair_blocks(wt, base, head):
-    files = [f for f in git(wt, 'diff', '--name-only', base, head, '--', 'src').split()
+    files = [f for f in git(wt, 'diff', '--name-only', base, head, '--', 'src').splitlines()
              if f.endswith(('.cpp', '.h', '.inl', '.c')) and not f.endswith('stubs_auto.cpp')]
     bb, hb, fof = {}, {}, {}
     for f in files:

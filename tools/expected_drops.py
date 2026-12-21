@@ -34,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 FOLD_HINT_PREFIX = 'fold group survivor changed'
 LEDGER = os.path.join('tools', 'repair_ledger.tsv')
@@ -183,7 +184,7 @@ def tie_split(root, drops, changed):
     ties, ok, rest = tied(root), [], []
     for d in drops:
         a = None if d.startswith('vtable') or 'not compared' in d or not d.startswith('0x') else drop_addr(d)
-        if a in ties and not any('src/' + u in changed for u in units_of(root, {a}) if u.endswith('.cpp')):
+        if a in ties and not any(u in {os.path.basename(c) for c in changed} for u in units_of(root, {a}) if u.endswith('.cpp')):
             ok.append(d)
         else:
             rest.append(d)
@@ -193,9 +194,9 @@ def tie_split(root, drops, changed):
 def units_of(root, addrs):
     """{file name under src/} that annotates one of the addresses"""
     out, src = set(), os.path.join(root, 'src')
-    for f in os.listdir(src):
+    for f in lr2paths.src_names(srcdir=src):
         if f.endswith(('.cpp', '.h')) and f != 'stubs_auto.cpp':
-            text = open(os.path.join(src, f), errors='replace').read()
+            text = open(lr2paths.srcfile(f, src), errors='replace').read()
             if any(int(m.group(1), 16) in addrs for m in _MARK.finditer(text)):
                 out.add(f)
     return out
@@ -204,7 +205,7 @@ def units_of(root, addrs):
 def race_hits(root, changed, drop_addrs):
     """the changed files / dropped functions' units that tools/race_units.tsv lists as physics / collision"""
     pats = _rows(os.path.join(root, RACE_UNITS))
-    names = {c[4:] for c in changed if c.startswith('src/')} | units_of(root, drop_addrs)
+    names = {os.path.basename(c) for c in changed if c.startswith('src/')} | units_of(root, drop_addrs)
     return sorted(n for n in names if any(fnmatch.fnmatch(n, p) for p in pats))
 
 

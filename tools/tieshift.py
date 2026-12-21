@@ -29,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -95,7 +96,7 @@ def main():
         dO, dR = fxorder.disp_of(mo), fxorder.disp_of(mr)
         rO, rR = re.search(r'\[(\w+)', mo).group(1), re.search(r'\[(\w+)', mr).group(1)
         sites.append((s['off'], (rR, dR), (rO, dO), '; '.join(x.replace('dword ptr ', '') for x in s['O'])))
-    cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), a.src or os.path.join(ROOT, 'src', unit), '--fn', '0x%x' % addr,
+    cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), a.src or lr2paths.srcfile(unit), '--fn', '0x%x' % addr,
            '--temps', '--ids']
     txt = subprocess.run(cmd, capture_output=True, text=True, errors='replace', cwd=ROOT).stdout
     temps = {}

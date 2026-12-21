@@ -25,6 +25,7 @@ import sys
 import threading
 import queue
 import re
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -308,7 +309,7 @@ def solve(spec, a, sc, R, outp, oute):
     frec = U.u.find(fnaddr)
     exoff, exend, syoff, syend = U.fn_blocks(frec)
     ex0, sy0 = U.u.data['ex'][exoff:exend], U.u.data['sy'][syoff:syend]
-    real = U.u.meta.get('real') or os.path.join('src', unit)
+    real = U.u.meta.get('real') or lr2paths.srcrel(unit)
     filt = tp.fn_filter(real, fnaddr)
     t = ss.tables(tp.BIN)
     rc, obj, wb, slot = R.run(U.d, U.files_for(frec, ex0, sy0, U.F.fresh), filt)

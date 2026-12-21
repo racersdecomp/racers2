@@ -14,6 +14,9 @@ import json
 import os
 import re
 import sys
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import lr2paths
 
 REG = r"\b(e?[abcd]x|[abcd][lh]|e?[sd]i|e?[sb]p)\b"
 REG32 = {"al": "eax", "ah": "eax", "ax": "eax", "bl": "ebx", "bh": "ebx", "bx": "ebx", "cl": "ecx", "ch": "ecx", "cx": "ecx",
@@ -137,11 +140,11 @@ def ann_index(src):
     idx = {}
     if not src:
         return idx
-    for fn in os.listdir(src):
+    for fn in lr2paths.src_names(srcdir=src):
         if not fn.endswith((".cpp", ".c", ".h")):
             continue
         try:
-            txt = open(os.path.join(src, fn), errors="replace").read()
+            txt = open(lr2paths.srcfile(fn, src), errors="replace").read()
         except OSError:
             continue
         for m in re.finditer(r"//\s*(FUNCTION|STUB|SYNTHETIC|LIBRARY):\s*LEGORACERS2\s+0x([0-9a-fA-F]+)", txt):

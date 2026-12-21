@@ -23,13 +23,13 @@ endif()
 # pairs apart, and building the listed units with "/Ox /Gf" (= /O2 minus /Gy) reproduces that (5761 -> 5767 exact):
 # 0x5084b0 sGridCell ctor vs 0x40b840 (collisiongrid), 0x4f2590 vs 0x4ab600 (commentaryplayer), 0x4f9100 scShape ctor
 # vs 0x4a1ed0 (hullgeom). Counter-evidence rule: a unit whose original shares ONE out-of-line function between two
-# extern members (two vtable slots -> one address) had /Gy (unk53648c.cpp: its vtable drops 46 -> 38 without /Gy).
+# extern members (two vtable slots -> one address) had /Gy (NVR system.cpp: its vtable drops 46 -> 38 without /Gy).
 # Only CMakeLists.txt (the reccmp exe) applies the list; the hook DLL builds everything with LR2_OPT.
 # fx8 (2026-11-29, notes/layout_rules.md section 10): these are the only three extern / extern identical pairs the
 # image keeps apart; every other kept-apart pair is extern vs inline (LINK folds only inside one kind). The other side
 # of each pair is the COMDAT one (pausescreen instead of collisiongrid: order steps 179 -> 200, ICF survivors in the
 # right unit 43 -> 34). tools/gyscan.py lists the evidence per unit; tools/gytry.sh "<list>" builds and scores a variant.
-set(LR2_NOGY_SOURCES "collisiongrid.cpp;commentaryplayer.cpp;hullgeom.cpp")
+set(LR2_NOGY_SOURCES "scPartitionerStatic.cpp;Commentary Player.cpp;scShape.cpp")
 # Experiments (fx8): the environment variable LR2_NOGY replaces the list for one configure ("none" = every unit /Gy,
 # otherwise a ;-separated list of source names). Use it with a private LR2_BUILD directory.
 if(DEFINED ENV{LR2_NOGY})
@@ -44,9 +44,9 @@ endif()
 # Extra cl options per game unit (flg1, 2026-11-29): entries "<source name>:<option>[,<option>...]", appended after
 # the config flags (a later cl option overrides the /O2 default). Applied by CMakeLists.txt (the reccmp exe) and
 # hook/CMakeLists.txt (runtime-test DLL). Evidence per entry: notes/workers/flg1.md.
-# textparse.cpp (PS2 "Ascii Parser.cpp") /Ow: 0x45de20 84.55 -> 92.73, the only function of the tree that moves
+# Ascii Parser.cpp /Ow: 0x45de20 84.55 -> 92.73, the only function of the tree that moves
 # (full build, 5790 functions); /Op, /Oa, /Ob2 do not give it (flg1 scan of 137 units).
-set(LR2_UNIT_OPTS "textparse.cpp:/Ow")
+set(LR2_UNIT_OPTS "Ascii Parser.cpp:/Ow")
 # Experiments: the environment variable LR2_UNITOPTS replaces the list for one configure ("none" = empty).
 if(DEFINED ENV{LR2_UNITOPTS})
   if("$ENV{LR2_UNITOPTS}" STREQUAL "none")

@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import lr2paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -350,7 +351,7 @@ def selftest(units=SELFTEST_UNITS):
     t = ss.tables(tp.BIN)
     tot = ok = moved = movedok = hbad = nn = 0
     for u in units:
-        path = os.path.join(tp.ROOT, 'src', u)
+        path = lr2paths.srcfile(u)
         if not os.path.exists(path):
             print('selftest: %s missing, skipped' % u)
             continue

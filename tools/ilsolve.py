@@ -121,6 +121,7 @@ import sys
 import threading
 import time
 import queue
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -3785,7 +3786,7 @@ def selftest(a, quick=False):
     os.makedirs(old, exist_ok=True)
     specs = []
     for unit, addr, commit, _ in rows:
-        p = os.path.join(ROOT, 'src', unit)
+        p = lr2paths.srcfile(unit)
         if commit:
             p = S_.unfix(int(addr, 16), os.path.join(old, '%s_%s' % (commit, addr)), unit)
         specs.append('%s:%s@%s' % (unit, addr, p))

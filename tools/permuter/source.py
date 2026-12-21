@@ -10,6 +10,9 @@ is a hand-written structural model that is good enough for body-local rewrites:
 Rendering: render(toks) joins ws+text. New tokens get ws " " (or "" after/before brackets).
 """
 import re
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import lr2paths
 
 PUNCT = sorted("""
 >>= <<= ->* ... :: -> ++ -- << >> <= >= == != && || += -= *= /= %= &= |= ^= .*
@@ -134,10 +137,10 @@ def annotation_index(src_dir):
     """{orig addr: (path, kind)} for every annotation in src_dir/*.cpp."""
     import os
     idx = {}
-    for fn in sorted(os.listdir(src_dir)):
+    for fn in lr2paths.src_names(srcdir=src_dir):
         if not fn.endswith((".cpp", ".c")):
             continue
-        p = os.path.join(src_dir, fn)
+        p = lr2paths.srcfile(fn, src_dir)
         try:
             text = open(p, encoding="latin-1").read()
         except OSError:

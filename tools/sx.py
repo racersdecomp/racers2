@@ -14,6 +14,7 @@ LOCK = threading.Lock()
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import lr2paths  # noqa: E402
 from permuter import project as PJ  # noqa: E402
 from permuter import source as S  # noqa: E402
 from permuter import coff  # noqa: E402
@@ -66,7 +67,7 @@ class Harness:
         self._tg = {}
 
     def src(self, name):
-        return os.path.join(self.root, "src", name)
+        return lr2paths.srcfile(name, os.path.join(self.root, "src"))
 
     def funcs(self, src_path, text=None):
         text = text if text is not None else open(src_path, errors="replace").read()
@@ -90,7 +91,9 @@ class Harness:
             scratch = os.path.join(d, base)
             open(scratch, "w", newline="").write(text)
         for hn, ht in (headers or {}).items():
-            open(os.path.join(d, hn), "w", newline="").write(ht)
+            q = os.path.join(d, lr2paths.include_name(hn, os.path.join(self.root, "src")))
+            os.makedirs(os.path.dirname(q), exist_ok=True)
+            open(q, "w", newline="").write(ht)
         obj = os.path.join(d, base + ".obj")
         if os.path.exists(obj):
             try:

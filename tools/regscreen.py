@@ -42,6 +42,7 @@ import re
 import shutil
 import sys
 import time
+import lr2paths
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -388,7 +389,7 @@ ANN = re.compile(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x([0-9a-fA-F]+)')
 
 
 def unit_fns(unit):
-    t = open(os.path.join(ROOT, 'src', unit), errors='replace').read()
+    t = open(lr2paths.srcfile(unit), errors='replace').read()
     return [int(m.group(1), 16) for m in ANN.finditer(t)]
 
 
@@ -418,7 +419,7 @@ def cmd_run(a):
         with ProcessPoolExecutor(a.jobs, initializer=_winit, initargs=(a.ref,)) as ex:
             for unit in a.units:
                 unit = os.path.basename(unit)
-                path = os.path.join(ROOT, 'src', unit)
+                path = lr2paths.srcfile(unit)
                 fns = unit_fns(unit)
                 # base capture in the parent: mangled names
                 bd = C.capture(unit, out=os.path.join(WORK, 'base-%d-%s' % (os.getpid(), unit)), quiet=True)
@@ -602,7 +603,7 @@ def cmd_reclass(a):
                 want = sorted(set(int(r['fn'], 16) for r in rs))
                 mangled = {f: IL.decorated(meta, f) for f in want}
                 shutil.rmtree(bd, ignore_errors=True)
-                text0 = open(os.path.join(ROOT, 'src', unit), errors='replace', newline='').read()
+                text0 = open(lr2paths.srcfile(unit), errors='replace', newline='').read()
                 b0 = ex.submit(_measure, unit, text0, 'rbase_' + unit, mangled, None, None, None).result()
                 futs = []
                 for r in rs:
@@ -636,7 +637,7 @@ def cmd_census(a):
     tot = Counter()
     for unit in a.units:
         unit = os.path.basename(unit)
-        path = os.path.join(ROOT, 'src', unit)
+        path = lr2paths.srcfile(unit)
         nf = np = 0
         for f in unit_fns(unit):
             if sc100.get(f, 0) < 1.0:

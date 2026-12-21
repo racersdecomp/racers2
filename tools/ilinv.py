@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import time
+import lr2paths
 from concurrent.futures import ThreadPoolExecutor
 
 TOOLDIR = os.path.dirname(os.path.abspath(__file__))
@@ -176,7 +177,7 @@ def search(addr, target, src=None, budget=150, beam=3, steps=3, jobs=3, confirm=
            families=None):
     t0 = time.time()
     unit = unit_of(addr, src)
-    start_path = src or os.path.join(ROOT, 'src', unit)
+    start_path = src or lr2paths.srcfile(unit)
     start = open(start_path, newline='', errors='replace').read()
     mangled = mangled_for(addr, unit, target)
     T = M.ref_fn(target, mangled)
@@ -401,7 +402,7 @@ def score_search(addr, src=None, budget=300, beam=4, steps=2, jobs=3, families=N
     import c2replay_il as IL
     t0 = time.time()
     unit = unit_of(addr, src)
-    start_path = src or os.path.join(ROOT, 'src', unit)
+    start_path = src or lr2paths.srcfile(unit)
     start = open(start_path, newline='', errors='replace').read()
     out = out or os.path.join(HERE, 'inv', 'score_0x%x' % addr)
     os.makedirs(out, exist_ok=True)

@@ -9,7 +9,7 @@
 // - ctlutil: CBaseDispatch, CMediaPosition and the CPosPassThru constructor/destructors (below 0x4a1050) are in
 //   library_annotations.h; CSourceSeeking / CSourcePosition / CBasicAudio / CMediaControl / CMediaEvent are not in
 //   the binary (dropped at /OPT:REF).
-// - wxlist: GetHeadPositionI was folded (/OPT:ICF) with sIdPair::GetKey (sclist32.cpp, 0x5078b0, which owns the
+// - wxlist: GetHeadPositionI was folded (/OPT:ICF) with sIdPair::GetKey (scPartitionerMobile.cpp, 0x5078b0, which owns the
 //   address), so FindI and AddTail call 0x5078b0.
 // - mtype: the CMediaType members between operator= and InitMediaType in the SDK source (operator==, IsValid,
 //   SetType, ...) and CreateMediaType are not in the binary.

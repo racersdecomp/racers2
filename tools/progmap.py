@@ -82,7 +82,7 @@ class Source:
 
     def __init__(self, src):
         self.src = src
-        self.files = sorted(glob.glob(os.path.join(src, '*.h')) + glob.glob(os.path.join(src, '*.cpp')))
+        self.files = lr2paths.src_files('.h', '.cpp', srcdir=src)
         self.defs = collections.defaultdict(list)    # class -> [{'file','kind','bases','size','vt','line','nested'}]
         self.methods = collections.defaultdict(collections.Counter)   # class -> Counter(cpp)
         self.typedefs = {}                           # alias -> target

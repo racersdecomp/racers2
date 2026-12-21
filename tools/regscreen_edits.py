@@ -44,6 +44,7 @@ import re
 import shutil
 import sys
 import time
+import lr2paths
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -730,7 +731,7 @@ def cmd_run(a):
         for unit, fns in byunit.items():
             for f in fns:
                 try:
-                    F = Fn(gen, os.path.join(ROOT, 'src', unit), f)
+                    F = Fn(gen, lr2paths.srcfile(unit), f)
                 except Exception as e:  # pylint: disable=broad-except
                     print('0x%x %s PARSE %r' % (f, unit, e))
                     continue
@@ -748,7 +749,7 @@ def cmd_run(a):
     with slots.hold(cpu=a.jobs, cls=os.environ.get('LR2_CPU_CLASS', 'build')):
         with ProcessPoolExecutor(a.jobs, initializer=RS._winit, initargs=('orig',)) as ex:
             for unit, fns in byunit.items():
-                path = os.path.join(ROOT, 'src', unit)
+                path = lr2paths.srcfile(unit)
                 bd = C.capture(unit, out=os.path.join(RS.WORK, 'base-%d-%s' % (os.getpid(), unit)), quiet=True)
                 meta = json.load(open(os.path.join(bd, 'meta.json')))
                 mangled = {}
@@ -899,7 +900,7 @@ def cmd_show(a):
     ad = int(a.addr, 16)
     u = fscore.find_unit(ad, os.path.join(ROOT, 'src'))
     gen = RS.Gen()
-    F = Fn(gen, os.path.join(ROOT, 'src', os.path.basename(u[0])), ad)
+    F = Fn(gen, lr2paths.srcfile(os.path.basename(u[0])), ad)
     es = F.edits(KINDS, 100000, [a.kind[5:]] if a.kind.startswith('pass:') else (), a.pcap)
     idx = {(e.kind, e.site): e for e in es}
     reps = []

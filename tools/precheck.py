@@ -62,6 +62,7 @@ import shutil
 import subprocess
 import sys
 import time
+import lr2paths
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2ann   # noqa: E402
@@ -387,10 +388,10 @@ def check_n(anns, src_root):
 	"""b231: a // GLOBAL: in a .cpp whose variable has the name of a `static` declared in a header (every includer
 	gets a copy, e.g. gamestatics.h g_unkHalf) makes reccmp resolve the name ambiguously and drops other units."""
 	hstat = {}
-	for h in sorted(os.listdir(src_root)):
+	for h in lr2paths.src_names(srcdir=src_root):
 		if not h.endswith('.h'):
 			continue
-		with open(os.path.join(src_root, h), encoding='latin-1') as f:
+		with open(lr2paths.srcfile(h, src_root), encoding='latin-1') as f:
 			for n, line in enumerate(f, 1):
 				m = re.match(r'static\s+(?:const\s+)?[\w:<>]+[\s*&]+(\w+)\s*(?:=|;|\[|\()', line)
 				if m:
@@ -568,7 +569,7 @@ def includes_of(path, cache):
 			except OSError:
 				cache[p] = []
 		for h in cache[p]:
-			hp = 'src/' + h.replace(chr(92), '/')
+			hp = lr2paths.srcrel(h)
 			if hp not in out and os.path.exists(os.path.join(ROOT, hp)):
 				out.add(hp)
 				todo.append(hp)
@@ -1158,10 +1159,10 @@ def check_registry(check, tsv, tag, what, ok):
 			if 'not tagged' in ln:
 				untagged.add((unit, name))
 	found, src = {}, os.path.join(ROOT, 'src')
-	for f in sorted(os.listdir(src)):
+	for f in lr2paths.src_names(srcdir=src):
 		if not f.endswith(('.cpp', '.h')):
 			continue
-		text = open(os.path.join(src, f), encoding='utf-8', errors='replace').read()
+		text = open(lr2paths.srcfile(f, src), encoding='utf-8', errors='replace').read()
 		for u, n in untagged:
 			if u == f and re.search(r'\b%s\s*\(' % re.escape(n), text):
 				found.setdefault(f, set()).add(n)
@@ -1318,7 +1319,7 @@ def main():
 			check_pads(git('merge-base', 'HEAD', hbase, check=False) or hbase)
 		def stub_text():
 			try:
-				return open(os.path.join(ROOT, 'src', 'stubs_auto.cpp'), 'rb').read()
+				return open(lr2paths.srcfile('stubs_auto.cpp'), 'rb').read()
 			except OSError:
 				return None
 		stub_before = stub_text()
