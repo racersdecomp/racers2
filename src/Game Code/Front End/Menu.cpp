@@ -2621,7 +2621,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 5:
-			FE_NET->SendPingResponse();
+			FE_NET->StopClient();
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2673,9 +2673,9 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case eLobbyItem_Back:
 			if (FE_NET->m_Mode == eNetControlModeServer) {
-				FE_NET->StartTheRace();
+				FE_NET->StopServer();
 			} else {
-				FE_NET->SendPingResponse();
+				FE_NET->StopClient();
 			}
 			PopMenu(1, 1);
 			break;

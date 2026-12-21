@@ -100,8 +100,8 @@ int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 	int handle = m_pInfoList->AddInfo(p_item);
 	if (handle != -1) {
 		scPartitionerMobile* other = m_pMobile;
-		other->m_X.Add(p_item);
-		other->m_Z.Add(p_item);
+		other->m_X.AddInfo(p_item);
+		other->m_Z.AddInfo(p_item);
 	}
 
 	return handle;
@@ -149,7 +149,7 @@ void scPartitioner::Intersect()
 {
 	pCollisionManager->m_Count = 0;
 	m_pStatic->Intersect(m_pMobile);
-	m_pMobile->Update();
+	m_pMobile->Intersect();
 }
 
 // FUNCTION: LEGORACERS2 0x4f53a0

@@ -95,7 +95,7 @@ cMemorySystem::cMemorySystem()
 	m_pHeapStart = m_pHeap;
 	m_numFreeBlocks = 1;
 	m_pHeapEnd = (char*) m_pHeap + size;
-	InitBlock(m_pHeap, m_pHeapEnd, size);
+	InternalBlockInit(m_pHeap, m_pHeapEnd, size);
 
 	sMemBlock* block = m_pHeap;
 	gpHeaders = block;
@@ -205,7 +205,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 		block = FindBestBlock(&gpCurr, units);
 	}
 	else {
-		block = FindFromEnd(&gpHighHeaders, units);
+		block = FindBestBlockHigh(&gpHighHeaders, units);
 	}
 
 	if (!block) {
@@ -509,7 +509,7 @@ void cMemorySystem::InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsign
 }
 
 // FUNCTION: LEGORACERS2 0x4a44f0
-sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
+sMemBlock* cMemorySystem::FindBestBlockHigh(sMemBlock** p_start, unsigned int p_units)
 {
 	sMemBlock* block = *p_start;
 
@@ -526,7 +526,7 @@ sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4510
-void cMemorySystem::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size)
+void cMemorySystem::InternalBlockInit(sMemBlock* p_block, void* p_end, unsigned int p_size)
 {
 	p_block->m_Size = p_size >> 4;
 	p_block->m_pNext = NULL;

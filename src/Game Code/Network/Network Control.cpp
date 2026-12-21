@@ -164,7 +164,7 @@ int cNetworkControl::StartServer()
 }
 
 // FUNCTION: LEGORACERS2 0x4938b0
-void cNetworkControl::StartTheRace()
+void cNetworkControl::StopServer()
 {
 	gpNetworkManager->CloseServer();
 	gpNetworkManager->SetDeadPlayerCallback(0);
@@ -185,7 +185,7 @@ int cNetworkControl::StartClient()
 }
 
 // FUNCTION: LEGORACERS2 0x493930
-void cNetworkControl::SendPingResponse()
+void cNetworkControl::StopClient()
 {
 	if (m_ClientState == eNetClientStateEnumerating) {
 		gpNetworkManager->CancelSessionEnumeration();
@@ -377,7 +377,7 @@ void cNetworkControl::ProcessClient(float p_time)
 				m_Timer = 5.0f;
 			}
 
-			SendPingResponse();
+			StopClient();
 			gTheGameManager.pMenuManager->PopMenu(1, 1);
 			return;
 		}
@@ -423,7 +423,7 @@ void cNetworkControl::ProcessClient(float p_time)
 				gTheGameManager.pRaceManager->QuitRace(1);
 			}
 
-			SendPingResponse();
+			StopClient();
 			gTheGameManager.pMenuManager->PopMenu(1, 1);
 			break;
 		}
@@ -617,7 +617,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 				if ((player->m_MissingTime = p_time + player->m_MissingTime) > k_unk0x5342b8) {
 					if (id == gpNetworkManager->GetHostPlayerGameID() && m_Mode == eNetControlModeClient) {
 						if (m_ClientState == eNetClientStateLobby) {
-							SendPingResponse();
+							StopClient();
 							gTheGameManager.pMenuManager->PopMenu(1, 1);
 							sPoint pos(0.5f, 0.5f);
 							FUN_inline_SecondaryManager()->pMessageBox->Begin(0x10c, pos, 0.8f);

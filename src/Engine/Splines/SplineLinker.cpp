@@ -200,7 +200,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 }
 
 // FUNCTION: LEGORACERS2 0x4d7260
-void cSplineLinker::SetDistOffsetReal(float p_speed)
+void cSplineLinker::SetVelocity(float p_speed)
 {
 	m_DistOffsetReal = p_speed;
 }

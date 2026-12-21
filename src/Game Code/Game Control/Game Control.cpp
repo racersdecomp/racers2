@@ -171,7 +171,7 @@ void cGameManager::InitialiseObject()
 			return;
 		}
 
-		SetUpPhotoDirectory();
+		SetUpLR2Path();
 		InitCollisionSystem();
 		for (int i = 0; i < 8; i++) {
 			gpControlInterface->AssignControls(this, i, 1, 0);
@@ -1557,7 +1557,7 @@ int cGameManager::CheckCD()
 }
 
 // FUNCTION: LEGORACERS2 0x40a760
-void cGameManager::SetUpPhotoDirectory()
+void cGameManager::SetUpLR2Path()
 {
 	sFileName path;
 	GetUserDataPath(path.Name, 1);

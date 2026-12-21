@@ -619,7 +619,7 @@ void cEventList::SetSpeed(float p_speed)
 	cTriggerManager::Instance()->SetFFSoundPitch(p_speed);
 	gTheGameManager.pNPCTextManager->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
-		m_Overlays[i]->SetDistOffsetReal(m_LinkerSpeeds[i] * m_Speed);
+		m_Overlays[i]->SetVelocity(m_LinkerSpeeds[i] * m_Speed);
 	}
 
 	gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->m_Speed = p_speed;

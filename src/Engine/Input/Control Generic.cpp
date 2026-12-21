@@ -416,7 +416,7 @@ void cControlInterface::GetTime(cPhysicsTimeInfo& p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b8520
-void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
+void cControlInterface::GetRealTimePhysicsFrame(unsigned int& p_sec, unsigned int& p_usec, unsigned int& p_ticks)
 {
 	cPhysicsTimeInfo time;
 	time.m_Real.m_Sec = 0;
@@ -426,9 +426,9 @@ void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, u
 	time.m_Ticks = 0;
 	time.m_GameTicks = 0;
 	GetTime(time);
-	*p_sec = time.m_Game.m_Sec;
-	*p_usec = time.m_Game.m_Usec;
-	*p_ticks = time.m_GameTicks;
+	p_sec = time.m_Game.m_Sec;
+	p_usec = time.m_Game.m_Usec;
+	p_ticks = time.m_GameTicks;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8570
@@ -437,7 +437,7 @@ unsigned int cControlInterface::GetRealTimeInputFrame()
 	unsigned int ticks;
 	unsigned int usec;
 	unsigned int sec;
-	GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
+	GetRealTimePhysicsFrame(sec, usec, ticks);
 	return ticks / m_TicksPerFrame + 1;
 }
 

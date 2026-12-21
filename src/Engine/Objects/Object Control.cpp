@@ -66,7 +66,7 @@ cObject::cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54)
 {
 	if (p_desc) {
 		pDesc = p_desc;
-		p_desc->State.FlipEditorSleepAll();
+		p_desc->State.AdjustStateForGame();
 		GetControl() = p_desc->State;
 		Name = p_desc->ObjName;
 		ParentName = p_desc->ParentName;
@@ -220,7 +220,7 @@ unsigned int cObjectControl::GetEditorSleepAll()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3150
-void cObjectControl::FlipEditorSleepAll()
+void cObjectControl::AdjustStateForGame()
 {
 	if (!cApplication::GetApp()->IsEditor()) {
 		EditorSleepAll = 0;
@@ -532,7 +532,7 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 		return 0;
 	}
 
-	gpControlInterface->GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
+	gpControlInterface->GetRealTimePhysicsFrame(sec, usec, ticks);
 
 	if (cApplication::GetApp()->IsEditor()) {
 		FlipFlop ^= 1;
