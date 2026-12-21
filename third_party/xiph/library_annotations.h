@@ -471,7 +471,7 @@
 
 // 0x516ae0 is referenced only by data pointers (0x54e0a0/b0/b4): an empty static of a Xiph function table
 // (time0: pack/free_info/free_look are empty). It is NOT _analysis_output, whose calls fold into the game
-// ret 0x479030 (annotated FOLDED in src/secondaryfxmanager.cpp).
+// ret 0x479030 (annotated FOLDED in src/Game Code/Effects/Secondary Effects Manager.cpp).
 // Our copy folds into that ret too (tools/expected_drops/lay5.tsv), so reccmp has no row for 0x516ae0. The name
 // __analysis_output for it in the library list (notes/library_functions.csv) is the old, wrong label.
 // LIBRARY: LEGORACERS2 0x516ae0
@@ -738,7 +738,7 @@ static float FROMdB_LOOKUP[];
 // GLOBAL: LEGORACERS2 0x54e504
 static float FROMdB2_LOOKUP[];
 
-// C runtime data referenced by the library functions in src/app.cpp (cen3, 2026-12-07). Names are the linker
+// C runtime data referenced by the library functions in src/Game Code/Load World.cpp (cen3, 2026-12-07). Names are the linker
 // names of the LIBCMT symbols; the declarations only carry the name. The initializer tables (__xc_a, __xi_a)
 // are left out: annotating them makes reccmp read about 950 pointer-table entries as functions.
 
