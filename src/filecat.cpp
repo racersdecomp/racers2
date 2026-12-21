@@ -501,6 +501,7 @@ char* cFile::ChangeFileExtension(const char* p_name, const char* p_extension)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cFileCat::ReadFlags()
 {
 	SetFlags(1, m_Mode != 0);
@@ -510,42 +511,50 @@ void cFileCat::ReadFlags()
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has no literal, as on PS2.
 int cFileCat::IsMipFile(char* p_name)
 {
 	int length = strlen(p_name);
 
-	return length > 4 && !stricmp(p_name + length - 4, ".mip");
+	return p_name[length - 3] == 'm' && p_name[length - 2] == 'i' && p_name[length - 1] == 'p';
 }
 
 // STAND-IN (op304): PS2 cFileCat::IsNomipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has no literal, as on PS2.
 int cFileCat::IsNomipFile(char* p_name)
 {
 	int length = strlen(p_name);
 
-	return length > 4 && !stricmp(p_name + length - 4, ".nmp"); // not ".tga": the original first uses that in texture.cpp
+	return p_name[length - 3] == 't' && p_name[length - 2] == 'g' && p_name[length - 1] == 'a';
 }
 
 // STAND-IN (op304): PS2 cFileCat::ConvertNomipToMip is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has no literal, as on PS2.
 void cFileCat::ConvertNomipToMip(char* p_name)
 {
-	if (IsNomipFile(p_name)) {
-		strcpy(p_name + strlen(p_name) - 4, ".mip");
-	}
+	int length = strlen(p_name);
+
+	p_name[length - 3] = 'm';
+	p_name[length - 2] = 'i';
+	p_name[length - 1] = 'p';
 }
 
 // STAND-IN (op304): PS2 cFileCat::ConvertMipToNomip is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has no literal, as on PS2.
 void cFileCat::ConvertMipToNomip(char* p_name)
 {
-	if (IsMipFile(p_name)) {
-		strcpy(p_name + strlen(p_name) - 4, ".nmp");
-	}
+	int length = strlen(p_name);
+
+	p_name[length - 3] = 't';
+	p_name[length - 2] = 'g';
+	p_name[length - 1] = 'a';
 }

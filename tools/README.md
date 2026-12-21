@@ -100,7 +100,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `datacheck.py` - compare the DATA that paired functions reference, in the original and in our image.
 - `datalayout.py` - side-by-side data layout around one address: original vs our build.
 - `equiv_class.py` - difference CLASS of an `equiv.py` DIFFERENT description (shared with `precheck`).
-- `exe_score.py` - whole-exe scoreboard: the numbers the function headline does not cover.
+- `exe_score.py` - whole-exe scoreboard: the numbers the function headline does not cover. `--guards` = the .bss guard / order gate used by precheck (tools/bss_baseline.json, `--update-baseline` raises it).
 - `expected_drops.py` - expected drops of a correct-over-percent change.
 - `firstdiff.py` - first divergence of one function and its class.
 - `fixledger.py` - structured dataset of matching fixes (by-product of landing) + lookup of similar past fixes.

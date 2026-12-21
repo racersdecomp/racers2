@@ -42,10 +42,10 @@ const float g_menuFadeTime = 0.5f; // menu fade out + fade in time (each half). 
 #include "soundmanager.h"
 #include "vec2.h"
 
-// match-only GUARD-PAD (rules D35, D37): 3 unused class-static declarations move the guard of this unit to the original
+// match-only GUARD-PAD (rules D35, D37): 5 unused class-static declarations move the guard of this unit to the original
 // .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
 struct sGuardPad {
-	static int s_pad00, s_pad01, s_pad02;
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04;
 };
 
 
@@ -3681,6 +3681,16 @@ void cMenuManager::SetNextActivePlayers(int p_style)
 	NextActivePlayers = p_style;
 }
 
+// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+int cMenuManager::GetMenuPos()
+{
+	return MouseActiveItem;
+}
+
 // FUNCTION: LEGORACERS2 0x423000
 void cMenuManager::PlayMenuSound(int p_index)
 {
@@ -3706,15 +3716,6 @@ void cMenuManager::FindNumMenuOptions()
 			NumMenuOptions++;
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int cMenuManager::GetMenuPos()
-{
-	return MouseActiveItem;
 }
 
 // FUNCTION: LEGORACERS2 0x423090

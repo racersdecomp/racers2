@@ -86,8 +86,8 @@ public:
 	void AddNewMapping(const cControllerMapper& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
 	cControllerMapper* GetMapping(unsigned int p_index);                     // binding
-	cControlData* GetData(unsigned int p_frame);              // recorded state
-	cControlData* GetLastUsedData();                                  // latest state
+	const cControlData* GetData(unsigned int p_frame);              // recorded state
+	const cControlData* GetLastUsedData();                                  // latest state
 	void AddNewData(const cControlData* p_state, unsigned int p_from, unsigned int p_to); // record
 
 	volatile int ValidForSaving;                        // 0x00 cleared by AddNewData on the polling thread when the history wraps, read by SaveController on the main thread (volatile like m_Frame)

@@ -29,11 +29,12 @@
 #include "scinterface.h"
 #include "debug.h"
 
-// match-only GUARD-PAD (rules D35, D37): 19 unused class-static declarations move 3 of 3 guards of this unit to the original
+// match-only GUARD-PAD (rules D35, D37): 21 unused class-static declarations move 3 of 3 guards of this unit to the original
 // .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
 struct sGuardPad {
 	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
-		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18;
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18, s_pad19,
+		s_pad20;
 };
 
 
@@ -844,9 +845,7 @@ cLegoCar* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vec
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
-	// UNSURE-TYPE: the .bss order needs a type key in 1fd..27d; Vector (0a2) does not fit, so the original type name is
-	// still unknown (I184).
-	static Vector DefaultHandling(2.4f, 2.4f, 0.7f);
+	static sHandlingValues DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	sBrickCreationWrapper* entry = &gpRaceData->RacerData[p_params->m_RacerID].Bricks;
 	CarInit.ObjName = String24(p_name);
@@ -1120,17 +1119,6 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	m_SndWheelSpeed = best;
 }
 
-// STAND-IN (op304): PS2 cLegoCar::RemoveTheWheels is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cLegoCar::RemoveTheWheels()
-{
-	for (int i = 0; i < 4; i++) {
-		m_Wheels[i] = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x444310
 void cLegoCar::SndCalcBestWheelSlip()
 {
@@ -1166,6 +1154,18 @@ void cLegoCar::DisableCar()
 		cCollisionSystem::DisableCollisions(thisWheel->pCollObject);
 	}
 	StopSounds();
+}
+
+// STAND-IN (op304): PS2 cLegoCar::RemoveTheWheels is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cLegoCar::RemoveTheWheels()
+{
+	for (int i = 0; i < 4; i++) {
+		m_Wheels[i] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x444440
@@ -1598,7 +1598,7 @@ void cCarShellManager::SetBricks(cLegoShellBrick** p_bricks, int p_count)
 	m_ppItems[p_count] = m_pChassisCollObject;
 	for (int i = 0; i < p_count; i++) {
 		Matrix rotMat;
-		rotMat = *p_bricks[i]->GetInitOrientation();
+		rotMat = p_bricks[i]->GetInitOrientation();
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->UpdatePosition(brick->pCollObject, *brick->GetInitPosition(), rotMat, 1);
 		m_ppItems[i] = p_bricks[i]->pCollObject;
@@ -1665,8 +1665,8 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	}
 	m_ppItems[p_index] = p_brick->pCollObject;
 	Matrix rotMat;
-	Quaternion* rot = p_brick->GetInitOrientation();
-	rotMat = *rot;
+	const Quaternion& rot = p_brick->GetInitOrientation(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	rotMat = rot;
 	pCollisionSystem->UpdatePosition(m_ppItems[p_index], *p_brick->GetInitPosition(), rotMat, 1);
 	cCollisionSystem::GenerateBoundingBox(m_pBoundsShell, m_ppItems, m_Count, &m_minBounds, &m_maxBounds);
 	SetShellSize();

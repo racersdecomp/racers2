@@ -97,6 +97,32 @@ void cNetworkControl::DeadPlayerCallback(int p_id, unsigned int p_frames)
 	gpNetworkManager->TransmitMessage(&msg, 0xc, 0x4b, 0, m_Pool.GetTracker());
 }
 
+// STAND-IN (op304): PS2 cNetworkControl::RequestCarData is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cNetworkControl::RequestCarData(int p_to)
+{
+	sNetMessage29 msg;
+	msg.m_Type = 0x29;
+	msg.m_Value = 5;
+	gpNetworkManager->TransmitMessage(&msg, 8, 2, p_to, &p_to);
+}
+
+// STAND-IN (op304): PS2 cNetworkControl::RequestMinifigData is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cNetworkControl::RequestMinifigData(int p_to)
+{
+	sNetMessage29 msg;
+	msg.m_Type = 0x29;
+	msg.m_Value = 6;
+	gpNetworkManager->TransmitMessage(&msg, 8, 2, p_to, &p_to);
+}
+
 // FUNCTION: LEGORACERS2 0x4937f0
 int cNetworkControl::StartServer()
 {
@@ -453,18 +479,6 @@ void cNetworkControl::SendRaceInfo(int p_to)
 	gpNetworkManager->TransmitMessage(&msg, 8, 2, p_to, &p_to);
 }
 
-// STAND-IN (op304): PS2 cNetworkControl::RequestCarData is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cNetworkControl::RequestCarData(int p_to)
-{
-	sNetMessage29 msg;
-	msg.m_Type = 0x29;
-	msg.m_Value = 5;
-	gpNetworkManager->TransmitMessage(&msg, 8, 2, p_to, &p_to);
-}
-
 // FUNCTION: LEGORACERS2 0x494370
 void cNetworkControl::RequestName(int p_to)
 {
@@ -816,16 +830,4 @@ void cNetworkControl::ShutDownObject()
 void cNetworkControl::InitialiseObject()
 {
 	cObject::InitialiseObject();
-}
-
-// STAND-IN (op304): PS2 cNetworkControl::RequestMinifigData is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cNetworkControl::RequestMinifigData(int p_to)
-{
-	sNetMessage29 msg;
-	msg.m_Type = 0x29;
-	msg.m_Value = 6;
-	gpNetworkManager->TransmitMessage(&msg, 8, 2, p_to, &p_to);
 }

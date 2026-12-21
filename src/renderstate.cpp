@@ -509,11 +509,11 @@ void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 	}
 
 	for (;;) {
-		if (list->BuildSingleMapMaterial(&p_group, m_Nvidia) == 1) {
+		if (list->ConstructMainMaterial(&p_group, m_Nvidia) == 1) {
 			list->AliasMaterial(origMask, GetMaterialId(tex));
 			return;
 		}
-		if (list->BuildMultiMapMaterial(&p_group, m_Nvidia) == 1) {
+		if (list->ConstructDualPassMaterial(&p_group, m_Nvidia) == 1) {
 			list->AliasMaterial(origMask, GetMaterialId(tex));
 			return;
 		}
@@ -556,8 +556,9 @@ sMaterial* cMaterialList::AddMaterial(int p_id)
 // Builds the material for the map type mask p_group->m_layers.m_effects: passes, render state lists and stage
 // map types. Returns 1 when a material was built. The per-case locals `id` and `caps` emit no code but raise
 // the inliner budget; keep them.
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4e2850
-int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
+int cMaterialList::ConstructMainMaterial(cRenderGroup* p_group, int p_nvidia)
 {
 	sMaterial* material;
 	sRenderStateNode* node;
@@ -571,7 +572,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		return 1;
 	case (1 << tMapTypeBase): {
 		// UNSURE-NAME
-		static sRenderState s_opaqueStage0States[9] = {
+		static sRenderState s_baseLayer0Values[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -585,13 +586,13 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 1;
-		AddRenderStates(material, 0, s_opaqueStage0States, 9);
+		AddRenderStates(material, 0, s_baseLayer0Values, 9);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	case (1 << tMapTypeSpecular): {
 		// UNSURE-NAME
-		static sRenderState s_blendStage0States[10] = {
+		static sRenderState s_specularUnit0Nodes[10] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -604,22 +605,22 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(4, 1, 1),
 		};
 		// UNSURE-NAME
-		static sRenderState s_blendStage1States[1] = {
+		static sRenderState s_specularLayer1List[1] = {
 			sRenderState(24, 0, 0),
 		};
 		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 2;
-		AddRenderStates(material, 0, s_blendStage0States, 10);
-		AddRenderStates(material, 1, s_blendStage1States, 1);
+		AddRenderStates(material, 0, s_specularUnit0Nodes, 10);
+		AddRenderStates(material, 1, s_specularLayer1List, 1);
 		material->m_Passes[0].SetStageMapType(1, 0);
 		material->m_Passes[1].m_DrawsGeometry = 0;
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	case (1 << tMapTypeReflect): {
-		// match-only NAME-FIT: the name fixes this array's .bss position, directly before s_0067c0d0.
+		// match-only NAME-FIT: the name fixes this array's .bss position, directly before s_morphStage1StateBlock.
 		// UNSURE-NAME (NAME-FIT)
-		static sRenderState s_baseStageStates[9] = {
+		static sRenderState s_reflectLayer0Nodes[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -631,14 +632,14 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(4, 1, 1),
 		};
 		// UNSURE-NAME
-		static sRenderState s_overlayStage1States[1] = {
+		static sRenderState s_reflectUnit1States[1] = {
 			sRenderState(24, 0, 0),
 		};
 		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 2;
-		AddRenderStates(material, 0, s_baseStageStates, 9);
-		AddRenderStates(material, 1, s_overlayStage1States, 1);
+		AddRenderStates(material, 0, s_reflectLayer0Nodes, 9);
+		AddRenderStates(material, 1, s_reflectUnit1States, 1);
 		material->m_Passes[0].SetStageMapType(9, 0);
 		material->m_Passes[1].m_DrawsGeometry = 0;
 		int caps = g_display.AreCubeTexturesAvailable();
@@ -653,7 +654,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeAdd):
 		if (p_nvidia == 1) {
-			static sRenderState s_0067c120[63] = {
+			static sRenderState s_addPass0Values[63] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
 				sRenderState(3, 0, 0),
@@ -721,7 +722,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 1;
-			AddRenderStates(material, 0, s_0067c120, 0x3f);
+			AddRenderStates(material, 0, s_addPass0Values, 0x3f);
 			material->m_Passes[0].SetStageMapType(0, 0);
 			material->m_Passes[0].SetStageMapType(4, 1);
 			return 1;
@@ -729,7 +730,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		break;
 	case (1 << tMapTypeBase) | (1 << tMapTypeSpecular):
 		if (p_nvidia == 1) {
-			static sRenderState s_0067c610[64] = {
+			static sRenderState s_specularLayer0Mode[64] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
 				sRenderState(3, 0, 0),
@@ -795,14 +796,14 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(24, 2, 1),
 				sRenderState(60, -1),
 			};
-			static sRenderState s_0067ca68[1] = {
+			static sRenderState s_specular1State[1] = {
 				sRenderState(24, 0, 1),
 			};
 			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
-			AddRenderStates(material, 0, s_0067c610, 0x40);
-			AddRenderStates(material, 1, s_0067ca68, 1);
+			AddRenderStates(material, 0, s_specularLayer0Mode, 0x40);
+			AddRenderStates(material, 1, s_specular1State, 1);
 			material->m_Passes[0].SetStageMapType(0, 0);
 			material->m_Passes[0].SetStageMapType(1, 1);
 			material->m_Passes[1].m_DrawsGeometry = 0;
@@ -811,7 +812,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		break;
 	case (1 << tMapTypeBase) | (1 << tMapTypeReflect):
 		if (p_nvidia == 1) {
-			static sRenderState s_0067d668[63] = {
+			static sRenderState s_reflect0Tss[63] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
 				sRenderState(3, 0, 0),
@@ -876,14 +877,14 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(18, 2, 7),
 				sRenderState(60, -1),
 			};
-			static sRenderState s_0067c600[1] = {
+			static sRenderState s_reflectPass1Data[1] = {
 				sRenderState(24, 0, 1),
 			};
 			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
-			AddRenderStates(material, 0, s_0067d668, 0x3f);
-			AddRenderStates(material, 1, s_0067c600, 1);
+			AddRenderStates(material, 0, s_reflect0Tss, 0x3f);
+			AddRenderStates(material, 1, s_reflectPass1Data, 1);
 			material->m_Passes[0].SetStageMapType(0, 0);
 			material->m_Passes[0].SetStageMapType(9, 1);
 			material->m_Passes[1].m_DrawsGeometry = 0;
@@ -900,7 +901,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		break;
 	case (1 << tMapTypeBase) | (1 << tMapTypeAlphaMorph) | (1 << tMapTypeReflect): {
 		if (g_display.SupportsMultiTexture() == 1) {
-			static sRenderState s_0067bd78[18] = {
+			static sRenderState s_morphUnit0Blend[18] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
 				sRenderState(3, 0, 0),
@@ -920,7 +921,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(145, 1),
 				sRenderState(c_renderStateAlpha, 60),
 			};
-			static sRenderState s_0067c560[3] = {
+			static sRenderState s_morphStage1Desc[3] = {
 				sRenderState(141, 0),
 				sRenderState(145, 0),
 				sRenderState(24, 0, 1),
@@ -928,8 +929,8 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
-			AddRenderStates(material, 0, s_0067bd78, 0x12);
-			AddRenderStates(material, 1, s_0067c560, 3);
+			AddRenderStates(material, 0, s_morphUnit0Blend, 0x12);
+			AddRenderStates(material, 1, s_morphStage1Desc, 3);
 			material->m_Passes[0].SetStageMapType(0, 0);
 			material->m_Passes[0].SetStageMapType(9, 1);
 			material->m_Passes[1].m_DrawsGeometry = 0;
@@ -946,7 +947,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			}
 		}
 
-		static sRenderState s_0067da98[12] = {
+		static sRenderState s_morphPass0States[12] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -960,14 +961,14 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(145, 1),
 			sRenderState(c_renderStateAlphaScaled, 60),
 		};
-		static sRenderState s_0067c0d0[5] = {
+		static sRenderState s_morphStage1StateBlock[5] = {
 			sRenderState(1, 2, 0),
 			sRenderState(27, 1),
 			sRenderState(19, 5),
 			sRenderState(20, 6),
 			sRenderState(c_renderStateAlphaInvScaled, 60),
 		};
-		static sRenderState s_0067d228[3] = {
+		static sRenderState s_morphUnit2States[3] = {
 			sRenderState(141, 0),
 			sRenderState(145, 0),
 			sRenderState(24, 0, 0),
@@ -975,9 +976,9 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		int id = GetMaterialId(&p_group->TextureBlends);
 		material = AddMaterial(id);
 		material->m_numPasses = 3;
-		AddRenderStates(material, 0, s_0067da98, 0xc);
-		AddRenderStates(material, 1, s_0067c0d0, 5);
-		AddRenderStates(material, 2, s_0067d228, 3);
+		AddRenderStates(material, 0, s_morphPass0States, 0xc);
+		AddRenderStates(material, 1, s_morphStage1StateBlock, 5);
+		AddRenderStates(material, 2, s_morphUnit2States, 3);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		material->m_Passes[1].SetStageMapType(9, 0);
 		material->m_Passes[2].m_DrawsGeometry = 0;
@@ -993,7 +994,7 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeGloss) | (1 << tMapTypeReflect):
 		if (p_nvidia == 1) {
-			static sRenderState s_0067cf38[47] = {
+			static sRenderState s_glossPass0Desc[47] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
 				sRenderState(3, 0, 0),
@@ -1042,14 +1043,14 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(5, 3, 7),
 				sRenderState(60, -1),
 			};
-			static sRenderState s_0067db58[1] = {
+			static sRenderState s_gloss1Init[1] = {
 				sRenderState(24, 0, 1),
 			};
 			int id = GetMaterialId(&p_group->TextureBlends);
 			material = AddMaterial(id);
 			material->m_numPasses = 2;
-			AddRenderStates(material, 0, s_0067cf38, 0x2f);
-			AddRenderStates(material, 1, s_0067db58, 1);
+			AddRenderStates(material, 0, s_glossPass0Desc, 0x2f);
+			AddRenderStates(material, 1, s_gloss1Init, 1);
 			material->m_Passes[0].SetStageMapType(0, 0);
 			material->m_Passes[0].SetStageMapType(9, 1);
 			material->m_Passes[1].m_DrawsGeometry = 0;
@@ -1069,10 +1070,11 @@ int cMaterialList::BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	return 0;
 }
 
-// The second builder (more map type combinations; see BuildSingleMapMaterial). The cases are in the
+// The second builder (more map type combinations; see ConstructMainMaterial). The cases are in the
 // original's declaration order, which fixes the statics' guard bits and atexit thunks.
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4e4fd0
-int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
+int cMaterialList::ConstructDualPassMaterial(cRenderGroup* p_group, int p_nvidia)
 {
 	sMaterial* material;
 	sRenderStateNode* node;
@@ -1080,7 +1082,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	switch ((int) p_group->TextureBlends.Effects) {
 	case (1 << tMapTypeBase) | (1 << tMapTypeAdd): {
 		// UNSURE-NAME
-		static sRenderState s_detailStage0States[9] = {
+		static sRenderState s_add0Values[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1092,7 +1094,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(4, 1, 1),
 		};
 		// UNSURE-NAME
-		static sRenderState s_detailStage1States[4] = {
+		static sRenderState s_addUnit1Setup[4] = {
 			sRenderState(27, 1),
 			sRenderState(15, 0),
 			sRenderState(19, 2),
@@ -1100,15 +1102,15 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		};
 		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 2;
-		AddRenderStates(material, 0, s_detailStage0States, 9);
-		AddRenderStates(material, 1, s_detailStage1States, 4);
+		AddRenderStates(material, 0, s_add0Values, 9);
+		AddRenderStates(material, 1, s_addUnit1Setup, 4);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		material->m_Passes[1].SetStageMapType(4, 0);
 		return ValidateNewMaterial(material, p_group, 1);
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeSubtract): {
 		// UNSURE-NAME
-		static sRenderState s_alphaStage0States[8] = {
+		static sRenderState s_subtractPass0Nodes[8] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1119,7 +1121,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(4, 1, 1),
 		};
 		// UNSURE-NAME
-		static sRenderState s_alphaStage1States[5] = {
+		static sRenderState s_subtractUnit1Settings[5] = {
 			sRenderState(1, 2, 0),
 			sRenderState(27, 1),
 			sRenderState(15, 0),
@@ -1128,15 +1130,15 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		};
 		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 2;
-		AddRenderStates(material, 0, s_alphaStage0States, 8);
-		AddRenderStates(material, 1, s_alphaStage1States, 5);
+		AddRenderStates(material, 0, s_subtractPass0Nodes, 8);
+		AddRenderStates(material, 1, s_subtractUnit1Settings, 5);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		material->m_Passes[1].SetStageMapType(8, 0);
 		return ValidateNewMaterial(material, p_group, 0);
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeModulate): {
 		// UNSURE-NAME
-		static sRenderState s_bumpStage0States[7] = {
+		static sRenderState s_modulateStage0Program[7] = {
 			sRenderState(1, 2, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(4, 2, 0),
@@ -1146,7 +1148,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(4, 1, 1),
 		};
 		// UNSURE-NAME
-		static sRenderState s_bumpStage1States[7] = {
+		static sRenderState s_modulate1Config[7] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1157,8 +1159,8 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 		};
 		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 2;
-		AddRenderStates(material, 0, s_bumpStage0States, 7);
-		AddRenderStates(material, 1, s_bumpStage1States, 7);
+		AddRenderStates(material, 0, s_modulateStage0Program, 7);
+		AddRenderStates(material, 1, s_modulate1Config, 7);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		material->m_Passes[1].SetStageMapType(5, 0);
 		return ValidateNewMaterial(material, p_group, 0);
@@ -1171,7 +1173,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			// total size are evidenced: the original .bss has 106 unreferenced records in runs of 26, 5, 21, 11, 1,
 			// 12, 5 and 25, and only 85 initialised elements here plus 21 after case 3 keep this function's code
 			// (op298, ilcost digest scan). Which runs hold two statics (UNSURE-SPLIT) is not known.
-			static sRenderState s_unused0[25] = {
+			static sRenderState s_bumpPass0Blend[25] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
@@ -1198,34 +1200,17 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused1[1] = {
+			static sRenderState s_bumpStage1List[1] = {
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused2[5] = {
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-			};
-			static sRenderState s_unused3[11] = {
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
+			static sRenderState s_bumpStage1Ops[5] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused4[1] = {
-				sRenderState(1, 1, 0),
-			};
-			static sRenderState s_unused5[12] = {
-				sRenderState(1, 1, 0),
+			static sRenderState s_bump1State[11] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
@@ -1238,26 +1223,10 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused6[5] = {
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
+			static sRenderState s_bumpUnit0Ops[1] = {
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused7[24] = {
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
-				sRenderState(1, 1, 0),
+			static sRenderState s_bumpPass2Source[12] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
@@ -1271,13 +1240,46 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 			};
-			static sRenderState s_unused8[1] = {
+			static sRenderState s_bumpLayer2State[5] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+			};
+			static sRenderState s_bumpPass3StateBlock[24] = {
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+				sRenderState(1, 1, 0),
+			};
+			static sRenderState s_bump3Config[1] = {
 				sRenderState(1, 1, 0),
 			};
 		}
 	case (1 << tMapTypeBase) | (1 << tMapTypeReflect): {
 		// UNSURE-NAME
-		static sRenderState s_envStage0States[9] = {
+		static sRenderState s_reflectUnit0Settings[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1289,21 +1291,21 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(4, 1, 1),
 		};
 		// UNSURE-NAME
-		static sRenderState s_envStage1States[4] = {
+		static sRenderState s_reflectLayer1Array[4] = {
 			sRenderState(27, 1),
 			sRenderState(15, 0),
 			sRenderState(19, 2),
 			sRenderState(20, 2),
 		};
 		// UNSURE-NAME
-		static sRenderState s_envStage2States[1] = {
+		static sRenderState s_reflectLayer2Setup[1] = {
 			sRenderState(24, 0, 0),
 		};
 		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 3;
-		AddRenderStates(material, 0, s_envStage0States, 9);
-		AddRenderStates(material, 1, s_envStage1States, 4);
-		AddRenderStates(material, 2, s_envStage2States, 1);
+		AddRenderStates(material, 0, s_reflectUnit0Settings, 9);
+		AddRenderStates(material, 1, s_reflectLayer1Array, 4);
+		AddRenderStates(material, 2, s_reflectLayer2Setup, 1);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		material->m_Passes[1].SetStageMapType(9, 0);
 		material->m_Passes[2].m_DrawsGeometry = 0;
@@ -1318,7 +1320,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeGloss) | (1 << tMapTypeReflect):
 		if (g_display.SupportsMultiTexture() == 1) {
-			static sRenderState s_0067d4b0[15] = {
+			static sRenderState s_glossUnit0State[15] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
 				sRenderState(3, 0, 0),
@@ -1335,13 +1337,13 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(1, 1, 2),
 				sRenderState(4, 1, 2),
 			};
-			static sRenderState s_0067d2e8[1] = {
+			static sRenderState s_gloss1Table[1] = {
 				sRenderState(24, 0, 1),
 			};
 			material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 			material->m_numPasses = 2;
-			AddRenderStates(material, 0, s_0067d4b0, 0xf);
-			AddRenderStates(material, 1, s_0067d2e8, 1);
+			AddRenderStates(material, 0, s_glossUnit0State, 0xf);
+			AddRenderStates(material, 1, s_gloss1Table, 1);
 			material->m_Passes[0].SetStageMapType(0, 0);
 			material->m_Passes[0].SetStageMapType(9, 1);
 			material->m_Passes[1].m_DrawsGeometry = 0;
@@ -1355,7 +1357,7 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			return ValidateNewMaterial(material, p_group, 0);
 		}
 	case (1 << tMapTypeBase) | (1 << tMapTypeSpecular): {
-		static sRenderState s_0067d258[9] = {
+		static sRenderState s_specular0Setup[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1366,30 +1368,31 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067d2f8[5] = {
+		static sRenderState s_specularUnit1Tss[5] = {
 			sRenderState(24, 2, 0),
 			sRenderState(27, 1),
 			sRenderState(15, 0),
 			sRenderState(19, 2),
 			sRenderState(20, 2),
 		};
-		static sRenderState s_0067dd00[1] = {
+		static sRenderState s_specularPass2Desc[1] = {
 			sRenderState(24, 0, 0),
 		};
 		material = AddMaterial(GetMaterialId(&p_group->TextureBlends));
 		material->m_numPasses = 3;
-		AddRenderStates(material, 0, s_0067d258, 9);
-		AddRenderStates(material, 1, s_0067d2f8, 5);
-		AddRenderStates(material, 2, s_0067dd00, 1);
+		AddRenderStates(material, 0, s_specular0Setup, 9);
+		AddRenderStates(material, 1, s_specularUnit1Tss, 5);
+		AddRenderStates(material, 2, s_specularPass2Desc, 1);
 		material->m_Passes[0].SetStageMapType(0, 0);
 		material->m_Passes[1].SetStageMapType(1, 0);
 		material->m_Passes[2].m_DrawsGeometry = 0;
 		return ValidateNewMaterial(material, p_group, 1);
 		{
-			// UNREACHABLE (op298) STAND-IN; contents guessed. The original .bss run of 21 unreferenced records; its size is
+			// UNREACHABLE (op298) STAND-IN; contents guessed. The original .bss run of 21 unreferenced records, as 20 + 1 like the
+			// other nvidia cases: a 25th static gives the fourth guard, the 8 bytes before 0x67dd00 (op312). Its size is
 			// fixed by the budget (see the block above): only a static after the last case, past the last inline decision,
 			// adds IL without inline charges.
-			static sRenderState s_unused9[21] = {
+			static sRenderState s_nvidiaUnit0State[20] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
@@ -1410,6 +1413,8 @@ int cMaterialList::BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
+			};
+			static sRenderState s_nvidiaLayer1State[1] = {
 				sRenderState(1, 1, 0),
 			};
 		}

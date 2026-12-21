@@ -199,7 +199,9 @@ struct Vector {
 // structure lead 15). LinearInterpolatation calls Vector::LinearInterpolation on V and on its
 // arguments, and operator*= copies the xyz parts as a unit.
 // SIZE 0x10
-struct Quaternion {
+// `class`: with it GetAttachedQ's static and its guard both take their .bss places in mobilebody (op312).
+class Quaternion {
+public:
 	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
 	// forced by it. The ctor is the author form (member copy, then R).
 	Quaternion() {}

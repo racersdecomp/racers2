@@ -28,6 +28,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      in an included header: labelled `tie-flip candidate`, appended to <shared>/notes/tieflips.tsv (see tools/tieflip.py)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+  bss  (needs a build) tools/exe_score.py --guards: .bss once-guards in place, paired-variable order and .bss size must not
+     fall below tools/bss_baseline.json; prints the units affected (~15 s)
   foldpins  (needs a build) tools/foldpins.py --check: every fold pin of third_party/strmbase/library_folds.txt still
      names a symbol of the build, at the body the original's vtable slots pair with
   lint  reccmp-decomplint error count (total and per kind) must not exceed tools/lint_baseline.txt (tools/lintgate.py)
@@ -1133,6 +1135,15 @@ def check_foldpins(bdir):
 		' (fix: tools/foldpins.py --write after tools/cmp.sh)' if r.returncode else ''), lines[:-1] if r.returncode else ())
 
 
+def check_bss(bdir):
+	"""bss: .bss once-guards in place, adjacent-pair order and size must not fall below tools/bss_baseline.json
+	(op312: a header edit silently broke 8 units' fitted guard pads). ~15 s. Raise the baseline with
+	`python tools/exe_score.py --guards --update-baseline` after a landed improvement."""
+	import exe_score
+	bad = exe_score.guards_gate(bdir)
+	report('bss', 'FAIL' if bad else 'PASS', 'guards / .bss order fell below tools/bss_baseline.json' if bad else '.bss guards, pair order and size at or above tools/bss_baseline.json', bad)
+
+
 def check_registry(check, tsv, tag, what, ok):
 	"""a name registry (tools/<tsv>: name, unit, ...) and the `tag` comments in src/ agree: every row's definition
 	carries the tag (in the comment above it, or trailing on its line) and every tagged definition has a row. A row
@@ -1349,6 +1360,11 @@ def main():
 				check_h(lr2ann.scan(src), hbase, os.path.join(ROOT, 'src'))
 			with stage('fold pins'):
 				check_foldpins(bdir)
+			try:
+				with stage('bss guards'):
+					check_bss(bdir)
+			except Exception as ex:
+				report('bss', 'FAIL', 'bss gate failed to run: %s' % ex)
 			cur_json = os.path.join(bdir, 'precheck_cur.json')
 			if os.path.exists(cur_json):
 				os.remove(cur_json)

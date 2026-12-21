@@ -290,6 +290,15 @@ void cBestTimes::SetBestBonusTime(int p_world, int p_difficulty, const sBestTime
 	BestBonusTimes[p_difficulty + p_world * 2] = p_entry;
 }
 
+// STAND-IN (op304): PS2 cBestTimes::SetBestRaceTime is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cBestTimes::SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry)
+{
+	BestRaceTimes[p_track + p_world * 5 - 1] = p_entry;
+}
+
 // FUNCTION: LEGORACERS2 0x40afc0
 sBestTime* cBestTimes::GetBestLapTime(int p_world, int p_track)
 {
@@ -381,14 +390,6 @@ int cTrackLockData::IsTrackUnlocked(int p_world, int p_track) const
 void cTrackLockData::SetWorldVisited(unsigned int p_bit)
 {
 	VisitedWorlds |= 1 << p_bit;
-}
-
-// STAND-IN (op304): PS2 cBestTimes::SetBestRaceTime is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-void cBestTimes::SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry)
-{
-	BestRaceTimes[p_track + p_world * 5 - 1] = p_entry;
 }
 
 // FUNCTION: LEGORACERS2 0x40b140

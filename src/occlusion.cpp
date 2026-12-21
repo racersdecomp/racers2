@@ -69,6 +69,23 @@ inline int LevelBytes(int p_width, int p_height, char p_level)
 	return (p_height * p_width + 3) >> 2;
 }
 
+// STAND-IN (op304): PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cOcclusionDeterminer::CalculateStatistics()
+{
+	int visible = 0;
+	for (int i = 0; i < m_VisSize; i++) {
+		if (m_pVisData[i]) {
+			visible++;
+		}
+	}
+
+	m_Hidden = visible == 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4d2cb0
 cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
 {
@@ -429,22 +446,6 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 	}
 	CreateViewingFrustumInformation(p_camera);
 	return 0;
-}
-
-// STAND-IN (op304): PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cOcclusionDeterminer::CalculateStatistics()
-{
-	int visible = 0;
-	for (int i = 0; i < m_VisSize; i++) {
-		if (m_pVisData[i]) {
-			visible++;
-		}
-	}
-
-	m_Hidden = visible == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4d3e10

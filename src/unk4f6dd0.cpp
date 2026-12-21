@@ -16,6 +16,7 @@
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cTerrain2::eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z)
 {
 	p_x = (int) ((p_pos.x - m_Origin.x) * m_invScale.x + 0.5f);
@@ -26,6 +27,7 @@ void cTerrain2::eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cTerrain2::eGetHeight(int p_x, int p_z, unsigned short& p_height)
 {
 	p_height = m_pPoints[p_z * m_Width + p_x].m_Height;
@@ -35,6 +37,7 @@ void cTerrain2::eGetHeight(int p_x, int p_z, unsigned short& p_height)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cTerrain2::eSetHeight(int p_x, int p_z, const unsigned short& p_height)
 {
 	m_pPoints[p_z * m_Width + p_x].m_Height = p_height;
@@ -44,22 +47,12 @@ void cTerrain2::eSetHeight(int p_x, int p_z, const unsigned short& p_height)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cTerrain2::eGetVertPosition(int p_x, int p_z, Vector& p_pos)
 {
 	p_pos.x = p_x * m_Scale.x + m_Origin.x;
 	p_pos.y = m_pPoints[p_z * m_Width + p_x].m_Height * m_Scale.y + m_Origin.y;
 	p_pos.z = p_z * m_Scale.z + m_Origin.z;
-}
-
-// STAND-IN (op304): PS2 cTerrain2::eSetOffset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cTerrain2::eSetOffset(int p_x, int p_z, short p_offset)
-{
-	if (m_pHeightMods) {
-		m_pHeightMods[p_z * m_Width + p_x] = p_offset;
-	}
 }
 
 // Keep the terrain heights as they were before the mod data is applied: height minus the mod
@@ -86,10 +79,23 @@ void cTerrain2::eInitEditorData()
 	}
 }
 
+// STAND-IN (op304): PS2 cTerrain2::eSetOffset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cTerrain2::eSetOffset(int p_x, int p_z, short p_offset)
+{
+	if (m_pHeightMods) {
+		m_pHeightMods[p_z * m_Width + p_x] = p_offset;
+	}
+}
+
 // STAND-IN (op304): PS2 cTerrain2::eResetOffsetFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cTerrain2::eResetOffsetFlags()
 {
 	for (int i = 0; i < m_Width * m_Height; i++) {
@@ -120,6 +126,7 @@ void cTerrain2::eWriteDataToDisk(int p_a)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cTerrain2::eSetVertPosition(int p_x, int p_z, const Vector& p_pos)
 {
 	unsigned short height = (unsigned short) ((p_pos.y - m_Origin.y) * m_invScale.y);
@@ -130,6 +137,7 @@ void cTerrain2::eSetVertPosition(int p_x, int p_z, const Vector& p_pos)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none. PS2's body owns one literal of unknown use that this one lacks.
 void cTerrain2::eCreateOcclusion()
 {
 	eResetOffsetFlags();

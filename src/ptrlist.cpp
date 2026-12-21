@@ -6,18 +6,6 @@
 
 #include "memmanager.h"
 
-// STAND-IN (op304): PS2 scNodePtr::Delete is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void scNodePtr::Delete()
-{
-	Unlink();
-	m_Data = 0;
-	m_pPrev = 0;
-	m_pNext = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x507310
 scNodePtr::scNodePtr()
 {
@@ -72,6 +60,29 @@ void scNodePtr::Unlink()
 	}
 }
 
+// STAND-IN (op304): PS2 scNodePtr::Delete is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void scNodePtr::Delete()
+{
+	Unlink();
+	m_Data = 0;
+	m_pPrev = 0;
+	m_pNext = 0;
+}
+
+// STAND-IN (op304): PS2 scNodeBuffer::GetTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scNodeBuffer::GetTag(scNodePtr* p_node) const
+{
+	return p_node - m_pNodes;
+}
+
 // FUNCTION: LEGORACERS2 0x5073a0
 scNodeBuffer::scNodeBuffer(int p_capacity)
 {
@@ -85,15 +96,6 @@ void scNodeBuffer::Reset()
 {
 	m_pFree = 0;
 	m_Used = 0;
-}
-
-// STAND-IN (op304): PS2 scNodeBuffer::GetTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int scNodeBuffer::GetTag(scNodePtr* p_node) const
-{
-	return p_node - m_pNodes;
 }
 
 // FUNCTION: LEGORACERS2 0x507420
@@ -185,6 +187,7 @@ scNodePtr* scNodeBuffer::Find(int p_data, scNodePtr* p_node)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 int scNodeBuffer::GetItem(int p_index) const
 {
 	if (p_index < 0 || p_index >= m_Capacity) {
@@ -225,6 +228,20 @@ scListPtr::scListPtr(scNodeBuffer* p_pool, tListCompare p_compare) : m_pPool(p_p
 void scListPtr::Init()
 {
 	m_pHead = 0;
+}
+
+// STAND-IN (op304): PS2 scNodeBuffer::CheckValidNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scNodeBuffer::CheckValidNode(scNodePtr* p_node) const
+{
+	if (p_node < m_pNodes || p_node >= m_pNodes + m_Capacity) {
+		return 0;
+	}
+
+	return !CheckDeletedNode(p_node);
 }
 
 // FUNCTION: LEGORACERS2 0x5075e0
@@ -297,23 +314,11 @@ int scListPtr::Remove(int p_data)
 	return m_pPool->Remove((void*) p_data, m_pHead);
 }
 
-// STAND-IN (op304): PS2 scNodeBuffer::CheckValidNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int scNodeBuffer::CheckValidNode(scNodePtr* p_node) const
-{
-	if (p_node < m_pNodes || p_node >= m_pNodes + m_Capacity) {
-		return 0;
-	}
-
-	return !CheckDeletedNode(p_node);
-}
-
 // STAND-IN (op304): PS2 scNodeBuffer::CheckDeletedNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 int scNodeBuffer::CheckDeletedNode(scNodePtr* p_node) const
 {
 	for (scNodePtr* node = m_pFree; node; node = node->m_pNext) {
@@ -325,10 +330,25 @@ int scNodeBuffer::CheckDeletedNode(scNodePtr* p_node) const
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x507740
+int scListPtr::RemoveNode(scNodePtr* p_node)
+{
+	if (!m_pHead) {
+		return 0;
+	}
+
+	if (p_node == m_pHead) {
+		m_pHead = m_pHead->m_pNext;
+	}
+
+	return m_pPool->Free(p_node);
+}
+
 // STAND-IN (op304): PS2 scNodeBuffer::NewAfter is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void scNodeBuffer::NewAfter(void* p_data, scNodePtr* p_prev)
 {
 	scNodePtr* node = m_pFree;
@@ -345,6 +365,7 @@ void scNodeBuffer::NewAfter(void* p_data, scNodePtr* p_prev)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none. PS2's body owns one literal of unknown use that this one lacks.
 int* scListPtr::BuildPointerList(int& p_count) const
 {
 	scNodePtr* node;
@@ -364,20 +385,6 @@ int* scListPtr::BuildPointerList(int& p_count) const
 	}
 
 	return list;
-}
-
-// FUNCTION: LEGORACERS2 0x507740
-int scListPtr::RemoveNode(scNodePtr* p_node)
-{
-	if (!m_pHead) {
-		return 0;
-	}
-
-	if (p_node == m_pHead) {
-		m_pHead = m_pHead->m_pNext;
-	}
-
-	return m_pPool->Free(p_node);
 }
 
 // FUNCTION: LEGORACERS2 0x507770
@@ -403,6 +410,7 @@ char g_nodePoolData[0x1000];
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 scNodePtr* scListPtr::GetNode(int p_index) const
 {
 	scNodePtr* node = m_pHead;
