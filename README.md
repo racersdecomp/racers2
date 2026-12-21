@@ -22,68 +22,72 @@ the names the PS2 release of the game carries.
 
 ## Status
 
-- **All 6,069 game functions are byte-exact** against the retail exe (milestone 2026-12-20).
-- The rest of the exe is being brought to the same standard. Measured against the original, our build
-  already has:
-  - all 445 virtual-function tables identical, slot for slot, and every slot pointing at the right function;
-  - every text string of the original present, and the 5 embedded resources identical;
-  - the import table, and the object counts per section, equal to the original;
-  - the `.rdata`, `.data` and `.bss` sections, whose variables are mostly paired with the original's and
-    carry identical starting contents (about 99% of paired globals), with uninitialised variables in the
-    original order.
-- In progress: placing every function and variable at its original address. Function bytes are identical, but
-  they do not yet all sit at the original address, so the whole-exe code-placement score is still low.
-- `python tools/exe_score.py` prints the whole-exe scoreboard for a current build (needs `unicorn`, installed by
-  `requirements.txt`). Without the maintainers' local Ghidra export (`ghidra_out2/functions.csv`) it prints a
-  reduced scoreboard (file, headers, imports, resources, `.bss` size) and skips the pairing-based sections.
-  Build first (`tools/cmp.sh`); `exe_score.py` then makes the retail-size `--nodebug` link itself (when stale) and
-  measures the whole-file figures on it, so `liblink.py --nodebug` need not be run beforehand.
+With your own copy of the game, `tools/build.py` builds a `LEGORacers2.exe` identical to the original (1,400,832
+bytes, SHA-256 `074899f5e94ecae323f4928b9bfed6d67d7c9414cd625ff506fe3bf4a748f168`). See [Building](#building).
+
+- The icons and the `/options` dialog (the exe's `.rsrc` section) are copied from your exe at build time; they are not
+  in this repository. The original's link timestamp is written into the header.
+- Two libogg objects are committed prebuilt (`third_party/xiph/ogg/prebuilt/`) instead of compiled.
+- Code that the original linker discarded is represented by stand-ins (marked `STAND-IN`), fitted so that the output
+  matches. They are filler or reconstruction, not evidence about the original.
+- Some names are guesses (see [Reading the source](#reading-the-source)).
+
+`tools/cmp.sh` also compares the build function by function, using reccmp. On a fresh clone it reports
+`5043 functions are aligned`. With the maintainers' local function list, which is not in the repository, the same build
+reports 6067: the other 1,024 are compiler-generated (such as static initialisers and thunks) and cannot be paired
+without that list. Without it, reccmp also shows the CRT's `__cinit` and some vtables below 100%, although the bytes
+are identical.
+
+Function counts, which count different things (the last two need the maintainers' local files):
+
+- **5,043**: functions reccmp compares on a fresh clone, library code included. 5,042 are at 100% (the other is
+  `__cinit`).
+- **6,069**: functions reccmp counts with the list, library code included. It compares **6,067** of them, all at 100%.
+- **5,500**: the maintainers' set of game functions (library code and thunks left out). reccmp compares 5,295 of them,
+  all at 100%. The other 205 have no reccmp entry of their own; only the identical exe covers them.
+
+`python tools/exe_score.py` prints a whole-exe scoreboard for a current build. Without the maintainers' list it prints
+a reduced one (file, headers, imports, resources, `.bss` size).
 
 ## Building
 
-You need your own copy of the game (the repo contains no game data), Windows, Python 3, 7-Zip, Git Bash and
-about 1.5 GB of scratch space. Anything beyond the steps below is described in `tools/README.md`.
+You need your own copy of the game (this repository has no game data), Windows, Python 3.11 or newer, Git for Windows,
+7-Zip, an internet connection for the first run and about 1.5 GB of disk space.
 
-1. Install LEGO Racers 2 (or unpack the disc as shown below) so that `iso/install/LEGO Racers 2.exe`
-   exists in your checkout.
-2. `python tools/fetch_toolchain.py` downloads the compilers and SDKs from their original public sources
-   (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`; if anything fails to verify it installs nothing.
-   It also installs `vs6sp6/cabs/os/system/msvcrt.dll` (just that file, from the VS6 SP6 package on archive.org): the
-   2001-era msvcrt that `tools/oldlink.py` runs LINK on (its qsort decides ICF survivors and import order). Without it
-   the link fails with a message; `LR2_OLDLINK=0` opts out for experiments (the exe will not match).
-   The Processor Pack is not needed: the two libogg objects it
-   compiles are committed (`third_party/xiph/ogg/prebuilt/`); `--all` also installs it (from archive.org and a
-   Wayback capture of Microsoft's download) for rebuilding them with `-DLR2_LIBOGG_FROM_SOURCE=ON`.
-   `--check` re-verifies an existing install.
-3. Create the Python environment (`tools/env.sh` puts `.venv/Scripts` on PATH, so use that exact name):
+In your checkout, from cmd, PowerShell or Git Bash, give one of: the disc image, the disc drive or folder, or the game's
+exe.
 
 ```sh
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt   # reccmp, cmake, capstone, pefile, unicorn
+python tools/build.py "path/to/LEGO Racers 2.iso"
 ```
 
-4. `source tools/env.sh`, then:
+It prints `IDENTICAL to the original` and exits with 0 when `build-exe/nodebug/LEGORacers2.exe` matches. It does all of
+this itself, and can be run again after a failure:
+
+1. Copies the original exe to `iso/install/`, after checking its size and SHA-256.
+2. Downloads the compilers and SDKs from public sources (GitHub, archive.org) into `tools/`
+   (`tools/fetch_toolchain.py`; nothing is installed unless every SHA-256 matches `tools/toolchain.sha256`).
+3. Creates `.venv` from `requirements.txt`.
+4. Builds and compares (`tools/cmp.sh`, no object cache) on a temporary `subst` drive.
+5. Links again without `/debug`, as the original was linked, and checks the SHA-256.
+
+Use `build.py` to get the identical exe. The compiler orders a few functions by the lengths of its paths, so the plain
+steps below give an identical exe only at some checkout paths. `build.py` avoids this with its `subst` drive, except in
+a git worktree, which it builds in place.
+
+### Working on the code
+
+After one run of `build.py`, in Git Bash:
 
 ```sh
-tools/cmp.sh              # build everything and compare every function with the original
-tools/cmp.sh 0xADDR       # print the instruction diff for one function
+source tools/env.sh
+tools/cmp.sh              # build into build/ and compare every function
+tools/cmp.sh 0xADDR       # instruction diff for one function
+python tools/liblink.py --nodebug build   # link without /debug, into build/nodebug/
 ```
 
-`tools/cmp.sh` needs `reccmp-user.yml` (git-ignored; the path of the original exe for reccmp) and writes it itself
-from `iso/install/LEGO Racers 2.exe` on first use. If your copy of the game is elsewhere, run
-`python tools/make_reccmp_user.py "<path>/LEGO Racers 2.exe"` first (or set `LR2_GAME_EXE`).
-
-The built exe is `build/LEGORacers2.exe`. The default build is linked with `/debug` (reccmp needs the PDB), so it is a
-few bytes larger than the retail exe (1,400,893 vs 1,400,832) and its headers differ. The retail-shaped link, without
-`/debug` as the original was made, is `python tools/liblink.py --nodebug build`, which writes
-`build/nodebug/LEGORacers2.exe` (`tools/exe_score.py` uses it for its whole-file figures).
-
-To unpack the disc:
-
-```sh
-7z x "LEGO Racers 2.iso" -oiso
-python tools/gtc.py extract iso/install extracted
-```
+`build/LEGORacers2.exe` is linked with `/debug` (reccmp needs the PDB), so it is not the identical one. More in
+`tools/README.md`.
 
 ## Source layout
 
@@ -93,8 +97,8 @@ python tools/gtc.py extract iso/install extracted
 - `src/Engine/` - the engine libraries (Animation, Collision, Core, Direct3D, Input, Physics, Render, Sound,
   Terrain, Windows, ...), laid out the same way.
 - `third_party/` - bundled libraries under their own licenses (xiph, and others).
-- `tools/` - build, compare and analysis scripts (index in `tools/README.md`); `tools/gtc.py` extracts
-  `GAMEDATA.GTC`.
+- `tools/` - build, compare and analysis scripts (index in `tools/README.md`); `tools/attic/gtc.py` extracts
+  `GAMEDATA.GTC` (not needed to build).
 - `hook/` - a small DLL harness used for runtime checks.
 
 ## Reading the source
@@ -102,8 +106,8 @@ python tools/gtc.py extract iso/install extracted
 Every function carries `// FUNCTION: LEGORACERS2 0xADDR` (`// STUB:` for a placeholder), and globals carry
 `// GLOBAL:`. Comments mark places where the code is a best guess or exists to reproduce the original bytes:
 
-- `STAND-IN` - stands in for original code the linker discarded; its place comes from import, header or
-  layout evidence, its name and body are invented.
+- `STAND-IN` - stands in for original code the linker discarded; a filler or a reconstruction fitted to the output,
+  with an invented name. It is not evidence about the original.
 - `match-only` - a construct kept only because it reproduces the original bytes, not because the author
   would have written it.
 - `*-PAD` (`DEAD-DEBUG-PAD`, `INLINE-PAD`, `LIB-PULL-PAD`, `TEMP-HEADER-PAD`, ...) - a placeholder that

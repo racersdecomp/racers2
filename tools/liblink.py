@@ -57,6 +57,10 @@ def main():
     if argv[:1] == ['--nodebug'] and len(argv) == 2:
         out = link_nodebug(os.path.abspath(argv[1]))
         print(out or 'liblink.py: no saved link command (build first)')
+        if out and not has_resources(os.path.abspath(argv[1])):
+            print('liblink.py: ERROR: this exe was linked WITHOUT resources (icons, /options dialog), so it is NOT identical '
+                  'to the original.\nPut your copy at iso/install/LEGO Racers 2.exe and run tools/cmp.sh again.', file=sys.stderr)
+            return 1
         return 0 if out else 1
     if '--' not in argv:
         sys.exit('liblink.py: missing -- before the link command')
@@ -183,6 +187,12 @@ def stamp_link_time(exe):
             raise RuntimeError('liblink.py: no PE header in ' + exe)
         f.seek(pe + 8)                              # signature, Machine, NumberOfSections, then TimeDateStamp
         f.write(struct.pack('<I', ORIGINAL_LINK_TIME))
+
+
+def has_resources(bdir):
+    """True when the saved link of bdir includes the .res that tools/mkres.py makes from the original exe"""
+    with open(os.path.join(bdir, 'liblink_cmd.json')) as f:
+        return any(a.lower().endswith('lr2rsrc.res') for a in json.load(f)['args'])
 
 
 def link_nodebug(bdir):
