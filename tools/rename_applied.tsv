@@ -6538,7 +6538,6 @@ e:son363	maths.h:Vector::m_x	x
 e:son363	maths.h:Vector::m_y	y
 e:son363	maths.h:Vector::m_z	z
 e:op325	Memory.h:cMemorySystem::FindFromEnd	FindBestBlockHigh
-e:op325	Memory.h:cMemorySystem::InitBlock	InternalBlockInit
 e:op325	Object Flags.h:cObjectControl::FlipEditorSleepAll	AdjustStateForGame
 e:op325	Control Generic.h:cControlInterface::GetCompletelyRealTimePhysicsFrame	GetRealTimePhysicsFrame
 e:op325	SplineLinker.h:cSplineLinker::SetDistOffsetReal	SetVelocity
