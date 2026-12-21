@@ -36,11 +36,11 @@ static const float k_unk0x53448c = 3.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5781f0
-static float g_bobRate = 1.0f / k_unk0x534480;
+static float s_bobFrequency = 1.0f / k_unk0x534480;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5780d0
-static float g_spinRate = 1.0f / k_unk0x534488;
+static float s_spinFrequency = 1.0f / k_unk0x534488;
 
 // FUNCTION: LEGORACERS2 0x495b10
 cBonusPickup::cBonusPickup(sInitGeneralMobile* p_desc)
@@ -140,7 +140,7 @@ void cBonusPickup::StateActive(float p_time)
 	}
 
 	Vector pos = Pos;
-	pos.y = sinf(((g_bobRate * g_pi) * m_BobTime) * 2.0f) * k_unk0x534484 + pos.y;
+	pos.y = sinf(((s_bobFrequency * g_pi) * m_BobTime) * 2.0f) * k_unk0x534484 + pos.y;
 	m_pPickupModel->SetPos(pos);
 }
 
@@ -155,7 +155,7 @@ void cBonusPickup::StateInAir(float p_time)
 		return;
 	}
 
-	float t = m_FlightTime * g_spinRate;
+	float t = m_FlightTime * s_spinFrequency;
 	Vector pos = m_FlightStart;
 	Vector vel = m_FlightDelta;
 	vel.x = vel.x * t;

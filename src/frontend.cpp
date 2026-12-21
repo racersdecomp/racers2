@@ -77,7 +77,7 @@ const float g_unk0x5302a8 = 0.7f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56123c
-float g_menuTitleOffset = -(g_menuTitleGap * 0.5f + g_menuRowGap * 2.5f);
+float g_menuTitleYOffset = -(g_menuTitleGap * 0.5f + g_menuRowGap * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
 const sPoint DefaultHelpTextOutMenuPos(0.5f, 0.95f);
@@ -1052,7 +1052,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		MenuPos = PauseMenuPos;
 	}
 	// The layout values are copied into locals (the screens below change some of them).
-	float titleOffset = g_menuTitleOffset;
+	float titleOffset = g_menuTitleYOffset;
 	float titleScale = g_unk0x5302a0;
 	float titleGap = g_menuTitleGap;
 	float rowGap = g_menuRowGap;

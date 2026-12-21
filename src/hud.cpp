@@ -69,7 +69,7 @@ const float g_unk0x530758 = 1.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bc78
-float g_hudTimerRate = 1.0f / g_unk0x530758;
+float g_timerRate = 1.0f / g_unk0x530758;
 
 // GLOBAL: LEGORACERS2 0x53075c
 const float g_unk0x53075c = 3.83f;
@@ -814,7 +814,7 @@ int cHUD::UpdateObject(float p_time)
 	}
 	case HUDStateFadeUp:
 		Timer = p_time + Timer;
-		p_time = Timer * g_hudTimerRate;
+		p_time = Timer * g_timerRate;
 		if (p_time >= 1.0f) {
 			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;

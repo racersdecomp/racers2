@@ -34,7 +34,7 @@ extern const float g_rigFadeTime = 0.4f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572b30
-float g_rigFadeRate = 1.0f / g_rigFadeTime;
+float g_rigFadePerSecond = 1.0f / g_rigFadeTime;
 
 // GLOBAL: LEGORACERS2 0x572b58
 float cScriptActor::m_Speed;
@@ -173,7 +173,7 @@ void cScriptActor::Update(float p_dt)
 	m_Elapsed = p_dt + m_Elapsed;
 
 	if (m_Elapsed < g_rigFadeTime) {
-		SetRigFade(display, g_rigFadeRate * m_Elapsed, m_Slot);
+		SetRigFade(display, g_rigFadePerSecond * m_Elapsed, m_Slot);
 	} else if (m_Elapsed < m_Duration) {
 		display->StopAnim(m_Slot);
 

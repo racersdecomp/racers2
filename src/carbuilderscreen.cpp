@@ -176,7 +176,7 @@ sCarBuilderEntry::sCarBuilderEntry()
 // 0x467420
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x571480
-float g_maxModelSize = g_cbSubtitleX - 0.05f;
+float g_maxCarModelSize = g_cbSubtitleX - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
@@ -234,12 +234,12 @@ float CarBuilderAngleStep = g_pi * 0.2f;
 // 0x4676d0
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5714ac
-float g_modelTiltAngle = g_pi * 0.1f;
+float g_displayTiltAngle = g_pi * 0.1f;
 
 // 0x467700
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5715f4
-float g_spinSpeed = g_pi * 4.0f;
+float g_modelRotationSpeed = g_pi * 4.0f;
 
 // 0x467730
 // GLOBAL: LEGORACERS2 0x5715d0
@@ -500,8 +500,8 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	float width0 = m_Texts[0]->StringWidth;
 	float width2 = m_Texts[2]->StringWidth;
 	size = (g_cbSubtitleX - width2) + width0 * 0.5f;
-	if (size > g_maxModelSize) {
-		size = g_maxModelSize;
+	if (size > g_maxCarModelSize) {
+		size = g_maxCarModelSize;
 	}
 	float lower = width0 + g_unk0x53290c;
 	if (size < lower) {
