@@ -256,14 +256,14 @@ cLegoWorld::cLegoWorld(sFileName& p_name)
 // FUNCTION: LEGORACERS2 0x49ae80
 void cLegoWorld::InitialiseObject()
 {
-	// Memory tag of the world file buffers ("Loading world <file>").
-	static char LoadingMessage[MAX_PATH];
-
 	if (!(GetControl().GetMemAlloced())) {
 		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		ppLoadedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}
+
+	// Memory tag of the world file buffers ("Loading world <file>").
+	static char LoadingMessage[MAX_PATH];
 
 	cObject::InitialiseObject();
 
