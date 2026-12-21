@@ -51,7 +51,7 @@ struct sGuardPad {
 // GLOBAL: LEGORACERS2 0x535bd8
 const GUID g_appGuid = {0x69e5d608, 0x7fa4, 0x11d2, {0x90, 0xdc, 0x00, 0x40, 0x95, 0x03, 0xb8, 0xd0}};
 
-// UNSURE-NAME: PS2 has NetworkManager in PS2 Network.cpp; that name cannot sit here in the .bss order.
+// UNSURE-NAME (NAME-FIT): PS2 has NetworkManager in PS2 Network.cpp; that name cannot sit here in the .bss order.
 // GLOBAL: LEGORACERS2 0x654768
 cNetworkManager gNetworkManager;
 

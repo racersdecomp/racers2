@@ -19,21 +19,21 @@ struct sUnk0x4f8e30 {
 	float m_x, m_y, m_z;
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsMediumArray[256];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsMediumBlock[256];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsLargeArray[3072];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsSmallStore0[128];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsSmallStore1[128];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsSmallStore2[128];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsLargePool[3072];
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 sUnk0x4f8e30 g_physicsUnusedVector[1];
 
 // SIZE 0x60
@@ -53,7 +53,7 @@ struct sUnk0x4f8f30 {
 	float m_corners[8][3]; // 0x00
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6ef6e0
 sUnk0x4f8f30 g_cubeCorners;
 
@@ -79,10 +79,10 @@ extern const int g_unitCubeEdges[24] = {
 	4, 0, 5, 1, 7, 3, 6, 2
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6e66d0
 Vector g_physicsZeroVector(0.0f, 0.0f, 0.0f);
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6f9948
 sVec4Init g_physicsIdentityQuaternion = sVec4Init(Vector(0.0f, 0.0f, 0.0f), 1.0f);
