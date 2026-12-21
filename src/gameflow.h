@@ -128,7 +128,7 @@ typedef cGameManager cGfSaveSystem;
 
 // gTheGameManager.m_pLoadingScreensManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544cc is a view.
 // gTheGameManager.m_pReverbAreaManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544bc is a view.
-// g_patchInit: patch.h (an sInitCObject).
+// g_patchDesc: patch.h (an sInitCObject).
 
 // gTheGameManager.m_pSpecialCharManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544ac is a view.
 // gTheGameManager.m_pFontManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544c4 is a view.

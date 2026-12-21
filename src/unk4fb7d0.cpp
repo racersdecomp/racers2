@@ -3,6 +3,7 @@
 // Like every includer of maths.h it starts with the 2 pi initialiser 0x4fb7d0 / 0x4fb7e0 (compiler-generated, not
 // annotated), reading this unit's pi 0x5371f0 and writing its 2 pi copy 0x6f9980.
 
+#include "display.h"
 #include "texture.h"
 #include "maths.h"
 

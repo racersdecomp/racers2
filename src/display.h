@@ -4,64 +4,23 @@
 #include <d3d8.h>
 
 #include "d3dbuffer.h"
+#include "displayoptions.h"
 #include "maths.h"
 #include "renderer.h" // cRenderer (and its render group caches)
 #include "bgra.h" // the D3D vertex colours (D3DCOLOR memory order)
 #include "renderstate.h"
+#include "textureslot.h" // cTexture
 #include "vec2.h" // the cached viewport rectangle
 class Matrix;
 struct sOverlayProps;
-struct cBitmap;     // image.h
-struct cTGABitmap;
 struct cRenderGroup;
 struct cTextureBlends;
-struct Vector;
 class cTerrain2;
 struct sMapGrid;
 class cMaterial;
 
 // Direct3D 8 display / renderer, a single global instance. Method names not from the PS2 build are
 // named after the Direct3D calls they make.
-
-// Display options (allocated with new, 0x3c bytes, by cDisplay::Init). The names of 0x18 - 0x34
-// follow the registry values read by 0x49a820 from "Software\Attention To Detail\Rendering
-// Options" ("Dithering", "AntiAliasing", "WriteOnlyVBs", "LargeVBs", "HardwareTransformAndLighting",
-// "NVidia", "VSync", "TripleBuffer"), which are stored in the reverse order of their strings, and
-// the way Init uses each field (D3DRS_DITHERENABLE, multisample, D3DUSAGE_WRITEONLY, ...).
-// SIZE 0x3c
-struct sDisplayOptions {
-	sDisplayOptions()
-		: m_unk0x10(0), m_Dithering(1), m_AntiAliasing(0), m_WriteOnlyVBs(1), m_LargeVBs(1), m_HardwareTnL(1),
-		  m_Nvidia(0), m_Vsync(1), m_TripleBuffer(0), m_Device(0)
-	{
-	}
-
-	// Stores a display mode (aspect = height / width). UNSURE-NAME
-	void SetMode(int p_width, int p_height, int p_bpp, int p_fullscreen)
-	{
-		m_Width = p_width;
-		m_Height = p_height;
-		m_Bpp = p_bpp;
-		m_Fullscreen = p_fullscreen;
-		m_Aspect = (float) p_height / m_Width;
-	}
-
-	int m_Width;        // 0x00
-	int m_Height;       // 0x04
-	int m_Bpp;          // 0x08
-	int m_Fullscreen;   // 0x0c
-	int m_unk0x10;      // 0x10
-	float m_Aspect;     // 0x14 height / width
-	int m_Dithering;    // 0x18
-	int m_AntiAliasing; // 0x1c
-	int m_WriteOnlyVBs; // 0x20
-	int m_LargeVBs;     // 0x24
-	int m_HardwareTnL;  // 0x28
-	int m_Nvidia;       // 0x2c
-	int m_Vsync;        // 0x30
-	int m_TripleBuffer; // 0x34
-	int m_Device;       // 0x38 adapter index from "/device"
-};
 
 // One Direct3D adapter that passed the capability checks of cDisplay::EnumAdapters.
 // SIZE 0x4d8
@@ -327,85 +286,8 @@ struct sTextureEntry {
 	cTextureEntrySub m_Sub;     // 0x08
 };
 
-// Direct3D flags of a texture. These must stay bit-fields (the original's access code is bit-field code).
-struct sTextureD3DFlags {
-	unsigned int m_Bit0 : 1;    // bit 0
-	unsigned int m_Bit1 : 1;    // bit 1
-	unsigned int m_Bit2 : 1;    // bit 2
-	unsigned int m_Cube : 1;    // bit 3: cube texture
-	unsigned int m_Bit4 : 1;    // bit 4: system copy format differs (CreateSystemTexture)
-	unsigned int m_Bit5 : 1;    // bit 5
-	unsigned int m_Format : 16; // bits 6-21: index into cDisplay::m_textureFormats (bpp code); bits 22-31 unused
-};
-
-// Texture (PS2 cTexture, Textures.cpp): the renderer's 800 texture slots; cDisplay holds them at 0x38d8
-// (constructor 0x4abe50). The base cBaseTexture (model.h) has the id at +4, the flags at +6 (bit 0 in use,
-// bit 1 load pending, bits 6-13 name hash) and the name at +8. The load / release / lookup methods are in
-// texture.cpp (0x4bf920 - 0x4c0050), the Direct3D side (slots 0x1c - 0x24, mip and upload code) in
-// displaytexture.cpp.
-// VTABLE: LEGORACERS2 0x5358e4
-// SIZE 0xa0
-class cTexture : public cBaseTexture {
-public:
-	cTexture(); // 0x4abe50
-
-	// Slots 0, 2, 4, 5 are the shared folded bodies 0x49a640 (`return 1`, ret 4), 0x4038d0, 0x403910, 0x403930.
-	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
-	virtual int Initialise(const char*) { return 1; }
-	virtual int Load();        // 0x4bfd70 load
-	virtual void Update() {} // VTable0x08
-	virtual void Remove();       // 0x4c0050 release
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int IsAnimated() { return 0; } // VTable0x10
-	// FUNCTION: LEGORACERS2 0x4abe80
-	virtual int UsesDefaultSkyBox() { return DefaultSkybox; }
-	virtual int Lock(void** p_bits, int p_unused, int* p_pitch); // 0x1c
-	virtual void Unlock(int p_unused);                             // 0x20
-	virtual void UploadBitmap(cBitmap& p_bitmap);                               // 0x24
-
-	int LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed // PS2? cTexture::Load
-	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
-	void Initialise(const char* p_name, eMapType p_type, int p_flag);
-	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
-
-	void ReleaseSystemCopy()
-	{
-		IDirect3DBaseTexture8* d3dTexture = D3dTextures[1];
-		if (d3dTexture) {
-			if (D3d.m_Cube == 1) {
-				((IDirect3DCubeTexture8*) d3dTexture)->Release();
-			}
-			else {
-				((IDirect3DTexture8*) d3dTexture)->Release();
-			}
-			D3dTextures[1] = 0;
-		}
-	}
-	void DropTopMipLevel(); // drop the largest mip level
-	void UpdateVideoTexture();
-	void SetFormatIndex(const cBitmap* p_source, int p_totalPhys);
-	void ReleaseD3DTexture(int p_index);
-
-	short Width;                        // 0x88
-	short Height;                       // 0x8a
-	short MapType;                      // 0x8c type (3: normal map, 9: sky box)
-	short AlphaMapType;                      // 0x8e
-	unsigned short Shared : 1;          // 0x90 bit 0
-	unsigned short DefaultSkybox : 1;   // 0x90 bit 1
-	unsigned short BitsPerPixel : 7;    // 0x90 bits 2-8
-	unsigned short MipMapLevels : 7;    // 0x90 bits 9-15
-	// PC only (Direct3D); PS2 cTexture ends at 0x94:
-	IDirect3DBaseTexture8* D3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
-	union {
-		unsigned int D3dFlags;          // 0x9c
-		sTextureD3DFlags D3d;           // 0x9c
-	};
-	void LoadNormalMapFile(const char*, cTGABitmap&); // PS2 (no PC body; return type assumed)
-};
-
 // The vertex and index buffer objects are declared in d3dbuffer.h.
 
-struct Vector;
 
 // One of the 32 Direct3D light slots of cDisplay. m_flags: bit 0 in use, bit 1
 // requested on, bit 2 set when uploaded, bit 3 enabled on the device.
@@ -588,7 +470,7 @@ public:
 	virtual void SetFogColour(sColour3 p_colour);                                         // 0x108: 0x4dc740
 	virtual void SetFogRange(int, int);                                         // 0x10c: 0x4dc790
 	virtual unsigned int GetAdditionalVertexFlags(unsigned char p_flags);            // 0x110: 0x4aeb50
-	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
+	virtual cTexture* GetTexture(int p_index);                        // 0x114: 0x4ac040
 	virtual cBaseTexture* CreateAVIVideoFile(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
 	virtual void SetupTextureRedirection(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier);                                         // 0x120: 0x4dfd10
@@ -857,6 +739,12 @@ extern IDirect3DSurface8* g_savedRenderTarget;
 extern D3DVIEWPORT8* g_savedViewport;
 extern HRESULT g_createDeviceResult;
 extern HRESULT g_createCubeTextureResult;
-extern sDisplayOptions* gpDisplayChars;
+
+// STAND-IN: every unit that works with the Direct3D display has 4 zero bytes nothing refers to at the start of its
+// `= 0` variables (window, screenshot, lightdata, displayrender, displaytexture, d3dbuffer, unk4ea420, terrainrender,
+// movierenderer, movieplayer, unk4fb7d0, display), and no unit that only uses the renderer or the settings has them:
+// a header variable with an explicit 0, which VC6 emits into each includer. Name and type cannot be recovered.
+// UNSURE-NAME, UNSURE-TYPE
+static int g_displayHeaderUnused = 0;
 
 #endif // DISPLAY_H

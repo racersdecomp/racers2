@@ -8,7 +8,8 @@
 #include "profile.h"
 #include "scrollingmenu.h"
 #include "unk554470.h"
-#include "display.h"
+#include "displayoptions.h"
+#include "renderer.h"
 #include "soundmanager.h"
 
 // The front-end character builder (unit 0x463b60 - 0x4654b0). The stubs from 0x463b60 to 0x463ca0 are the

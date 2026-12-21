@@ -4,7 +4,7 @@
 #include "camera.h"
 
 #include "d3dbuffer.h"
-#include "display.h"
+#include "renderer.h"
 #include "memmanager.h"
 
 #include <math.h>

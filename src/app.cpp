@@ -8,7 +8,8 @@
 #include "speedconv.h"
 #include "app.h"
 
-#include "display.h"
+#include "displayoptions.h"
+#include "renderer.h"
 #include "file.h"
 #include "filecat.h"
 #include "gamemanager.h"

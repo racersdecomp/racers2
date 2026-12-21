@@ -4,7 +4,7 @@
 
 #include "app.h"
 #include "camera.h"
-#include "display.h"
+#include "renderer.h"
 #include "mousecursor.h"
 #include "model.h"
 #include "occlusion.h"
