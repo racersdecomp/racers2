@@ -507,7 +507,7 @@ def main():
         print(explain(' '.join(a[1:])))
     elif a[0] == 'rows':
         cmd_rows(a[1] if len(a) > 1 else os.path.join(ROOT, 'notes', 'il_targets.md')
-                 if os.path.exists(os.path.join(ROOT, 'notes', 'il_targets.md')) else r'C:\Users\dcole\src\lr2\notes\il_targets.md')
+                 if os.path.exists(os.path.join(ROOT, 'notes', 'il_targets.md')) else os.path.join((os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))), 'notes', 'il_targets.md'))
     elif a[0] == 'gens':
         src = a[a.index('--src') + 1] if '--src' in a else None
         cmd_gens(int(a[1], 16), a[2], src)

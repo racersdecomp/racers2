@@ -131,7 +131,7 @@ def scan_entry(e, verbose=False):
     return hits
 
 
-EXE = "C:/Users/dcole/src/lr2/iso/install/LEGO Racers 2.exe"
+EXE = os.path.join((os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))), 'iso', 'install', 'LEGO Racers 2.exe')
 _dis = {}
 
 

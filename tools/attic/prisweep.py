@@ -38,7 +38,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-_SH = os.environ.get('LR2_SHARED', r'C:\Users\dcole\src\lr2')
+_SH = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')))
 if re.match(r'^/[a-z]/', _SH):          # Git Bash path in the environment
     _SH = _SH[1] + ':' + _SH[2:]
 FNINDEX = os.path.join(_SH, 'notes', 'progress', 'fnindex.json')

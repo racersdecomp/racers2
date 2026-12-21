@@ -28,7 +28,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-MAIN = os.environ.get('LR2_SHARED', r'C:\Users\dcole\src\lr2')
+MAIN = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')))
 
 DEF_RE = re.compile(r'^([A-Za-z_][\w:<>* ]*?[\w>*&])\s*\b(?:(\w+)::)?(\w+)\s*\(([^)]*)\)\s*$')
 FUN_RE = re.compile(r'//\s*FUNCTION:\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)')

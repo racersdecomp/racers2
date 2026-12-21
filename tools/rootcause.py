@@ -39,7 +39,7 @@ import regtriage as rt
 import cfgcmp
 import lr2paths
 
-SHARED = os.environ.get('LR2_SHARED') or r'C:\Users\dcole\src\lr2'
+SHARED = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 ILOUT = os.path.join(os.path.dirname(os.path.abspath(SHARED)), 'lr2-wt', '_ilout')
 STAGES = ['IL', 'REG', 'FRAME', 'SCHED', 'LOCAL', 'LAYOUT']
 MIN_BYTES = 2.0

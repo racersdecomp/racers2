@@ -36,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 import rename_scope as rs  # noqa: E402
 
-SHARED = os.environ.get('LR2_SHARED') or r'C:\Users\dcole\src\lr2'
+SHARED = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')))
 TOKEN = re.compile(r'^(?:VTable0x[0-9a-fA-F]+|FUN_[0-9a-fA-F]{8})$')
 ANN = re.compile(r'//\s*(?:FUNCTION|STUB):\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)')
 

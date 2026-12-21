@@ -26,7 +26,7 @@ DEAD = re.compile(r'^\t([A-Za-z_]\w*?)__(\d+)([A-Za-z_]\w*)\t\((.*?)\s*\)$')
 
 def dead_statics():
     out = []
-    p = MAPF if os.path.exists(MAPF) else r'C:\Users\dcole\src\lr2-ps2-extract\LR2.MAP'
+    p = MAPF if os.path.exists(MAPF) else os.path.join((os.environ.get('LR2_PS2_EXTRACT') or (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))) + '-ps2-extract'), 'LR2.MAP')
     for ln in open(p, encoding='latin-1'):
         m = DEAD.match(ln.rstrip('\n'))
         if m and len(m.group(3)) == int(m.group(2)) and not m.group(1).startswith(('.', '@', '__')):
@@ -56,8 +56,8 @@ def main():
     objs = [o for o in ps2['objs'] if '::' in o['name'] and o['sec'] in ('.data', '.sdata', '.bss', '.sbss', '.rodata')
             and '(' not in o['name'] and not o['name'].split('::')[-1].startswith(('@', '__vt'))]
     import elf32
-    elf = elf32.Elf32('C:/Users/dcole/src/lr2-ps2-extract/SLUS_200.42')
-    blobs = list(PE('C:/Users/dcole/src/lr2/iso/install/LEGO Racers 2.exe').blob())
+    elf = elf32.Elf32(os.path.join((os.environ.get('LR2_PS2_EXTRACT') or (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))) + '-ps2-extract'), 'SLUS_200.42'))
+    blobs = list(PE(os.path.join((os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))), 'iso', 'install', 'LEGO Racers 2.exe')).blob())
     ours = our_globals(a.src)
     rows = []
     for o in sorted(objs, key=lambda o: (o['file'], o['name'])):

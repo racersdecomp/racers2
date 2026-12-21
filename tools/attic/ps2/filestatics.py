@@ -99,7 +99,7 @@ def main():
     local_names = set()
     mapf = os.path.join(os.environ.get('LR2_PS2_EXTRACT', os.path.join(os.path.dirname(ROOT), 'lr2-ps2-extract')), 'LR2.MAP')
     if not os.path.exists(mapf):
-        mapf = r'C:\Users\dcole\src\lr2-ps2-extract\LR2.MAP'
+        mapf = os.path.join((os.environ.get('LR2_PS2_EXTRACT') or (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))) + '-ps2-extract'), 'LR2.MAP')
     for ln in open(mapf, encoding='latin-1'):
         m = re.search(r'\]\s+(.*?) \((object|func),local\) found in (.*?\.cpp)', ln)
         if m:
@@ -116,8 +116,8 @@ def main():
             refs[(d, f.get('file'))].append(f['addr'])
     ours = our_globals(a.src)
     import elf32
-    elf = elf32.Elf32('C:/Users/dcole/src/lr2-ps2-extract/SLUS_200.42')
-    blobs = list(PE('C:/Users/dcole/src/lr2/iso/install/LEGO Racers 2.exe').blob())
+    elf = elf32.Elf32(os.path.join((os.environ.get('LR2_PS2_EXTRACT') or (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))) + '-ps2-extract'), 'SLUS_200.42'))
+    blobs = list(PE(os.path.join((os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))), 'iso', 'install', 'LEGO Racers 2.exe')).blob())
     rows, nocand = [], []
     seen = set()
     for o in objs:

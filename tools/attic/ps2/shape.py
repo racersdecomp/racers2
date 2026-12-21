@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import elf32
 
-ELF = 'C:/Users/dcole/src/lr2-ps2-extract/SLUS_200.42'
-EXE = 'C:/Users/dcole/src/lr2/iso/install/LEGO Racers 2.exe'
+ELF = os.path.join((os.environ.get('LR2_PS2_EXTRACT') or (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))) + '-ps2-extract'), 'SLUS_200.42')
+EXE = os.path.join((os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))), 'iso', 'install', 'LEGO Racers 2.exe')
 
 
 def mips_shape(elf, lo, size, names):
