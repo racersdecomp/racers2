@@ -4,6 +4,7 @@
 #include "maths.h"
 
 #include "gamemanager.h"
+#include "specialglyphs.h"
 #include "carbuilder.h"
 
 #include "gameview.h"

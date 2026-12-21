@@ -5,7 +5,6 @@ class cTextString;
 #include "app.h"
 
 #include "carbrickdisplay.h"
-#include "minifigfactory.h"
 #include "objectlist.h"
 #include "gamemanager.h"
 #include "tipbox.h"
