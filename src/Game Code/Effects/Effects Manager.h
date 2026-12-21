@@ -46,7 +46,7 @@ public:
 class cExplosionRenderer;
 struct sFxPool {
 	// Fills the pool and starts every item: an inline member defined with the code that uses it (Explosion Manager.cpp;
-	// op63, was a file-local copy there). UNSURE-NAME
+	// was a file-local copy there). UNSURE-NAME
 	inline void Init(cExplosionRenderer* p_data, int p_stride, int p_count);
 	sFxPool() : m_pData(0) {}
 

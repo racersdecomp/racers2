@@ -1017,10 +1017,10 @@ void cMenuManager::RestartMenu(eMenuControllers p_flag, eMenuType p_screen)
 	MenuHasStarted = 0;
 }
 
-// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
 int cMenuManager::GetMenuPos()
 {

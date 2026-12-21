@@ -59,7 +59,7 @@ public:
 	float m_Time;            // 0x5c seconds in the current state
 	sBattleSlot m_Slots[8];  // 0x60
 	float m_NextScore;       // 0xc0 score of the next player to go out
-	int GetLoser(cLegoRacer*); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetLoser(cLegoRacer*); // PS2, dead-stripped; STAND-IN body
 };
 
 #endif // BATTLEMANAGER_H

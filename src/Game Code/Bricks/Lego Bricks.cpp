@@ -20,20 +20,20 @@
 // GLOBAL: LEGORACERS2 0x52f314
 const float g_brickMoveTime = 0.3f; // time a builder brick takes to slide to its goal. UNSURE-NAME
 
-// STAND-IN (op304): PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
 void cLegoBrickObject::TagBrick()
 {
 	m_State |= 0x20;
 }
 
-// STAND-IN (op304): PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
 void cLegoBrickObject::UntagBrick()
 {
@@ -65,10 +65,10 @@ void cLegoBrickObject::InitialiseObject()
 	Deactivate();
 }
 
-// STAND-IN (op304): PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cLegoBrickObject::HideBrick(int p_hide)
 {

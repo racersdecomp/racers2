@@ -42,11 +42,11 @@ public:
 	int m_DataPos;              // 0x44
 	unsigned int m_Flags;       // 0x48
 	void AddFileToConcatBuild(const char*, int); // PS2 (no PC body; return type assumed)
-	void ConvertMipToNomip(char*); // PS2, dead-stripped; STAND-IN body (op304)
-	void ConvertNomipToMip(char*); // PS2, dead-stripped; STAND-IN body (op304)
-	int IsMipFile(char*); // PS2, dead-stripped; STAND-IN body (op304)
-	int IsNomipFile(char*); // PS2, dead-stripped; STAND-IN body (op304)
-	void ReadFlags(); // PS2, dead-stripped; STAND-IN body (op304)
+	void ConvertMipToNomip(char*); // PS2, dead-stripped; STAND-IN body
+	void ConvertNomipToMip(char*); // PS2, dead-stripped; STAND-IN body
+	int IsMipFile(char*); // PS2, dead-stripped; STAND-IN body
+	int IsNomipFile(char*); // PS2, dead-stripped; STAND-IN body
+	void ReadFlags(); // PS2, dead-stripped; STAND-IN body
 	void RemoveFileFromConcatBuild(const char*); // PS2 (no PC body; return type assumed)
 	void StartANewConcatBuild(); // PS2 (no PC body; return type assumed)
 };

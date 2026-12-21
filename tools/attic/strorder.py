@@ -1,4 +1,4 @@
-"""String-pool order: the original image vs our build (cx12, notes/vc6_data_order.md).
+"""String-pool order: the original image vs our build (cx12).
 
 Pooled string literals (/Gf) are COMDAT .data sections: the linker keeps one copy, in the FIRST .obj (link order)
 that uses the string, at that obj's position; inside an obj the strings follow the obj's initialised variables,

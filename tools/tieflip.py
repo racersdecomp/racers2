@@ -3,7 +3,7 @@
 
 VC6 breaks exact ties between equally weighted register candidates with a file-wide symbol counter (mod 64), so
 declaring anything earlier in a translation unit - also via a header - can flip registers in later functions that were
-not touched (notes/workers/reg3.md). For a function whose only difference from the original is a swap between registers
+not touched. For a function whose only difference from the original is a swap between registers
 holding equally weighted values, this searches k = 0..max-1 padding declarations `extern int lr2_tie_pad_N;`
 inserted before the function's first line (annotation comment) in a scratch copy of its FULL unit, and prints a table:
 

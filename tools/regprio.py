@@ -5,7 +5,7 @@ usage:
   python tools/regprio.py src/unit.cpp --fn 0xADDR [--variant SPEC.py NAME] [--callee] [--const V ...] [--all]
 
 Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
-patched compiler) and prints the TIMELINE of c2's global colouring for that function (notes/vc6_register_allocation.md):
+patched compiler) and prints the TIMELINE of c2's global colouring for that function:
   ins  = a live range entering the priority list (FUN_10731d21, ecx = range record): priority (+0x0c), benefit
          (+0x3c), references (+0x24), first..last block number with loop depth (block record +0x6c low / high word),
          tie key (+0x40), range id (+0x1c) and what it is: `const V` (symbol kind 0x0d, value at [[sym+0x28]+0x18]) or
@@ -48,7 +48,7 @@ PRIO_LIVE = 0x10725430       # range eax (referenced, stays live): pri += esi * 
 PRIO_THRU = 0x1072545b       # range eax (live through, not referenced): pri -= esi
 RESCUE = 0x107321ca          # FUN_10732152 success: range edi (benefit 0 / -1) forced to benefit 1, only register = its
                              # preferred one ([ebx+0x1c] = register number or the coloured range it copies from/to)
-# tie3: the split machinery (notes/vc6_register_allocation.md "tie3 additions"); always logged, shown by --pieces
+# tie3: the split machinery; always logged, shown by --pieces
 EV_DEFER = 0x10732031        # FUN_10732001: benefit < 1, first time: flag 0x40, put back behind the positive ranges (esi)
 EV_LOCAL = 0x1073207b        # FUN_10732001: benefit < 1 again and one block / no weight: left to the local pass (esi)
 EV_CUTALL = 0x10743722       # FUN_10732001: benefit < 1 again: a cut at the head of every block it is live into (ecx)

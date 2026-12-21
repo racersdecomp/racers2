@@ -8,13 +8,13 @@ Rows = notes/progress/fnindex.json (every function below 100, incl. the tested-e
   call-site, inline-call, block-layout, loop-form, x87, zero-piece, const-ref, expr-width, other) in unmatched bytes,
   with the dominant one and the first original address of each; report: bytes per sub-class and top rows per sub-class,
   score, unmatched bytes, residue class (derived: regtriage letter + flags of the scanners), fnindex class,
-  IL best vs source score (notes/il_targets.md rows), prior agents (fnindex `agents`), last FN verdict,
-  PS2 pair (notes/ps2_names.md), scanner flags:
+  IL best vs source score, prior agents (fnindex `agents`), last FN verdict,
+  PS2 pair, scanner flags:
     regtriage  R/S/P register-only, O order only, N register-induced, X instructions differ
     framescan  FRAME:AGG/BIGGER/SMALLER   zeroweb Z/S flags   absreads ABS   leaadd LEA   bitmerge BIT
   (knot.py needs a saved c2replay set per unit and several minutes per function: not run here; see its own report.)
 Output: notes/progress/census.md (sorted by unmatched bytes, summary of bytes per residue class and sub-class),
-census.json (--out-dir DIR writes both elsewhere; fnindex.json is still read from notes/progress).
+census.json (--out-dir DIR writes both elsewhere; fnindex.json is still read).
 
 The scanners need a current build (tools/cmp.sh). Their tree-wide outputs are cached in build/census_cache.json keyed
 by the sha1 of build/reccmp.json + the tool's own mtime; shapeclass is also cached per function (unit source hash,
@@ -150,7 +150,7 @@ def gather(rows, full, fast, no_run):
 
 
 def il_rows():
-    """fn -> (best IL score, source line of the row) from notes/il_targets.md"""
+    """fn -> (best IL score, source line of the row)"""
     res = {}
     try:
         lines = open(os.path.join(NOTES, 'il_targets.md'), encoding='utf-8', errors='replace').read().splitlines()

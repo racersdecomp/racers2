@@ -318,10 +318,10 @@ void cWorldSnow::Render()
 	}
 }
 
-// STAND-IN (op304): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cWorldSnow::SetupParticle(cParticle* p_flake)
 {

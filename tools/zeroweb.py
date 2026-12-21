@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Find the two fx11 signatures tree-wide (notes/workers/fx11.md, state_of_the_art ZERO-PIECE / ESCAPE-BARRIER):
+"""Find the two fx11 signatures tree-wide (state_of_the_art ZERO-PIECE / ESCAPE-BARRIER):
 
  ZERO   the original and ours materialise the constant 0 a different number of times: one side holds one zero
         register for a long stretch, the other makes a fresh `xor r, r` (or stores an immediate 0) per block.

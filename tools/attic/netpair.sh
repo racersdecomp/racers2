@@ -1,6 +1,6 @@
 #!/bin/bash
 # Two instances of the original game + our hooks on this machine: one hosts a DirectPlay8 (TCP/IP) network game, the
-# other joins it, starts a race and drives it (worker net1; notes: notes/workers/net1.md). The PC build never
+# other joins it, starts a race and drives it (worker net1; notes:). The PC build never
 # initialises DirectPlay or reaches the multiplayer menu; lr2hook's LR2HOOK_NETMENU=<ms> does it in memory and
 # LR2HOOK_NETROLE=host|join drives the rest from game memory (hook/hookmain.cpp NetMenuFrame / NetDrive). Real-time
 # clock (no --fixed-step: DirectPlay is real time).

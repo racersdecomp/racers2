@@ -1,8 +1,8 @@
 """hdrsyms.py - which SDK / CRT headers each game unit sees, and what each one adds to the front-end symbol count.
 
-Why: rule G10 (notes/vc6_g10.md) makes some register ties depend on (symbols declared before the function) mod 64,
+Why: rule G10 makes some register ties depend on (symbols declared before the function) mod 64,
 and a system header of another revision would move that count in every unit that includes it
-(notes/library_versions.md).  This tool gives the two numbers needed to reason about that:
+.  This tool gives the two numbers needed to reason about that:
 
   python tools/hdrsyms.py --units              per system header: resolved file, number of game units that reach it
                                                (transitively, #if ignored = upper bound), and the system-header SET

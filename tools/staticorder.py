@@ -1,6 +1,6 @@
 """Predict the .bss order of a unit's variables (VC6 c1xx 12.00.8804; rules D9/D10, cmp4).
 
-How the compiler lays a unit's .bss out (found in c1xx.dll with a breakpoint tracer, notes/vc6_numbering.md
+How the compiler lays a unit's.bss out (found in c1xx.dll with a breakpoint tracer, 
 section 7):
 1. Variables WITHOUT an initialiser (incl. dynamically initialised objects, class-static members, function-local
    statics and their init guards `$S<n>`) are emitted at the end of the unit by a walk over the front end's
@@ -49,7 +49,7 @@ usage:
         type name inside a static's key, or a plain global's name, that sits between two original neighbours
         (FLS-PAIRING, fls1).
   python tools/staticorder.py counter FILE.obj [...]
-        the unit's `$S<n>` / `$E<n>` counter (rule D35, notes/static_layout.md): every number the object
+        the unit's `$S<n>` / `$E<n>` counter (rule D35): every number the object
         shows (guards, atexit thunks, initialiser functions, .CRT$XCU pointers) and the numbers it does NOT
         show = invisible consumers (class-static data member declarations, anonymous unions, const-reference
         temporaries, dead / uncalled statics). Per guard: how far it could legally move down.
@@ -367,7 +367,7 @@ def renamed(key, old, new):
     return '?' + new + key[len(old) + 1:]
 
 
-# ---- unit counter and joint solver (cx23; rule D35, notes/static_layout.md) --------------------------------
+# ---- unit counter and joint solver (cx23; rule D35) --------------------------------
 
 NUM_RE = re.compile(r'^_?\??\$([SE])(\d+)(?:@\?\d+\?\?(.+?)@4EA)?$')
 

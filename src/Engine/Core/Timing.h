@@ -25,8 +25,8 @@ public:
 	virtual int GetCPURating() { return m_Speed; }
 
 	__int64 ReadTimeStampCounter(); // rdtsc. UNSURE-NAME
-	// STAND-INs (op290): discarded by the linker; names and bodies invented. The original pulls 2 KERNEL32 imports
-	// between this class's constructor and WinMain (research/discarded_imports_1220.md).
+	// STAND-INs: discarded by the linker; names and bodies invented. The original pulls 2 KERNEL32 imports
+	// between this class's constructor and WinMain.
 	void GetLocalDate(struct _SYSTEMTIME* p_time);
 	void GetUniversalDate(struct _SYSTEMTIME* p_time);
 

@@ -3,13 +3,13 @@
 These are documentation constants, re-checked against our C2.DLL with tools/c2log/c2dis.py. The
 addresses, node-field offsets and the priority-formula shape were first published by the Black &
 White decomp project (github.com/nadavbh12/bw1-decomp, docs/msvc6_scheduler.md, docs/msvc6_inliner.md);
-credited there and in notes/vc6_codegen_levers.md. The inliner budget numbers and the register
-colouring rules were measured on our cl.exe (notes/scratch_keep/sched2/*.py).
+credited there. The inliner budget numbers and the register
+colouring rules were measured on our cl.exe.
 
 tools/c2log/c2dis.py disassembles any range of the toolchain's C2.DLL read-only, and lists xrefs to
 a VA. It never writes the DLL; code generation is never perturbed. A live logger that patches a
 scratch copy of c2.dll and dumps the scheduler's per-node decisions was specified but NOT built this
-round (notes/workers/sched2.md explains); the facts below came from static reading plus black-box
+round; the facts below came from static reading plus black-box
 probing, which was enough for the stuck cases.
 """
 
@@ -50,7 +50,7 @@ INSTR = {"opcode": 0x04}  # opcode indexes OPNAME_TABLE
 
 WINDOW_NODE_LIMIT = 81
 
-# Inliner (read from c2.dll by inl1 and measured on our cl.exe; notes/vc6_inlining.md)
+# Inliner (read from c2.dll by inl1 and measured on our cl.exe)
 INLINER_DRIVER = 0x107180fd    # budget = clamp(2 * size, 1000, 35000); running total := caller size
 INLINER_EXPAND = 0x107181a8    # recursive expander (body, depth, budget, flag); nested budget = budget / sites left
 INLINER_COLLECT = 0x10718a2a   # candidate call sites in IL order + their count

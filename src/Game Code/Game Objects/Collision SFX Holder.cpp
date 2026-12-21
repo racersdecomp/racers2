@@ -95,9 +95,9 @@ float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 
 // The 0.05 of the 0x531174 pool (Lego Car Bricks.cpp loads it), not annotated.
 
-// STAND-IN (op304): PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// fold survivors, which is not evidence (layout rules section 12).
 // Size evidence: none.
 void cCollisionSFXManager::CalculateSlideVolume(float p_speed)
 {

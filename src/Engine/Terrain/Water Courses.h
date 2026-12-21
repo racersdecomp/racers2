@@ -53,7 +53,7 @@ struct cWaterCourseGrid {
 	}
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
 	void CentreGeometry(Vector& p_offset);                         // centre the grid on its bounds
-	// Set-up accessors (op63: were file-local in Water Courses.cpp; no PS2 symbols, inlined everywhere). UNSURE-NAME
+	// Set-up accessors (were file-local in Water Courses.cpp; no PS2 symbols, inlined everywhere). UNSURE-NAME
 	void SetHeights(float* p_heights) { m_pHeights = p_heights; }
 	void SetVertices(cVertexBuffer* p_vertices) { m_pVertices = p_vertices; }
 	void SetOrigin(const cTextureUV& p_uv)
@@ -107,7 +107,7 @@ public:
 	int m_Material;             // 0x4a4
 	int m_Texture0;             // 0x4a8
 	int m_Texture1;             // 0x4ac
-	int GetObjectSize(); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetObjectSize(); // PS2, dead-stripped; STAND-IN body
 };
 
 // VTABLE: LEGORACERS2 0x53748c

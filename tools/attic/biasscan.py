@@ -2,7 +2,7 @@
 """Find the 'constant offset bias' signature tree-wide: functions whose reccmp diff consists of paired
 instructions (same mnemonic) where every differing displacement operand differs from ours by ONE constant
 (the struct / array base is expressed 8 bytes off, say). That is a struct-layout / accessor-base problem, not a
-codegen one (see notes/workers/lay1.md).
+codegen one.
 usage (from a worktree root, after tools/cmp.sh, with tools/env.sh sourced):
   python tools/biasscan.py [--min 0.3] [--jobs 6] [--out biasscan.txt]
 Reads build/reccmp.json via `reccmp-reccmp --json`, runs `reccmp-reccmp --verbose ADDR` for every non-library

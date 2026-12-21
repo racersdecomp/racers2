@@ -31,8 +31,8 @@ BOOL CALLBACK AddChildWindowBounds(HWND p_wnd, LPARAM p_rect);
 void FitWindowToChildren(HWND p_wnd);
 int ScreenRectToClient(HWND p_wnd, RECT* p_rect);
 
-// STAND-INs (op290): discarded by the linker; names and bodies invented, imports placed by the original's import
-// order (research/discarded_imports_1220.md). Only five of the ten are declared here: the header's declaration count
+// STAND-INs: discarded by the linker; names and bodies invented, imports placed by the original's import
+// order. Only five of the ten are declared here: the header's declaration count
 // moves code in Secondaries.cpp / Load World.cpp (G10), and a full build keeps every row only with 0, 1, 4 or 5 more
 // declarations (2, 3, 6, 7, 9, 10 each drop 0x428650, 0x4297d0 or 0x49ae80).
 int SetWindowLeft(HWND p_wnd, int p_left);

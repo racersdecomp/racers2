@@ -148,10 +148,10 @@ int scNodeBuffer::GetItem(int p_index)
 	return GetNode(p_index)->m_Data;
 }
 
-// STAND-IN (op304): PS2 scNodeBuffer::CheckValidNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scNodeBuffer::CheckValidNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 int scNodeBuffer::CheckValidNode(scNodePtr* p_node) const
 {
@@ -195,10 +195,10 @@ scNodePtr* scNodeBuffer::NewAfter(int p_data, scNodePtr* p_prev)
 	return node;
 }
 
-// STAND-IN (op304): PS2 scNodeBuffer::CheckDeletedNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scNodeBuffer::CheckDeletedNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 int scNodeBuffer::CheckDeletedNode(scNodePtr* p_node) const
 {
@@ -293,10 +293,10 @@ int scListPtr::Remove(int p_data)
 	return m_pPool->Remove((void*) p_data, m_pHead);
 }
 
-// STAND-IN (op304): PS2 scListPtr::BuildPointerList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scListPtr::BuildPointerList is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none. PS2's body owns one literal of unknown use that this one lacks.
 int* scListPtr::BuildPointerList(int& p_count) const
 {
@@ -333,10 +333,10 @@ int scListPtr::RemoveNode(scNodePtr* p_node)
 	return m_pPool->Free(p_node);
 }
 
-// STAND-IN (op304): PS2 scListPtr::GetNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 scListPtr::GetNode is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 scNodePtr* scListPtr::GetNode(int p_index) const
 {

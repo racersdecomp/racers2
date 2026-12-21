@@ -5,7 +5,7 @@
 
 // Object description of a cWorldProperties record in a .WRL file (0x38 bytes: the common
 // sInitCObject head followed by the gravity, -19.0 in every shipped world). UNSURE-NAME (no PS2 ctor or layout;
-// op169: was sWorldPropertiesDesc, a copy of the head fields instead of the base).
+// was sWorldPropertiesDesc, a copy of the head fields instead of the base).
 struct sInitWorldProperties : public sInitCObject {
 	float m_Gravity; // 0x34
 };

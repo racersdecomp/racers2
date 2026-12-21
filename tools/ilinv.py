@@ -377,7 +377,7 @@ def run_all(a):
 
 
 # order of the score search (and of HAND below): gain / 100 rates per family over the deep2-inv sweeps of 447 rows
-# (notes/workers/deep2-inv.md, famstats): rmw, nameglob, callobj, accessor first; scope next; re-types last.
+# (famstats): rmw, nameglob, callobj, accessor first; scope next; re-types last.
 SCORE_PRI = ['nb:rmw', 'own:nameglob', 'nb:nameglob', 'nb:callobj', 'nb:accessor', 'nb:callboth', 'nb:callarg',
              'own:reuse1', 'own:callunname', 'own:opsplit', 'own:stmtswap', 'nb:unname1', 'nb:split', 'nb:merge', 'nb:ptrwalk', 'scope:a', 'scope:d', 'scope:e',
              'scope:b', 'own:exprreuse', 'unname', 'name', 'pass:', 'own:', 'dist', 'scope:c', 'ltype', 'cmpw']

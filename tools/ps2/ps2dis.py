@@ -4,7 +4,7 @@
   python tools/ps2/ps2dis.py NAME              # every PS2 function whose demangled name contains NAME
   options: --struct (summary only, no listing)  --pc (also the PC original's and our build's summary)
 
-WHY (resid1, notes/vc6_layout.md J, rule REDUNDANT-RETEST): MW does not thread / merge redundant tests, so the PS2
+WHY (resid1, J, rule REDUNDANT-RETEST): MW does not thread / merge redundant tests, so the PS2
 code keeps the source's control structure - a test written twice (guard section + work section, `if (!b && X) ..
 else if (b && Y)`), early-return guards, else-if chains - that VC6 deletes late (after layout / frame homes, where
 it already shaped the PC code). The summary makes that visible:

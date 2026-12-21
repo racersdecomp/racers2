@@ -10,7 +10,7 @@ headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
         line in the brief's first 14 lines, else the newtag --note. No summary -> refused.
   headless.py launch --spec S.json              same, from JSON: {"model", "what", "prompt" (text; '{{tag}}' = the tag)
         or "prompt_file", "prefix" (reserves a fresh tag) or "tag", optional "cwd", "after", "after_timeout"}
-        (neon* = Gemini via the agy CLI; savant and opencode/... run through notes/headless/qtools/ocrun.sh, which
+        (neon* = Gemini via the agy CLI; savant and opencode/... run through the opencode runner, which
         reads notes/headless/TAG.txt (F is copied there) and logs to TAG.oc.log)
       --after DEP[,DEP...]   do not start until every DEP has LANDED. DEP = tag ("mdh3"), branch ("w/mdh3") or merge
         queue id. Never put "wait until w/X LANDED" in a brief: an idle headless session is not woken by a background
@@ -642,7 +642,7 @@ def main():
                    "wait": f"DRY RUN: would mark {a.tag} WAITING and start a gate ({model})",
                    "blocked": f"DRY RUN: would mark {a.tag} BLOCKED, not launch"}[verdict])
             return
-        # Tag allocation lives in tools/tagdb.py (notes/headless/tags.db): get tags with `headless.py newtag PREFIX`.
+        # Tag allocation lives in tools/tagdb.py: get tags with `headless.py newtag PREFIX`.
         # A tag used before is refused unless this is a relaunch of the same prompt (qqueue) or --reuse is given.
         refusal = tagdb.check_launch(a.tag, a.prompt_file, a.reuse, recent_same_prompt(a.tag, a.prompt_file))
         if refusal:

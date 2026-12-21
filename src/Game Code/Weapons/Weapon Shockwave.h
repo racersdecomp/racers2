@@ -65,7 +65,7 @@ public:
 // VTABLE: LEGORACERS2 0x533b84
 class cShockwaveParticles : public cEffectRenderer {
 public:
-	void SetTexture(const int& p_tex) { m_Tex = p_tex; } // by reference (REF-1 / CRP-1); op63: was a file-local copy in Weapon Shockwave.cpp. UNSURE-NAME
+	void SetTexture(const int& p_tex) { m_Tex = p_tex; } // by reference (REF-1 / CRP-1); was a file-local copy in Weapon Shockwave.cpp. UNSURE-NAME
 	cShockwaveParticles() : m_Tex(-1), m_Count(0) {}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

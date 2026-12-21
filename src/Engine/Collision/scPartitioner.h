@@ -21,7 +21,7 @@ public:
 	int Remove(scPartitionerInfo* p_item);    // remove, returns -1
 	scPartitionerInfo* GetInfo(int p_index);           // entry at an index
 	cCollisionObject* GetCollisionObject(int p_index); // PS2 GetObject(int) const, renamed: windows.h defines GetObject as a macro
-	cCollisionObject** BuildObjectList(int& p_count);  // PS2, dead-stripped; STAND-IN body (op304)
+	cCollisionObject** BuildObjectList(int& p_count);  // PS2, dead-stripped; STAND-IN body
 	int GetObject(int) const; // PS2 (no PC body; return type assumed)
 };
 
@@ -41,7 +41,7 @@ public:
 	void Intersect();
 	int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a);
 	int RayIntersect(const Vector& p_start, const Vector& p_end, cCollisionInfo& p_result);
-	cCollisionObject** BuildObjectList(int& p_count); // PS2, dead-stripped; STAND-IN body (op304)
+	cCollisionObject** BuildObjectList(int& p_count); // PS2, dead-stripped; STAND-IN body
 	~scPartitioner();                                 // PS2, unreferenced (no PC code)
 	void DrawPartitionInfo(cCollisionObject* p_object); // PS2 scDebug Output.cpp: debug drawing, no PC code
 

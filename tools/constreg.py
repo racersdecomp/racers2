@@ -19,7 +19,7 @@ C in any callee-saved register (or uses it much less). Ranked by differing bytes
   python tools/constreg.py --fn 0x4167e0   # one function, show both register webs
 
 Needs a current build (tools/cmp.sh). Columns: RET = the original returns the register (`mov eax, R` before an
-epilogue); CLAIM = address mentioned in notes/il_targets.md or a worker notes file changed in the last 8 hours.
+epilogue); CLAIM = address mentioned or a worker notes file changed in the last 8 hours.
 """
 import argparse
 import glob

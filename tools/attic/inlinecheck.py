@@ -3,7 +3,7 @@
 
 Explain an inline-vs-call difference in a game function, using the MSVC6 (c2 12.00.8966) inliner
 budget model. The model was reproduced on OUR compiler with synthetic tests (see
-tools/c2log/backend_model.py and notes/tooling.md "Looking inside the back end"); the constants were
+tools/c2log/backend_model.py); the constants were
 first documented by the Black & White decomp project (docs/msvc6_inliner.md), credited there.
 
 Model (per translation unit, processed in source/IL order, depth first):
@@ -16,7 +16,7 @@ Model (per translation unit, processed in source/IL order, depth first):
   - nested sites get remaining / n, n = candidate sites of the parent level not yet processed (this one
     included; empty inline calls and locals with an empty inline ctor count), so call sites LATER in
     the caller starve the helpers nested in an earlier inline call.
-  Full algorithm, addresses and probes: notes/vc6_inlining.md. Measure the real numbers at one point
+  Full algorithm, addresses and probes:. Measure the real numbers at one point
   of a function with tools/inlprobe.py (remaining budget / nested share).
 
 Consequence for matching: when the original inlines a call that OURS keeps (or the reverse) and the

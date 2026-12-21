@@ -10,7 +10,7 @@ usage:
 Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
 patched compiler; same method as regprio.py / schedlog.py) and prints, for the chosen function:
 
- 1. LOCAL PASS (FUN_107336f4, notes/vc6_register_allocation.md Q1): every instruction in the order the local
+ 1. LOCAL PASS (FUN_107336f4, Q1): every instruction in the order the local
     allocator walks it (block-list order = IL order, BEFORE the scheduler) with its source line and, for each
     temporary DEFINED there, the register it received and WHY:
        rr      round robin over {eax, ecx, edx}: took the first free, non-conflicting register at / after the cursor;

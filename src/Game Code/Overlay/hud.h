@@ -224,7 +224,7 @@ public:
 		p.m_X = p_x;
 		p.m_Y = p_z;
 		p -= MapOrigin;
-		// Every product bracketed once (natural style, op53/op59: not a device; was mis-tagged DOUBLE-PAREN).
+		// Every product bracketed once (natural style, not a device; was mis-tagged DOUBLE-PAREN).
 		p_out->m_X = (p.m_X * CosTheta) + (p.m_Y * SinTheta);
 		p_out->m_Y = (p.m_X * SinTheta) - (p.m_Y * CosTheta);
 	}
@@ -232,7 +232,7 @@ public:
 	cHUD* pHUDs[2];            // 0x58
 	int NumHUDs;                // 0x60
 	cHUDPositions HUDPositions;  // 0x64
-	sPoint* GetHUDPosition(int p_index) { return HUDPositions.GetHUDPosition(p_index); } // op63: hud.cpp + HUD Map.cpp copies. UNSURE-NAME
+	sPoint* GetHUDPosition(int p_index) { return HUDPositions.GetHUDPosition(p_index); } // hud.cpp + HUD Map.cpp copies. UNSURE-NAME
 	eHUDMode HUDMode;        // 0x3d0 (nonzero: front-end use, no race HUD)
 	float CosTheta;           // 0x3d4
 	float SinTheta;           // 0x3d8

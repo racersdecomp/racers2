@@ -10,7 +10,7 @@ Classifies a function's stack-slot residue against the original:
   c   frame size differs with the same number of used dwords (size / alignment / unreferenced objects)
   d   the slot model fails on OUR frame (slotorder.py model != compiler)
 and prints the first object whose offset differs, with its source declaration line.
-Unit: taken from notes/diffsites.tsv (or the FUNCTION annotations in src/) when not given. Compiles the unit under
+Unit: taken (or the FUNCTION annotations in src/) when not given. Compiles the unit under
 the c2 logger (work files in build/work-slotwhy/so, LR2_WORK overrides).
 OUR side of the comparison (instruction pairing, our frame) comes from the FULL BUILD (reccmp.json + our exe), so the
 unit must be the source the build was made from: a variant / pre-fix copy given as unit.cpp mixes two states (use

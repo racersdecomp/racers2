@@ -2,7 +2,7 @@
 what a header change does to them. Called as `python tools/g10solve.py --system ...` (or directly).
 
 WHY. A declaration edit reaches an unrelated function only through the front-end symbol number of its freed address
-constants, mod 64 (rule G10, notes/vc6_g10.md 1-9). On the current tree that exposure is a short list of functions
+constants, mod 64 (rule G10, -9). On the current tree that exposure is a short list of functions
 (tools/g10_scan.tsv, rebuilt by `g10budget.py --scan`); each has one code CLASS per uniform shift 0..63 of the symbols
 before it, and each class has a measured score (tools/g10_classes.tsv, rebuilt by `--score`). A header edit of d
 symbols shifts every unit that includes the header by d, so the whole tree is one constraint system:

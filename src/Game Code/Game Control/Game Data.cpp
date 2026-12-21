@@ -252,9 +252,9 @@ inline void FillDwords(unsigned int* p_dst, unsigned int p_value)
 		p_dst[i] = p_value;
 }
 
-// STAND-IN (op304): PS2 cBestTimes::SetBestRaceTime is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cBestTimes::SetBestRaceTime is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// fold survivors, which is not evidence (layout rules section 12).
 // Size evidence: none.
 void cBestTimes::SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry)
 {

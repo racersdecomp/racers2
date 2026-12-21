@@ -29,7 +29,7 @@ public:
 
 	int StartSmokeParticle(Vector& p_pos, float p_life, unsigned int p_color); // add a particle
 	void MakeSmokeCloud(Vector& p_center);                                 // ring of 64 particles
-	void MakeSmokePuff(Vector& p_pos, int p_count); // PS2, dead-stripped; STAND-IN body (op304)
+	void MakeSmokePuff(Vector& p_pos, int p_count); // PS2, dead-stripped; STAND-IN body
 	int MakeSmokeMask(Vector& p_pos, float p_life, unsigned int p_color);
 
 	cParticle* m_pParticles[0x100]; // 0x004

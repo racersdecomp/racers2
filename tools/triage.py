@@ -3,7 +3,7 @@
 
   triage.py 0xADDR [0xADDR ...]     human report per function: regions, source lines, category, candidate rules
   triage.py --json 0xADDR           the same as JSON (for the permuter / sweeps)
-  triage.py --similar-fixes 0xADDR [-k 5]   past fixes (notes/fixledger) whose before-state looked like this function's diff
+  triage.py --similar-fixes 0xADDR [-k 5]   past fixes whose before-state looked like this function's diff
   triage.py --all                   whole tree: notes/triage/functions.tsv + summary.md (+ cache)
   triage.py --json-file F --pdb P   use another reccmp.json / PDB (validation of an old build)
 
@@ -84,7 +84,7 @@ CATEGORY_RULES = {
     'vptr-order': ['R2', 'R9', 'K3', 'K5'],
     'structcopy-order': ['R4', 'R1'],
     'regswap': ['R6', 'R10', 'R1', 'R3', 'R11', 'K3'],
-    # reg3: regswap split by WHICH allocator decision differs (notes/vc6_register_allocation.md, reg3 sections)
+    # reg3: regswap split by WHICH allocator decision differs (reg3 sections)
     'regswap-callee': ['R6', 'R10', 'R1', 'K3'],        # global colouring: priority / tie (regwhy.py)
     'regswap-scratch': ['R21', 'R22', 'R10', 'R6'],     # local pass: round-robin cursor / precoloured conflict
     'regswap-operand': ['R23', 'R19', 'R5a'],           # operand order of a commutative op / compare
@@ -1519,7 +1519,7 @@ def main():
         return 1
     entries = load_entries(jpath)
     lines = Lines(pdb, cache_dir=os.path.join(build, 'tmp'))
-    if similar:   # worked examples of fixes with a similar before-state signature (notes/fixledger, tools/fixledger.py)
+    if similar: # worked examples of fixes with a similar before-state signature (tools/fixledger.py)
         sys.path.insert(0, HERE)
         import fixledger
         return fixledger.similar_main(args, entries, lines)

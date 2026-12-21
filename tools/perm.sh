@@ -1,5 +1,5 @@
 #!/bin/bash
-# Permuter for the match-% tail; see notes/permuter.md.
+# Permuter for the match-% tail.
 #   tools/perm.sh list [--equiv] [--top N] [--min 0.9] [--max-size N]
 #   tools/perm.sh run 0xADDR [--budget N | --time S] [--jobs N] [--fp] [--unsafe] [--fresh]
 #   tools/perm.sh batch FILE | --top N [--equiv] [run flags]

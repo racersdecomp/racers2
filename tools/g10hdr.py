@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """g10hdr.py - before landing a HEADER change: which functions in other units does it disturb (G10 / G10H, g10x)?
 
-RULE (g10x, proposed G10H in notes/workers/g10x.md). A header edit changes the front-end symbol count of every
+RULE (g10x, proposed G10H). A header edit changes the front-end symbol count of every
 unit that includes it (directly or through another header) by a fixed delta D at the include point. c2 reads that
 count only as the KEY mod 64 of each function's address constants (strings, statics, `$E` thunks: rule G60), so a
 function is disturbed exactly when D moves one of its FREED address constants across another freed constant's

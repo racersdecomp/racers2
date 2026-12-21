@@ -17,7 +17,7 @@ usage:
   range kept in memory, a new one-register constant range over a range's extent), then pairs, then one edit plus a
   priority move; prints the edits that replay to the original (classes PREF AVAIL AVAIL0 CONST CONST+ BENEFIT MEM
   PRI), the candidate source construct per class (FORM ...) and the BF-NORM0 listing detector. Batch rows get a
-  `MINCAUSE ... | classes ... |` column. Census of the 38 rows: notes/workers/mcn1.md.
+  `MINCAUSE ... | classes ... |` column.
 
 Needs one finished tools/cmp.sh in the worktree (flags, reccmp.json, exe). One compile of the unit under the
 tiepredict breakpoint logger (unmodified cl.exe / c2.dll, same method as regprio.py / reglog.py), ~5-20 s.
@@ -50,14 +50,14 @@ What it does
     meant to be; the tool compiles each variant under the logger, prints the measured count change, the replayed and
     the actual assignment, and the fscore score. Never writes to src/.
 
-Model parts and their status (tags as in notes/vc6_register_allocation.md): priority formula and N_b [R+M, D3];
+Model parts and their status (tags as): priority formula and N_b [R+M, D3];
 reference costs [R+M, C2]; list order (priority, tie key, insertion) [R+M, C1]; pick score [R, F5] (checked here
 against the logged score array per pick [M]); available set at a pick = +0x20 (commit removes the register from
 neighbours, FUN_10733230) [R]; the third argument of FUN_10732f7c = uncoloured interfering neighbours [R, read in
 FUN_10732f7c only; FUN_10732216 not read]; rounds after a split are replayed separately with earlier rounds fixed
 [assumed]; a reference edit does not change range extents, splits, or later rounds [assumed]; source-level forms of
 an edit (which C++ change adds exactly that reference) [assumed: confirm with --try].
-rpl1 (2026-12-01, notes/vc6_register_allocation.md RL-1 / RL-2): copy-partner preferences [R+M]: the pick
+rpl1 (2026-12-01, RL-1 / RL-2): copy-partner preferences [R+M]: the pick
 FUN_10732f7c, after choosing register X for range R, calls FUN_107257e9(P, X) (+1 preference for X, only while P is
 uncoloured) for every copy partner P that FUN_10732216 collected in DAT_1079d860; logged at ADDP and replayed exactly
 (edge R -> P follows R's replayed register; additions before the round are fixed). Registers a range lost to
@@ -1268,7 +1268,7 @@ def apply_edit(blocks, per, ed):
     return per2, extra
 
 
-# Measured catalogue rows (cx17, tools/refprobe.py; notes/vc6_refcount_catalogue.md). Every row is [M]: the delta
+# Measured catalogue rows (cx17, tools/refprobe.py). Every row is [M]: the delta
 # is what the instrumented compiler logged for the probe function, per occurrence, at depth 0 (x 2^depth in loops).
 # 'neutral' = the emitted code of the probe did not change. A row with neutral False changes the code, so it is a
 # lever only where the original's code differs in the same way.
@@ -1296,7 +1296,7 @@ CATALOGUE = [
     ('struct', 0, 'k3 k4 k5', 'if / else against a branch-free ternary (constant arms), if + if against if / else '
      'if, early return against fall-through', 'no reference changes, but blocks appear or go: N_b and the '
      'live-through penalty of EVERY range move (measured +-3 .. +-30)', False),
-    # rpw1 (2026-12-01, measured on 0x4c46e0; notes/workers/rpw1.md): what a "distinct value" is = a candidate
+    # rpw1 (2026-12-01, measured on 0x4c46e0): what a "distinct value" is = a candidate
     # range: user variable, multi-reference temporary (cross-block CSE, forwarded value, derived pointer IV),
     # constant pseudo-variable (immediate of add / and / cmp / push / a zero store; not inc, lea, mov reg,imm).
     ('val', -1, 'k3 k4 k5', 'TM1: write the last statement of the block (v++ / v += c) in BOTH arms of the if in front of '
@@ -1628,7 +1628,7 @@ def mincause(s, nb, av0, tgt, spill, P, maxpairs=90):
     return hits, base_h, best, ncount
 
 
-MC_FORMS = {    # mcn1: candidate source constructs per minimal what-if class (census notes/workers/mcn1.md)
+MC_FORMS = { # mcn1: candidate source constructs per minimal what-if class (census)
     'AVAIL': 'the original holds an EXTRA value in {R} over the extent of {K}: a load / modify / store through a register '
              '(BF-NORM0: a bitfield set from `x != 0` / `x ? 1 : 0` that is 0, ilab t24), a named local copy, a call '
              'result kept, or a constant kept in a register',

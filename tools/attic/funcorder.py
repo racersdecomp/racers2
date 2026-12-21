@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-"""funcorder: why is a game function not where the original has it? (lay6, notes/layout_rules.md)
+"""funcorder: why is a game function not where the original has it? (lay6)
 
 usage (worktree root, after tools/cmp.sh):
   python tools/funcorder.py [--build build] [--fixlist FILE] [--rows FILE] [-v]
   python tools/funcorder.py --verify [--build build]      check the emission / link rules against the build
   python tools/funcorder.py --selftest
 
-The rules it applies (measured with toy objects, notes/layout_rules.md section 1):
+The rules it applies (measured with toy objects):
   C1  cl /O2 emits one COMDAT per function. An out-of-line extern function ("nodup" selection) is emitted where it
       is DEFINED, in definition order. A file-scope dynamic initialiser ($E group) is emitted where its object is
       defined.
@@ -36,7 +36,7 @@ Classification of every paired game function that is out of place (per unit, not
 
 Inputs are read at run time (reccmp pairing through equiv.Model, the linker map, the object files, both exes);
 nothing here embeds an address-to-name pair. `--fixlist` / `--rows` write tables with addresses and names: keep
-them in notes/, never in the repository.
+them outside the repository.
 """
 import argparse
 import bisect

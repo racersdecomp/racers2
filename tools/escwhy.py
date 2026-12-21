@@ -3,7 +3,7 @@
 Logs the c2 points-to fixpoint (FUN_1071a1c6) for one function and prints, per escaping symbol,
 the points-to entry that gave it 04 (02 -> 06 at 1071a37f) and which symbol's use marked that entry
 used (FUN_1071ad76, 1071adc2/1071addf).  Symbols past the front end's key range are c2/inliner temps.
-See notes/vc6_scheduling.md section 7 (xr25/xr26)."""
+See (xr25/xr26)."""
 import os, sys, collections
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import schedlog as sl, tiepredict as tp

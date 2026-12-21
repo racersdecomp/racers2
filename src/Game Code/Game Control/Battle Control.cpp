@@ -29,9 +29,9 @@ const float g_battleIntroTime = 5.0f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x52f43c
 const float g_battleStartTime = 1.0f; // UNSURE-NAME
 
-// STAND-IN (op304): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// fold survivors, which is not evidence (layout rules section 12).
 // Size evidence: none.
 int cBattleManager::GetLoser(cLegoRacer* p_car)
 {

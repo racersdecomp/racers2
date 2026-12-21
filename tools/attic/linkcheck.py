@@ -1,4 +1,4 @@
-"""Does tools/link_order.txt agree with the ORIGINAL image's data? (cx12, notes/vc6_data_order.md)
+"""Does tools/link_order.txt agree with the ORIGINAL image's data? (cx12)
 
 The linker lays every section out in .obj order, so the original's unit order can be read four independent ways:
 from the code (annotated functions), the initialised data (.data GLOBALs and the unit's pooled strings), the

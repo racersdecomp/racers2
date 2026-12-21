@@ -4,7 +4,7 @@
   fixhistory.py [--max-lines 14] [--out notes/match_cookbook.md] [--refresh]
 
 Method (a proxy: there is no per-commit reccmp ledger):
-  * target set = functions that are reccmp 100% NOW (notes/similar_cache/status.pkl, written by similar.py)
+  * target set = functions that are reccmp 100% NOW (written by similar.py)
     and annotated in this tree's src/ (`// FUNCTION: LEGORACERS2 0x...`).
   * for every non-merge commit reachable from any branch (git log --all) that changed a src file, both blob
     versions are read (git cat-file --batch) and every annotated function body is compared.

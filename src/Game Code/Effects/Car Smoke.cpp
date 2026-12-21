@@ -193,9 +193,9 @@ int cEffectCarSmoke::MakeSmokeMask(Vector& p_pos, float p_life, unsigned int p_c
 	return StartSmokeParticle(p_pos, p_life, p_color);
 }
 
-// STAND-IN (op304): PS2 cEffectCarSmoke::MakeSmokePuff is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cEffectCarSmoke::MakeSmokePuff is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// fold survivors, which is not evidence (layout rules section 12).
 // Size evidence: none.
 void cEffectCarSmoke::MakeSmokePuff(Vector& p_pos, int p_count)
 {

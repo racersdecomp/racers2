@@ -37,8 +37,8 @@ public:
 	void Reset(int p_count, Vector* p_data, int p_stride);     // 0x5028d0
 	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
 	int Overflow(int p_count);
-	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetVertex(int); // PS2, dead-stripped; STAND-IN body (op304)
+	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body
+	int GetVertex(int); // PS2, dead-stripped; STAND-IN body
 
 	void* m_pData;   // 0x00
 	int m_Stride;   // 0x04
@@ -55,8 +55,8 @@ public:
 	void Reset(int p_count, unsigned short* p_data, int p_stride); // folded with vzVertexPack's
 	void Build(int p_a, int p_count, int p_flip);
 	int Overflow(int p_count);
-	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetIndex(int, int); // PS2, dead-stripped; STAND-IN body (op304)
+	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body
+	int GetIndex(int, int); // PS2, dead-stripped; STAND-IN body
 
 	void* m_pData;   // 0x00
 	int m_Stride;   // 0x04

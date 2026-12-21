@@ -45,11 +45,11 @@ public:
 	int m_numFreeBlocks;        // 0x18
 	volatile int m_Busy;        // 0x1c
 	int m_UseCrt;               // 0x20
-	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, dead-stripped; STAND-IN body (op304)
-	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, dead-stripped; STAND-IN body (op304)
-	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, dead-stripped; STAND-IN body (op304)
+	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, dead-stripped; STAND-IN body
+	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, dead-stripped; STAND-IN body
+	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, dead-stripped; STAND-IN body
 	void InternalBlockInit(unsigned char*, unsigned char*, unsigned int); // PS2 (no PC body; return type assumed)
-	void ReadAllMemory(); // PS2 (empty there); STAND-IN body (op304)
+	void ReadAllMemory(); // PS2 (empty there); STAND-IN body
 };
 
 // Growable list of fixed-size elements (the renderer's shadow terrain list holds 4-byte pointers).

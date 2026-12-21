@@ -1,8 +1,7 @@
 #!/usr/bin/env python
-"""fnindex.py - per-function history index (notes/fnindex.md + notes/progress/fnindex.json).
+"""fnindex.py - per-function history index.
 
-One row per function below 100% (notes/progress/treemap.json for size / score, notes/reccmp.json for names),
-with its history scraped from notes/workers/*.md, notes/big_claims.md and notes/queue.md:
+One row per function below 100%, with its history scraped from the worker notes and queue:
 agents that touched it (tag + date), the LAST verdict (one line), a verdict class, the number of attempts
 mentioned, and a STALE flag when a rule set that covers the verdict's class is newer than the verdict.
 
@@ -240,7 +239,9 @@ def main():
     src = a.src or os.path.join(ROOT, "src")
     if not os.path.isdir(src):
         src = os.path.join(shared, "src")
+    if not os.path.exists(os.path.join(shared, "notes", "progress", "treemap.json")): raise SystemExit('fnindex.py: needs ' + os.path.join(shared, "notes", "progress", "treemap.json") + ' (local notes data, not in the repo)')
     tm = json.load(open(os.path.join(shared, "notes", "progress", "treemap.json")))
+    if not os.path.exists(os.path.join(shared, "notes", "reccmp.json")): raise SystemExit('fnindex.py: needs ' + os.path.join(shared, "notes", "reccmp.json") + ' (local notes data, not in the repo)')
     rc = json.load(open(os.path.join(shared, "notes", "reccmp.json")))
     names = {e["address"].lower(): e["name"] for e in rc["data"]}
     eff = {e["address"].lower() for e in rc["data"] if e.get("effective")}

@@ -6,7 +6,7 @@ Run after progress_data.py and progress_history.py (it reads their output). Coun
   phase is not a function share).
   roadmap.json     one row per phase of the plan: status, progress 0-100 (or null) and what the number measures.
   similarity.json  written game functions that are not yet byte-identical, by reccmp similarity band.
-Runtime coverage comes from notes/progress/runtime.json (rows appended by hand or by tools/rt.sh):
+Runtime coverage comes (rows appended by hand or by tools/rt.sh):
   [{"scenario", "reached", "functions_hooked", "functions_hit", "units_hooked", "units_hit", "time"}]
 """
 import json

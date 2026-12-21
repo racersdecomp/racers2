@@ -4,7 +4,7 @@
 VC6's front end (c1xx.dll) hands a function's locals to the back end in symbol-table WALK order, not declaration
 order (rule FR-10). The walk is: bucket 0 -> 15 of a 16-bucket table, inside a bucket the LATER-declared symbol
 first. The bucket is the low 4 bits of the interning hash cmp4 read for the unit-level table (c1xx 0x10401213,
-notes/vc6_numbering.md section 7; there the mask is 0x3ff):
+; there the mask is 0x3ff):
 
     h = 0;  for each byte c of the identifier:  h = c + (h >> 4) + 4 * h   (32 bit)
     bucket = ((h >> 16) ^ h) & 15

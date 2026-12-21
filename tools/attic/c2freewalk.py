@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""c2freewalk.py - model of c2's constant free walk FUN_1072f55d (xr22; notes/vc6_register_allocation.md "xr22 additions").
+"""c2freewalk.py - model of c2's constant free walk FUN_1072f55d (xr22).
 
   python tools/c2freewalk.py LOG [LOG ...]                      validate the model on `c2forcepop ids` logs
   python tools/c2freewalk.py LOG --win A:B [--shift D] [--want K,K]   what-if: S window under a symbol-number shift

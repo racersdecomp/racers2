@@ -3,7 +3,7 @@
 
   python tools/symsweep.py 0xADDR [0xADDR ...] [--addrs-file F] [--jobs N] [--tsv OUT] [--keep]
   python tools/symsweep.py --rng-all [--rng-min 0] [--rng-max 99.999]     (every function below 100% with a random-number
-                                                                         inline site, from notes/diffsites.tsv + a source scan)
+                                                                         inline site + a source scan)
   python tools/symsweep.py --inline-sites (0xADDR ... | --addrs-file F) [--tsv OUT]
   python tools/symsweep.py --selftest
 --at-end (op54): put the k pads before the last top-level `return` (else the closing brace) instead of after the opening
@@ -22,7 +22,7 @@ statement boundaries, sitehunt.boundaries) at earlier positions; reports the k w
 may sit, and whether the calls the original makes and we do not (inlinescan diff) come back in the variant object.
 --rows FILE: one address per line, optional notes after '#'. --tsv writes notes/research/inline_sites.tsv format.
 
-Why (tie1, notes/workers/tie1.md): the operand order of the random-number inline's `imul` (and other hash-decided
+Why (tie1): the operand order of the random-number inline's `imul` (and other hash-decided
 commutative compares) depends on the CALLING function's user-symbol count mod 8, so k = 0..7 extra dead `int` locals right
 after the opening brace flip it with no other code change. This tool measures all eight k for each function and prints
 

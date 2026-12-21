@@ -264,7 +264,7 @@ int GetCommandLineSwitchInt(const char* p_switch)
 	return 0;
 }
 
-// STAND-IN (op290, research/discarded_imports_1220.md): the original's import name table pulls GetParent and
+// STAND-IN: the original's import name table pulls GetParent and
 // MoveWindow ahead of GetWindowRect, so a function here, before GetWindowWidth, used them first. The linker discards
 // it (/OPT:REF: nothing calls it). Name and body are invented; only the imports and the place are evidenced.
 HWND GetWindowParent(HWND p_wnd)
@@ -272,7 +272,7 @@ HWND GetWindowParent(HWND p_wnd)
 	return GetParent(p_wnd);
 }
 
-// STAND-IN (op290): see GetWindowParent. Name and body invented; discarded by the linker.
+// STAND-IN: see GetWindowParent. Name and body invented; discarded by the linker.
 void SetWindowRect(HWND p_wnd, const RECT* p_rect)
 {
 	MoveWindow(p_wnd, p_rect->left, p_rect->top, p_rect->right - p_rect->left, p_rect->bottom - p_rect->top, TRUE);
@@ -356,7 +356,7 @@ int SetWindowHeight(HWND p_wnd, int p_height)
 	return 1;
 }
 
-// STAND-IN (op290, research/discarded_imports_1220.md): the original pulls 4 or more USER32 imports we have no
+// STAND-IN: the original pulls 4 or more USER32 imports we have no
 // caller for between the first GetWindowLongA and FitWindowToChildren, so functions of this family sat here. The
 // setters below complete the getter set (width / height / left / top / parent / style); the linker discards them
 // all (/OPT:REF). Names, bodies and which USER32 functions they import (SetParent, SetWindowLongA,
@@ -371,7 +371,7 @@ int SetWindowLeft(HWND p_wnd, int p_left)
 	return 1;
 }
 
-// STAND-IN (op290): see SetWindowLeft.
+// STAND-IN: see SetWindowLeft.
 int SetWindowTop(HWND p_wnd, int p_top)
 {
 	if (GetWindowTop(p_wnd) == p_top) {
@@ -382,31 +382,31 @@ int SetWindowTop(HWND p_wnd, int p_top)
 	return 1;
 }
 
-// STAND-IN (op290): see SetWindowLeft.
+// STAND-IN: see SetWindowLeft.
 HWND SetWindowParent(HWND p_wnd, HWND p_parent)
 {
 	return SetParent(p_wnd, p_parent);
 }
 
-// STAND-IN (op290): see SetWindowLeft.
+// STAND-IN: see SetWindowLeft.
 LONG SetWindowStyleBits(HWND p_wnd, LONG p_style)
 {
 	return SetWindowLongA(p_wnd, GWL_STYLE, p_style);
 }
 
-// STAND-IN (op290): see SetWindowLeft.
+// STAND-IN: see SetWindowLeft.
 int GetWindowTitle(HWND p_wnd, char* p_title, int p_size)
 {
 	return GetWindowTextA(p_wnd, p_title, p_size);
 }
 
-// STAND-IN (op290): see SetWindowLeft.
+// STAND-IN: see SetWindowLeft.
 int SetWindowTitle(HWND p_wnd, const char* p_title)
 {
 	return SetWindowTextA(p_wnd, p_title);
 }
 
-// STAND-IN (op290): see SetWindowLeft.
+// STAND-IN: see SetWindowLeft.
 void RedrawWholeWindow(HWND p_wnd)
 {
 	InvalidateRect(p_wnd, NULL, TRUE);
@@ -477,7 +477,7 @@ int ScreenRectToClient(HWND p_wnd, RECT* p_rect)
 	return 1;
 }
 
-// STAND-IN (op290, research/discarded_imports_1220.md): OpenMainWindow loads the editor's accelerator table into
+// STAND-IN: OpenMainWindow loads the editor's accelerator table into
 // g_appState.m_Accel, but nothing in the shipped exe reads it; a translate step like this one did, and the original
 // pulls one more USER32 import than our callers explain. The linker discards it (/OPT:REF). Name and body invented;
 // TranslateAcceleratorA is the best-evidenced guess for that import, not a certainty.

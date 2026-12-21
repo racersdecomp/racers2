@@ -1,4 +1,4 @@
-"""Passes added by perm3: the codegen rules R1-R15 of notes/vc6_codegen_levers.md as search moves.
+"""Passes added by perm3: the codegen rules R1-R15 of as search moves.
 
   ctor_init_split  R2/R9   member initialisation between a constructor's init list and its body
   stmt_move        R1/R7   move one simple statement 1..4 places (past neighbours or whole if/loops)
@@ -17,7 +17,7 @@ operation is swapped and both operands are pure (no calls / side effects) - whic
 applied across `(a+b)+c` re-association, which would change rounding.
 
 The return-*this-to-void rule (R4) is a HEADER edit scored on the whole unit; it is covered by the hdrsweep
-experiments (notes/scratch_keep/sched1/hdrsweep.py), not by a body pass.
+experiments, not by a body pass.
 """
 from . import source as S
 from . import passes as P

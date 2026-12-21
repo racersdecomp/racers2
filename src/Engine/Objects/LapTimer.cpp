@@ -59,10 +59,10 @@ cLapTimer::cLapTimer(sInitLapTimer* p_desc)
 
 // 0x4c18c0: cLapTimer's scalar deleting destructor (compiler-generated).
 
-// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cLapTimerManager::FreeLapTimer is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cLapTimerManager::FreeLapTimer(cLapTimer* p_timer)
 {
@@ -88,10 +88,10 @@ void cLapTimer::InitialiseObject()
 // SYNTHETIC: LEGORACERS2 0x4c18c0
 // cLapTimer::`scalar deleting destructor'
 
-// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimesMemStore is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cLapTimerManager::FreeLapTimesMemStore is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cLapTimerManager::FreeLapTimesMemStore(cLapTimer* p_timer)
 {

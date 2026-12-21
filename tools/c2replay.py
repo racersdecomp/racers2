@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""c2replay.py - run the VC6 back end (c2.dll) on its own, on saved front-end output (notes/c2replay.md).
+"""c2replay.py - run the VC6 back end (c2.dll) on its own, on saved front-end output.
 
   python tools/c2replay.py capture UNIT.cpp [--src FILE] [--out DIR]   save the intermediate files of one unit
   python tools/c2replay.py run DIR [--obj OUT.obj] [--score] [--fn 0xADDR]

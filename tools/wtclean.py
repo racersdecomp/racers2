@@ -6,12 +6,12 @@
   python tools/wtclean.py --orphans  # report dirs under ../lr2-wt that are not registered worktrees (never removes)
   ... --keep PATH                   # also keep this worktree (the merge-queue runner passes its own)
 
-KEPT: protected tags, tags with a live worker (notes/headless/<tag>.json, pid alive - the check
-`headless.py status` uses), tags with a PENDING/RUNNING merge-queue entry (notes/landq/e/*.json),
+KEPT: protected tags, tags with a live worker (pid alive - the check
+`headless.py status` uses), tags with a PENDING/RUNNING merge-queue entry,
 worktrees modified in the last 2 hours, dirty worktrees, branches/HEAD with commits not in `integration`.
 LR2_HEADLESS_DIR / LR2_LANDQ override where those records are read (self-tests).
 Before removal, small text and SOURCE files from build/scratch-*/ (EXT below, < 1 MB) are copied to
-<main>/notes/scratch_keep/<tag>/; the dry run lists what would be lost: binaries (.exe/.dll) with no kept source of
+<main>//; the dry run lists what would be lost: binaries (.exe/.dll) with no kept source of
 the same stem (tr1: cmp5's st.exe/drv.exe tracer was lost that way), and source files over the size limit.
 Branch refs are never deleted.
 """

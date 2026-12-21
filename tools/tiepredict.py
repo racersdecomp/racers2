@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """tiepredict.py - show how VC6 c2 orders the operands of commutative operations in a unit, and which orders are
-decided by a NUMBERING TIE (notes/vc6_numbering.md section 9, matching_rules X15/X16).
+decided by a NUMBERING TIE (matching_rules X15/X16).
 
 usage:
   python tools/tiepredict.py src/unit.cpp [--fn SUBSTR | --fn 0xADDR] [--all] [--raw]
@@ -27,7 +27,7 @@ id), the order c2 chose, and for hash-decided compares what id change would flip
 Only compares whose two keys share the high 16 bits (same shape) are printed unless --all (--all also shows the
 compares made before the global optimizer; their operands are re-sorted later, so they never decide the code).
 
-Optimizer temps (cmp6, notes/vc6_numbering.md section 10): every temp is a VALUE-NUMBERING table entry. The global
+Optimizer temps (cmp6): every temp is a VALUE-NUMBERING table entry. The global
 optimizer's sub-pass FUN_10711209 walks the function's tuple list (block order) and looks every expression tuple up
 in the VN table (FUN_10707fc4: op + type + operands); a MISS inserts an entry (FUN_10707e22) and gives it a fresh temp
 (FUN_10707ebc, symbol kind 0xf, own 32-record pools without reuse); a hit (same op/type/operands seen earlier) makes

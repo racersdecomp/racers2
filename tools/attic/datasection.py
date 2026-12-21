@@ -1,4 +1,4 @@
-"""Annotated globals that live in a different KIND of storage than in the original (cx12, notes/vc6_data_order.md).
+"""Annotated globals that live in a different KIND of storage than in the original (cx12).
 
 Kinds: rdata (const, constant initialiser), data (non-zero constant initialiser), bss (no initialiser, zero
 initialiser or a dynamic initialiser). A mismatch is a source error that also moves every neighbour:

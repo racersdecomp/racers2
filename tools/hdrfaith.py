@@ -6,7 +6,7 @@
                                                                function, from our built PDB (worker ps2a1)
 
 For each class of ours that is paired to a PS2 class (ps2_names_classes.tsv, with the DWARF trust of
-notes/ps2_types_diff.md on top), compares what OUR header declares with what the PS2 ELF defines for that class:
+ on top), compares what OUR header declares with what the PS2 ELF defines for that class:
   * missing   PS2 out-of-line member functions (bind global/local) that our class neither declares by name nor
               owns through the PC pairing (build/ps1/matches.json -> PC address -> our annotated function)
   * inline    PS2 multidef functions of the class (header inlines on PS2) with no counterpart in ours
@@ -15,7 +15,7 @@ notes/ps2_types_diff.md on top), compares what OUR header declares with what the
   * order     inversions between our declaration order and the PS2 address order of the functions both have
   * static    PS2 static data members (objs named `x__<n>cls`) that our class does not declare
 Ranked by REACH = (translation units that include the header, transitively) x (unmatched register-only functions
-in those units). Register-only = (every residue class in notes/residue_tally.tsv is a register class, OR the
+in those units). Register-only = (every residue class is a register class, OR the
 notes/fnindex.md verdict class is register / tie) AND the function is below 100% in build/reccmp.json now.
 
 Trust: a pairing is used when the class pairing is HIGH and the DWARF diff (if it has the class) does not mark it
@@ -255,7 +255,7 @@ def reg_only(reccmp_path):
         a = int(r["address"], 16)
         if cl and cl <= REG_CLASSES and now.get(a, 0) < 1.0:
             out.add(a)
-    # notes/fnindex.md rows whose last verdict class is register or tie (about 185 on 2026-11-21)
+    # fnindex rows whose last verdict class is register or tie (about 185 on 2026-11-21)
     p = os.path.join(NOTES, "fnindex.md")
     if os.path.exists(p):
         for l in open(p, encoding="utf-8", errors="replace"):

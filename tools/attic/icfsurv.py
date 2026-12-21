@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Which member of an identical-code (/OPT:ICF) fold group survives in LINK 6.00 -- predictor (lay10).
 
-Rule (black-box toys and real-object links, build/scratch-lay10; notes/layout_rules.md "ICF survivor (lay10)"):
+Rule (black-box toys and real-object links, build/scratch-lay10):
   1. Population. The linker builds one list of code sections in link order: command-line objects in order, then
      library members in the order they are pulled, each object's sections in section order. In the list:
        - every .text COMDAT, also those /OPT:REF drops later, and static / inline / pick-any ones; of an

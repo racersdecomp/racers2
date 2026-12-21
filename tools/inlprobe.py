@@ -9,7 +9,7 @@ size ~12 + 9*k IL nodes and binary-searches the largest k that is still inlined:
   --mode share: ballast called inside a free (<= 40 IL) inline wrapper -> the NESTED BUDGET an inline
                 callee placed there would get = remaining / (candidate sites from here to the end).
 remaining / share = number of inlinable call sites from the marker to the end of the function
-(the marker's own site included). Model and evidence: notes/vc6_inlining.md.
+(the marker's own site included). Model and evidence:.
 Prints the IL range (ballast sizes are calibrated to +-5 nodes) and a verdict for a callee of size S
 if --callee S is given. Each compile is ~1-3 s; ~12 compiles per run. Uses the shared CPU budget.
 --header x.h (repeatable): paste x.h (from --src DIR if it has one, else src/) in place of its #include line, so
@@ -18,7 +18,7 @@ if --callee S is given. Each compile is ~1-3 s; ~12 compiles per run. Uses the s
                 in order; with --mark SUB also one summary line: C = call of SUB, i = indirect call through the
                 slot given by --inl-slot (default `+200]`, the device's SetRenderState = an inlined SetRenderState),
                 . = anything else. Compare with the original's call list to see where an inline cut falls (cmp8).
---sim SPEC.json: no compile. Simulate the inliner (notes/vc6_inlining.md: free <= 40 IL, charged sites subtract,
+--sim SPEC.json: no compile. Simulate the inliner (: free <= 40 IL, charged sites subtract,
                 nested share = remaining // sites left) on a site tree and print which calls stay calls. SPEC is a list
                 of sites in source order: [name, IL size, [inner sites] (optional), repeat (optional)]. Sizes come from
                 tools/attic/ilcost.py or this probe. Budget: --budget R, or --caller-il N (R = clamp(2N, 1000, 35000)), or
@@ -80,7 +80,7 @@ def compile_asm(text, unit, work, hdr=None):
 
 
 def simulate(sites, budget):
-    """[(name, size, inner)] -> (calls in order, budget used). The charged-site rule of notes/vc6_inlining.md."""
+    """[(name, size, inner)] -> (calls in order, budget used). The charged-site rule of."""
     start, n, calls = budget, len(sites), []
     for name, size, inner in sites:
         if size > 40 and size > budget:

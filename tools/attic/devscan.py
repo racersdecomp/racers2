@@ -12,7 +12,7 @@ usage: python tools/devscan.py [--src DIR] [--notes DIR] [--out FILE.tsv] [--sum
   --summary  print totals (kind x reach) to stderr
 
 Columns: file line addr func kind sub reach units fn100 marked compensating held inv fn_match note
- kind   RAWOFF VOLATILE GOTO UNITSWITCH STEER INLINE_HELPER LOCALCOPY LAYOUT OTHER (see notes/device_reach.md)
+ kind   RAWOFF VOLATILE GOTO UNITSWITCH STEER INLINE_HELPER LOCALCOPY LAYOUT OTHER
  reach  FUNCTION | UNIT | HEADER-WIDE | LINK-WIDE   (JUDGED from location + keywords; units/fn100 are MEASURED)
  units  FUNCTION: 1; UNIT: 1; HEADER-WIDE: number of .cpp units whose include closure has the header;
         LINK-WIDE: number of other source files naming the global (or the includers for a header)

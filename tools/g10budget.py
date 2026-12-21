@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """g10budget.py - BEFORE a header edit: which symbol-count changes D are free, and which functions does a given D put
-at risk (rule G10 / G10H, notes/vc6_g10.md section 8; fb3). No tables, nothing to go stale: everything is measured on
+at risk (rule G10 / G10H, fb3). No tables, nothing to go stale: everything is measured on
 the working tree each run.
 
-WHY A HEADER EDIT MOVES UNRELATED FUNCTIONS (the whole chain is in notes/vc6_g10.md): c1xx numbers every symbol of
+WHY A HEADER EDIT MOVES UNRELATED FUNCTIONS (the whole chain is): c1xx numbers every symbol of
 the translation unit in declaration order; c2 keys each ADDRESS constant of a function (string literal, local static,
 global, function, `$E` thunk) by that number mod 64 in its constant hash, frees the cheap constants in bucket order,
 and the function's variables inherit the freed range ids, which are the last tie key of register colouring. So an

@@ -14,7 +14,7 @@ HIT when the replay gives it; --search tries every single edge drop and every pa
 target by hand from the original listing (schedwhy mis-pairs identical [esp+n] texts).
 
 Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
-patched compiler) and prints, per scheduling WINDOW of the function (notes/vc6_scheduling.md):
+patched compiler) and prints, per scheduling WINDOW of the function:
   - the instructions in PRE-SCHEDULE order (the order the scheduler was handed = IL / statement order after register
     allocation) with: final position, issue cycle, priority (L = reads memory, h = height, the rest of the key),
     and the asm text (decoded from the operand records: `op dsts <- srcs`, implicit operands included);
@@ -274,7 +274,7 @@ def whatif(res, a):
     """(op36) --whatif WIN: replay one window with --drop / --add edges (pre-schedule indices) and recomputed
     heights; with --target (the original's order as pre-indices, a prefix is enough) also print HIT and, with
     --search, every single edge drop / pair of memory-edge drops that reproduces the target. Used to prove the
-    may-alias edges behind 0x4b96f0 and 0x4bee30 (notes/research/TRACKS.md SCHED-ALIAS-MEMBER-FORM)."""
+    may-alias edges behind 0x4b96f0 and 0x4bee30 (SCHED-ALIAS-MEMBER-FORM)."""
     import itertools
     import schedsim as ss
     t = ss.tables(tp.BIN)

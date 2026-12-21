@@ -929,10 +929,10 @@ void cCarBuilderManager::End()
 	DestroyPreBuiltCars();
 }
 
-// STAND-IN (op304): PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
 {
@@ -944,10 +944,10 @@ int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
 	return *p_name == '.';
 }
 
-// STAND-IN (op304): PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none for the size itself; the body has one string for each of the five worlds (PS2 has six literals, one can be the jump table).
 int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
 {

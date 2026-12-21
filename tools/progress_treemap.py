@@ -20,6 +20,7 @@ OUT = progress_common.OUT
 
 
 def main():
+    if not os.path.exists(os.path.join(SHARED, 'notes', 'unit_starts.txt')): raise SystemExit('progress_treemap.py: needs ' + os.path.join(SHARED, 'notes', 'unit_starts.txt') + ' (local notes data, not in the repo)')
     starts = sorted(int(l.split()[0], 16) for l in open(os.path.join(SHARED, 'notes', 'unit_starts.txt')))
     fns = progress_common.game_functions()
     scores = progress_common.current_scores()

@@ -157,7 +157,7 @@ public:
 	int m_unk0x1a8;                       // 0x1a8
 	cSourceVertexBuffer* m_pVbA;           // 0x1ac terrain grid vertices
 	cSourceVertexBuffer* m_pVbB;           // 0x1b0 quads
-	void CalculateStatistics(); // PS2, dead-stripped; STAND-IN body (op304)
+	void CalculateStatistics(); // PS2, dead-stripped; STAND-IN body
 	void DrawBoundingBoxes(); // PS2 link map only (dead-stripped: no body, return type unknown, void assumed)
 };
 

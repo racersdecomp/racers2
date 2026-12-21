@@ -3,7 +3,7 @@
 
   python tools/regpredict.py 0xADDR [--src FILE] [--all] [--max N] [--global]
 
-The c2 local pass (notes/vc6_register_allocation.md, section "LOCAL PASS: exact model (rcur2)") is a deterministic
+The c2 local pass (section "LOCAL PASS: exact model (rcur2)") is a deterministic
 machine with ONE piece of state besides the busy registers: the round-robin cursor over {eax, ecx, edx}.
   * the cursor is reset per function and written ONLY by a successful round-robin pick (to the entry after the register
     taken; a busy / conflicting register is passed over). Hint picks, precoloured temps, fallback picks, calls, labels

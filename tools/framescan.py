@@ -11,7 +11,7 @@ prologue frame size of both sides (keptdead.frame) and the referenced stack slot
   FRAME   original / ours frame bytes
   HOLES   dwords of the local area that no instruction references and that are not inside an object reached through
           `lea` (an object whose address is taken covers everything up to the next referenced offset), original / ours
-  KIND    what the difference looks like, as a lead for the rule to try (notes/state_of_the_art.md):
+  KIND    what the difference looks like, as a lead for the rule to try:
     AGG       the original has more unreferenced dwords than ours, next to referenced ones: locals that are ONE
               aggregate in the original (AGG-FRAME: `T* p[4]`, `float size[2]`); 0x4dc9b0 had the SAME frame size
               (hole + block-scoped out-parameter local), so the size alone does not show it

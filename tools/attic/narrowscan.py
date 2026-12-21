@@ -4,7 +4,7 @@
 usage: python tools/narrowscan.py [--json build/reccmp.json] [--exe build/LEGORacers2.exe] [--fn 0xADDR ...] [-v]
                                   [--top N]
 
-For every open game function (matching < 1, not library, not in notes/parked.md) both listings are decoded with
+For every open game function (matching < 1, not library, not) both listings are decoded with
 reloadscan.Exe and each memory operand is keyed by (base class, displacement): base class = ebp / esp / abs / reg
 (any other GP register; register names differ between the builds, so all of them share one key per displacement).
   NARROW : at one key the original has more dword `mov r32,[m]` loads and fewer narrow loads (movzx/movsx/mov r8/r16)
@@ -13,7 +13,7 @@ reloadscan.Exe and each memory operand is keyed by (base class, displacement): b
   FWD    : at one key both sides store, and the original LOADS more often than ours (ours forwards the stored value:
            look for a store through a memory-loaded pointer the original has in between, STORE-FWD-KILL), or fewer
            (the original forwards, ours reloads: something of ours kills the forward or the value went through memory).
-Rows are ranked by unmatched bytes (notes/fnindex.md). A heuristic finder: read the cmp.sh diff before editing.
+Rows are ranked by unmatched bytes. A heuristic finder: read the cmp.sh diff before editing.
 """
 import argparse
 import collections

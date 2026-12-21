@@ -166,7 +166,7 @@ public:
 	cCheckPointObjectInfo m_Racers[8];      // 0x140
 	int m_Finished;                  // 0x360
 	int m_unk0x364;                  // 0x364
-	void UnRegisterObject(cGeneralMobile*); // PS2, dead-stripped; STAND-IN body (op304)
+	void UnRegisterObject(cGeneralMobile*); // PS2, dead-stripped; STAND-IN body
 };
 
 // VTABLE: LEGORACERS2 0x536228

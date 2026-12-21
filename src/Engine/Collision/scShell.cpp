@@ -3,7 +3,7 @@
 #include "Engine/Collision/scPartitionerStatic.h"
 #include "Engine/Collision/scSphere.h"
 #include "Engine/Collision/Hull Model.h"
-// LIB-PULL-PAD (op203, track LIB-LINK; temporary scaffolding): the original pulls physglobals.obj from the engine library at
+// LIB-PULL-PAD (track LIB-LINK; temporary scaffolding): the original pulls physglobals.obj from the engine library at
 // this point of the undefined-symbol walk (original order gridtrace, physglobals, hullgeom), so one of this unit's ORIGINAL references (discarded by /OPT:REF) named a
 // symbol of it. Which one is not recoverable yet; this directive stands in for it. Delete it when the real reference lands.
 #pragma comment(linker, "/include:?g_unitCube@@3UsUnk0x4f8f30@@A")
@@ -22,10 +22,10 @@ cCollisionShell::cCollisionShell(const scOBox& p_box)
 	ResetBoundingBox(p_box);
 }
 
-// STAND-IN (op304): PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 const Vector& cCollisionObject::GetPosition() const
 {
@@ -50,7 +50,7 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	: m_Type(0x82), m_Shape(p_source), m_unk0x4c(0)
 {
 	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
-	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION, B16 son319): the PS2 constructor (scShell.cpp, 260 B) has no such
+	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION, B16): the PS2 constructor (scShell.cpp, 260 B) has no such
 	// block and nothing in the PS2 build reads these hooks, so the statements are NOT evidenced; they model
 	// compiled-out collision debug code (it points the debug physics hooks at the matching part of this shell).
 	// It emits nothing but counts toward the inline budget of the bounds constructor, so it must contain no calls.

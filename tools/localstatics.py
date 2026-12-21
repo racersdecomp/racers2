@@ -16,7 +16,7 @@ The original address of a function-local static comes from a reccmp-style annota
 symbol, which is harmless):
     // GLOBAL: LEGORACERS2 0x56c350
     static cVortexVector WhorlPoints[6][16];
-local_annotations() reads those; tools/equiv.py pair_operands uses both (see notes/tooling.md, tools19).
+local_annotations reads those; tools/equiv.py pair_operands uses both (tools19).
 
   python tools/localstatics.py [--build DIR] 0x439bd0 ...   # our function sites -> (symbol, addend), annotations
   python tools/localstatics.py --selftest

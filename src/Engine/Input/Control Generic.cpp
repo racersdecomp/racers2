@@ -130,10 +130,10 @@ void cController::AddNewMapping(const cControllerMapper& p_binding)
 	NumMappings++;
 }
 
-// STAND-IN (op304): PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
 {
@@ -242,10 +242,10 @@ void cControlInterface::ReassignController(cObject* p_owner, cObject* p_newOwner
 	GetController(p_owner, p_device, 0, 1)->AssignObject(p_newOwner, p_newDevice, 1);
 }
 
-// STAND-IN (op304): PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cController::WrapBuffer()
 {
@@ -321,10 +321,10 @@ void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const cCon
 	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
 }
 
-// STAND-IN (op304): PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN: PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
+// (layout rules section 12).
 // Size evidence: none.
 void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
 {

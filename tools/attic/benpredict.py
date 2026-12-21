@@ -5,8 +5,7 @@ usage:
   python tools/benpredict.py src/unit.cpp --fn 0xADDR --who 'k4#f6' [--want 0] [--variant SPEC NAME]
   python tools/benpredict.py --ledger FILE --who 'k4#f6' --unit src/unit.cpp     # reuse a saved `regsplit --ben` output
 
-The model (read in c2 FUN_10724b25 + FUN_1072200a, measured exact with `regsplit --ben` on 0x4c3540 / 0x4fe700 / probes;
-notes/vc6_register_allocation.md "rben1 additions"):
+The model (read in c2 FUN_10724b25 + FUN_1072200a, measured exact with `regsplit --ben` on 0x4c3540 / 0x4fe700 / probes):
   benefit(piece) = sum over its counted references of cost x 2^depth            (cost 2 for a variable under /O2;
                    a read-modify-write def such as `r += x` counts its def 0)
                  - sum of its ENTRY pseudo-copies (cost x 2^depth, always)

@@ -4,7 +4,7 @@
 A function-local static's .bss position is the hash bucket of its decorated name (rule D10), which carries four
 identifier kinds: static name, enclosing function, class, type names (rule D32). This script collects what the
 PS2 symbol data knows about each (derived facts only: names; nothing is copied from the PS2 files):
-  function + class  notes/ps2_names.md section (d) row of the function (our name -> PS2 name), section (a) classes
+  function + class section (d) row of the function (our name -> PS2 name), section (a) classes
   type names        section (a) class map applied to every identifier in the key (sName24 -> String24 ...)
   static names      the PS2 function's data references `<Name>$<id>` (Metrowerks numbers them in declaration
                     order), mapped onto our statics of that function in source order when the counts agree

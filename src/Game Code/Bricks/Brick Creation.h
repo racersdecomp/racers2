@@ -21,7 +21,7 @@ struct sBrickCreationInfo {
 
 // SIZE 0x2f4
 struct sBrickCreationWrapper {
-	sBrickCreationInfo* GetLastBrick() { return &BrickData[ActiveBricks - 1]; } // op63: was a file-local copy in Brick Builder.cpp. UNSURE-NAME
+	sBrickCreationInfo* GetLastBrick() { return &BrickData[ActiveBricks - 1]; } // was a file-local copy in Brick Builder.cpp. UNSURE-NAME
 	// Copy: implicit (PS2 has operator=; the four PC copy sites 0x467f80, 0x468350 x2, 0x4238e0 are all `mov ecx,0xbd; rep movsd`).
 	// PS2 sBrickCreationWrapper::sBrickCreationWrapper() (Game Control.cpp): a user-declared default ctor.
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED

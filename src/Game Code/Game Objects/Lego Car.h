@@ -23,7 +23,7 @@ class cPhysicsCollInfo;
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
 // The handling values a car description points at (12 bytes on PS2). CreateALegoCar's other four statics fix its
-// signature, and with it the type cannot be Vector; the real type name is unknown, this one keys into the right place (op312).
+// signature, and with it the type cannot be Vector; the real type name is unknown, this one keys into the right place.
 // SIZE 0xc
 // UNSURE-NAME (type name chosen by .bss order; the namefit registry holds functions and variables only)
 struct sHandlingValues {
@@ -214,7 +214,7 @@ public:
 	float m_SfxImpact; // 0x2c8 impact since the last feedback update, sizes the sound. UNSURE-NAME
 	int m_ImpactSfx; // 0x2cc surface type whose impact sound is pending. UNSURE-NAME
 	void PlayAttatchBrickSound(); // PS2 (no PC body; return type assumed)
-	void RemoveTheWheels(); // PS2, dead-stripped; STAND-IN body (op304)
+	void RemoveTheWheels(); // PS2, dead-stripped; STAND-IN body
 };
 
 // FUNCTION: LEGORACERS2 0x440830

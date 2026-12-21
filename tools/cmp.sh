@@ -69,7 +69,7 @@ printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n   
 # rewrite only on change: its mtime is one of reccmp's inputs (tools/reccmp_fresh.py)
 cmp -s reccmp-build.yml.new reccmp-build.yml 2>/dev/null && rm -f reccmp-build.yml.new || mv -f reccmp-build.yml.new reccmp-build.yml
 # Compile + link run under the machine-wide "build" slot pool (tools/slots.sh): LR2_BUILD_UNITS units
-# in total (default: see notes/tooling.md), this build takes LR2_PJOBS of them and compiles its objects
+# in total (default), this build takes LR2_PJOBS of them and compiles its objects
 # that many at a time (tools/pbuild.py; object code identical to the sequential build). LR2_NOSLOT=1 skips
 # the pool; LR2_PJOBS=1 is the plain sequential nmake build.
 pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-8}"

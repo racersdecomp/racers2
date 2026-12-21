@@ -43,7 +43,7 @@ struct sGuardPad {
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
 
-// The active-cheat mask (cLegoCheatDetector::m_active, via the Secondary Manager). UNSURE-NAME (op170): an inline
+// The active-cheat mask (cLegoCheatDetector::m_active, via the Secondary Manager). UNSURE-NAME: an inline
 // helper here, not a direct read: written out, the original calls it, so the original read it
 // through one inline at each site. Other units read m_active directly.
 inline unsigned int FUN_inline_ActiveCheats()

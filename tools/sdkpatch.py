@@ -21,7 +21,7 @@ definition runs from that line (plus the return-type lines directly above it) to
 and the rest of that line.
 
 ctlutil.cpp, wxlist.cpp and mtype.cpp have no recipe: they are compiled whole, as in Microsoft's library. Their unused
-members drop out at /OPT:REF but still take part in LINK's choice of fold survivors (notes/layout_rules.md section 12).
+members drop out at /OPT:REF but still take part in LINK's choice of fold survivors.
 """
 import os
 import subprocess
