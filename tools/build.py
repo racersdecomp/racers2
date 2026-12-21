@@ -167,7 +167,10 @@ def toolchain(shared):
         print('already installed and verified')
         return
     print('downloading from the original public sources; this takes a while', flush=True)
-    run(args, 'tools/fetch_toolchain.py did not install the toolchain')
+    cache = os.path.join(shared, 'tools', 'extlibs', 'downloads')  # kept until the install has succeeded
+    run(args + ['--cache', cache], 'tools/fetch_toolchain.py did not install the toolchain; finished downloads are '
+        'kept in %s (delete it if the same failure repeats)' % cache)
+    shutil.rmtree(cache, ignore_errors=True)
 
 
 def venv(shared):
