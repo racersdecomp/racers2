@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progress_common as pc  # noqa: E402
 
 # source unit regex -> subsystem label. These are the subsystems the project has judged not exercised on PC
-# (notes/rt_coverage.md "looks specific to"). Edit to taste; reachability below is still computed from the graph.
+#. Edit to taste; reachability below is still computed from the graph.
 SUBSYSTEMS = [
     (r'^(network|netsession|gamenet|netqueue)\.cpp$', 'network'),
     (r'^menuunk530460\.cpp$', 'network lobby UI'),
@@ -147,7 +147,7 @@ def load_census():
 
 
 def unit_ranges():
-    """[(start, end, 'u_start')] from notes/units.txt (original unit extents)"""
+    """[(start, end, 'u_start')] (original unit extents)"""
     out = []
     p = os.path.join(pc.SHARED, 'notes', 'units.txt')
     if os.path.exists(p):

@@ -21,7 +21,7 @@ each side) occur verbatim in an exact function (<= 40 such functions, else too g
 spells the region the way the original compiled it. Source lines are exact: our VA -> file:line from the build PDB
 (reccmp's bundled cvdump -l); exact siblings are byte-identical, so their instruction index gives the line.
 Inputs: original exe (LR2_SHARED), this tree's build/LEGORacers2.exe + .pdb + build/reccmp.json (run tools/cmp.sh
-first), src/ annotations. --all marks rows claimed in notes/il_targets.md or in FN lines of worker notes < 8 h old (C).
+first), src/ annotations. --all marks rows claimed or in FN lines of worker notes < 8 h old (C).
 First use (sib1): 0x4857b0 98.18 -> 100 (sibling 0x48c740), 0x486700 99.16 -> 100 (hint + ilsolve). Cache: build/sibidiom_cache.pkl (invalidated by the build's reccmp.json mtime).
 """
 import argparse, bisect, difflib, json, os, pickle, re, sys, time

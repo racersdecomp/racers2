@@ -2,7 +2,7 @@
 """tools/foldpins.py [--build DIR] [--min-members N] [--write | --check]
 
 Find every original body that our link folds into a group of >= N members (default 2) and pin it for
-tools/foldsyms.py, so reccmp pairs it whichever copy the linker's ICF keeps (notes/workers/fold2.md).
+tools/foldsyms.py, so reccmp pairs it whichever copy the linker's ICF keeps.
 
 A candidate is an original address A paired with our address R where the link map lists >= N function symbols
 at R (the fold group), from (1) reccmp.json function entries (A <-> recomp R) and (2) vtable slots: A paired with

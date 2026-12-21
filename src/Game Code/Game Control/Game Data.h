@@ -163,7 +163,7 @@ typedef sLegoControllerMappings::sMapping sMapping; // file-scope spelling for t
 class cBestTimes {
 public:
 	void SetBestLapTime(int p_world, int p_track, const sBestTime& p_entry);
-	void SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry); // PS2, dead-stripped; STAND-IN body (op304)
+	void SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry); // PS2, dead-stripped; STAND-IN body
 	void SetBestBonusTime(int p_world, int p_difficulty, const sBestTime& p_entry);
 	sBestTime* GetBestLapTime(int p_world, int p_track);
 	sBestTime* GetBestBonusTime(int p_world, int p_difficulty);
@@ -223,7 +223,7 @@ struct cCarLockData {
 
 // Values of sInitRacerData::m_controlType (UNSURE-NAME: invented; named from behaviour in ChooseCars / SetRaceData:
 // human player, computer racer, copy of another racer's car = time-attack ghost).
-// tRacerControlNetwork (UNSURE-NAME, op138): a racer driven by network packets; gamenet hands every racer in this
+// tRacerControlNetwork (UNSURE-NAME): a racer driven by network packets; gamenet hands every racer in this
 // state to the computer when the host stops answering, and UpdateObject reads the controller for it like a human.
 enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlNetwork = 3, tRacerControlCopy = 4 };
 

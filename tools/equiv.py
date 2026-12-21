@@ -7,7 +7,7 @@ usage (from a worktree root, after `source tools/env.sh` and a build with tools/
   python tools/equiv.py --verbose 0x505370                       # dump the first differing trial
 options: --trials N (200)  --seed S  --jobs J  --json FILE (default <build>/equiv.json)
          --nargs N (stack argument words to fill when the prototype is unknown)  --ret eax|st0|none|edx:eax
-         --harness FILE.py (custom input builder, see `harness` in notes/equiv_tool.md)  --bss zero|random
+         --harness FILE.py (custom input builder, see `harness`)  --bss zero|random
          --sample-100 N (pick N random functions at 100% instead; for validating the tool itself)
          --selftest [N] (harness self-test: pinned byte-identical functions + N seeded 100% ones; exit 1 on any hard trial)
          --insns N (instructions per run, the binding limit)  --timeout S (wall-clock backstop only)
@@ -22,7 +22,7 @@ tools/equiv_known.txt and precheck match judged artefacts on (address, class).
 OUT-PARAM OVERRUN: DIFFERENT only because a mocked callee writes LWIN bytes behind a small local passed by address
 (and so destroys a neighbouring local); clean with a narrower window (--wwin / --lwin). precheck WARNs: read it.
 
-What is compared per trial (see notes/equiv_tool.md for the full design):
+What is compared per trial (see for the full design):
   - the sequence of calls out of the function: (callee original address, stack arguments, ecx for
     thiscall / indirect calls); callees are NOT executed (except pure CRT helpers such as _ftol,
     memcpy, strlen, which run for real on both sides); each call returns a deterministic
@@ -2671,7 +2671,7 @@ def check_function(model, oaddr, opts, keep=None):
     res = check_function1(model, oaddr, opts, keep)
     if opts.lwin_auto and opts.lwin == LWIN and res.get("verdict") == "ARTEFACT-localwin" and not keep:
         # eqtest2: a localwin row (a callee-written struct window of the default width disagrees with the other
-        # side's frame) is judged with the narrower window, as notes/equiv_census.md proposed
+        # side's frame) is judged with the narrower window, as proposed
         r4 = check_function1(model, oaddr, Opts(**dict(opts.__dict__, lwin=4)), keep)
         r4["note"] = (r4.get("note", "") + f"; --lwin 4 retry of {res['verdict']}").lstrip("; ")
         r4["lwin_retry_of"] = res["verdict"]

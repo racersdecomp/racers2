@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rulescan.py - flag sub-100 rows whose reccmp diff matches a SETTLED rule signature.
 
-Rules (notes/state_of_the_art.md SETTLED):
+Rules (SETTLED):
   IVP-STORE   loop-invariant store hoisted to the preheader END. Signature: a constant store
               (`mov dword ptr [X], imm`) sits in an orig-only block and the same normalised store
               (slot offsets ignored) appears LATER in a recomp-only block of the same hunk (ours

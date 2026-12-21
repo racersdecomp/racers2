@@ -13,7 +13,7 @@ Two sources in the PS2 link map, both per translation unit:
   DROPPED  `.mwcats_<fn>` entries of "Unreferenced symbols" (tools/ps2/tuinlines.py): the inline functions the TU
            emitted and the linker then dropped (another TU's copy was kept, or nothing called it).
 A helper in either list is an inline function the TU really used: on PC (VC6) each such call is an inline
-candidate site of the inliner (notes/vc6_inlining.md, INLINER-BUDGET), even an empty `T() {}` ctor.
+candidate site of the inliner (INLINER-BUDGET), even an empty `T {}` ctor.
 NOT listed: inlines MW expanded at every site in this TU (no copy emitted) - the lists are a lower bound.
 Derived names only (no addresses or bytes from the PS2 files).
 """

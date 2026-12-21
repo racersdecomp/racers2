@@ -8,7 +8,7 @@ Rule (xr21, c2.dll): FUN_10731d21 keeps the colouring priority list sorted by pr
 +0x40 (unsigned); on a FULL tie the new range goes in FRONT of the equal ones (LIFO). The insertion pass walks the
 range hash by id (bucket id & 0x3ff), i.e. in ascending id, so among equal-priority ranges the HIGHEST ID POPS FIRST.
 Range ids are recycled LIFO from the free list DAT_107ae038 (FUN_10724a85 pushes, FUN_10723758 pops), so which piece
-holds the higher id is decided by symbol count/order upstream (see notes/vc6_register_allocation.md "range-id chain").
+holds the higher id is decided by symbol count/order upstream.
 
 For every POP of the function the queue is reconstructed from the ins/pop/FREE log of `c2forcepop.py ids`; a pop is a
 TIE when other queued ranges have the same priority and +0x40; it is labelled decided-by-id (popped range has the

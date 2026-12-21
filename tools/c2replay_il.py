@@ -572,7 +572,7 @@ def il_hash(u, frec):
     """-> (raw, norm). raw = the bytes c2 reads for this function (its ex tokens and sy records).
     norm = the same with (a) symbol keys replaced by the order of first appearance for the function's own symbols
     and by the NAME for unit-level symbols, (b) line-number pragmas dropped, (c) the debug type index of a symbol
-    dropped. norm is a FILTER, not an equivalence (the key of an address constant, mod 64, feeds c2's tie-breaks: notes/vc6_g10.md), so equal norm does not promise equal code (notes/c2replay.md says
+    dropped. norm is a FILTER, not an equivalence (the key of an address constant, mod 64, feeds c2's tie-breaks), so equal norm does not promise equal code (the c2replay notes say
     which of a-c were measured not to change the object)."""
     toks, syms = u.body(frec)
     ex, sy = u.data['ex'], u.data['sy']

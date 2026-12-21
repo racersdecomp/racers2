@@ -2,7 +2,7 @@
 #include "Engine/Collision/scInterface Implementation.h"
 
 #include "Engine/Core/Memory.h"
-// LIB-PULL-PAD (op203, track LIB-LINK; temporary scaffolding): the original pulls unk5052c0.obj from the engine library at
+// LIB-PULL-PAD (track LIB-LINK; temporary scaffolding): the original pulls unk5052c0.obj from the engine library at
 // this point of the undefined-symbol walk (original order oggutil, block, info, framing, synthesis, unk5052c0, obb), so one of this unit's ORIGINAL references (discarded by /OPT:REF) named a
 // symbol of it. Which one is not recoverable yet; this directive stands in for it. Delete it when the real reference lands.
 #pragma comment(linker, "/include:?Unk5052c0LinkAnchor@@YAXXZ")

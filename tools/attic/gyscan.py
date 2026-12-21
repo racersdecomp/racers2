@@ -3,7 +3,7 @@
 
     python tools/gyscan.py [--build build] [--out FILE] [--unit name.cpp] [-v]
 
-What separates the two in a linked image (toy-measured with cl 12 / LINK 6, notes/workers/fx8.md):
+What separates the two in a linked image (toy-measured with cl 12 / LINK 6):
   no /Gy  every out-of-line extern function, static function and $E initialiser of the unit is in ONE plain .text
           section, in emission order; the pick-any COMDATs of the object (inline functions, in-class bodies, ??_G /
           ??_E / ??_H helpers, adjustor thunks) come AFTER that section, so none sits between two extern functions;

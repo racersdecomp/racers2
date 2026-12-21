@@ -16,7 +16,7 @@ Canonical form (canon()):
     names ('$...', unnamed) are LOCAL and renamed by order of first appearance in the token stream; every other key
     is named by its unit-level NAME (file paths reduced to the base name). So keys and record order vanish.
   * per local: (record kind, type word, storage class, size, scope level); names, debug type index, flags dropped
-    (measured not to be c2 inputs, notes/c2replay.md Stage 3).
+    (measured not to be c2 inputs).
   * tree(): each statement as an expression tree where the operand counts are known (arity table inferred from
     ~10700 statements of 4 units, calls 0x3e .. 0x55 .. 0x4c handled; else the statement stays flat). Display only.
 Not in the canonical form: the key residue mod 64 of address constants (rule G10, a real c2 input that a source edit

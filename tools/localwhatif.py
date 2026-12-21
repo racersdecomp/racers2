@@ -3,7 +3,7 @@
 
   python tools/localwhatif.py src/unit.cpp 0xADDR [--src FILE] [--set DIR] [--no-verify]
 
-The local pass (notes/vc6_register_allocation.md Q1 (a)) gives each block-local temporary the first free,
+The local pass (Q1 (a)) gives each block-local temporary the first free,
 non-conflicting register of {eax, ecx, edx} at or after ONE per-function cursor, in IL order; hinted and precoloured
 temps do not move the cursor. So a scratch-register residue is a sequence of cursor OFFSETS: for every round-robin temp
 whose original register is known (tools/localwhy.py maps them), offset = orig - ours (mod 3). Wherever the offset
@@ -30,7 +30,7 @@ the first differing temp can owe its register to a busy skip, the real event is 
 Cost: one localwhy + one reglog + one capture, then ~30-50 s per forced run (A, B, 3 per event for C; stops at 100).
 Validated (res6, 2026-11-29): 0x403bf0 A = `cursor 1 1; cursor 5 1` -> 100; 0x491220 C = `cursor 28 2; cursor 30 0`
 -> 100 (single-decision searches had found neither). 0x4d7460: A 84.62 (no change), so not (only) the cursor.
-Levers per event direction (measured; notes/workers/deep1-local.md L1-L3, res6.md):
+Levers per event direction (measured; L1-L3, res6.md):
   +1 (orig one MORE step): a one-use temp in the window in the original: store a value directly instead of through a
      reassigned local, an exit block placed in the window (guard exit, L1), a value read twice instead of cached,
      a live named value that makes the round robin skip a register (busy) at the event.

@@ -12,7 +12,7 @@ link (the @objects*.rsp response files CMake writes, in tools/link_order.txt ord
     them in the build directory. They go on the link line right after the library LIB (--after, e.g. strmiids.lib);
     without --after they follow the command-line objects, ahead of every other library.
 LINK then loads the command-line objects, adds the entry symbol, and each library pulls the members the undefined
-list names, front to back (model + measurement: tools/libpull.py, notes/workers/op203.md). Members nothing
+list names, front to back (model + measurement: tools/libpull.py). Members nothing
 references are NOT linked, exactly as for any library.
 
 The link runs on a private copy of LINK.EXE that uses a 2001-era MSVCRT (tools/oldlink.py, made in <build>/oldlink):

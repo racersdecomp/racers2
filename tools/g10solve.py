@@ -8,7 +8,7 @@ WHY. c2 decides exact colouring ties by range id (equal priority, equal +0x40 ke
 the higher id pops first; xr21). Ranges made after the constant free walk take their ids from the LIFO free list,
 whose order is the walk order of the freed constants: sort(bucket ascending, id descending), bucket = key % 64,
 key = the value for an immediate and the c1xx SYMBOL NUMBER for an address constant (string literal, static,
-global; xr22, notes/vc6_g10.md). g10predict.py scans ONE lever: a uniform shift of every number (declarations added
+global; xr22). g10predict.py scans ONE lever: a uniform shift of every number (declarations added
 before the function). This tool adds the second: symbol numbers are handed out in PARSE ORDER also INSIDE the
 function body (fr3, notes/vc6_g10.md "FR3"): a string literal is numbered where it is first written, and a local
 declaration, an `if`, a loop, a float->int cast ... between two literals moves the later literal (and everything

@@ -857,7 +857,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 	quad.Transparency = tAdditiveAlphaOptimised;
 
-	wchar_t*& textRef = text; // UNSURE-REF: reference local reproduces original order; author intent unverified (keeps quad.m_transparency = 7 above the first *text load; ng31, op140)
+	wchar_t*& textRef = text; // UNSURE-REF: reference local reproduces original order; author intent unverified (keeps quad.m_transparency = 7 above the first *text load)
 	while (*textRef) {
 		wchar_t c = *textRef;
 		switch (c) {

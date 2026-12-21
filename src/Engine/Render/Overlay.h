@@ -35,19 +35,19 @@ struct cOverlay {
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetAngle(float p_unk);
-	float GetAngle() const { return Desc.Angle; } // op64 (Snow.cpp). UNSURE-NAME
+	float GetAngle() const { return Desc.Angle; } // (Snow.cpp). UNSURE-NAME
 	void SetLayer(int p_layer);
 	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);           // clip rectangle
 
 	unsigned int Flags;      // 0x00 bit 0: in use, bit 1: visible
 	sOverlayProps Desc; // 0x04
-	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, dead-stripped; STAND-IN body (op304)
+	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, dead-stripped; STAND-IN body
 };
 
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
 // SIZE 0x34
 struct sTextStringProps {
-	void SetPosition(float p_x, float p_y) { Position = sPoint(p_x, p_y); } // op63: was a file-local copy in screenprint.cpp. UNSURE-NAME
+	void SetPosition(float p_x, float p_y) { Position = sPoint(p_x, p_y); } // was a file-local copy in screenprint.cpp. UNSURE-NAME
 	sTextStringProps() : m_font(0), Colour(0xffffffffu)
 	{
 		TextFlags = 0;
@@ -88,7 +88,7 @@ struct sFontGlyph {
 // strip of glyph cells that is repacked into one or more power-of-two textures.
 // SIZE 0x1d54
 struct cFont {
-	// The glyph size from a scale in 640 x 480 screen units (op63: was Font.cpp's file-local copy). UNSURE-NAME
+	// The glyph size from a scale in 640 x 480 screen units (was Font.cpp's file-local copy). UNSURE-NAME
 	void SetSize(float p_x, float p_y)
 	{
 		XScale = p_x * 0.0015625f;
@@ -180,7 +180,7 @@ public:
 	float Time;                   // 0x248
 	int Counter;                        // 0x24c PS2 Counter: typewriter position
 	float StringWidth;              // 0x250 PS2 StringWidth
-	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, dead-stripped; STAND-IN body (op304)
+	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, dead-stripped; STAND-IN body
 };
 
 // SIZE 0x08
@@ -229,8 +229,8 @@ public:
 	int m_bSplitScreenHorizontal;                       // 0x24944
 	cLocalisationStringsManager* pLocalisationManager;// 0x24948
 	cSpecialCharManager* pSpecialCharManager;   // 0x2494c
-	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, dead-stripped; STAND-IN body (op304)
-	void CopyOverlay(cOverlay* p_overlay); // PS2, dead-stripped; STAND-IN body (op304)
+	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, dead-stripped; STAND-IN body
+	void CopyOverlay(cOverlay* p_overlay); // PS2, dead-stripped; STAND-IN body
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

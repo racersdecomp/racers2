@@ -1,5 +1,5 @@
 """Pair compiler-generated functions that have no source line (installed after tools/staticpairs.py by the same
-hook; notes/nosource_inventory.md).
+hook).
 
 What: the dynamic initialisers of global objects and the functions the compiler hangs on them. Per unit the original
 has (a) a table entry (`call init ; jmp registrar`, 10 bytes) that the CRT calls, (b) `init` (constructs the object),

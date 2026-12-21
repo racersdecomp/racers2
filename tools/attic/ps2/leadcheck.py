@@ -7,7 +7,7 @@ usage: python tools/ps2/leadcheck.py NAME [NAME ...]      NAME = PS2 class (cObj
        python tools/ps2/leadcheck.py --selftest
 
 Why: leads of the form "PS2 has a small member / class that the PC build inlines" kept turning out to exist in our tree under a
-placeholder name, or as a PC out-of-line copy the matcher never paired (notes/workers/cx9.md "join caveat").
+placeholder name, or as a PC out-of-line copy the matcher never paired.
 
 Per PS2 function of NAME it reports
   (a) the PC function paired to it (build/ps1/matches.json: band + stage), or, when unpaired, CALLER-OVERLAP candidates: PC functions
@@ -15,8 +15,8 @@ Per PS2 function of NAME it reports
       out-of-line PC copy of a header-inline PS2 body, e.g. cObjectControl ctor -> 0x404150), with `ret N` against the PS2 arg count;
   (b) whether src/ annotates a function at that PC address (// FUNCTION / STUB: LEGORACERS2 0x...) and its name + file + score;
       a placeholder name (FUN_, cUnk0x, sUnk0x, VTable0x) is flagged;
-  (c) for a class: the PS2 layout (notes/ps2_types.md: size, first member offsets) against our header struct(s): the same name, the
-      classes of (b), classes in notes/ps2_types_diff.md, and structs sharing >= half the member names. Our size and offsets come from a
+  (c) for a class: the PS2 layout (: size, first member offsets) against our header struct(s): the same name, the
+      classes of (b), classes, and structs sharing >= half the member names. Our size and offsets come from a
       natural-layout computation over the header (best effort: ints/floats/pointers/chars/shorts/bitfields/arrays/known structs);
       "?" when a member type is unknown.
 Verdict: yes = (b) found, or (c) a struct of the same size with agreeing offsets; no = PS2 symbols exist but nothing of ours is
@@ -168,7 +168,7 @@ class Ours:
 # ------------------------------------------------------------------ PS2 side
 
 def ps2_layouts(path):
-    """notes/ps2_types.md -> {class: (size, [(off, member)])}"""
+    """ -> {class: (size, [(off, member)])}"""
     out = {}
     cur = None
     if not os.path.exists(path):
@@ -188,7 +188,7 @@ def ps2_layouts(path):
 
 
 def diff_pairs(path):
-    """notes/ps2_types_diff.md summary rows -> {ps2 class: [(our class, conf, sizes)]}"""
+    """the PS2 type-diff summary rows -> {ps2 class: [(our class, conf, sizes)]}"""
     out = collections.defaultdict(list)
     if os.path.exists(path):
         for l in open(path, encoding="utf-8", errors="replace"):

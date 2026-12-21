@@ -11,7 +11,7 @@
 // at random with the per-position weights of 0x4906f0) and owns two glow effects drawn around
 // them: the "pickup band"/"pickup shell" ring (cWeaponPickupBandRenderer, 0x5341b8) and the "bonus game pickup"
 // sprite (cBonusPickupRenderer, 0x5341a4). All names are guesses from behaviour; the member names of the two renderers and the
-// manager's pickup list are UNSURE-NAME (son174).
+// manager's pickup list are UNSURE-NAME.
 
 class cWeaponsManager;
 class cWeaponPickup;

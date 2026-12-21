@@ -12,7 +12,7 @@ the lastmile passes that were written but never in the permuter's pass set.
 | loop_inv_call     | same, the loop contains calls or stores through pointers (the value may change)   | NO (--unsafe) |
 | lm_*              | passes_lm.py (lastmile) passes, see that file                                     | as tagged there |
 
-X45 (notes/workers/tie6.md): VC6 keeps a float local on the x87 stack by a weight counted from ASSIGNMENTS (x 2^loop
+X45: VC6 keeps a float local on the x87 stack by a weight counted from ASSIGNMENTS (x 2^loop
 depth); reads are free. fp_split/merge change the assignment count of a float local without changing the value:
 `x = a; x op= b;` with `a` already of x's type stores `a` exactly, and `x op b` is the same single operation.
 arm_dup gives a derived value two textual definition sites (tie1 q1r: `other_slot = row - 2` in two branches becomes an

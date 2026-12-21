@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""rename_apply.py - apply the naming pass's renames mechanically across src (worker names1, notes/naming_pass.md).
+"""rename_apply.py - apply the naming pass's renames mechanically across src (worker names1).
 
 usage: python tools/rename_apply.py TABLE --stages abcde [--tier A|AB|ABC] [--dry-run] [--src src] [--diff FILE]
   TABLE    nametable.tsv from tools/ps2/nametable.py (kept outside the repository)

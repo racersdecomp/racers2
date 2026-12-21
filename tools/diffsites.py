@@ -547,6 +547,7 @@ def fnindex_classes(sh):
 def run_all(a):
     sh = shared()
     js = json.load(open(a.json, encoding='utf-8'))
+    if not os.path.exists(os.path.join(sh, 'notes', 'library_functions.csv')): raise SystemExit('diffsites.py: needs ' + os.path.join(sh, 'notes', 'library_functions.csv') + ' (local notes data, not in the repo)')
     lib = {int(r['address'], 16) for r in csv.DictReader(open(os.path.join(sh, 'notes', 'library_functions.csv')))}
     sizes = {int(r['address'], 16): int(r['size']) for r in csv.DictReader(open(os.path.join(HERE, 'orig_sizes.csv')))}
     um = unit_map()

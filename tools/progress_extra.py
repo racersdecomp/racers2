@@ -17,7 +17,7 @@ bss_gap (ours minus original, bytes), forms, unsure; a key is absent where it wa
 from before the file existed: the notes repo's history of exe_score / layout / checks.json, and the tag counts of the last
 pushed ship of each day (git grep); rows written by a ship are kept.
 Temp files go under <build>/progress_extra_tmp. tools/postship.py runs this after the other progress_*.py scripts.
-The plan steps (ENDGAME) and the cause wording (CAUSES) are hand-maintained here from notes/endgame_plan.md.
+The plan steps (ENDGAME) and the cause wording (CAUSES) are hand-maintained here.
 """
 import datetime
 import glob
@@ -390,6 +390,7 @@ def main(argv):
     e = json.load(open(ej))
     dump('exe_score', exe_rows(e))
 
+    if not os.path.exists(os.path.join(SHARED, 'notes', 'diffsites.md')): raise SystemExit('progress_extra.py: needs ' + os.path.join(SHARED, 'notes', 'diffsites.md') + ' (local notes data, not in the repo)')
     md = open(os.path.join(SHARED, 'notes', 'diffsites.md'), encoding='utf-8').read()
     nfun, nbytes, dbytes, cls = parse_diffsites(md)
     dump('causes', cause_rows(nfun, cls))

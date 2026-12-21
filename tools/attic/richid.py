@@ -1,4 +1,4 @@
-"""richid.py - which tool builds produced a PE file / the members of a library (notes/library_versions.md).
+"""richid.py - which tool builds produced a PE file / the members of a library.
 
   python tools/richid.py exe  [path]        the PE "Rich" header: one row per (product id, build) with the number of
                                             objects linked from it (default: the original exe under $LR2_SHARED)

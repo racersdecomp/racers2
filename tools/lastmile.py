@@ -18,7 +18,7 @@ run, per function (no model tokens; ~0.5-4 min):
      diff categories. Stops at 100%, after --rounds, --time, or when a round changes no code.
   4. a 100% variant is recompiled without PCH and every other function of the unit must keep its score -> status WIN
      (state build/lastmile/<addr>.json, diff build/lastmile/<addr>.diff). Otherwise the best variant, classes and score
-     are appended to notes/lastmile_review.md (+ notes/lastmile/<addr>.diff when it improved).
+     are appended to (+ when it improved).
 apply (the gate): equiv.py verdicts of the base build, WIN edits written to src/, tools/cmp.sh, then every target must
   be 100% in the real build and NO function of the program may be lower than before (offenders reverted, rebuilt),
   then tools/equiv.py on every applied function: kept only when EQUIVALENT, or the verdict/description is unchanged

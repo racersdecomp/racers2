@@ -1,5 +1,5 @@
 """passes4.py - symbol-numbering passes (perm5). VC6 breaks operand-order ties by symbol id; ids are handed out in order of
-FIRST REFERENCE (rules X16 X17 X27, notes/vc6_numbering.md), so the levers are: the order of declarations, a local that is
+FIRST REFERENCE (rules X16 X17 X27), so the levers are: the order of declarations, a local that is
 only initialised (it still takes an id), a parameter versus a fresh local, and block-scoped struct locals (Q13).
 
 | pass               | rewrite                                                                              | preserving |

@@ -628,7 +628,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 		}
 	}
 	if (p_group.GetEffects().Wireframe) {
-		if (p_group.GetEffects().Wireframe) { // UNSURE-FORM: owner-approved re-read, author form not evidenced (7 exact forms, op272)
+		if (p_group.GetEffects().Wireframe) { // UNSURE-FORM: owner-approved re-read, author form not evidenced (7 exact forms)
 			// Wireframe overlay in the material's emissive colour.
 			cMaterial* material = GetMaterial(p_group.Material);
 			SetMaterialColourOverride(EmissiveColour(material));

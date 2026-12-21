@@ -1,6 +1,6 @@
 """Check candidate ORIGINAL names of .bss variables against the original exe's .bss order (nm1, 2026-11-16).
 
-Background (notes/vc6_numbering.md section 7, tools/staticorder.py): VC6 c1xx lays a unit's uninitialised
+Background (tools/staticorder.py): VC6 c1xx lays a unit's uninitialised
 variables out by walking its global symbol hash table, bucket 0 -> 1023 (same bucket: later-declared first);
 explicit `= 0` variables follow in declaration order. The bucket of a plain file-scope variable is a hash of its
 bare identifier; function-local statics, `$S<n>` guards and class-static members hash their decorated name.
@@ -22,7 +22,7 @@ usage:
   python tools/namecheck.py hash KEY [KEY ...]
   python tools/namecheck.py header
         the header-defined statics every original unit has (2 pi, "noname", 1/half, 1/quarter): their address
-        order per unit and a statistical estimate of each one's bucket (soft anchors; see notes/name_recovery.md)
+        order per unit and a statistical estimate of each one's bucket (soft anchors)
 CAVEAT: a candidate substituted into a decorated key keeps OUR function name, signature and type names; a FIT
 is only meaningful if those are the original's too. Count every candidate you try (confidence = tries x
 width/1024 must stay small).

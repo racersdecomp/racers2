@@ -47,7 +47,7 @@ void cLegoStomperMech::InitialiseObject()
 		char buf[256];
 		strcpy(buf, Name.Name);
 		strupr(buf);
-		char first = buf[0]; // UNSURE-FORM: a local for buf[0] in the BLUE/BEAST tests only; all-buf[0], all-first and the extra buf[1] local measured in son346 notes
+		char first = buf[0]; // UNSURE-FORM: a local for buf[0] in the BLUE/BEAST tests only; all-buf[0], all-first and the extra buf[1] local measured
 		if (first == 'B' && buf[1] == 'L' && buf[2] == 'U' && buf[3] == 'E') {
 			m_Type = tStomperTypeBlue;
 		}

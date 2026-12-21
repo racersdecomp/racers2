@@ -2,7 +2,7 @@
 // The code itself is vendored Xiph source (see README.md) and is not annotated in place.
 // This header is never included; reccmp scans it through the second source-root entry in
 // reccmp-project.yml. One entry per function: address, then the symbol name (source file in brackets
-// is documentation only). Addresses and matches are from notes/vorbis_library.md.
+// is documentation only). Addresses and matches were measured against the original exe.
 
 // LIBRARY: LEGORACERS2 0x5033f0
 // vorbis_block_init
@@ -471,9 +471,9 @@
 
 // 0x516ae0 is referenced only by data pointers (0x54e0a0/b0/b4): an empty static of a Xiph function table
 // (time0: pack/free_info/free_look are empty). It is NOT _analysis_output, whose calls fold into the game
-// ret 0x479030 (annotated FOLDED in src/secondaryfxmanager.cpp).
+// ret 0x479030 (annotated FOLDED in src/Game Code/Effects/Secondary Effects Manager.cpp).
 // Our copy folds into that ret too (tools/expected_drops/lay5.tsv), so reccmp has no row for 0x516ae0. The name
-// __analysis_output for it in the library list (notes/library_functions.csv) is the old, wrong label.
+// __analysis_output for it in the library list is the old, wrong label.
 // LIBRARY: LEGORACERS2 0x516ae0
 // time0_free_info
 
@@ -555,7 +555,7 @@
 // LIBRARY: LEGORACERS2 0x519d90
 // Newton_Raphson
 
-// CRT functions the library calls (also in notes/library_functions.csv), mapped so that call
+// CRT functions the library calls (also in the library list), mapped so that call
 // targets resolve in the comparison.
 
 // LIBRARY: LEGORACERS2 0x51b4bd
@@ -738,7 +738,7 @@ static float FROMdB_LOOKUP[];
 // GLOBAL: LEGORACERS2 0x54e504
 static float FROMdB2_LOOKUP[];
 
-// C runtime data referenced by the library functions in src/app.cpp (cen3, 2026-12-07). Names are the linker
+// C runtime data referenced by the library functions in src/Game Code/Load World.cpp (cen3, 2026-12-07). Names are the linker
 // names of the LIBCMT symbols; the declarations only carry the name. The initializer tables (__xc_a, __xi_a)
 // are left out: annotating them makes reccmp read about 950 pointer-table entries as functions.
 
@@ -871,7 +871,7 @@ extern int ___sbh_sizeHeaderList;
 // GLOBAL: LEGORACERS2 0x70281c
 extern int ___ismbcodepage;
 
-// LIBCMT strftime.c: __lc_time_curr = &__lc_time_c; the original holds 0x5514b8 at 0x5514b4 (op207; was 0x5514a8, the end
+// LIBCMT strftime.c: __lc_time_curr = &__lc_time_c; the original holds 0x5514b8 at 0x5514b4 (was 0x5514a8, the end
 // of mbctype's table that __setmbcp compares against).
 // GLOBAL: LEGORACERS2 0x5514b4
 extern int ___lc_time_curr;

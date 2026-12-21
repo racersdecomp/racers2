@@ -1,7 +1,7 @@
 """Build the JSON files behind the progress dashboard.
 
 Reads local analysis output (ghidra_out/functions.csv, notes/exe_strings.txt, notes/filelist.txt)
-and the reccmp report (notes/reccmp.json, written by
+and the reccmp report (written by
 `reccmp-reccmp --target LEGORACERS2 --json ../notes/reccmp.json --silent` from build/). Writes notes/progress/*.json.
 
 Function set and rules (identical / equivalent / % similar): see tools/progress_common.py. summary.json
@@ -92,10 +92,12 @@ def main():
     missing = progress_common.missing_functions(gfns, scores)
     fitted = progress_common.fitted_forms()
 
+    if not os.path.exists(os.path.join(ROOT, 'notes', 'exe_strings.txt')): raise SystemExit('progress_data.py: needs ' + os.path.join(ROOT, 'notes', 'exe_strings.txt') + ' (local notes data, not in the repo)')
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
 
     files = []
+    if not os.path.exists(os.path.join(ROOT, 'notes', 'filelist.txt')): raise SystemExit('progress_data.py: needs ' + os.path.join(ROOT, 'notes', 'filelist.txt') + ' (local notes data, not in the repo)')
     for l in open(os.path.join(ROOT, 'notes', 'filelist.txt')):
         off, size, name = l.rstrip('\n').split(None, 2)
         files.append((name, int(size)))
@@ -257,7 +259,7 @@ _RAW = [re.compile(p) for p in (
     r'\(\s*' + _PTR + r'\)\s*\(\s*(?:int|unsigned(?:\s+int)?|DWORD)\s*\)',                            # V5
 )]
 # op157 auto-exemptions: a raw/view hit whose match plus the rest of its line fits one of these is INHERENT and is
-# counted as 'auto' (not open, not in the ledger). Calibrated on a 140-hit stratified sample (notes/workers/op157.md).
+# counted as 'auto' (not open, not in the ledger). Calibrated on a 140-hit stratified sample.
 _AUTO = [(n, re.compile(p)) for n, p in (
     ('sdk-out', r'^\(\s*(?:const\s+)?(?:BYTE|LPBYTE|I[A-Z][A-Za-z]*\d*[A-Za-z]*)\s*\*+\s*\)\s*&'),   # (BYTE*) &v, (IDirect3DTexture8**) &p
     ('desc-downcast', r'^\*\s*\(+\s*(?:const\s+)?\w+\s*\*\s*\)\s*p_desc\b(?!\s*(?:->|\.|\[|\+|-))'),  # *(sInitFoo*) p_desc: real subclass
@@ -776,7 +778,7 @@ def register_main(argv):
     print('%-18s %5d  (counted, not listed)' % ('UNSURE-NAME', names))
 
 
-# --parked: notes/parked.md is generated from notes/parked.tsv (user/D8 2026-12-17, son290).
+# --parked: notes/parked.md is generated (user/D8 2026-12-17, son290).
 #   python tools/progress_data.py --parked                regenerate notes/parked.md (current score from build/reccmp.json,
 #                                                         else the main checkout's notes/reccmp.json; --reccmp PATH overrides)
 #   python tools/progress_data.py --parked --check        print what would change (stale rows, merges), write nothing

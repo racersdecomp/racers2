@@ -11,7 +11,7 @@
 // initialiser of TriList (calls the constructor, then registers the destructor with atexit
 // via 0x508e00). Not annotated.
 
-// STAND-IN (op313): an external constant read by nothing; the code that did was discarded. UNSURE-NAME
+// STAND-IN: an external constant read by nothing; the code that did was discarded. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5375ec
 extern const float g_unk0x5375ec = 0.001f;
 

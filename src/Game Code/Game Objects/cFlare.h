@@ -32,7 +32,7 @@ struct sInitFlareObject : public sInitCObject {
 };
 
 // Description of a cFlareCircle: head, centre, then the ring's radius, flare count and the flare's size, colour and
-// texture. UNSURE-NAME (no PS2 ctor symbol). Was sObjectDesc + the sFlareCircleParams overlay (op168).
+// texture. UNSURE-NAME (no PS2 ctor symbol). Was sObjectDesc + the sFlareCircleParams overlay.
 // SIZE 0x54
 struct sInitFlareCircle : public sInitCObject {
 	Vector m_Pos;        // 0x34 centre

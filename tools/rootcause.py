@@ -9,7 +9,7 @@ Reads the last build (run tools/cmp.sh first) through the fscore scorer, exactly
 differing instruction (or aligned pair) ONE compile stage, in c2's order:
   IL       front end / IL shape: instructions differ beyond registers and slots (call / argument order, inline vs call,
            width, constants, x87 operands, control flow), an aligned pair moved across a call / branch (schedwhy
-           CROSS-BARRIER, cached), or an ilsolve IL edit that raises the function (notes/il_targets.md)
+           CROSS-BARRIER, cached), or an ilsolve IL edit that raises the function
   REG      global register allocation: same instruction with other registers (not a pure eax/ecx/edx rotation), a
            push / pop / reg-reg copy / spill / reload on one side, a constant held in a register (zero-piece)
   FRAME    frame layout: same instruction, other stack slot or frame size
@@ -563,6 +563,7 @@ def main():
                 addrs.append(int(m.group(0), 16))
     census = None
     if a.census:
+        if not os.path.exists(os.path.join(SHARED, 'notes', 'progress', 'census.json')): raise SystemExit('rootcause.py: needs ' + os.path.join(SHARED, 'notes', 'progress', 'census.json') + ' (local notes data, not in the repo)')
         census = json.load(open(os.path.join(SHARED, 'notes', 'progress', 'census.json')))
         addrs += [int(r['addr'], 16) for r in census['rows']]
     import c2replay as C

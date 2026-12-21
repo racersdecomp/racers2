@@ -3,7 +3,7 @@
 // baseclasses, see CMakeLists.txt) and is not annotated in place; no SDK source is stored in this repository.
 // This header is never included; reccmp scans it through the source-root entry in reccmp-project.yml.
 // One entry per function: address, then the decorated symbol name (these objects have no debug information, as in
-// Microsoft's release project, so reccmp knows no other name for them). See notes/strmbase_library.md in the local (non-git) notes.
+// Microsoft's release project, so reccmp knows no other name for them).
 // The IUnknown methods (DECLARE_IUNKNOWN) and the adjustor thunks into them are NOT annotated here: their bodies
 // fold (ICF) with identical ones of other classes, so neither a demangled name (reccmp pairs duplicates by address
 // order) nor a fixed mangled SYMBOL (the PDB keeps one public name per folded body, and which one moves with

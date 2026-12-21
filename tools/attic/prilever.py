@@ -3,7 +3,7 @@
 
   python tools/prilever.py src/unit.cpp --fn 0xADDR [--variant SPEC.py NAME] [--top N] [--gap W:L:G]
 
-Input: the two facts c2 decides a register swap by (notes/vc6_register_allocation.md "Priority"):
+Input: the two facts c2 decides a register swap by:
   priority(R) = sum over blocks b where R is referenced of N_b x 2^depth(b) x cost_b(R)
               - sum over blocks b that R lives through unreferenced of N_b x 2^depth(b)
 and the pair whose pop order must flip: W (popped first, wrong register; must DROP) and L (must RISE), gap G

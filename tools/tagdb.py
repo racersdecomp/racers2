@@ -9,7 +9,7 @@ Also reachable as `headless.py newtag PREFIX`. headless.py launch consults it (c
 an unseen tag is registered and launches (supervisor / handback auto-tags); a tag that was used before only relaunches
 with the SAME prompt file content (qqueue restarts), otherwise it is refused unless --reuse.
 
-The database is notes/headless/tags.db (SQLite, local to this machine; notes/headless/ is not in the notes repo).
+The database is (SQLite, local to this machine; / is not in the notes repo).
 "Used on disk" = notes/headless/TAG.json, notes/workers/TAG.md or an archived ~/lr2-transcripts-archive/headless/TAG.json.
 A worktree dir <WT_ROOT>/TAG alone does not block a launch (qprep prepares it first) but newtag still skips such names.
 """

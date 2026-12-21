@@ -257,4 +257,4 @@ cObject* cFooFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return n
 - Bash heredocs in this environment collapse `\` to `\`: check string literals after writing
   source files that way (prefer the Write/Edit tools for source).
 
-Contributions are accepted under LGPL-3.0 and may be relicensed by the maintainers.
+Contributions are accepted under the project's license (LGPL-3.0-or-later).

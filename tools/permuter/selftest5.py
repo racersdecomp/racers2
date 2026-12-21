@@ -1,6 +1,6 @@
 """selftest5.py - unit cases for the perm5 symbol-numbering passes (passes4.py): each pass must produce an expected rewrite
 (from a known fix) and must leave the negative bodies alone.  usage: perm.sh selftest5   (the end-to-end re-derivations of
-b185's 0x445990 and 0x4de2e0 are in notes/tooling.md: revert the fix, `perm.sh run ADDR --passes drop_dead_local|param_fresh`)."""
+b185's 0x445990 and 0x4de2e0 are: revert the fix, `perm.sh run ADDR --passes drop_dead_local|param_fresh`)."""
 import random
 import re
 

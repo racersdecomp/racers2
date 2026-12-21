@@ -38,7 +38,7 @@ line per finished entry (the coordinator only needs `grep FAILED notes/landq/led
 land, runner.lock.
 
 Class facts (cls1): when an entry finishes, <notes>/scripts/classfacts.py files the "## CLASS facts" block of
-notes/workers/<tag>.md into notes/classes/ (LANDED: every line; FAILED / CANCELLED: NEG lines only, marked "not
+ into / (LANDED: every line; FAILED / CANCELLED: NEG lines only, marked "not
 landed"), commits just those files in the notes repo and pushes. Time-boxed and wrapped: it can never fail a land;
 the outcome is a "classfacts:" ledger line (+ log-classfacts-<id>.txt). submit warns when a branch changes src/ and
 its notes have no such block. LR2_NOTES overrides <notes> (default $LR2_SHARED/notes).

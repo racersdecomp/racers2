@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """The discarded functions as a constraint problem: which sizes and places of the /OPT:REF-dropped functions make every
-ICF fold group keep the original's survivor (op317, op318; notes/layout_rules.md DF-13 ff.; model of the sort: icfsurv.py).
+ICF fold group keep the original's survivor (op317, op318; DF-13 ff.; model of the sort: icfsurv.py).
 
   deadfit.py model                 build the model of the current build in build/deadfit/ (after every build; about 45 s)
   deadfit.py search TAG WTS ROUNDS SECS START...   14 solver runs a round on islands (START = a solution file or `fresh`);

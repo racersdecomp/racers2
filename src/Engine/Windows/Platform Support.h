@@ -9,7 +9,7 @@ void RestoreFpuControlWord();
 void ShowErrorBox(const char* p_message);                  // MessageBoxA titled "Error"
 void BreakIntoDebugger();                                  // int 3
 void* AllocAligned(unsigned int p_size, unsigned int p_align); // zeroed GlobalAlloc; p_align a power of 2
-void DebugOutput(const char* p_text); // STAND-IN (op290): OutputDebugStringA; discarded by the linker
+void DebugOutput(const char* p_text); // STAND-IN: OutputDebugStringA; discarded by the linker
 
 extern unsigned short g_fpuControlWord;
 extern int g_messageBoxOk;

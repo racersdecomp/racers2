@@ -11,7 +11,7 @@ Reads a reccmp.json that carries per-function diffs (tools/cmp.sh writes <build>
            register-role split, prologue shape, x87, constants, inline-vs-call heuristics) plus tools/triage.py's cluster
            categories (analyze_entry), mapped onto the class list below.
   triage - the category came from triage.py only.
-  agent  - keyword classification of the "Residue" sections the matching agents wrote in notes/workers/*.md
+  agent  - keyword classification of the "Residue" sections the matching agents wrote
            (marked [A] in the TSV; informational, they can be older than the build).
 Writes one TSV row per function and a markdown report (per-class: functions, total original bytes, sole-blocker
 functions/bytes, 10 largest examples) plus the cheap-win list (naming-only at >= 99%).

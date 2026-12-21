@@ -4,7 +4,7 @@
 Compile two source variants that differ in one decision under a single-step EIP tracer (tools/c2trace/c2trace.c,
 built with the VC6 toolchain on first use), align the two c2.dll instruction traces with GNU diff and print the hunks
 where they go different ways, first divergence first, with c2.dll VAs, the deciding instruction and the c2 function
-it is in. Method: cmp5 (notes/workers/cmp5.md) found the operand-order comparator FUN_1070f6ae this way.
+it is in. Method: cmp5 found the operand-order comparator FUN_1070f6ae this way.
 
 usage:
   python tools/c2trace.py A.cpp B.cpp [--fn NAME] [--start VA[:HIT]] [--stop VA[:HIT]] [--ret] [--range LO:HI]

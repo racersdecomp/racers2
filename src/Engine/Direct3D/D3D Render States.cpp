@@ -1172,7 +1172,7 @@ int cMaterialList::ConstructDualPassMaterial(cRenderGroup* p_group, int p_nvidia
 			// inliner budget, so later constructors are called instead of expanded. Their count (guard bits) and
 			// total size are evidenced: the original .bss has 106 unreferenced records in runs of 26, 5, 21, 11, 1,
 			// 12, 5 and 25, and only 85 initialised elements here plus 21 after case 3 keep this function's code
-			// (op298, ilcost digest scan). Which runs hold two statics (UNSURE-SPLIT) is not known.
+			// (ilcost digest scan). Which runs hold two statics (UNSURE-SPLIT) is not known.
 			static sRenderState s_bumpPass0Blend[25] = {
 				sRenderState(1, 1, 0),
 				sRenderState(1, 1, 0),
@@ -1388,8 +1388,8 @@ int cMaterialList::ConstructDualPassMaterial(cRenderGroup* p_group, int p_nvidia
 		material->m_Passes[2].m_DrawsGeometry = 0;
 		return ValidateNewMaterial(material, p_group, 1);
 		{
-			// UNREACHABLE (op298) STAND-IN; contents guessed. The original .bss run of 21 unreferenced records, as 20 + 1 like the
-			// other nvidia cases: a 25th static gives the fourth guard, the 8 bytes before 0x67dd00 (op312). Its size is
+			// UNREACHABLE STAND-IN; contents guessed. The original .bss run of 21 unreferenced records, as 20 + 1 like the
+			// other nvidia cases: a 25th static gives the fourth guard, the 8 bytes before 0x67dd00. Its size is
 			// fixed by the budget (see the block above): only a static after the last case, past the last inline decision,
 			// adds IL without inline charges.
 			static sRenderState s_nvidiaUnit0State[20] = {

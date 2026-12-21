@@ -31,7 +31,7 @@ public:
 	int m_FadeMode;                 // 0x30
 	float m_Timer;                // 0x34 time left of the fade
 	int m_TexturesLoaded;                // 0x38 sprites exist
-	void DisplayBackground(int); // PS2, dead-stripped; STAND-IN body (op304)
+	void DisplayBackground(int); // PS2, dead-stripped; STAND-IN body
 };
 
 // Duration of the cross-fade, in seconds (defined in Secondaries Background.cpp).

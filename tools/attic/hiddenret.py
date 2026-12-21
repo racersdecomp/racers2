@@ -12,7 +12,7 @@ inline helper call they are passed into. That decides slot sharing (rule F23; 0x
 0x45e520 96.6 -> 100*: the temporary shares a dead parameter slot only as a temporary).
 
 For each function in src/ whose body returns its first parameter, the tool prints the PS2 signature
-(notes/ps2_names.md, via the main checkout) - one parameter fewer there = by-value return (strong evidence) - and
+(via the main checkout) - one parameter fewer there = by-value return (strong evidence) - and
 every caller in src/ with its current score (from the cmp.sh summary, default: the newest build/scratch-*/ r*.txt
 or build's reccmp log if given). `--all` also lists callees whose callers are all at 100.
 Fix recipe (F23): give the class a user-declared inline constructor if it is <= 8 bytes (else VC6 returns POD

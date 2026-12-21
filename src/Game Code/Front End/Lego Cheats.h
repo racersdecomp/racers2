@@ -83,7 +83,7 @@ public:
 		}
 		return 0;
 	}
-	void ShutDown(); // PS2, dead-stripped; STAND-IN body (op304)
+	void ShutDown(); // PS2, dead-stripped; STAND-IN body
 };
 
 extern char g_cheatSwitch[];

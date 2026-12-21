@@ -101,8 +101,8 @@ public:
 	int RecordData;                        // 0x170
 	int DoesNotReplay;                      // 0x174 = !m_record
 	int IsRemote;                      // 0x178
-	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, dead-stripped; STAND-IN body (op304)
-	void WrapBuffer(); // PS2, dead-stripped; STAND-IN body (op304)
+	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, dead-stripped; STAND-IN body
+	void WrapBuffer(); // PS2, dead-stripped; STAND-IN body
 	void ResetBuffer(); // empty on PC (folded); PS2 name (dead there: inlined into Restart)
 };
 
@@ -254,7 +254,7 @@ public:
 	int PollInputDevice(cController* p_record, unsigned int p_frames);
 	void LoadController(int p_a, const char* p_name); // load the control data file (Race Control.cpp)
 	void SaveController(int p_a, const char* p_name); // save it
-	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, dead-stripped; STAND-IN body (op304)
+	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, dead-stripped; STAND-IN body
 	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC)
 };
 

@@ -16,7 +16,7 @@ This tool solves all those compares JOINTLY over a set of natural, tree-preservi
   python tools/paritysolve.py UNIT --fn FN solve --want WANT.py [--max-edits 4] [--top 10]
   python tools/paritysolve.py UNIT --fn FN apply S1+S2 [-o OUT]  # write the edited unit (default: in place)
 
-Model (each piece validated against real compiles, see notes/workers/obb3.md):
+Model (each piece validated against real compiles):
   leaves  [tmp#t+d] (height 0) = d + 7 + (t & 3) << 14      [sym#s+d] = d + 7 + (s & 7) << 13
           tmp#t leaf = t << 6                                sym#s leaf = s << 5          (all & 0xffff)
   value   an operand that is the result of an earlier commutative tuple: its hash is rebuilt from the sibling pair
@@ -40,7 +40,7 @@ Use (lessons, obb3):
     (emit -> tools/fscore.py ADDR --variant SPEC.py). 0x505ae0: every 18/18-wanted form scored 73-89, the best real
     steps were 1-wanted-pair edits (82.45 -> 90.17 -> 90.38).
   * census without a WANT: `sites` -> `emit` every single id -> fscore (build/scratch-obb3/census.sh pattern); 40 free
-    x87 rows -> 2 PERFECT + 3 gains from single product-paren edits (notes/workers/obb3.md).
+    x87 rows -> 2 PERFECT + 3 gains from single product-paren edits.
   * site tags (psv1, 2026-12-07): a = first layer inside arithmetic (above); r = layer around a whole RHS / return
     value / call argument / compare operand (no neighbouring operator, never an association barrier); w = second
     layer around an already bracketed value (first layer stays: safe even between same-family operators);
@@ -48,7 +48,7 @@ Use (lessons, obb3):
     value. --kinds arwdl filters. Every r / w site measured is a pure +1 temp insert; 0x4f8470 5 combos (r, w, up to
     3 edits, 7-18 flips) predicted == real on every compare. Census of the 22 old "0 sites" rows: r sites took
     0x41a810 0x463f40 0x501580 to 100 and 0x41a340 98.87 -> 99.62, an l site took 0x48d8d0 to 100; w sites never
-    gained (notes/workers/psv1.md).
+    gained.
 Data: build/paritysolve/<unit>-<fn>/ (base log, sites.json, per-site results). Needs `source tools/env.sh` and one
 tools/cmp.sh (flags.make).
 """

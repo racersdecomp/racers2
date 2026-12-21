@@ -3,7 +3,7 @@
 
   python tools/fpfold.py [--json build/reccmp.json] [--all] [0xADDR ...]
 
-Rule FLOAT-PAREN-BARRIER (notes/state_of_the_art.md): c2 flattens `(x * c1) * c2` / `(x + c1) + c2` into one n-ary
+Rule FLOAT-PAREN-BARRIER: c2 flattens `(x * c1) * c2` / `(x + c1) + c2` into one n-ary
 node and folds the constants, and factors `x * k + k` into `(x + 1) * k`, UNLESS a float paren layer (c1 op_59) sits
 between the two operations. So where the original performs two constant operations and ours one with a constant the
 original never loads, the original's source had grouping parentheses (`((x * c1) * c2) + c3`); where ours has more

@@ -511,7 +511,7 @@ BLACK_RETRIES = 2
 
 def _launch(syms, conf, text, tag, exe="orig", ref=False):
     """One capture launch. With a scene clock (LR2HOOK_SCENE_DRAWS) a run that passes but never shows the scene
-    (no capture at all: the intermittent black start, zero hooks included, see notes/workers/rt3.md) is relaunched
+    (no capture at all: the intermittent black start, zero hooks included) is relaunched
     up to BLACK_RETRIES times instead of counting as a visual difference."""
     for attempt in range(BLACK_RETRIES + 1):
         r = rt.launch(syms, text + ("" if not attempt else f"# black-start retry {attempt}\n"), conf["timeout"],

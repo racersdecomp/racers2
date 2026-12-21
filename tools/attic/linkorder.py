@@ -3,7 +3,7 @@
 The C++ dynamic initialisers run in link order (the CRT's __xc_a..__xc_z table is filled object by object), so a
 standalone build needs the original's unit order: with CMake's alphabetical glob, cinematiccamera.cpp's global null
 camera was constructed first and reached the memory manager through the object list before the application object
-existed (crash in cMemManager::FindNextFit during static initialisation; notes/workers/sb1.md).
+existed (crash in cMemManager::FindNextFit during static initialisation).
 
 Key per unit: median original address of its FUNCTION/STUB/TEMPLATE/SYNTHETIC/LIBRARY annotations (the original's
 .text is laid out in link order). Units without code annotations are placed by their GLOBAL annotations: the

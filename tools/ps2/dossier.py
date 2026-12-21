@@ -4,7 +4,7 @@
   python tools/ps2/dossier.py --validate        # the retro-test cases of notes/process_review_2026-11-21.md s.5
 
 A LOOKUP, not a required step. Prints, for the PC original function at ADDR and its PS2 pair (ps1's matcher,
-build/ps1/matches.json; see notes/ps2_names.md for the bands):
+build/ps1/matches.json for the bands):
   * PS2 name / signature, original file, binding, pair band + evidence; PC `ret N` against the PS2 parameter count
   * frame sizes: PS2 `addiu sp,sp,-N` (and the DWARF frame where one exists), PC pushes + `sub esp,N`
   * PS2 callees in call order, each flagged: called on PC too / PC copy exists but this PC function does not call

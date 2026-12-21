@@ -493,7 +493,7 @@ def main():
                 queue(newmq, 'cancel', x['branch'])
         notes = os.path.join(tmp, 'notes')
         os.environ['LR2_NOTES'] = notes
-        # stand-in for notes/scripts/classfacts.py (the real one has its own selftest): files the tag's CLASS lines
+        # stand-in for (the real one has its own selftest): files the tag's CLASS lines
         fake = '''import os, sys
 a = sys.argv
 root, tag = a[a.index('--root') + 1], a[a.index('--tag') + 1]

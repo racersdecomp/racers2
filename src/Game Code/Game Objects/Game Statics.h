@@ -11,7 +11,7 @@
 // - MF_IntoRunTime is not const: the PC copies live in .data (PS2 .sdata).
 // - The 0.25 pair has no PS2 symbol (Metrowerks folded it, so it was const). Its readers are cLegoMiniFig's
 //   builder-mode functions. The names MF_BuilderAnimTime / MF_FromBuilderAnimBlend are UNVERIFIED; the inverse's name
-//   is fitted: its D10 bucket must be 209-20f (63 of 66 including units, op301).
+//   is fitted: its D10 bucket must be 209-20f (63 of 66 including units).
 // - NoName is the default name of newly built objects (actor factory, foyer hot spots, secondary manager).
 static String24 NoName("noname");
 static float MF_IntoRunTime = 0.5f;

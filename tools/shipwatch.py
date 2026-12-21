@@ -5,7 +5,7 @@
   tools/shipwatch.sh status
 
 SHIP: the queue runner ships only when the queue drains, which with many agents may never happen. shipwatch compares
-the LANDED entries (notes/landq/e/*.json, their landed_head) with notes/progress/ships.json and ships the newest landed
+the LANDED entries (their landed_head) with and ships the newest landed
 head after N (default 3) unshipped lands, or after T minutes (default 45) with any unshipped land. It ships the
 recorded landed_head of the newest LANDED entry that is still on the integration branch - never the branch tip, which
 (before land gating) can be an unverified merge in progress. The ship is `<integrator>/tools/ship.sh <sha> [--push]`;
@@ -29,9 +29,9 @@ failure is retried again only after a land that touches one of the named units (
 line `AUTORETRY <branch> @ <sha7> (id ..): <reason> [head <sha7>]`. State: notes/landq/shipwatch_state.json.
 
 Live config (re-read every loop): notes/landq/config.json {"shipwatch": {"every": 3, "minutes": 45, "ship": true,
-"retry": true}} overrides the command line. One instance: notes/landq/shipwatch.lock (heartbeat, stale takeover).
+"retry": true}} overrides the command line. One instance: (heartbeat, stale takeover).
 LAST MILE (off by default): config.json {"lastmile": true} makes the loop start tools/lastmile_auto.sh on each newly
-shipped commit once the queue is idle (see notes/tooling.md "lastmile"). Set false / remove the key to turn it off.
+shipped commit once the queue is idle. Set false / remove the key to turn it off.
 Test hooks: LR2_LANDQ, LR2_INTEGRATOR, LR2_SHIPWATCH_SHIP_CMD (replaces the ship command; the sha and --push are
 appended), LR2_SHIPWATCH_QUEUE (mergequeue.py to call), LR2_SHIPWATCH_FORCE_SHIP=1 (skip the self-lock check).
 """

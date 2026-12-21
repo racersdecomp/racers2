@@ -5,7 +5,7 @@
 
 DIR = a worktree build dir (build/) holding reccmp.json + LEGORacers2.pdb.  The BEFORE build is a tree at COMMIT (before the
 fixes); the NOW build is the current tree.  A function is "fixed" when it is below 100% before and 100% (or effective) now.
-Fix labels come from the worker tables (rows.json: tag/addr/text, scraped from notes/workers/*.md); text -> rule ids by keyword.
+Fix labels come from the worker tables (rows.json: tag/addr/text, scraped); text -> rule ids by keyword.
 Localisation: lines the triage points at (our source lines of each differing cluster, in the BEFORE numbering) versus the lines
 that git diff COMMIT..HEAD changed in the same function (old-side hunks, +-2 lines).
 """

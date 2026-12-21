@@ -84,7 +84,7 @@ struct cTextureBlends {
 
 	inline void RemoveEffect(unsigned int p_id); // remove the entry with this effect and clear its bit. UNSURE-NAME
 	inline void KeepKinds(unsigned int p_mask); // remove every entry whose effect is not in the mask (D3D Render States.cpp)
-	// The lowest channel (0..3) no layer uses; raises the channel count to cover it (op63: was Models.cpp's file-local
+	// The lowest channel (0..3) no layer uses; raises the channel count to cover it (was Models.cpp's file-local
 	// copy). UNSURE-NAME
 	int GetFreeCoordIndex()
 	{

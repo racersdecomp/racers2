@@ -1,4 +1,4 @@
-"""ilk_window.py - ILK-1 packet lister for statement-move IL wins (notes/matching_rules.md section ILK).
+"""ilk_window.py - ILK-1 packet lister for statement-move IL wins.
 
 An ilsolve "movestmt"/"movexblk"/"statement ... moved" win is a WINDOW POINTER, not a recipe: in 3 of 4
 solved rows the byte win came from a structural change to the statements the move crosses, not from the

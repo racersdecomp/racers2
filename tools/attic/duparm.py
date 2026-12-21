@@ -4,7 +4,7 @@
   python tools/duparm.py src/unit.cpp 0xADDR [0xADDR ...] [--spec OUT.py] [--run] [--jobs N]
   python tools/duparm.py --sweep LIST [--out DIR] [--jobs N]      LIST: lines `0xADDR` (non-100 functions)
 
-Why (notes/vc6_register_allocation.md "fr4 additions", rule DUP-ARM): c2 ranks the global register priorities and
+Why (rule DUP-ARM): c2 ranks the global register priorities and
 counts frame references BEFORE it cross-jumps identical arms. An arm written twice
 
     if (A) { if (B) { T } else { E } } else { E }        instead of      if (A && B) { T } else { E }

@@ -8,7 +8,7 @@
 
 #include <string.h>
 
-// LIB-PULL-PAD (op207, track LIB-LINK; temporary scaffolding): the original pulls maths.obj from the engine library right
+// LIB-PULL-PAD (track LIB-LINK; temporary scaffolding): the original pulls maths.obj from the engine library right
 // after file.obj and before mobilebody.obj, i.e. from a reference between carbuilder.obj's cFile references and
 // carbuilderbrick.obj's cAtomPhysics::SetRot; no live code there calls maths.cpp. Candidate real references: this file's
 // PS2 functions that are dead-stripped on both builds (FindTriSpan, SpanIntersect, cBrickCollisionBox::FindSpan /
@@ -148,7 +148,7 @@ unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, const s
 	return *FindVoxelFlags(p_brick, p_rot, &p_cell);
 }
 
-// STAND-IN (op313): PS2 cBrickCollisionData::GetGridPosFromModelPos is dead-stripped there and uncalled here, so /OPT:REF
+// STAND-IN: PS2 cBrickCollisionData::GetGridPosFromModelPos is dead-stripped there and uncalled here, so /OPT:REF
 // discards it. Name and parameters are PS2's. The body is only a carrier: the original's pool has 0.0, -0.1 and 1e-5 at
 // this unit's place, so its discarded geometry code used them; which function did, and how, is not known.
 void cBrickCollisionData::GetGridPosFromModelPos(int p_brick, int p_rot, const Vector& p_pos, sBCDGridVector& p_cell)

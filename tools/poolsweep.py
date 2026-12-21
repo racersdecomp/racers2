@@ -4,7 +4,7 @@
   python tools/poolsweep.py src/unit.cpp 0xADDR [--src FILE] [--var NAME] [--max 32] [--only 1,2,3] [--jobs 4]
   python tools/poolsweep.py src/unit.cpp 0xADDR --measure [--src FILE]
 
-Background (notes/vc6_numbering.md section 11).  c2 numbers every symbol record from ONE counter, 32 ids per pool
+Background.  c2 numbers every symbol record from ONE counter, 32 ids per pool
 (FUN_107079c3); pools are taken on demand by three classes while the function's IL is read: user symbols, the
 reader's transient expression records ("k3", one per expression node of the function's own text, recycled only inside
 inline expansions) and four fixed ones.  The optimizer's temps come afterwards, so

@@ -36,7 +36,7 @@ enum eOverlayCamera {
 	tOverlayCameraWorldView = 3
 };
 
-// sOverlayProps::m_mode values (PS2 OverlayFlags, an int: no PS2 enum). Behaviour names, UNSURE-NAME (op140):
+// sOverlayProps::m_mode values (PS2 OverlayFlags, an int: no PS2 enum). Behaviour names, UNSURE-NAME:
 // Centred = the position is the centre of the rectangle (cOverlay::SetPosition / SetSize), Tiled = the overlay
 // manager draws the rectangle as tiles of m_tile (compared as the whole value). 0 = neither.
 enum eOverlayFlags {

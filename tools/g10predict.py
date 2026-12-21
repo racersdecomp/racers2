@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""g10predict.py - the file-context tie (matching_rules G10) measured, predicted and solved (notes/vc6_g10.md).
+"""g10predict.py - the file-context tie (matching_rules G10) measured, predicted and solved.
 
 MECHANISM (c2.dll, read + measured). Before colouring, c2 FUN_1072795a turns every immediate and every address
 constant of a function into a constant pseudo-variable with a live range; ranges get ids 1, 2, 3.. in creation order.

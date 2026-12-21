@@ -68,11 +68,11 @@ public:
 	int m_Phase;                   // 0xfc
 	float m_Timer;                 // 0x100
 	void ChangeBrickProperties(char*); // PS2 (no PC body; return type assumed)
-	void HideBrick(int); // PS2, dead-stripped; STAND-IN body (op304)
+	void HideBrick(int); // PS2, dead-stripped; STAND-IN body
 	void TurnMD2IntoALegoBrickObject(char*); // PS2 (no PC body; return type assumed)
-	void UntagBrick(); // PS2, dead-stripped; STAND-IN body (op304)
+	void UntagBrick(); // PS2, dead-stripped; STAND-IN body
 public: // PS2 method names
-	void TagBrick(); // PS2, dead-stripped; STAND-IN body (op304)
+	void TagBrick(); // PS2, dead-stripped; STAND-IN body
 };
 
 #endif // CARBUILDERBRICK_H

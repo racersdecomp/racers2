@@ -4,7 +4,7 @@
   python tools/tieedits.py src/unit.cpp --fn 0xADDR --variant SPEC.py [NAME ...]
                            [--target NAME | --want "A>B" ...] [--score] [--jobs 4] [-v]
 
-Every operand-order tie is c2's rank compare (X16, notes/vc6_numbering.md 9-11): the larger leaf hash is loaded first,
+Every operand-order tie is c2's rank compare (X16, -11): the larger leaf hash is loaded first,
 user symbol = id << 5, optimizer temp = id << 6. Which ids the operands get is a pure function of the source text:
   * own symbols: `this`, params last-to-first, then locals at their FIRST reference (not their declaration);
   * pieces of a split aggregate (each referenced field of a local struct): at their first reference; in the

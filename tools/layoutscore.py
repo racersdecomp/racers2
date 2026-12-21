@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""layoutscore: how far is the LAYOUT of our exe from the original's? (lay4, notes/layout_plan.md)
+"""layoutscore: how far is the LAYOUT of our exe from the original's? (lay4)
 
 usage (worktree root, after tools/cmp.sh):
   python tools/layoutscore.py [--build build] [--units FILE] [--events FILE] [--json OUT.json] [-v]
@@ -20,7 +20,7 @@ DECIDE addresses, each as a count that moves only when that thing is fixed:
          Reported: functions with step 0 ("at the original distance from the previous original function"), steps by
          cause, functions in the longest run that keeps the original order (the rest are DISPLACED), displaced by
          kind (COMDAT / plain section, own unit or another object), functions whose start address equals the
-         original's, units (notes/unit_starts.txt) with no step inside, units in original order.
+         original's, units with no step inside, units in original order.
   init   the dynamic-initialiser table (.CRT$XCU): entries in the original vs ours.
   data   per section (.rdata / .data / .bss): paired objects, objects at the ORIGINAL address, objects at the
          original distance from the previous paired object (step 0), section sizes.
@@ -195,6 +195,7 @@ def code_layout(m, bdir, shared, pairs=None):
     r2o = {r: o for o, r in pair.items()}
     lib = pc.library_addrs()
     gf = pc.game_functions()
+    if not os.path.exists(os.path.join(shared, 'notes', 'unit_starts.txt')): raise SystemExit('layoutscore.py: needs ' + os.path.join(shared, 'notes', 'unit_starts.txt') + ' (local notes data, not in the repo)')
     units = sorted(int(l.split()[0], 16) for l in open(os.path.join(shared, 'notes', 'unit_starts.txt'))
                    if l.strip() and not l.startswith('#'))
 

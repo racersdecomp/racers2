@@ -14,7 +14,7 @@ also compares screenshot pixels - that needs the display awake. Without $LR2_SHA
 1. tools/rt.sh build (hook DLL for this tree; skip: --no-build)
 2. in parallel, every launch on the deterministic fixed-step clock (`--fixed-step 33333`: 30 game frames per second,
    the run ends at a FRAME COUNT, so a busy machine makes a run slower but never cuts it short; references are the
-   zero-hook original, cached machine-wide - see notes/tooling.md "Launch cost"):
+   zero-hook original, cached machine-wide -):
    (i)   menu:    `visual menu --close --json`  (all hooks) PASS + clean exit; differing pixels per shot <= baseline +
                   slack and the differing draw calls (category@reference draw) a subset of baseline menu_visual
    (ii)  race:    `statediff race --close --json` (all hooks): one traced launch is both the race scenario (PASS =
@@ -62,7 +62,7 @@ ADVENTURE = ("bossmars", "bossarctic", "bossdino", "bosscc", "bonus")
 # compares to frame 6000.
 RACE_FRAMES = 3600
 # (nd1) the gate runs headless (null Direct3D 8: no display needed, ~3-4x less wall) unless --real-display /
-# RT_HEADLESS=0. Validated 2026-11-17 (notes/workers/nd1.md): every check's state and draw traces byte/field-identical
+# RT_HEADLESS=0. Validated 2026-11-17: every check's state and draw traces byte/field-identical
 # to the real device, known-bad brake bit and overlay colour still FAIL identically. Pixels need --real-display.
 DEFAULT_HEADLESS = "1"
 

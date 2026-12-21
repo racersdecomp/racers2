@@ -13,8 +13,7 @@ usage:
   python tools/slotorder.py --selftest [real]
 
 Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
-patched compiler) and reads c2's frame allocator FUN_10733bf8 (notes/vc6_layout.md A, notes/vc6_register_allocation.md
-"cmp10 additions"; rules F17-F21):
+patched compiler) and reads c2's frame allocator FUN_10733bf8 (rules F17-F21):
   1. FUN_10733e75 walks the blocks in order, per instruction the USE operands then the DEF operands, and counts one
      reference per operand that names a stack object (kind 3 temporary, 4 local, 5 parameter): list L sorted by size
      ASCENDING, then reference count DESCENDING; a new object goes to the END of its size class, an object moves forward

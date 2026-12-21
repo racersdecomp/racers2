@@ -36,7 +36,7 @@ void cGeneralMobileReplayChecker::DoMobileReplayCheck(int, int)
 {
 }
 
-// STAND-IN (op313): constants of this unit that nothing reads; the code that did was discarded (the replay checker is
+// STAND-IN: constants of this unit that nothing reads; the code that did was discarded (the replay checker is
 // a debug tool). Only the values and the place are known. UNSURE-NAME, UNSURE-TYPE
 // GLOBAL: LEGORACERS2 0x536254
 extern const int g_unk0x536254[4] = {20, 0, 0, 32};

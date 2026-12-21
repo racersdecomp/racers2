@@ -59,9 +59,9 @@ KNOWN_BAD = ROOT / "hook" / "lr2hook_known_bad.txt"
 CACHE_DIR = RTDIR / "cache"
 RUNS = RTDIR / "runs"
 # Machine-wide pool of concurrent game launches (named mutexes in lr2launch, released by the kernel if
-# a launcher dies). Measured ceiling: notes/tooling.md "Runtime check". Override with $RT_SLOTS.
+# a launcher dies). Measured ceiling:. Override with $RT_SLOTS.
 # CPU threads one game launch reserves from the machine-wide budget (tools/slots.py, class "game"). (perfA) measured
-# with the launcher's process accounting (result.txt cpu_ms / elapsed_ms): see notes/tooling.md "Launch cost".
+# with the launcher's process accounting (result.txt cpu_ms / elapsed_ms).
 GAME_CPU = int(os.environ.get("RT_GAME_CPU", "1"))
 
 
@@ -1546,7 +1546,7 @@ SCENARIOS = {
                  True),
     "bosscc": ("/windowed", _ADV_CONTINUE + ",34:0x04/D,45.5:0x04/D,48.5:0x04/D," + _yes_pairs(38, 71, 3, True) + "," + _yes_pairs(93, 99, 3)
                + ",102:UP/D:50000", 170, "adventure save: jump to Xalax, its boss challenge race (Rocket Racer)", True),
-    # (cov1) coverage scenarios for the equivalent-not-identical tail (notes/workers/cov1.md). weapons: the Sandy Bay
+    # (cov1) coverage scenarios for the equivalent-not-identical tail. weapons: the Sandy Bay
     # race with the player holding UP and tapping every candidate fire / weapon key (SPACE, CTRL, ALT, SHIFT, digits 1,2,4)
     # every 1.5 s from 52 s, so the player's picked-up weapons and the AI's fire (nemesis, shockwave, ice spikes ...).
     "weapons": ("/windowed", _TO_RACE + ",42:UP/D:40000," + _every("SPACE/D", 52, 100, 1.5) + "," + _every("CTRL/D", 52.5, 100, 1.5)
@@ -1589,7 +1589,7 @@ SCENARIOS["giveweapons"] = ("/windowed", _TO_RACE + "," + ",".join(_every(f"0x0{
                             200, "arcade race Sandy Bay, player given weapon types 1..7 in turn and firing", True)
 # demoweapons: the attract-mode demo (AI only), lr2hook's "weapon MS TYPE" actions (tools/steer/demoweapons_act.txt) give its first
 # racer weapon types 1..7 in turn (key clock: there is no key script, so it may not run); the AI fires them itself (carai.cpp StandardProjectileUsage). (A human player's fire
-# key does not fire a given weapon in giveweapons: notes/workers/cov2.md.)
+# key does not fire a given weapon in giveweapons:.)
 SCENARIOS["demoweapons"] = ("/windowed", "1:ESC/A", 200, "attract-mode demo race, its first racer given shockwave then ice spikes", True)
 # fullrace_end: fullrace, then ENTER taps (hold 100 ms) every 4 s from 150 s: past the finish the results screen (race state 6) waits
 # for a human's button press, after which cRaceManager::AdjustDynamicDifficulty runs (if m_unk0x60 == 0) and the next states follow.
@@ -1681,7 +1681,7 @@ def set_clock(speed=None, fixed_step=None, fast=None):
 
 # (nd1) Headless mode: lr2hook / lr2tap give the game a null Direct3D 8 (hook/nulld3d8.cpp) whose adapter answers are
 # replayed from D3D_CAPTURE, recorded once on the real device with `rt.sh d3dcapture` (display awake). No display is
-# needed; state and draw-call traces are those of the real device (validated: notes/workers/nd1.md); screenshots are
+# needed; state and draw-call traces are those of the real device (validated:); screenshots are
 # black (pixel oracle: --real-display). The capture's content is part of every cache key (d3d_key).
 D3D_CAPTURE = SHARED / "build-hook" / "d3d8_capture.txt"
 
@@ -1935,7 +1935,7 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
 
 
 def runtime_row(name, passed, outcome, nh, fh, uh, uhit, standalone=False):
-    """Update this scenario's row (by order) in $LR2_SHARED/notes/progress/runtime.json (read by the dashboard).
+    """Update this scenario's row (by order) (read by the dashboard).
     A failed run keeps the previous `reached` (the furthest point is not known automatically).
     standalone: the exe built only from our source (`--exe ours`): order 100 + the hooked row's order, title
     "Standalone: ...", function / unit counts null (no hooks)."""

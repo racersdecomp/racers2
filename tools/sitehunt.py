@@ -2,7 +2,7 @@
 """tools/sitehunt.py 0xADDR [--probe] [--ks 1,2,4,8] [--positions N] [--at LINE ...] [--jobs N]
 WHERE do the missing real inline call sites of an inline-budget row come from? (ibud6, 2026-12-08)
 
-Rules this applies (notes/matching_rules.md, research/TRACKS.md): INLINE-BUDGET (one running budget per function,
+Rules this applies: INLINE-BUDGET (one running budget per function,
 spent in source order), IBUD-SITE-WINDOW (empty inline-call sites move the cut when int pads do not),
 BUDGET-DROP-REAL-SITE (probe the needed site count, then find the REAL construct; rep2 0x4e74c0, 0x4c84c0).
 

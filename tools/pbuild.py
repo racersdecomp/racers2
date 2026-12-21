@@ -7,11 +7,11 @@ usage (from the build directory):
   pbuild.py --restore-only [-j N] ...   only restore objects from the cache (cheap, no compiler); run this BEFORE
                                         taking a build slot, then `--count` tells how many objects still need cl
   pbuild.py --count                     print the number of out-of-date objects and exit (callers size their slot)
-  pbuild.py --cache-info | --cache-clear | --cache-evict      maintenance (see notes/tooling.md "Object cache")
+  pbuild.py --cache-info | --cache-clear | --cache-evict      maintenance
 Exit 0 when every object is up to date / built; otherwise prints the compile errors and exits 1.
 Incremental: nmake still decides per object whether it is out of date (depend.make, headers).
 
-Object cache (ccache style; design and proof in notes/tooling.md): the cl command from build.make is rewritten so that
+Object cache (ccache style; design and proof): the cl command from build.make is rewritten so that
 every path inside the worktree is RELATIVE to the build directory (`..\\src\\x.cpp`, `-I..\\src`), which makes the
 object (its /Z7 debug info names the source and header paths) identical in every worktree. Key = sha1(compiler
 identity, normalised command line, `cl /E` preprocessed text). A first-level "direct" manifest keyed by the command
@@ -35,14 +35,14 @@ import threading
 import time
 
 # cl's front end orders the vtables (and the adjustor thunks) of a unit by heap addresses, and those move with the length
-# of three strings: the TEMP path, the source path and the /D options (op319, MEASURED: notes/workers/op319.md). The order
+# of three strings: the TEMP path, the source path and the /D options (op319, MEASURED:). The order
 # decides which engine-library member is pulled first and which copy of a folded thunk survives, so TEMP must have the same
 # length in every worktree. 115 is a fit (all of 55..174 agree on 12-21): it gives Mouse Device before Keyboard Device (0x4ec420, original order) and the
 # thunk layout the tree had before the 2026-12-21 rename. Changing it, or a unit's path length, can move both.
 TEMP_LEN = 115
 VERSION = 'pb2-t%d' % TEMP_LEN
 CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
-# Restore by NTFS hard link instead of copy (notes/tooling.md "Object cache", notes/workers/lnk1.md). A linked object
+# Restore by NTFS hard link instead of copy. A linked object
 # IS the cache file, so: every cache file is read-only (the attribute is shared by all links: an in-place writer such
 # as cl /Fo fails with C1083 instead of corrupting the cache); every writer of a build-dir object unlinks it first
 # (unlink_obj); and since links also share one mtime, a linked object nmake calls up to date is checked against the
@@ -449,7 +449,7 @@ def parse_items(mk_rel, norm):
             for t in args:   # prebuilt object: COMPILE_OPTIONS "/LR2_OBJ=<obj>" copies it instead of compiling (pp2)
                 if t.startswith('/LR2_OBJ='):
                     it.prebuilt = t[9:]
-            for t in args:   # per-source compiler override: COMPILE_OPTIONS "/LR2_CL=<dir under tools/>" (notes/tooling.md)
+            for t in args:   # per-source compiler override: COMPILE_OPTIONS "/LR2_CL=<dir under tools/>"
                 if t.startswith('/LR2_CL='):
                     it.tc = t[8:]
             if it.tc:

@@ -27,7 +27,7 @@ Outputs: markdown tables (--out, default stdout). The deviation rows go to a tsv
 before, after, result): they sink to the end of the list and carry the result. Add a line there when you test a row.
 Limits: a text census. It cannot see types (bit fields, struct copies of unknown types) and it does not know which of
 our matched functions were steered by the choice: a form that never changes code only records OUR habit (rule book
-section N). See notes/style_census.md for the validation of the list.
+section N). See for the validation of the list.
 """
 import argparse
 import collections

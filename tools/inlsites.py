@@ -12,7 +12,7 @@
 
 VC6 inlines only inline-marked / class-body functions; each caller has an inline budget consumed in source order,
 so (a) a helper that was ever refused has an OUT-OF-LINE copy in the exe, and (b) inside one caller it can be
-expanded at early sites and called at later ones (rules I1, I2, I6, I10 in notes/matching_rules.md).
+expanded at early sites and called at later ones (rules I1, I2, I6, I10).
 
 1. Catalogue: original functions of 6..400 bytes that are the target of a direct call (call evidence); bodies
    <= 128 bytes below GAME_END that pass a specificity floor are also searched for expansions. Library rows are
@@ -36,7 +36,7 @@ expanded at early sites and called at later ones (rules I1, I2, I6, I10 in notes
 Output per helper: a site string in address order, E = expanded, C = called, e.g. orig `EECC` vs ours `EEEC`.
 Call counts are exact facts of both binaries (strong); expansion counts are pattern matches (weak).
 
-Blind spots (by construction, see notes/workers/inl1.md): code written RAW that compiles to the same bytes as a
+Blind spots (by construction): code written RAW that compiles to the same bytes as a
 helper expansion counts as an expansion; helpers that emit no code (empty ctors, I2 "empty sites") and helpers
 that were never refused anywhere (no out-of-line copy) are invisible; one-load accessors are below the floor
 (call evidence only); expansions with heavy constant folding / loop hoisting need --tolerant.

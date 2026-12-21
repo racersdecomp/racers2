@@ -2,13 +2,13 @@
 """fixledger.py - structured dataset of matching fixes (by-product of landing) + lookup of similar past fixes.
 
   fixledger.py --land BASE HEAD [--tag w/x] [--json-base F] [--json-head F] [--wt DIR]   append the records of one land
-  fixledger.py --backfill [--dry]      walk notes/landq/ledger.md + cached commits (notes/reccmp_cache), add worker-note negatives
+  fixledger.py --backfill [--dry]      walk notes/landq/ledger.md + cached commits, add worker-note negatives
   fixledger.py --stats [--readme]      counts by category x outcome, edit shapes per category, thin categories, hold-out
   fixledger.py --reshape               recompute edit_shapes of all stored records from their hunks
   fixledger.py --holdout [-n 40]       leave-one-out test of --similar-fixes against triage's own rule list
   (lookup: tools/triage.sh --similar-fixes 0xADDR [-k 5], implemented here as similar_main())
 
-Records go to $LR2_SHARED/notes/fixledger/fixes.jsonl (one JSON object per line, schema in notes/fixledger/README.md).
+Records go to $LR2_SHARED/notes/fixledger/fixes.jsonl (one JSON object per line, schema).
 Everything in a record is our own source text, scores and instruction-category labels / normalised mnemonic patterns;
 no bytes or addresses of the original binary beyond the function address.
 """

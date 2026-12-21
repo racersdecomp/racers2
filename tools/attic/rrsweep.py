@@ -17,7 +17,7 @@ eax / ecx / edx = "scratch lines"; rows are visited by scratch lines, most first
 not run. Resumable: one DIR/<addr>.json per finished row, so rerun the same command until it prints `sweep done`.
 --report: ranked table (gain first): row, events (definition K, direction, regions, source window) and the candidate
 construct read from the window's source lines. A hit is a FORCED-decision result: the source form still has to be
-found (levers: notes/state_of_the_art.md "CURSOR SHIFT"), and the forced score is an upper bound for that one event.
+found (levers:), and the forced score is an upper bound for that one event.
 """
 import argparse
 import json

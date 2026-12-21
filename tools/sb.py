@@ -1,5 +1,5 @@
 """Standalone build runtime: run OUR exe (build/LEGORacers2.exe from tools/cmp.sh) with the original nowhere in
-the process. See notes/tooling.md "Standalone build".
+the process. See.
 
   python tools/sb.py build                 build-sb/: lr2tap.dll (hook/hookmain.cpp with LR2_TAPONLY: taps only,
                                            no game code) + lr2launch.exe + lr2tap.syms (our addresses of the

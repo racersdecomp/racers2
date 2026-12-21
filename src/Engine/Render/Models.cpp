@@ -125,7 +125,7 @@ void cModel::Render(cRenderObject& p_inst)
 }
 
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot, so
-// this was an inline in the original (op64 restored; name UNSURE).
+// this was an inline in the original (restored; name UNSURE).
 inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
 {
 	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
@@ -616,8 +616,8 @@ inline void cModel::SetBounds(const sModelBoundsRecord& p_box, float p_angle)
 }
 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
-// The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in
-// ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
+// The vertex buffer is passed by reference: the virtual call then goes through a copy of the call result in
+// ecx while the member store reads eax (CRP-1).
 static inline void FillVertices(cVertexBuffer* const& p_buffer, cSourceVertexBuffer* p_header)
 {
 	p_buffer->AddVertices(*p_header, 0);
@@ -632,9 +632,9 @@ inline void cModel::FUN_inline_AllocGroups(int p_count)
 }
 
 // The geometry chunk (GEO0 / GEO1): the detail levels and their render groups. UNSURE-NAME (no PS2 symbol: MW inlines it).
-// An inline member working on ReadModel's own locals (references) - op91, c2replay force --inltrace: the original refuses
+// An inline member working on ReadModel's own locals (references), c2replay force --inltrace: the original refuses
 // the sModelGroup and cRenderGroup ctors inside the expanded new[] iterators, which no flat ReadModel can give for any
-// size (op90); this body's share (~580-680) does, and the references keep the totals / tag / streamed flag in
+// size; this body's share (~580-680) does, and the references keep the totals / tag / streamed flag in
 // ReadModel's frame (zeroed at entry, as the original; by-value copies add a stack slot, 93.12).
 inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_unique, int& totalVertices, int& totalMeshes)
 {
@@ -877,7 +877,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	file->Read(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
-		// the renderer accessor (object loaded before the argument; the one later inline site the SetBounds cut needs, op91)
+		// the renderer accessor (object loaded before the argument; the one later inline site the SetBounds cut needs)
 		if (cRenderer::Instance()->IsEffectAvailable(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
 				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, (eMapType) bitmaps[bitmapIndex].m_type, -1, 1, 1);
@@ -943,13 +943,13 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 
 	pSortedDetail = FUN_inline_FindGroup(tGeometrySortedDetail);
 
-	// match-only DEAD-DEBUG-PAD (op91; policy cfs1, user 2026-12-08): the compiled-out load report of the model.
+	// match-only DEAD-DEBUG-PAD (policy cfs1, user 2026-12-08): the compiled-out load report of the model.
 	// THE BLOCK IS SIZE-FITTED: its statements (and their count) are chosen to reach the F.size window below, not recovered
 	// from the original; the text and the choice of printed members are a plausible reconstruction only (user 2026-12-15).
 	// Evidence that ReadModel had one: p_name is never used and the vertex / mesh totals are summed but never read, in
 	// the PC and the PS2 build alike (PS2 0x20ae70 never reads a1 and keeps the zeroed totals); a dead block's string
-	// literals are not emitted (op91 probe), so the exe cannot show its text. The statements are a reconstruction. What
-	// the bytes fix (op91, c2replay force --inltrace): dead code emits nothing but counts toward ReadModel's F.size; the
+	// literals are not emitted (probe), so the exe cannot show its text. The statements are a reconstruction. What
+	// the bytes fix (c2replay force --inltrace): dead code emits nothing but counts toward ReadModel's F.size; the
 	// original needs F.size in about [1836, 1960) IL (without this block 1061) for the SetBounds cut (SetFromBox
 	// expanded, only its first Vector(x,y,z) inlined) and for the ReadGeometry share that refuses the sModelGroup /
 	// cRenderGroup ctors. No inline callees inside (RULE DEAD-CALL-SITES): MyPrintf (out of line) and member reads only.
@@ -1029,7 +1029,7 @@ cModel& cModel::operator=(const cModel& p_other)
 	int i;
 	FUN_inline_AllocGroups(NumDetailLevels);
 
-	// The group / mesh pointers are read through the header accessors (op117); these
+	// The group / mesh pointers are read through the header accessors; these
 	// inline sites leave the sModelGroup and cRenderGroup ctors refused as in the original).
 	for (i = 0; i < NumDetailLevels; i++) {
 		GetGroups()[i].NumRenderGroups = p_other.GetGroups()[i].NumRenderGroups;
