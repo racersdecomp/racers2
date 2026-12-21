@@ -37,9 +37,8 @@
 
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572de0
-sInitCObject g_cutSceneInit = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -86,7 +85,7 @@ int cEventList::m_bAnyScriptActive = 0;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName& p_name)
-	: cObject(tGeneralM2, &g_cutSceneInit, 0), m_State(tEventListStateInactive), m_ValidTriggerObject(0), m_ActorCount(0), m_SoundCount(0),
+	: cObject(tGeneralM2, &init, 0), m_State(tEventListStateInactive), m_ValidTriggerObject(0), m_ActorCount(0), m_SoundCount(0),
 	  m_numEvents(0), m_EndTime(0), m_CanCancel(1), m_FadeIn(1), m_HasCarPosition(0), m_HasFigPosition(0), m_SavePositions(0),
 	  m_unk0xa2c(), m_Name(p_name), m_ScriptName("noname"), m_StoryScript(0), m_JumpPointWorld(0)
 {

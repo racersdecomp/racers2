@@ -221,7 +221,7 @@ void cMenuItem::FindMenuItemBounds()
 }
 
 // GLOBAL: LEGORACERS2 0x5611e8
-const sPoint g_volumeOffsets[4] = {
+const sPoint DialOverlayPositions[4] = {
 	sPoint(0.0f, 0.0f),
 	sPoint(0.0f, -25.0f / 384.0f),
 	sPoint(-0.08594f, -0.1149f),
@@ -229,7 +229,7 @@ const sPoint g_volumeOffsets[4] = {
 };
 
 // GLOBAL: LEGORACERS2 0x561218
-const sPoint g_volumeSizes[4] = {
+const sPoint DialOverlaySizes[4] = {
 	sPoint(1.0f / 4.0f, 1.0f / 3.0f),
 	sPoint(1.0f / 32.0f, 1.0f / 24.0f),
 	sPoint(1.0f / 16.0f, 1.0f / 12.0f),
@@ -237,7 +237,7 @@ const sPoint g_volumeSizes[4] = {
 };
 
 // GLOBAL: LEGORACERS2 0x5611e0
-const sPoint g_volumeTextOffset(0.0f, 0.127f);
+const sPoint DialStringPosition(0.0f, 0.127f);
 
 // FUNCTION: LEGORACERS2 0x419c80
 cDial::cDial() : cMenuItem(-1)
@@ -282,7 +282,7 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 	m_Step = p_step;
 	m_Flags = p_flags;
 	m_Pos = p_pos;
-	float half = g_volumeSizes[0].m_Y * 0.5f;
+	float half = DialOverlaySizes[0].m_Y * 0.5f;
 	m_Pos.m_Y = half + m_Pos.m_Y;
 
 	sTextStringProps textDesc;
@@ -298,7 +298,7 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 	m_pText = g_overlayManager.GetTextString(textDesc, -1);
 	m_pText->SetText(0x1a, 1, 0);
 	sPoint textPos = m_Pos;
-	textPos += g_volumeTextOffset;
+	textPos += DialStringPosition;
 	m_pText->SetPosition(textPos, -1);
 
 	sOverlayProps desc;
@@ -310,9 +310,9 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 		m_Sprites[i] = g_overlayManager.GetOverlay(desc);
 		sPoint pos;
 		pos = m_Pos;
-		pos += g_volumeOffsets[i];
+		pos += DialOverlayPositions[i];
 		m_Sprites[i]->SetPosition(pos);
-		m_Sprites[i]->SetSize(g_volumeSizes[i]);
+		m_Sprites[i]->SetSize(DialOverlaySizes[i]);
 		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
 		m_Sprites[i]->SetVisibility(1);
 		i++;
@@ -387,8 +387,8 @@ const float c_volumeAngleEnd = -0.7854f;
 void cDial::SetDotPosition()
 {
 	sPoint pos;
-	pos.m_X = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_Value + c_volumeAngleStart) * g_volumeOffsets[1].m_Y * 0.75f;
-	pos.m_Y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_Value + c_volumeAngleStart) * g_volumeOffsets[1].m_Y;
+	pos.m_X = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_Value + c_volumeAngleStart) * DialOverlayPositions[1].m_Y * 0.75f;
+	pos.m_Y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_Value + c_volumeAngleStart) * DialOverlayPositions[1].m_Y;
 	pos += m_Pos;
 	m_Sprites[1]->SetPosition(pos);
 }

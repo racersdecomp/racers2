@@ -26,10 +26,6 @@ sInitCObject g_cinematicManagerInit = sInitCObject(cObjectControl(1, 1, 0, 0, 0,
 // GLOBAL: LEGORACERS2 0x56f988
 cCinematicDirector* cCinematicDirector::m_pInstance;
 
-// The game's cinematic interface (PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
-// GLOBAL: LEGORACERS2 0x56fb34
-cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame;
-
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
 	: cObject(tGeneral, &g_cinematicManagerInit, 0)

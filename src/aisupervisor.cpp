@@ -63,13 +63,13 @@ static const float k_unk0x531958 = 3.6f;
 static const float k_unk0x53195c = 3.9f;
 
 // GLOBAL: LEGORACERS2 0x56ec44
-float cLegoRacer::m_CDMutedForFanfare;
+float cLegoRacer::m_CDMutedForFanfare = 0.0f;
 
 // GLOBAL: LEGORACERS2 0x56ec48
-float cLegoRacer::m_CDOrigVolBeforeMute;
+float cLegoRacer::m_CDOrigVolBeforeMute = 0.0f;
 
 // GLOBAL: LEGORACERS2 0x56ec4c
-cLegoRacer* cLegoRacer::m_pCDMuteLastRacer;
+cLegoRacer* cLegoRacer::m_pCDMuteLastRacer = 0;
 
 // The class name given to an AI object until a supervisor is attached: a char array in this unit's .data, ahead of
 // the pointer table of LoadSounds (the original keeps it before every string literal of the unit).
@@ -1036,7 +1036,7 @@ int cLegoRacer::GetCinematicInterestRating()
 // FUNCTION: LEGORACERS2 0x44a920
 void cLegoRacer::LoadSounds()
 {
-	static String24 s_names[6] = {
+	static String24 RacerSoundNames[6] = {
 		String24("RacerSoundCheckPoint"), String24("RacerSoundFinalLap"),    String24("RacerSoundWin"),
 		String24("RacerSoundLose"),       String24("RacerSoundGoldenBrick"), String24("RacerSoundCarBonus"),
 	};
@@ -1056,9 +1056,9 @@ void cLegoRacer::LoadSounds()
 		}
 		else {
 			sFileName file(s_files[i]);
-			sInitSoundEffect desc(s_names[i], file, GetName());
+			sInitSoundEffect desc(RacerSoundNames[i], file, GetName());
 			sound->SfxAddSound(&desc, this, 0);
-			cSoundVoice* voice = sound->SfxGetSound(this, &s_names[i]);
+			cSoundVoice* voice = sound->SfxGetSound(this, &RacerSoundNames[i]);
 			m_Sounds[i] = voice;
 			float volume = 0.75f;
 			if (i != 0) {

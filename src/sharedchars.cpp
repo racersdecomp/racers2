@@ -141,7 +141,7 @@ cSkeleton* cActorFactory::NewSparky()
 cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_pBossMech) {
-		m_pBossMech = new cStaticChar(MechInit);
+		m_pBossMech = new cStaticChar(MechInitSkel);
 		m_pBossMech->GetControl().SetNoAutoDelete(1);
 		m_pBossMech->InitialiseObject();
 		cObjectControl& flags = m_pBossMech->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified

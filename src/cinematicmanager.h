@@ -7,7 +7,7 @@ class cCinematicCamera;
 class cCinematicSpline;
 
 // sCinematicShot::m_kind: the shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at
-// target (static / object / path). The values index g_cineUpdateTable (PS2 UpdateShot<Source><Target>; 0 is
+// target (static / object / path). The values index UpdateFuncs (PS2 UpdateShot<Source><Target>; 0 is
 // UpdateShotNULL); 7 (PathStatic) has no PC body and is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME
 enum eShotKind {
 	tShotNone = 0,
@@ -22,7 +22,7 @@ enum eShotKind {
 	tShotPathPath
 };
 
-// sCinematicShot::m_zoomMode: index into g_cineFovTable, named after the PS2 zoom methods; 0 is also "not chosen
+// sCinematicShot::m_zoomMode: index into ZoomFuncs, named after the PS2 zoom methods; 0 is also "not chosen
 // yet" (SetShotParameters then picks one by range). UNSURE-NAME
 enum eShotZoom {
 	tZoomNone = 0,
@@ -127,11 +127,14 @@ struct cCinematicOperator {
 	static const float MIN_ZOOM_FACTOR;
 	static const float MAX_ZOOM_FACTOR;
 	static const float ZOOM_FACTOR_RANGE;
-	// Statics no PC code uses (never defined here); their types come from their sizes.
+private:
+	// Private: only that access letter in the decorated names gives the original .bss order (rule D10, cineslot.cpp).
 	static const Vector WORLD_FORWARD_VECTOR;
 	static const Vector WORLD_RIGHT_VECTOR;
 	static const Vector WORLD_UP_VECTOR;
-	static cCinematicCamera* m_pNULLCam; // UNSURE-TYPE: pointee not recorded
+	static cCinematicCamera* m_pNULLCam;
+
+public:
 	static const float INV_INTERPOLATE_TIME; // unused: SetZoom uses a literal. UNSURE-TYPE
 	cCinematicOperator();
 	~cCinematicOperator(); // empty

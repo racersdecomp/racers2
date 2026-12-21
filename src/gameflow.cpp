@@ -149,7 +149,7 @@ const char* g_saveFileName = "GameSave";
 
 // The names of the front end sounds (0x561a40 - 0x561b2f): "SecSoundSelect" ...
 // GLOBAL: LEGORACERS2 0x561a40
-static String24 g_secSounds[10] = {
+static String24 SecSoundNames[10] = {
 	String24("SecSoundSelect"), String24("SecSoundCancel"), String24("SecSoundInvalid"),
 	String24("SecSoundLeftRight"), String24("SecSoundCheatActivated"), String24("SecSoundUpDown"),
 	String24("SecSoundRotate"), String24("SecSoundNewBrick"), String24("SecSoundDelete"),
@@ -165,7 +165,7 @@ const sPoint MemCardMessageBoxPos = sPoint(0.5f, 0.5f);
 unsigned int LoadSaveDataBuffer[0x277c];
 
 // GLOBAL: LEGORACERS2 0x56b950
-int pNVRResource;
+int pNVRResource = 0;
 
 // FUNCTION: LEGORACERS2 0x426f20
 cSecondaryManager::cSecondaryManager(sInitSecondaryManager* p_desc)
@@ -387,10 +387,10 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 		}
 		else {
 			sFileName file(g_frontEndSoundFiles[i]);
-			sInitSoundEffect desc(g_secSounds[i], file, Name, 0);
+			sInitSoundEffect desc(SecSoundNames[i], file, Name, 0);
 			desc.m_PlayWhenPaused = 1;
 			sound->SfxAddSound(&desc, this, 0);
-			pSounds[i] = sound->SfxGetSound(this, &g_secSounds[i]);
+			pSounds[i] = sound->SfxGetSound(this, &SecSoundNames[i]);
 		}
 	}
 }

@@ -52,32 +52,6 @@ cWorldRain::cWorldRain(sInitRain* p_desc, cCamera* p_owner)
 	m_pOwner = p_owner;
 }
 
-// The thunder sounds are shared by all rains (function-local statics of cWorldRain::VTable0x00 in
-// the original, built on first use in three groups).
-struct sThunderNames {
-	sThunderNames() : m_a("Thunder1"), m_b("Thunder2"), m_c("Thunder3") {}
-	String24 m_a, m_b, m_c;
-};
-
-struct sThunderFiles {
-	sThunderFiles()
-		: m_a("Game Data\\sounds\\common\\weather\\thund_02.vag"),
-		  m_b("Game Data\\sounds\\common\\weather\\thund_03.vag"),
-		  m_c("Game Data\\sounds\\common\\weather\\thund_04.vag")
-	{
-	}
-	sFileName m_a, m_b, m_c;
-};
-
-struct sThunderDescs {
-	sThunderDescs(sThunderNames& p_names, sThunderFiles& p_files)
-		: m_a(p_names.m_a, p_files.m_a, "NON C OBJECT"), m_b(p_names.m_b, p_files.m_b, "NON C OBJECT"),
-		  m_c(p_names.m_c, p_files.m_c, "NON C OBJECT")
-	{
-	}
-	sInitSoundEffect m_a, m_b, m_c;
-};
-
 // FUNCTION: LEGORACERS2 0x46b4d0
 void cWorldRain::Initialise()
 {
@@ -241,16 +215,16 @@ void cWorldRain::Initialise()
 	m_pFlash->SetVisibility(0);
 
 	// Thunder sounds: names, files and descriptions built once.
-	static sThunderNames s_names;
-	static sThunderFiles s_files;
-	static sThunderDescs s_descs(s_names, s_files);
+	static String24 Strings[3] = { "Thunder1", "Thunder2", "Thunder3" };
+	static sFileName Filenames[3] = { "Game Data\\sounds\\common\\weather\\thund_02.vag", "Game Data\\sounds\\common\\weather\\thund_03.vag",
+		"Game Data\\sounds\\common\\weather\\thund_04.vag" };
+	static sInitSoundEffect Thunder[3] = { sInitSoundEffect(Strings[0], Filenames[0], "NON C OBJECT"),
+		sInitSoundEffect(Strings[1], Filenames[1], "NON C OBJECT"), sInitSoundEffect(Strings[2], Filenames[2], "NON C OBJECT") };
 
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sInitSoundEffect* descs = &s_descs.m_a;
-	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
-		sound->SfxAddSound(&descs[i], this, 0);
-		cSoundVoice* voice = sound->SfxGetSound((cObject*) (void*) this, &names[i]);
+		sound->SfxAddSound(&Thunder[i], this, 0);
+		cSoundVoice* voice = sound->SfxGetSound((cObject*) (void*) this, &Strings[i]);
 		m_Sounds[i] = voice;
 		voice->SetFlags(0x100);
 	}
