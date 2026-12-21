@@ -813,12 +813,6 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	pLoadingScreensManager->Update(0);
 }
 
-// FUNCTION: LEGORACERS2 0x409180
-int cLegoUniqueBlocks::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // A 0x14-byte record with an empty out-of-line constructor; only that constructor is left (0x460680,
 // one of the original's identical empty functions). Declared here, not in gamemanager.h: an extra
 // struct type in that header flips scheduling ties in other units (0x4297d0, 0x446790).

@@ -156,16 +156,6 @@ void cObject::ShutDownObject()
 	}
 }
 
-// STAND-IN (op304): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cObjectControl::SetEditorSleepAll(int p_sleep)
-{
-	if (EditorSleepAll != p_sleep) {
-		EditorSleepAll = p_sleep;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4a3010
 void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
@@ -590,6 +580,16 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 int cLayerMask::IsLayerOn(unsigned char p_bit)
 {
 	return (Bits[p_bit >> 5] & (1 << (p_bit % 32))) != 0;
+}
+
+// STAND-IN (op304): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cObjectControl::SetEditorSleepAll(int p_sleep)
+{
+	if (EditorSleepAll != p_sleep) {
+		EditorSleepAll = p_sleep;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a60

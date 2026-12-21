@@ -50,7 +50,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void SaveConfigFile() {}                       // 0x04: save settings
 	virtual ~cApplication() {}                                 // 0x08
-	virtual float GetVersionNumber() const;        // 0x0c: 0x4ba130 (folded return-0.0f body)
+	// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+	virtual float GetVersionNumber() const { return 0.0f; } // 0x0c
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void DisplayStatus(const char* p_format, ...) const {} // 0x10 PS2 cApplication::DisplayStatus(char*,...) const
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -92,10 +93,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VisualiseCollisionShells() { return 0; }             // VTable0x6c: 0x6c
 	virtual int GetPhysicsFPS() const;                        // 0x70
-	// In-class: the original folds it with the inline cRegisterSea / cRegisterWaterSheet VTable0x08 (PS2 multidef
-	// GetVersionNum) at 0x49a730, apart from the out-of-line cCar / cSkeleton return 2 at 0x4c8150.
-	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
-	virtual int GetInputPhysicsTicks() const { return 2; }             // 0x74
+	virtual int GetInputPhysicsTicks() const;                 // 0x74
 	virtual float GetSecondsPerFrame() const;                      // 0x78
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsNTSCBuild() { return 0; }             // VTable0x7c: 0x7c
@@ -218,6 +216,14 @@ inline int cApplication::GetMaxcObjects() const
 inline int cApplication::GetPhysicsFPS() const
 {
 	return 60;
+}
+
+// Inline: the original folds it with the inline cRegisterSea / cRegisterWaterSheet VTable0x08 (PS2 multidef
+// GetVersionNum) at 0x49a730, apart from the out-of-line cCar / cSkeleton return 2 at 0x4c8150.
+// FUNCTION: LEGORACERS2 0x49a730 FOLDED
+inline int cApplication::GetInputPhysicsTicks() const
+{
+	return 2;
 }
 
 // FUNCTION: LEGORACERS2 0x49a740

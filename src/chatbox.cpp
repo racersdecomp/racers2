@@ -93,6 +93,17 @@ void cChatHandler::ClearEditLine()
 	m_Dirty = 1;
 }
 
+// STAND-IN (op304): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
+{
+	sChatLine* line = GetChatLine(0);
+	memcpy(line, p_msg, sizeof(sChatLine));
+	ScrollEmUp();
+	m_Dirty = p_arg;
+}
+
 // FUNCTION: LEGORACERS2 0x495080
 void cChatHandler::ClearLines()
 {
@@ -115,16 +126,6 @@ void cChatHandler::ScrollEmUp()
 
 	for (int i = 0; i < 0x18; i++) {
 		m_Lines[m_Current + 1].m_Text[i] = 0;
-	}
-}
-
-// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cPacketTracker::Shutdown()
-{
-	for (int i = 0; i < 0x80; i++) {
-		m_Used[i] = 0;
 	}
 }
 
@@ -223,17 +224,6 @@ void cChatHandler::Update()
 	}
 }
 
-// STAND-IN (op304): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
-{
-	sChatLine* line = GetChatLine(0);
-	memcpy(line, p_msg, sizeof(sChatLine));
-	ScrollEmUp();
-	m_Dirty = p_arg;
-}
-
 // FUNCTION: LEGORACERS2 0x495360
 int* cPacketTracker::GetTracker()
 {
@@ -257,5 +247,15 @@ void cPacketTracker::UpdateTrackers()
 				m_Used[i] = 0;
 			}
 		}
+	}
+}
+
+// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cPacketTracker::Shutdown()
+{
+	for (int i = 0; i < 0x80; i++) {
+		m_Used[i] = 0;
 	}
 }

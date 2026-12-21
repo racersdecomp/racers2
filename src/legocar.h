@@ -119,7 +119,8 @@ public:
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // slot 15: 0x444a00, collision callback
 	virtual void ZeroKineticEnergy();                   // slot 19: 0x4449a0
 	void RequestKillMotion(float p_value);   // 0x4449e0
-	int GetObjectSize(); // 0x440950
+	// FUNCTION: LEGORACERS2 0x440950
+	int GetObjectSize() { return sizeof(*this); }
 
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // slot 1: 0x4436e0
 	void ShutDownObject(); // slot 7: 0x4425a0
