@@ -90,16 +90,6 @@ cObject::~cObject()
 	cObjectList::GetpObjList()->RemoveObjectFromList(this);
 }
 
-// STAND-IN, size fitted: PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
-void cObjectControl::SetEditorSleepAll(int p_sleep)
-{
-	volatile int fill;
-
-	fill++; fill++;
-}
-
 // FUNCTION: LEGORACERS2 0x4a2f10
 void cObject::InitialiseObject()
 {
@@ -151,6 +141,16 @@ void cObject::ShutDownObject()
 			cCollisionSystem::Delete(handle);
 		}
 	}
+}
+
+// STAND-IN, size fitted: PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cObjectControl::SetEditorSleepAll(int p_sleep)
+{
+	volatile int fill;
+
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3010
@@ -586,21 +586,15 @@ int cLayerMask::IsLayerOn(unsigned char p_bit)
 }
 
 // STAND-IN, size fitted: PS2 cObjectList::SetLayerSleep is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (128 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
 {
 	volatile int fill;
 
-	rand(); rand(); rand();
-	fill++;
-
-	for (int i = 0; i < NumOfWorldObjects; i++) {
-		cObjectControl& control = ppMainpObjectList[i]->GetControl();
-		if (control.LayerNumber == p_layer) {
-			control.EditorSleepAll = p_sleep;
-		}
-	}
+	rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a60

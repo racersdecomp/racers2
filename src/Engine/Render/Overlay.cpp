@@ -137,12 +137,6 @@ void cOverlay::SetColour(const cBGRA& p_color)
 	Desc.Colour = p_color;
 }
 
-// FUNCTION: LEGORACERS2 0x4b3050
-void cOverlay::SetAlpha(unsigned char p_alpha)
-{
-	Desc.Colour.Alpha = p_alpha;
-}
-
 // STAND-IN, size fitted: PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (112 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
@@ -155,6 +149,12 @@ void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
 
 	p_min = Desc.ClipWindow[0];
 	p_max = Desc.ClipWindow[1];
+}
+
+// FUNCTION: LEGORACERS2 0x4b3050
+void cOverlay::SetAlpha(unsigned char p_alpha)
+{
+	Desc.Colour.Alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060

@@ -1,3 +1,6 @@
+// UNIT-COUNT-PAD: 5 symbols; the file-context tie (G10) of ProduceShadowInfo 0x4c5bb0 (tools/header_pads.tsv).
+extern int g_tempShadowsPad0, g_tempShadowsPad1, g_tempShadowsPad2, g_tempShadowsPad3, g_tempShadowsPad4;
+
 #include "Engine/Core/Speed Conversion.h"
 #include "Engine/Render/Models.h"
 

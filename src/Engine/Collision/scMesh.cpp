@@ -10,15 +10,15 @@
 extern "C" int __cdecl rand(void); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (112 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 Vector scMesh::GetPmin() const
 {
 	volatile int fill;
 
 	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++;
 
 	for (;;) {
 		fill++;

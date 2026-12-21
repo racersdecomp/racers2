@@ -296,23 +296,12 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	m_pBody->pRenderObject->pModel->pShadowFaceInfo->Visible = shadowFlag;
 	m_pHead->m_FadeValue = speed;
 	m_pBody->m_FadeValue = speed;
-	cRenderObject* model = m_pHead->pRenderObject;
-	model->MaterialIndex = (short) m_ForcedMaterial;
-	model->UpdateMaterialFlag();
+	m_pHead->pRenderObject->SetForcedMaterial(m_ForcedMaterial);
 	m_pHead->pRenderObject->SetForcedTexture(m_ForcedTexture);
-	m_pHead->pRenderObject->Flags |= 0x20;
-	cRenderObject* instance = m_pBody->pRenderObject;
-	int id = (short) m_ForcedMaterial;
-	instance->MaterialIndex = id;
-	if (id == -1 && instance->TextureBlend.Effect == -1) {
-		instance->Flags &= ~0x10;
-	}
-	else {
-		instance->Flags |= 0x10;
-	}
-
+	m_pHead->pRenderObject->SetOverrideType(1);
+	m_pBody->pRenderObject->SetForcedMaterial(m_ForcedMaterial);
 	m_pBody->pRenderObject->SetForcedTexture(m_ForcedTexture);
-	m_pBody->pRenderObject->Flags |= 0x20;
+	m_pBody->pRenderObject->SetOverrideType(1);
 	UpdateShield();
 	if (active != 0) {
 		m_pHead->m_RenderInAllCameras = 1;

@@ -40,12 +40,15 @@ void cLegoBrickObject::PositionThisBrick(const Vector* p_pos)
 	SetPosition(*p_pos);
 }
 
+void ForceGameObjectLinking(); // for the stand-ins
+
 // STAND-IN, size fitted: PS2 cLegoBrickObject::ChangeBrickProperties is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cLegoBrickObject::ChangeBrickProperties(char*)
 {
 	volatile int fill;
 
-	fill++; fill++;
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++;
 }

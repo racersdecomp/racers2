@@ -212,18 +212,6 @@ void cController::AddNewData(const cControlData* p_state, unsigned int p_from, u
 	}
 }
 
-// STAND-IN, size fitted: PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cController::WrapBuffer()
-{
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand(); rand(); rand(); rand();
-
-	m_HighInputFrame &= 0x3fff;
-	ValidForSaving = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4b7f60
 cController* cControlInterface::GetController(cObject* p_owner, int p_device, int p_create, int p_record)
 {
@@ -245,6 +233,18 @@ cController* cControlInterface::GetController(cObject* p_owner, int p_device, in
 	m_Records[m_numRecords] = new cController(p_record);
 	m_Records[m_numRecords]->AssignObject(p_owner, p_device, 0);
 	return m_Records[m_numRecords++];
+}
+
+// STAND-IN, size fitted: PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cController::WrapBuffer()
+{
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+
+	m_HighInputFrame &= 0x3fff;
+	ValidForSaving = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010

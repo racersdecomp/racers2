@@ -492,13 +492,13 @@ cRegisterWorldProperties gRegisterWorldProperties;
 cObjectFactory* g_unk0x549bc0 = &gRegisterWorldProperties;
 
 // STAND-IN, size fitted: PS2 cAtomPhysics::eGetSurfaceIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (64 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cAtomPhysics::eGetSurfaceIndex()
 {
 	volatile int fill;
 
-	rand(); rand();
+	rand(); rand(); rand();
 	fill++; fill++; fill++; fill++;
 
 	return 0;

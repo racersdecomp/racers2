@@ -47,7 +47,12 @@ for t, i, j, x, y in difflib.SequenceMatcher(None, pop, new, autojunk=False).get
     else:
         free += range(i, j)
 for i in free:
-    j = next(j for j, v in enumerate(new) if v == pop[i] and not used[j])
+    j = next((j for j, v in enumerate(new) if v == pop[i] and not used[j]), None)
+    if j is None:       # the live function itself changed (op322): same name and object, new size or relocation count
+        j = next((j for j, v in enumerate(new) if v[:2] == pop[i][:2] and not used[j]), None)
+        if j is None:
+            sys.exit('live item gone: %s %s' % pop[i][:2])
+        print('key', pop[i][2], '->', new[j][2], pop[i][0][:60])
     mp[i], used[j] = j, True
     print('moved', pop[i][0][:60], i, '->', j)
 end = {}
@@ -59,7 +64,7 @@ N, G, C = map(int, L[0].split())
 key = L[1].split()
 nk = [None] * N
 for i in range(N):
-    nk[mp[i]] = key[i]
+    nk[mp[i]] = str(new[mp[i]][2])
 L[1] = ' '.join(nk)
 for g in range(2, 2 + G):
     v = L[g].split()

@@ -1544,18 +1544,24 @@ int cCarBuilderManager::GetState(int& p_out)
 }
 
 // STAND-IN, size fitted: PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (224 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (432 bytes, 13 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
-int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
+int cCarBuilderManager::GetCarBuilderWorldDir(int, char*)
 {
 	volatile int fill;
 
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking();
 	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++;
 
 	return 0;
 }

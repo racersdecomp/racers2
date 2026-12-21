@@ -227,7 +227,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 
 
 ### layout / frame / statics  (9)
-- `deadfit/deadfit.py` - the discarded functions as a constraint problem on top of `icfsurv.py`: model, solver (`solve.c`), evidence checks of the live population. `deadfit/land.py` writes a fit into src/, `popcmp.py` compares its population with the built objects, `remodel.py` corrects the model from a link. - notes: workers/op317.md, op318.md, op320.md; layout_rules.md [DF-13 ff.]
+- `deadfit/deadfit.py` - the discarded functions as a constraint problem on top of `icfsurv.py`: model, solver (`solve.c`), evidence checks of the live population. `deadfit/land.py` writes a fit into src/, `deadfit/reland.py` moves a landed fit to another one, `popcmp.py` compares its population with the built objects, `remodel.py` corrects the model from a link. - notes: workers/op317.md, op318.md, op320.md; layout_rules.md [DF-13 ff.]
 - `foldpins.py` - pin identical-code fold groups to a stable alias name (`--write`); `--check` (precheck "foldpins") fails on a pin whose symbol is gone or moved.
 - `foldsyms.py` - annotate ICF-folded library bodies from the link's PDB.
 - `framescan.py` - list non-exact functions whose stack FRAME differs from the original's.

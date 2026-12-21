@@ -202,15 +202,14 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 extern "C" int __cdecl rand(void); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cCollisionSystem::IsUpToDate is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (80 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCollisionSystem::IsUpToDate(cCollisionShell*)
 {
 	volatile int fill;
 
-	rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++;
+	rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++;
 }
 
 // STAND-IN, size fitted: PS2 ciCollisionSystem::VisualiseInternal is dead-stripped there and uncalled here, so /OPT:REF discards it.

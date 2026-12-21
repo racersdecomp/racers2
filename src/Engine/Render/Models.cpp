@@ -194,11 +194,11 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		for (; mesh < end; mesh++) {
 			mesh->SetNoClipping(!visible);
 
-			if (!p_obj.Bit4) {
+			if (!p_obj.RenderProperties) {
 				gpRenderer->ProcessAndRenderGeometry(*mesh);
 			}
 			else {
-				if (p_obj.Bit5 == 1) {
+				if (p_obj.OverrideType == 1) {
 					gpRenderer->ProcessAndRenderGeometry(*mesh);
 				}
 
@@ -1294,12 +1294,12 @@ void cModel::FindSupportVertex(const Vector& p_dir, Vector& p_out) const
 }
 
 // STAND-IN, size fitted: PS2 cRenderGroup::FindSupportVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cRenderGroup::FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const
 {
 	volatile int fill;
 
-	rand();
-	fill++; fill++; fill++;
+	rand(); rand();
+	fill++; fill++;
 }
