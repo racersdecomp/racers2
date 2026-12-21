@@ -26,10 +26,10 @@
 #include "vizshapes.h"
 #include "profile.h"
 
-// match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations move 2 of 2 guards of this unit to the original
+// match-only GUARD-PAD (rules D35, D37): 10 unused class-static declarations move 2 of 2 guards of this unit to the original
 // .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
 struct sGuardPad {
-	static int s_pad00, s_pad01;
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09;
 };
 
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's TWOPI (compiler-generated).

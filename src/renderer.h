@@ -66,7 +66,7 @@ class cRenderObject;
 class cVertexBuffer;
 struct Vector;
 class Matrix;
-struct Quaternion;
+class Quaternion;
 struct cRenderGroup;
 struct cRenderLink;
 class cTerrainList;

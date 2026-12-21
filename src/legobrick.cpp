@@ -24,11 +24,14 @@
 #include "aicontroller.h"
 #include "debug.h"
 
-// match-only GUARD-PAD (rules D35, D37): 13 unused class-static declarations move 2 of 3 guards of this unit to the original
+// match-only GUARD-PAD (rules D35, D37): 49 unused class-static declarations move the unit's size and 1 of 3 guards of this unit to the original
 // .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
 struct sGuardPad {
 	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
-		s_pad10, s_pad11, s_pad12;
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18, s_pad19,
+		s_pad20, s_pad21, s_pad22, s_pad23, s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29,
+		s_pad30, s_pad31, s_pad32, s_pad33, s_pad34, s_pad35, s_pad36, s_pad37, s_pad38, s_pad39,
+		s_pad40, s_pad41, s_pad42, s_pad43, s_pad44, s_pad45, s_pad46, s_pad47, s_pad48;
 };
 
 
@@ -491,7 +494,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		if (m_LooseTime < cDetachedBricksManager::m_SleepTime && !fading) {
 			goto check;
 		}
-		if (m_LooseTime < cDetachedBricksManager::m_SleepTime && fading) {
+		else if (m_LooseTime < cDetachedBricksManager::m_SleepTime && fading) {
 			m_LooseTime = cDetachedBricksManager::m_SleepTime;
 		}
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
@@ -516,10 +519,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			((cMobilePhysics*) cObject::pPhysicsObject)->DelayedWakeup = 0;
 			cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		}
-		goto end;
 	}
-
-	{
+	else {
 		// on the car, or coming back to it
 		if ((state & 8) != 0) {
 			return 1;
@@ -616,7 +617,6 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		SetRot(rot);
 		gTheGameManager.pEffectsManager->m_pFXSparkles->StartSparkle(pos);
 	}
-end:
 	return 1;
 }
 
@@ -657,9 +657,9 @@ Vector* cLegoCarBrick::GetInitPosition() const
 }
 
 // FUNCTION: LEGORACERS2 0x440070
-Quaternion* cLegoCarBrick::GetInitOrientation() const
+const Quaternion& cLegoCarBrick::GetInitOrientation() const
 {
-	static Quaternion BrickRots[4] = {
+	static const Quaternion R[4] = { // PS2 name; const there (.rodata R$2640)
 		Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		Quaternion(Vector(0.0f, 0.70711f, 0.0f), 0.70711f),
 		Quaternion(Vector(0.0f, 1.0f, 0.0f), 0.0f),
@@ -667,12 +667,12 @@ Quaternion* cLegoCarBrick::GetInitOrientation() const
 	};
 	int index = m_pInitPosition->UniqueRotation;
 	if (index < 0 || index >= 4) {
-		return &BrickRots[0];
+		return R[0];
 	}
-	return &BrickRots[index];
+	return R[index];
 }
 
-// 0x4401d0 is the empty destructor registered for BrickRots of 0x440070 (compiler-generated).
+// 0x4401d0 is the empty destructor registered for R of 0x440070 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x4401e0
 int cLegoCarBrick::UpdatePhysics()

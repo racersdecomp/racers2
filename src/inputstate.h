@@ -18,7 +18,8 @@
 // UpdateObject: those callers now carry their real inline sites (cControlData accessors, sDpnPlayer ring members,
 // checkpoint progress accessors + cLegoRacer countdown), so the dead-debug pad inp3 added to this body is gone
 // (acc1 2026-12-10: all three hold without it).
-struct cControlData {
+class cControlData {
+public:
 	cControlData() { ClearData(); }
 	// No user-declared dtor (inp3 NEG: `~cControlData() {}` adds a site per record and flips 0x497300 / 0x4c8030 /
 	// 0x408850 / 0x42b220 / 0x4f4600 to calls; ReadController's static NullData stays at 100 without it).
