@@ -33,7 +33,7 @@ int gExitCluster;
 int gNumInvisibleGrids;
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67ba68
-int Occluded;
+static int Occluded;
 // GLOBAL: LEGORACERS2 0x67ba70
 float gMaxGridHeight;
 // GLOBAL: LEGORACERS2 0x67bae0

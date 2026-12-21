@@ -17,10 +17,10 @@ cCollisionObject* Statics[0x80];
 const Vector* pRayDir;
 
 // GLOBAL: LEGORACERS2 0x6fd7c0
-int Occluded;
+static int Occluded;
 
 // GLOBAL: LEGORACERS2 0x6fdfc4
-const Vector* pRayPos;
+static const Vector* pRayPos;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
 cCollisionInfo* pCollInfo;
