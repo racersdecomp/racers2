@@ -161,7 +161,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `ship.sh` - shell entry point to `ship.py`.
 - `shipwatch.py` - ship sidecar + auto-retry for the merge queue, unattended.
 - `shipwatch.sh` - shell entry point to `shipwatch.py`.
-- `speclint.py` - lint for the clean-room spec set (`docs/spec/`).
+- `speclint.py` - lint for the clean-room spec set (maintained outside this repository; `precheck` skips its check when `docs/spec/` is absent).
 - `triage.py` - deterministic diff triage for the matching work; `triage.sh` is its shell entry (`0xADDR | --json | --similar-fixes | --all`).
 - `triage.sh` - shell entry point to `triage.py`.
 
