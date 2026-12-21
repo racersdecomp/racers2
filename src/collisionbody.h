@@ -15,7 +15,7 @@ struct cCollisionInfo;
 struct scSphere;
 class scPhysics;
 class cTerrain2;
-struct Quaternion;
+class Quaternion;
 class Matrix;
 
 // Oriented box: centre, axes, half extents.
