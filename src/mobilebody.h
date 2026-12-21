@@ -153,8 +153,8 @@ public:
 	// cCollisionPhysics::MoveEmbeddedMobiles: the original loads both masses on the x87 stack (fld / fstp) for the
 	// by-value float arguments, the form of an inline float return; derived classes read m_mass directly. [0x4fc580]
 	float GetMass() const { return Mass; }
-	Vector* FUN_inline_GetPos() { return !pParentPhys ? &Pos : (Vector*) &GetAttachedPos(); }
-	Quaternion* FUN_inline_GetRot() { return !pParentPhys ? &Rot : (Quaternion*) &GetAttachedQ(); }
+	Vector* FUN_inline_GetPos() { return cMobilePhysics::GetPos(); }
+	Quaternion* FUN_inline_GetRot() { return cMobilePhysics::GetRot(); }
 
 	Vector OldPosition;                    // 0x5c position stored by VTable0x40
 	Quaternion OldOrientation;                    // 0x68 rotation stored by VTable0x40
