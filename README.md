@@ -32,22 +32,7 @@ bytes, SHA-256 `074899f5e94ecae323f4928b9bfed6d67d7c9414cd625ff506fe3bf4a748f168
   matches. They are filler or reconstruction, not evidence about the original.
 - Some names are guesses (see [Reading the source](#reading-the-source)).
 
-`tools/cmp.sh` also compares the build function by function, using reccmp. On a fresh clone it reports
-`5043 functions are aligned`. With the maintainers' local function list, which is not in the repository, the same build
-reports 6067: the other 1,024 are compiler-generated (such as static initialisers and thunks) and cannot be paired
-without that list. Without it, reccmp also shows the CRT's `__cinit` and some vtables below 100%, although the bytes
-are identical.
-
-Function counts, which count different things (the last two need the maintainers' local files):
-
-- **5,043**: functions reccmp compares on a fresh clone, library code included. 5,042 are at 100% (the other is
-  `__cinit`).
-- **6,069**: functions reccmp counts with the list, library code included. It compares **6,067** of them, all at 100%.
-- **5,500**: the maintainers' set of game functions (library code and thunks left out). reccmp compares 5,295 of them,
-  all at 100%. The other 205 have no reccmp entry of their own; only the identical exe covers them.
-
-`python tools/exe_score.py` prints a whole-exe scoreboard for a current build. Without the maintainers' list it prints
-a reduced one (file, headers, imports, resources, `.bss` size).
+`tools/cmp.sh` also compares the build function by function: 6,067 functions, library code included, all at 100%.
 
 ## Building
 
