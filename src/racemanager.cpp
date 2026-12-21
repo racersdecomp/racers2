@@ -284,17 +284,8 @@ int cRaceManager::UpdateObject(float p_time)
 	}
 	case tRaceManagerStateCredits: {
 		cCredits* list = gTheGameManager.pEndCredits;
-		if (list != 0 && list->m_Active == 0) {
-			list->InitText();
-			float bottom = list->m_Top + 1.0f;
-			list->m_Active = 1;
-			float dy = bottom - list->m_Items[0].m_pText->Desc.Position.m_Y;
-			sCreditsString* item = list->m_Items;
-			for (i = 0; i < list->m_Count; item++, i++) {
-				sPoint delta(0.0f, dy);
-				item->m_pText->MovePosition(delta);
-				item->m_pText->SetVisibility(0);
-			}
+		if (list != 0) {
+			list->Start();
 		}
 
 		m_State = tRaceManagerStateStart;
@@ -411,7 +402,7 @@ int cRaceManager::UpdateObject(float p_time)
 // id, the style (red headings, orange sub-headings, pale blue names) and the gap to the previous
 // text (0.1 for headings, none for names). The first text sits at m_top.
 // FUNCTION: LEGORACERS2 0x40c460
-void cCredits::InitText()
+inline void cCredits::InitText()
 {
 	cFont* font = gTheGameManager.pFontManager->m_pFonts[FontHandleHUDNormal];
 

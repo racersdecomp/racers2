@@ -38,6 +38,25 @@ public:
 	}
 
 	void Stop(); // free the texts
+
+	// A member of its own: the original calls InitText here, and c2 refuses to expand that inline only below another
+	// inline (no PS2 symbol). UNSURE-NAME
+	void Start() // create the texts and move them below the window
+	{
+		if (m_Active == 0) {
+			InitText();
+			float bottom = m_Top + 1.0f;
+			m_Active = 1;
+			float dy = bottom - m_Items[0].m_pText->Desc.Position.m_Y;
+			sCreditsString* item = m_Items;
+			for (int i = 0; i < m_Count; item++, i++) {
+				sPoint delta(0.0f, dy);
+				item->m_pText->MovePosition(delta);
+				item->m_pText->SetVisibility(0);
+			}
+		}
+	}
+
 	void InitText(); // credits: create the texts (racemanager.cpp)
 
 	int m_Count;                 // 0x00
