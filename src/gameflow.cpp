@@ -1,4 +1,3 @@
-#include "speedconv.h"
 #include "displayoptions.h"
 #include "renderer.h"
 #include "window.h"
@@ -43,7 +42,7 @@
 #include "localisation.h"
 #include "gfmenuc.h"
 #include "gamemanager.h"
-
+#include "speedconv.h"
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { gTheGameManager.pNetControl->IQuiteEnjoyedThatSoLetsDoItAgain(); }
 inline void LetsGoNextRaceDriverTypePeople() { gTheGameManager.pNetControl->LetsGoNextRaceDriverTypePeople(); }
