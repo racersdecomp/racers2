@@ -2,7 +2,6 @@
 #include "displayoptions.h"
 #include "renderer.h"
 #include "window.h"
-#include "skeleton.h"
 #include "frontend.h"
 #include "unk53648c.h"
 #include "attractmode.h"
