@@ -53,7 +53,7 @@ void cBone::CalcBonePos()
 	}
 	else {
 		pos += m_pOwner->m_RootBoneOffset;
-		matrix = *(m_pOwner->GetRot());
+		matrix = *(m_pOwner->GetQuaternion());
 		pos *= matrix;
 	}
 	m_WorldPos = pos;

@@ -190,8 +190,8 @@ void cLegoMiniFig::InitialiseObject()
 	ResetForcedMaterial();
 	m_pBody->GetControl().SetAIData(tAIDataWalker);
 	m_pBody->m_pMiniFig = this;
-	m_pBody->SetPos(m_StartPos);
-	m_pBody->SetRot(m_StartRot);
+	m_pBody->SetPosition(m_StartPos);
+	m_pBody->SetOrientation(m_StartRot);
 	m_pBody->InitialiseWalkingValues(m_pRacer, 0);
 	m_pHead->InitialiseObject();
 	m_pHead->GetControl().SetAIData(tAIDataIgnored);
@@ -461,7 +461,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 		PositionFigHead();
 	}
 	else {
-		m_pBody->SetPos(p_pos);
+		m_pBody->SetPosition(p_pos);
 		PositionFigHead();
 	}
 }
@@ -483,8 +483,8 @@ void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 	}
 
 	pos += *p_pos;
-	m_pBody->SetPos(pos);
-	m_pBody->SetRot(rot);
+	m_pBody->SetPosition(pos);
+	m_pBody->SetOrientation(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f920
@@ -493,8 +493,8 @@ void cLegoMiniFig::PositionFigHead()
 	Vector pos;
 	Quaternion rot;
 	m_pBody->GetHeadPosAndOrient(pos, rot);
-	m_pHead->SetPos(pos);
-	m_pHead->SetRot(rot);
+	m_pHead->SetPosition(pos);
+	m_pHead->SetOrientation(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f960
@@ -666,7 +666,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
-	m_pBody->SetPos(Vector(0.0f, 0.0f, 0.0f));
+	m_pBody->SetPosition(Vector(0.0f, 0.0f, 0.0f));
 	PositionFigHead();
 	m_unk0x148 = 0;
 	m_pQueuedBuilderAnim = 0;
@@ -792,7 +792,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.x = 0.0f;
 	pos.y = 0.0f;
 	pos.z = 0.0f;
-	m_pBody->SetPos(pos);
+	m_pBody->SetPosition(pos);
 	PositionFigHead();
 	cCollisionSystem::DisableCollisions(m_pBody->GetCollisionObject());
 }
@@ -804,7 +804,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 	FUN_inline_SecondaryManager()->pCarBuilder->GetDriverPos(driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.z -= 0.1f;
-	m_pBody->SetPos(driverPos);
+	m_pBody->SetPosition(driverPos);
 	PositionFigHead();
 }
 
@@ -824,7 +824,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_TurnAmount = 0;
 	Vector pos = *m_pRacer->GetPosition();
 	pos.y += 1.0f;
-	m_pBody->SetPos(pos);
+	m_pBody->SetPosition(pos);
 	Quaternion rot = *m_pRacer->GetOrientation();
 	Matrix matrix;
 	matrix = rot;
@@ -1268,7 +1268,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		}
 
 		Vector point = contact->m_RelPos;
-		Vector* pos = mine->GetPos();
+		Vector* pos = mine->GetPosition();
 		point.x = point.x + pos->x;
 		point.y = point.y + pos->y;
 		point.z = point.z + pos->z;
@@ -1283,7 +1283,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 			}
 
 			if (contact->m_RelPos.y < -0.4f) {
-				Vector contactPos = *contact->m_pMobileA->GetPos();
+				Vector contactPos = *contact->m_pMobileA->GetPosition();
 				cLegoMiniFig* owner = m_pMiniFig;
 				contactPos.x += contact->m_RelPos.x;
 				contactPos.y += contact->m_RelPos.y;

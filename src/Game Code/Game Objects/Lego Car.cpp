@@ -328,8 +328,8 @@ void cLegoCar::InitialiseObject()
 	// Named locals, not argument temporaries: that sets the frame size.
 	Vector origin(0.0f, 0.0f, 0.0f);
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	SetPos(origin);
-	SetRot(rot);
+	SetPosition(origin);
+	SetOrientation(rot);
 	FUN_inline_MobileBody()->PhysicsGroup = m_pRacer->m_PhysicsGroup; // through the body accessor, so that m_racer is reloaded
 	m_pWheelData = gpRaceData->RacerData[m_pRacer->m_RacerID].pWheelData;
 	m_EngineTime = 0.3f;
@@ -872,7 +872,7 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 void cLegoCar::SpeedBoost(float p_boost)
 {
 	p_boost = (g_unk0x531584 * p_boost) * Mass;
-	Matrix mat = *GetMatrix();
+	Matrix mat = *GetRotationMat();
 	Vector dir;
 	dir.x = mat.Get(2);
 	dir.y = mat.Get(5);
@@ -884,8 +884,8 @@ void cLegoCar::SpeedBoost(float p_boost)
 // FUNCTION: LEGORACERS2 0x443830
 void cLegoCar::GetBackWheelPos(Vector* p_out)
 {
-	*p_out = *m_Wheels[2]->GetPos();
-	Vector* wheelPos = m_Wheels[3]->GetPos();
+	*p_out = *m_Wheels[2]->GetPosition();
+	Vector* wheelPos = m_Wheels[3]->GetPosition();
 	p_out->x = wheelPos->x + p_out->x;
 	p_out->y = wheelPos->y + p_out->y;
 	p_out->z = wheelPos->z + p_out->z;
@@ -913,10 +913,10 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 	GetBackWheelOffset(&offset);
 	rotMat = p_rot;
 	offset *= rotMat;
-	bodyMat = *(GetRot());
+	bodyMat = *(GetQuaternion());
 	offset *= bodyMat;
 	GetBackWheelPos(&mid);
-	mid -= *GetPos();
+	mid -= *GetPosition();
 	mid -= offset;
 	p_out += mid;
 }
@@ -1005,11 +1005,11 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		}
 	}
 	m_WheelsOnGround = count;
-	Matrix* m = GetMatrix();
+	Matrix* m = GetRotationMat();
 	Vector fwd;
 	m->Column(2, fwd);
 	Quaternion target(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	Quaternion rot = *GetRot();
+	Quaternion rot = *GetQuaternion();
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = Vel;
@@ -1060,7 +1060,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			up = params->m_MagnaTrack.m_Up;
 		}
 		else if (gpRaceData->m_pBaseTerrain != 0) {
-			Vector pos = *GetPos();
+			Vector pos = *GetPosition();
 			Vector hit;
 			Vector scratch;
 			// Called on the terrain directly: the object is loaded before the arguments.
@@ -1093,7 +1093,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
-	SetRot(rot);
+	SetOrientation(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x444280
@@ -1180,8 +1180,8 @@ void cLegoCar::EnableCar()
 		thisWheel->GetControl().SetUpdateSleep(0);
 		cCollisionSystem::EnableCollisions(thisWheel->pCollObject);
 	}
-	SetRot(*m_pRacer->GetOrientation());
-	SetPos(*m_pRacer->GetPosition());
+	SetOrientation(*m_pRacer->GetOrientation());
+	SetPosition(*m_pRacer->GetPosition());
 	RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 }
 
@@ -1378,7 +1378,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	if (m_pRacer->m_ShieldTexture != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_pRacer->TriggerShield(5.0f);
 	}
-	p_info->m_Objects[0]->GetPos();
+	p_info->m_Objects[0]->GetPosition();
 	other->GetSurfaceProps(); // Rigid Physics.cpp
 	if ((gTheGameManager.GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && gTheGameManager.GetGameState() != tGSFoyer && m_HitCooldown == 0.0f) {
 		Vector normal = p_info->m_Normal;

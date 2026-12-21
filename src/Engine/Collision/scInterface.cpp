@@ -8,7 +8,7 @@
 
 // Reverses a contact: the contact point moves along the normal by the penetration depth, both
 // normals are negated, the two bodies are swapped, and the offset between the bodies' positions
-// (p_offset, or computed from the bodies' GetPos, slot 0x14) is added to the point.
+// (p_offset, or computed from the bodies' GetPosition, slot 0x14) is added to the point.
 
 
 // GLOBAL: LEGORACERS2 0x679e30
@@ -80,8 +80,8 @@ void cCollisionInfo::SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysi
 {
 	Vector offset;
 	if (!p_offset) {
-		offset = *p_a->GetPos();
-		const Vector* pb = p_b->GetPos();
+		offset = *p_a->GetPosition();
+		const Vector* pb = p_b->GetPosition();
 		offset.x = offset.x - pb->x;
 		offset.y = offset.y - pb->y;
 		offset.z = offset.z - pb->z;

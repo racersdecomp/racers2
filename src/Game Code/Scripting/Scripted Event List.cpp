@@ -229,8 +229,8 @@ int cEventList::ProcessStateActive(float p_time)
 				}
 
 				cGeneralMobile* node = m_pRacer->GetCurrentMobile();
-				node->SetPos(m_pFigPosition->m_Pos);
-				node->SetRot(m_pFigPosition->m_Rot);
+				node->SetPosition(m_pFigPosition->m_Pos);
+				node->SetOrientation(m_pFigPosition->m_Rot);
 				node->GetControl().SetPhysicsSleep(1);
 			}
 

@@ -130,7 +130,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = body->GetPhysicsGroup();
 	}
 
-	body->pCollObject->Update(*body->GetPos(), *body->GetMatrix(), handle);
+	body->pCollObject->Update(*body->GetPosition(), *body->GetRotationMat(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -181,10 +181,10 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 				b = a;
 				a = (cMobilePhysics*) contacts->m_Objects[0];
 			}
-			contacts->m_PointB = *a->GetPos();
+			contacts->m_PointB = *a->GetPosition();
 			// Three separate stages as in the original (the plain statements were forwarded into one
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
-			contacts->m_PointB -= *b->GetPos();
+			contacts->m_PointB -= *b->GetPosition();
 			contacts->m_PointB += contacts->m_PointA;
 			contacts->m_PointB.AddScaled(contacts->m_Normal, contacts->m_Depth);
 		}

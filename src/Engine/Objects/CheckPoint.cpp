@@ -312,7 +312,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				racer->NearestCPDist = sqrtf(bestDist);
 				Vector& dir = racer->NearestCPDir; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				dir = m_CheckPoints[best - 1]->m_Gate.m_Centre;
-				Vector* pos = racer->pObject->GetPos();
+				Vector* pos = racer->pObject->GetPosition();
 				dir.x -= pos->x;
 				dir.y -= pos->y;
 				dir.z -= pos->z;
@@ -375,7 +375,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 	cCheckPointObjectInfo* r = m_Racers;
 	for (int k = 0; k < m_RacerCount; k++, r++) {
 		if (r->pObject) {
-			r->ObjWorldPos = *r->pObject->GetPos();
+			r->ObjWorldPos = *r->pObject->GetPosition();
 		}
 	}
 
@@ -545,13 +545,13 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 		for (int i = 1; i <= m_Count; i++) {
 			cCheckPoint* cp = m_CheckPoints[i - 1];
-			Vector from = *cp->cObject::pPhysicsObject->GetPos();
+			Vector from = *cp->cObject::pPhysicsObject->GetPosition();
 			from += Vector(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_Next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_Count) {
-					Vector to = *m_CheckPoints[*next - 1]->cObject::pPhysicsObject->GetPos();
+					Vector to = *m_CheckPoints[*next - 1]->cObject::pPhysicsObject->GetPosition();
 					to += Vector(0.0f, 3.0f, 0.0f);
 
 					Vector a = from;

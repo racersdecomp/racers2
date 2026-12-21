@@ -642,9 +642,9 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			if (list->m_count > 0) {
 				do {
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
-					Vector* ilp = object->pPhysicsObject->GetPos();
+					Vector* ilp = object->pPhysicsObject->GetPosition();
 					ox = *ilp;
-					objectMatrix = *object->pPhysicsObject->GetMatrix();
+					objectMatrix = *object->pPhysicsObject->GetRotationMat();
 					pShadowRenderGroup->NumFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
@@ -688,8 +688,8 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 					}
 
 					if ((unsigned short) pShadowRenderGroup->NumFaces > 0) {
-						Vector* objectPos = object->pPhysicsObject->GetPos();
-						Matrix* objectMat = object->pPhysicsObject->GetMatrix();
+						Vector* objectPos = object->pPhysicsObject->GetPosition();
+						Matrix* objectMat = object->pPhysicsObject->GetRotationMat();
 						SetWorldMatrix(objectMat, objectPos);
 						ProcessAndRenderGeometry(*pShadowRenderGroup);
 					}

@@ -210,14 +210,14 @@ void cWeaponBloodhound::UseWeapon()
 	m_NewTextures = 0;
 	cGeneralMobile* kart = (cGeneralMobile*) m_pOwnerRacer->GetCurrentMobile();
 	Vel = kart->GetVel();
-	Matrix* matrix = kart->GetMatrix();
+	Matrix* matrix = kart->GetRotationMat();
 	m_Up.x = matrix->Get(1);
 	m_Up.y = matrix->Get(4);
 	m_Up.z = matrix->Get(7);
 	m_FlySpeed = Vel.GetLength();
-	SetRot(*kart->GetRot());
+	SetOrientation(*kart->GetQuaternion());
 	m_matrix = Rot;
-	SetPos(*m_pOwnerRacer->GetPosition());
+	SetPosition(*m_pOwnerRacer->GetPosition());
 	{
 		cEffectFlares* list = gTheGameManager.pEffectsManager->m_pFXFlares;
 		sInitFlare flare;
@@ -262,13 +262,13 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 	}
 	switch (m_SubState) {
 	case tBloodhoundLaunch: {
-		Vector pos = *m_pOwnerRacer->GetCurrentMobile()->GetPos();
-		Quaternion rot = *m_pOwnerRacer->GetCurrentMobile()->GetRot();
+		Vector pos = *m_pOwnerRacer->GetCurrentMobile()->GetPosition();
+		Quaternion rot = *m_pOwnerRacer->GetCurrentMobile()->GetQuaternion();
 		pos.x = pos.x + m_Up.x;
 		pos.y = pos.y + m_Up.y;
 		pos.z = pos.z + m_Up.z;
-		SetPos(pos);
-		SetRot(rot);
+		SetPosition(pos);
+		SetOrientation(rot);
 		m_matrix = Rot;
 		m_LaunchVel = cWeaponBloodhound::m_LaunchStartVel;
 		cAIObject* entity = gTheGameManager.pRaceManager->m_pAiSupervisor->GetAIObject(m_pOwnerRacer->GetCurrentMobile());
@@ -292,7 +292,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		} else {
 			m_LaunchVel = cWeaponBloodhound::m_LaunchVelStep * p_time + m_LaunchVel;
 		}
-		SetRot(*m_pOwnerRacer->GetCurrentMobile()->GetRot());
+		SetOrientation(*m_pOwnerRacer->GetCurrentMobile()->GetQuaternion());
 		m_matrix = Rot;
 		m_StateTime = p_time + m_StateTime;
 		if (m_StateTime > m_LaunchTime) {
@@ -526,7 +526,7 @@ int cWeaponBloodhound::TrackTarget()
 		}
 	}
 
-	Vector pos = *GetPos();
+	Vector pos = *GetPosition();
 	Vector dir;
 	CopyColumn(m_matrix, 2, dir);
 	ai->FindNextPoint(&m_pTrackSection, &m_TrackQuad, pos, dir, 1, 0, target);
@@ -542,8 +542,8 @@ int cWeaponBloodhound::TrackTarget()
 	aim.AddScaled(dir, 2.0f);
 	FlyTowardsPoint(aim, 0);
 	if (target != 0) {
-		Vector d = *((cGeneralMobile*) target)->GetPos();
-		d -= *GetPos();
+		Vector d = *((cGeneralMobile*) target)->GetPosition();
+		d -= *GetPosition();
 		float distSq = d.GetLengthSquared();
 		if (distSq < cWeaponBloodhound::m_StrikeRangeSQ) {
 			return 1;
@@ -559,7 +559,7 @@ int cWeaponBloodhound::AttackTarget()
 	if (m_pTarget == 0) {
 		return 1;
 	}
-	Vector aim = *((cGeneralMobile*) m_pTarget->GetCurrentMobile())->GetPos();
+	Vector aim = *((cGeneralMobile*) m_pTarget->GetCurrentMobile())->GetPosition();
 	aim.y = aim.y + 1.5f;
 	FlyTowardsPoint(aim, 1);
 	Vector toAim = aim;
@@ -575,12 +575,12 @@ int cWeaponBloodhound::AttackTarget()
 // FUNCTION: LEGORACERS2 0x483110
 void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 {
-	float* matrix = (float*) GetMatrix();
+	float* matrix = (float*) GetRotationMat();
 	Vector fwd;
 	fwd.Set(matrix[2], matrix[5], matrix[8]);
 	m_unk0x4d0 = p_target;
 	Vector dir = p_target;
-	Vector* mine = GetPos();
+	Vector* mine = GetPosition();
 	dir -= *mine;
 	dir.Normalise();
 	float dot = dir.Dot(fwd);
@@ -609,7 +609,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 	Quaternion ori;
 	Vector up(0.0f, 1.0f, 0.0f);
 	ori.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
-	SetRot(ori);
+	SetOrientation(ori);
 	m_matrix = Rot;
 	float lowLimit = 0.7f;
 	float highLimit = 0.85f;

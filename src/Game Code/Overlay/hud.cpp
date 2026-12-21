@@ -1279,12 +1279,12 @@ void cHUD::UpdateCPArrow(float p_time)
 	Matrix camMatrix;
 	Vector camPos;
 	if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
-		camMatrix = *pRacer->GetCurrentMobile()->GetMatrix();
-		camPos = *pRacer->GetCurrentMobile()->GetPos();
+		camMatrix = *pRacer->GetCurrentMobile()->GetRotationMat();
+		camPos = *pRacer->GetCurrentMobile()->GetPosition();
 	}
 	else {
-		camMatrix = *pCamera->GetMatrix();
-		camPos = *pCamera->GetPos();
+		camMatrix = *pCamera->GetRotationMat();
+		camPos = *pCamera->GetPosition();
 	}
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
@@ -1300,10 +1300,10 @@ void cHUD::UpdateCPArrow(float p_time)
 		foyer = gTheGameManager.pFoyerManager;
 		if (foyer->GetTargetPos(targetPos)) {
 			delta = targetPos;
-			delta -= *pRacer->GetCurrentMobile()->GetPos();
+			delta -= *pRacer->GetCurrentMobile()->GetPosition();
 			dist = delta.GetLength();
 			targetIndex = 1;
-			targetMatrix = *pRacer->GetCurrentMobile()->cObject::pPhysicsObject->GetMatrix();
+			targetMatrix = *pRacer->GetCurrentMobile()->cObject::pPhysicsObject->GetRotationMat();
 			threshold = 0.0f;
 			pCPArrow->GetControl().SetRenderSleep(0);
 			break;
@@ -1312,13 +1312,13 @@ void cHUD::UpdateCPArrow(float p_time)
 		return;
 	case tRaceTypeBattle: {
 		cLegoRacer* target = gTheGameManager.pBattleManager->GetOpponent(pRacer);
-		delta = *target->GetCurrentMobile()->GetPos();
-		delta -= *pRacer->GetCurrentMobile()->GetPos();
+		delta = *target->GetCurrentMobile()->GetPosition();
+		delta -= *pRacer->GetCurrentMobile()->GetPosition();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
-		targetPos = *target->GetCurrentMobile()->GetPos();
-		targetMatrix = *target->GetCurrentMobile()->cObject::pPhysicsObject->GetMatrix();
+		targetPos = *target->GetCurrentMobile()->GetPosition();
+		targetMatrix = *target->GetCurrentMobile()->cObject::pPhysicsObject->GetRotationMat();
 		threshold = target->GetCurrentMobile()->pRenderObject->pModel->Radius;
 		break;
 	}
@@ -1327,7 +1327,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		dist = pCPObjectInfo->NearestCPDist;
 		targetIndex = pCPObjectInfo->NearestCPIndex;
 		cCheckPoint* checkPoint = gTheGameManager.pRaceManager->m_pCheckPointSupervisor->m_CheckPoints[targetIndex - 1];
-		targetMatrix = *checkPoint->GetMatrix();
+		targetMatrix = *checkPoint->GetRotationMat();
 		targetPos = checkPoint->m_Gate.m_Centre;
 		threshold = checkPoint->m_Radius;
 		break;
@@ -1433,7 +1433,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	else if (ArrowMode == tHUDArrowAtTarget) {
 		bobSize = g_unk0x530750;
 		if (gTheGameManager.GetGameState() == tGSRace) {
-			arrowPos = *pCPArrow->GetPos();
+			arrowPos = *pCPArrow->GetPosition();
 		}
 		else {
 			arrowPos = CPArrowCPOffset2;
@@ -1471,7 +1471,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view *= camMatrix;
 			view += camPos;
 		}
-		arrowPos = *pCPArrow->GetPos();
+		arrowPos = *pCPArrow->GetPosition();
 		if (changed) {
 			Vector flight;
 			flight.x = flight.y = flight.z = 0.0f; // UNSURE-INIT: never read; it orders the terms of the length below
@@ -1498,7 +1498,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
-		forward -= *pCPArrow->GetPos();
+		forward -= *pCPArrow->GetPosition();
 		forward.y = 0.0f;
 		if (forward.GetLengthSquared() > 0.001f) {
 			forward.Normalise();
@@ -1515,7 +1515,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	orientation.SetColumn(2, forward);
 	Quaternion rotation;
 	rotation = orientation;
-	Quaternion current = *pCPArrow->GetRot();
+	Quaternion current = *pCPArrow->GetQuaternion();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		ArrowTimer = g_unk0x530748 * p_time + ArrowTimer;
@@ -1525,8 +1525,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		offset *= bobMatrix;
 		arrowPos += offset;
 	}
-	pCPArrow->SetPos(arrowPos);
-	pCPArrow->SetRot(rotation);
+	pCPArrow->SetPosition(arrowPos);
+	pCPArrow->SetOrientation(rotation);
 	pCPArrow->OnTop = ArrowMode == tHUDArrowAtCar;
 }
 
@@ -1937,11 +1937,11 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_di
 {
 	pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->pPhysicsObject != 0) {
-		Vector delta = *p_object->pPhysicsObject->GetPos();
-		Vector* camPos = (*pCamera).GetPos();
+		Vector delta = *p_object->pPhysicsObject->GetPosition();
+		Vector* camPos = (*pCamera).GetPosition();
 		delta -= *camPos;
 		Matrix transposed;
-		transposed.Transpose(*(*pCamera).GetMatrix());
+		transposed.Transpose(*(*pCamera).GetRotationMat());
 		Vector local = delta;
 		local *= transposed;
 		if (fabs(local.z) >= 0.001f) {

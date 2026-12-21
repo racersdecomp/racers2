@@ -531,9 +531,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		};
 		cLegoCar* car = m_pManager->m_pCar;
 		cLegoRacer* params = car->m_pRacer;
-		Vector base = *car->GetPos();
+		Vector base = *car->GetPosition();
 		base += params->m_PositionOffset;
-		Quaternion rot = *car->GetRot();
+		Quaternion rot = *car->GetQuaternion();
 		rot *= params->FUN_inline_GetTilt();
 		params = m_pManager->m_pCar->m_pRacer;
 		if (m_State & 1) {
@@ -586,8 +586,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			rot *= BrickRots[m_pInitPosition->UniqueRotation];
 		}
 		if (m_State & 1) {
-			SetPos(pos);
-			SetRot(rot);
+			SetPosition(pos);
+			SetOrientation(rot);
 			return 1;
 		}
 
@@ -611,8 +611,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.z = pz + offset.z;
 		spin *= rot;
 		rot = spin;
-		SetPos(pos);
-		SetRot(rot);
+		SetPosition(pos);
+		SetOrientation(rot);
 		gTheGameManager.pEffectsManager->m_pFXSparkles->StartSparkle(pos);
 	}
 	return 1;
@@ -704,7 +704,7 @@ void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 	cMobilePhysics* mine = contact->m_pMobileA;
 	cMobilePhysics* other = contact->m_pMobileB;
 	Vector point = contact->m_RelPos;
-	Vector* pos = mine->GetPos();
+	Vector* pos = mine->GetPosition();
 	point.x = point.x + pos->x;
 	point.y = point.y + pos->y;
 	point.z = point.z + pos->z;

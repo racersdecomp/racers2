@@ -327,7 +327,7 @@ int cReverbAreaManager::UpdateObject(float p_time)
 	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
 		cCamera* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
-		const Vector* src = listener->GetPos();
+		const Vector* src = listener->GetPosition();
 		Vector pos = *src;
 		if (m_ListenerCut == 0 && CameraHasJumped(i, *src) == 0) {
 			Vector movement = pos;

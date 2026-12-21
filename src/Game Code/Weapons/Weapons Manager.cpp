@@ -630,12 +630,12 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 	sColour colour = m_ShellColour;
 	colour *= intensity * m_ShellBrightness;
 	m_pShellMaterial->m_Emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_ShellMatrix, mobile.GetPos());
+	gpRenderer->SetWorldMatrix(&m_ShellMatrix, mobile.GetPosition());
 	gpRenderer->ProcessAndRenderGeometry(*m_pShellGroup);
 	colour = m_BandColour;
 	colour *= intensity * m_BandBrightness;
 	m_pShellMaterial->m_Emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_BandMatrix, mobile.GetPos());
+	gpRenderer->SetWorldMatrix(&m_BandMatrix, mobile.GetPosition());
 	gpRenderer->ProcessAndRenderGeometry(*m_pShellGroup);
 	m_pBandMaterial->m_Transparency = fade;
 	gpRenderer->ProcessAndRenderGeometry(*m_pBandGroup);
@@ -644,7 +644,7 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 // FUNCTION: LEGORACERS2 0x4911e0
 void cWeaponsManager::RenderPickupBand(cWeaponPickup* p_object)
 {
-	int light = gpRenderer->GetZOrder(p_object->GetPos());
+	int light = gpRenderer->GetZOrder(p_object->GetPosition());
 	gpRenderer->Caches[0]->Add(tEffectRenderer, p_object, &m_PickupBandFx, light);
 }
 
@@ -741,18 +741,18 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 	colour *= intensity;
 	m_pMaterial->m_Emissive = colour;
 	cGeneralMobile* mobile = (cGeneralMobile*) p_object;
-	gpRenderer->SetWorldMatrix(&m_MatrixA, mobile->GetPos());
+	gpRenderer->SetWorldMatrix(&m_MatrixA, mobile->GetPosition());
 	gpRenderer->ProcessAndRenderGeometry(*m_pGroup);
 	colour = m_ColourB;
 	colour *= intensity;
 	m_pMaterial->m_Emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_MatrixB, mobile->GetPos());
+	gpRenderer->SetWorldMatrix(&m_MatrixB, mobile->GetPosition());
 	gpRenderer->ProcessAndRenderGeometry(*m_pGroup);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
 void cWeaponsManager::RenderBonusPickup(cBonusPickup* p_object)
 {
-	int light = gpRenderer->GetZOrder(p_object->GetPos());
+	int light = gpRenderer->GetZOrder(p_object->GetPosition());
 	gpRenderer->Caches[0]->Add(tEffectRenderer, p_object, &m_BonusPickupFx, light);
 }

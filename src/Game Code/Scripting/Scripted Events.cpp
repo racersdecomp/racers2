@@ -370,8 +370,8 @@ cMobilePositionEvent::cMobilePositionEvent(sInitMobilePositionEvent& p_desc) : c
 // FUNCTION: LEGORACERS2 0x480e00
 void cMobilePositionEvent::Execute()
 {
-	m_pMobile->SetPos(m_pMarker->m_Pos);
-	m_pMobile->SetRot(m_pMarker->m_Rot);
+	m_pMobile->SetPosition(m_pMarker->m_Pos);
+	m_pMobile->SetOrientation(m_pMarker->m_Rot);
 	cObjectControl& flags = m_pMobile->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetPhysicsSleep(1);
 

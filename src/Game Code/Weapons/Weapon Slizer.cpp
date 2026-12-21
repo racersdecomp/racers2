@@ -201,7 +201,7 @@ static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c) //
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
-	Matrix* kartMat = m_pOwnerRacer->GetCurrentMobile()->GetMatrix();
+	Matrix* kartMat = m_pOwnerRacer->GetCurrentMobile()->GetRotationMat();
 	GetMatrixColumn(m_LaunchDir, kartMat, 2);
 	GetMatrixColumn(m_Up, kartMat, 1);
 	Vel = m_LaunchDir;
@@ -222,7 +222,7 @@ void cWeaponSlizer::Launch()
 	ownerMat = *m_pOwnerRacer->GetOrientation();
 	offset *= ownerMat;
 	Pos += offset;
-	SetRot(*m_pOwnerRacer->GetOrientation());
+	SetOrientation(*m_pOwnerRacer->GetOrientation());
 	m_TargetUp = m_Up;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
@@ -288,7 +288,7 @@ float cWeaponSlizer::GetLaunchRotation()
 void cWeaponSlizer::DeactivateWeapon()
 {
 	Vector* ownerPos = m_pOwnerRacer->GetPosition();
-	Vector* pos = GetPos();
+	Vector* pos = GetPosition();
 	if (pos->DistanceSquared(*ownerPos) < 1000000.0f) {
 		Vector* at = &FUN_inline_MobileBody()->Pos;
 		gTheGameManager.pEffectsManager->m_pExplosionManager->InitiateFireball(*at, 1.0f);
@@ -349,15 +349,15 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		mat.SetColumn(2, side);
 		Quaternion rot;
 		rot = mat;
-		SetRot(rot);
+		SetOrientation(rot);
 		UpdateTrail(p_time);
 		m_Time = p_time + m_Time;
 		if (m_Time > g_slizerLifeTime) {
 			DeactivateWeapon();
 		}
 		cGeneralMobile* kart = m_pOwnerRacer->GetCurrentMobile();
-		Vector* kartPos = kart->GetPos();
-		Vector* pos = GetPos();
+		Vector* kartPos = kart->GetPosition();
+		Vector* pos = GetPosition();
 		Vector d = *pos;
 		d -= *kartPos;
 		float distSq = d.GetLengthSquared();
@@ -438,7 +438,7 @@ int cWeaponSlizer::PreparePhysics()
 		if (m_pSensor->GetSensorInfo(&contact)) {
 			m_TargetUp = contact.m_Normal;
 			float depth = contact.m_Depth - g_slizerHoverHeight;
-			Vector bodyPos = *m_pSensor->GetPos();
+			Vector bodyPos = *m_pSensor->GetPosition();
 			float push = -depth;
 			bodyPos.AddScaled(m_pSensor->m_SweepDir, push);
 			bodyPos -= Pos;

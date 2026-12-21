@@ -79,7 +79,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 
 		cTriggerPlayerObj* object = player->m_pCurrentMobile;
 		Vector mine = m_Pos;
-		Vector* pos = object->m_MobilePhysics.GetPos();
+		Vector* pos = object->m_MobilePhysics.GetPosition();
 		float dx = mine.x - pos->x;
 		float dy = mine.y - pos->y;
 		float dz = mine.z - pos->z;
@@ -162,7 +162,7 @@ void cScriptTrigger::Render()
 		cObjectControl& flags = marker->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.RenderSleep | flags.EditorSleepAll) == 0) {
 			cObject* object = (cObject*) m_pCutscene1->GetTriggerObject();
-			Vector pos = *object->pPhysicsObject->GetPos();
+			Vector pos = *object->pPhysicsObject->GetPosition();
 			pos.y = g_unk0x53325c + pos.y;
 			cParticle* node = cTriggerManager::Instance()->m_pNode;
 			node->GetPosition() = pos;

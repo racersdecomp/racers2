@@ -358,7 +358,7 @@ void cWaterSheet::Render()
 		m_NeedsUpdate = 1;
 		Vector pos = m_Desc.m_Pos;
 		float thr = 2.0f;
-		Vector* cam = gpCurrentCamera->GetPos();
+		Vector* cam = gpCurrentCamera->GetPosition();
 		pos -= *cam;
 		float len = sqrtf(pos.GetLengthSquared());
 		float dist = len / m_Radius;

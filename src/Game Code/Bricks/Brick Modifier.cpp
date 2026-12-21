@@ -29,15 +29,15 @@ cModel* cLegoBrickObject::GetModelPointer()
 // FUNCTION: LEGORACERS2 0x4037f0
 void cLegoBrickObject::MoveThisBrick(Vector& p_delta)
 {
-	Vector target = *GetPos();
+	Vector target = *GetPosition();
 	target += p_delta;
-	SetPos(target);
+	SetPosition(target);
 }
 
 // FUNCTION: LEGORACERS2 0x403850
 void cLegoBrickObject::PositionThisBrick(const Vector* p_pos)
 {
-	SetPos(*p_pos);
+	SetPosition(*p_pos);
 }
 
 // STAND-IN, size fitted: PS2 cLegoBrickObject::ChangeBrickProperties is dead-stripped there and uncalled here, so /OPT:REF discards it.

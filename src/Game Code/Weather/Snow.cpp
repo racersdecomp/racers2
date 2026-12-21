@@ -252,14 +252,14 @@ int cWorldSnow::Update()
 	}
 
 	if (m_pOwner != 0) {
-		Vector delta = *m_pOwner->GetPos();
+		Vector delta = *m_pOwner->GetPosition();
 		delta -= m_PrevPos;
-		m_PrevPos = *m_pOwner->GetPos();
+		m_PrevPos = *m_pOwner->GetPosition();
 		float dx = delta.x;
 		float dy = delta.y;
 		float dz = delta.z;
 		float speed = delta.GetLength();
-		Matrix m = *m_pOwner->GetMatrix();
+		Matrix m = *m_pOwner->GetRotationMat();
 		Vector fwd = m.GetColumn(2);
 
 		if (speed > 0.005f) {
@@ -342,10 +342,10 @@ void cWorldSnow::RenderDirectly(void* p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
-		Matrix* matrix = m_pOwner->GetMatrix();
+		Matrix* matrix = m_pOwner->GetRotationMat();
 		Vector ahead(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
 		ahead *= 25.0f;
-		Vector center = *m_pOwner->GetPos();
+		Vector center = *m_pOwner->GetPosition();
 		center += ahead;
 		Vector moved = m_Pos;
 		m_Pos = center;

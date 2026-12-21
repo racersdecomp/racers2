@@ -223,7 +223,7 @@ void cBrickManager::Update(float p_time, sEdgeControlData& p_input)
 			sBCDGridVector placed = cand;
 			Vector pos;
 			int placedFit = FindFitAndPos(this, m_pCurrentBrick->m_BrickId, m_pCurrentBrick->m_Rotation, &placed, 1, &pos);
-			m_pCurrentBrick->SetNewWireframeEffectPos(*(m_pCurrentBrick->GetPos()), pos, placedFit == eBrickFit_Supported);
+			m_pCurrentBrick->SetNewWireframeEffectPos(*(m_pCurrentBrick->GetPosition()), pos, placedFit == eBrickFit_Supported);
 		}
 
 		if (result == -1) {
@@ -359,12 +359,12 @@ found:
 				pos.y = base.y + pos.y;
 				pos.z = base.z + pos.z;
 				cGeneralStatic* peg = m_Pegs[info->m_Type][j];
-				peg->SetPos(pos);
+				peg->SetPosition(pos);
 				if (j & 1) {
-					peg->SetRot(identity);
+					peg->SetOrientation(identity);
 				}
 				else {
-					peg->SetRot(flipped);
+					peg->SetOrientation(flipped);
 				}
 				peg->GetControl().SetRenderSleep(0);
 			}
@@ -472,7 +472,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		m_pHeldBrick = m_pCurrentBrick;
 	}
 	else {
-		Vector pos = *m_pCurrentBrick->GetPos();
+		Vector pos = *m_pCurrentBrick->GetPosition();
 		m_pCurrentBrick->StartFadingWireframeEffect(pos, pos, 1);
 	}
 
@@ -678,7 +678,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 			int result = FindBestGridPos(brick, rot, cell, 1);
 			Vector target;
 			GetWorldPosFromGridPos(target, cell);
-			m_pCurrentBrick->StartFadingWireframeEffect(*(m_pCurrentBrick->GetPos()), target, result == eBrickFit_Supported);
+			m_pCurrentBrick->StartFadingWireframeEffect(*(m_pCurrentBrick->GetPosition()), target, result == eBrickFit_Supported);
 		}
 	}
 }
@@ -1054,13 +1054,13 @@ int cBrickManager::CheckBrickPins(int p_brick, int p_rot, const sBCDGridVector& 
 void cBrickManager::StoreOutCarCreationData(int p_save)
 {
 	cLegoBrickObject* last = m_Car[m_CarCount - 1];
-	Vector first = *last->GetPos();
+	Vector first = *last->GetPosition();
 	m_Saved.VersionNumber = 0x13;
 	m_Saved.ActiveBricks = m_CarCount;
 	sBrickCreationInfo* saved = m_Saved.BrickData;
 	for (int i = 0; i < m_CarCount; i++, saved++) {
 		cLegoBrickObject* brick = m_Car[i];
-		saved->Position = *brick->GetPos();
+		saved->Position = *brick->GetPosition();
 		saved->Position -= first;
 		saved->UniqueID = brick->m_BrickId;
 		saved->UniqueRotation = brick->m_Rotation;

@@ -435,12 +435,12 @@ void cBonusGameManager::DropAllPickups()
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m = *m_pRacer->m_pCar->GetRot();
+				m = *m_pRacer->m_pCar->GetQuaternion();
 				up *= m;
 				spawn.x += up.x;
 				spawn.y += up.y;
 				spawn.z += up.z;
-				pickup->SetPos(spawn);
+				pickup->SetPosition(spawn);
 
 				Vector velocity;
 				float vy = c_unk0x534570;
@@ -672,7 +672,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 			if (((cBonusPickup*) m_Pickups[i])->m_PickupState == 1) {
 				cOverlay* sprite = m_ppPickupOverlays[i];
 				sprite->SetVisibility(1);
-				GetMapDotPosition(screen, *m_Pickups[i]->GetPos());
+				GetMapDotPosition(screen, *m_Pickups[i]->GetPosition());
 				sprite->SetPosition(screen);
 			}
 			else {
@@ -785,7 +785,7 @@ void cBonusGameManager::LoadPickups()
 	}
 
 	cBonusPickup* target = (cBonusPickup*) cObject::GetcObject(String24("target"), 1, 0);
-	m_vTargetPos = *target->GetPos();
+	m_vTargetPos = *target->GetPosition();
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
