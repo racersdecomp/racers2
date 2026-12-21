@@ -39,7 +39,7 @@ import sys
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAIN = r'C:\Users\dcole\src\lr2'
+MAIN = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 
 LEVER = {
     'FX-N3': 'symbol pool: own symbols 0x01-0x1f, globals from 0x20, later own symbols above; larger id loads first. '

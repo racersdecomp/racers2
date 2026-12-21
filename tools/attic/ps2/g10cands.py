@@ -26,7 +26,7 @@ import argparse, collections, json, os, re, sys
 
 ROOT = os.getcwd()
 SRC = os.path.join(ROOT, 'src')
-NOTES = os.environ.get('LR2_SHARED', 'C:/Users/dcole/src/lr2') + '/notes'
+NOTES = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))) + '/notes'
 
 
 def nparams(sig):

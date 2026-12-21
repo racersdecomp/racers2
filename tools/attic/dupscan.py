@@ -24,7 +24,7 @@ import sys
 import capstone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARED = os.environ.get('LR2_SHARED', r'C:\Users\dcole\src\lr2')
+SHARED = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')))
 ORIG = os.path.join(SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
 
 REGS = re.compile(r'\b(e?[abcd]x|[abcd][lh]|e?[sd]i|e?[sb]p|st\(\d\)|st)\b')

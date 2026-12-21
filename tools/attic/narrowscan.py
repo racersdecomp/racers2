@@ -163,7 +163,7 @@ def main():
     a = ap.parse_args()
     shared = os.environ.get('LR2_SHARED') or os.path.dirname(HERE)
     if not os.path.exists(os.path.join(shared, 'notes', 'fnindex.md')):
-        shared = r'C:\Users\dcole\src\lr2'
+        shared = (os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')))
     orig = Exe(a.orig or os.path.join(shared, 'iso', 'install', 'LEGO Racers 2.exe'))
     ours = Exe(a.exe)
     data = json.load(open(a.json))['data']

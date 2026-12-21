@@ -16,7 +16,7 @@ import json, os, re, sys
 import capstone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORIG = 'C:/Users/dcole/src/lr2/iso/install/LEGO Racers 2.exe'
+ORIG = os.path.join((os.environ.get('LR2_SHARED') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))), 'iso', 'install', 'LEGO Racers 2.exe')
 OURS = os.path.join(ROOT, 'build', 'LEGORacers2.exe')
 BASE = 0x400000
 
