@@ -21,6 +21,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// match-only GUARD-PAD (rules D35, D37): 4 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03;
+};
+
 // Unit 0x483530 - 0x485a10. 0x483530 / 0x483540 is the 2 pi initialiser pair (maths.h). The jmp
 // thunk + initialiser pairs 0x483550 / 0x483560 (NoName), 0x483570 / 0x483580,
 // 0x4835a0 / 0x4835b0, 0x4835d0 / 0x4835e0 (MyInitSpinnerCO), 0x4836d0 / 0x4836e0 (MyInitDrillTipGM) and
