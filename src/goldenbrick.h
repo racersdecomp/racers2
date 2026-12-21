@@ -47,16 +47,17 @@ struct sInitGoldenBrick : public sInitGeneralStatic {
 // VTABLE: LEGORACERS2 0x530eec cAtomPhysics
 class cGoldenBrick : public cGeneralStatic {
 public:
-	static const float m_ShardRotSpeed; // PS2 cGoldenBrick::m_ShardRotSpeed (0x530ec4)
-	static const float m_ShardRadius; // PS2 cGoldenBrick::m_ShardRadius (0x530ec8)
-	static const float m_ShardOffsetY; // PS2 cGoldenBrick::m_ShardOffsetY (0x530ecc)
-	static const float m_ShardBounceSize; // PS2 cGoldenBrick::m_ShardBounceSize (0x530ed0)
-	static const float m_ShardBounceDeltaAng; // PS2 cGoldenBrick::m_ShardBounceDeltaAng (0x530ed4)
-	static const float m_ShardTiltAngle; // PS2 cGoldenBrick::m_ShardTiltAngle (0x530ed8)
-	// The number of shards circling the brick. Every use folds, so the constant stays in .rdata unreferenced
-	// (0x530ec0), as on PS2. The floats after it are, in PS2 order: m_ShardRotSpeed, m_ShardRadius, m_ShardOffsetY,
-	// m_ShardTiltAngle, m_ShardBounceFreq, m_ShardBounceSize (0x530ec4 - 0x530ed8; names by position).
-	static const int m_NumShards;
+private:
+	// PS2 names in PS2 order. private: the .bss order of the two dynamically initialised ones needs the access letter 0.
+	static const int m_NumShards;           // 0x530ec0; every use folds, as on PS2
+	static const float m_ShardRotSpeed;     // 0x530ec4
+	static const float m_ShardRadius;       // 0x530ec8
+	static const float m_ShardOffsetY;      // 0x530ecc
+	static const float m_ShardTiltAngle;    // 0x56cc00 angle between the tilt of consecutive shards (radians)
+	static const float m_ShardBounceFreq;   // 0x56cbf0 speed of the bobbing (radians per second)
+	static const float m_ShardBounceSize;   // 0x530ed0
+	static const float m_ShardBounceDeltaAng; // 0x530ed4
+public:
 
 	cGoldenBrick(sInitGoldenBrick* p_desc); // 0x43b4e0, out of line (called from the factory)
 

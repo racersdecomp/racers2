@@ -22,26 +22,29 @@ REGION = 0x10000
 LIB_START = 0x519e90  # first CRT function; game code is below this
 
 # Hand-maintained. status: done | active | blocked | todo
+# The page is PUBLIC: plain words and counts, no file, class or function names, no addresses (progress_extra.py docstring).
 MILESTONES = [
-    ('Rip and unpack the disc', 'done', 'ISO extracted; installer, movies and music identified'),
-    ('Identify the target binary', 'done', 'Unprotected Visual C++ 6.0 build, static CRT and D3DX8, no debug info or RTTI'),
-    ('Reverse the GAMEDATA.GTC archive', 'done', 'Decompressor ported from the exe; every file extracts and sizes match the index'),
-    ('Ghidra project and first-pass decompilation', 'done', 'Auto-analysis plus raw C export of every function found'),
-    ('Obtain Visual C++ 6.0 and the DirectX 8.0 SDK', 'done', 'Portable VC6 plus the DX 8.0 SDK; the SDK libraries match the exe exactly'),
-    ('CMake and reccmp scaffold', 'done', 'Builds with NMake; tools/cmp.sh rebuilds and compares against the original'),
-    ('First byte-matching function', 'done', 'The archive decompressor at 0x4e7bb0'),
-    ('Recover functions Ghidra missed', 'done', 'Function coverage of the code section went from 72% to 94%; 463 vtables catalogued'),
-    ('Separate library code from game code', 'done', 'About 550 CRT and D3DX functions identified; game code ends at 0x519e90'),
-    ('Match the file system and memory layer', 'done', 'cFile, cFileCat, chunk cache, memory manager, name strings, object list'),
-    ('Reproduce the original toolchain', 'done', 'VC6 SP5: our build carries the same compiler and CRT build numbers as the game'),
-    ('Parallel workflow', 'done', 'Workers in their own worktrees and branches; a dedicated integrator merges behind a verified full build'),
-    ('Application object and DirectShow base classes', 'done', 'cLR2App, plus the statically linked DirectShow library compiled from SDK source'),
-    ('Engine units and game code', 'done', 'Every hand-written game function is written: 5374 of them; the other 132 are compiler-generated, folded or split pieces that need no source of their own'),
-    ('Decompile WinMain', 'done', 'The real entry point replaces the placeholder; the rebuilt exe starts on its own'),
-    ('Run a build made only from our source', 'done', 'The rebuilt exe boots to the main menu and runs a scripted arcade race, compared frame by frame with the original'),
-    ('Byte-match the remaining functions', 'active', '{IDENT} of {GAME} game functions are byte-identical; {NOTYET} are not yet. A per-function census of the differences shows most are instruction order, floating-point order or a few extra instructions; register choice is a small class, and 147 functions were a single difference away. From 2026-11-21 the exact count includes 198 one-byte paired thunks, which is the step in the history chart'),
-    ('Compiler research', 'active', 'Worked out so far: the instruction scheduler, register tie-breaks, how identifier names decide the layout of uninitialised data, and the counter behind hidden static-initialisation guards. These feed the last functions and the naming pass'),
-    ('Apply original identifier names', 'active', 'Dry run in progress: placeholder names are paired with original identifiers by kind (globals, types, functions, virtuals, members) and every match that moves is measured before anything is applied. A change shown to be correct is kept even where it costs a match elsewhere, so the exact count can dip during this pass'),
+    ('Rip and unpack the disc', 'done', 'Disc image extracted; installer, movies and music identified'),
+    ('Identify the target program', 'done', 'Unprotected Visual C++ 6.0 build with static libraries and no debug information'),
+    ('Reverse the game archive', 'done', 'Decompressor ported from the original program; every file extracts and the sizes match the index'),
+    ('First-pass decompilation', 'done', 'Automatic analysis plus a raw C export of every function found'),
+    ('Obtain the original compiler and SDK', 'done', 'Visual C++ 6.0 and the DirectX 8.0 SDK; the SDK libraries match the original exactly'),
+    ('Build and compare scaffold', 'done', 'One command rebuilds and compares against the original'),
+    ('First byte-matching function', 'done', 'The archive decompressor'),
+    ('Recover functions the analysis missed', 'done', 'Function coverage of the code section went from 72% to 94%; 463 virtual-function tables catalogued'),
+    ('Separate library code from game code', 'done', 'About 550 compiler and graphics library functions identified'),
+    ('Match the file system and memory layer', 'done', 'Archive access, caching, memory management and name strings'),
+    ('Reproduce the original toolchain', 'done', 'Service Pack 5: our build carries the same compiler and library build numbers as the game'),
+    ('Parallel workflow', 'done', 'Many workers on separate branches; merges only land behind a verified full build'),
+    ('Application start-up and video playback library', 'done', 'The video library is compiled from its SDK source'),
+    ('Engine and game code', 'done', 'Every hand-written game function is written; the rest are compiler-generated, folded or split pieces that need no source of their own'),
+    ('Decompile the entry point', 'done', 'The real entry point replaces the placeholder; the rebuilt program starts on its own'),
+    ('Run a build made only from our source', 'done', 'The rebuilt game boots to the main menu and runs a scripted arcade race, compared frame by frame with the original'),
+    ('All functions byte-exact (2026-12-20)', 'done', 'Game and library functions together. Layout work can briefly move a function off again; the count at the top is always the current build'),
+    ('Whole program byte-identical', 'active', 'What is left: code and data at their original addresses, and the last few header fields'),
+    ('Compiler research', 'active', 'Worked out so far: the instruction scheduler, register tie-breaks, how identifier names decide the layout of uninitialised data, and the counter behind hidden static-initialisation guards'),
+    ('Apply original identifier names', 'active', 'Most placeholder names are replaced; the ones left are counted under source quality'),
+    ('Source clean-up', 'active', 'Replace the forms that are only there to make the bytes match with what the original most likely said'),
 ]
 
 

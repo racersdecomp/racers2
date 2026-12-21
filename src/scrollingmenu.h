@@ -213,14 +213,19 @@ public:
 	static const char* pDISABLED_ICON_NAME;
 	static const char* pARROW_INACTIVE_NAME;
 	static const char* pARROW_ACTIVE_NAME;
+private:
+	// private: the .bss order of ARROW_SIZE and INV_SCALE_AREA_X needs the access letter 0.
 	static const sPoint ARROW_SIZE;
+public:
 	static const float ICON_SIZE;
 	static const float SCALE_AREA_X;
 	static const float ICON_SPACING;
 	static const float ICON_SPACING_Y;
 	static const float ASPECT_RATIO;
+private:
 	static float INV_GROW_SIZE;
 	static float INV_SCALE_AREA_X;
+public:
 	cScrollingMenu(int p_capacity);
 	~cScrollingMenu();
 	void BeginBuild();                            // allocate

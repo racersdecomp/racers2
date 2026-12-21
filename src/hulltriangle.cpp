@@ -1,11 +1,6 @@
 #include "maths.h"
 #include "hullhits.h"
 #include "sphere.h"
-// LIB-PULL-PAD (op203, moved here by op207; track LIB-LINK; temporary scaffolding): the original pulls unk511ff0.obj from the
-// engine library at this point of the undefined-symbol walk (original order codebook.c, unk511ff0, mapping0.c): a /include
-// here enters the walk after info.c's references and before registry.c's. Which original reference it stands for is not
-// recoverable yet (unk511ff0 is an unidentified unit); delete it when the real reference lands.
-#pragma comment(linker, "/include:?Unk511ff0LinkAnchor@@YAXXZ")
 
 #include <math.h>
 
@@ -18,6 +13,10 @@
 // The triangle array most recently walked by scMesh (hullmesh.cpp). PS2 defines it in scTriangle.cpp, this unit.
 // GLOBAL: LEGORACERS2 0x6ff018
 scTriangle* pTrianglesArray;
+
+// STAND-IN: dead variable of PS2 scTriangle.cpp (name from the link map, type from the name); 0x6ff020, nothing
+// refers to it.
+scTriangle* pCurrentTriangle;
 
 // A found feature is marked by its two bit fields (m_tri, m_index), written out at each site (no helper: it
 // would cost inliner budget).

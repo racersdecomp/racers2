@@ -42,7 +42,7 @@ int SetWindowTitle(HWND p_wnd, const char* p_title);
 int TranslateMainAccelerator(MSG* p_msg);
 
 // Main window and application state (g_appState, 0x67a4a0), defined in winmain.cpp. UNSURE-NAME
-// SIZE 0x64
+// SIZE 0x74
 struct sAppState {
 	sAppState()
 	{
@@ -64,6 +64,7 @@ struct sAppState {
 	int m_unk0x58;          // 0x58 set to 1 by the constructor; no reader found
 	int m_Active;           // 0x5c frames run only while set
 	int m_DestroyRequested; // 0x60 set by game code: WinMain destroys the window
+	RECT m_unk0x64;         // 0x64 no reader found: 16 bytes up to the unit's 2 pi copy. UNSURE-TYPE (could be a separate object)
 };
 
 extern sAppState g_appState;

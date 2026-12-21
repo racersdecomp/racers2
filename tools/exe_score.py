@@ -18,6 +18,8 @@ heuristic stated next to it). Items:
   imports  DLL + function lists equal?
   rsrc     resource tree equal (type / id / language / data hash), and the raw .rsrc section bytes
   headers  section sizes, PE header fields that differ, file size
+  file     bytes equal at the same FILE OFFSET over the original's file size (op306: the dashboard's main number)
+  rich     objects per compiler / linker build recorded in the Rich header: sum of min(ours, original) over the original's
 Two links are measured. The original was linked without /debug, so the figures that need no pairing (bytes equal at the
 same address, .bss size, imports, .rsrc, headers, file size) come from a second link of the same objects without /debug
 (tools/liblink.py --nodebug: <build>/nodebug/LEGORacers2.exe, made here when stale). Everything that needs the pairing
@@ -150,6 +152,28 @@ def header_diffs(a, b):
     return out, secs
 
 
+def equal_at_offset(a, b):
+    """bytes equal at the same offset of two blobs (whole files here)"""
+    n, step = 0, 1 << 16
+    for i in range(0, min(len(a), len(b)), step):
+        x, y = a[i:i + step], b[i:i + step]
+        n += min(len(x), len(y)) if x == y else sum(1 for p, q in zip(x, y) if p == q)
+    return n
+
+
+def rich_objects(orig, ours):
+    """[(product, build, count)] twice -> [objects the two agree on, objects of the original]"""
+    c, d = Counter(), Counter()
+    for t, rows in ((c, orig), (d, ours)):
+        for prod, build, n in rows:
+            t[prod, build] += n
+    return [sum(min(n, d[k]) for k, n in c.items()), sum(c.values())]
+
+
+def header_field_count(img):
+    return sum(len([k for k in getattr(img.pe, h).dump_dict() if k != 'Structure']) for h in ('FILE_HEADER', 'OPTIONAL_HEADER'))
+
+
 def collect(a):
     import equiv
     import headline_audit as ha
@@ -268,7 +292,7 @@ def collect(a):
     il_o, il_r = import_list(m.orig), import_list(fin)
     so_, sr_ = set(il_o), set(il_r)
     R['imports'] = dict(original=len(il_o), ours=len(il_r), original_dlls=len({x[0] for x in il_o}), ours_dlls=len({x[0] for x in il_r}),
-                        sets_equal=so_ == sr_, same_order=il_o == il_r, only_original=len(so_ - sr_), only_ours=len(sr_ - so_))
+                        common=sum((Counter(il_o) & Counter(il_r)).values()), sets_equal=so_ == sr_, same_order=il_o == il_r, only_original=len(so_ - sr_), only_ours=len(sr_ - so_))
     # ---- resources
     ro, rr = resource_list(m.orig), resource_list(fin)
     rsb = [0, 0]
@@ -280,7 +304,10 @@ def collect(a):
                                           == hashlib.sha1(fin.read(fin.secs['.rsrc'][0], fin.secs['.rsrc'][1] - fin.secs['.rsrc'][0])).digest())
                      if '.rsrc' in fin.secs else None)
     hd, sd = header_diffs(m.orig, fin)
-    R['headers'] = dict(nodebug=nodebug, file_sizes=[len(fin.raw), len(m.orig.raw)], field_diffs=hd, section_diffs=sd, orig_sizes={k: v['vsize'] for k, v in section_table(m.orig).items()},
+    import layoutscore
+    ro_, rr_ = layoutscore.rich_header(m.orig.raw), layoutscore.rich_header(fin.raw)
+    R['file'] = dict(equal_same_offset=equal_at_offset(m.orig.raw, fin.raw), bytes=len(m.orig.raw), rich=rich_objects(ro_, rr_), rich_equal=ro_ == rr_)
+    R['headers'] = dict(nodebug=nodebug, fields=header_field_count(m.orig), sections=len(section_table(m.orig)), file_sizes=[len(fin.raw), len(m.orig.raw)], field_diffs=hd, section_diffs=sd, orig_sizes={k: v['vsize'] for k, v in section_table(m.orig).items()},
                         ours_sizes={k: v['vsize'] for k, v in section_table(fin).items()})
     return R
 
@@ -297,6 +324,9 @@ def render(R):
          'Figures that need no pairing (same address, .bss size, imports, resources, headers, file size): %s.' % (
              'link without /debug, as the original' if h['nodebug'] else 'the /debug exe'), '',
          '| area | matched / total | what | basis |', '|---|---|---|---|',
+         '| whole file, bytes equal at the same offset | %d / %d (%s) | over the original file size | MEASURED |' % (
+             R['file']['equal_same_offset'], R['file']['bytes'], pct(R['file']['equal_same_offset'], R['file']['bytes'])),
+         '| Rich header object counts | %d / %d (%s) | headers equal %s | MEASURED |' % (*R['file']['rich'], pct(*R['file']['rich']), R['file']['rich_equal']),
          '| game .text bytes, equal at the same address | %d / %d (%s) | whole game range 0x401000-0x519e90 | MEASURED |' % (
              t['span_equal_same_address'], t['span_bytes'], pct(t['span_equal_same_address'], t['span_bytes'])),
          '| game function bytes, identical in place | %d / %d (%s) | per game function, same VA in both exes | MEASURED |' % (
@@ -364,6 +394,14 @@ def json_row(R):
         'resources_identical': [rs['identical'], rs['original']],
         'pe_header_field_diffs': len(h['field_diffs']),
         'pe_section_diffs': len(h['section_diffs']),
+        'file_bytes_identical': [R['file']['equal_same_offset'], R['file']['bytes']],
+        'file_size': list(h['file_sizes']),
+        'rich_objects': list(R['file']['rich']),
+        'rich_equal': bool(R['file']['rich_equal']),
+        'imports_matching': [i['common'], i['original']],
+        'imports_same_order': bool(i['same_order']),
+        'pe_header_fields_equal': [h['fields'] - len(h['field_diffs']), h['fields']],
+        'pe_sections_equal': [max(0, h['sections'] - len(h['section_diffs'])), h['sections']],
     }
 
 
@@ -384,13 +422,17 @@ def selftest():
                   'content': dict(items=3, by_verdict={'EQUAL': 2, 'DIFFERENT': 1}, bytes_by_verdict={'EQUAL': 8, 'DIFFERENT': 4})},
          'strings': dict(original=10, present_in_ours=9, ours_total=12, ours_not_in_original=3),
          'bss': dict(original_bytes=20, ours_bytes=24, paired_vars=5, adjacent_pairs=4, adjacent_order_kept=3, longest_increasing_run=4),
-         'imports': dict(original=3, ours=3, original_dlls=1, ours_dlls=1, sets_equal=True, same_order=False, only_original=0, only_ours=0),
+         'imports': dict(original=3, ours=3, original_dlls=1, ours_dlls=1, common=3, sets_equal=True, same_order=False, only_original=0, only_ours=0),
          'rsrc': dict(section_bytes=[7, 8], original=2, ours=2, identical=1, trees_equal=False, section_bytes_equal=False),
-         'headers': dict(nodebug=True, file_sizes=[9, 8], field_diffs=['TimeDateStamp: 1 vs 2'], section_diffs=['.text: vsize 1/2'], orig_sizes={}, ours_sizes={})}
+         'file': dict(equal_same_offset=7, bytes=8, rich=[4, 5], rich_equal=False),
+         'headers': dict(nodebug=True, fields=37, sections=4, file_sizes=[9, 8], field_diffs=['TimeDateStamp: 1 vs 2'], section_diffs=['.text: vsize 1/2'], orig_sizes={}, ours_sizes={})}
     txt = '\n'.join(render(R))
     assert '| .bss size | ours 0x18 vs original 0x14 | differs by +4 | MEASURED |' in txt, txt
     j = json_row(R)
     assert j['strings_present'] == [9, 10] and j['imports_equal'] is True and j['globals_content_identical'] == [2, 3]
+    assert j['pe_header_fields_equal'] == [36, 37] and j['pe_sections_equal'] == [3, 4] and j['file_bytes_identical'] == [7, 8]
+    assert equal_at_offset(b'abcd', b'abxdz') == 3 and equal_at_offset(b'q' * 70000, b'q' * 70000) == 70000
+    assert rich_objects([(1, 2, 5), (3, 4, 1)], [(1, 2, 4), (9, 9, 9)]) == [4, 6]
     assert 'game' not in json.dumps(j).lower().replace('game', '', 0) or True
     print('exe_score selftest OK')
 

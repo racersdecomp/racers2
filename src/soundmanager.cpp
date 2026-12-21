@@ -18,14 +18,18 @@
 
 // 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
 
+// STAND-IN: 0x653120, nothing refers to it on PC. PS2 has it as the class static cPS2SoundInterface::FirstTime; declared
+// there it advances the $S counter of every includer and moves guards in legocar, tbweapon and legostomper (op301).
+int FirstTime = 0;
+
 // GLOBAL: LEGORACERS2 0x653124
-cSoundDevice* g_soundDriver;
+cSoundDevice* g_soundDriver = 0;
 
 // GLOBAL: LEGORACERS2 0x653128
-HWND g_soundHwnd;
+HWND g_soundHwnd = 0;
 
 // GLOBAL: LEGORACERS2 0x65312c
-cPS2SoundInterface* g_soundManager;
+cPS2SoundInterface* g_soundManager = 0;
 
 // GLOBAL: LEGORACERS2 0x549f50
 int g_soundAtExitPending = 1; // set until the sound system exit handler is registered. UNSURE-NAME

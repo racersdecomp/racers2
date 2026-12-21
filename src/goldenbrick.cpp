@@ -33,21 +33,17 @@ const float cGoldenBrick::m_ShardOffsetY = 1.5f;
 const float cGoldenBrick::m_ShardBounceSize = 0.2f;
 // GLOBAL: LEGORACERS2 0x530ed4
 const float cGoldenBrick::m_ShardBounceDeltaAng = 4.0f;
-// GLOBAL: LEGORACERS2 0x530ed8
-const float cGoldenBrick::m_ShardTiltAngle = 1.0f / 12.0f;
 
 // Fade speed of the brick (per second).
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56cbf8
-const float g_brickFadeRate = 1.0f / c_unk0x530ebc;
+const float g_brickFadeScale = 1.0f / c_unk0x530ebc;
 // Angle between the tilt of consecutive shards.
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56cc00
-const float g_shardTiltRadians = (g_pi * 2.0f) * cGoldenBrick::m_ShardTiltAngle;
+const float cGoldenBrick::m_ShardTiltAngle = (g_pi * 2.0f) * (1.0f / 12.0f);
 // Speed of the bobbing of the shards (radians per second).
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56cbf0
-const float g_brickSpinSpeed = g_pi * 2.0f * 2.0;
+const float cGoldenBrick::m_ShardBounceFreq = g_pi * 2.0f * 2.0;
 
 // GLOBAL: LEGORACERS2 0x56cbd0
 cRegisterGoldenBrick RegisterGoldenBrick = cRegisterGoldenBrick("cGoldenBrick");
@@ -94,7 +90,7 @@ void cGoldenBrick::InitialiseObject()
 			m_Counter = 0;
 			CalculateRotationQuat(m_Spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
 			CalculateRotationQuat(m_Step, Vector(0.0f, -1.0f, 0.0f), (((cGoldenBrick::m_ShardRotSpeed * g_pi) + (cGoldenBrick::m_ShardRotSpeed * g_pi)) * (1.0f / 60.0f)) * cAtomPhysics::PhysicsDeltaTime);
-			CalculateRotationQuat(m_Tilt, Vector(1.0f, 0.0f, 0.0f), g_shardTiltRadians);
+			CalculateRotationQuat(m_Tilt, Vector(1.0f, 0.0f, 0.0f), cGoldenBrick::m_ShardTiltAngle);
 		}
 		else {
 			SwitchVisOnOff(0);
@@ -159,7 +155,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 			m_Counter = 0;
 		}
 
-		m_Angle = g_brickSpinSpeed * p_time + m_Angle;
+		m_Angle = cGoldenBrick::m_ShardBounceFreq * p_time + m_Angle;
 		if (m_Angle > g_pi * 2.0f) {
 			m_Angle -= g_pi * 2.0f;
 		}
@@ -213,7 +209,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 
 		switch (m_State) { // LS9: sub/dec chain, case 3 body laid out first
 		case tBrickStateFadingIn:
-			m_Fade = g_brickFadeRate * p_time + m_Fade;
+			m_Fade = g_brickFadeScale * p_time + m_Fade;
 			if (m_Fade > 1.0f) {
 				m_State = tBrickStateIdle;
 				m_Fade = 1.0f;
@@ -222,7 +218,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 			}
 			break;
 		case tBrickStateFadingOut:
-			m_Fade -= g_brickFadeRate * p_time;
+			m_Fade -= g_brickFadeScale * p_time;
 			if (m_Fade < 0.0f) {
 				m_State = tBrickStateCollected;
 				m_Fade = 0.0f;

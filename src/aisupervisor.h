@@ -200,7 +200,10 @@ public:
 	cLegoRacer(sInitLegoRacer* p_desc);
 
 	int ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float p_distance, float p_height); // follow camera
+protected:
+	// protected: the .bss order of its RacerSoundNames needs the access letter I.
 	void LoadSounds();
+public:
 	void SetRacerControl(int p_mode);
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
