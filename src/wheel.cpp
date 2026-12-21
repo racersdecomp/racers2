@@ -13,9 +13,6 @@
 // the cMobilePhysics-slot thunks (sub ecx, 0x58; jmp) of VTable0x20 / VTable0x24.
 
 
-// GLOBAL: LEGORACERS2 0x5368b8
-const float g_wheelMaxForce = 20000.0f;
-
 // FUNCTION: LEGORACERS2 0x4cc820
 cWheel::cWheel(sInitWheel* p_desc)
 	: cGeneralMobileFadable(9, p_desc), m_SteerFactor(p_desc->m_ControlFactors.x), m_BrakeFactor(p_desc->m_ControlFactors.y),
@@ -203,7 +200,7 @@ int cWheel::UpdatePhysics()
 	if (force < 0.0f) {
 		force = 0.0f;
 	}
-	else if (force > g_wheelMaxForce) {
+	else if (force > 20000.0f) {
 		force = 20000.0f;
 	}
 

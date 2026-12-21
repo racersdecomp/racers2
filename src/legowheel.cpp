@@ -27,12 +27,6 @@
 
 // The unit's constants (.rdata 0x531a24 is the pi of maths.h, 0x531a28 / 0x531a2c the speedconv.h pair).
 
-// GLOBAL: LEGORACERS2 0x531ae0
-const float g_unk0x531ae0 = 25000.0f;
-
-// GLOBAL: LEGORACERS2 0x531ae4
-const float g_unk0x531ae4 = -0.0001f;
-
 
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
@@ -243,8 +237,9 @@ int cLegoWheel::UpdatePhysics()
 	pointVel -= groundVel;
 	float f = SpringForce(compression, pointVel.Dot(axis));
 	if (f > 0.0f) {
-		if (f > g_unk0x531ae0) {
-			f = 25000.0f;
+		const float MaxForce = 25000.0f;
+		if (f > MaxForce) {
+			f = MaxForce;
 		}
 		force.SetScaled(axis, f);
 	}
@@ -460,7 +455,7 @@ float cLegoTyreMarks::CalculateIntensity(float p_speed)
 {
 	float intensity = (p_speed - m_minSpeed) / (m_maxSpeed - m_minSpeed);
 	if (intensity < 0.0f) {
-		intensity = g_unk0x531ae4;
+		intensity = -0.0001f;
 	}
 	if (intensity > m_maxSpeed) {
 		intensity = m_maxSpeed;

@@ -9,9 +9,6 @@
 // GLOBAL: LEGORACERS2 0x6e4800
 static cPS2SoundInterface* s_sound = 0;
 
-// GLOBAL: LEGORACERS2 0x537048
-static const float s_unk0x537048 = 200.0f;
-
 // FUNCTION: LEGORACERS2 0x4f0aa0
 cSoundMono::cSoundMono(HWND p_hwnd)
 {
@@ -297,7 +294,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			pos.y = pos.y - listenerPos.y;
 			pos.z = pos.z - listenerPos.z;
 
-			float ratio = (s_unk0x537048 - pos.Magnitude()) * 0.005f;
+			float ratio = (200.0f - pos.Magnitude()) * 0.005f;
 
 			if (ratio > 1.0f) {
 				ratio = 1.0f;

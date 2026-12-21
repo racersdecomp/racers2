@@ -31,8 +31,6 @@ static const float k_unk0x5303f0 = 1.6f;
 static const float k_unk0x5303f4 = 0.04f;
 // GLOBAL: LEGORACERS2 0x5303f8
 static const float k_unk0x5303f8 = 1.8f;
-// GLOBAL: LEGORACERS2 0x53041c
-static const float k_unk0x53041c = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x5619f0
 float BottomRowOffset1X = AlphabetGridGap.m_X * 3.0f; // offsets of the second and third button
@@ -123,7 +121,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		int acc = 0;
 		int row;
 		int remainder = length - rows * j;
-		float startX = p_pos.m_X - k_unk0x53041c * AlphabetGridGap.m_X;
+		float startX = p_pos.m_X - 4.5f * AlphabetGridGap.m_X;
 		pos.m_Y = k_unk0x5303e0 + p_pos.m_Y;
 		int skip = (10 - j) >> 1;
 		const wchar_t* letter = letters;

@@ -1348,9 +1348,6 @@ void cTerrain2::SetupMipDists()
 	SetupDynamicMipDists();
 }
 
-// GLOBAL: LEGORACERS2 0x5367fc
-const float g_terrain2Base = 68.0f;
-
 // FUNCTION: LEGORACERS2 0x4cb530
 void cTerrain2::SetupDynamicMipDists()
 {
@@ -1358,10 +1355,10 @@ void cTerrain2::SetupDynamicMipDists()
 	int detail = cRenderer::Instance()->GetDetailLevel();
 	float scale;
 	if (detail >= 8) {
-		scale = (detail - 8) * 30.0f + g_terrain2Base; // 0x53156c (legocar.cpp)
+		scale = (detail - 8) * 30.0f + 68.0f; // 0x53156c (legocar.cpp)
 	}
 	else {
-		scale = g_terrain2Base - (8 - detail) * 8.0f;
+		scale = 68.0f - (8 - detail) * 8.0f;
 	}
 
 	float result = size / (2.0f / scale);
@@ -1607,13 +1604,10 @@ void cTerrain2::ApplyOffsetHeights()
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x536800
-const float g_terrain2Inv765 = 1.0f / 765.0f;
-
 // Brightness (mean of the colour channels) scaled by alpha, 0..1.
 inline float Coverage(const sTgaRgba& p_colour)
 {
-	return ((float) (p_colour.m_B + p_colour.m_G + p_colour.m_R) * g_terrain2Inv765) * ((float) p_colour.m_A * (1.0f / 255.0f));
+	return ((float) (p_colour.m_B + p_colour.m_G + p_colour.m_R) * (1.0f / 765.0f)) * ((float) p_colour.m_A * (1.0f / 255.0f));
 }
 
 // FUNCTION: LEGORACERS2 0x4cbd10

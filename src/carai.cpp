@@ -85,9 +85,6 @@ static const float k_unk0x5320ac = 6.0f;
 // GLOBAL: LEGORACERS2 0x5320b0
 static const float k_unk0x5320b0 = 4096.0f;
 
-// GLOBAL: LEGORACERS2 0x532208
-static const float k_unk0x532208 = 0.014285714f;
-
 // GLOBAL: LEGORACERS2 0x5320b4
 static const float k_unk0x5320b4 = 0.1f;
 
@@ -1520,7 +1517,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 	}
 	float quarter = m_unk0x250 * 0.25f;
 	float limit = quarter + m_Skill * 0.25f;
-	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
+	if ((near2 * 10.0f + far2 * 5.0f) * (1.0f / 70.0f) > limit) {
 		m_Input.SetBit3(1);
 		if (p_flag != 0) {
 			cRandom* rand = cRandom::GetRandomWrapper();

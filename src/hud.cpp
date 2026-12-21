@@ -1948,9 +1948,6 @@ void cHUD::UpdateTarget()
 	sprite->SetVisibility(shown);
 }
 
-// GLOBAL: LEGORACERS2 0x530938
-const double g_unk0x530938 = 0.001f; // the original widens the float constant
-
 // FUNCTION: LEGORACERS2 0x432c30
 int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_distance)
 {
@@ -1963,7 +1960,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_di
 		transposed.Transpose(*(*pCamera).GetMatrix());
 		Vector local = delta;
 		local *= transposed;
-		if (fabs(local.z) >= g_unk0x530938) {
+		if (fabs(local.z) >= 0.001f) {
 			float inverse = 1.0f / local.z;
 			float x = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated & (1 << tLegoCheatMirrorMode)) ? local.x * -1.0f : local.x;
 			p_screen.m_X = x * m_ScreenProjectionScaleX * inverse + 0.5f;

@@ -59,12 +59,6 @@ void cMenuItem::End()
 	SeparateFromMenu = 0;
 }
 
-// GLOBAL: LEGORACERS2 0x530218
-extern const float c_bracketScaleY = 19.0f / 384.0f;
-
-// GLOBAL: LEGORACERS2 0x53021c
-extern const float c_bracketScaleX = 15.0f / 512.0f;
-
 // FUNCTION: LEGORACERS2 0x419780
 void cMenuItem::SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_layer, float p_scale)
 {
@@ -78,8 +72,8 @@ void cMenuItem::SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_lay
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sPoint size;
-	size.m_X = scaleX * c_bracketScaleX;
-	size.m_Y = scaleY * c_bracketScaleY;
+	size.m_X = scaleX * (15.0f / 512.0f);
+	size.m_Y = scaleY * (19.0f / 384.0f);
 	desc.ClipWindow[0] = sPoint(0.0f, 0.0f);
 	desc.ClipWindow[1] = sPoint(1.0f, 1.0f);
 	desc.OverlayFlags = tOverlayFlagCentred;
@@ -251,12 +245,6 @@ cDial::cDial() : cMenuItem(-1)
 	m_Sprites[3] = 0;
 }
 
-// GLOBAL: LEGORACERS2 0x53023c
-const float c_volumeDefaultStep = 1.0f / 31.0f;
-
-// GLOBAL: LEGORACERS2 0x530238
-const float c_volumeBracketY = 0.145f;
-
 static inline float VolWidth(cTextString* p_text)
 {
 	return p_text->StringWidth;
@@ -275,7 +263,8 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 {
 	cMenuItem::Begin();
 	if (p_step <= 0.0f) {
-		p_step = c_volumeDefaultStep;
+		const float DefaultStep = 1.0f / 31.0f;
+		p_step = DefaultStep;
 	}
 	Id = p_id;
 	m_Value = p_value;
@@ -321,7 +310,7 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 	SetDotPosition();
 	sPoint bracketPos;
 	bracketPos = m_Pos;
-	bracketPos.m_Y += c_volumeBracketY;
+	bracketPos.m_Y += 0.145f;
 	SetUpArrowOverlays(bracketPos, VolWidth(m_pText) * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }

@@ -1696,13 +1696,6 @@ void cCarShellManager::SetShellSize()
 	m_Radius = sqrtf(hiLenSq);
 }
 
-// GLOBAL: LEGORACERS2 0x531684
-const float g_unk0x531684 = 0.05263158f;
-// GLOBAL: LEGORACERS2 0x531688
-const float g_unk0x531688 = -0.01010101f;
-// GLOBAL: LEGORACERS2 0x53168c
-const float g_unk0x53168c = 0.022222223f;
-
 // Clamps through a reference.
 // UNSURE-NAME: the helper boundary is a reconstruction (file-local helper with a real body).
 inline void ClampFloat(float& p_value, float p_min, float p_max)
@@ -1725,7 +1718,7 @@ inline void sLegoCarForceFeedback::SetLoad(float p_load, float p_speed)
 		if (p_load < 0.2f) {
 			p_load = 0.2f;
 		}
-		float f = (p_speed / p_load - 100.0f) * g_unk0x531688;
+		float f = (p_speed / p_load - 100.0f) * (-1.0f / 99.0f);
 		ClampFloat(f, 0.0f, 0.5f);
 		m_pDevice->ApplyFriction(f);
 	}
@@ -1738,7 +1731,7 @@ inline void sLegoCarForceFeedback::SetRevs(float p_gear, float p_speed)
 		if (p_gear < 0.1f) {
 			p_gear = 0.1f;
 		}
-		float f = (p_gear * p_speed - 1.0f) * g_unk0x531684;
+		float f = (p_gear * p_speed - 1.0f) * (1.0f / 19.0f);
 		ClampFloat(f, 0.0f, 1.0f);
 		m_pDevice->ApplySpring(f);
 	}
@@ -1772,7 +1765,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 		if (m_JoltImpact > 0.0f) {
 			float boost = m_JoltImpact;
 			if (params->m_ForceFeedback.m_pDevice != 0 && boost >= 5.0f) {
-				boost = (boost - 5.0f) * g_unk0x53168c;
+				boost = (boost - 5.0f) * (1.0f / 45.0f);
 				if (boost > 1.0f) {
 					boost = 1.0f;
 				}

@@ -64,8 +64,6 @@ static unsigned short pIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 
 
 
 // Turn angle of FindQuadrant, in degrees.
-// GLOBAL: LEGORACERS2 0x535f70
-const float g_aiTurnDegrees = 45.0f;
 
 // Defined further down, where the original has its initialiser 0x4b6dd0: its name string follows the
 // strings of the functions before it (D14).
@@ -1171,7 +1169,7 @@ float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vector& p_axis)
 {
 	float angle = g_pi * 0.0055555557f;
-	angle *= g_aiTurnDegrees;
+	angle *= 45.0f;
 	Vector direction = p_pos;
 	direction.Normalise();
 	Vector left;

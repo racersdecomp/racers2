@@ -56,18 +56,6 @@ inline unsigned int FUN_inline_ActiveCheats()
 // are the dynamic initialisers of the globals below (a String24, three divisions and 0.8 * 3 - 0.8),
 // not reproduced here.
 
-// GLOBAL: LEGORACERS2 0x531950
-static const float k_unk0x531950 = 2.55f;
-
-// GLOBAL: LEGORACERS2 0x531954
-static const float k_unk0x531954 = 1.4f;
-
-// GLOBAL: LEGORACERS2 0x531958
-static const float k_unk0x531958 = 3.6f;
-
-// GLOBAL: LEGORACERS2 0x53195c
-static const float k_unk0x53195c = 3.9f;
-
 // GLOBAL: LEGORACERS2 0x56ec44
 float cLegoRacer::m_CDMutedForFanfare = 0.0f;
 
@@ -1097,19 +1085,19 @@ void cLegoRacer::PlaySound(eRacerSounds p_index) const
 	float level;
 	switch (p_index) {
 	case tSoundWin:
-		level = k_unk0x53195c;
+		level = 3.9f;
 		break;
 	case tSoundLose:
-		level = k_unk0x531958;
+		level = 3.6f;
 		break;
 	case tSoundFinalLap:
-		level = k_unk0x531954;
+		level = 1.4f;
 		break;
 	case tSoundGold:
 		level = 5.0f;
 		break;
 	case tSoundCarBonus:
-		level = k_unk0x531950;
+		level = 2.55f;
 		break;
 	default:
 		return;
