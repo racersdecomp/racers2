@@ -34,6 +34,12 @@
 #include "eventnames.h"
 #include "uniquebricks.h"
 
+// match-only GUARD-PAD (rules D35, D37): 1 unused class-static declaration moves the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00;
+};
+
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
 
