@@ -92,6 +92,7 @@ public:
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x43a2a0 (shared)
 
 	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
 	int DetatchNextBrick(float p_a);       // take off the first brick on the car
