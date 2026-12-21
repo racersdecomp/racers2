@@ -140,7 +140,7 @@ cSecondaryControls& cSecondaryControls::SetControllerActive(int p_device)
 	return *this;
 }
 
-// FUNCTION: LEGORACERS2 0x42b200
+// FUNCTION: LEGORACERS2 0x42b200 FOLDED
 int cSecondaryControls::IsControllerActive(int p_device)
 {
 	return (ControllersActive & (1 << p_device)) != 0;

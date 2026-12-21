@@ -77,6 +77,20 @@ void cSoundMono::Init(HWND p_hwnd)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4f0690 FOLDED
+void cSoundMono::Shutdown()
+{
+	if (m_pPrimary) {
+		m_pPrimary->Release();
+		m_pPrimary = 0;
+	}
+
+	if (m_pDs) {
+		m_pDs->Release();
+		m_pDs = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4f0c50 FOLDED
 IDirectSoundBuffer* cSoundMono::CreateBuffer(void* p_wav, int p_unused)
 {
@@ -186,6 +200,20 @@ void cSoundMono::ReleaseSound(cSoundInstance* p_sound)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4efdd0 FOLDED
+int cSoundMono::VTable0x20(void* p_wav, int p_unused)
+{
+	WAVEFORMATEX* format = 0;
+	char* data = 0;
+	int length = 0;
+
+	if (ParseSoundFile(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
+		return format->nSamplesPerSec;
+	}
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4f0ed0 FOLDED
 int cSoundMono::Play(IDirectSoundBuffer* p_buf, int p_loop)
 {
@@ -195,6 +223,22 @@ int cSoundMono::Play(IDirectSoundBuffer* p_buf, int p_loop)
 
 	if (!cSoundMono::IsPlaying(p_buf)) {
 		if (p_buf->Play(0, 0, p_loop != 0)) {
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4efe40 FOLDED
+int cSoundMono::StopBuffer(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (cSoundMono::IsPlaying(p_buf)) {
+		if (p_buf->Stop()) {
 			return 0;
 		}
 	}
@@ -312,48 +356,4 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			buffer->SetVolume(db);
 		}
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x4f0690 FOLDED
-void cSoundMono::Shutdown()
-{
-	if (m_pPrimary) {
-		m_pPrimary->Release();
-		m_pPrimary = 0;
-	}
-
-	if (m_pDs) {
-		m_pDs->Release();
-		m_pDs = 0;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4efdd0 FOLDED
-int cSoundMono::VTable0x20(void* p_wav, int p_unused)
-{
-	WAVEFORMATEX* format = 0;
-	char* data = 0;
-	int length = 0;
-
-	if (ParseSoundFile(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
-		return format->nSamplesPerSec;
-	}
-
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4efe40 FOLDED
-int cSoundMono::StopBuffer(IDirectSoundBuffer* p_buf)
-{
-	if (!p_buf) {
-		return 0;
-	}
-
-	if (cSoundMono::IsPlaying(p_buf)) {
-		if (p_buf->Stop()) {
-			return 0;
-		}
-	}
-
-	return 1;
 }

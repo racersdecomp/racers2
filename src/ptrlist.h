@@ -8,9 +8,9 @@
 // SIZE 0x0c
 struct scNodePtr {
 	scNodePtr();                                          // 0x507310
-	void InsertBefore(int p_data, scNodePtr* p_next);   // 0x507320
-	void InsertAfter(int p_data, scNodePtr* p_prev);    // 0x507350
-	void Unlink();                                        // 0x507380
+	void Set(int p_data, scNodePtr* p_next);   // 0x507320
+	void SetAfter(int p_data, scNodePtr* p_prev);    // 0x507350
+	void Delete();                                        // 0x507380
 
 	// Swap places with the neighbour; the second fix-up writes the wrong node (original bug).
 	void FUN_inline_SwapWithNext(scNodePtr* p_next)
@@ -40,7 +40,6 @@ struct scNodePtr {
 	int m_Data;         // 0x00 the payload, usually a pointer
 	scNodePtr* m_pPrev;  // 0x04
 	scNodePtr* m_pNext;  // 0x08
-	void Delete(); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // Fixed pool of list nodes with a free list.
@@ -52,11 +51,11 @@ public:
 	scNodePtr* New(void* p_data, scNodePtr* p_next);      // 0x507420
 	int Remove(void* p_data, scNodePtr*& p_head);                   // 0x507470
 	int Free(scNodePtr*& p_node);                                   // 0x5074b0
-	int IndexOf(scNodePtr* p_node);                                 // 0x5074f0
+	int GetTag(scNodePtr* p_node);                                 // 0x5074f0
 	scNodePtr* GetNode(int p_index);                                // 0x507510
-	int GetData(int p_index);                                     // 0x507520
+	int GetItem(int p_index);                                     // 0x507520
 	scNodePtr* Find(int p_data, scNodePtr* p_node);               // 0x507530
-	scNodePtr* AllocAfter(int p_data, scNodePtr* p_prev);         // 0x507550
+	scNodePtr* NewAfter(int p_data, scNodePtr* p_prev);         // 0x507550
 	// PS2 members, dead-stripped there; STAND-IN bodies (op304):
 	int CheckDeletedNode(scNodePtr* p_node) const;
 	int CheckValidNode(scNodePtr* p_node) const;
@@ -65,9 +64,6 @@ public:
 	scNodePtr* m_pFree;   // 0x04
 	int m_Used;          // 0x08
 	int m_Capacity;      // 0x0c
-	int GetItem(int) const; // PS2, dead-stripped; STAND-IN body (op304)
-	int GetTag(scNodePtr*) const; // PS2, dead-stripped; STAND-IN body (op304)
-	void NewAfter(void*, scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
 };
 
 // Returns non-zero when p_b belongs before p_a.
@@ -79,13 +75,13 @@ typedef int (*tListCompare)(int p_a, int p_b);
 class scListPtr {
 public:
 	scListPtr(scNodeBuffer* p_pool, tListCompare p_compare); // 0x5075a0
-	void Init();                                         // 0x5075d0
+	void Reset();                                         // 0x5075d0
 	virtual scNodePtr* Add(void* p_data);             // 0x5075e0
 	virtual void Update(scNodePtr* p_node);              // 0x507670
 	int Remove(int p_data);                            // 0x507720
 	int RemoveNode(scNodePtr* p_node);                   // 0x507740
-	int IndexOf(scNodePtr* p_node);                      // 0x507770
-	int GetData(int p_index);                          // 0x507780
+	int GetTag(scNodePtr* p_node);                      // 0x507770
+	int GetItem(int p_index);                          // 0x507780
 	// PS2 members, dead-stripped there; STAND-IN bodies (op304):
 	int* BuildPointerList(int& p_count) const;
 	scNodePtr* GetNode(int p_index) const;
@@ -93,7 +89,6 @@ public:
 	scNodePtr* m_pHead;       // 0x04
 	scNodeBuffer* m_pPool;       // 0x08
 	tListCompare m_Compare;  // 0x0c
-	int GetItem(int) const; // PS2 (no PC body; return type assumed)
 };
 
 #endif // PTRLIST_H

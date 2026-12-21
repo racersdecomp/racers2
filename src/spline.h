@@ -104,7 +104,7 @@ public:
 		return next;
 	}
 	void GetDirection(Vector& p_out, sSplinePoint* p_p0, sSplinePoint* p_p1, sSplinePoint* p_p2, sSplinePoint* p_p3, float p_t) const; // PS2, unreferenced (no PC code)
-	void UpdateNormal(Vector& p_normal, Vector* p_up); // PS2, dead-stripped; STAND-IN body (op304)
+	static void UpdateNormal(Vector& p_tangent, Vector* p_up); // 0x4d1800, PS2 name (dead there: inlined)
 };
 
 // VTABLE: LEGORACERS2 0x5369d8
@@ -121,7 +121,6 @@ public:
 	}
 };
 
-void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up); // p_up perpendicular to p_tangent (kept if degenerate), normalised. UNSURE-NAME
 void LoadSplineMaterial(short* p_material, short* p_texture); // PS2 LoadSplineMaterial(short&,short&)
 
 extern Quaternion DefaultOrientation;

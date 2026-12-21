@@ -128,7 +128,7 @@ int vizEnabled()
 void vizSetVertexPack(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		vizVertexPack.Reset(p_b, (void*) p_a, p_c);
+		vizVertexPack.Reset(p_b, (Vector*) p_a, p_c);
 	}
 }
 
@@ -136,7 +136,7 @@ void vizSetVertexPack(int p_a, int p_b, int p_c)
 void vizSetTrianglePack(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		vizTrianglePack.Reset(p_b, (void*) p_a, p_c);
+		vizTrianglePack.Reset(p_b, (unsigned short*) p_a, p_c);
 	}
 }
 
@@ -156,8 +156,8 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 			buffer->m_Flags &= 0xfff9;
 		}
 
-		vizVertexPack.SetBuffer(vertices);
-		vizTrianglePack.SetBuffer(indices);
+		vizVertexPack.SetBuffer((cVertexBuffer*) vertices);
+		vizTrianglePack.SetBuffer((cPrimitiveBuffer*) indices);
 
 		int vertexCount = buffer->m_VertexCount;
 		int triangleCount = buffer->m_TriangleCount;

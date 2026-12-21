@@ -374,6 +374,12 @@ void cTrackLockData::UnlockWorld(int p_id)
 	WorldUnlockOrder[i] = p_id;
 }
 
+// FUNCTION: LEGORACERS2 0x42b200 FOLDED
+int cTrackLockData::IsWorldUnlocked(int p_id) const
+{
+	return (TrackLockData & (1 << p_id)) != 0;
+}
+
 // FUNCTION: LEGORACERS2 0x40b0d0
 void cTrackLockData::UnlockTrack(int p_world, int p_track)
 {
@@ -471,7 +477,7 @@ void cTrackLockData::Merge(const cTrackLockData& p_other)
 void cTrackLockData::UnlockAllTracksForUnlockedWorlds(int p_a, int p_b)
 {
 	for (int i = 0; i < 5; i++) {
-		if (IsControllerActive(i) != 0) {
+		if (IsWorldUnlocked(i) != 0) {
 			for (int j = 1; j <= 5; j++) {
 				if (j != 5 || (p_a != 0 && i != 0)) {
 					if (IsTrackUnlocked(i, j) == 0) {

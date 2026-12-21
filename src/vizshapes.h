@@ -29,39 +29,40 @@ public:
 	void Transform(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 
-// Vertices or triangle indices waiting to be copied into a buffer. The vertex and index batches
-// share this code (the original link folded their copies of the constructor, 0x5028d0 and 0x502a10).
-class cVizBatch {
+// Vertices waiting to be copied into a vertex buffer.
+class vzVertexPack {
 public:
-	cVizBatch();                                                // 0x5029f0
-	void Reset(int p_count, void* p_data, int p_stride); // PS2 name (per pack type on PS2): count, data, stride
-	void SetBuffer(void* p_buffer);                          // PS2 name (per pack type on PS2): set the buffer
+	vzVertexPack();                                            // folded with vzTrianglePack's
+	void SetBuffer(cVertexBuffer* p_buffer);                   // folded with vzTrianglePack's
+	void Reset(int p_count, Vector* p_data, int p_stride);     // 0x5028d0
+	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
+	int Overflow(int p_count);
+	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
+	int GetVertex(int); // PS2, dead-stripped; STAND-IN body (op304)
 
 	void* m_pData;   // 0x00
 	int m_Stride;   // 0x04
-	void* m_pBuffer; // 0x08 cVertexBuffer or cPrimitiveBuffer
+	cVertexBuffer* m_pBuffer; // 0x08
 	int m_Count;    // 0x0c
 	int m_unk0x10;  // 0x10 no PC function uses it; PS2 packs are 20 bytes, and so is the room at 0x684490 and 0x6844b0
 };
 
-class vzVertexPack : public cVizBatch {
+// Triangle indices waiting to be copied into a primitive buffer.
+class vzTrianglePack {
 public:
-	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
-	int Overflow(int p_count);
-
-	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_pBuffer; }
-	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetVertex(int); // PS2, dead-stripped; STAND-IN body (op304)
-};
-
-class vzTrianglePack : public cVizBatch {
-public:
+	vzTrianglePack();                                          // 0x5029f0
+	void SetBuffer(cPrimitiveBuffer* p_buffer);                // 0x502a10
+	void Reset(int p_count, unsigned short* p_data, int p_stride); // folded with vzVertexPack's
 	void Build(int p_a, int p_count, int p_flip);
 	int Overflow(int p_count);
-
-	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_pBuffer; }
 	int CheckIfReset(); // PS2, dead-stripped; STAND-IN body (op304)
 	int GetIndex(int, int); // PS2, dead-stripped; STAND-IN body (op304)
+
+	void* m_pData;   // 0x00
+	int m_Stride;   // 0x04
+	cPrimitiveBuffer* m_pBuffer; // 0x08
+	int m_Count;    // 0x0c
+	int m_unk0x10;  // 0x10 no PC function uses it; PS2 packs are 20 bytes, and so is the room at 0x684490 and 0x6844b0
 };
 
 extern void* vzCylinderV;

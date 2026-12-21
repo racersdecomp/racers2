@@ -83,6 +83,7 @@ public:
 	// The original function is entered with this = the cAtomPhysics part (this - 0x58 is the brick); here
 	// the compiler generates an adjusting thunk instead.
 	int PreventCollisionImpulse(cCollisionInfo* p_contact);
+	void SwitchVisOnOff(int p_on); // 0x439b50 (one copy per class, folded); 0 sets the render/active sleep bits, non-zero clears them
 
 	// 0x43c140: p_collected 0 = fade in (state 3), non-zero = hide and fade out (state 2).
 	void StartFade(int p_collected); // PS2 name: start the fade-out (1) or fade-in (0)
