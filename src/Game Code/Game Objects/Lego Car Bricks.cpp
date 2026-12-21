@@ -540,11 +540,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			if (params != 0) {
 				m_FadeValue = params->FUN_inline_GetFadeValue();
 				if (params->CanHaveShield() == 1) {
-					cRenderObject* model = pRenderObject;
-					model->MaterialIndex = (short) params->m_ForcedMaterial;
-					model->UpdateMaterialFlag();
+					pRenderObject->SetForcedMaterial(params->m_ForcedMaterial);
 					pRenderObject->SetForcedTexture(params->m_ForcedTexture);
-					pRenderObject->Flags |= 0x20;
+					pRenderObject->SetOverrideType(1);
 					if (params->m_ShieldDuration > 0.0f) {
 						gTheGameManager.SetShieldAnimator(pRenderObject, params->FUN_inline_GetShieldFade());
 					}
@@ -552,15 +550,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			}
 		}
 		else {
-			cRenderObject* inst = pRenderObject;
 			m_FadeValue = 0;
-			inst->MaterialIndex = -1;
-			if (inst->TextureBlend.Effect == -1) {
-				inst->Flags &= ~0x10;
-			}
-			else {
-				inst->Flags |= 0x10;
-			}
+			pRenderObject->SetForcedMaterial(-1);
 			pRenderObject->TextureBlend.Effect = -1;
 		}
 		if (params != 0) {
@@ -616,17 +607,6 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		gTheGameManager.pEffectsManager->m_pFXSparkles->StartSparkle(pos);
 	}
 	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x43ff70
-void cRenderObject::UpdateMaterialFlag()
-{
-	if (MaterialIndex == -1 && TextureBlend.Effect == -1) {
-		Flags &= ~0x10;
-	}
-	else {
-		Flags |= 0x10;
-	}
 }
 
 // 0x43ffb0 is the empty destructor registered for BrickRots of 0x43f9b0 (compiler-generated).

@@ -240,7 +240,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 			SetupLights(&inst->Pos, radius, inst->pModel->GlobalLight, inst->Lights);
 		}
 
-		if (!inst->Bit4) {
+		if (!inst->RenderProperties) {
 			if (!inst->IsFading()) {
 				ProcessAndRenderGeometry(*mesh);
 				return;
@@ -285,7 +285,7 @@ void cRenderer::RenderLink(cRenderLink& p_entry)
 				material->m_Transparency = opacity;
 			}
 
-			if (inst->Bit5 == 1) {
+			if (inst->OverrideType == 1) {
 				ProcessAndRenderGeometry(*mesh);
 			}
 

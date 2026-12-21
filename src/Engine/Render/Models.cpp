@@ -194,11 +194,11 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		for (; mesh < end; mesh++) {
 			mesh->SetNoClipping(!visible);
 
-			if (!p_obj.Bit4) {
+			if (!p_obj.RenderProperties) {
 				gpRenderer->ProcessAndRenderGeometry(*mesh);
 			}
 			else {
-				if (p_obj.Bit5 == 1) {
+				if (p_obj.OverrideType == 1) {
 					gpRenderer->ProcessAndRenderGeometry(*mesh);
 				}
 

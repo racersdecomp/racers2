@@ -133,18 +133,9 @@ int cLegoMechRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
 	if (CanHaveShield() == 1) {
-		cRenderObject* model = m_pBody->pRenderObject;
-		int id = (short) m_ForcedMaterial;
-		model->MaterialIndex = id;
-		if (id == -1 && model->TextureBlend.Effect == -1) {
-			model->Flags &= ~0x10;
-		}
-		else {
-			model->Flags |= 0x10;
-		}
-
+		m_pBody->pRenderObject->SetForcedMaterial(m_ForcedMaterial);
 		m_pBody->pRenderObject->SetForcedTexture(m_ForcedTexture);
-		m_pBody->pRenderObject->Flags |= 0x20;
+		m_pBody->pRenderObject->SetOverrideType(1);
 		if (m_ShieldDuration > 0.0f) {
 			float fade = m_ShieldFade; // float local: the orig passes it with fld / fstp [esp]
 			gTheGameManager.SetShieldAnimator(m_pBody->pRenderObject, fade);

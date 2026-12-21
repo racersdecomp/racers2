@@ -80,12 +80,6 @@ cAIController::cAIController(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4534d0
-int cAIController::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // InitialiseObject and Recovering are identical to cMechAIObject's; the linker folded them together.
 // FUNCTION: LEGORACERS2 0x459950 FOLDED
 void cAIController::InitialiseObject()
