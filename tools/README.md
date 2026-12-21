@@ -226,7 +226,8 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `x87why.py` - one verdict per x87 residue site: which settled rule explains it and what the lever is.
 
 
-### layout / frame / statics  (8)
+### layout / frame / statics  (9)
+- `deadfit/deadfit.py` - the discarded functions as a constraint problem on top of `icfsurv.py`: model, solver (`solve.c`), evidence checks of the live population. `deadfit/land.py` writes a fit into src/, `popcmp.py` compares its population with the built objects, `remodel.py` corrects the model from a link. - notes: workers/op317.md, op318.md, op320.md; layout_rules.md [DF-13 ff.]
 - `foldpins.py` - pin identical-code fold groups to a stable alias name (`--write`); `--check` (precheck "foldpins") fails on a pin whose symbol is gone or moved.
 - `foldsyms.py` - annotate ICF-folded library bodies from the link's PDB.
 - `framescan.py` - list non-exact functions whose stack FRAME differs from the original's.
@@ -457,7 +458,6 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `hierscan.py` - class hierarchy evidence from the ORIGINAL's constructors / destructors vs our class model. - notes: hierscan.md; queue.md; scratch_keep/hv2/scratch-hv2/h3.md
 - `hook_check_unredirected.py` - independent cross-check of `hook_gen.py`: absolute references the table does not redirect. - notes: hook_harness.md
 - `icfsurv.py` - which member of an ICF fold group survives in LINK 6.00 (predictor). - notes: endgame_plan.md; layout_rules.md; queue.md
-- `deadfit/deadfit.py` - the discarded functions as a constraint problem on top of `icfsurv.py`: model, solver (`solve.c`), placing of the stand-in bodies, evidence checks of the live population. - notes: workers/op317.md; workers/op318.md; layout_rules.md [DF-13 ff.]
 - `icfwhatif.py` - what-if for the ICF survivor: which fold groups change their kept copy when objects are added. - notes: layout_rules.md; research_backlog.md [lay23, lay24]; state_of_the_art.md [lay10]
 - `idiomscan.py` - signature detector for repeatable source idioms. - notes: workers/pat1.md
 - `idxfold_scan.py` - sub-100 functions whose diff shows the IDX-FOLD signature. - notes: matching_rules.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md
