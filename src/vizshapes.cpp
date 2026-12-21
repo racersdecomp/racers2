@@ -73,34 +73,34 @@ void* vzConeV = vzConeVdata;
 void* vzConeI = vzConeIdata;
 
 // GLOBAL: LEGORACERS2 0x6fc160
-int vzCylinderVnum;
+int vzCylinderVnum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc164
-int vzCylinderInum;
+int vzCylinderInum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc168
-int vzArrowVnum;
+int vzArrowVnum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc16c
-int vzArrowInum;
+int vzArrowInum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc170
-int vzCubeVnum;
+int vzCubeVnum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc174
-int vzCubeInum;
+int vzCubeInum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc178
-int vzSphereVnum;
+int vzSphereVnum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc17c
-int vzSphereInum;
+int vzSphereInum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc180
-int vzConeVnum;
+int vzConeVnum = 0;
 
 // GLOBAL: LEGORACERS2 0x6fc184
-int vzConeInum;
+int vzConeInum = 0;
 
 
 
