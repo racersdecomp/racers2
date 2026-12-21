@@ -7,7 +7,7 @@ ICF fold group keep the original's survivor (op317, op318; notes/layout_rules.md
                                    WTS = `all`, or a file written by `deadfit.py cell KEY` to fit one key's groups first
   deadfit.py cell KEY > FILE       weights: only groups with key <= KEY (key = padded size * 100000 + relocations)
   deadfit.py port OLDNAMES NEWNAMES IN OUT         carry a solution over to a remodelled population (names file: realx.txt.names)
-  deadfit.py solio save SOL TSV | load TSV SOL     a solution as text by name; best_3wrong.tsv is the best one so far
+  deadfit.py solio save SOL TSV | load TSV SOL     a solution as text by name; best_2wrong.tsv is the best one so far
   deadfit.py order SOLUTION KEY [N]                final order of one key's cell with the survivors marked *
   deadfit.py group ADDR...         members of fold groups in link order
   deadfit.py checks                evidence checks of the LIVE population: folded functions PS2 has in another object, and
