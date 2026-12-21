@@ -39,59 +39,59 @@ static unsigned int g_unk0x54b0bc[16] = {0xff000000, 0xff101010, 0xff202020, 0xf
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4518
-float g_vertexScaleX;
+float g_vertexScaleX = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e451c
-float g_vertexScaleY;
+float g_vertexScaleY = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4520
-float g_vertexScaleZ;
+float g_vertexScaleZ = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4524
-float g_vertexOffsetZ;
+float g_vertexOffsetZ = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4528
-float g_texScaleU;
+float g_texScaleU = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e452c
-float g_texScaleV;
+float g_texScaleV = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4530
-float g_texOffsetU;
+float g_texOffsetU = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4534
-float g_texOffsetV;
+float g_texOffsetV = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4538
-float g_normalScaleX;
+float g_normalScaleX = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e453c
-float g_normalScaleY;
+float g_normalScaleY = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4540
-float g_normalScaleZ;
+float g_normalScaleZ = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4544
-float g_normalOffset;
+float g_normalOffset = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4548
-float g_tileOffsetX;
+float g_tileOffsetX = 0.0f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e454c
-float g_tileOffsetZ;
+float g_tileOffsetZ = 0.0f;
 
 // FUNCTION: LEGORACERS2 0x4ea550
 void MarkCoarserNeighbours(cTerrain2* p_terrain)

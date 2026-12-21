@@ -69,13 +69,13 @@ sInitLegoWeapon DefaultLWBloodhoundInit = sInitLegoWeapon(sInitGeneralMobile(sIn
 
 // Cosine and sine of the two turn limits (4 and 8 degrees), set by the constructor.
 // GLOBAL: LEGORACERS2 0x5737b8
-float cWeaponBloodhound::m_BestAngleDot;
+float cWeaponBloodhound::m_BestAngleDot = 0.0f;
 // GLOBAL: LEGORACERS2 0x5737bc
-float cWeaponBloodhound::m_BestAngleRemainder;
+float cWeaponBloodhound::m_BestAngleRemainder = 0.0f;
 // GLOBAL: LEGORACERS2 0x5737c0
-float cWeaponBloodhound::m_FastAngleDot;
+float cWeaponBloodhound::m_FastAngleDot = 0.0f;
 // GLOBAL: LEGORACERS2 0x5737c4
-float cWeaponBloodhound::m_FastAngleRemainder;
+float cWeaponBloodhound::m_FastAngleRemainder = 0.0f;
 
 // FUNCTION: LEGORACERS2 0x481910
 cWeaponBloodhound::cWeaponBloodhound(sInitLegoWeapon* p_desc) : cWeapon(p_desc)

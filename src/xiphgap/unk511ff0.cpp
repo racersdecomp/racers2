@@ -9,6 +9,23 @@
 #include "speedconv.h"
 #include "maths.h"
 
+class scPhysics;
+class cCollisionObject;
+
+// This unit is PS2 scDebug Output.cpp: its .bss is the 2 pi copy (0x6ff030) followed by the four debug-draw hooks, in the PS2
+// .sbss order. scCollisionManager::Intersect points them at the pair under test; only the compiled-out drawing reads them.
+// GLOBAL: LEGORACERS2 0x6ff034
+scPhysics* pDebugStaticPhysics = 0;
+
+// GLOBAL: LEGORACERS2 0x6ff038
+scPhysics* pDebugMobilePhysics = 0;
+
+// GLOBAL: LEGORACERS2 0x6ff03c
+cCollisionObject* pDebugStaticObject = 0;
+
+// GLOBAL: LEGORACERS2 0x6ff040
+cCollisionObject* pDebugMobileObject = 0;
+
 // LIB-PULL-PAD (op203, track LIB-LINK; temporary scaffolding): an external symbol for the engine-library pull pad (see the
 // /include directive naming it). An empty function: /OPT:ICF folds it into an existing identical body, so it adds no bytes.
 void Unk511ff0LinkAnchor()

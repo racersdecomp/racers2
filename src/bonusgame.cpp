@@ -70,26 +70,21 @@ float TimeGateValues[] = {
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5784a8
-const sPoint g_bonusIconSize(0.02f, 0.02f / 0.75f);
-// UNSURE-NAME
+const sPoint MAP_DOT_SIZE(0.02f, 0.02f / 0.75f);
 // GLOBAL: LEGORACERS2 0x578254
-cBGRA g_playerOverlayColour(0xff, 0xff, 0xff, 0xff);
-// UNSURE-NAME
+cBGRA PLAYER_DOT_COLOUR(0xff, 0xff, 0xff, 0xff);
 // GLOBAL: LEGORACERS2 0x578498
-cBGRA g_pickupOverlayColour(0xff, 0xff, 0xff, 0xff);
-// UNSURE-NAME
+cBGRA PICKUP_DOT_COLOUR(0xff, 0xff, 0xff, 0xff);
 // GLOBAL: LEGORACERS2 0x57849c
-cBGRA g_targetOverlayColour(0xff, 0xff, 0xff, 0xff);
+cBGRA TARGET_DOT_COLOUR(0xff, 0xff, 0xff, 0xff);
 // Description of every bonus game object (only the head is read by cObject's constructor).
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578218
-sInitCObject g_bonusGameInit(BONUS_DESC_ARGS);
+static sInitCObject init(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGameManager::cBonusGameManager()
-	: cObject(tGeneral, &g_bonusGameInit, 0), m_bTexturesAreLoaded(0)
+	: cObject(tGeneral, &init, 0), m_bTexturesAreLoaded(0)
 {
 }
 
@@ -716,17 +711,17 @@ void cBonusGameManager::LoadTextures()
 	m_PickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", tMapTypeBase, -1, 1, 1);
 	m_TargetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", tMapTypeBase, -1, 1, 1);
 
-	m_pPlayerOverlay->SetColour(g_playerOverlayColour);
-	m_pPlayerOverlay->SetSize(g_bonusIconSize);
+	m_pPlayerOverlay->SetColour(PLAYER_DOT_COLOUR);
+	m_pPlayerOverlay->SetSize(MAP_DOT_SIZE);
 	m_pPlayerOverlay->SetTexturePage(m_PlayerTexture);
-	m_pTargetOverlay->SetColour(g_targetOverlayColour);
-	m_pTargetOverlay->SetSize(g_bonusIconSize);
+	m_pTargetOverlay->SetColour(TARGET_DOT_COLOUR);
+	m_pTargetOverlay->SetSize(MAP_DOT_SIZE);
 	m_pTargetOverlay->SetTexturePage(m_TargetTexture);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_ppPickupOverlays[i];
-		sprite->SetColour(g_pickupOverlayColour);
-		sprite->SetSize(g_bonusIconSize);
+		sprite->SetColour(PICKUP_DOT_COLOUR);
+		sprite->SetSize(MAP_DOT_SIZE);
 		sprite->SetTexturePage(m_PickupTexture);
 		sprite->SetVisibility(0);
 	}

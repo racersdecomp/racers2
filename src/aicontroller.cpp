@@ -15,7 +15,7 @@
 #include <math.h>
 
 // The racing AI controller (aicontroller.h). Static initialisers in order: 2 pi (from maths.h), NoName,
-// MF_IntoRunBlend, MF_BuilderAnimBlend, RS_PowerPeakTime, RS_PowerRate and the factory.
+// MF_IntoRunBlend, MF_FromBuilderAnimBlend, RS_PowerPeakTime, RS_PowerFadeSpeed and the factory.
 
 // gTheGameManager.m_gameState (game mode, 4 = a race with the checkpoint supervisor), gTheGameManager.m_pRaceManager (+0x64 is the
 // checkpoint supervisor) and gTheGameManager.m_pWeaponsManager (the event sink, a cObject) are cGameManager members.

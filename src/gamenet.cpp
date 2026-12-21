@@ -23,8 +23,8 @@
 
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
-// further dynamic initialisers are 0x493480 (RS_PowerPeakTime), 0x4934b0 (RS_PowerRate), 0x4934e0
-// (NoName, a name), 0x493500 (MF_IntoRunBlend) and 0x493530 (MF_BuilderAnimBlend).
+// further dynamic initialisers are 0x493480 (RS_PowerPeakTime), 0x4934b0 (RS_PowerFadeSpeed), 0x4934e0
+// (NoName, a name), 0x493500 (MF_IntoRunBlend) and 0x493530 (MF_FromBuilderAnimBlend).
 
 // GLOBAL: LEGORACERS2 0x5342b8
 static const float k_unk0x5342b8 = 2.0f;

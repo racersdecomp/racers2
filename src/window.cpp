@@ -13,7 +13,7 @@
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x679b80
-HWND g_enumParentWindow; // parent window while FitWindowToChildren enumerates its children
+HWND g_enumParentWindow = 0; // parent window while FitWindowToChildren enumerates its children
 
 // FUNCTION: LEGORACERS2 0x4b4690
 int SetWinMainArgs(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)

@@ -37,9 +37,8 @@ const float cLegoMechRacer::m_RunScaleAddition = 0.05f;
 const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 
 // The description of the body: sInitSkeleton (skn, bsb, md2) with the object's name.
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56e2a0
-sInitSkeleton MechInit = sInitSkeleton(
+sInitSkeleton MechInitSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
@@ -66,7 +65,7 @@ void cLegoMechRacer::InitialiseObject()
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
-		m_pBody = new cMechBody(MechInit);
+		m_pBody = new cMechBody(MechInitSkel);
 		m_pBody->GetControl().SetNoAutoDelete(1);
 		m_pBody->m_unk0x39c = this;
 		SetupFootsteps();

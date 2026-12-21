@@ -20,39 +20,28 @@ const float g_unk0x53063c = 25.0f;
 const sPoint CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
 const Vector CarSelectPos(100.0f, 0.0f, 0.0f);
-// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56b9c0
-const Vector g_carSelectTarget = Vector(116.0f, 8.4f, 10.0f);
-// UNSURE-NAME
+const Vector CarSelectCameraPos = Vector(116.0f, 8.4f, 10.0f);
 // GLOBAL: LEGORACERS2 0x56ba10
-const Vector g_carSelectTargetOffset = Vector((-16.2f), -6.0f, -10.0f);
-// UNSURE-NAME
+const Vector CarSelectCameraDir = Vector((-16.2f), -6.0f, -10.0f);
 // GLOBAL: LEGORACERS2 0x56b968
-cRGBA g_carSelectSceneColour(150, 150, 150, 255);
-// UNSURE-NAME
+cRGBA CarSelectAmbLightCol(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56b998
-const sColour g_carSelectAmbient0(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour CarSelectDirLightColAmb(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b980
-const sColour g_carSelectDiffuse0(1.0f, 1.0f, 1.0f, 1.0f);
-// UNSURE-NAME
+const sColour CarSelectDirLightColDiff(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b970
-const sColour g_carSelectSpecular0(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour CarSelectDirLightColSpec(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9e0
-const Vector g_carSelectDirection0(0.0f, -0.707f, -0.707f);
-// UNSURE-NAME
+const Vector CarSelectDirLightDir(0.0f, -0.707f, -0.707f);
 // GLOBAL: LEGORACERS2 0x56b958
-const sColour g_carSelectAmbient1(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour CarSelectDirLight2ColAmb(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9f0
-const sColour g_carSelectDiffuse1(1.0f, 1.0f, 1.0f, 1.0f);
-// UNSURE-NAME
+const sColour CarSelectDirLight2ColDiff(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9a8
-const sColour g_carSelectSpecular1(0.5f, 0.5f, 0.5f, 1.0f);
-// UNSURE-NAME
+const sColour CarSelectDirLight2ColSpec(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba00
-const Vector g_carSelectDirection1 = Vector(-0.707f, 0.0f, -0.707f);
+const Vector CarSelectDirLight2Dir = Vector(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42b690
 cCarSelect::cCarSelect()
@@ -265,18 +254,18 @@ void cCarSelect::SetUpLights()
 		}
 	}
 
-	m_pScene->Desc.Colour = g_carSelectSceneColour;
+	m_pScene->Desc.Colour = CarSelectAmbLightCol;
 	m_pScene->SetLightInfo();
-	m_Lights[0]->AmbientColour = g_carSelectAmbient0;
-	m_Lights[0]->DiffuseColour = g_carSelectDiffuse0;
-	m_Lights[0]->SpecularColour = g_carSelectSpecular0;
-	m_Lights[0]->Direction = g_carSelectDirection0;
+	m_Lights[0]->AmbientColour = CarSelectDirLightColAmb;
+	m_Lights[0]->DiffuseColour = CarSelectDirLightColDiff;
+	m_Lights[0]->SpecularColour = CarSelectDirLightColSpec;
+	m_Lights[0]->Direction = CarSelectDirLightDir;
 	m_Lights[0]->SwitchLight(1);
 	m_Lights[0]->SetLightInfo();
-	m_Lights[1]->AmbientColour = g_carSelectAmbient1;
-	m_Lights[1]->DiffuseColour = g_carSelectDiffuse1;
-	m_Lights[1]->SpecularColour = g_carSelectSpecular1;
-	m_Lights[1]->Direction = g_carSelectDirection1;
+	m_Lights[1]->AmbientColour = CarSelectDirLight2ColAmb;
+	m_Lights[1]->DiffuseColour = CarSelectDirLight2ColDiff;
+	m_Lights[1]->SpecularColour = CarSelectDirLight2ColSpec;
+	m_Lights[1]->Direction = CarSelectDirLight2Dir;
 	m_Lights[1]->SwitchLight(1);
 	m_Lights[1]->SetLightInfo();
 }
@@ -316,9 +305,9 @@ void cCarSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 			float fov = g_unk0x53063c;
 			m_pCamera->Zoom = fov;
 			m_pCamera->SetCameraActive();
-			target = g_carSelectTarget;
-			target += g_carSelectTargetOffset;
-			eye = g_carSelectTarget;
+			target = CarSelectCameraPos;
+			target += CarSelectCameraDir;
+			eye = CarSelectCameraPos;
 			{
 				Vector up;
 				up.x = 0.0f;

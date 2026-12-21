@@ -689,7 +689,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	cAnimMaster* anim = m_pBody->m_pAnimMaster;
 	m_BuilderAnimTime = p_time + m_BuilderAnimTime;
 	if (m_BuilderAnimTime <= MF_BuilderAnimTime) {
-		float blend = m_BuilderAnimTime * MF_BuilderAnimBlend;
+		float blend = m_BuilderAnimTime * MF_FromBuilderAnimBlend;
 		float weight;
 		if (m_BuilderAnimSlot == 1) {
 			weight = blend;
