@@ -56,6 +56,7 @@ python tools/gtc.py extract iso/install extracted
 
 ## License
 
-The MIT license ([`LICENSE`](LICENSE)) applies to this project's own code and tools. `third_party/` keeps its
-own licenses (for example the xiph libraries are BSD-style; see the files there). The game, its assets and its
-original code belong to their owners and are not included; you need your own copy of the game.
+LGPL-3.0-only ([`LICENSE`](LICENSE), with the GPL-3.0 text it builds on in [`COPYING`](COPYING)) applies to this
+project's own code and tools. `third_party/` keeps its own licenses (for example the xiph libraries are
+BSD-style; see the files there). The game, its assets and its original code belong to their owners and are not
+included; you need your own copy of the game.

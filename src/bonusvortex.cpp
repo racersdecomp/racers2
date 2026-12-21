@@ -233,7 +233,7 @@ int cBonusVortex::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	return 1;
 }
 
-// FUNCTION: LEGORACERS2 0x439b50
+// FUNCTION: LEGORACERS2 0x439b50 FOLDED
 void cBonusVortex::SwitchVisOnOff(int p_param)
 {
 	unsigned int set = (p_param == 0);

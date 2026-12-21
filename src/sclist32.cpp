@@ -185,7 +185,7 @@ float scXSpanList::GetXmin(scNodePtr* p_node)
 	return ENTRY(p_node)->m_minX;
 }
 
-// FUNCTION: LEGORACERS2 0x507c20
+// FUNCTION: LEGORACERS2 0x507c20 FOLDED
 int scXSpanList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
 {
 	return ENTRY(p_a)->CanCollide(ENTRY(p_b));

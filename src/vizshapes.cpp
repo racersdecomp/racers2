@@ -411,7 +411,7 @@ void vzVertexPack::SetBuffer(cVertexBuffer* p_buffer)
 	m_pBuffer = p_buffer;
 }
 
-// FUNCTION: LEGORACERS2 0x5028d0
+// FUNCTION: LEGORACERS2 0x5028d0 FOLDED
 void vzVertexPack::Reset(int p_count, Vector* p_data, int p_stride)
 {
 	m_Count = p_count;
