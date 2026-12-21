@@ -98,19 +98,23 @@ Vector vizDefaultCameraPos(0.0f, 0.0f, 0.0f);
 
 // The outline / culling switches and their defaults are four separate ints (PS2 symbol names).
 // GLOBAL: LEGORACERS2 0x6844c8
-int vizOutline;
+int vizOutline = 0;
 
 // GLOBAL: LEGORACERS2 0x6844cc
-int vizCulling;
+int vizCulling = 0;
+
+// STAND-IN: PS2 pvizObject (Visualization Objects.cpp, dead-stripped there too). Nothing reads it; the original has 4
+// unreferenced bytes at 0x6844d0 between vizCulling and pvizModel. UNSURE-TYPE
+sVisTarget* pvizObject = 0;
 
 // GLOBAL: LEGORACERS2 0x6844d4
-sVisTarget* pvizModel;
+sVisTarget* pvizModel = 0;
 
 // GLOBAL: LEGORACERS2 0x6844d8
-int vizDefaultOutline;
+int vizDefaultOutline = 0;
 
 // GLOBAL: LEGORACERS2 0x6844dc
-int vizDefaultCulling;
+int vizDefaultCulling = 0;
 
 // Vertex and index tables for the shapes drawn below (defined elsewhere).
 
