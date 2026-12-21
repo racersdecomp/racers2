@@ -11,6 +11,12 @@
 
 #include <math.h>
 
+// match-only GUARD-PAD (rules D35, D37): 5 unused class-static declarations move 2 of 2 guards of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04;
+};
+
 // Compiler-generated: the maths.h 2 pi initialiser (0x4742b0/0x4742c0, TWOPI at 0x5723d0), the
 // initialiser of the factory below (0x4742d0/0x4742e0) and the atexit destructors of the
 // function-local statics of cFireWork::Initialise (0x474c80 - 0x474d10, empty). The statics carry the
