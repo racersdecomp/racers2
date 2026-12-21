@@ -441,6 +441,13 @@ LPCDIEFFECT FillTremorDescription(int p_numAxes, float p_frequency, float p_magn
 	return (LPCDIEFFECT) s_eff;
 }
 
+// The square-wave builder returns no effect (folded with the other `return 0` functions).
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+const DIEFFECT* FillSquareDescription(int, float, float, float)
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4ed520
 void cForceEffect::SetConstantForce(float p_x, float p_y)
 {
@@ -1164,11 +1171,4 @@ void cJoystick::SetAutoCentre(int p_flag)
 	prop.dwData = p_flag != 0;
 
 	g_hResult = Device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
-}
-
-// The square-wave builder returns no effect (folded with the other `return 0` functions).
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-const DIEFFECT* FillSquareDescription(int, float, float, float)
-{
-	return 0;
 }
