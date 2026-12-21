@@ -831,13 +831,9 @@ void cRenderGroup::Setup(int p_a, int p_b, unsigned short* p_indices, int p_coun
 }
 
 // STAND-IN, size fitted: PS2 cPrimitiveBuffer::SetSquareStripIndices is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cPrimitiveBuffer::SetSquareStripIndices(int p_count)
 {
-	volatile int fill;
-
-	rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+	rand(); rand();
 }

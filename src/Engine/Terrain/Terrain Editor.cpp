@@ -79,18 +79,11 @@ void cTerrain2::eInitEditorData()
 }
 
 // STAND-IN, size fitted: PS2 cTerrain2::eSetOffset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (48 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cTerrain2::eSetOffset(int p_x, int p_z, short p_offset)
 {
-	volatile int fill;
-
-	rand();
-	fill++;
-
-	if (m_pHeightMods) {
-		m_pHeightMods[p_z * m_Width + p_x] = p_offset;
-	}
+	rand(); rand(); rand(); rand(); rand(); rand();
 }
 
 // Write the terrain mod data (ModData.hmd) to disk (editor only).
@@ -125,15 +118,14 @@ void cTerrain2::eGetVertPosition(int p_x, int p_z, Vector& p_pos)
 }
 
 // STAND-IN, size fitted: PS2 cTerrain2::eResetOffsetFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cTerrain2::eResetOffsetFlags()
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand();
-	fill++;
+	rand(); rand(); rand(); rand();
+	fill++; fill++;
 }
 
 // STAND-IN, size fitted: PS2 cTerrain2::eSetVertPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -151,10 +143,12 @@ void cTerrain2::eSetVertPosition(int p_x, int p_z, const Vector& p_pos)
 }
 
 // STAND-IN, size fitted: PS2 cTerrain2::eCreateOcclusion is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 10 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cTerrain2::eCreateOcclusion()
 {
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand(); rand();
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++;
 }

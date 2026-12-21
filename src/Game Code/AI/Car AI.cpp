@@ -1785,13 +1785,12 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 void ForceGameObjectLinking(); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cCarAIObject::DumpAIStateToDebug is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCarAIObject::DumpAIStateToDebug()
 {
 	volatile int fill;
 
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++;
 }

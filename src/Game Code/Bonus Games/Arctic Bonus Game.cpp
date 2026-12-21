@@ -166,13 +166,9 @@ int cArcticBonusGame::StateActive(float p_time)
 }
 
 // STAND-IN, size fitted: PS2 cArcticBonusGame::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cArcticBonusGame::Reset()
 {
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+	rand(); rand();
 }

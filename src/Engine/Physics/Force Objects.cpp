@@ -218,21 +218,17 @@ void cForceSpring::SetWRPos(int p_end, Vector& p_pos)
 }
 
 // STAND-IN, size fitted: PS2 cForceSpring::PreparePhysics is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cForceSpring::PreparePhysics()
 {
-	volatile int fill;
-
-	rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++;
 }
 
 // STAND-IN: PS2 class that no PC code uses; only its discarded functions are declared.
 class cForceUniJoint {
 public:
 	void PreparePhysics();
+	void UpdatePhysics();
 	int GetObjectSize();
 	int GetSpecialType();
 };
@@ -248,27 +244,35 @@ void cForceUniJoint::PreparePhysics()
 	fill++;
 }
 
+// STAND-IN, size fitted: PS2 cForceUniJoint::UpdatePhysics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cForceUniJoint::UpdatePhysics()
+{
+}
+
 // STAND-IN, size fitted: PS2 cForceUniJoint::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (128 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cForceUniJoint::GetObjectSize()
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
 
 	return 0;
 }
 
 // STAND-IN, size fitted: PS2 cForceUniJoint::GetSpecialType is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cForceUniJoint::GetSpecialType()
 {
 	volatile int fill;
 
-	fill++; fill++; fill++; fill++;
+	rand();
+	fill++; fill++; fill++;
 
 	return 0;
 }

@@ -63,12 +63,3 @@ void cCinematicSpline::GetPointAtDistance(Vector& p_out, float p_dist, int& p_cp
 
 void ForceGameObjectLinking(); // for the stand-ins
 
-// STAND-IN, size fitted: PS2 cCinematicSpline::AttachLastCP is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
-void cCinematicSpline::AttachLastCP(cAtomPhysics* p_physics, Vector& p_offset)
-{
-	volatile int fill;
-
-	fill++; fill++;
-}

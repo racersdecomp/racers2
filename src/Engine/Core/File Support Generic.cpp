@@ -178,14 +178,11 @@ public:
 };
 
 // STAND-IN, size fitted: PS2 sDirectoryName::GetSmallerName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void sDirectoryName::GetSmallerName(String24& p_out)
 {
-	volatile int fill;
-
-	rand(); rand(); rand(); rand();
-	fill++;
+	rand();
 }
 
 // STAND-IN, size fitted: PS2 sDirectoryName::SetName is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -222,14 +219,14 @@ cFileCat* cFileCat::GetFileCat()
 }
 
 // STAND-IN, size fitted: PS2 cFileCat::StartANewConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (80 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cFileCat::StartANewConcatBuild()
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++;
+	rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
 }
 
 // STAND-IN, size fitted: PS2 cFileCat::AddFileToConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -327,6 +324,13 @@ void cFileCat::Initialise(int p_force)
 		break;
 	}
 	}
+}
+
+// STAND-IN, size fitted: PS2 cFileCat::RemoveFileFromConcatBuild is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cFileCat::RemoveFileFromConcatBuild(const char*)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4a2810
@@ -558,14 +562,13 @@ void cFileCat::ReadFlags()
 }
 
 // STAND-IN, size fitted: PS2 cFileCat::IsMipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
-int cFileCat::IsMipFile(char* p_name)
+int cFileCat::IsMipFile(char*)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand();
-	fill++;
+	fill++; fill++;
 
 	return 0;
 }
@@ -596,12 +599,13 @@ void cFileCat::ConvertNomipToMip(char*)
 }
 
 // STAND-IN, size fitted: PS2 cFileCat::ConvertMipToNomip is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (112 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cFileCat::ConvertMipToNomip(char*)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++;
 }

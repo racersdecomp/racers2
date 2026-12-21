@@ -932,13 +932,11 @@ void cCarBuilderManager::End()
 void ForceGameObjectLinking(); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cCarBuilderManager::MakeDividerMenuItem is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCarBuilderManager::MakeDividerMenuItem(int p_a, int* p_b, cScrollingMenu::sInitScrollingMenuItem& p_desc)
 {
-	volatile int fill;
-
-	fill++; fill++; fill++; fill++; fill++;
+	ForceGameObjectLinking(); ForceGameObjectLinking();
 }
 
 // FUNCTION: LEGORACERS2 0x468ee0
@@ -1357,16 +1355,12 @@ void cCarBuilderManager::SetUpLights()
 }
 
 // STAND-IN, size fitted: PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
-int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
+int cCarBuilderManager::GetBrickRootName(char*, char*)
 {
-	volatile int fill;
-
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++;
 
 	return 0;
 }
@@ -1544,7 +1538,7 @@ int cCarBuilderManager::GetState(int& p_out)
 }
 
 // STAND-IN, size fitted: PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (432 bytes, 13 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (240 bytes, 10 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cCarBuilderManager::GetCarBuilderWorldDir(int, char*)
 {
@@ -1553,15 +1547,11 @@ int cCarBuilderManager::GetCarBuilderWorldDir(int, char*)
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
 	ForceGameObjectLinking();
 	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+	fill++;
 
 	return 0;
 }

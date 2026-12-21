@@ -1272,34 +1272,29 @@ void cModelTracker::DeleteAllModels()
 }
 
 // STAND-IN, size fitted: PS2 cModel::CalculateBoundingBox is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (80 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cModel::CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++;
+	rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++;
 }
 
 // STAND-IN, size fitted: PS2 cModel::FindSupportVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cModel::FindSupportVertex(const Vector& p_dir, Vector& p_out) const
 {
-	volatile int fill;
-
-	rand();
-	fill++; fill++; fill++;
+	rand(); rand();
 }
 
 // STAND-IN, size fitted: PS2 cRenderGroup::FindSupportVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cRenderGroup::FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const
 {
-	volatile int fill;
-
-	rand(); rand();
-	fill++; fill++;
+	rand();
 }

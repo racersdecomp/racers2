@@ -298,20 +298,16 @@ int VizArrowGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_in
 }
 
 // STAND-IN, size fitted: PS2 vzVertexPack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int vzVertexPack::CheckIfReset()
 {
 	volatile int fill;
 
-	rand(); rand(); rand();
-	fill++; fill++; fill++;
+	rand(); rand();
+	fill++; fill++;
 
-	if (m_pData == 0) {
-		Fatal("Pack has not been reset.");
-	}
-
-	return 1;
+	return 0;
 }
 
 // STAND-IN, size fitted: PS2 vzVertexPack::GetVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -530,32 +526,38 @@ void cPrimitiveBuffer::StackTriangles(unsigned short* p_indices, int p_count, in
 }
 
 // STAND-IN, size fitted: PS2 vzTrianglePack::GetIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-int vzTrianglePack::GetIndex(int p_triangle, int p_corner)
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int vzTrianglePack::GetIndex(int, int)
 {
-	rand(); rand(); rand(); rand();
+	rand(); rand();
 
-	return ((unsigned short*) m_pData)[p_triangle * 3 + p_corner];
+	return 0;
 }
 
 // STAND-IN: PS2 class that no PC code uses; only its discarded functions are declared.
 class cVizGameObject {
 public:
 	void InitialiseObject();
+	void ShutDownObject();
 	void Render();
 	int GetObjectSize();
 };
 
 // STAND-IN, size fitted: PS2 cVizGameObject::InitialiseObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cVizGameObject::InitialiseObject()
 {
-	volatile int fill;
+	rand(); rand();
+}
 
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+// STAND-IN, size fitted: PS2 cVizGameObject::ShutDownObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cVizGameObject::ShutDownObject()
+{
+	rand();
 }
 
 // STAND-IN, size fitted: PS2 cVizGameObject::Render is dead-stripped there and uncalled here, so /OPT:REF discards it.

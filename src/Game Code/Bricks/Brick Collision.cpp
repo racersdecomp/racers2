@@ -27,13 +27,6 @@ static const Vector AxesVec[3] = {
 	Vector(0.0f, 0.0f, 1.0f)
 };
 
-// FUNCTION: LEGORACERS2 0x4034e0
-cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)
-{
-	m_pBricks = p_bricks;
-	m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(140000, "Memory for storing car builder collision data ");
-}
-
 void ForceGameObjectLinking(); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cBrickCollisionData::ReMinMax is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -65,6 +58,15 @@ void cBrickCollisionData::ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max)
 		p_max.m_Z = swap;
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x4034e0
+cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)
+{
+	m_pBricks = p_bricks;
+	m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(140000, "Memory for storing car builder collision data ");
+}
+
+void ForceGameObjectLinking(); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cBrickCollisionData::SaveBlockCollisionData is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
@@ -145,33 +147,20 @@ unsigned char* cBrickCollisionData::FindVoxelFlags(int p_brick, int p_rot, const
 }
 
 // STAND-IN, size fitted: PS2 cBrickCollisionData::ClearVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cBrickCollisionData::ClearVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell)
 {
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-
-	unsigned char* flags = FindVoxelFlags(p_brick, p_rot, &p_cell);
-	if (flags) {
-		*flags = 0;
-	}
 }
 
 // STAND-IN, size fitted: PS2 cBrickCollisionData::SetVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cBrickCollisionData::SetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell, unsigned char p_flags)
 {
 	volatile int fill;
 
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++;
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x403770
@@ -201,31 +190,32 @@ void cBrickCollisionData::GetGridPosFromModelPos(int p_brick, int p_rot, const V
 class cBrickCollisionBox {
 public:
 	int FindSpan(const Vector& p_dir, float& p_min, float& p_max) const;
+	int Intersect(const Vector* p_axes) const;
 	void Enclose(const Vector& p_point) const;
 };
 
 // STAND-IN, size fitted: PS2 cBrickCollisionBox::FindSpan is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cBrickCollisionBox::FindSpan(const Vector& p_dir, float& p_min, float& p_max) const
 {
-	volatile int fill;
 
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++;
+	return 0;
+}
+
+// STAND-IN, size fitted: PS2 cBrickCollisionBox::Intersect is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cBrickCollisionBox::Intersect(const Vector* p_axes) const
+{
+	ForceGameObjectLinking();
 
 	return 0;
 }
 
 // STAND-IN, size fitted: PS2 cBrickCollisionBox::Enclose is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cBrickCollisionBox::Enclose(const Vector& p_point) const
 {
-	volatile int fill;
-
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++;
 }

@@ -20,12 +20,26 @@ ciCollisionSystem* pCollisionSystem;
 // GLOBAL: LEGORACERS2 0x679e38
 scPartitioner* pPartitioner = 0;
 
+// STAND-IN, size fitted: PS2 cCollisionSystem::GetBoundingRadius is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::GetBoundingRadius(cCollisionShell*)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++;
+}
+
 // STAND-IN, size fitted: PS2 cCollisionSystem::GetBoundingSphere is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCollisionSystem::GetBoundingSphere(cCollisionObject*, Vector&, float&)
 {
-	rand(); rand(); rand();
+	volatile int fill;
+
+	fill++; fill++;
 }
 
 // STAND-IN, size fitted: PS2 cCollisionInfo::Transform is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -41,22 +55,14 @@ void cCollisionInfo::Transform(Matrix* p_rot, Vector* p_pos)
 }
 
 // STAND-IN, size fitted: PS2 cCollisionInfo::Inverse is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCollisionInfo::Inverse()
 {
 	volatile int fill;
 
-	rand(); rand(); rand();
+	rand();
 	fill++;
-
-	cAtomPhysics* object = m_Objects[0];
-	m_Objects[0] = m_Objects[1];
-	m_Objects[1] = object;
-
-	m_Normal.x = -m_Normal.x;
-	m_Normal.y = -m_Normal.y;
-	m_Normal.z = -m_Normal.z;
 }
 
 // Creates the three singletons the first time one of them is needed.

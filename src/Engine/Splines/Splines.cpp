@@ -637,13 +637,14 @@ float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 }
 
 // STAND-IN, size fitted: PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 float cCubicSpline::CalcLenIntegral(float p_a, float p_b, float p_c, float p_d)
 {
-	rand(); rand(); rand(); rand(); rand(); rand();
+	volatile int fill;
 
-	return ((p_a * p_d / 3.0f + p_b * 0.5f) * p_d + p_c) * p_d;
+
+	return (float) fill;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1f70

@@ -125,32 +125,23 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 extern "C" int __cdecl rand(void); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int scChilds::ByteAlloc()
 {
-	volatile int fill;
+	rand();
 
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++;
-
-	int size = sizeof(scChilds);
-	size += m_numChildren * sizeof(scPhysics);
-	size += m_numChildren * sizeof(int);
-	size += m_numShells * sizeof(cCollisionShell*);
-
-	return size;
+	return 0;
 }
 
 // STAND-IN, size fitted: PS2 scChilds::HasATerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int scChilds::HasATerrain()
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++;
+	fill++; fill++;
 
 	return 0;
 }

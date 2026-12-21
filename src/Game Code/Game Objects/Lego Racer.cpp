@@ -1264,13 +1264,14 @@ int cLegoRacer::IsStealthy()
 // 90.0f that Bonusgame AI.cpp reads from memory (0x531938, this unit's .rdata; defined after any use here).
 
 // STAND-IN, size fitted: PS2 cLegoRacer::HasAIReachedTarget is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int cLegoRacer::HasAIReachedTarget()
 {
 	volatile int fill;
 
-	fill++; fill++; fill++; fill++;
+	ForceGameObjectLinking();
+	fill++;
 
 	return 0;
 }
