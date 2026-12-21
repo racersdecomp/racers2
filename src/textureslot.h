@@ -36,6 +36,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int Initialise(const char*) { return 1; }
 	virtual int Load();        // 0x4bfd70 load
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void Update() {} // VTable0x08
 	virtual void Remove();       // 0x4c0050 release
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

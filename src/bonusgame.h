@@ -73,6 +73,7 @@ enum eBonusGameState {
 class cBonusGameManager : public cObject {
 public:
 	static cBonusGameManager* Build(int p_type); // 0x496760 (PS2 cBonusGameManager::Build)
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Render() {}
 	cBonusGameManager();          // 0x496700
 	virtual ~cBonusGameManager(); // 0x496750 (body), 0x496730 (deleting)

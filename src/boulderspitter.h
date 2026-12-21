@@ -38,6 +38,7 @@ struct sInitBoulderSpitter : public sInitCObject {
 // VTABLE: LEGORACERS2 0x532bcc
 class cBoulderSpitter : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Render() {}
 	virtual int ReInitialisable() { return 1; } // PS2 overrides it here with cObject's own answer; slot 5: 0x403920
 	cBoulderSpitter(sInitBoulderSpitter* p_desc); // 0x46f740

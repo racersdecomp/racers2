@@ -355,7 +355,9 @@ public:
 	virtual int SetLoadingState(int p_mode) = 0; // 0x008
 	virtual int BeginRendering() = 0; // 0x00c
 	virtual void FinishRendering() = 0; // 0x010
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void SyncDraw() {} // 0x014
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void FilterScreen() {} // 0x018
 	virtual void SetBackgroundColour(sColour4) = 0; // 0x01c
 	virtual int EraseBackSurface(int p_flags) = 0; // 0x020
