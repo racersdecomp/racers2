@@ -15,6 +15,10 @@
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_featureFlags hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
+// The triangle array most recently walked by scMesh (hullmesh.cpp). PS2 defines it in scTriangle.cpp, this unit.
+// GLOBAL: LEGORACERS2 0x6ff018
+scTriangle* pTrianglesArray;
+
 // A found feature is marked by its two bit fields (m_tri, m_index), written out at each site (no helper: it
 // would cost inliner budget).
 
