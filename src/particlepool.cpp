@@ -9,6 +9,9 @@
 // GLOBAL: LEGORACERS2 0x67a318
 cParticleManager gParticleManager;
 
+// STAND-IN: dead pointer of PS2 Particles.cpp (name from the link map); 0x67a3c8, nothing refers to it.
+cParticleManager* pPartMan = 0;
+
 // FUNCTION: LEGORACERS2 0x4bd2e0
 void cParticleManager::InitialiseObject()
 {
@@ -45,7 +48,7 @@ void cParticleManager::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4bd3b0
 int cParticleManager::GetObjectSize()
 {
-	return 0xac;
+	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3c0

@@ -11,7 +11,7 @@
 // particles; the names here stay neutral.
 
 // VTABLE: LEGORACERS2 0x53632c
-// SIZE 0xa8
+// SIZE 0xac
 class cParticleManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -35,6 +35,7 @@ public:
 	cParticleLink* m_pPool;        // 0x9c
 	cParticleLink* m_pUsed;        // 0xa0
 	cParticleLink* m_pFree;        // 0xa4
+	int m_unk0xa8;                 // 0xa8 no reader found; GetObjectSize (0xac) and the .bss place give the size
 };
 
 extern cParticleManager gParticleManager;
