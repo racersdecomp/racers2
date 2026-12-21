@@ -70,6 +70,15 @@ struct sVec4Init {
 	float m_w; // 0x0c
 };
 
+// The twelve edges of g_unitCube as corner pairs, for drawing it as lines.
+// STAND-IN (op313): read by nothing; the code that did was discarded. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x53716c
+extern const int g_unitCubeEdges[24] = {
+	0, 1, 1, 2, 2, 3, 3, 0,
+	4, 5, 5, 6, 6, 7, 7, 4,
+	4, 0, 5, 1, 7, 3, 6, 2
+};
+
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e66d0
 Vector g_zeroVector(0.0f, 0.0f, 0.0f);

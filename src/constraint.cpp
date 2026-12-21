@@ -132,6 +132,13 @@ void cPassiveForceObject::SetupContactPoints(cCollisionInfo* p_info)
 	}
 }
 
+// STAND-IN (op313): called by nothing, so /OPT:REF discards it. The original emits the class's vtable (0x5368e0) in this
+// unit, so a discarded function here constructs or destroys a cReactiveForceObject; which one is not known.
+cReactiveForceObject::cReactiveForceObject(cCollisionInfo* p_info) : m_JustPrepared(0)
+{
+	SetupContactPoints(p_info);
+}
+
 // FUNCTION: LEGORACERS2 0x4cdc10
 void cReactiveForceObject::GetWorldAccelDiff(Vector& p_out)
 {

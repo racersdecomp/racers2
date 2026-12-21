@@ -156,6 +156,13 @@ static String24 SecSoundNames[10] = {
 	String24("SecSoundCycle")
 };
 
+// STAND-IN (op313): two external constants that nothing reads (120000 and 960000: 2 and 16 minutes in ms); the code
+// that did was discarded. Only the values and the place are known. UNSURE-NAME, UNSURE-TYPE
+// GLOBAL: LEGORACERS2 0x5304d8
+extern const int g_unk0x5304d8 = 120000;
+// GLOBAL: LEGORACERS2 0x5304dc
+extern const int g_unk0x5304dc = 960000;
+
 // PS2 Secondaries.cpp: MemCardMessageBoxPos, an 8-byte const sPoint (.rodata); the PC copy is built by the
 // 0x426ef0 initialiser (sPoint has a constructor). Passed to cMessageBox::Begin(int, const sPoint&, float).
 // GLOBAL: LEGORACERS2 0x561b30
