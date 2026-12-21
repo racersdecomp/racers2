@@ -288,3 +288,36 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 
 	return count;
 }
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectList::CalcCollisionVel is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cObjectList::CalcCollisionVel(cCollisionInfo* p_info)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectList::GetTotalVel is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cObjectList::GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out)
+{
+	volatile int fill;
+
+	rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectList::CalcCollisionPointsOnOtherObjects is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cObjectList::CalcCollisionPointsOnOtherObjects(cCollisionInfo* p_info, int p_count)
+{
+	volatile int fill;
+
+	fill++; fill++; fill++; fill++;
+}

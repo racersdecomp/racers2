@@ -123,23 +123,24 @@ void cController::AssignObject(void* p_owner, int p_device, int p_unused)
 	UserID = p_device;
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 10 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
+{
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand();
+
+	if (p_index >= 0 && p_index < NumMappings) {
+		ControlMappings[p_index] = p_mapper;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4b7da0
 void cController::AddNewMapping(const cControllerMapper& p_binding)
 {
 	ControlMappings[NumMappings] = p_binding;
 	NumMappings++;
-}
-
-// STAND-IN (op304): PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
-{
-	if (p_index >= 0 && p_index < NumMappings) {
-		ControlMappings[p_index] = p_mapper;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b7dd0
@@ -242,15 +243,15 @@ void cControlInterface::ReassignController(cObject* p_owner, cObject* p_newOwner
 	GetController(p_owner, p_device, 0, 1)->AssignObject(p_newOwner, p_newDevice, 1);
 }
 
-// STAND-IN (op304): PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
 void cController::WrapBuffer()
 {
-	m_HighInputFrame &= 0x3fff;
-	ValidForSaving = 0;
+	volatile int fill;
+
+	rand(); rand();
+	fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8040
@@ -315,23 +316,20 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 	}
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
+{
+	volatile int fill;
+
+	fill++; fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x4b8220
 void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const cControllerMapper& p_binding)
 {
 	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
-}
-
-// STAND-IN (op304): PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
-{
-	cController* controller = GetController(p_object, p_a, 0, 0);
-	if (controller) {
-		controller->ChangeMapping(p_b, p_mapper);
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250

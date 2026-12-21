@@ -894,3 +894,39 @@ void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int
 	DefaultSkyBox = 1;
 	DefaultEnvironmentMap = p_value;
 }
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cTexture::LoadNormalMapFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cTexture::LoadNormalMapFile(const char*, cTGABitmap&)
+{
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cRenderer::AddTexture is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cRenderer::AddTexture(cBaseTexture* p_texture, int p_index)
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++;
+}
+
+// STAND-IN (op320): PS2 class that no PC code uses; only its discarded functions are declared.
+class cProceduralTexture {
+public:
+	void Initialise();
+};
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cProceduralTexture::Initialise is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cProceduralTexture::Initialise()
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++;
+}

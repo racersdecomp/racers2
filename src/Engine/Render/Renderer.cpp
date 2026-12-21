@@ -819,3 +819,10 @@ void cRenderer::SetOptions(int p_level, int p_b, int p_c)
 
 	SetVideoRAMScheme(GetVideoRAMScheme());
 }
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cRenderGroup::Setup is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cRenderGroup::Setup(int p_a, int p_b, unsigned short* p_indices, int p_count, cVertexBuffer* p_buffer)
+{
+}

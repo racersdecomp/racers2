@@ -20,19 +20,15 @@ ciCollisionSystem* pCollisionSystem;
 // GLOBAL: LEGORACERS2 0x679e38
 scPartitioner* pPartitioner = 0;
 
-// STAND-IN (op304): PS2 cCollisionInfo::Inverse is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cCollisionInfo::Inverse()
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionSystem::GetBoundingRadius is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::GetBoundingRadius(cCollisionShell*)
 {
-	cAtomPhysics* object = m_Objects[0];
-	m_Objects[0] = m_Objects[1];
-	m_Objects[1] = object;
+	volatile int fill;
 
-	m_Normal.x = -m_Normal.x;
-	m_Normal.y = -m_Normal.y;
-	m_Normal.z = -m_Normal.z;
+	rand(); rand(); rand(); rand(); rand();
+	fill++;
 }
 
 // Creates the three singletons the first time one of them is needed.
@@ -103,6 +99,36 @@ void cCollisionSystem::DisableCollisions(cCollisionObject* p_body)
 void cCollisionSystem::EnableCollisions(cCollisionObject* p_a)
 {
 	pCollisionSystem->EnableObjectInternal(p_a);
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionInfo::Transform is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cCollisionInfo::Transform(Matrix* p_rot, Vector* p_pos)
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionInfo::Inverse is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cCollisionInfo::Inverse()
+{
+	volatile int fill;
+
+	rand();
+	fill++; fill++;
+
+	cAtomPhysics* object = m_Objects[0];
+	m_Objects[0] = m_Objects[1];
+	m_Objects[1] = object;
+
+	m_Normal.x = -m_Normal.x;
+	m_Normal.y = -m_Normal.y;
+	m_Normal.z = -m_Normal.z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b9870

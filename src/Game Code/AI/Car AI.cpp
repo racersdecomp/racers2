@@ -1781,3 +1781,18 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 
 // SYNTHETIC: LEGORACERS2 0x455d20
 // cCarAIObject::`scalar deleting destructor'
+
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCarAIObject::DumpAIStateToDebug is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cCarAIObject::DumpAIStateToDebug()
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++;
+}

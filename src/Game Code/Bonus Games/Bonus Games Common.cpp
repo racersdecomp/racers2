@@ -476,16 +476,6 @@ int cBonusGameManager::CheckForNewRecordTime()
 	return result;
 }
 
-// STAND-IN (op304): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cBonusGameManager::StatePostRaceMenu(float p_time)
-{
-	m_Timer += p_time;
-}
-
 // FUNCTION: LEGORACERS2 0x497820
 void cBonusGameManager::PrepareEndState(int p_a)
 {
@@ -545,6 +535,19 @@ int cBonusGameManager::StateEndPause(float p_time)
 	}
 	m_pEndString->SetVisibility(0);
 	return 1;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cBonusGameManager::StatePostRaceMenu(float p_time)
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++; fill++; fill++; fill++;
+
+	m_Timer += p_time;
 }
 
 // FUNCTION: LEGORACERS2 0x4979d0
@@ -757,6 +760,20 @@ void cBonusGameManager::FreeTextures()
 		gpRenderer->UnloadTexture(m_PickupIconOff, 1);
 		gpRenderer->UnloadTexture(m_MapTexture, 1);
 	}
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cBonusGameManager::GetPickupIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+int cBonusGameManager::GetPickupIndex(cGeneralMobile*)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++;
+
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x498100

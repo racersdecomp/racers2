@@ -200,3 +200,70 @@ cRegisterForceUniJoint RegisterForceUniJoint = cRegisterForceUniJoint("cForceUni
 
 // SYNTHETIC: LEGORACERS2 0x4e6740
 // cContactForceController::`scalar deleting destructor'
+
+extern "C" int __cdecl rand(void); // for the stand-ins
+
+// STAND-IN (op320): PS2 class that no PC code uses; only its discarded functions are declared.
+class cForceSpring {
+public:
+	void SetWRPos(int p_end, Vector& p_pos);
+	void PreparePhysics();
+	int GetObjectSize();
+};
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cForceSpring::SetWRPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cForceSpring::SetWRPos(int p_end, Vector& p_pos)
+{
+	volatile int fill;
+
+	rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cForceSpring::PreparePhysics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cForceSpring::PreparePhysics()
+{
+	rand(); rand(); rand(); rand(); rand();
+}
+
+// STAND-IN (op320): PS2 class that no PC code uses; only its discarded functions are declared.
+class cForceUniJoint {
+public:
+	void PreparePhysics();
+	int GetObjectSize();
+};
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cForceUniJoint::PreparePhysics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cForceUniJoint::PreparePhysics()
+{
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cForceUniJoint::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+int cForceUniJoint::GetObjectSize()
+{
+	volatile int fill;
+
+	rand();
+	fill++; fill++; fill++; fill++; fill++;
+
+	return 0;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cForceSpring::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+int cForceSpring::GetObjectSize()
+{
+	rand(); rand(); rand(); rand(); rand(); rand();
+
+	return 0;
+}

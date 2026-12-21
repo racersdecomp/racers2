@@ -1017,16 +1017,6 @@ void cMenuManager::RestartMenu(eMenuControllers p_flag, eMenuType p_screen)
 	MenuHasStarted = 0;
 }
 
-// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
-int cMenuManager::GetMenuPos()
-{
-	return MouseActiveItem;
-}
-
 // FUNCTION: LEGORACERS2 0x41de40
 int cMenuManager::CanCancelMenu()
 {
@@ -3695,6 +3685,14 @@ void cMenuManager::SetNextActivePlayers(int p_style)
 void cMenuManager::PlayMenuSound(int p_index)
 {
 	gTheGameManager.pSecondaryManager->pSounds[p_index]->StartSound();
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
+int cMenuManager::GetMenuPos()
+{
+	return MouseActiveItem;
 }
 
 // FUNCTION: LEGORACERS2 0x423020

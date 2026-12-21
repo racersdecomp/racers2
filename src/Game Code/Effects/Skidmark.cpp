@@ -433,3 +433,16 @@ int cEffectSkidmarks::IsInitialised() const
 {
 	return WheelTracks != 0;
 }
+
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cEffectSkidmarks::ResetQuad is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cEffectSkidmarks::ResetQuad(int p_index, const Vector& p_pos)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++;
+}

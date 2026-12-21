@@ -787,3 +787,14 @@ void sShadowInfo::GetCorners(Vector* p_out)
 	p->y = 0;
 	p->z = Offset.z - Length;
 }
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cModel::WriteShadowInfo is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cModel::WriteShadowInfo(cFile& p_file)
+{
+	volatile int fill;
+
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++;
+}

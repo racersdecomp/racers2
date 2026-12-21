@@ -835,6 +835,14 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, const sBCDGridVector&
 	}
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cBrickManager::GetCurrentChassisUniqueID is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
+int cBrickManager::GetCurrentChassisUniqueID()
+{
+	return m_Car[0]->m_BrickId;
+}
+
 // FUNCTION: LEGORACERS2 0x402a10
 void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBCDGridVector& p_cell)
 {
@@ -992,16 +1000,6 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBCDGridVector& p_cel
 			return result;
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 cBrickManager::GetCurrentChassisUniqueID is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
-int cBrickManager::GetCurrentChassisUniqueID()
-{
-	return m_Car[0]->m_BrickId;
 }
 
 // Counts the supported cells under the brick; returns 1 when there is at least one.

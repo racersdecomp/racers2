@@ -135,17 +135,16 @@ sChatLine* cChatHandler::GetEditLine(int& p_canAdd)
 	return &m_Lines[0];
 }
 
-// STAND-IN (op304): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 10 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
 void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
 {
-	sChatLine* line = GetChatLine(0);
-	memcpy(line, p_msg, sizeof(sChatLine));
-	ScrollEmUp();
-	m_Dirty = p_arg;
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand();
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x495150
@@ -179,19 +178,6 @@ void cChatHandler::AddMyLine()
 		gpNetworkManager->TransmitMessage(&msg, 0x34, 0x4a, m_PlayerId, &handle);
 		ClearEditLine();
 		m_Dirty = 1;
-	}
-}
-
-// STAND-IN (op304): PS2 cPacketTracker::Initialise is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cPacketTracker::Initialise()
-{
-	for (int i = 0; i < 0x80; i++) {
-		m_Slots[i] = 0;
-		m_Used[i] = 0;
 	}
 }
 
@@ -254,14 +240,26 @@ void cPacketTracker::UpdateTrackers()
 	}
 }
 
-// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cPacketTracker::Shutdown()
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cPacketTracker::Initialise is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cPacketTracker::Initialise()
 {
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand();
+	fill++;
+
 	for (int i = 0; i < 0x80; i++) {
+		m_Slots[i] = 0;
 		m_Used[i] = 0;
 	}
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cPacketTracker::Shutdown()
+{
 }

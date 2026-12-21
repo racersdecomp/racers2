@@ -42,14 +42,6 @@ cMemorySystem* cMemorySystem::GetMemorySys()
 
 // 0x4a3f20: compiler-generated destructor thunk for MemSys, registered with atexit.
 
-// STAND-IN (op304): PS2 has cMemorySystem::ReadAllMemory as an empty function; nothing calls it here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-// Size evidence: PS2's body is empty.
-void cMemorySystem::ReadAllMemory()
-{
-}
-
 // FUNCTION: LEGORACERS2 0x4a3f30
 void cMemorySystem::EnterFunction()
 {
@@ -119,6 +111,24 @@ void cMemorySystem::SetEngineShutDown()
 	m_EngineShutDown = 1;
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (96 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
+{
+	volatile int fill;
+
+	fill++; fill++; fill++; fill++;
+
+	if (m_UseCrt) {
+		return;
+	}
+
+	EnterFunction();
+	InternalShrinkBlock(p_ptr, p_size, 0);
+	ExitFunction();
+}
+
 // FUNCTION: LEGORACERS2 0x4a4050
 void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 {
@@ -169,6 +179,16 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, char* p_tag)
 
 	ExitFunction();
 	return ptr;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cMemorySystem::ShrinkBlockHigh(void* p_ptr, unsigned int p_size)
+{
+	volatile int fill;
+
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4150
@@ -403,6 +423,13 @@ void cMemorySystem::InternalFree(void* p_ptr)
 	InternalFixgpCurr();
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cMemorySystem::ReadAllMemory is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction.
+void cMemorySystem::ReadAllMemory()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4a4480
 void cMemorySystem::InternalFixgpCurr()
 {
@@ -426,51 +453,6 @@ void cMemorySystem::InternalFixgpCurr()
 	} while (block);
 
 	gpCurr = last;
-}
-
-// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
-{
-	if (m_UseCrt) {
-		return;
-	}
-
-	EnterFunction();
-	InternalShrinkBlock(p_ptr, p_size, 0);
-	ExitFunction();
-}
-
-// STAND-IN (op304): PS2 cMemorySystem::InternalShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cMemorySystem::InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high)
-{
-	sMemBlock* block = (sMemBlock*) p_ptr - 1;
-	unsigned int units = (p_size + sizeof(sMemBlock) - 1) / sizeof(sMemBlock) + 1;
-
-	if (units + 1 >= block->m_Size) {
-		return;
-	}
-
-	sMemBlock* rest = block + units;
-	if (p_high) {
-		rest = block;
-		block += block->m_Size - units;
-		block->m_Size = units;
-		rest->m_Size -= units;
-	}
-	else {
-		rest->m_Size = block->m_Size - units;
-		block->m_Size = units;
-	}
-
-	InternalFree(rest + 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4a44c0
@@ -508,22 +490,6 @@ sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 	} while (block);
 
 	return block;
-}
-
-// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cMemorySystem::ShrinkBlockHigh(void* p_ptr, unsigned int p_size)
-{
-	if (m_UseCrt) {
-		return;
-	}
-
-	EnterFunction();
-	InternalShrinkBlock(p_ptr, p_size, 1);
-	ExitFunction();
 }
 
 // FUNCTION: LEGORACERS2 0x4a4510
@@ -585,4 +551,37 @@ void cSimpleList::CopyElements(const cSimpleList& p_other)
 	for (int i = 0; i < bytes; i++) {
 		m_data[i] = p_other.m_data[i];
 	}
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cMemorySystem::InternalShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (240 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cMemorySystem::InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++;
+
+	sMemBlock* block = (sMemBlock*) p_ptr - 1;
+	unsigned int units = (p_size + sizeof(sMemBlock) - 1) / sizeof(sMemBlock) + 1;
+
+	if (units + 1 >= block->m_Size) {
+		return;
+	}
+
+	sMemBlock* rest = block + units;
+	if (p_high) {
+		rest = block;
+		block += block->m_Size - units;
+		block->m_Size = units;
+		rest->m_Size -= units;
+	}
+	else {
+		rest->m_Size = block->m_Size - units;
+		block->m_Size = units;
+	}
+
+	InternalFree(rest + 1);
 }

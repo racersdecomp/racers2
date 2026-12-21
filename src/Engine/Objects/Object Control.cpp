@@ -195,6 +195,20 @@ void cObject::LinkToOcclusion(cOcclusionDeterminer* p_a)
 	}
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cObjectControl::SetEditorSleepAll(int p_sleep)
+{
+	volatile int fill;
+
+	fill++; fill++; fill++;
+
+	if (EditorSleepAll != p_sleep) {
+		EditorSleepAll = p_sleep;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4a3120
 void cObject::SetFading(int p_a)
 {
@@ -207,18 +221,6 @@ void cObject::SetFading(int p_a)
 unsigned int cObjectControl::GetEditorSleepAll()
 {
 	return EditorSleepAll;
-}
-
-// STAND-IN (op304): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cObjectControl::SetEditorSleepAll(int p_sleep)
-{
-	if (EditorSleepAll != p_sleep) {
-		EditorSleepAll = p_sleep;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3150
@@ -657,23 +659,20 @@ void AppMainLoop()
 	TimeBar_Stop(total);
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectList::SetLayerSleep is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand();
+	fill++; fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x4a3ca0
 void AppShutDown()
 {
 	cObjectList::GetpObjList()->ShutDownAllObjects();
-}
-
-// STAND-IN (op304): PS2 cObjectList::SetLayerSleep is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
-{
-	for (int i = 0; i < NumOfWorldObjects; i++) {
-		cObjectControl& control = ppMainpObjectList[i]->GetControl();
-		if (control.LayerNumber == p_layer) {
-			control.EditorSleepAll = p_sleep;
-		}
-	}
 }

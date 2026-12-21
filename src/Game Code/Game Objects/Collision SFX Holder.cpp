@@ -67,6 +67,17 @@ int cCollisionSFXManager::UpdateObject(float p_time)
 	return 0;
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cCollisionSFXManager::CalculateSlideVolume(float p_speed)
+{
+	volatile int fill;
+
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x43ccc0
 void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_speed)
 {
@@ -94,21 +105,3 @@ float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 }
 
 // The 0.05 of the 0x531174 pool (Lego Car Bricks.cpp loads it), not annotated.
-
-// STAND-IN (op304): PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cCollisionSFXManager::CalculateSlideVolume(float p_speed)
-{
-	float volume = p_speed / 20.0f; // the original's pool has 1/20 at this unit's place (0x531174)
-	if (volume > 1.0f) {
-		volume = 1.0f;
-	}
-
-	for (int i = 0; i < m_Count; i++) {
-		if (m_Voices[i]) {
-			m_Voices[i]->SetVol(volume, 0.0f);
-		}
-	}
-}

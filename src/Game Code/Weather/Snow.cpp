@@ -318,19 +318,6 @@ void cWorldSnow::Render()
 	}
 }
 
-// STAND-IN (op304): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cWorldSnow::SetupParticle(cParticle* p_flake)
-{
-	p_flake->Position.x = m_Pos.x + GetRandomPos();
-	p_flake->Position.y = m_Pos.y + GetRandomPos();
-	p_flake->Position.z = m_Pos.z + GetRandomPos();
-	GetRandomVelocity(&p_flake->Velocity);
-}
-
 // FUNCTION: LEGORACERS2 0x46e3a0
 void cWorldSnow::RenderDirectly(void* p_a)
 {
@@ -396,6 +383,21 @@ void cWorldSnow::Shutdown()
 
 	cRenderer::Instance()->UnloadTexture(m_Tex2, 1);
 	cRenderer::Instance()->UnloadTexture(m_Tex1, 1);
+}
+
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (144 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cWorldSnow::SetupParticle(cParticle* p_flake)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x46e650

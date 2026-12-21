@@ -12,18 +12,17 @@ int cObjectChecker::m_NumStored = 0;
 char cObjectChecker::m_Store[0x400];
 void* cObjectChecker::m_Orig[256];
 
-// STAND-IN (op304): PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none. PS2's body owns one literal of unknown use that this one lacks.
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
 void cObjectChecker::BackupObject(void* p_object, int p_size)
 {
-	if (m_NumStored < 256) {
-		m_Orig[m_NumStored] = p_object;
-		memcpy(m_Store, p_object, p_size);
-		m_NumStored++;
-	}
+	volatile int fill;
+
+	ForceGameObjectLinking();
+	fill++;
 }
 
 // Skips to the end of the current line; returns 2 for a comment line, 0 when the line held a name
@@ -81,6 +80,19 @@ unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 	return tLineKindEnd;
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void* cObjectChecker::GetBackup(void* p_object)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++;
+
+	return 0;
+}
+
 // Characters allowed in a word.
 // FUNCTION: LEGORACERS2 0x45dda0
 int IsValidAscii(char p_c)
@@ -107,22 +119,6 @@ int IsWhiteSpace(char p_c)
 static inline int IsBlankChar(char p_c)
 {
 	return IsWhiteSpace(p_c);
-}
-
-// STAND-IN (op304): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void* cObjectChecker::GetBackup(void* p_object)
-{
-	for (int i = 0; i < m_NumStored; i++) {
-		if (m_Orig[i] == p_object) {
-			return m_Store;
-		}
-	}
-
-	return 0;
 }
 
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line

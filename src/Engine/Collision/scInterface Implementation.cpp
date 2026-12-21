@@ -198,3 +198,39 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 
 // SYNTHETIC: LEGORACERS2 0x4b96d0
 // cCollisionSystem::`scalar deleting destructor'
+
+extern "C" int __cdecl rand(void); // for the stand-ins
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionSystem::IsUpToDate is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (80 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::IsUpToDate(cCollisionShell*)
+{
+	volatile int fill;
+
+	rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 ciCollisionSystem::VisualiseInternal is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (112 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void ciCollisionSystem::VisualiseInternal(cCollisionObject* p_object)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++;
+}
+
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCollisionSystem::NewZone is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::NewZone(float, cAtomPhysics*)
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++; fill++;
+}

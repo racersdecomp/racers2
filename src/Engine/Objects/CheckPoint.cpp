@@ -470,6 +470,28 @@ void cCheckPointSupervisor::StartTimers()
 	}
 }
 
+// STAND-IN (op320), size fitted (owner 12-21): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (176 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (notes/layout_rules.md section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
+{
+	volatile int fill;
+
+	rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+
+	for (int i = 0; i < m_RacerCount; i++) {
+		if (m_Racers[i].pObject == p_racer) {
+			m_RacerCount--;
+			for (int j = i; j < m_RacerCount; j++) {
+				m_Racers[j] = m_Racers[j + 1];
+			}
+
+			return;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4bc7a0
 float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_dist, int p_crossed)
 {
@@ -558,24 +580,6 @@ cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_chec
 {
 	if (p_racer && pObject) {
 		FUN_inline_UpdatePos();
-	}
-}
-
-// STAND-IN (op304): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
-{
-	for (int i = 0; i < m_RacerCount; i++) {
-		if (m_Racers[i].pObject == p_racer) {
-			m_RacerCount--;
-			for (int j = i; j < m_RacerCount; j++) {
-				m_Racers[j] = m_Racers[j + 1];
-			}
-
-			return;
-		}
 	}
 }
 
