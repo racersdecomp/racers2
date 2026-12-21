@@ -17,6 +17,12 @@
 
 #include <math.h>
 
+// match-only GUARD-PAD (rules D35, D37): 6 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05;
+};
+
 // Unit 0x48e470 - 0x48fd30: the "TB" weapon (see tbweapon.h). The 2 pi initialiser is
 // 0x48e470/0x48e480; the globals below each have their own jmp thunk and initialiser. 0x48ef60 -
 // 0x48efb0 are the atexit destructors of the statics in InitialiseObject, 0x48fd20 is the compiler's
