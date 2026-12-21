@@ -41,6 +41,7 @@ if [ $rc != 0 ]; then grep -E "error|Error|fatal" build.log; echo "BUILD FAILED 
 t1=$(date +%s); echo "timing: compile+link $((t1 - t0)) s"
 [ -f "$bdir/lr2hook.txt" ] || cp "$root/hook/lr2hook.txt" "$bdir/lr2hook.txt"
 # hook_gen's reccmp project needs reccmp-user.yml (original exe path; local-only, as in cmp.sh).
+[ -f "$LR2_SHARED/reccmp-user.yml" ] || python "$root/tools/make_reccmp_user.py" || exit 1
 [ -f "$root/reccmp-user.yml" ] || cp -p "$LR2_SHARED/reccmp-user.yml" "$root/" || exit 1
 python "$root/tools/hook_gen.py" --dll "$bdir/lr2hook.dll" --pdb "$bdir/lr2hook.pdb" --map "$bdir/lr2hook.map" \
   --orig "$LR2_SHARED/iso/install/LEGO Racers 2.exe" --src "$root/src" \

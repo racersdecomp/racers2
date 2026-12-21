@@ -108,6 +108,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `handback.py` - the coordinator's per-worker bookkeeping in one command.
 - `headless.py` - run pool workers as full headless sessions instead of Agent-tool subagents.
 - `headless_selftest.py` - dependency-aware launches (`headless.py launch --after`, `mergequeue.py --after`).
+- `make_reccmp_user.py` - writes the git-ignored `reccmp-user.yml` (path of the original exe for reccmp); `cmp.sh` runs it when the file is missing.
 - `headline_audit.py` - recount "game functions byte-identical" without reccmp's scoring.
 - `icffold.py` - attribution of linker-folded functions (identical COMDAT folding, `/OPT:ICF`) for reccmp.
 - `immrelocs.py` - reccmp hook: do not read a plain constant as an address.

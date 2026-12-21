@@ -344,6 +344,50 @@ def collect(a):
     return R
 
 
+def ghidra_available():
+    import progress_common as pc
+    return os.path.isfile(os.path.join(pc.SHARED, 'ghidra_out2', 'functions.csv'))
+
+
+def light_report(a):
+    """Reduced scoreboard for a checkout without the maintainer-only Ghidra export (ghidra_out2/functions.csv): only the
+    figures that need no function pairing, taken from the build's link without /debug."""
+    import equiv
+    import lr2paths
+    bdir = os.path.abspath(a.build)
+    orig_path = os.environ.get('LR2_GAME_EXE') or lr2paths.EXE
+    if not os.path.isfile(orig_path):
+        sys.exit('exe_score: the original exe is not at %s (set LR2_GAME_EXE)' % orig_path)
+    orig = equiv.Image(orig_path)
+    ours, nodebug = None, False
+    if not a.debug_exe:
+        import liblink
+        path = liblink.link_nodebug(bdir)
+        if path:
+            ours, nodebug = equiv.Image(path), True
+    if ours is None:
+        cand = os.path.join(bdir, 'LEGORacers2.exe')
+        if not os.path.isfile(cand):
+            sys.exit('exe_score: no built exe at %s (run tools/cmp.sh first)' % cand)
+        ours = equiv.Image(cand)
+    il_o, il_r = import_list(orig), import_list(ours)
+    ro, rr = resource_list(orig), resource_list(ours)
+    hd, sd = header_diffs(orig, ours)
+    eq = equal_at_offset(orig.raw, ours.raw)
+    L = ['# Whole-exe scoreboard (reduced: no Ghidra export)', '',
+         'ghidra_out2/functions.csv is not present (it is a maintainer-only local export), so the figures that need the',
+         'function pairing (text placement, vtables, data coverage, .bss order) are skipped. What follows is measured from',
+         'the two exes alone; ours is %s.' % ('the link without /debug, as the original' if nodebug else 'the /debug exe'), '',
+         '| whole file, bytes equal at the same offset | %d / %d (%s) |' % (eq, len(orig.raw), pct(eq, len(orig.raw))),
+         '| file size | ours %d vs original %d |' % (len(ours.raw), len(orig.raw)),
+         '| .bss size | ours %#x vs original %#x |' % (sum(b - a_ for a_, b in ours.bss), sum(b - a_ for a_, b in orig.bss)),
+         '| import table | %s (original %d imports, ours %d) |' % ('EQUAL' if set(il_o) == set(il_r) else 'DIFFERENT', len(il_o), len(il_r)),
+         '| resources | %d / %d identical |' % (sum(1 for x in ro if x in rr), len(ro)),
+         '| PE header fields that differ | %d fields, %d section rows |' % (len(hd), len(sd)),
+         '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in sd] + ['', '## Header field differences', ''] + ['- ' + x for x in hd]
+    return L
+
+
 def pct(a, b):
     return '%.1f%%' % (100.0 * a / b) if b else 'n/a'
 
@@ -682,6 +726,14 @@ def main():
         return 1 if bad else 0
     if a.selftest:
         return selftest()
+    if not ghidra_available():
+        print('exe_score: ghidra_out2/functions.csv not found (maintainer-only export): printing the reduced scoreboard '
+              'with the figures that need no pairing; text/vtable/data/.bss-order sections are skipped.', file=sys.stderr)
+        txt = '\n'.join(light_report(a)) + '\n'
+        print(txt)
+        if a.out:
+            open(a.out, 'w', encoding='utf-8').write(txt)
+        return 0
     R = collect(a)
     txt = '\n'.join(render(R)) + '\n'
     print(txt)
