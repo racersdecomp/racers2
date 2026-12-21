@@ -70,25 +70,27 @@ unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 void ForceGameObjectLinking(); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cObjectChecker::BackupObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (112 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cObjectChecker::BackupObject(void* p_object, int p_size)
 {
 	volatile int fill;
 
-	ForceGameObjectLinking();
-	fill++;
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++; fill++; fill++; fill++; fill++; fill++;
 }
 
 // STAND-IN, size fitted: PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void* cObjectChecker::GetBackup(void* p_object)
 {
 	volatile int fill;
 
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++;
+	ForceGameObjectLinking(); ForceGameObjectLinking();
+	fill++;
 
 	return 0;
 }

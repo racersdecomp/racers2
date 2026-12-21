@@ -129,18 +129,16 @@ sChatLine* cChatHandler::GetChatLine(int p_offset)
 }
 
 // STAND-IN, size fitted: PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (128 bytes, 8 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
 {
 	volatile int fill;
 
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++;
-
-	sChatLine* line = GetChatLine(0);
-	memcpy(line, p_msg, sizeof(sChatLine));
-	ScrollEmUp();
-	m_Dirty = p_arg;
 }
 
 // FUNCTION: LEGORACERS2 0x495130
@@ -185,19 +183,11 @@ void cChatHandler::AddMyLine()
 }
 
 // STAND-IN, size fitted: PS2 cPacketTracker::Initialise is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cPacketTracker::Initialise()
 {
-	volatile int fill;
-
-	rand();
-	fill++; fill++; fill++; fill++; fill++;
-
-	for (int i = 0; i < 0x80; i++) {
-		m_Slots[i] = 0;
-		m_Used[i] = 0;
-	}
+	rand(); rand();
 }
 
 // FUNCTION: LEGORACERS2 0x4952b0

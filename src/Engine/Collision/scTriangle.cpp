@@ -368,11 +368,14 @@ void scTriangle::ComputePlane()
 }
 
 // STAND-IN, size fitted: PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
 {
-	rand(); rand(); rand(); rand(); rand();
+	volatile int fill;
+
+	rand();
+	fill++;
 }
 
 // Frees the vertex features of a and b (an edge covers its end points).
@@ -501,15 +504,21 @@ inline cCollisionInfo* scColl::AddPlaneCollision(const scTriangle* p_tri)
 }
 
 // STAND-IN, size fitted: PS2 scTriangle::Overlap is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int scTriangle::Overlap(const scOBox& p_box, Vector* p_axis, float* p_min, float* p_max, float* p_depth) const
 {
-	volatile int fill;
+	rand(); rand(); rand(); rand(); rand();
 
-	rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+	return 0;
+}
+
+// STAND-IN, size fitted: PS2 scTriangle::FindMinBoxOverlap is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int scTriangle::FindMinBoxOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const
+{
+	rand();
 
 	return 0;
 }

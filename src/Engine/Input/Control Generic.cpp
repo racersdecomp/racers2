@@ -131,13 +131,15 @@ void cController::AddNewMapping(const cControllerMapper& p_binding)
 }
 
 // STAND-IN, size fitted: PS2 cController::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (128 bytes, 10 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cController::ChangeMapping(int p_index, const cControllerMapper& p_mapper)
 {
 	volatile int fill;
 
-	rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++;
 }
 
@@ -236,15 +238,13 @@ cController* cControlInterface::GetController(cObject* p_owner, int p_device, in
 }
 
 // STAND-IN, size fitted: PS2 cController::WrapBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cController::WrapBuffer()
 {
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand(); rand(); rand(); rand();
+	volatile int fill;
 
-	m_HighInputFrame &= 0x3fff;
-	ValidForSaving = 0;
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010
@@ -254,13 +254,14 @@ void cControlInterface::ReassignController(cObject* p_owner, cObject* p_newOwner
 }
 
 // STAND-IN, size fitted: PS2 cControlInterface::ChangeMapping is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cControlInterface::ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper)
 {
 	volatile int fill;
 
-	fill++; fill++;
+	rand();
+	fill++; fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8040
@@ -919,6 +920,17 @@ int cControlInterface::ReplayAllowed()
 		}
 	}
 	return ok;
+}
+
+// STAND-IN, size fitted: PS2 cControlInterface::SetDigitalCharacteristics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cControlInterface::SetDigitalCharacteristics(eAxisReturnMode p_mode, float p_ramp, float p_return)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand();
+	fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0

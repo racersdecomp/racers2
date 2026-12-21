@@ -21,6 +21,8 @@ for l in open(sys.argv[1]):
     if l[0] != '#':
         v = l.rstrip('\n').split('\t')
         want[(v[0], v[1])] = (v[2], int(v[3]), int(v[4]))
+# A class no header declares is defined in front of its first stand-in: when one member changes, the whole class is written again.
+CLS = re.compile(r'// STAND-IN: PS2 class that no PC code uses[^\n]*\nclass (\w+) \{\n(?:[^\n]*\n)*?\};\n\n?')
 src = {}
 for f in lr2paths.src_files():
     if f.endswith('.cpp') and 'STAND-IN, size fitted' in open(f, encoding='latin1').read():
@@ -28,20 +30,29 @@ for f in lr2paths.src_files():
 seen, moved, resize, gone = set(), [], set(), 0
 for o, f in src.items():
     t, crlf = land.rd(f)
+    state = {}
+    for m in BLOCK.finditer(t):
+        a = ADDR.search(t, m.end())
+        state[m['n']] = ('0x%06x' % int(a[1], 16) if a else 'END', int(m['z']), int(m['r']))
+    fitted = {n: v for (n, ob), v in want.items() if ob == o}
+    anew = {c for c in land.LOCAL if any(state.get(n) != fitted.get(n) for n in {*state, *fitted} if n.startswith(c + '::'))}
     for m in reversed(list(BLOCK.finditer(t))):
         k = (m['n'], o)
         a = ADDR.search(t, m.end())
         have = ('0x%06x' % int(a[1], 16) if a else 'END', int(m['z']), int(m['r']))
         seen.add(k)
-        if want.get(k) == have:
+        if want.get(k) == have and k[0].split('::')[0] not in anew:
             continue
         if k not in want:
             gone += 1
+        elif k[0].split('::')[0] in anew:
+            resize.add(k)
         elif want[k][1:] == have[1:]:
             moved.append((k, m[0].rstrip('\n')))
         else:
             resize.add(k)
         t = t[:m.start()] + t[m.end():].lstrip('\n')
+    t = CLS.sub(lambda m: '' if m[1] in anew else m[0], t)
     for k, b in reversed(moved):
         if k[1] == o:
             t = land.insert(t, want[k][0], b)

@@ -138,17 +138,13 @@ void cOverlay::SetColour(const cBGRA& p_color)
 }
 
 // STAND-IN, size fitted: PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++;
-
-	p_min = Desc.ClipWindow[0];
-	p_max = Desc.ClipWindow[1];
+	fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3050
@@ -225,15 +221,14 @@ int cOverlayManager::UpdateObject(float p_time)
 }
 
 // STAND-IN, size fitted: PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (48 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cOverlayManager::CopyOverlay(cOverlay* p_overlay)
 {
 	volatile int fill;
 
-	fill++; fill++; fill++; fill++;
-
-	GetOverlay(p_overlay->Desc);
+	rand(); rand(); rand(); rand();
+	fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b33b0
@@ -753,17 +748,14 @@ float cTextString::GetStringHeight() const
 }
 
 // STAND-IN, size fitted: PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cTextString::GetClipWindow(sPoint& p_min, sPoint& p_max)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++;
-
-	p_min = Desc.ClipWindow[0];
-	p_max = Desc.ClipWindow[1];
+	rand();
+	fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0

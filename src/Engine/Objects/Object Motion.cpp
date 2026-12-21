@@ -298,14 +298,11 @@ void cObjectList::CalcCollisionVel(cCollisionInfo* p_info)
 }
 
 // STAND-IN, size fitted: PS2 cObjectList::GetTotalVel is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cObjectList::GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out)
 {
-	volatile int fill;
-
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
+	rand(); rand();
 }
 
 // STAND-IN, size fitted: PS2 cObjectList::CalcCollisionPointsOnOtherObjects is dead-stripped there and uncalled here, so /OPT:REF discards it.

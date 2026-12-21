@@ -53,6 +53,14 @@ void cNetworkControl::MessageHandler(void* p_data, int p_type, int p_from)
 	fill++;
 }
 
+// STAND-IN, size fitted: PS2 cNetworkControl::ReceiveCarData is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cNetworkControl::ReceiveCarData(int p_from, sPacket_CarData* p_packet)
+{
+	rand();
+}
+
 // FUNCTION: LEGORACERS2 0x493550
 int cLegoRacer2Application::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
@@ -101,14 +109,14 @@ void cNetworkControl::ClearNetPlayerData()
 }
 
 // STAND-IN, size fitted: PS2 cNetworkControl::ReceiveName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cNetworkControl::ReceiveName(int p_from, sPacket_NameData* p_packet)
 {
 	volatile int fill;
 
-	rand(); rand();
-	fill++; fill++; fill++; fill++;
+	rand();
+	fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x493740
@@ -132,15 +140,14 @@ void cNetworkControl::DeadPlayerCallback(int p_id, unsigned int p_frames)
 }
 
 // STAND-IN, size fitted: PS2 cNetworkControl::ReceiveMinifigData is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (112 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (64 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cNetworkControl::ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++;
+	rand();
+	fill++; fill++; fill++; fill++; fill++;
 }
 
 // FUNCTION: LEGORACERS2 0x4937f0
@@ -789,14 +796,12 @@ void cNetworkControl::NetworkRacerFinished(int p_id)
 }
 
 // STAND-IN, size fitted: PS2 cNetworkControl::RequestCarData is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cNetworkControl::RequestCarData(int p_to)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand(); rand(); rand(); rand();
 	fill++; fill++;
 }
 

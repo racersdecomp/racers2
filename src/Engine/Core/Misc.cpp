@@ -9,6 +9,32 @@
 #include <stdio.h>
 #include <string.h>
 
+extern "C" int __cdecl rand(void); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 sFileName::IsTemporary is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int sFileName::IsTemporary() const
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++;
+
+	return 0;
+}
+
+// STAND-IN, size fitted: PS2 sFileName::MakeNamePermanent is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void sFileName::MakeNamePermanent()
+{
+	volatile int fill;
+
+	rand(); rand();
+	fill++;
+}
+
 // FUNCTION: LEGORACERS2 0x4a2130
 String24::String24(const char* p_name)
 {
@@ -35,34 +61,3 @@ char* MyStringPrintf(const char* p_format, ...)
 }
 
 extern "C" int __cdecl rand(void); // for the stand-ins
-
-// STAND-IN, size fitted: PS2 sFileName::IsTemporary is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-int sFileName::IsTemporary() const
-{
-	volatile int fill;
-
-	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++;
-
-	int length = strlen(Name);
-
-	return length > 0 && Name[length - 1] == '~';
-}
-
-// STAND-IN, size fitted: PS2 sFileName::MakeNamePermanent is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (96 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void sFileName::MakeNamePermanent()
-{
-	volatile int fill;
-
-	rand(); rand(); rand();
-	fill++; fill++; fill++; fill++;
-
-	int length = strlen(Name);
-	if (length > 0 && Name[length - 1] == '~') {
-		Name[length - 1] = 0;
-	}
-}

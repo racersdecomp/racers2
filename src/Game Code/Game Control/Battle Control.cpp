@@ -218,6 +218,18 @@ int cBattleManager::UpdateObject(float p_dt)
 	return 1;
 }
 
+// STAND-IN, size fitted: PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+int cBattleManager::GetLoser(cLegoRacer* p_car)
+{
+	volatile int fill;
+
+	fill++; fill++;
+
+	return 0;
+}
+
 // Scores the players (life ratio of the cars still in) and ranks them best first.
 // FUNCTION: LEGORACERS2 0x406710
 void cBattleManager::UpdateBattleInfo()
@@ -337,18 +349,6 @@ int cBattleManager::GetFightPosition(cLegoRacer* p_car)
 			return m_Slots[i].m_Rank;
 		}
 	}
-
-	return 0;
-}
-
-// STAND-IN, size fitted: PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
-int cBattleManager::GetLoser(cLegoRacer* p_car)
-{
-	volatile int fill;
-
-	fill++; fill++;
 
 	return 0;
 }

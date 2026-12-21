@@ -30,13 +30,16 @@ scPhysics::scPhysics()
 extern "C" int __cdecl rand(void); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 scPhysics::PositionHasChanged is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (256 bytes, 6 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 int scPhysics::PositionHasChanged(const Vector& p_pos, const Matrix& p_rot) const
 {
 	volatile int fill;
 
-	rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++; fill++; fill++; fill++;
 
 	return 0;

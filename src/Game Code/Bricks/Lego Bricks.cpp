@@ -20,6 +20,35 @@
 // GLOBAL: LEGORACERS2 0x52f314
 const float g_brickMoveTime = 0.3f; // time a builder brick takes to slide to its goal. UNSURE-NAME
 
+void ForceGameObjectLinking(); // for the stand-ins
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::TurnMD2IntoALegoBrickObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cLegoBrickObject::TurnMD2IntoALegoBrickObject(char*)
+{
+	volatile int fill;
+
+	ForceGameObjectLinking();
+	fill++;
+}
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+void cLegoBrickObject::TagBrick()
+{
+	m_State |= 0x20;
+}
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+void cLegoBrickObject::UntagBrick()
+{
+	m_State &= ~0x20;
+}
+
 // FUNCTION: LEGORACERS2 0x403890
 cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStatic(9, &p_desc), m_pOrigModel(0)
 {
@@ -165,15 +194,6 @@ void cLegoBrickObject::Activate()
 
 void ForceGameObjectLinking(); // for the stand-ins
 
-// STAND-IN, size fitted: PS2 cLegoBrickObject::TurnMD2IntoALegoBrickObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (32 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
-void cLegoBrickObject::TurnMD2IntoALegoBrickObject(char*)
-{
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking();
-}
-
 // FUNCTION: LEGORACERS2 0x403d50
 void cLegoBrickObject::Deactivate()
 {
@@ -183,26 +203,10 @@ void cLegoBrickObject::Deactivate()
 	DeselectBrick();
 }
 
-// STAND-IN, size fitted: PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
-void cLegoBrickObject::TagBrick()
-{
-	m_State |= 0x20;
-}
-
 // FUNCTION: LEGORACERS2 0x403da0
 void cLegoBrickObject::SelectBrick()
 {
 	m_State |= 0x20;
-}
-
-// STAND-IN, size fitted: PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
-void cLegoBrickObject::UntagBrick()
-{
-	m_State &= ~0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x403db0
@@ -267,13 +271,13 @@ void cLegoBrickObject::EndFadingWireframeEffect()
 // Shared pool constants (not annotated, tools/shared_constants.txt): other units load them from memory.
 
 // STAND-IN, size fitted: PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (64 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (112 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
-void cLegoBrickObject::HideBrick(int p_hide)
+void cLegoBrickObject::HideBrick(int)
 {
 	volatile int fill;
 
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking();
-	fill++; fill++; fill++;
+	ForceGameObjectLinking();
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++;
 }

@@ -1230,13 +1230,14 @@ void cOcclusionDeterminer::SaveInformation(char* p_file)
 }
 
 // STAND-IN, size fitted: PS2 cOcclusionDeterminer::DrawBoundingBoxes is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cOcclusionDeterminer::DrawBoundingBoxes()
 {
 	volatile int fill;
 
-	fill++; fill++; fill++; fill++;
+	rand();
+	fill++;
 }
 
 // Loads the map; returns 0 if the file is missing or does not match.

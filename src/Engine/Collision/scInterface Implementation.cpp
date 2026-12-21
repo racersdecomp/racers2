@@ -202,14 +202,13 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 extern "C" int __cdecl rand(void); // for the stand-ins
 
 // STAND-IN, size fitted: PS2 cCollisionSystem::IsUpToDate is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (80 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void cCollisionSystem::IsUpToDate(cCollisionShell*)
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand();
-	fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++;
 }
 
 // STAND-IN, size fitted: PS2 ciCollisionSystem::VisualiseInternal is dead-stripped there and uncalled here, so /OPT:REF discards it.
@@ -220,4 +219,33 @@ void ciCollisionSystem::VisualiseInternal(cCollisionObject* p_object)
 	volatile int fill;
 
 	fill++; fill++; fill++; fill++; fill++;
+}
+
+// STAND-IN, size fitted: PS2 cCollisionSystem::NewZone is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (48 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::NewZone(float, cAtomPhysics*)
+{
+	volatile int fill;
+
+	rand();
+	fill++; fill++; fill++;
+}
+
+// STAND-IN, size fitted: PS2 cCollisionSystem::DeleteZone is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::DeleteZone(cCollisionObject*&)
+{
+}
+
+// STAND-IN, size fitted: PS2 cCollisionSystem::UpdateZone is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (32 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+void cCollisionSystem::UpdateZone(cCollisionObject*, const Vector&)
+{
+	volatile int fill;
+
+	rand();
+	fill++;
 }

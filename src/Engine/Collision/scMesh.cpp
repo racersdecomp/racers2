@@ -49,31 +49,21 @@ void scMesh::Delete()
 }
 
 // STAND-IN, size fitted: PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (320 bytes, 4 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+// Its section (224 bytes, 5 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). Only the name and parameters are PS2's.
 Vector scMesh::GetPmax() const
 {
 	volatile int fill;
 
-	rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand();
 	fill++; fill++; fill++; fill++; fill++; fill++;
 	fill++; fill++; fill++; fill++; fill++; fill++;
-	fill++; fill++; fill++; fill++;
+	fill++; fill++; fill++; fill++; fill++; fill++;
+	fill++; fill++;
 
-	Vector max = m_pVerts[0].m_Position;
-	for (int i = 1; i < m_numVerts; i++) {
-		if (m_pVerts[i].m_Position.x > max.x) {
-			max.x = m_pVerts[i].m_Position.x;
-		}
-		if (m_pVerts[i].m_Position.y > max.y) {
-			max.y = m_pVerts[i].m_Position.y;
-		}
-		if (m_pVerts[i].m_Position.z > max.z) {
-			max.z = m_pVerts[i].m_Position.z;
-		}
+	for (;;) {
+		fill++;
 	}
-
-	return max;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb080
