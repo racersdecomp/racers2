@@ -1617,7 +1617,7 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
 // per argument, like sQuatC / Vector).
 
-// The directional lights' description is light.h sInitDirectionalLight (the original copies g_patchInit into a
+// The directional lights' description is light.h sInitDirectionalLight (the original copies g_patchDesc into a
 // header local first and that into the description; 0x70 bytes on the stack).
 
 // FUNCTION: LEGORACERS2 0x4297d0
@@ -1691,7 +1691,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
 	// two-argument constructor (sLightInit), which swapped cLight's 0x10 and 0x20 colours against the
 	// original; the original builds an sInitDirectionalLight and uses the one-argument constructor.
-	sInitCObject head = g_patchInit;
+	sInitCObject head = g_patchDesc;
 	sInitDirectionalLight lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {

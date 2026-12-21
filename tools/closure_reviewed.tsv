@@ -320,7 +320,7 @@ minifigfactory.cpp	desc	done	fig_init is sInitLegoMiniFig (PS2 HIGH 0x44f450); f
 mobilebody.cpp	desc	done	cWorldProperties(sInitWorldProperties*) : sInitCObject (was the head-copying sWorldPropertiesDesc; UNSURE-NAME); cMobilePhysics passes &m_placement to cAtomPhysics(const sInitAtomPhysics*) (PS2 MEDIUM)	op169
 objectfactory.cpp	desc	n/a	MakeGameObj(int, void*) as PS2; names no desc struct	son217
 objectlist.cpp	desc	done	cObject(eObjType, sInitCObject*, cAtomPhysics*) as PS2 (HIGH 0x4a2e20); sObjectDesc : sInitCObject	son217
-patch.cpp	desc	done	g_patchInit is sInitCObject; factory passes sInitGeneralStatic* to cGeneralStatic	son217
+patch.cpp	desc	done	g_patchDesc is sInitCObject; factory passes sInitGeneralStatic* to cGeneralStatic	son217
 pausemode.cpp	desc	done	cPauseMode(sInitCObject&): head-only desc, no PS2 ctor symbol	son217
 bonusvortex.cpp	enum	r != -2	sentinel: FUN_004112b0 returns -2 for "no vortex here"; the other values are bonus indexes / undetermined	son222
 carbuildercollision.cpp	enum	^\s*case [23]:	p_rot is a count of quarter turns (0..3), not a state	son222

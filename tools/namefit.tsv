@@ -32,3 +32,5 @@ g_keyboardResult	keyboard.cpp	0x6e455c	bucket 0ab fits the original order (op305
 g_aiffWaveFormat	oggutil.cpp	0x6fc190	bucket 358 fits the original order (op305)
 g_TerrainNoEdges	terrain2.cpp	0x67b68c	bucket 3ee fits the original order (op305)
 CarBuilderAngleStep	carbuilderscreen.cpp	0x5715b8	bucket 2fb fits the original order (bss3, op307)
+g_patchDesc	patch.cpp	0x67a418	bucket 043 fits the original order: before g_patchPlacement 0ae (op305)
+g_dynamicData	d3dbuffer.cpp	-	bucket 3d7 fits the original order: after 2 pi 2af (op305)

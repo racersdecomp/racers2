@@ -705,5 +705,5 @@ void sD3DAlloc::Release()
 
 // UNVERIFIED owner: an unreferenced 0x60000-byte object after this unit's constants; name, element type and owning
 // unit are not known, only the size and position are reproduced.
-// UNSURE-NAME
-char g_dynamicBufferData[0x60000];
+// UNSURE-NAME (NAME-FIT)
+char g_dynamicData[0x60000];
