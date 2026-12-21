@@ -11,6 +11,10 @@
 // display and the memory manager put into the state the DirectShow renderer needs. Unit
 // 0x49a390 - 0x49a470; the static's atexit function 0x49a3d0 is a bare ret (the class has no destructor).
 
+// STAND-IN: 8 bytes nothing refers to (0x578630). The unit starts at 0x578620, 8-aligned after a 4-byte hole, so the
+// object is 8-aligned. UNSURE-NAME, UNSURE-TYPE.
+double g_unk0x578630 = 0.0;
+
 // FUNCTION: LEGORACERS2 0x49a390
 cGmMoviePlayer* GetVideoPlayer()
 {

@@ -450,6 +450,11 @@ void cDisplay::CalculateMatrices()
 	}
 }
 
+// STAND-IN: 8 zero bytes nothing refers to (0x653070), declared before the next two (= 0 variables keep declaration
+// order). UNSURE-NAME, UNSURE-TYPE.
+int g_unk0x653070 = 0;
+int g_unk0x653074 = 0;
+
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x653078
 HRESULT g_createDeviceResult = 0;

@@ -56,9 +56,12 @@ D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
 	D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
 };
 
+// STAND-IN: 4 zero bytes nothing refers to (0x67bb68), declared before the next one. UNSURE-NAME, UNSURE-TYPE.
+int g_unk0x67bb68 = 0;
+
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bb6c
-HRESULT g_createCubeTextureResult;
+HRESULT g_createCubeTextureResult = 0;
 
 // FUNCTION: LEGORACERS2 0x4d8800
 void cDisplay::AddTextureFormat(int p_value)
