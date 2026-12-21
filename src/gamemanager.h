@@ -179,13 +179,13 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 // up to five ids.
 // SIZE 0x20
 struct cTrackLockData {
-	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
 	void UnlockAll(); // every track and bonus, every world in the list; PS2 name, UNSURE-NAME pairing
 	cTrackLockData() { LockAll(); } // no PS2 counterpart (only LockAll is in the map)
 	void LockAll(); // reset; PS2 cTrackLockData::LockAll (Game Data.cpp)
 	void UnlockAllBonuses();
 	int GetWorldUnlockOrder(int p_id) const;          // index of p_id in the list, or -1
 	void UnlockWorld(int p_id);
+	int IsWorldUnlocked(int p_id) const; // folded with cSecondaryControls::IsControllerActive (0x42b200)
 	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b) const;
 	void SetWorldVisited(unsigned int p_bit);
@@ -197,8 +197,6 @@ struct cTrackLockData {
 	int IsBonusCompleted(int p_a, int p_b) const;
 	void Merge(const cTrackLockData& p_other); // merge
 	void UnlockAllTracksForUnlockedWorlds(int p_a, int p_b);
-	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
-	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }
 
 	unsigned int TrackLockData; // 0x00
 	unsigned int BonusLockData; // 0x04

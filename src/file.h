@@ -42,7 +42,7 @@ public:
 	BOOL OpenFileForReading(const char* p_name);                                     // 0x4a4570
 	BOOL OpenFileForWriting(const char* p_name);                                   // 0x4a4620
 	BOOL OpenFileForAll(const char* p_name);                                   // 0x4a46a0
-	DWORD SeekEnd();                                                       // 0x4a4720
+	DWORD GetToEndOfFile(); // 0x4a4720, PS2 name (dead there: inlined)
 	DWORD Seek(int p_offset);                                              // 0x4a4740
 	DWORD InternalSeekCurrent(LONG p_offset);                                      // 0x4a4790
 	BOOL OpenFileForAppending(const char* p_name);                                   // 0x4a47b0
@@ -62,7 +62,6 @@ public:
 	int m_unk0x10;     // 0x10
 	BOOL m_Compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
 	static char* ChangeFileExtension(const char* p_name, const char* p_extension); // PS2; dead on PC, see filecat.cpp
-	int GetToEndOfFile(); // PS2, dead-stripped; STAND-IN body (op304)
 	// 1 when the file lives inside the archive, 0 for a loose file (PS2 declaration; return type assumed).
 	int IsCatFile()
 	{

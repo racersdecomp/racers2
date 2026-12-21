@@ -81,7 +81,6 @@ public:
 	cController(int p_record);
 	~cController();
 
-	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
 	void AddNewMapping(const cControllerMapper& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
@@ -104,7 +103,7 @@ public:
 	int IsRemote;                      // 0x178
 	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, dead-stripped; STAND-IN body (op304)
 	void WrapBuffer(); // PS2, dead-stripped; STAND-IN body (op304)
-	void ResetBuffer(); // PS2, dead-stripped; STAND-IN body (op304)
+	void ResetBuffer(); // empty on PC (folded); PS2 name (dead there: inlined into Restart)
 };
 
 // SIZE 0x08

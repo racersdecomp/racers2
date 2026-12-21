@@ -234,7 +234,7 @@ int cBonusVortex::PreventCollisionImpulse(cCollisionInfo* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x439b50
-void cObject::SwitchVisOnOff(int p_param)
+void cBonusVortex::SwitchVisOnOff(int p_param)
 {
 	unsigned int set = (p_param == 0);
 	GetControl().SetPhysicsSleep(set);

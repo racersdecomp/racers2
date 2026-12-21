@@ -92,17 +92,17 @@ struct scPartitionerInfo {
 
 // Two 16-bit indices packed into one key, the smaller one in the low half.
 // SIZE 0x04
-struct sIdPair {
-	sIdPair();                         // 0x5077b0
-	sIdPair(int p_key);                // 0x5077c0
-	sIdPair(int p_a, int p_b);         // 0x5077e0
-	int operator<(const sIdPair& p_other);   // 0x507800
-	int operator>=(const sIdPair& p_other);  // 0x507830
-	int operator==(const sIdPair& p_other);  // 0x507860
-	int GetLo();                       // 0x507890
-	int GetHi();                       // 0x5078a0
-	int GetKey() const;                // 0x5078b0
-	void SetKey(int p_key);            // folded into 0x47c260 (cScriptActor::SetSkeleton), see sclist32.cpp
+struct scTest {
+	scTest();                         // 0x5077b0
+	scTest(int p_key);                // 0x5077c0
+	scTest(int p_a, int p_b);         // 0x5077e0
+	int operator<(const scTest& p_other);   // 0x507800
+	int operator>=(const scTest& p_other);  // 0x507830
+	int operator==(const scTest& p_other);  // 0x507860
+	int GetObj0();                       // 0x507890
+	int GetObj1();                       // 0x5078a0
+	int GetTest() const;                // 0x5078b0
+	void Reset(int p_key);            // folded into 0x47c260 (cScriptActor::SetSkeleton), see sclist32.cpp
 
 	union {
 		struct {
@@ -126,11 +126,11 @@ class scTestList {
 public:
 	scTestList(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	~scTestList(); // PS2 (scPartitionerMobile.cpp, dropped inline): frees the "New scList32." array; no PC body (unreferenced)
-	int Add(int p_a, int p_b);                            // 0x507910
+	int AddNewTest(int p_a, int p_b);                            // 0x507910
 	int CanCollide(int p_a, int p_b); // may the two entries collide. UNSURE-NAME
 	void Intersect(const scTestList& p_other) const;                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
-	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
+	scPartitionerInfo* GetInfo(int p_index);               // 0x507bd0
 	int InsertItem(int p_key, sScEntry*& p_node); // PS2 only (no PC body); returns 0/1; scNode32 = sScEntry (same 8-byte layout) HDR-4
 
 	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). PS2 InsertItem below is this body
@@ -203,9 +203,6 @@ class __declspec(novtable) cAxisList : public scListPtr {
 public:
 	cAxisList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0) {}
 
-	int CanCollide(scNodePtr* p_a, scNodePtr* p_b); // PS2 name (scXSpanList / scZSpanList)
-	int GetIndex(scNodePtr* p_node);                  // 0x507d00
-
 	scInfoList* m_pOwner; // 0x10
 };
 
@@ -215,15 +212,14 @@ public:
 class scXSpanList : public cAxisList {
 public:
 	scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507be0
-	float GetMin(scNodePtr* p_node);                     // 0x507c10
-	float GetMax(scNodePtr* p_node);                     // 0x507c90
+	float GetXmin(scNodePtr* p_node); // PS2 names of this and the next three (dead there: inlined); X and Z
+	int CanCollide(scNodePtr* p_a, scNodePtr* p_b); // copies of CanCollide and GetInfoTag are folded together
+	float GetXmax(scNodePtr* p_node);
+	int GetInfoTag(scNodePtr* p_node);
 	void Intersect(scTestList* p_pairs); // PS2 name: collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
-	int GetInfoTag(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetXmax(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetXmin(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
 	int Remove(scNodePtr* p_node); // 0x507ca0 (folded); PS2 tail-calls scListPtr::Remove(scNodePtr*), our RemoveNode
 };
@@ -234,15 +230,14 @@ public:
 class scZSpanList : public cAxisList {
 public:
 	scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507cb0
-	float GetMin(scNodePtr* p_node);                     // 0x507ce0
-	float GetMax(scNodePtr* p_node);                     // 0x507cf0
+	float GetZmin(scNodePtr* p_node); // PS2 names of this and the next three (dead there: inlined); X and Z
+	int CanCollide(scNodePtr* p_a, scNodePtr* p_b); // copies of CanCollide and GetInfoTag are folded together
+	float GetZmax(scNodePtr* p_node);
+	int GetInfoTag(scNodePtr* p_node);
 	void Intersect(scTestList* p_pairs); // PS2 name: collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
-	int GetInfoTag(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetZmax(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
-	int GetZmin(scNodePtr*); // PS2, dead-stripped; STAND-IN body (op304)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
 	int Remove(scNodePtr* p_node); // 0x507ca0 (folded); PS2 tail-calls scListPtr::Remove(scNodePtr*), our RemoveNode
 };

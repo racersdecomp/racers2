@@ -48,6 +48,7 @@ public:
 
 	// cAtomPhysics slot 13: collision response. While active it notifies the other body.
 	int PreventCollisionImpulse(cCollisionInfo* p_contact);
+	void SwitchVisOnOff(int p_on); // 0x439b50 (one copy per class, folded); 0 sets the render/active sleep bits, non-zero clears them
 
 	int m_VortexIndex;       // 0xb4 which of the world's bonus vortices. UNSURE-NAME
 	int m_BonusGame;         // 0xb8 result of IsBonusVortexActive (-2 .. 1). UNSURE-NAME

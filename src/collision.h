@@ -35,8 +35,7 @@ public:
 	void GenerateBoundingBoxInternal(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d); // "Creating a new Bounding box shell."
 
 	cCollisionObject* ChangeShell(cCollisionObject* p_out, cCollisionShell* p_value); // 0x4b9900 (unk679e34.cpp); ignores this
-	int FUN_004047a0(cCollisionObject* p_object); // shared "return 0" function in the game code
-	void Interfer(cCollisionObject* p_object); // PS2, unreferenced (no PC code)
+	int Interfer(cCollisionObject* p_object); // PS2 (dead there: inlined into RestObject); returns 0 on PC
 	void VisualiseInternal(cCollisionObject* p_object); // PS2, unreferenced (no PC code)
 };
 

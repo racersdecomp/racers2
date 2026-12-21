@@ -1562,7 +1562,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		pStrings[5]->SetText(6, 0, 0);
 		pStrings[8]->SetText(0xa8, 0, 0);
 		for (i = 0; i < 5; i++) {
-			if (gpGameData->m_TrackLockData.IsControllerActive(i) == 0) {
+			if (gpGameData->m_TrackLockData.IsWorldUnlocked(i) == 0) {
 				int slot;
 				switch (i) {
 				case tWorldArctic:
@@ -2789,7 +2789,7 @@ int cMenuManager::SelectMenuItem()
 						int found = 0;
 						int* out = devices;
 						for (n = 0; n < 5; n++) {
-							if (gpGameData->m_TrackLockData.IsControllerActive(n) != 0) {
+							if (gpGameData->m_TrackLockData.IsWorldUnlocked(n) != 0) {
 								*out = n;
 								found++;
 								out++;

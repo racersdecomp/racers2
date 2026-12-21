@@ -19,34 +19,20 @@ inline void XorSwap(int& p_a, int& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x5077b0
-sIdPair::sIdPair()
+scTest::scTest()
 {
 	m_Hi = 0;
 	m_Lo = 0;
 }
 
-// sIdPair::SetKey (writes the key dword) is identical to cScriptActor::SetSkeleton (0x47c260; m_owner at +0): the
-// original linker folded the two, so the original calls that function. Called as it, on the pair.
-static inline void IdPairSetKey(sIdPair* p_pair, int p_key)
-{
-	((cScriptActor*) p_pair)->SetSkeleton((cSkeleton*) p_key);
-}
-
 // FUNCTION: LEGORACERS2 0x5077c0
-sIdPair::sIdPair(int p_key)
+scTest::scTest(int p_key)
 {
-	IdPairSetKey(this, p_key);
-}
-
-// Not annotated and no longer called: the body the original linker folded into 0x47c260 (kept only so the symbol
-// population, which the compiler's numbering ties depend on, stays as it was).
-void sIdPair::SetKey(int p_key)
-{
-	m_Key = p_key;
+	Reset(p_key);
 }
 
 // FUNCTION: LEGORACERS2 0x5077e0
-sIdPair::sIdPair(int p_first, int p_second)
+scTest::scTest(int p_first, int p_second)
 {
 	if (p_second < p_first) {
 		p_first ^= p_second;
@@ -58,38 +44,44 @@ sIdPair::sIdPair(int p_first, int p_second)
 	m_Lo = p_first;
 }
 
-// FUNCTION: LEGORACERS2 0x507800
-int sIdPair::operator<(const sIdPair& p_other)
+// FUNCTION: LEGORACERS2 0x47c260 FOLDED
+void scTest::Reset(int p_key)
 {
-	return GetKey() < p_other.GetKey();
+	m_Key = p_key;
+}
+
+// FUNCTION: LEGORACERS2 0x507800
+int scTest::operator<(const scTest& p_other)
+{
+	return GetTest() < p_other.GetTest();
 }
 
 // FUNCTION: LEGORACERS2 0x507830
-int sIdPair::operator>=(const sIdPair& p_other)
+int scTest::operator>=(const scTest& p_other)
 {
-	return GetKey() >= p_other.GetKey();
+	return GetTest() >= p_other.GetTest();
 }
 
 // FUNCTION: LEGORACERS2 0x507860
-int sIdPair::operator==(const sIdPair& p_other)
+int scTest::operator==(const scTest& p_other)
 {
-	return GetKey() == p_other.GetKey();
+	return GetTest() == p_other.GetTest();
 }
 
 // FUNCTION: LEGORACERS2 0x507890
-int sIdPair::GetLo()
+int scTest::GetObj0()
 {
 	return m_Lo;
 }
 
 // FUNCTION: LEGORACERS2 0x5078a0
-int sIdPair::GetHi()
+int scTest::GetObj1()
 {
 	return m_Hi;
 }
 
 // FUNCTION: LEGORACERS2 0x5078b0 FOLDED
-int sIdPair::GetKey() const
+int scTest::GetTest() const
 {
 	return m_Key;
 }
@@ -109,21 +101,21 @@ scTestList::scTestList(int p_capacity, scInfoList* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x507910
-int scTestList::Add(int p_a, int p_b)
+int scTestList::AddNewTest(int p_a, int p_b)
 {
 	if (!CanCollide(p_a, p_b)) {
 		return 1;
 	}
 
-	sIdPair pair(p_a, p_b);
-	return FUN_inline_Insert(pair.GetKey());
+	scTest pair(p_a, p_b);
+	return FUN_inline_Insert(pair.GetTest());
 }
 
 // FUNCTION: LEGORACERS2 0x507a00
 int scTestList::CanCollide(int p_indexA, int p_indexB)
 {
-	scPartitionerInfo* entryB = GetEntry(p_indexB);
-	return GetEntry(p_indexA)->CanCollide(entryB);
+	scPartitionerInfo* entryB = GetInfo(p_indexB);
+	return GetInfo(p_indexA)->CanCollide(entryB);
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
@@ -135,16 +127,16 @@ void scTestList::Intersect(const scTestList& p_other) const
 
 	sScEntry* entry = &m_pEntries[m_Head.m_Next];
 	sScEntry* other = &p_other.m_pEntries[p_other.m_Head.m_Next];
-	sIdPair pair;
-	sIdPair otherPair(other->m_Value);
+	scTest pair;
+	scTest otherPair(other->m_Value);
 
 	while (entry != m_pEnd) {
-		IdPairSetKey(&pair, entry->m_Value);
+		pair.Reset(entry->m_Value);
 
 		if (pair >= otherPair) {
 			if (pair == otherPair) {
-				cCollisionObject* bodyA = GetBody(pair.GetLo());
-				cCollisionObject* bodyB = GetBody(pair.GetHi());
+				cCollisionObject* bodyA = GetBody(pair.GetObj0());
+				cCollisionObject* bodyB = GetBody(pair.GetObj1());
 				pCollisionManager->Intersect(bodyA, bodyB);
 			}
 			else {
@@ -154,12 +146,12 @@ void scTestList::Intersect(const scTestList& p_other) const
 						return;
 					}
 
-					IdPairSetKey(&otherPair, other->m_Value);
+					otherPair.Reset(other->m_Value);
 				}
 
 				if (pair == otherPair) {
-					cCollisionObject* bodyA = GetBody(pair.GetLo());
-					cCollisionObject* bodyB = GetBody(pair.GetHi());
+					cCollisionObject* bodyA = GetBody(pair.GetObj0());
+					cCollisionObject* bodyB = GetBody(pair.GetObj1());
 					pCollisionManager->Intersect(bodyA, bodyB);
 				}
 			}
@@ -176,7 +168,7 @@ cCollisionObject* scTestList::GetBody(int p_index) const
 }
 
 // FUNCTION: LEGORACERS2 0x507bd0
-scPartitionerInfo* scTestList::GetEntry(int p_index)
+scPartitionerInfo* scTestList::GetInfo(int p_index)
 {
 	return m_pOwner->GetInfo(p_index);
 }
@@ -187,52 +179,28 @@ scXSpanList::scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool) : cAxisList(
 	m_pOwner = p_owner;
 }
 
-// STAND-IN (op304): PS2 scXSpanList::GetXmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scXSpanList::GetXmin(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_minX;
-}
-
 // FUNCTION: LEGORACERS2 0x507c10
-float scXSpanList::GetMin(scNodePtr* p_node)
+float scXSpanList::GetXmin(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_minX;
 }
 
 // FUNCTION: LEGORACERS2 0x507c20
-int cAxisList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
+int scXSpanList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
 {
 	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
 }
 
-// STAND-IN (op304): PS2 scXSpanList::GetXmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scXSpanList::GetXmax(scNodePtr* p_node)
+// FUNCTION: LEGORACERS2 0x507c90
+float scXSpanList::GetXmax(scNodePtr* p_node)
 {
-	return (int) ENTRY(p_node)->m_maxX;
+	return ENTRY(p_node)->m_maxX;
 }
 
-// STAND-IN (op304): PS2 scXSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+// FUNCTION: LEGORACERS2 0x507d00 FOLDED
 int scXSpanList::GetInfoTag(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_Index;
-}
-
-// FUNCTION: LEGORACERS2 0x507c90
-float scXSpanList::GetMax(scNodePtr* p_node)
-{
-	return ENTRY(p_node)->m_maxX;
 }
 
 // FUNCTION: LEGORACERS2 0x507ca0 FOLDED
@@ -254,31 +222,27 @@ scZSpanList::scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool) : cAxisList(
 }
 
 // FUNCTION: LEGORACERS2 0x507ce0
-float scZSpanList::GetMin(scNodePtr* p_node)
+float scZSpanList::GetZmin(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_minZ;
 }
 
+// FUNCTION: LEGORACERS2 0x507c20 FOLDED
+int scZSpanList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
+{
+	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
+}
+
 // FUNCTION: LEGORACERS2 0x507cf0
-float scZSpanList::GetMax(scNodePtr* p_node)
+float scZSpanList::GetZmax(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_maxZ;
 }
 
-// FUNCTION: LEGORACERS2 0x507d00
-int cAxisList::GetIndex(scNodePtr* p_node)
+// FUNCTION: LEGORACERS2 0x507d00 FOLDED
+int scZSpanList::GetInfoTag(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_Index;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scZSpanList::GetZmin(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_minZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d10
@@ -287,16 +251,6 @@ scPartitionerMobile::scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, s
 {
 	m_pList = p_list;
 	m_pPool = p_pool;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scZSpanList::GetZmax(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d60
@@ -377,11 +331,11 @@ void scXSpanList::Intersect(scTestList* p_pairs)
 	p_pairs->Clear();
 
 	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
-		float max = GetMax(node);
+		float max = GetXmax(node);
 
-		for (scNodePtr* other = node->m_pNext; other && GetMin(other) <= max; other = other->m_pNext) {
+		for (scNodePtr* other = node->m_pNext; other && GetXmin(other) <= max; other = other->m_pNext) {
 			if (CanCollide(node, other)) {
-				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
+				if (!p_pairs->AddNewTest(GetInfoTag(node), GetInfoTag(other))) {
 					return;
 				}
 			}
@@ -395,26 +349,16 @@ void scZSpanList::Intersect(scTestList* p_pairs)
 	p_pairs->Clear();
 
 	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
-		float max = GetMax(node);
+		float max = GetZmax(node);
 
-		for (scNodePtr* other = node->m_pNext; other && GetMin(other) <= max; other = other->m_pNext) {
+		for (scNodePtr* other = node->m_pNext; other && GetZmin(other) <= max; other = other->m_pNext) {
 			if (CanCollide(node, other)) {
-				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
+				if (!p_pairs->AddNewTest(GetInfoTag(node), GetInfoTag(other))) {
 					return;
 				}
 			}
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
-int scZSpanList::GetInfoTag(scNodePtr* p_node)
-{
-	return ENTRY(p_node)->m_Index;
 }
 
 // FUNCTION: LEGORACERS2 0x508010
@@ -480,8 +424,8 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 	cAtomPhysics** end = p_out + p_max;
 
 	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
-		float min = GetMin(node);
-		float max = GetMax(node);
+		float min = GetZmin(node);
+		float max = GetZmax(node);
 
 		if (p_box->m_maxZ < min) {
 			break;
@@ -492,7 +436,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_pOwner->GetCollisionObject(GetIndex(node))->m_pOwner;
+			*out++ = m_pOwner->GetCollisionObject(GetInfoTag(node))->m_pOwner;
 		}
 	}
 
@@ -506,8 +450,8 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 	cAtomPhysics** end = p_out + p_max;
 
 	for (scNodePtr* node = m_pHead; node; node = node->m_pNext) {
-		float min = GetMin(node);
-		float max = GetMax(node);
+		float min = GetXmin(node);
+		float max = GetXmax(node);
 
 		if (p_box->m_maxX < min) {
 			break;
@@ -518,7 +462,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_pOwner->GetCollisionObject(GetIndex(node))->m_pOwner;
+			*out++ = m_pOwner->GetCollisionObject(GetInfoTag(node))->m_pOwner;
 		}
 	}
 

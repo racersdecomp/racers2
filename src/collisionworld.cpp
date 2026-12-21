@@ -14,7 +14,7 @@ scInfoList::scInfoList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0)
 // FUNCTION: LEGORACERS2 0x4f5160
 int scInfoList::AddInfo(scPartitionerInfo* p_item)
 {
-	return IndexOf(scListPtr::Add(p_item));
+	return GetTag(scListPtr::Add(p_item));
 }
 
 // FUNCTION: LEGORACERS2 0x4f5180
@@ -48,7 +48,7 @@ cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 // FUNCTION: LEGORACERS2 0x4f5190
 scPartitionerInfo* scInfoList::GetInfo(int p_index)
 {
-	return (scPartitionerInfo*) GetData(p_index);
+	return (scPartitionerInfo*) GetItem(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x4f51a0
