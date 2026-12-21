@@ -135,6 +135,16 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   endforeach()
   set(xiph_options "/I${xiph}/vorbis/include;/I${xiph}/vorbis/lib;/I${xiph}/ogg/include")
   set_source_files_properties(${xiph_sources} PROPERTIES COMPILE_OPTIONS "${xiph_options}")
+  # /YX (automatic precompiled headers), as in upstream's VC6 project win32/vorbis_static.dsp (op298): the functions of
+  # iir.c / lookup.c, which envelope.c / lsp.c #include in their header block, are then emitted after their first
+  # caller, as in the original (IIR_clear 0x50ddb0 after _ve_envelope_clear; coslook .. fromdBlook 0x519880-0x519930
+  # after vorbis_lsp_to_curve). One .pch per file: parallel compiles must not share one.
+  file(MAKE_DIRECTORY "${bin_dir}/xiph_pch")
+  foreach(s IN LISTS xiph_sources)
+    get_filename_component(n "${s}" NAME_WE)
+    file(TO_NATIVE_PATH "${bin_dir}/xiph_pch/${n}.pch" pch_n)
+    set_source_files_properties("${s}" PROPERTIES COMPILE_OPTIONS "${xiph_options};/YX;/Fp${pch_n}")
+  endforeach()
   # A game C++ unit with no code of its own (pi initialiser pair 0x511ff0 / 0x512000) sits between codebook.c and
   # mapping0.c in the original (lay21: src/xiphgap/unk511ff0.cpp; outside the src/*.cpp glob). Game flags.
   list(FIND xiph_sources "${xiph}/vorbis/lib/mapping0.c" gap_at)

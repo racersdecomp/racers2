@@ -21,3 +21,8 @@ Only the files needed by the decoder and the encoder-side code the exe links are
 (no vorbisfile, vorbisenc, barkmel, psytune, tone, modes, books). Built as C with `/O2 /MT`
 from `CMakeLists.txt` (block marked "Xiph"); `library_annotations.h` maps each function to its
 address for reccmp.
+
+Compiled with `/YX` (automatic precompiled headers), like upstream's VC6 project (`win32/vorbis_static.dsp`): `iir.c`
+and `lookup.c`, included in the header block of `envelope.c` / `lsp.c`, land in the precompiled part, so VC6 emits
+their functions after the first function that calls them - the original's order (`IIR_clear` 0x50ddb0,
+`vorbis_coslook` .. `vorbis_fromdBlook` 0x519880-0x519930).
