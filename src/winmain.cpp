@@ -3,7 +3,7 @@
 #include "initengine.h"
 
 #include "app.h"
-#include "display.h"
+#include "displayoptions.h"
 #include "maths.h"
 #include "memmanager.h"
 #include "objectlist.h"

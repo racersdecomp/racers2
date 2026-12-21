@@ -13,7 +13,7 @@
 #include "light.h"
 #include "inputstate.h"
 #include "mousecursor.h"
-#include "display.h"
+#include "displayoptions.h"
 #include "overlay.h"
 
 #include "carbuilder.h"

@@ -10,7 +10,8 @@
 #include "memmanager.h"
 #include "model.h"
 #include "unk4337b0.h"
-#include "display.h"
+#include "renderer.h"
+#include "textureslot.h"
 
 #include <math.h>
 #include <string.h>

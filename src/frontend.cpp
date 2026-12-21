@@ -1,7 +1,8 @@
 #include "speedconv.h"
 #include "frontend.h"
 #include "fontset.h"
-#include "display.h"
+#include "displayoptions.h"
+#include "renderer.h"
 #include "maths.h"
 #include "app.h"
 #include <math.h>

@@ -24,7 +24,8 @@
 #include <string.h>
 
 #include "carbrickdisplay.h"
-#include "display.h"
+#include "displayoptions.h"
+#include "renderer.h"
 #include "profile.h"
 #include "camera.h"
 #include "vec2.h"

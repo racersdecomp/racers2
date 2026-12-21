@@ -1,5 +1,6 @@
 #include "speedconv.h"
-#include "display.h"
+#include "displayoptions.h"
+#include "renderer.h"
 #include "window.h"
 #include "skeleton.h"
 #include "frontend.h"
@@ -21,7 +22,6 @@
 #include "gamestatics.h"
 #include "startlights.h"
 #include <stdio.h>
-#include "display.h"
 #include "filecat.h"
 #include <string.h>
 #include "memmanager.h"
