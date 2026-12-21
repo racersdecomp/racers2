@@ -563,3 +563,13 @@ vorbis_func_mapping mapping0_exportbundle={
   &mapping0_pack,&mapping0_unpack,&mapping0_look,&mapping0_copy_info,
   &mapping0_free_info,&mapping0_free_look,&mapping0_forward,&mapping0_inverse
 };
+
+/* STAND-IN (op315), not upstream code. The original's Rich header counts 20 C objects, upstream's vorbis_static.dsp
+   lists 20 files, and bitbuffer.c is the one nothing here refers to. The linker takes a library member only for a
+   reference, so some function that /OPT:REF then discarded must have used it. This file includes bitbuffer.h without
+   needing it, hence the place; name and body are invented. */
+void mapping0_pack_bitbuffer(oggpack_buffer *dest,vorbis_block *vb){
+  vorbis_bitbuffer vbb;
+  bitbuf_init(&vbb,vb);
+  bitbuf_pack(dest,&vbb);
+}
