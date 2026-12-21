@@ -32,7 +32,7 @@ void cLight::CreateLight()
 }
 
 // FUNCTION: LEGORACERS2 0x4bed00
-cLight::~cLight()
+void cLight::DeleteLight()
 {
 	if (InternalID != -1 && g_display.m_pDevice) {
 		GetDisplay()->FreeLight(InternalID);
