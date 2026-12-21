@@ -1,6 +1,6 @@
 """search.py TAG WTS|all ROUNDS SECS SEEDOUT|fresh...: islands; 14 runs a round, each island keeps its own best 2; an island 5 or more behind the leader restarts fresh"""
 import subprocess,sys,os,random
-T,w,R,S=sys.argv[1],sys.argv[2],int(sys.argv[3]),sys.argv[4]; W='1' if w=='all' else open(w).read().strip(); on={g.split(':')[0] for g in W.split(',')[1:]}
+T,w,R,S=sys.argv[1],sys.argv[2],int(sys.argv[3]),sys.argv[4]; W='1' if w=='all' else open(w).read().strip(); on={g.split(':')[0] for g in W.split(',')[1:]} if W.split(',')[0]=='0' else set()
 def score(f):
     a=open(f).readline().split(':')[1].split(); x=[g for g in a if not on or g in on]; return len(x),x
 I=[[] if s=='fresh' else [(99,s)] for s in sys.argv[5:]]; n=len(I)
