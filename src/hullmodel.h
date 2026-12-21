@@ -102,7 +102,7 @@ struct sNodeQueue {
 	int IsEmpty() const { return m_Head == m_Tail; }
 	int IsFull() const { return (m_Tail - m_Head) + 8 > 0x100; }
 	sNodeEntry* GetCurrent() const { return m_pCur; }
-	inline void Push(int p_node, int p_scale, float p_x, float p_y, float p_z);
+	inline void Push(unsigned short p_node, int p_scale, float p_x, float p_y, float p_z);
 	inline sNodeEntry* Pop();                  // pop: the next entry becomes the current one (returned)
 	inline sNodeEntry* Advance();                  // the entry just written is complete: advance (returns m_next)
 

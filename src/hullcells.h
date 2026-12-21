@@ -84,10 +84,10 @@ inline void scList16::InsertSortedArray(const unsigned short* p_items, int p_cou
 }
 
 // Writes the next entry and advances.
-inline void sNodeQueue::Push(int p_node, int p_scale, float p_x, float p_y, float p_z)
+inline void sNodeQueue::Push(unsigned short p_node, int p_scale, float p_x, float p_y, float p_z)
 {
 	sNodeEntry* entry = m_pNext;
-	entry->m_Node = (unsigned short) p_node;
+	entry->m_Node = p_node;
 	entry->m_Pos.m_X = p_x;
 	entry->m_Pos.m_Y = p_y;
 	entry->m_Pos.m_Z = p_z;
@@ -357,9 +357,7 @@ inline int scAABBtree::Intersect3D(float p_minx, float p_miny, float p_minz, flo
 	sNodeEntry* e = StackSpace.GetCurrent();
 	while (!StackSpace.IsEmpty()) {
 		if (m_pNodes[e->m_Node] == 0) {
-			// UNSURE-FORM: this copy calls InsertSortedArray itself where the 1D / 2D walks use InsertSortedLeaf (same
-			// code; the helper's symbols move this function's later symbol ids, notes/workers/op289.md)
-			TriList.InsertSortedArray(&m_pNodes[e->m_Node + 2], m_pNodes[e->m_Node + 1]);
+			InsertSortedLeaf(&m_pNodes[e->m_Node + 1], &TriList);
 		}
 		else {
 			if (StackSpace.IsFull()) {
