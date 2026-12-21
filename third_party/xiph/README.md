@@ -13,7 +13,7 @@ Xiphophorus: redistribution with or without modification permitted, retaining th
 conditions and disclaimer; no endorsement by Xiph.org). Both copies are kept (`vorbis/COPYING`,
 `ogg/COPYING`) along with `AUTHORS`.
 
-The only local change: `vorbis/lib/lsp.c` has `#define FLOAT_LOOKUP` where upstream has
+Local changes: include placement in `envelope.c` and `lsp.c` (last paragraph), and `vorbis/lib/lsp.c` has `#define FLOAT_LOOKUP` where upstream has
 `#undef FLOAT_LOOKUP` (the game's build used the float lookup variant; `lookup.c` is pulled in by
 `lsp.c`, so it is not compiled separately).
 
@@ -22,7 +22,7 @@ Only the files needed by the decoder and the encoder-side code the exe links are
 from `CMakeLists.txt` (block marked "Xiph"); `library_annotations.h` maps each function to its
 address for reccmp.
 
-Compiled with `/YX` (automatic precompiled headers), like upstream's VC6 project (`win32/vorbis_static.dsp`): `iir.c`
-and `lookup.c`, included in the header block of `envelope.c` / `lsp.c`, land in the precompiled part, so VC6 emits
-their functions after the first function that calls them - the original's order (`IIR_clear` 0x50ddb0,
-`vorbis_coslook` .. `vorbis_fromdBlook` 0x519880-0x519930).
+`envelope.c` and `lsp.c` include `iir.c` / `lookup.c` after their first caller instead of at the top (op298). The game
+most likely compiled the unmodified files with `/YX` (automatic precompiled headers, as in upstream's `win32/vorbis_static.dsp`),
+and VC6 then emits those functions after their first caller. We do not use `/YX`: writing the .pch sometimes crashes
+the compiler (C1001) in our parallel builds.
