@@ -33,6 +33,14 @@
 #include <stdio.h>
 #include "window.h"
 
+// match-only GUARD-PAD (rules D35, D37): 21 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08, s_pad09,
+		s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15, s_pad16, s_pad17, s_pad18, s_pad19,
+		s_pad20;
+};
+
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (TWOPI copy at 0x5784b0).
 
 // GLOBAL: LEGORACERS2 0x534558
