@@ -78,12 +78,6 @@ cLegoCar::cLegoCar(sInitLegoCar* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x440950
-int cLegoCar::GetObjectSize()
-{
-	return sizeof(cLegoCar);
-}
-
 // SYNTHETIC: LEGORACERS2 0x440960
 // cLegoCar::`scalar deleting destructor'
 

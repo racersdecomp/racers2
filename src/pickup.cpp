@@ -128,13 +128,6 @@ void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 	}
 }
 
-// Out of line: an inline body folds into a different shared group in our link.
-// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
-float cLegoWeapon::GetTotalWeaponEffectTime()
-{
-	return 0;
-}
-
 // Empty: used by the weapons that do not override it, and called by cWeaponBloodhound::UseWeapon.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cLegoWeapon::UseWeapon()

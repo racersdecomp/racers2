@@ -94,17 +94,21 @@ public:
 	void InitialiseObject();                     // vtable+0x10
 	void ShutDownObject();                     // vtable+0x1c
 	int UpdatePhysics();                        // vtable+0x20 (also slot 0x2c of the body)
-	// In-class (PS2 cCamera::GetCameraMode multidef): the original folds it with the inline register
-	// VTable0x08s at 0x4ba110, apart from the out-of-line UserFunc_GetFileSysMode 0x49ada0.
+	// The small virtuals are in-class (PS2 multidef) and in this order in the original: 0x4ba100, 0x4ba110, 0x4ba120,
+	// 0x4ba130, then the scalar deleting destructor.
+	// FUNCTION: LEGORACERS2 0x4ba100
+	virtual int GetObjectSize() { return sizeof(*this); } // 0x50
+	// Folds with the inline register VTable0x08s at 0x4ba110, apart from the out-of-line UserFunc_GetFileSysMode 0x49ada0.
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetCameraMode() { return tCameraModeFly; } // VTable0x40: vtable+0x40
-
-	virtual int GetObjectSize();                                // 0x50: sizeof(cCamera)
-	virtual int GetTargetCameraMode();                                // 0x54: mode, from m_pTarget
-	virtual float GetTargetInterpolant() const;                              // 0x58
+	// FUNCTION: LEGORACERS2 0x4ba120
+	virtual int GetTargetCameraMode() { return pTarget->GetCameraMode(); } // 0x54
+	// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+	virtual float GetTargetInterpolant() const { return 0.0f; } // 0x58
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual Quaternion* GetRequiredQuat() { return 0; }                // 0x5c: 0x403910
-	virtual float GetRequiredQuatInterpolant();              // 0x60: folded with 0x4ba130
+	// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+	virtual float GetRequiredQuatInterpolant() { return 0.0f; } // 0x60
 	virtual void GetBackAndAboveParams(float* p_back, float* p_up);     // 0x64: offsets for mode 2
 	virtual void GetPoleParams(float* p_back, float* p_up);     // 0x68: offsets for mode 1
 

@@ -220,6 +220,11 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	m_pChild->SetRot(rot);
 }
 
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cWeaponPickup::ProcessMessage(String24& p_event, void* p_data)
+{
+}
+
 // FUNCTION: LEGORACERS2 0x489980
 void cWeaponPickup::Render()
 {
@@ -232,7 +237,3 @@ void cWeaponPickup::Render()
 cRegisterWeaponPickup RegisterWeaponPickup = cRegisterWeaponPickup("cWeaponPickup");
 
 
-// FUNCTION: LEGORACERS2 0x489970 FOLDED
-void cWeaponPickup::ProcessMessage(String24& p_event, void* p_data)
-{
-}

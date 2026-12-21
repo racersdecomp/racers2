@@ -16,6 +16,13 @@ enum eStealthState {
 	tStealthFadeUp = 2    // fading back in, then the weapon deactivates
 };
 
+// The fade keyframes: a value and the time (in thirds of the 3 s ramp) it is reached.
+struct sStealthKey {
+	float m_value;
+	float m_time;
+};
+extern const sStealthKey StealthFadeTable[8];
+
 // The stealth weapon ("Stealth Loop" / "Stealth Steal" sounds), 0x1b0 bytes. Created by hand, not
 // through an object factory.
 // VTABLE: LEGORACERS2 0x533df0 cObject
@@ -36,7 +43,15 @@ public:
 	int UpdateObject(float p_time); // VTable0x18
 	// FUNCTION: LEGORACERS2 0x48db80
 	int GetObjectSize() { return sizeof(cWeaponStealth); }
-	float GetTotalWeaponEffectTime();
+	// In-class (PS2 multidef): the original has it in front of the scalar deleting destructor.
+	// FUNCTION: LEGORACERS2 0x48db90
+	float GetTotalWeaponEffectTime()
+	{
+		float total = StealthFadeTable[0].m_value;
+		total += m_StealthTime;
+		total += m_FadeDownTime;
+		return total;
+	}
 	void ActivateWeapon(cLegoRacer* p_a);
 	void UseWeapon();
 	void DeactivateWeapon();

@@ -531,4 +531,3 @@ cRegisterWorldSnow gRegisterWorldSnow = cRegisterWorldSnow("cWorldSnow");
 
 // GLOBAL: LEGORACERS2 0x54714c
 cObjectFactory* pRegisterWorldSnow = &gRegisterWorldSnow;
-

@@ -65,7 +65,9 @@ public:
 	int UpdateObject(float p_dt); // VTable0x18
 	// FUNCTION: LEGORACERS2 0x481400
 	virtual int GetObjectSize() { return sizeof(*this); }
-	virtual float GetTotalWeaponEffectTime(); // 0x4ba130 (folded: return 0.0f; pickup.cpp)
+	// PS2 multidef; folds with cCamera's inline zero getters.
+	// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
+	virtual float GetTotalWeaponEffectTime() { return 0.0f; }
 	virtual void ActivateWeapon(cLegoRacer* p_a);
 	virtual void UseWeapon(); // empty (pickup.cpp; the vtable slot holds the shared ret 0x479030)
 	virtual void DeactivateWeapon();
