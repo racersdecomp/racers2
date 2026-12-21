@@ -1,17 +1,25 @@
 #!/usr/bin/env python
-"""Extra dashboard datasets: exe_score, causes, checks, names, endgame, layout (counts and plain-word plan text only;
+"""Extra dashboard datasets: exe_score, causes, checks, names, endgame, layout, wholeexe, quality, wholeexe_history (counts and plain-word plan text only;
 the dashboard is PUBLIC: no game content, file names, class names, addresses, header values or import names).
 
   python tools/progress_extra.py [--build DIR] [--json reccmp.json] [--src DIR] [--selftest]     (needs tools/env.sh)
+  python tools/progress_extra.py --backfill      rebuild the old part of wholeexe_history.json (see below), nothing else
 
 Runs tools/exe_score.py, tools/headline_audit.py, tools/diffsites.py --all and tools/counts.py on the build (default
 $LR2_BUILD / build; reccmp results from <build>/reccmp.json, which has the paired-thunk list beside it, else
 $LR2_SHARED/notes/reccmp.json), counts placeholder identifiers in src/, reads tools/rename_applied.tsv and
 tools/repair_ledger.tsv, and writes <progress out>/{exe_score,causes,checks,names,endgame,layout}.json (progress_common.OUT,
 i.e. $LR2_SHARED/notes/progress). Reads summary.json there (run progress_data.py first; tools/postship.py does).
+wholeexe.json is the dashboard's main board (op306): functions exact, whole-file bytes, one row per area with a status
+(exact = nothing left, close = CLOSE_PCT or more, open = less). quality.json counts the tagged source forms left (TAGS)
+and the placeholder names. wholeexe_history.json gets one row per ship commit: {t, commit, <key>: [matched, total]} plus
+bss_gap (ours minus original, bytes), forms, unsure; a key is absent where it was not measured. --backfill fills the rows
+from before the file existed: the notes repo's history of exe_score / layout / checks.json, and the tag counts of the last
+pushed ship of each day (git grep); rows written by a ship are kept.
 Temp files go under <build>/progress_extra_tmp. tools/postship.py runs this after the other progress_*.py scripts.
 The plan steps (ENDGAME) and the cause wording (CAUSES) are hand-maintained here from notes/endgame_plan.md.
 """
+import datetime
 import glob
 import json
 import os
@@ -41,12 +49,11 @@ ENDGAME = [
      'Identifiers get their original names and devices that exist only to force a match are replaced by the real '
      'declarations. The rename and header window is in progress; a header change can move code in every file that includes '
      'it, so these land one at a time.'),
-    ('Rewrite wrongly shaped functions and fix instruction order', 'active',
-     'Per-function work from the original listing: the largest share of the bytes left. Functions with the right '
-     'instructions in a different order wait for research into how the compiler breaks ties.'),
-    ('Final layout solve', 'todo',
-     'Once declarations stop changing, place code and data at the original addresses: declaration counts, variable '
-     'order and link order solved as one system.'),
+    ('Rewrite wrongly shaped functions and fix instruction order', 'done',
+     'Per-function work from the original listing. Every function reached the original bytes on 2026-12-20.'),
+    ('Final layout solve', 'active',
+     'Place code and data at the original addresses: declaration counts, variable order and link order solved as one '
+     'system.'),
     ('The tail: equivalence and runtime', 'todo',
      'Whatever still differs stays tested equivalent, backed by wider runtime tests inside the original game.'),
 ]
@@ -84,6 +91,38 @@ KINDS = [
     ('statics', re.compile(r'^s_([0-9a-f]{6}|unk\w*)$')),
     ('globals', re.compile(r'^(g_unk\w*|g_k0x\w*|c_unk\w*|g_\w*0x[0-9a-fA-F]+\w*)$')),
 ]
+# The whole-exe board. (key, group, area, unit, exe_score json key or None = computed in whole_rows)
+CLOSE_PCT = 95.0
+WHOLE = [
+    ('place', 'Code', 'Function code at the original address', 'bytes', 'fn_bytes_identical_in_place'),
+    ('modulo', 'Code', 'Function code identical once addresses are set aside', 'bytes', 'fn_bytes_identical_modulo_placement_and_content'),
+    ('order', 'Code', 'Functions in the original order', '', None),
+    ('vtables', 'Data', 'Virtual-function tables, slot for slot', '', 'vtables_slot_identical'),
+    ('rdata', 'Data', 'Read-only data accounted for by a paired variable', 'bytes', 'rdata_bytes_covered'),
+    ('data', 'Data', 'Initialised data accounted for by a paired variable', 'bytes', 'data_bytes_covered'),
+    ('bss', 'Data', 'Uninitialised data accounted for by a paired variable', 'bytes', 'bss_bytes_covered'),
+    ('bss_size', 'Data', 'Uninitialised data size', 'bytes', None),
+    ('bss_order', 'Data', 'Uninitialised variables next to their original neighbour, in order', '', 'bss_adjacent_order_kept'),
+    ('strings', 'Data', 'Text strings present', '', 'strings_present'),
+    ('imports', 'File', 'Imported system functions', '', 'imports_matching'),
+    ('resources', 'File', 'Embedded resources', '', 'resources_identical'),
+    ('header', 'File', 'File header fields', '', 'pe_header_fields_equal'),
+    ('sections', 'File', 'Section table entries', '', 'pe_sections_equal'),
+    ('file_size', 'File', 'File size', 'bytes', None),
+    ('rich', 'File', 'Object files recorded by the linker, per compiler build', '', 'rich_objects'),
+]
+# Tagged source forms: (key, plain words, what it is, regex on the comment). First match wins, one per comment line.
+TAGS = [
+    ('standin', 'Stand-ins for lost code', 'Code that replaces something the original compiled and then threw away', r'\bSTAND-IN\b'),
+    ('debug', 'Compiled-out debug code', 'Empty blocks where debug code most likely was', r'\bDEAD-DEBUG-PAD\b'),
+    ('pads', 'Padding', 'Declarations or empty calls that only shift the compiler\'s counters', r'\b(?:TEMP-HEADER|UNIT-COUNT|INLINE)-PAD\b'),
+    ('matchonly', 'Other match-only forms', 'Written this way only because the bytes need it', r'\bmatch-only\b|\bDOUBLE-AUTHOR\b'),
+    ('unsure', 'Unsure forms', 'Plausible spelling, type or scope, not confirmed', r'\bUNSURE-(?!NAME\b)[A-Z]+\b'),
+    ('unsure_name', 'Unsure names', 'Best-guess names with no direct evidence', r'\bUNSURE-NAME\b'),
+]
+FITTED = ('standin', 'debug', 'pads', 'matchonly')      # history series "forms"; "unsure" is its own series
+TAG_GREP = r'(//|/\*).*(match-only|STAND-IN|DOUBLE-AUTHOR|UNSURE-[A-Z]+|[A-Z]-PAD)'
+HISTORY = 'wholeexe_history.json'
 TOK = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_]\w*', re.S)
 TOT_RE = re.compile(r'(\d+) game functions below 100%.*?(\d+) original bytes, (\d+) unmatched bytes')
 CLS_RE = re.compile(r'^\| ([A-Z0-9-]+) \| (\d+) \| (\d+) \| \d+ \|$', re.M)
@@ -174,6 +213,144 @@ def layout_rows(L):
     ]
 
 
+def status(m, t, equal=True):
+    if m == t and equal:
+        return 'exact'
+    return 'close' if t and 100.0 * m / t >= CLOSE_PCT else 'open'
+
+
+def size_pair(ours, orig):
+    """a size as matched / total: the total is the original, every byte too many or too few counts as unmatched"""
+    return [max(0, orig - abs(ours - orig)), orig]
+
+
+def whole_rows(e, order):
+    """exe_score --json-row dict + [functions in order, functions] -> dashboard rows. A figure exe_score did not give is left out."""
+    calc = {'order': order, 'bss_size': size_pair(*e['bss_size']), 'file_size': size_pair(*e['file_size']) if 'file_size' in e else None}
+    out = []
+    for key, group, area, unit, src in WHOLE:
+        mt = e.get(src) if src else calc[key]
+        if not mt or not mt[1]:
+            continue
+        eq = {'imports': e.get('imports_equal') and e.get('imports_same_order'), 'rich': e.get('rich_equal')}.get(key, True)
+        row = {'key': key, 'group': group, 'area': area, 'matched': mt[0], 'total': mt[1], 'unit': unit,
+               'pct': 100.0 * mt[0] / mt[1], 'status': status(mt[0], mt[1], eq)}
+        if key in ('bss_size', 'file_size'):
+            row['difference'] = e[key][0] - e[key][1]
+        out.append(row)
+    return out
+
+
+def function_counts(doc):
+    """reccmp json -> every annotated function (game and library): total, exact, unscored. The unscored ones are in the
+    comparison but get no row; they count as neither exact nor different."""
+    rows = [x for x in doc['data'] if x.get('type') == 1 and isinstance(x.get('matching'), (int, float)) and not x.get('stub')]
+    total = max(doc.get('function_count') or 0, len(rows))
+    exact = sum(1 for x in rows if x['matching'] == 1.0 and not x.get('effective'))
+    return {'total': total, 'exact': exact, 'unscored': total - len(rows), 'different': len(rows) - exact}
+
+
+def tag_counts(lines):
+    rx = [(k, re.compile(r)) for k, _, _, r in TAGS]
+    n = dict.fromkeys((k for k, _ in rx), 0)
+    for l in lines:
+        m = re.search(r'//|/\*', l)
+        for k, r in rx if m else ():
+            if r.search(l, m.start()):
+                n[k] += 1
+                break
+    return n
+
+
+def src_lines(src):
+    for f in glob.glob(os.path.join(src, '**', '*.[ch]*'), recursive=True):
+        with open(f, encoding='latin-1') as fh:
+            yield from fh
+
+
+def quality_rows(n, ph):
+    rows = [{'order': i + 1, 'form': w, 'detail': d, 'count': n[k], 'group': 'forms' if k in FITTED else 'unsure'}
+            for i, (k, w, d, _) in enumerate(TAGS)]
+    return rows + [{'order': len(rows) + 1, 'form': 'Placeholder names', 'detail': 'Functions, variables, members and classes still without a real name',
+                    'count': sum(ph.values()) - ph['vtable slots'], 'group': 'unsure'}]
+
+
+def tag_series(n):
+    return {'forms': sum(n[k] for k in FITTED), 'unsure': sum(n.values()) - sum(n[k] for k in FITTED)}
+
+
+def history_row(t, commit, rows, bss_size, n):
+    r = {'t': t, 'commit': commit}
+    r.update({x['key']: [x['matched'], x['total']] for x in rows if x['key'] != 'bss_size'})
+    r['bss_gap'] = bss_size[0] - bss_size[1]
+    r.update(tag_series(n))
+    return r
+
+
+def merge_history(old, new):
+    """one row per commit, newest measurement wins; sorted by time (compared as instants)"""
+    by = {r['commit']: r for r in old}
+    by.update({r['commit']: r for r in new})
+    return sorted(by.values(), key=lambda r: datetime.datetime.fromisoformat(r['t']))
+
+
+def write_history(new):
+    p = os.path.join(OUT, HISTORY)
+    old = []
+    if os.path.exists(p):
+        with open(p, encoding='utf-8') as f:    # an unreadable file stops here: never replace the history with one row
+            old = json.load(f)
+    rows = merge_history(old, new)
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        f.write('[\n' + ',\n'.join(json.dumps(r) for r in rows) + '\n]\n')
+    os.replace(p + '.tmp', p)
+    print(HISTORY, len(rows), 'rows')
+
+
+def git(cwd, *a):
+    r = subprocess.run(['git', '-C', cwd] + list(a), capture_output=True, text=True, encoding='utf-8', errors='replace')
+    return r.stdout if r.returncode == 0 else ''
+
+
+def backfill():
+    notes = os.path.join(SHARED, 'notes')
+    key = {a: next((w[0] for w in WHOLE if w[4] == k), None) for a, k, _ in EXE_ROWS}
+    out, last = [], None
+
+    def at(h, name):
+        try:
+            return json.loads(git(notes, 'show', '%s:progress/%s.json' % (h, name)))
+        except ValueError:
+            return None
+    for l in reversed(git(notes, 'log', '--format=%H %cI', '--', 'progress/exe_score.json').splitlines()):
+        h, t = l.split()
+        rows = at(h, 'exe_score')
+        if not rows:
+            continue
+        r = {key[x['area']]: [x['matched'], x['total']] for x in rows if key.get(x['area']) and x['total']}
+        c, lay = at(h, 'checks'), at(h, 'layout')
+        if c and 'bss_ours' in c[0]:
+            r['bss_gap'] = c[0]['bss_ours'] - c[0]['bss_original']
+        if lay:
+            r['order'] = [lay[0]['value'], lay[0]['total']]
+        pairs = r.get('bss_order', [0, 0])[1]
+        if last and pairs < last.get('bss_order', [0, 0])[1] / 2:
+            continue            # a run whose variable pairing broke (2026-11-28 11:43: 593 pairs, 4250 before and after)
+        if r != last:
+            out.append(dict({'t': t, 'commit': 'notes-' + h[:10]}, **r))
+            last = r
+    days = {}
+    for e in json.load(open(os.path.join(OUT, 'ships.json'))):
+        if e.get('ok') and e.get('pushed'):
+            days[e['time'][:10]] = e
+    for e in days.values():
+        n = tag_counts(git(ROOT, 'grep', '-hE', TAG_GREP, e['commit'], '--', 'src').splitlines())
+        if sum(n.values()):
+            t = git(ROOT, 'show', '-s', '--format=%cI', e['commit']).strip()
+            out.append(dict({'t': t, 'commit': 'tags-' + e['commit']}, **tag_series(n)))
+    write_history(out)
+
+
 def dump(name, rows):
     json.dump(rows, open(os.path.join(OUT, name + '.json'), 'w'), indent=1)
     print(name, json.dumps(rows)[:300])
@@ -186,15 +363,21 @@ def main(argv):
     ap.add_argument('--json', help='reccmp.json (default: <build>/reccmp.json, else $LR2_SHARED/notes/reccmp.json)')
     ap.add_argument('--src', default=os.path.join(ROOT, 'src'))
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--backfill', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    if a.backfill:
+        return backfill()
     bdir = os.path.abspath(a.build)
     builddir.say(bdir)
     tmp = os.path.join(bdir, 'progress_extra_tmp')
     os.makedirs(tmp, exist_ok=True)
     js = a.json or next((p for p in (os.path.join(bdir, 'reccmp.json'), os.path.join(SHARED, 'notes', 'reccmp.json'))
                          if os.path.exists(p)), os.path.join(bdir, 'reccmp.json'))
+    for f in ('exe.json', 'audit.json', 'layout.json'):       # a failed tool must not pass off the previous ship's figures
+        if os.path.exists(os.path.join(tmp, f)):
+            os.remove(os.path.join(tmp, f))
     ej, aj = os.path.join(tmp, 'exe.json'), os.path.join(tmp, 'audit.json')
     T = os.path.join(HERE)
     run(os.path.join(T, 'exe_score.py'), '--build', bdir, '--out', os.path.join(tmp, 'exe_score.md'), '--json-row', ej)
@@ -231,10 +414,21 @@ def main(argv):
     dump('endgame', endgame_rows())
     lj = os.path.join(tmp, 'layout.json')
     run(os.path.join(T, 'layoutscore.py'), '--build', bdir, '--json', lj)
+    order = None
     if os.path.exists(lj):
-        dump('layout', layout_rows(json.load(open(lj))))
+        L = json.load(open(lj))
+        dump('layout', layout_rows(L))
+        order = [L['code']['in_original_order'], L['code']['paired']]
     else:
         print('layout: layoutscore produced no json; dataset skipped')
+    n, rows = tag_counts(src_lines(a.src)), whole_rows(e, order)
+    now = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+    dump('wholeexe', {'updated': now, 'file_bytes': e['file_bytes_identical'], 'functions': function_counts(json.load(open(js))),
+                      'close_pct': CLOSE_PCT, 'rows': rows})
+    dump('quality', quality_rows(n, ph))
+    hr = history_row(now, git(ROOT, 'rev-parse', '--short=7', 'HEAD').strip(), rows, e['bss_size'], n)
+    hr['file'] = e['file_bytes_identical']
+    write_history([hr])
     return 0
 
 
@@ -276,6 +470,22 @@ def selftest():
     lr = layout_rows({'code': {'in_original_order': 5, 'paired': 8, 'displaced': 3},
                       'data': {'.bss': {'size_original': 100, 'size_ours': 40}}, 'init': {'original_initialisers': 9, 'our_initialisers': 12}})
     chk([r['value'] for r in lr] == [5, 3, 60, 3] and set(lr[0]) == {'order', 'measure', 'value', 'total', 'unit'}, 'layout shape')
+    e2 = {k: [1, 4] for *_, k in WHOLE if k}
+    e2.update(bss_size=[96, 100], file_size=[104, 100], rich_objects=[5, 5], rich_equal=False, resources_identical=[5, 5])
+    wr = {x['key']: x for x in whole_rows(e2, [5, 8])}
+    chk(len(wr) == len(WHOLE) and wr['bss_size']['matched'] == 96 and wr['bss_size']['difference'] == -4 and wr['file_size']['matched'] == 96
+        and wr['bss_size']['status'] == 'close' and wr['rich']['status'] == 'close' and wr['resources']['status'] == 'exact'
+        and wr['order']['status'] == 'open', 'whole rows')
+    chk('order' not in {x['key'] for x in whole_rows(e2, None)}, 'an unmeasured area is left out')
+    fc = function_counts({'function_count': 5, 'data': [{'type': 1, 'matching': 1.0}, {'type': 1, 'matching': 0.99, 'effective': True},
+                                                        {'type': 1, 'matching': 1.0}, {'type': 5, 'matching': 0.5}]})
+    chk(fc == {'total': 5, 'exact': 2, 'unscored': 2, 'different': 1}, 'function counts %s' % fc)
+    tc = tag_counts(['int a; // UNSURE-NAME UNSURE-TYPE', 'x(); // match-only DEAD-DEBUG-PAD', '// UNSURE-NAME', 's = "STAND-IN";', '/* INLINE-PAD */'])
+    chk(tc == {'standin': 0, 'debug': 1, 'pads': 1, 'matchonly': 0, 'unsure': 1, 'unsure_name': 1}, 'tags %s' % tc)
+    chk(tag_series(tc) == {'forms': 2, 'unsure': 2}, 'tag series')
+    mh = merge_history([{'t': '2026-01-02T00:00:00+00:00', 'commit': 'b', 'v': 1}], [{'t': '2026-01-01T23:00:00-05:00', 'commit': 'c'},
+                       {'t': '2026-01-01T00:00:00+00:00', 'commit': 'a'}, {'t': '2026-01-02T00:00:00+00:00', 'commit': 'b', 'v': 2}])
+    chk([r['commit'] for r in mh] == ['a', 'b', 'c'] and mh[1]['v'] == 2, 'history merge')
     chk(placeholders(os.path.join(ROOT, 'src')).keys() == {k for k, _ in KINDS}, 'placeholder kinds')
     chk(os.path.exists(os.path.join(HERE, 'rename_applied.tsv')) and isinstance(applied(), dict) and ledger() >= 0, 'tsv readers')
     print('selftest: %d failures' % bad)
