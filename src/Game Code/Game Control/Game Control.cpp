@@ -706,7 +706,7 @@ sFileName& cGameManager::GetWorldName(int p_level)
 	char name[0x40];
 
 	if (HasCommandLineSwitch("/levelname")) {
-		GetForceFeedbackDevice("/levelname", name, 0x40);
+		GetCommandLineSwitchString("/levelname", name, 0x40);
 	}
 	else {
 		switch (p_level) {

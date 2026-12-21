@@ -55,7 +55,7 @@ void cCarDisplay::ShutDown()
 	}
 
 	for (i = 35; i >= 0; i--) {
-		DestroyALegoBrick(((cObject**) m_ppBricks)[i]);
+		cLegoBrickUtils::DestroyALegoBrick(((cLegoBrickObject**) m_ppBricks)[i]);
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();

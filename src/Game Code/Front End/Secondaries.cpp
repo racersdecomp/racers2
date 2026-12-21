@@ -991,7 +991,7 @@ void cSecondaryManager::SetRaceData()
 		switch (gpRaceData->RaceType) {
 		case tRaceTypeBonusGame:
 			humans = 1;
-			gpRaceData->NumberOfRacers = GetNumberOfRacers(gpRaceData->WorldID);
+			gpRaceData->NumberOfRacers = cBonusGameManager::GetNumberOfRacers(gpRaceData->WorldID);
 			break;
 		case tRaceTypeFoyer:
 			gpRaceData->NumberOfRacers = 1;

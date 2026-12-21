@@ -555,7 +555,7 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int 
 {
 	char levelName[0x40];
 	if (HasCommandLineSwitch("/levelname")) {
-		GetForceFeedbackDevice("/levelname", levelName, 0x40);
+		GetCommandLineSwitchString("/levelname", levelName, 0x40);
 		if (strcmp(levelName, "geoff#\\default world") == 0) {
 			sprintf(p_out.Name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", ScriptNameDirs[p_set],
 					ScriptNamePrefixes[p_world], ScriptNames[p_jump]);

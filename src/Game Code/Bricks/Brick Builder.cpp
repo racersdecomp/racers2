@@ -124,7 +124,7 @@ void cBrickManager::ShutDownObject()
 
 	int k = 0x23;
 	do {
-		DestroyALegoBrick(m_ppBricks[k]);
+		cLegoBrickUtils::DestroyALegoBrick(m_ppBricks[k]);
 		k--;
 	} while (k >= 0);
 

@@ -255,7 +255,7 @@ void cLegoRacer::InitialiseObject()
 			sprintf(name, "Guard Pos %i", m_RacerID);
 		}
 		if (HasCommandLineSwitch("/startpos") != 0) {
-			GetForceFeedbackDevice("/startpos", name, 0x17);
+			GetCommandLineSwitchString("/startpos", name, 0x17);
 		}
 		cRaceStartPos* start = (cRaceStartPos*) cObject::GetcObject(String24(name), 1, 0);
 		Vector position = start->m_Pos;

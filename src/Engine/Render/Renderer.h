@@ -183,6 +183,7 @@ inline void SetBGRA(sColour& p_dst, const cBGRA& p_c)
 class cBaseTexture {
 public:
 	cBaseTexture() {}
+	static int ComputeHash(const char* p_str); // 0x4bffb0 (Textures.cpp): name hash (byte sum)
 	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
 	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
 	// FUNCTION: LEGORACERS2 0x4be2f0

@@ -309,7 +309,7 @@ public:
 	eLanguageType m_KeyboardLayoutLanguage; // 0x4cc PS2 m_KeyboardLayoutLanguage
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4
-	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC)
+	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // 0x415570 (Controller Config.cpp): text of a button in the chosen device's mapping
 public: // PS2 method with no PC body
 	void BeginLoadGame(); // PS2 map name only (dead-stripped): absent from PS2 function list and from the PC; return type unknown, void kept
 };

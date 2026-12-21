@@ -231,7 +231,7 @@ void cBonusGameManager::Begin(int p_flag)
 
 	if (HasCommandLineSwitch("/script")) {
 		char script[0x20];
-		GetForceFeedbackDevice("/script", script, 0x1f);
+		GetCommandLineSwitchString("/script", script, 0x1f);
 		m_pScript = cEventList::GetEventList(script);
 	}
 
@@ -819,7 +819,7 @@ int cBonusGameManager::GetPickupIndex(cGeneralMobile*)
 
 // Returns 8 for every index below 5. The name is a guess.
 // FUNCTION: LEGORACERS2 0x498270
-int GetNumberOfRacers(int p_index)
+int cBonusGameManager::GetNumberOfRacers(int p_index)
 {
 	int table[5] = { 8, 8, 8, 8, 8 };
 	return table[p_index];

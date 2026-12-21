@@ -205,7 +205,7 @@ int HasCommandLineSwitch(const char* p_switch)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4a80
-int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size)
+int GetCommandLineSwitchString(const char* p_switch, char* p_value, int p_size)
 {
 	char* end = g_appState.m_pCmdLine + strlen(g_appState.m_pCmdLine);
 	int n = 0;
@@ -250,7 +250,7 @@ int GetCommandLineSwitchInt(const char* p_switch)
 	unsigned char value[0x10];
 	unsigned char* p = value;
 
-	if (GetForceFeedbackDevice(p_switch, (char*) value, sizeof(value))) {
+	if (GetCommandLineSwitchString(p_switch, (char*) value, sizeof(value))) {
 		do {
 			if (*p >= '0' && *p <= '9') {
 				break;

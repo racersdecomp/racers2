@@ -94,7 +94,7 @@ void* cObjectChecker::GetBackup(void* p_object)
 
 // Characters allowed in a word.
 // FUNCTION: LEGORACERS2 0x45dda0
-int IsValidAscii(char p_c)
+int cAsciiParser::IsValidAscii(char p_c)
 {
 	if ((p_c >= 'A' && p_c <= 'Z') || (p_c >= 'a' && p_c <= 'z') || (p_c >= '0' && p_c <= '9') ||
 		p_c == '.' || p_c == '\\' || p_c == '"' || p_c == '/' || p_c == '-' || p_c == '_' ||
@@ -105,7 +105,7 @@ int IsValidAscii(char p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x45de00
-int IsWhiteSpace(char p_c)
+int cAsciiParser::IsWhiteSpace(char p_c)
 {
 	if (p_c == ' ' || p_c == '\t') {
 		return 1;
@@ -117,7 +117,7 @@ int IsWhiteSpace(char p_c)
 // the wrapper's parameter slot and pushes that dword.
 static inline int IsBlankChar(char p_c)
 {
-	return IsWhiteSpace(p_c);
+	return cAsciiParser::IsWhiteSpace(p_c);
 }
 
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
@@ -196,7 +196,7 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 
 // Prepends p_src to p_dst.
 // FUNCTION: LEGORACERS2 0x45df40
-void PrependString(char* p_dst, char* p_src)
+void cAsciiParser::PreCatString(char* p_dst, char* p_src)
 {
 	char buf[256];
 	strcpy(buf, p_src);
@@ -206,7 +206,7 @@ void PrependString(char* p_dst, char* p_src)
 
 // Appends p_src to p_dst.
 // FUNCTION: LEGORACERS2 0x45dfd0
-void PreCatString(char* p_dst, char* p_src)
+void cAsciiParser::PostCatString(char* p_dst, char* p_src)
 {
 	strcpy(p_dst + strlen(p_dst), p_src);
 }
