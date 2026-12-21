@@ -44,6 +44,50 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 	return 1;
 }
 
+// STAND-IN (op304): PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void scTriangle::ComputePlane()
+{
+	const Vector& a = m_Verts[0]->m_Position;
+	const Vector& b = m_Verts[1]->m_Position;
+	const Vector& c = m_Verts[2]->m_Position;
+	float ux = b.x - a.x;
+	float uy = b.y - a.y;
+	float uz = b.z - a.z;
+	float vx = c.x - a.x;
+	float vy = c.y - a.y;
+	float vz = c.z - a.z;
+
+	m_Normal.x = uy * vz - uz * vy;
+	m_Normal.y = uz * vx - ux * vz;
+	m_Normal.z = ux * vy - uy * vx;
+
+	float length = (float) sqrt(m_Normal.x * m_Normal.x + m_Normal.y * m_Normal.y + m_Normal.z * m_Normal.z);
+	if (length > 0.0f) {
+		m_Normal.x /= length;
+		m_Normal.y /= length;
+		m_Normal.z /= length;
+	}
+
+	m_D = -(m_Normal.x * a.x + m_Normal.y * a.y + m_Normal.z * a.z);
+}
+
+// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
+{
+	m_Verts[0] = p_verts + p_a;
+	m_Verts[1] = p_verts + p_b;
+	m_Verts[2] = p_verts + p_c;
+	ComputePlane();
+}
+
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
@@ -329,37 +373,6 @@ inline int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 	return -1;
 }
 
-// STAND-IN (op304): PS2 scTriangle::ComputePlane is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void scTriangle::ComputePlane()
-{
-	const Vector& a = m_Verts[0]->m_Position;
-	const Vector& b = m_Verts[1]->m_Position;
-	const Vector& c = m_Verts[2]->m_Position;
-	float ux = b.x - a.x;
-	float uy = b.y - a.y;
-	float uz = b.z - a.z;
-	float vx = c.x - a.x;
-	float vy = c.y - a.y;
-	float vz = c.z - a.z;
-
-	m_Normal.x = uy * vz - uz * vy;
-	m_Normal.y = uz * vx - ux * vz;
-	m_Normal.z = ux * vy - uy * vx;
-
-	float length = (float) sqrt(m_Normal.x * m_Normal.x + m_Normal.y * m_Normal.y + m_Normal.z * m_Normal.z);
-	if (length > 0.0f) {
-		m_Normal.x /= length;
-		m_Normal.y /= length;
-		m_Normal.z /= length;
-	}
-
-	m_D = -(m_Normal.x * a.x + m_Normal.y * a.y + m_Normal.z * a.z);
-}
-
 // Frees the vertex features of a and b (an edge covers its end points).
 // FUNCTION: LEGORACERS2 0x50bf30
 void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
@@ -376,19 +389,6 @@ void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
 		m_FreeHeads[1] = i;
 		m_numB--;
 	}
-}
-
-// STAND-IN (op304): PS2 scTriangle::Reset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void scTriangle::Reset(scVertex* p_verts, int p_a, int p_b, int p_c)
-{
-	m_Verts[0] = p_verts + p_a;
-	m_Verts[1] = p_verts + p_b;
-	m_Verts[2] = p_verts + p_c;
-	ComputePlane();
 }
 
 // STAND-IN (op304): PS2 scTriangle::ResetTerrain is dead-stripped there and uncalled here, so /OPT:REF discards it.

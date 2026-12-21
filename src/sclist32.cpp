@@ -259,6 +259,16 @@ float scZSpanList::GetMin(scNodePtr* p_node)
 	return ENTRY(p_node)->m_minZ;
 }
 
+// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scZSpanList::GetZmin(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_minZ;
+}
+
 // FUNCTION: LEGORACERS2 0x507cf0
 float scZSpanList::GetMax(scNodePtr* p_node)
 {
@@ -269,16 +279,6 @@ float scZSpanList::GetMax(scNodePtr* p_node)
 int cAxisList::GetIndex(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_Index;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scZSpanList::GetZmin(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_minZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d10
@@ -295,16 +295,6 @@ void scPartitionerMobile::Update()
 	m_X.Intersect(&m_PairsX);
 	m_Z.Intersect(&m_PairsZ);
 	m_PairsX.Intersect(m_PairsZ);
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-int scZSpanList::GetZmax(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d90
@@ -347,6 +337,16 @@ int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics
 	cAtomPhysics** rest = p_buf + countX;
 	int countZ = m_Z.Query(p_box, rest, max - countX);
 	return MergeMatchingValues(p_buf, p_buf, rest, rest, rest + countZ);
+}
+
+// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scZSpanList::GetZmax(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
@@ -463,16 +463,6 @@ void scZSpanList::Update(scNodePtr* p_node)
 	}
 }
 
-// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
-int scZSpanList::GetInfoTag(scNodePtr* p_node)
-{
-	return ENTRY(p_node)->m_Index;
-}
-
 // FUNCTION: LEGORACERS2 0x5081f0
 int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max)
 {
@@ -497,6 +487,16 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 	}
 
 	return out - p_out;
+}
+
+// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+int scZSpanList::GetInfoTag(scNodePtr* p_node)
+{
+	return ENTRY(p_node)->m_Index;
 }
 
 // FUNCTION: LEGORACERS2 0x508290

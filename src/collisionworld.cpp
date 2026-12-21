@@ -135,6 +135,14 @@ cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 	return list;
 }
 
+// FUNCTION: LEGORACERS2 0x4f53a0
+int scPartitioner::GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a)
+{
+	scPartitionerInfo volume(p_centre, p_radius);
+	int result = m_pMobile->GetMobilesInArea(&volume, (cAtomPhysics**) p_a);
+	return result;
+}
+
 // STAND-IN (op304): PS2 scPartitioner::BuildObjectList is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -143,14 +151,6 @@ cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 cCollisionObject** scPartitioner::BuildObjectList(int& p_count)
 {
 	return m_pInfoList->BuildObjectList(p_count);
-}
-
-// FUNCTION: LEGORACERS2 0x4f53a0
-int scPartitioner::GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a)
-{
-	scPartitionerInfo volume(p_centre, p_radius);
-	int result = m_pMobile->GetMobilesInArea(&volume, (cAtomPhysics**) p_a);
-	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4f53e0

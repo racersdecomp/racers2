@@ -27,6 +27,14 @@ sMemBlock* gpCurr;
 // GLOBAL: LEGORACERS2 0x578c9c
 int cMemorySystem::MemorySystemOK = 0;
 
+// STAND-IN (op304): PS2 has cMemorySystem::ReadAllMemory as an empty function; nothing calls it here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+// Size evidence: PS2's body is empty.
+void cMemorySystem::ReadAllMemory()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4a3ed0
 cMemorySystem* cMemorySystem::GetMemorySys()
 {
@@ -41,14 +49,6 @@ cMemorySystem* cMemorySystem::GetMemorySys()
 }
 
 // 0x4a3f20: compiler-generated destructor thunk for MemSys, registered with atexit.
-
-// STAND-IN (op304): PS2 has cMemorySystem::ReadAllMemory as an empty function; nothing calls it here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-// Size evidence: PS2's body is empty.
-void cMemorySystem::ReadAllMemory()
-{
-}
 
 // FUNCTION: LEGORACERS2 0x4a3f30
 void cMemorySystem::EnterFunction()
@@ -119,6 +119,22 @@ void cMemorySystem::SetEngineShutDown()
 	m_EngineShutDown = 1;
 }
 
+// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
+{
+	if (m_UseCrt) {
+		return;
+	}
+
+	EnterFunction();
+	InternalShrinkBlock(p_ptr, p_size, 0);
+	ExitFunction();
+}
+
 // FUNCTION: LEGORACERS2 0x4a4050
 void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 {
@@ -143,22 +159,6 @@ void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 
 	ExitFunction();
 	return ptr;
-}
-
-// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cMemorySystem::ShrinkBlock(void* p_ptr, unsigned int p_size)
-{
-	if (m_UseCrt) {
-		return;
-	}
-
-	EnterFunction();
-	InternalShrinkBlock(p_ptr, p_size, 0);
-	ExitFunction();
 }
 
 // FUNCTION: LEGORACERS2 0x4a40d0
@@ -200,22 +200,6 @@ void cMemorySystem::FreeMemory(void* p_ptr)
 	ExitFunction();
 }
 
-// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cMemorySystem::ShrinkBlockHigh(void* p_ptr, unsigned int p_size)
-{
-	if (m_UseCrt) {
-		return;
-	}
-
-	EnterFunction();
-	InternalShrinkBlock(p_ptr, p_size, 1);
-	ExitFunction();
-}
-
 // STAND-IN (op304): PS2 cMemorySystem::InternalShrinkBlock is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -249,6 +233,22 @@ void cMemorySystem::InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsign
 void* operator new(size_t p_size)
 {
 	return cMemorySystem::GetMemorySys()->GetMemory(p_size, "Memory for New");
+}
+
+// STAND-IN (op304): PS2 cMemorySystem::ShrinkBlockHigh is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cMemorySystem::ShrinkBlockHigh(void* p_ptr, unsigned int p_size)
+{
+	if (m_UseCrt) {
+		return;
+	}
+
+	EnterFunction();
+	InternalShrinkBlock(p_ptr, p_size, 1);
+	ExitFunction();
 }
 
 // FUNCTION: LEGORACERS2 0x4a41b0

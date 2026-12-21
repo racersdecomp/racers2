@@ -25,6 +25,17 @@
 // (not reproduced), and the "noname" name initialiser 0x405fc0 / 0x405fd0. Float constants in the
 // 0x52f4xx block are written as literals.
 
+// STAND-IN (op304): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+int cBattleManager::GetLoser(cLegoRacer* p_car)
+{
+	cLegoRacer* opponent = GetOpponent(p_car);
+
+	return GetFightPosition(p_car) > GetFightPosition(opponent);
+}
+
 // FUNCTION: LEGORACERS2 0x406040
 cBattleManager::cBattleManager(sInitBattleManager* p_desc) : cObject(tGeneral, p_desc, 0), m_State(8)
 {
@@ -275,17 +286,6 @@ int cBattleManager::CheckHumanRacersForButtonPress(int p_mask)
 	}
 
 	return gTheGameManager.pSecondaryManager->GetButtonPressed(1);
-}
-
-// STAND-IN (op304): PS2 cBattleManager::GetLoser is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-// Size evidence: none.
-int cBattleManager::GetLoser(cLegoRacer* p_car)
-{
-	cLegoRacer* opponent = GetOpponent(p_car);
-
-	return GetFightPosition(p_car) > GetFightPosition(opponent);
 }
 
 // FUNCTION: LEGORACERS2 0x406880

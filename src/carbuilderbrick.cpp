@@ -20,16 +20,6 @@
 // GLOBAL: LEGORACERS2 0x52f314
 const float g_brickMoveTime = 0.3f; // time a builder brick takes to slide to its goal. UNSURE-NAME
 
-// STAND-IN (op304): PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
-void cLegoBrickObject::TagBrick()
-{
-	m_State |= 0x20;
-}
-
 // FUNCTION: LEGORACERS2 0x403890
 cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStatic(9, &p_desc), m_pOrigModel(0)
 {
@@ -38,19 +28,19 @@ cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStati
 // SYNTHETIC: LEGORACERS2 0x403980
 // cLegoBrickObject::`scalar deleting destructor'
 
-// STAND-IN (op304): PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// FUNCTION: LEGORACERS2 0x4039a0
+cLegoBrickObject::~cLegoBrickObject()
+{
+}
+
+// STAND-IN (op304): PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
 // Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
-void cLegoBrickObject::UntagBrick()
+void cLegoBrickObject::TagBrick()
 {
-	m_State &= ~0x20;
-}
-
-// FUNCTION: LEGORACERS2 0x4039a0
-cLegoBrickObject::~cLegoBrickObject()
-{
+	m_State |= 0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x4039c0
@@ -63,6 +53,16 @@ void cLegoBrickObject::InitialiseObject()
 	m_Offset = Vector(0.0f, 0.0f, 0.0f);
 	m_pOrigModel = m_pModel = GetModelPointer();
 	Deactivate();
+}
+
+// STAND-IN (op304): PS2 cLegoBrickObject::UntagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+void cLegoBrickObject::UntagBrick()
+{
+	m_State &= ~0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x403a30
@@ -248,6 +248,17 @@ void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Ve
 	m_Speed = (FUN_inline_GoalY() - m_CurY) * scale;
 }
 
+// FUNCTION: LEGORACERS2 0x403f90
+void cLegoBrickObject::EndFadingWireframeEffect()
+{
+	m_State &= ~0x100;
+}
+
+// SYNTHETIC: LEGORACERS2 0x403fa0 SYMBOL
+// ??_EcCarBuilderBrick@@WFI@AEPAXI@Z
+
+// Shared pool constants (not annotated, tools/shared_constants.txt): other units load them from memory.
+
 // STAND-IN (op304): PS2 cLegoBrickObject::HideBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -262,14 +273,3 @@ void cLegoBrickObject::HideBrick(int p_hide)
 		m_State &= ~0x10;
 	}
 }
-
-// FUNCTION: LEGORACERS2 0x403f90
-void cLegoBrickObject::EndFadingWireframeEffect()
-{
-	m_State &= ~0x100;
-}
-
-// SYNTHETIC: LEGORACERS2 0x403fa0 SYMBOL
-// ??_EcCarBuilderBrick@@WFI@AEPAXI@Z
-
-// Shared pool constants (not annotated, tools/shared_constants.txt): other units load them from memory.

@@ -43,16 +43,16 @@ void cTerrain2::eSetHeight(int p_x, int p_z, const unsigned short& p_height)
 	m_pPoints[p_z * m_Width + p_x].m_Height = p_height;
 }
 
-// STAND-IN (op304): PS2 cTerrain2::eSetOffset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN (op304): PS2 cTerrain2::eGetVertPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
 // Size evidence: none.
-void cTerrain2::eSetOffset(int p_x, int p_z, short p_offset)
+void cTerrain2::eGetVertPosition(int p_x, int p_z, Vector& p_pos)
 {
-	if (m_pHeightMods) {
-		m_pHeightMods[p_z * m_Width + p_x] = p_offset;
-	}
+	p_pos.x = p_x * m_Scale.x + m_Origin.x;
+	p_pos.y = m_pPoints[p_z * m_Width + p_x].m_Height * m_Scale.y + m_Origin.y;
+	p_pos.z = p_z * m_Scale.z + m_Origin.z;
 }
 
 // Keep the terrain heights as they were before the mod data is applied: height minus the mod
@@ -79,6 +79,30 @@ void cTerrain2::eInitEditorData()
 	}
 }
 
+// STAND-IN (op304): PS2 cTerrain2::eSetOffset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cTerrain2::eSetOffset(int p_x, int p_z, short p_offset)
+{
+	if (m_pHeightMods) {
+		m_pHeightMods[p_z * m_Width + p_x] = p_offset;
+	}
+}
+
+// STAND-IN (op304): PS2 cTerrain2::eResetOffsetFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cTerrain2::eResetOffsetFlags()
+{
+	for (int i = 0; i < m_Width * m_Height; i++) {
+		m_pHeightMods[i] = 0;
+	}
+}
+
 // Write the terrain mod data (ModData.hmd) to disk (editor only).
 // FUNCTION: LEGORACERS2 0x4f6eb0
 void cTerrain2::eWriteDataToDisk(int p_a)
@@ -96,30 +120,6 @@ void cTerrain2::eWriteDataToDisk(int p_a)
 	int size = m_Height * m_Width * 2;
 	cFile file(path.Name, tFileWrite, 0);
 	file.Write(m_pHeightMods, size);
-}
-
-// STAND-IN (op304): PS2 cTerrain2::eGetVertPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cTerrain2::eGetVertPosition(int p_x, int p_z, Vector& p_pos)
-{
-	p_pos.x = p_x * m_Scale.x + m_Origin.x;
-	p_pos.y = m_pPoints[p_z * m_Width + p_x].m_Height * m_Scale.y + m_Origin.y;
-	p_pos.z = p_z * m_Scale.z + m_Origin.z;
-}
-
-// STAND-IN (op304): PS2 cTerrain2::eResetOffsetFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cTerrain2::eResetOffsetFlags()
-{
-	for (int i = 0; i < m_Width * m_Height; i++) {
-		m_pHeightMods[i] = 0;
-	}
 }
 
 // STAND-IN (op304): PS2 cTerrain2::eSetVertPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.

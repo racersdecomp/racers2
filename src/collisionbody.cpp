@@ -110,16 +110,6 @@ void cCollisionShell::Reset(cTerrain2* p_terrain)
 	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
 }
 
-// STAND-IN (op304): PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-const Vector& cCollisionObject::GetPosition() const
-{
-	return m_Placement.m_Pos;
-}
-
 // FUNCTION: LEGORACERS2 0x4d7eb0
 cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner)
 	: m_pModel(p_model), m_unk0x38(0), m_PartitionerInfo(this)
@@ -162,6 +152,16 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 			);
 		}
 	}
+}
+
+// STAND-IN (op304): PS2 cCollisionObject::GetPosition is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+const Vector& cCollisionObject::GetPosition() const
+{
+	return m_Placement.m_Pos;
 }
 
 // FUNCTION: LEGORACERS2 0x4d8090

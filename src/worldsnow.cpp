@@ -371,19 +371,6 @@ void cWorldSnow::RenderDirectly(void* p_a)
 	}
 }
 
-// STAND-IN (op304): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cWorldSnow::SetupParticle(cParticle* p_flake)
-{
-	p_flake->Position.x = m_Pos.x + GetRandomPos();
-	p_flake->Position.y = m_Pos.y + GetRandomPos();
-	p_flake->Position.z = m_Pos.z + GetRandomPos();
-	GetRandomVelocity(&p_flake->Velocity);
-}
-
 // FUNCTION: LEGORACERS2 0x46e5c0
 void cWorldSnow::Shutdown()
 {
@@ -406,6 +393,19 @@ void cWorldSnow::Shutdown()
 
 	cRenderer::Instance()->UnloadTexture(m_Tex2, 1);
 	cRenderer::Instance()->UnloadTexture(m_Tex1, 1);
+}
+
+// STAND-IN (op304): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cWorldSnow::SetupParticle(cParticle* p_flake)
+{
+	p_flake->Position.x = m_Pos.x + GetRandomPos();
+	p_flake->Position.y = m_Pos.y + GetRandomPos();
+	p_flake->Position.z = m_Pos.z + GetRandomPos();
+	GetRandomVelocity(&p_flake->Velocity);
 }
 
 // FUNCTION: LEGORACERS2 0x46e650

@@ -27,6 +27,31 @@ static const Vector AxesVec[3] = {
 	Vector(0.0f, 0.0f, 1.0f)
 };
 
+// STAND-IN (op304): PS2 cBrickCollisionData::ReMinMax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cBrickCollisionData::ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max)
+{
+	unsigned char swap;
+	if (p_min.m_X > p_max.m_X) {
+		swap = p_min.m_X;
+		p_min.m_X = p_max.m_X;
+		p_max.m_X = swap;
+	}
+	if (p_min.m_Y > p_max.m_Y) {
+		swap = p_min.m_Y;
+		p_min.m_Y = p_max.m_Y;
+		p_max.m_Y = swap;
+	}
+	if (p_min.m_Z > p_max.m_Z) {
+		swap = p_min.m_Z;
+		p_min.m_Z = p_max.m_Z;
+		p_max.m_Z = swap;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4034e0
 cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)
 {
@@ -63,31 +88,6 @@ void cBrickCollisionData::RotateGridCoords(sBCDGridVector* p_size, sBCDGridVecto
 		return;
 	default:
 		*p_out = *p_in;
-	}
-}
-
-// STAND-IN (op304): PS2 cBrickCollisionData::ReMinMax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cBrickCollisionData::ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max)
-{
-	unsigned char swap;
-	if (p_min.m_X > p_max.m_X) {
-		swap = p_min.m_X;
-		p_min.m_X = p_max.m_X;
-		p_max.m_X = swap;
-	}
-	if (p_min.m_Y > p_max.m_Y) {
-		swap = p_min.m_Y;
-		p_min.m_Y = p_max.m_Y;
-		p_max.m_Y = swap;
-	}
-	if (p_min.m_Z > p_max.m_Z) {
-		swap = p_min.m_Z;
-		p_min.m_Z = p_max.m_Z;
-		p_max.m_Z = swap;
 	}
 }
 
@@ -130,6 +130,12 @@ unsigned char* cBrickCollisionData::FindVoxelFlags(int p_brick, int p_rot, const
 	return m_Cells[p_brick] + (cell.m_Y * size.m_Z + cell.m_Z) * size.m_X + cell.m_X;
 }
 
+// FUNCTION: LEGORACERS2 0x403770
+unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell)
+{
+	return *FindVoxelFlags(p_brick, p_rot, &p_cell);
+}
+
 // STAND-IN (op304): PS2 cBrickCollisionData::ClearVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -141,12 +147,6 @@ void cBrickCollisionData::ClearVoxelFlags(int p_brick, int p_rot, const sBCDGrid
 	if (flags) {
 		*flags = 0;
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x403770
-unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell)
-{
-	return *FindVoxelFlags(p_brick, p_rot, &p_cell);
 }
 
 // STAND-IN (op304): PS2 cBrickCollisionData::SetVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.

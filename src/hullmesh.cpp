@@ -64,24 +64,6 @@ int scMesh::Intersect(scSphere& p_sphere, const scList16& p_cell, scColl& p_coll
 	return hit;
 }
 
-// FUNCTION: LEGORACERS2 0x4fb240
-int scMesh::Intersect(scOBox& p_box, const scList16& p_cell, scColl& p_coll)
-{
-	pTrianglesArray = m_pTris;
-	int hit = 0;
-	unsigned short* node = (unsigned short*) (p_cell.m_pPool + p_cell.m_First);
-	while (node != p_cell.m_pEnd) {
-		int triIndex = node[0];
-		if (m_pTris[triIndex].Intersect(p_box, p_coll)) {
-			hit = 1;
-		}
-
-		node = (unsigned short*) (node[1] + p_cell.m_pPool);
-	}
-
-	return hit;
-}
-
 // STAND-IN (op304): PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
@@ -103,6 +85,24 @@ Vector scMesh::GetPmin() const
 	}
 
 	return min;
+}
+
+// FUNCTION: LEGORACERS2 0x4fb240
+int scMesh::Intersect(scOBox& p_box, const scList16& p_cell, scColl& p_coll)
+{
+	pTrianglesArray = m_pTris;
+	int hit = 0;
+	unsigned short* node = (unsigned short*) (p_cell.m_pPool + p_cell.m_First);
+	while (node != p_cell.m_pEnd) {
+		int triIndex = node[0];
+		if (m_pTris[triIndex].Intersect(p_box, p_coll)) {
+			hit = 1;
+		}
+
+		node = (unsigned short*) (node[1] + p_cell.m_pPool);
+	}
+
+	return hit;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb2c0
@@ -135,29 +135,6 @@ int scMesh::Intersect(scSphere& p_sphere, scColl& p_coll)
 	}
 
 	return hit;
-}
-
-// STAND-IN (op304): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-Vector scMesh::GetPmax() const
-{
-	Vector max = m_pVerts[0].m_Position;
-	for (int i = 1; i < m_numVerts; i++) {
-		if (m_pVerts[i].m_Position.x > max.x) {
-			max.x = m_pVerts[i].m_Position.x;
-		}
-		if (m_pVerts[i].m_Position.y > max.y) {
-			max.y = m_pVerts[i].m_Position.y;
-		}
-		if (m_pVerts[i].m_Position.z > max.z) {
-			max.z = m_pVerts[i].m_Position.z;
-		}
-	}
-
-	return max;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb380
@@ -195,6 +172,29 @@ int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollision
 	}
 
 	return hit;
+}
+
+// STAND-IN (op304): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+Vector scMesh::GetPmax() const
+{
+	Vector max = m_pVerts[0].m_Position;
+	for (int i = 1; i < m_numVerts; i++) {
+		if (m_pVerts[i].m_Position.x > max.x) {
+			max.x = m_pVerts[i].m_Position.x;
+		}
+		if (m_pVerts[i].m_Position.y > max.y) {
+			max.y = m_pVerts[i].m_Position.y;
+		}
+		if (m_pVerts[i].m_Position.z > max.z) {
+			max.z = m_pVerts[i].m_Position.z;
+		}
+	}
+
+	return max;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb460
