@@ -161,6 +161,29 @@ def equal_at_offset(a, b):
     return n
 
 
+def real_vtables(rows, tables, word):
+    """Ghidra's list -> (tables, tails joined, scope tables dropped).
+
+    Ghidra cuts some tables in two. A row that starts inside a paired table is the rest of it: its slots go to the row of
+    the table's start, with the slots between them read from the exe. A row of two after a -1 is an entry of an
+    _except_handler3 scope table (-1, filter, handler), not a vtable. rows = [(va, n, fns)]; tables = [(start, end)] of the
+    paired vtables; word(va) reads the original.
+    """
+    out, tails, scopes = {}, 0, 0
+    for va, n, fns in sorted(rows):
+        home = next((lo for lo, hi in tables if lo < va < hi), None)
+        if home is not None:
+            tails += home in out
+            start = out[home][2] if home in out else []
+            start = start + [word(home + 4 * i) for i in range(len(start), (va - home) // 4)] + list(fns)
+            out[home] = (home, len(start), start)
+        elif len(fns) == 2 and word(va - 4) == 0xffffffff:
+            scopes += 1
+        else:
+            out[va] = (va, n, list(fns))
+    return [out[k] for k in sorted(out)], tails, scopes
+
+
 def rich_objects(orig, ours):
     """[(product, build, count)] twice -> [objects the two agree on, objects of the original]"""
     c, d = Counter(), Counter()
@@ -222,6 +245,8 @@ def collect(a):
     with open(os.path.join(pc.SHARED, 'ghidra_out2', 'vtables.csv'), newline='') as fh:
         for row in csv.DictReader(fh):
             vts.append((int(row['address'], 16), int(row['slots']), [int(x, 16) for x in row['functions'].split(';') if x]))
+    vts, tails, scopes = real_vtables(vts, [(o_, o_ + hi - lo) for lo, hi, o_, name in m.ranges if "`vftable'" in name],
+                                      lambda va: int.from_bytes(m.orig.read(va, 4), 'little'))
     paired = ident = slots_tot = slots_ok = 0
     for va, n, fns in vts:
         slots_tot += len(fns)
@@ -239,7 +264,7 @@ def collect(a):
         if ok == len(fns) and len(fns) > 0:
             ident += 1
     rj = json.load(open(os.path.join(bdir, 'reccmp.json')))['data']
-    R['vtables'] = dict(original_vtables=len(vts), paired=paired, identical_slot_for_slot=ident,
+    R['vtables'] = dict(original_vtables=len(vts), split_tails=tails, scope_tables=scopes, paired=paired, identical_slot_for_slot=ident,
                         original_slots=slots_tot, paired_slots_matching=slots_ok,
                         reccmp_vtable_rows=sum(1 for e in rj if e.get('type') == 5),
                         reccmp_vtable_rows_100=sum(1 for e in rj if e.get('type') == 5 and e.get('matching') == 1.0))
@@ -412,6 +437,10 @@ def selftest():
     assert clip([(0, 10), (20, 30)], 5, 25) == [(5, 10), (20, 25)]
     assert strings_of(b'\0abc\0hello world\0\x01xyzw\0ab\0') == {b'hello world', b'xyzw'}
     assert pct(1, 4) == '25.0%' and pct(1, 0) == 'n/a'
+    # table 100 (2 slots listed) + its tail at 112; a scope table entry at 204; a table of its own at 300
+    vts, tails, scopes = real_vtables([(100, 2, [1, 2]), (112, 1, [4]), (204, 2, [8, 9]), (300, 1, [5])], [(100, 116)],
+                                      lambda va: 0xffffffff if va == 200 else 3)
+    assert (vts, tails, scopes) == ([(100, 4, [1, 2, 3, 4]), (300, 1, [5])], 1, 1), vts
     R = {'text': dict(game_functions=2, game_bytes=100, span_bytes=1000, span_equal_same_address=10, fn_bytes_equal_same_address=5,
                       bytes_raw_identical=40, bytes_identical_modulo_placement=60, bytes_identical_modulo_placement_and_content=70,
                       fns_raw=1, fns_modulo_placement=1, fns_modulo_placement_and_content=2),
