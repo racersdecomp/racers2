@@ -6567,3 +6567,4 @@ e:op325	Bonus Games Common.h:GetNumberOfRacers	cBonusGameManager::GetNumberOfRac
 e:op325	Controller Config.h:cControllerConfig::GetButtonText	cSecondaryManager::GetButtonString
 e:op325	Window Setup.h:GetForceFeedbackDevice	GetCommandLineSwitchString
 e:op325	Lighting.h:cLight::~cLight	DeleteLight
+e:op325	CinematicCamera.h:cCinematicSpline::GetDirection	GetPointAtDistance

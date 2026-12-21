@@ -56,9 +56,9 @@ float cCinematicSpline::GetLength()
 }
 
 // FUNCTION: LEGORACERS2 0x45dc70
-void cCinematicSpline::GetDirection(Vector* p_out, float p_t, int* p_cp)
+void cCinematicSpline::GetPointAtDistance(Vector& p_out, float p_dist, int& p_cp)
 {
-	m_pSpline->GetPointAtDistance(*p_out, p_t, *p_cp);
+	m_pSpline->GetPointAtDistance(p_out, p_dist, p_cp);
 }
 
 void ForceGameObjectLinking(); // for the stand-ins

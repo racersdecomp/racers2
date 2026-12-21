@@ -442,7 +442,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 		param = param + param + m_PathDist;
 		m_PathDist = param;
 		int unused;
-		m_Entry.m_pSpline->GetDirection(&pos, param, &unused);
+		m_Entry.m_pSpline->GetPointAtDistance(pos, param, unused);
 	}
 	else {
 		Vector* point = m_Entry.m_pSpline->GetPoint(m_invMaxDuration * m_Time);
