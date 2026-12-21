@@ -1122,7 +1122,7 @@ void InterpolateHMapHeights(unsigned short* p_out, const unsigned short* p_in, c
 }
 
 // GLOBAL: LEGORACERS2 0x67b68c
-sTerrainEdgeFlags g_terrainNoEdges;
+sTerrainEdgeFlags g_TerrainNoEdges;
 
 // FUNCTION: LEGORACERS2 0x4caeb0
 void cTerrain2::CreateMipEdges()
@@ -1395,7 +1395,7 @@ sHMapPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y) const
 	sMapGrid* mip = &tile->m_Mip[0];
 	int dx = p_x - tile->m_OriginX;
 	int dy = p_y - tile->m_OriginY;
-	mip->SetMipEdges((signed char*) &g_terrainNoEdges);
+	mip->SetMipEdges((signed char*) &g_TerrainNoEdges);
 	return &mip->m_pData[mip->m_Width * dy + dx];
 }
 

@@ -6,19 +6,19 @@
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e455c
-HRESULT g_keyboardStateResult;
+HRESULT g_keyboardResult;
 
 // FUNCTION: LEGORACERS2 0x4ec590
 int cKeyboardDevice::UpdateFromHardware(int p_flag)
 {
 	if (Device) {
-		g_keyboardStateResult = Device->GetDeviceState(sizeof(m_Keys), m_Keys);
+		g_keyboardResult = Device->GetDeviceState(sizeof(m_Keys), m_Keys);
 
-		if (g_keyboardStateResult) {
-			g_keyboardStateResult = Device->Acquire();
+		if (g_keyboardResult) {
+			g_keyboardResult = Device->Acquire();
 
-			if (!g_keyboardStateResult) {
-				g_keyboardStateResult = Device->GetDeviceState(sizeof(m_Keys), m_Keys);
+			if (!g_keyboardResult) {
+				g_keyboardResult = Device->GetDeviceState(sizeof(m_Keys), m_Keys);
 				return 1;
 			} else {
 				void* zeroDst = m_Keys;

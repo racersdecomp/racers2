@@ -1229,13 +1229,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		at.m_Y = at.m_Y + 0.12f;
 		slider = (cSlider*) GetMenuItem(3);
 		if (slider != 0) {
-			static String24 s_modeNames[50];
+			static String24 modeNames[50];
 			cSecondaryManager* flow = gTheGameManager.pSecondaryManager;
 			int count = flow->m_NumAvailableScreenReses;
 			if (count > 1) {
 				int modeIndex;
 				for (modeIndex = 0; modeIndex < count; modeIndex++) {
-					sprintf(s_modeNames[modeIndex].Name, "%d x %d x %d", flow->m_AvailableScreenResTable[modeIndex].m_Width,
+					sprintf(modeNames[modeIndex].Name, "%d x %d x %d", flow->m_AvailableScreenResTable[modeIndex].m_Width,
 						flow->m_AvailableScreenResTable[modeIndex].m_Height, flow->m_AvailableScreenResTable[modeIndex].m_Bpp);
 				}
 				int found;
@@ -1264,7 +1264,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					found = count - 1;
 				}
 				float step = 1.0f / (float) (count - 1);
-				slider->Begin(3, &at, (float) found * step, step, s_modeNames, 0x20d, 0x20f, 0.3f);
+				slider->Begin(3, &at, (float) found * step, step, modeNames, 0x20d, 0x20f, 0.3f);
 			} else {
 				pStrings[3]->SetText(-1, 0, 0);
 			}

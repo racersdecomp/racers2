@@ -18,7 +18,7 @@ static const float k_unk0x532730 = 0.9f;
 
 // UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x570d80
-static float g_scrollLimitX = k_unk0x532730 - 0.05f;
+static float g_ScrollMaxX = k_unk0x532730 - 0.05f;
 
 // PS2 Character Builder.cpp fig_init.
 // GLOBAL: LEGORACERS2 0x570d00
@@ -252,8 +252,8 @@ void cCharacterBuilderManager::Begin(int p_player)
 	float firstWidth = m_pFirstPromptText->StringWidth;
 	float secondWidth = m_pSecondPromptText->StringWidth;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
-	if (x > g_scrollLimitX) {
-		x = g_scrollLimitX;
+	if (x > g_ScrollMaxX) {
+		x = g_ScrollMaxX;
 	}
 	float minX = firstWidth + k_unk0x532734;
 	if (x < minX) {
