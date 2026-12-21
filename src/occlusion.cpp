@@ -15,6 +15,12 @@
 #include "vec2.h"
 #include "d3dbuffer.h"
 
+// match-only GUARD-PAD (rules D35, D37): 9 unused class-static declarations move the guard of this unit to the original
+// .bss place. Likely stands in for class statics the original headers declared; remove when header work finds them.
+struct sGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07, s_pad08;
+};
+
 // Static initialisers: 0x4d2c90/0x4d2ca0 (2 pi, from maths.h). 0x4d60c0/0x4d60d0 is a thunk to an
 // empty static initialiser (not reproduced). The unit ends with the next unit's 2 pi pair
 // (0x4d6290/0x4d62a0).
