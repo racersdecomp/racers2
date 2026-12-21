@@ -129,8 +129,8 @@ public:
 	int ApplyMaterialPass(cTextureBlends* p_tex, int p_pass);
 	sMaterial* FindMaterial(int p_id);
 	sMaterial* AddMaterial(int p_id);
-	int BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia); // UNSURE-NAME
-	int BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia);  // UNSURE-NAME
+	int ConstructMainMaterial(cRenderGroup* p_group, int p_nvidia); // UNSURE-NAME
+	int ConstructFallbackMaterial(cRenderGroup* p_group, int p_nvidia);  // UNSURE-NAME
 	void AddRenderStates(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
 	int ValidateNewMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag); // rolls back on failure
 	void AliasMaterial(int p_id, int p_other); // makes mask p_id use p_other's material

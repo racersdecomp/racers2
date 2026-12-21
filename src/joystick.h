@@ -7,18 +7,18 @@
 // DirectInput joystick (0x2124 bytes) with force feedback. The PS2 build has no counterpart, so the
 // names here follow the DirectInput calls and fields each function or member feeds.
 
-extern HRESULT g_effectResult;
+extern HRESULT g_hResult;
 class cJoystick;
-extern cJoystick* g_pJoystick;
+extern cJoystick* g_pFeedbackJoystick;
 
 // DIEFFECT builders, one static structure each; p_numAxes is DIEFFECT::cAxes.
-LPCDIEFFECT BuildConstantForceEffect(int p_numAxes, float p_x, float p_y);
-LPCDIEFFECT BuildSpringEffect(int p_numAxes, float p_coefficient);
-LPCDIEFFECT BuildFrictionEffect(int p_numAxes, float p_coefficient);
-LPCDIEFFECT BuildJoltEffect(int p_numAxes, float p_x, float p_y); // short constant force with an envelope
-LPCDIEFFECT BuildSineEffect(int p_numAxes, float p_frequency, float p_magnitude);
-LPCDIEFFECT BuildRumbleEffect(int p_numAxes, float p_frequency, float p_magnitude, float p_duration); // timed sine
-LPCDIEFFECT BuildSquareEffect(int p_numAxes, float p_a, float p_b, float p_c); // UNSURE-NAME: returns no effect
+LPCDIEFFECT FillConstantDescription(int p_numAxes, float p_x, float p_y);
+LPCDIEFFECT FillSpringForceDescription(int p_numAxes, float p_coefficient);
+LPCDIEFFECT FillFrictionForceDescription(int p_numAxes, float p_coefficient);
+LPCDIEFFECT FillKnockDescription(int p_numAxes, float p_x, float p_y); // short constant force with an envelope
+LPCDIEFFECT FillSineDescription(int p_numAxes, float p_frequency, float p_magnitude);
+LPCDIEFFECT FillTremorDescription(int p_numAxes, float p_frequency, float p_magnitude, float p_duration); // timed sine
+LPCDIEFFECT FillSquareDescription(int p_numAxes, float p_a, float p_b, float p_c); // UNSURE-NAME: returns no effect
 
 extern cInputManager gInputSystem;
 BOOL CALLBACK EnumJoysticksCallback(const DIDEVICEINSTANCE* p_instance, void* p_ref);
