@@ -249,6 +249,29 @@ void cSpline::GetNormal(Vector& p_out, int p_index, float p_t) const
 	p_out.AddScaled(m_pPoints[next2].m_Up, w3);
 }
 
+// STAND-IN (op304): PS2 cCubicSpline::GetCurve is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+float cCubicSpline::GetCurve(int p_index, float p_t)
+{
+	return ((m_M[12 + p_index] * p_t + m_M[8 + p_index]) * p_t + m_M[4 + p_index]) * p_t + m_M[p_index];
+}
+
+// STAND-IN (op304): PS2 cSpline::UpdateNormal is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cSpline::UpdateNormal(Vector& p_normal, Vector* p_up)
+{
+	float dot = p_normal.x * p_up->x + p_normal.y * p_up->y + p_normal.z * p_up->z;
+	p_up->x -= p_normal.x * dot;
+	p_up->y -= p_normal.y * dot;
+	p_up->z -= p_normal.z * dot;
+}
+
 // FUNCTION: LEGORACERS2 0x4d15e0
 cCubicSpline::cCubicSpline(int p_type, float p_param)
 	: m_Param(p_param), m_Type(p_type)
@@ -350,15 +373,6 @@ void cCubicSpline::CreateFirstDerivative()
 	}
 }
 
-// STAND-IN (op304): PS2 cCubicSpline::GetCurve is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-float cCubicSpline::GetCurve(int p_index, float p_t)
-{
-	return ((m_M[12 + p_index] * p_t + m_M[8 + p_index]) * p_t + m_M[4 + p_index]) * p_t + m_M[p_index];
-}
-
 // FUNCTION: LEGORACERS2 0x4d1800
 void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up)
 {
@@ -390,6 +404,16 @@ void LoadSplineMaterial(short* p_material, short* p_texture)
 	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", tMapTypeBase, -1, 1, 1);
 }
 
+// STAND-IN (op304): PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+float cCubicSpline::CalcLenIntegral(float p_a, float p_b, float p_c, float p_d)
+{
+	return ((p_a * p_d / 3.0f + p_b * 0.5f) * p_d + p_c) * p_d;
+}
+
 // FUNCTION: LEGORACERS2 0x4d1980
 void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 {
@@ -404,18 +428,6 @@ void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 		MakeUpPerpendicular(&tangent, &up);
 		AddVerticesForCrossSection(p_cursor, pos, tangent, up);
 	}
-}
-
-// STAND-IN (op304): PS2 cSpline::UpdateNormal is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cSpline::UpdateNormal(Vector& p_normal, Vector* p_up)
-{
-	float dot = p_normal.x * p_up->x + p_normal.y * p_up->y + p_normal.z * p_up->z;
-	p_up->x -= p_normal.x * dot;
-	p_up->y -= p_normal.y * dot;
-	p_up->z -= p_normal.z * dot;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1a20
@@ -635,15 +647,6 @@ float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 	GetPoint(p_out, index, t);
 	p_index = index;
 	return t;
-}
-
-// STAND-IN (op304): PS2 cCubicSpline::CalcLenIntegral is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-float cCubicSpline::CalcLenIntegral(float p_a, float p_b, float p_c, float p_d)
-{
-	return ((p_a * p_d / 3.0f + p_b * 0.5f) * p_d + p_c) * p_d;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1f70

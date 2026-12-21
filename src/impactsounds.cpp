@@ -18,6 +18,7 @@ const float g_maxImpactSpeed = 40.0f;
 // STAND-IN (op304): PS2 cCollisionSFXManager::CalculateSlideVolume is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
 // fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cCollisionSFXManager::CalculateSlideVolume(float p_speed)
 {
 	float volume = p_speed * 0.1f;

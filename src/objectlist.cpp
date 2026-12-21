@@ -77,17 +77,6 @@ cObject::cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54)
 	cObjectList::GetpObjList()->AddObjectToList(this);
 }
 
-// STAND-IN (op304): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void cObjectControl::SetEditorSleepAll(int p_sleep)
-{
-	if (EditorSleepAll != p_sleep) {
-		EditorSleepAll = p_sleep;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4a2ed0
 cObject::~cObject()
 {
@@ -212,6 +201,18 @@ void cObject::SetFading(int p_a)
 unsigned int cObjectControl::GetEditorSleepAll()
 {
 	return EditorSleepAll;
+}
+
+// STAND-IN (op304): PS2 cObjectControl::SetEditorSleepAll is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cObjectControl::SetEditorSleepAll(int p_sleep)
+{
+	if (EditorSleepAll != p_sleep) {
+		EditorSleepAll = p_sleep;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3150
@@ -660,6 +661,7 @@ void AppShutDown()
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cObjectList::SetLayerSleep(unsigned char p_layer, int p_sleep)
 {
 	for (int i = 0; i < NumOfWorldObjects; i++) {

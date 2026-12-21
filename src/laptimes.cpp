@@ -133,6 +133,7 @@ cLapTimerManager::cLapTimerManager(sInitCObject* p_desc) : cObject(tGeneral, p_d
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cLapTimerManager::FreeLapTimer(cLapTimer* p_timer)
 {
 	FreeLapTimesMemStore(p_timer);
@@ -143,6 +144,7 @@ void cLapTimerManager::FreeLapTimer(cLapTimer* p_timer)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void cLapTimerManager::FreeLapTimesMemStore(cLapTimer* p_timer)
 {
 	m_PoolUsed -= p_timer->MaxLapTimesToStore;

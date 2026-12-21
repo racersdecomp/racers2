@@ -193,28 +193,20 @@ float scXSpanList::GetMin(scNodePtr* p_node)
 	return ENTRY(p_node)->m_minX;
 }
 
-// FUNCTION: LEGORACERS2 0x507c20
-int cAxisList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
-{
-	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
-}
-
 // STAND-IN (op304): PS2 scXSpanList::GetXmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 int scXSpanList::GetXmin(scNodePtr* p_node)
 {
 	return (int) ENTRY(p_node)->m_minX;
 }
 
-// STAND-IN (op304): PS2 scXSpanList::GetXmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int scXSpanList::GetXmax(scNodePtr* p_node)
+// FUNCTION: LEGORACERS2 0x507c20
+int cAxisList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
 {
-	return (int) ENTRY(p_node)->m_maxX;
+	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
 }
 
 // FUNCTION: LEGORACERS2 0x507c90
@@ -235,10 +227,21 @@ int scZSpanList::Remove(scNodePtr* p_node)
 	return RemoveNode(p_node);
 }
 
+// STAND-IN (op304): PS2 scXSpanList::GetXmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scXSpanList::GetXmax(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_maxX;
+}
+
 // STAND-IN (op304): PS2 scXSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
 int scXSpanList::GetInfoTag(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_Index;
@@ -268,6 +271,16 @@ int cAxisList::GetIndex(scNodePtr* p_node)
 	return ENTRY(p_node)->m_Index;
 }
 
+// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int scZSpanList::GetZmin(scNodePtr* p_node)
+{
+	return (int) ENTRY(p_node)->m_minZ;
+}
+
 // FUNCTION: LEGORACERS2 0x507d10
 scPartitionerMobile::scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list)
 	: m_X(p_list, p_pool), m_Z(p_list, p_pool), m_PairsX(p_capacity, p_list), m_PairsZ(p_capacity, p_list)
@@ -284,13 +297,14 @@ void scPartitionerMobile::Update()
 	m_PairsX.Intersect(m_PairsZ);
 }
 
-// STAND-IN (op304): PS2 scZSpanList::GetZmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
-int scZSpanList::GetZmin(scNodePtr* p_node)
+// Size evidence: none.
+int scZSpanList::GetZmax(scNodePtr* p_node)
 {
-	return (int) ENTRY(p_node)->m_minZ;
+	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d90
@@ -355,15 +369,6 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_
 	}
 
 	return result;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetZmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int scZSpanList::GetZmax(scNodePtr* p_node)
-{
-	return (int) ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507ef0
@@ -458,6 +463,16 @@ void scZSpanList::Update(scNodePtr* p_node)
 	}
 }
 
+// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+int scZSpanList::GetInfoTag(scNodePtr* p_node)
+{
+	return ENTRY(p_node)->m_Index;
+}
+
 // FUNCTION: LEGORACERS2 0x5081f0
 int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max)
 {
@@ -508,15 +523,6 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 	}
 
 	return out - p_out;
-}
-
-// STAND-IN (op304): PS2 scZSpanList::GetInfoTag is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int scZSpanList::GetInfoTag(scNodePtr* p_node)
-{
-	return ENTRY(p_node)->m_Index;
 }
 
 // FUNCTION: LEGORACERS2 0x508330

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "textparse.h"
+#include "memmanager.h"
 #include "maths.h"
 
 #include <string.h>
@@ -9,7 +10,7 @@
 
 // cObjectChecker's statics (PS2 Ascii Parser.cpp; unreferenced, see textparse.h).
 int cObjectChecker::m_NumStored = 0;
-char cObjectChecker::m_Store[0x400];
+void* cObjectChecker::m_Store[256];
 void* cObjectChecker::m_Orig[256];
 
 // Skips to the end of the current line; returns 2 for a comment line, 0 when the line held a name
@@ -83,28 +84,13 @@ int IsValidAscii(char p_c)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has one literal (PS2 has one) and its two 256-entry arrays.
 void cObjectChecker::BackupObject(void* p_object, int p_size)
 {
-	if (m_NumStored < 256) {
-		m_Orig[m_NumStored] = p_object;
-		memcpy(m_Store, p_object, p_size);
-		m_NumStored++;
-	}
-}
-
-// STAND-IN (op304): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-void* cObjectChecker::GetBackup(void* p_object)
-{
-	for (int i = 0; i < m_NumStored; i++) {
-		if (m_Orig[i] == p_object) {
-			return m_Store;
-		}
-	}
-
-	return 0;
+	m_Orig[m_NumStored] = p_object;
+	m_Store[m_NumStored] = cMemorySystem::GetMemorySys()->GetMemory(p_size, "Object backup");
+	memcpy(m_Store[m_NumStored], p_object, p_size);
+	m_NumStored++;
 }
 
 // FUNCTION: LEGORACERS2 0x45de00
@@ -205,6 +191,22 @@ void PrependString(char* p_dst, char* p_src)
 	strcpy(buf, p_src);
 	strcpy(buf + strlen(p_src), p_dst);
 	strcpy(p_dst, buf);
+}
+
+// STAND-IN (op304): PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has its two 256-entry arrays.
+void* cObjectChecker::GetBackup(void* p_object)
+{
+	for (int i = 0; i < m_NumStored; i++) {
+		if (m_Orig[i] == p_object) {
+			return m_Store[i];
+		}
+	}
+
+	return 0;
 }
 
 // Appends p_src to p_dst.

@@ -25,14 +25,15 @@ public:
 
 // PS2 cObjectChecker (Ascii Parser.cpp): a debug helper that keeps backup copies of objects. Nothing calls it, so
 // its functions are gone from both builds; its three static members stay in this unit's .bss (0x56fb3c - 0x570344
-// in the original, around the unit's 2 pi copy). Element counts from that layout (2 x 0x400 + 4 bytes). UNSURE-SIZE
+// in the original, around the unit's 2 pi copy). Element counts from that layout (2 x 0x400 + 4 bytes): 256
+// originals and 256 copies. UNSURE-TYPE
 class cObjectChecker {
 public:
 	static void BackupObject(void* p_object, int p_size); // PS2 cObjectChecker::BackupObject(void*,int)
 	static void* GetBackup(void* p_object);                // PS2 cObjectChecker::GetBackup(void*)
 
 	static int m_NumStored;
-	static char m_Store[0x400];
+	static void* m_Store[256];
 	static void* m_Orig[256];
 };
 

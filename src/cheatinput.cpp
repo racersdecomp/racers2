@@ -114,6 +114,17 @@ void cLegoCheatDetector::Initialise()
 	m_CheatsActivated = 0;
 }
 
+// STAND-IN (op304): PS2 cLegoCheatDetector::ShutDown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cLegoCheatDetector::ShutDown()
+{
+	m_FirstButtonPressIndex = 0;
+	m_LastButtonPressIndex = 0;
+	m_CheatsActivated = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x417630
 void cLegoCheatDetector::Clear()
 {
@@ -152,16 +163,6 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 			}
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 cLegoCheatDetector::ShutDown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-void cLegoCheatDetector::ShutDown()
-{
-	m_FirstButtonPressIndex = 0;
-	m_LastButtonPressIndex = 0;
-	m_CheatsActivated = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x417700

@@ -15,14 +15,6 @@
 // 0x4f71c0 is cWaterSheet's scalar deleting destructor (not annotated). 0x4f8260 (jmp thunk) /
 // 0x4f8270 is the static initialiser of gRegisterWaterSheet.
 
-// STAND-IN (op304): PS2 cWaterSheet::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-int cWaterSheet::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x4f6f70
 cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 {
@@ -390,6 +382,15 @@ void cWaterSheet::Render()
 			gpRenderer->Caches[0]->Add(tGenericObject, 0, this, key);
 		}
 	}
+}
+
+// STAND-IN (op304): PS2 cWaterSheet::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+int cWaterSheet::GetObjectSize()
+{
+	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x4f81b0

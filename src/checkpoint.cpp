@@ -207,6 +207,24 @@ void cCheckPointSupervisor::InitialiseObject()
 	}
 }
 
+// STAND-IN (op304): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
+{
+	for (int i = 0; i < m_RacerCount; i++) {
+		if (m_Racers[i].pObject == p_racer) {
+			m_RacerCount--;
+			for (int j = i; j < m_RacerCount; j++) {
+				m_Racers[j] = m_Racers[j + 1];
+			}
+
+			return;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4bc110
 void cCheckPointSupervisor::ShutDownObject()
 {
@@ -455,23 +473,6 @@ void cCheckPointSupervisor::ResetTimers()
 			if (!timer->Paused) {
 				timer->Paused = 1;
 			}
-		}
-	}
-}
-
-// STAND-IN (op304): PS2 cCheckPointSupervisor::UnRegisterObject is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-void cCheckPointSupervisor::UnRegisterObject(cGeneralMobile* p_racer)
-{
-	for (int i = 0; i < m_RacerCount; i++) {
-		if (m_Racers[i].pObject == p_racer) {
-			m_RacerCount--;
-			for (int j = i; j < m_RacerCount; j++) {
-				m_Racers[j] = m_Racers[j + 1];
-			}
-
-			return;
 		}
 	}
 }

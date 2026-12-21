@@ -530,20 +530,6 @@ struct sCbVec3Copy : public Vector {
 	sCbVec3Copy(const Vector& p_v) { Vector::operator=(p_v); }
 };
 
-// STAND-IN (op304): PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
-{
-	while (*p_name && *p_name != '.') {
-		*p_out++ = *p_name++;
-	}
-
-	*p_out = 0;
-	return *p_name == '.';
-}
-
 // FUNCTION: LEGORACERS2 0x468350
 int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 {
@@ -1377,6 +1363,21 @@ void cCarBuilderManager::ReturnLights()
 	}
 }
 
+// STAND-IN (op304): PS2 cCarBuilderManager::GetBrickRootName is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none.
+int cCarBuilderManager::GetBrickRootName(char* p_name, char* p_out)
+{
+	while (*p_name && *p_name != '.') {
+		*p_out++ = *p_name++;
+	}
+
+	*p_out = 0;
+	return *p_name == '.';
+}
+
 // FUNCTION: LEGORACERS2 0x469aa0
 void cCarBuilderManager::SetUpCameras()
 {
@@ -1509,21 +1510,6 @@ void cCarBuilderManager::SetBricksLeftText()
 	m_Counters[1]->SetText((unsigned char*) buffer, 8, 0);
 }
 
-// STAND-IN (op304): PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
-{
-	if (p_world < 0 || !(m_Worlds & (1 << p_world))) {
-		*p_out = 0;
-		return 0;
-	}
-
-	sprintf(p_out, "world%d", p_world);
-	return 1;
-}
-
 // FUNCTION: LEGORACERS2 0x46a000
 int cCarBuilderManager::GetState(int& p_out)
 {
@@ -1641,6 +1627,34 @@ char* ChassisNames[41] = {
 	"LOM buggy3 chassis", "LOM buggy4 chassis", "lom_hover chassis", "lom_hover2 chassis",
 	"lom_hover3 chassis", "lom ATV chassis", "chill_chassis", "duster_chassis", "freeze_chassis",
 	"ghost chassis", "lightor_chassis", "snake_chassis", "warrior_chassis", "Rocket Racer Chassis", 0};
+
+// STAND-IN (op304): PS2 cCarBuilderManager::GetCarBuilderWorldDir is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has one string for each of the five worlds (PS2 has six literals, one can be the jump table).
+int cCarBuilderManager::GetCarBuilderWorldDir(int p_world, char* p_out)
+{
+	switch (p_world) {
+	case tWorldSandyBay:
+		strcpy(p_out, "Sandy");
+		return 1;
+	case tWorldArctic:
+		strcpy(p_out, "Arctic");
+		return 1;
+	case tWorldDino:
+		strcpy(p_out, "Dino");
+		return 1;
+	case tWorldMars:
+		strcpy(p_out, "Mars");
+		return 1;
+	case tWorldXalax:
+		strcpy(p_out, "Xalax");
+		return 1;
+	}
+
+	return 0;
+}
 
 // FUNCTION: LEGORACERS2 0x46a200
 int cCarBuilderManager::GetChassisIndexFromChassisName(char* p_name)

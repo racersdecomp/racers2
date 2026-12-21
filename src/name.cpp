@@ -13,6 +13,7 @@
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 int sFileName::IsTemporary() const
 {
 	int length = strlen(Name);
@@ -24,6 +25,7 @@ int sFileName::IsTemporary() const
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 void sFileName::MakeNamePermanent()
 {
 	int length = strlen(Name);

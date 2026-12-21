@@ -199,9 +199,14 @@ int VizConeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_ind
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has one string, as on PS2.
 int vzVertexPack::CheckIfReset()
 {
-	return m_pData != 0 && m_Count == 0;
+	if (m_pData == 0) {
+		Fatal("Pack has not been reset.");
+	}
+
+	return 1;
 }
 
 // A sphere: 9 rings of 16 vertices, as 128 quads.
@@ -256,6 +261,7 @@ int VizSphereGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_i
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 int vzVertexPack::GetVertex(int p_index)
 {
 	return (int) m_pData + p_index * m_Stride;
@@ -411,6 +417,20 @@ void cVizBatch::Reset(int p_count, void* p_data, int p_stride)
 	m_Stride = p_stride;
 }
 
+// STAND-IN (op304): PS2 vzTrianglePack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: none for the size itself; the body has the string of vzVertexPack::CheckIfReset (PS2 lists no other).
+int vzTrianglePack::CheckIfReset()
+{
+	if (m_pData == 0) {
+		Fatal("Pack has not been reset.");
+	}
+
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x5028f0
 void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
@@ -527,15 +547,6 @@ void vzPhysics::Transform(Vector* p_vector)
 	p_vector->z = m_Translation.z + p_vector->z;
 }
 
-// STAND-IN (op304): PS2 vzTrianglePack::CheckIfReset is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int vzTrianglePack::CheckIfReset()
-{
-	return m_pData != 0 && m_Count == 0;
-}
-
 // FUNCTION: LEGORACERS2 0x502c90
 int vzVertexPack::Overflow(int p_count)
 {
@@ -552,6 +563,7 @@ int vzTrianglePack::Overflow(int p_count)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 int vzTrianglePack::GetIndex(int p_triangle, int p_corner)
 {
 	return ((unsigned short*) m_pData)[p_triangle * 3 + p_corner];

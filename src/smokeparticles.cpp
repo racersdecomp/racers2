@@ -98,16 +98,6 @@ int cEffectCarSmoke::Update()
 	return 1;
 }
 
-// STAND-IN (op304): PS2 cEffectCarSmoke::MakeSmokePuff is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
-// fold survivors, which is not evidence (notes/layout_rules.md section 12).
-void cEffectCarSmoke::MakeSmokePuff(Vector& p_pos, int p_count)
-{
-	for (int i = 0; i < p_count; i++) {
-		StartSmokeParticle(p_pos, 1.0f, 0x80ffffff);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x470390
 void cEffectCarSmoke::Render()
 {
@@ -130,6 +120,17 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 	}
 
 	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
+}
+
+// STAND-IN (op304): PS2 cEffectCarSmoke::MakeSmokePuff is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+// Size evidence: none.
+void cEffectCarSmoke::MakeSmokePuff(Vector& p_pos, int p_count)
+{
+	for (int i = 0; i < p_count; i++) {
+		StartSmokeParticle(p_pos, 1.0f, 0x80ffffff);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x470430

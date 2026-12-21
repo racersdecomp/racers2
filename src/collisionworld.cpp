@@ -118,6 +118,7 @@ void scPartitioner::Intersect()
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 {
 	p_count = 0;
@@ -138,6 +139,7 @@ cCollisionObject** scInfoList::BuildObjectList(int& p_count)
 // Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
 // unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
 // (notes/layout_rules.md section 12).
+// Size evidence: none.
 cCollisionObject** scPartitioner::BuildObjectList(int& p_count)
 {
 	return m_pInfoList->BuildObjectList(p_count);

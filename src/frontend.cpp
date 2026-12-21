@@ -3306,6 +3306,16 @@ int cMenuManager::SelectMenuItem()
 	return result;
 }
 
+// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+// Size evidence: one plain access or constant; it cannot leave the smallest (16-byte) section.
+int cMenuManager::GetMenuPos()
+{
+	return MouseActiveItem;
+}
+
 // FUNCTION: LEGORACERS2 0x422620
 void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 {
@@ -3697,15 +3707,6 @@ void cMenuManager::FindNumMenuOptions()
 			NumMenuOptions++;
 		}
 	}
-}
-
-// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-int cMenuManager::GetMenuPos()
-{
-	return MouseActiveItem;
 }
 
 // FUNCTION: LEGORACERS2 0x423090
