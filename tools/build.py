@@ -17,6 +17,9 @@ import tempfile
 
 # must parse on old Pythons, so that the version check below can speak: no f-strings
 MIN_PYTHON = (3, 11)  # reccmp's requirement
+# pbuild.py's TEMP length (115) is right for a checkout path of this many characters. The compiler orders thunks by
+# the two lengths together (pbuild.py), so another path length is made up for in TEMP.
+REF_ROOT_LEN, REF_TEMP_LEN = 36, 115
 EXE_NAME = 'LEGO Racers 2.exe'
 EXE_SIZE = 1400832
 EXE_SHA256 = '074899f5e94ecae323f4928b9bfed6d67d7c9414cd625ff506fe3bf4a748f168'
@@ -188,8 +191,35 @@ def venv(shared):
     return python
 
 
+def temp_length():
+    n = REF_TEMP_LEN + REF_ROOT_LEN - len(ROOT)
+    while n < 75:  # room for the user's own %TEMP% prefix; the order repeats about every 80 characters
+        n += 80
+    return n
+
+
+def drop_stale_objects(length):
+    """objects compiled with another TEMP length keep their order, and nmake would not rebuild them"""
+    bdir = os.path.join(ROOT, 'build')
+    stamp = os.path.join(bdir, 'build_py_temp_len.txt')
+    if os.path.isfile(stamp):
+        with open(stamp) as f:
+            if f.read() == str(length):
+                return
+    for d, _, names in os.walk(os.path.join(bdir, 'CMakeFiles')):
+        for n in names:
+            if n.endswith('.obj'):
+                os.remove(os.path.join(d, n))
+    os.makedirs(bdir, exist_ok=True)
+    with open(stamp, 'w') as f:
+        f.write(str(length))
+
+
 def build(bash):
     env = {k: v for k, v in os.environ.items() if k.upper() not in BUILD_VARS}
+    length = temp_length()
+    env.update(LR2_NOCACHE='1', LR2_TEMP_LEN=str(length))
+    drop_stale_objects(length)
     step('build (tools/cmp.sh)')
     root = ROOT.replace('\\', '/')
     run([bash, root + '/tools/cmp.sh'], 'tools/cmp.sh failed', env)
@@ -222,6 +252,7 @@ def compare(original):
     print('DIFFERENT from the original (SHA-256 %s)' % EXE_SHA256)
     print('size %d, original %d; %d differing bytes in the common length%s'
           % (len(ours), len(orig), len(diff), ', the first at file offset 0x%x' % diff[0] if diff else ''))
+    print('to rebuild from scratch, delete the build folder and run this again')
     return 1
 
 
