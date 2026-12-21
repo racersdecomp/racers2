@@ -23,11 +23,6 @@ HRESULT g_hResult;
 #include "secondaryfxmanager.h"
 
 
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cForceEffect::~cForceEffect()
-{
-}
-
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e47d0
 cJoystick* g_pFeedbackJoystick;
@@ -39,6 +34,11 @@ cForceEffect::cForceEffect()
 	m_Effect = NULL;
 	m_Playing = 0;
 	m_Device = NULL;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cForceEffect::~cForceEffect()
+{
 }
 
 // LIBRARY data of dxguid, named so reccmp pairs the original's copies.

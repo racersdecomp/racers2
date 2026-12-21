@@ -1779,12 +1779,6 @@ inline cD3DVertexBuffer::~cD3DVertexBuffer()
 }
 
 
-// The destructor of m_counters: empty, the linker shares it with the other empty functions (0x479030).
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cDisplayCounters::~cDisplayCounters()
-{
-}
-
 // Empty on PC; the render pass (0x4e2160) calls it before reading a state value.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cDisplay::FUN_00479030()

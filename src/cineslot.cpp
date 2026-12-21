@@ -79,6 +79,12 @@ cCinematicOperator::cCinematicOperator() : m_pCamera(0), m_unk0x08(0)
 	m_TargetForward.z = 1.0f;
 }
 
+// The empty destructor is out of line: the shared bare ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cCinematicOperator::~cCinematicOperator()
+{
+}
+
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
 // The shared empty function 0x479030 (entries of InitFuncs).

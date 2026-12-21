@@ -471,6 +471,12 @@ void cDisplay::FinishRendering()
 	m_pDevice->EndScene();
 }
 
+// The destructor of m_counters: empty, the linker shares it with the other empty functions (0x479030).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cDisplayCounters::~cDisplayCounters()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4dd240
 void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 {
