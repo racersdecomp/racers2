@@ -239,7 +239,9 @@ def main():
     src = a.src or os.path.join(ROOT, "src")
     if not os.path.isdir(src):
         src = os.path.join(shared, "src")
+    if not os.path.exists(os.path.join(shared, "notes", "progress", "treemap.json")): raise SystemExit('fnindex.py: needs ' + os.path.join(shared, "notes", "progress", "treemap.json") + ' (local notes data, not in the repo)')
     tm = json.load(open(os.path.join(shared, "notes", "progress", "treemap.json")))
+    if not os.path.exists(os.path.join(shared, "notes", "reccmp.json")): raise SystemExit('fnindex.py: needs ' + os.path.join(shared, "notes", "reccmp.json") + ' (local notes data, not in the repo)')
     rc = json.load(open(os.path.join(shared, "notes", "reccmp.json")))
     names = {e["address"].lower(): e["name"] for e in rc["data"]}
     eff = {e["address"].lower() for e in rc["data"] if e.get("effective")}

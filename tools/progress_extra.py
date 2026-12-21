@@ -390,6 +390,7 @@ def main(argv):
     e = json.load(open(ej))
     dump('exe_score', exe_rows(e))
 
+    if not os.path.exists(os.path.join(SHARED, 'notes', 'diffsites.md')): raise SystemExit('progress_extra.py: needs ' + os.path.join(SHARED, 'notes', 'diffsites.md') + ' (local notes data, not in the repo)')
     md = open(os.path.join(SHARED, 'notes', 'diffsites.md'), encoding='utf-8').read()
     nfun, nbytes, dbytes, cls = parse_diffsites(md)
     dump('causes', cause_rows(nfun, cls))

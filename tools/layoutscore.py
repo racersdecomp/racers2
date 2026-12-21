@@ -195,6 +195,7 @@ def code_layout(m, bdir, shared, pairs=None):
     r2o = {r: o for o, r in pair.items()}
     lib = pc.library_addrs()
     gf = pc.game_functions()
+    if not os.path.exists(os.path.join(shared, 'notes', 'unit_starts.txt')): raise SystemExit('layoutscore.py: needs ' + os.path.join(shared, 'notes', 'unit_starts.txt') + ' (local notes data, not in the repo)')
     units = sorted(int(l.split()[0], 16) for l in open(os.path.join(shared, 'notes', 'unit_starts.txt'))
                    if l.strip() and not l.startswith('#'))
 

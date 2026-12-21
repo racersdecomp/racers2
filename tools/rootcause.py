@@ -563,6 +563,7 @@ def main():
                 addrs.append(int(m.group(0), 16))
     census = None
     if a.census:
+        if not os.path.exists(os.path.join(SHARED, 'notes', 'progress', 'census.json')): raise SystemExit('rootcause.py: needs ' + os.path.join(SHARED, 'notes', 'progress', 'census.json') + ' (local notes data, not in the repo)')
         census = json.load(open(os.path.join(SHARED, 'notes', 'progress', 'census.json')))
         addrs += [int(r['addr'], 16) for r in census['rows']]
     import c2replay as C

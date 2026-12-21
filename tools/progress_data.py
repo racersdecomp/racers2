@@ -92,10 +92,12 @@ def main():
     missing = progress_common.missing_functions(gfns, scores)
     fitted = progress_common.fitted_forms()
 
+    if not os.path.exists(os.path.join(ROOT, 'notes', 'exe_strings.txt')): raise SystemExit('progress_data.py: needs ' + os.path.join(ROOT, 'notes', 'exe_strings.txt') + ' (local notes data, not in the repo)')
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
 
     files = []
+    if not os.path.exists(os.path.join(ROOT, 'notes', 'filelist.txt')): raise SystemExit('progress_data.py: needs ' + os.path.join(ROOT, 'notes', 'filelist.txt') + ' (local notes data, not in the repo)')
     for l in open(os.path.join(ROOT, 'notes', 'filelist.txt')):
         off, size, name = l.rstrip('\n').split(None, 2)
         files.append((name, int(size)))

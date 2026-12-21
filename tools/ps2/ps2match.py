@@ -61,6 +61,7 @@ class M:
         for f in self.P.values():
             f["pd"] = mwdemangle.parse_demangled(f["name"]) or {}
         self.units = []
+        if not os.path.exists(os.path.join(SHARED, "notes", "units.txt")): raise SystemExit('ps2match.py: needs ' + os.path.join(SHARED, "notes", "units.txt") + ' (local notes data, not in the repo)')
         for ln in open(os.path.join(SHARED, "notes", "units.txt")):
             s, e = ln.split()[0].split("-")
             self.units.append((int(s, 16), int(e, 16)))
