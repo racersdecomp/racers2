@@ -141,7 +141,7 @@ public:
 	cSoundVoice* m_Sounds[4];       // 0x5ac launch, fly loop, explode, drill
 };
 
-// 0x576fc8 is eventnames.h's g_hitByCorkScrew.
+// 0x576fc8 is eventnames.h's LRMSG_HitByCorkScrew.
 
 // An sInitWeaponSlizer (slizerdisk.h): the PS2 and PC initialisers have the slizer one's extra temporary -> global copy
 // (the bloodhound / icespikes ones construct in place), and its name is the slizer's ("Weapon slizer"). UNSURE.

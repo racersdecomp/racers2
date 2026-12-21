@@ -479,7 +479,7 @@ void cWeaponSlizer::CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo&
 		if (other == this) {
 			other = contact->m_Objects[1]->pOwner;
 		}
-		other->ProcessMessage(g_hitBySlizer, this);
+		other->ProcessMessage(LRMSG_HitBySlizer, this);
 	}
 	if (m_State == tWeaponStateReleased) {
 		if (++m_BounceCount == 0x32) {

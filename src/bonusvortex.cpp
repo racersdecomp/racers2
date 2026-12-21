@@ -233,7 +233,7 @@ int cBonusVortex::PreventCollisionImpulse(cCollisionInfo* p_contact)
 			other = p_contact->m_Objects[1]->pOwner;
 		}
 
-		other->ProcessMessage(g_hitABonusVortex, this);
+		other->ProcessMessage(LRMSG_HitBonusVortex, this);
 	}
 
 	return 1;

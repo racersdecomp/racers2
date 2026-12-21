@@ -4,18 +4,18 @@
 #include "name.h"
 
 // Event names, defined in eventnames.cpp (unit 0x491800).
-extern String24 g_pitSurfaceContact;
-extern String24 g_hitAPickup;
-extern String24 g_hitAGoldenBrick;
-extern String24 g_hitABonusVortex;
+extern String24 LRMSG_HitPits;
+extern String24 LRMSG_HitPickup;
+extern String24 LRMSG_HitGoldenBrick;
+extern String24 LRMSG_HitBonusVortex;
 extern String24 LRMSG_PlayerWantsWeapon;
 extern String24 LRMSG_PlayerDemandsWeapon;
 extern String24 LRMSG_PlayerFiresWeapon;
-extern String24 g_hitByCorkScrew;
-extern String24 g_hitBySlizer;
+extern String24 LRMSG_HitByCorkScrew;
+extern String24 LRMSG_HitBySlizer;
 extern String24 LRMSG_HitByBloodhound;
-extern String24 g_hitABonusPickup;
+extern String24 LRMSG_HitBonusPickup;
 extern String24 LRMSG_HitRacer;
-extern String24 g_hitAnIceSpike;
+extern String24 LRMSG_HitIceSpike;
 
 #endif // EVENTNAMES_H

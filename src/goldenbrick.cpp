@@ -346,7 +346,7 @@ int cGoldenBrick::PreventCollisionImpulse(cCollisionInfo* p_contact)
 			other = p_contact->m_Objects[1]->pOwner;
 		}
 
-		other->ProcessMessage(g_hitAGoldenBrick, this);
+		other->ProcessMessage(LRMSG_HitGoldenBrick, this);
 	}
 
 	return 1;

@@ -197,7 +197,7 @@ int cBonusPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	}
 
 	if (other->pPhysicsObject->IsMobile(0)) {
-		other->ProcessMessage(g_hitABonusPickup, this);
+		other->ProcessMessage(LRMSG_HitBonusPickup, this);
 		return 1;
 	}
 

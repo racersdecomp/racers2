@@ -48,7 +48,7 @@ int cThePits::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	}
 
 	float value = 0.3f;
-	other->ProcessMessage(g_pitSurfaceContact, &value);
+	other->ProcessMessage(LRMSG_HitPits, &value);
 	return 1;
 }
 

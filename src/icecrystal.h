@@ -121,7 +121,7 @@ public:
 	int m_ShardColour;         // 0x9f4 fading vertex colour UNSURE-NAME
 };
 
-// 0x576f98 is g_hitAnIceSpike (eventnames.h).
+// 0x576f98 is LRMSG_HitIceSpike (eventnames.h).
 
 struct sInitLegoWeapon;
 extern sInitLegoWeapon DefaultLWIcespikesInit;

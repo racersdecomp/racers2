@@ -31,7 +31,7 @@ struct sInitGoldenBrick : public sInitGeneralStatic {
 // own: when it is alive it draws six copies of one of two shard models ("gbshard_01.MD2" /
 // "gbshard_02.MD2", alternating) arranged in a ring that spins around it, plus a trail of dust
 // sprites from the particle pool (85 slots, texture "snowflake2.tga"). Hitting it while it is in
-// state 1 sends the "HIT A GOLDEN BRICK" event to the other body (g_hitAGoldenBrick) and the
+// state 1 sends the "HIT A GOLDEN BRICK" event to the other body (LRMSG_HitGoldenBrick) and the
 // receiver (the player's car) calls StartFade(1) to start the fade-out.
 //
 // m_state (0xb4):  0 = visible and idle, 1 = fully faded out / collected (collision still reports),

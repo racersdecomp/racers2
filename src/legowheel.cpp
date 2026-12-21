@@ -414,33 +414,33 @@ void cLegoWheel::ProcessMessage(String24& p_name, void* p_data)
 	}
 	int p_value = (int) p_data;
 	String24* name = &p_name;
-	if (*name == g_hitAPickup) {
-		car->m_pRacer->ProcessMessage(g_hitAPickup, (void*) p_value);
+	if (*name == LRMSG_HitPickup) {
+		car->m_pRacer->ProcessMessage(LRMSG_HitPickup, (void*) p_value);
 		return;
 	}
 	if (*name == LRMSG_HitRacer) {
 		car->m_pRacer->ProcessMessage(LRMSG_HitRacer, (void*) p_value);
 		return;
 	}
-	if (*name == g_hitAGoldenBrick) {
-		car->m_pRacer->ProcessMessage(g_hitAGoldenBrick, (void*) p_value);
+	if (*name == LRMSG_HitGoldenBrick) {
+		car->m_pRacer->ProcessMessage(LRMSG_HitGoldenBrick, (void*) p_value);
 		return;
 	}
-	if (*name == g_hitABonusVortex) {
-		car->m_pRacer->ProcessMessage(g_hitABonusVortex, (void*) p_value);
+	if (*name == LRMSG_HitBonusVortex) {
+		car->m_pRacer->ProcessMessage(LRMSG_HitBonusVortex, (void*) p_value);
 		return;
 	}
-	if (*name == g_hitABonusPickup) {
-		car->m_pRacer->ProcessMessage(g_hitABonusPickup, (void*) p_value);
+	if (*name == LRMSG_HitBonusPickup) {
+		car->m_pRacer->ProcessMessage(LRMSG_HitBonusPickup, (void*) p_value);
 	}
-	if (*name == g_hitBySlizer) {
-		car->m_pRacer->ProcessMessage(g_hitBySlizer, (void*) p_value);
+	if (*name == LRMSG_HitBySlizer) {
+		car->m_pRacer->ProcessMessage(LRMSG_HitBySlizer, (void*) p_value);
 	}
 	if (*name == LRMSG_HitByBloodhound) {
 		car->m_pRacer->ProcessMessage(LRMSG_HitByBloodhound, (void*) p_value);
 	}
-	if (*name == g_hitAnIceSpike) {
-		car->m_pRacer->ProcessMessage(g_hitAnIceSpike, (void*) p_value);
+	if (*name == LRMSG_HitIceSpike) {
+		car->m_pRacer->ProcessMessage(LRMSG_HitIceSpike, (void*) p_value);
 	}
 }
 

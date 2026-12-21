@@ -712,7 +712,7 @@ int cWeaponCorkScrew::PreventCollisionImpulse(cCollisionInfo* p_contact)
 		other = p_contact->m_Objects[1]->pOwner;
 	}
 
-	other->ProcessMessage(g_hitByCorkScrew, this);
+	other->ProcessMessage(LRMSG_HitByCorkScrew, this);
 
 	if (other->pPhysicsObject->IsMobile(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed

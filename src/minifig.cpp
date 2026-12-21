@@ -1338,10 +1338,10 @@ int cLegoSkeleton::UpdatePhysics()
 void cLegoSkeleton::ProcessMessage(String24& p_name, void* p_value_arg)
 {
 	int* p_value = (int*) p_value_arg;
-	if (p_name == g_pitSurfaceContact) {
+	if (p_name == LRMSG_HitPits) {
 		m_pMiniFig->m_pRacer->HitThePits(*(float*) p_value);
 	}
-	else if (p_name == g_hitAPickup) {
+	else if (p_name == LRMSG_HitPickup) {
 	}
 	else if (p_name == LRMSG_HitRacer) {
 		cLegoRacer* car = m_pMiniFig->m_pRacer;
@@ -1349,11 +1349,11 @@ void cLegoSkeleton::ProcessMessage(String24& p_name, void* p_value_arg)
 			car->ProcessMessage(LRMSG_HitRacer, p_value);
 		}
 	}
-	else if (p_name == g_hitAGoldenBrick) {
-		m_pMiniFig->m_pRacer->ProcessMessage(g_hitAGoldenBrick, p_value);
+	else if (p_name == LRMSG_HitGoldenBrick) {
+		m_pMiniFig->m_pRacer->ProcessMessage(LRMSG_HitGoldenBrick, p_value);
 	}
-	else if (p_name == g_hitABonusVortex) {
-		m_pMiniFig->m_pRacer->ProcessMessage(g_hitABonusVortex, p_value);
+	else if (p_name == LRMSG_HitBonusVortex) {
+		m_pMiniFig->m_pRacer->ProcessMessage(LRMSG_HitBonusVortex, p_value);
 	}
 }
 
