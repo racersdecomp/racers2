@@ -46,12 +46,12 @@ cOverlayTextureManager::cOverlayTextureManager() : State(0)
 // FUNCTION: LEGORACERS2 0x4342a0
 void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 {
-	static char EntireName[0x100];
-	static char MapName[0x20];
-
 	int tex;
 
 	if (!(State & 1)) {
+		static char EntireName[0x100];
+		static char MapName[0x18];
+
 		State |= 1;
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\HUD Graphics 1.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[0].Page = tex;
