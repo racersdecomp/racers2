@@ -10,9 +10,10 @@ Nothing outside OUT_DIR is written; the copies are Microsoft binaries and stay i
 
   python tools/oldlink.py BIN_DIR OUT_DIR [--msvcrt DLL] [--compiler]
 
-BIN_DIR holds LINK.EXE; DLL defaults to vs6sp6/cabs/os/system/msvcrt.dll in the toolchain directory above BIN_DIR.
---compiler also copies CL, C1, C1XX and C2. Prints the directory to use: OUT_DIR, or BIN_DIR with a reason on stderr
-when a file or pefile is missing (the normal linker still works, only the sort differs).
+BIN_DIR holds LINK.EXE; DLL defaults to vs6sp6/cabs/os/system/msvcrt.dll in the toolchain directory above BIN_DIR
+(tools/fetch_toolchain.py installs it). Without it prepare() exits with an error; LR2_OLDLINK=0 opts out (normal tools).
+--compiler also copies CL, C1, C1XX and C2. Prints the directory to use: OUT_DIR (BIN_DIR only with LR2_OLDLINK=0, reason on stderr)
+when a file or pefile is missing and LR2_OLDLINK=0 (the normal linker works, only the sort differs).
 """
 import os
 import shutil
@@ -71,8 +72,13 @@ def prepare(bin_dir, out_dir, msvcrt=None, compiler=False):
             os.replace(tmp, dst)
         return out_dir
     except (OSError, ValueError, ImportError) as ex:
-        print('oldlink.py: using the normal tools in %s (%s)' % (bin_dir, ex), file=sys.stderr)
-        return bin_dir
+        if os.environ.get('LR2_OLDLINK') == '0':
+            print('oldlink.py: LR2_OLDLINK=0, using the normal tools in %s (%s)' % (bin_dir, ex), file=sys.stderr)
+            return bin_dir
+        # a silent fallback gives wrong ICF survivors / import order with no error (op286): fail instead
+        sys.exit('oldlink.py: FATAL: cannot make the private old-MSVCRT linker (%s).\n'
+                 '  The link needs the 2001-era %s: run `python tools/fetch_toolchain.py` (installs it, sha256-checked).\n'
+                 '  For experiments only, LR2_OLDLINK=0 uses the normal linker (its output will not match).' % (ex, DLL_PATH))
 
 
 if __name__ == '__main__':

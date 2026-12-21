@@ -17,6 +17,8 @@ unpacked (zip with Python, exe/cab with 7-Zip) and hashed.
 Sources (see README "Building" and notes/workers/fetch1.md):
   msvc600/            github isledecomp/MSVC600-8168 @ 93d5bbe2582aa5b78a3a8dddd9498530fdd74061 (zip)
   dx8sdk/             github edgeforce/directx8 @ e6fa10f5f92bf523c15fdb068206ce25c8d2121d (zip)
+  vs6sp6/cabs/os/system/msvcrt.dll  only that file, from archive.org item visual.-studio.v-6.0.-sp-6.-enterprise
+                      (Service.Pack.6.for.Visual.Studio.6.rar -> VS6sp61.cab): the 2001 msvcrt that oldlink.py runs LINK on
   msvc600-sp5/        msvc600 + the VS6 SP5 files from archive.org item vs6sp5 (vs6sp5.exe: VC98 files in
                       VS6sp5*.cab; the SP5 back end C2.DLL ships there as msvcep.dll)
   vs6sp5/PP/x/        archive.org item vcpp5 (vcpp5.exe, Processor Pack Dec 2000)
@@ -50,6 +52,9 @@ DOWNLOADS = {
     'vs6sp5.exe': dict(
         url='https://archive.org/download/vs6sp5/vs6sp5.exe', kind='7z',
         md5='971e5b1791ee90e6f397ec7fae520ba9'),
+    'vs6sp6.rar': dict(
+        url='https://archive.org/download/visual.-studio.v-6.0.-sp-6.-enterprise/Service.Pack.6.for.Visual.Studio.6.rar',
+        kind='7z', md5='b252e6f2b21f043080ecc574e0cbc9e1'),
     'vcpp5.exe': dict(
         url='https://archive.org/download/vcpp5/vcpp5.exe', kind='7z',
         md5='574e04a0bc863e8e1e8e28606da9d12f'),
@@ -65,6 +70,7 @@ PART_NEEDS = {
     'msvc600': ['msvc600'],
     'dx8sdk': ['dx8sdk'],
     'msvc600-sp5': ['msvc600', 'vs6sp5.exe'],
+    'vs6sp6': ['vs6sp6.rar'],
     'vs6sp5': ['vcpp5.exe'],
     'extlibs/pp8943': ['vcpp.exe'],
     'extlibs/psdk_jul2000_x': ['psdk-common.15.cab'],
@@ -194,6 +200,14 @@ def prepare_sources(needs, tmp, cache):
                 run7z(['x', '-y', '-o' + out2, cabs, 'VC98\\*'])
                 # C2.DLL ships as msvcep.dll at the top of the self-extractor
                 src[name] = [DirSource(out2), DirSource(out)]
+            elif name == 'vs6sp6.rar':
+                # only msvcrt.dll (os\system) is wanted: the 2001-era MSVCRT for tools/oldlink.py (op286, LINK-QSORT-MSVCRT);
+                # it is inside the multi-volume cabinet VS6sp61.cab (VS6sp62..4.cab continue it)
+                cab = os.path.join(out, 'Service.Pack.6.for.Visual.Studio.6', 'VS6sp61.cab')
+                out2 = os.path.join(tmp, name + '.cab.x')
+                os.makedirs(out2)
+                run7z(['x', '-y', '-o' + out2, cab, 'os\\system\\msvcrt.dll'])
+                src[name] = [DirSource(out2)]
             else:
                 src[name] = [DirSource(out)]
     return src
