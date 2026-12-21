@@ -2124,6 +2124,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	UpdateMenuTab(1);
 }
 
+// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cMenuManager::GetMenuPos()
+{
+	return MouseActiveItem;
+}
+
 // FUNCTION: LEGORACERS2 0x420be0
 void cMenuManager::RemoveMenu(int p_flag)
 {
@@ -3703,14 +3711,6 @@ int cMenuManager::GetMenuBounds(sPoint& p_pos, sPoint& p_size)
 	p_size.m_X = MenuBoundMax.m_X;
 	p_size.m_Y = MenuBoundMax.m_Y;
 	return 1;
-}
-
-// STAND-IN (op304): PS2 cMenuManager::GetMenuPos is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cMenuManager::GetMenuPos()
-{
-	return MouseActiveItem;
 }
 
 // FUNCTION: LEGORACERS2 0x4230d0

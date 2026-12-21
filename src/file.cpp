@@ -13,14 +13,6 @@
 // GLOBAL: LEGORACERS2 0x549b58
 int g_firstGameDataOpen = 1; // set until GameData.dat has been redirected once. UNSURE-NAME
 
-// STAND-IN (op304): PS2 cFile::GetToEndOfFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cFile::GetToEndOfFile()
-{
-	return SeekEnd() != 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4a4570
 BOOL cFile::OpenFileForReading(const char* p_name)
 {
@@ -282,6 +274,14 @@ void cFile::InternalCloseFile()
 		CloseHandle(m_Handle);
 	}
 	m_Handle = INVALID_HANDLE_VALUE;
+}
+
+// STAND-IN (op304): PS2 cFile::GetToEndOfFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cFile::GetToEndOfFile()
+{
+	return SeekEnd() != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b80

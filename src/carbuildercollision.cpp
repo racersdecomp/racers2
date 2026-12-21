@@ -66,6 +66,40 @@ void cBrickCollisionData::RotateGridCoords(sBCDGridVector* p_size, sBCDGridVecto
 	}
 }
 
+// STAND-IN (op304): PS2 cBrickCollisionData::ReMinMax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cBrickCollisionData::ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max)
+{
+	unsigned char swap;
+	if (p_min.m_X > p_max.m_X) {
+		swap = p_min.m_X;
+		p_min.m_X = p_max.m_X;
+		p_max.m_X = swap;
+	}
+	if (p_min.m_Y > p_max.m_Y) {
+		swap = p_min.m_Y;
+		p_min.m_Y = p_max.m_Y;
+		p_max.m_Y = swap;
+	}
+	if (p_min.m_Z > p_max.m_Z) {
+		swap = p_min.m_Z;
+		p_min.m_Z = p_max.m_Z;
+		p_max.m_Z = swap;
+	}
+}
+
+// STAND-IN (op304): PS2 cBrickCollisionData::ClearVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cBrickCollisionData::ClearVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell)
+{
+	unsigned char* flags = FindVoxelFlags(p_brick, p_rot, &p_cell);
+	if (flags) {
+		*flags = 0;
+	}
+}
+
 // Loads the .BCD file of every brick that is in use.
 // FUNCTION: LEGORACERS2 0x4035d0
 void cBrickCollisionData::ReadBrickCollisionData()
@@ -95,6 +129,16 @@ void cBrickCollisionData::ReadBrickCollisionData()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4036d0
+unsigned char* cBrickCollisionData::FindVoxelFlags(int p_brick, int p_rot, const sBCDGridVector* p_cell)
+{
+	sBCDGridVector size;
+	size = m_Headers[p_brick]->m_Size;
+	sBCDGridVector cell;
+	RotateGridCoords(&size, &cell, p_cell, 4 - p_rot);
+	return m_Cells[p_brick] + (cell.m_Y * size.m_Z + cell.m_Z) * size.m_X + cell.m_X;
+}
+
 // STAND-IN (op304): PS2 cBrickCollisionData::SetVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
 // ICF fold survivors, see notes/layout_rules.md section 12).
@@ -106,52 +150,8 @@ void cBrickCollisionData::SetVoxelFlags(int p_brick, int p_rot, const sBCDGridVe
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4036d0
-unsigned char* cBrickCollisionData::FindVoxelFlags(int p_brick, int p_rot, const sBCDGridVector* p_cell)
-{
-	sBCDGridVector size;
-	size = m_Headers[p_brick]->m_Size;
-	sBCDGridVector cell;
-	RotateGridCoords(&size, &cell, p_cell, 4 - p_rot);
-	return m_Cells[p_brick] + (cell.m_Y * size.m_Z + cell.m_Z) * size.m_X + cell.m_X;
-}
-
-// STAND-IN (op304): PS2 cBrickCollisionData::ReMinMax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cBrickCollisionData::ReMinMax(sBCDGridVector& p_min, sBCDGridVector& p_max)
-{
-	unsigned char swap;
-	if (p_min.m_X > p_max.m_X) {
-		swap = p_min.m_X;
-		p_min.m_X = p_max.m_X;
-		p_max.m_X = swap;
-	}
-	if (p_min.m_Y > p_max.m_Y) {
-		swap = p_min.m_Y;
-		p_min.m_Y = p_max.m_Y;
-		p_max.m_Y = swap;
-	}
-	if (p_min.m_Z > p_max.m_Z) {
-		swap = p_min.m_Z;
-		p_min.m_Z = p_max.m_Z;
-		p_max.m_Z = swap;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x403770
 unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell)
 {
 	return *FindVoxelFlags(p_brick, p_rot, &p_cell);
-}
-
-// STAND-IN (op304): PS2 cBrickCollisionData::ClearVoxelFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cBrickCollisionData::ClearVoxelFlags(int p_brick, int p_rot, const sBCDGridVector& p_cell)
-{
-	unsigned char* flags = FindVoxelFlags(p_brick, p_rot, &p_cell);
-	if (flags) {
-		*flags = 0;
-	}
 }

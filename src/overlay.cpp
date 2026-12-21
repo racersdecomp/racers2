@@ -30,6 +30,15 @@ void cOverlay::ReInitialise(const sOverlayProps* p_desc)
 	Flags = 3;
 }
 
+// STAND-IN (op304): PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
+{
+	p_min = Desc.ClipWindow[0];
+	p_max = Desc.ClipWindow[1];
+}
+
 // FUNCTION: LEGORACERS2 0x4b2e00
 void cOverlay::Free()
 {
@@ -131,16 +140,6 @@ void cOverlay::SetTexturePage(int p_texture)
 	Desc.Texture.Page = p_texture;
 }
 
-// STAND-IN (op304): PS2 cOverlayManager::UnregisterSpecialCharManager is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cOverlayManager::UnregisterSpecialCharManager(cSpecialCharManager* p_manager)
-{
-	if (pSpecialCharManager == p_manager) {
-		pSpecialCharManager = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4b3040
 void cOverlay::SetColour(const cBGRA& p_color)
 {
@@ -164,14 +163,6 @@ void cOverlay::SetLayer(int p_layer)
 {
 	gOverlayManager.UpdateOverlayLists(this, Desc.Layer, p_layer);
 	Desc.Layer = p_layer;
-}
-
-// STAND-IN (op304): PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cOverlayManager::CopyOverlay(cOverlay* p_overlay)
-{
-	GetOverlay(p_overlay->Desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3090
@@ -433,15 +424,6 @@ void cOverlayManager::RegisterLocalisationManager(cLocalisationStringsManager* p
 	pLocalisationManager = p_unk;
 }
 
-// STAND-IN (op304): PS2 cOverlay::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cOverlay::GetClipWindow(sPoint& p_min, sPoint& p_max)
-{
-	p_min = Desc.ClipWindow[0];
-	p_max = Desc.ClipWindow[1];
-}
-
 // FUNCTION: LEGORACERS2 0x4b3890
 void cOverlayManager::UnregisterLocalisationManager(cLocalisationStringsManager* p_unk)
 {
@@ -581,15 +563,6 @@ void cTextString::SetText(unsigned char* p_text, int p_flags, float p_speed)
 	SetText(CopiedText, p_flags, p_speed);
 }
 
-// STAND-IN (op304): PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cTextString::GetClipWindow(sPoint& p_min, sPoint& p_max)
-{
-	p_min = Desc.ClipWindow[0];
-	p_max = Desc.ClipWindow[1];
-}
-
 // FUNCTION: LEGORACERS2 0x4b3bb0
 void cTextString::CatText(wchar_t* p_text, int p_space)
 {
@@ -665,6 +638,23 @@ void cTextString::CatText(unsigned char* p_text, int p_space)
 	CatText(CopiedText, p_space);
 }
 
+// STAND-IN (op304): PS2 cTextString::GetClipWindow is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cTextString::GetClipWindow(sPoint& p_min, sPoint& p_max)
+{
+	p_min = Desc.ClipWindow[0];
+	p_max = Desc.ClipWindow[1];
+}
+
+// STAND-IN (op304): PS2 cOverlayManager::CopyOverlay is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cOverlayManager::CopyOverlay(cOverlay* p_overlay)
+{
+	GetOverlay(p_overlay->Desc);
+}
+
 // FUNCTION: LEGORACERS2 0x4b3d40
 void cTextString::SetPosition(const sPoint& p_pos, int p_align)
 {
@@ -689,6 +679,16 @@ void cTextString::SetPosition(const sPoint& p_pos, int p_align)
 void cTextString::MovePosition(const sPoint& p_delta)
 {
 	Desc.Position += p_delta;
+}
+
+// STAND-IN (op304): PS2 cOverlayManager::UnregisterSpecialCharManager is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cOverlayManager::UnregisterSpecialCharManager(cSpecialCharManager* p_manager)
+{
+	if (pSpecialCharManager == p_manager) {
+		pSpecialCharManager = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0

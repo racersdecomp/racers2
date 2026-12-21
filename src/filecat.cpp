@@ -31,6 +31,16 @@ cFile::cFile(const char* p_name, FileAccessType p_mode, int* p_result)
 	OpenFile(p_name, p_mode, p_result);
 }
 
+// STAND-IN (op304): PS2 cFileCat::IsMipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cFileCat::IsMipFile(char* p_name)
+{
+	int length = strlen(p_name);
+
+	return length > 4 && !stricmp(p_name + length - 4, ".mip");
+}
+
 // FUNCTION: LEGORACERS2 0x4a21f0
 void cFile::OpenFile(const char* p_name, FileAccessType p_mode, int* p_result)
 {
@@ -97,24 +107,6 @@ int cFile::FileExists(const char* p_name)
 	return cFileCat::GetFileCat()->FileExists(p_name);
 }
 
-// STAND-IN (op304): PS2 cFileCat::ConvertNomipToMip is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cFileCat::ConvertNomipToMip(char* p_name)
-{
-	if (IsNomipFile(p_name)) {
-		strcpy(p_name + strlen(p_name) - 4, ".mip");
-	}
-}
-
-// STAND-IN (op304): PS2 cFileCat::ReadFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cFileCat::ReadFlags()
-{
-	SetFlags(1, m_Mode != 0);
-}
-
 // FUNCTION: LEGORACERS2 0x4a2320
 sFileName::sFileName(const char* p_name)
 {
@@ -149,16 +141,6 @@ char* sFileName::GetFileExtension() const
 	}
 
 	return const_cast<char*>(&Name[i + 1]);
-}
-
-// STAND-IN (op304): PS2 cFileCat::IsNomipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cFileCat::IsNomipFile(char* p_name)
-{
-	int length = strlen(p_name);
-
-	return length > 4 && !stricmp(p_name + length - 4, ".tga");
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0
@@ -206,6 +188,16 @@ void sFileName::GetFileName(sFileName& p_out, const char* p_name)
 	strcat(p_out.Name, p_name);
 }
 
+// STAND-IN (op304): PS2 cFileCat::IsNomipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cFileCat::IsNomipFile(char* p_name)
+{
+	int length = strlen(p_name);
+
+	return length > 4 && !stricmp(p_name + length - 4, ".tga");
+}
+
 // FUNCTION: LEGORACERS2 0x4a2500
 cFileCat* cFileCat::GetFileCat()
 {
@@ -219,6 +211,16 @@ cFileCat* cFileCat::GetFileCat()
 	return pFileCat;
 }
 
+// STAND-IN (op304): PS2 cFileCat::ConvertMipToNomip is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cFileCat::ConvertMipToNomip(char* p_name)
+{
+	if (IsMipFile(p_name)) {
+		strcpy(p_name + strlen(p_name) - 4, ".tga");
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4a2560
 cFileCat::cFileCat()
 	: m_DataSize(0), m_pUniqueNames(0), m_numUniqueNames(0), m_pEntries(0), m_numEntries(0), m_LastIndex(0),
@@ -228,6 +230,14 @@ cFileCat::cFileCat()
 	m_pDataName = "GameData.Dat";
 	m_pListName = "FileList.Inf";
 	m_pCompressName = gCompressInfName;
+}
+
+// STAND-IN (op304): PS2 cFileCat::ReadFlags is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cFileCat::ReadFlags()
+{
+	SetFlags(1, m_Mode != 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4a25c0
@@ -458,16 +468,6 @@ int cFileCat::GetFileSize(cFile* p_file)
 	return p_file->m_Size;
 }
 
-// STAND-IN (op304): PS2 cFileCat::IsMipFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cFileCat::IsMipFile(char* p_name)
-{
-	int length = strlen(p_name);
-
-	return length > 4 && !stricmp(p_name + length - 4, ".mip");
-}
-
 // FUNCTION: LEGORACERS2 0x4a2c60
 int cFileCat::FileExists(const char* p_name)
 {
@@ -487,16 +487,6 @@ int cFileCat::FileExists(const char* p_name)
 	}
 
 	return 0;
-}
-
-// STAND-IN (op304): PS2 cFileCat::ConvertMipToNomip is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cFileCat::ConvertMipToNomip(char* p_name)
-{
-	if (IsMipFile(p_name)) {
-		strcpy(p_name + strlen(p_name) - 4, ".tga");
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a2d20
@@ -543,4 +533,14 @@ char* cFile::ChangeFileExtension(const char* p_name, const char* p_extension)
 	}
 
 	return OutFileName;
+}
+
+// STAND-IN (op304): PS2 cFileCat::ConvertNomipToMip is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cFileCat::ConvertNomipToMip(char* p_name)
+{
+	if (IsNomipFile(p_name)) {
+		strcpy(p_name + strlen(p_name) - 4, ".mip");
+	}
 }

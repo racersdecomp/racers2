@@ -224,14 +224,6 @@ cWaterCourseGrid::cWaterCourseGrid() : m_pVertices(0), m_pHeights(0)
 	m_Built = 0;
 }
 
-// STAND-IN (op304): PS2 cWaterCourse::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cWaterCourse::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x500d40
 void cWaterCourse::ShutDownObject()
 {
@@ -272,6 +264,14 @@ void cWaterCourse::ShutDownObject()
 	}
 
 	cObject::ShutDownObject();
+}
+
+// STAND-IN (op304): PS2 cWaterCourse::GetObjectSize is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int cWaterCourse::GetObjectSize()
+{
+	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x500e60

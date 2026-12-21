@@ -141,17 +141,6 @@ static inline void SetSpriteSpin(cOverlay* p_sprite, float p_spin) // HELPER-FIT
 	p_sprite->SetAngle(p_spin);
 }
 
-// STAND-IN (op304): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cWorldSnow::SetupParticle(cParticle* p_flake)
-{
-	p_flake->Position.x = m_Pos.x + GetRandomPos();
-	p_flake->Position.y = m_Pos.y + GetRandomPos();
-	p_flake->Position.z = m_Pos.z + GetRandomPos();
-	GetRandomVelocity(&p_flake->Velocity);
-}
-
 // FUNCTION: LEGORACERS2 0x46dcd0
 int cWorldSnow::Update()
 {
@@ -531,3 +520,14 @@ cRegisterWorldSnow gRegisterWorldSnow = cRegisterWorldSnow("cWorldSnow");
 
 // GLOBAL: LEGORACERS2 0x54714c
 cObjectFactory* pRegisterWorldSnow = &gRegisterWorldSnow;
+
+// STAND-IN (op304): PS2 cWorldSnow::SetupParticle is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+void cWorldSnow::SetupParticle(cParticle* p_flake)
+{
+	p_flake->Position.x = m_Pos.x + GetRandomPos();
+	p_flake->Position.y = m_Pos.y + GetRandomPos();
+	p_flake->Position.z = m_Pos.z + GetRandomPos();
+	GetRandomVelocity(&p_flake->Velocity);
+}

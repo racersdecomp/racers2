@@ -53,19 +53,6 @@ scChilds::~scChilds()
 	m_numShells = 0;
 }
 
-// STAND-IN (op304): PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scChilds::ByteAlloc()
-{
-	int size = sizeof(scChilds);
-	size += m_numChildren * sizeof(scPhysics);
-	size += m_numChildren * sizeof(int);
-	size += m_numShells * sizeof(cCollisionShell*);
-
-	return size;
-}
-
 // FUNCTION: LEGORACERS2 0x4fa670
 char* scChilds::Write(char* p_dst, int& p_size, int p_arg)
 {
@@ -125,6 +112,14 @@ char* scChilds::Read(char* p_base)
 	return base;
 }
 
+// STAND-IN (op304): PS2 scChilds::IsEmpty is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scChilds::IsEmpty()
+{
+	return m_numChildren == 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4fa7f0
 cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int& p_count)
 {
@@ -149,16 +144,21 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 	return objects;
 }
 
+// STAND-IN (op304): PS2 scChilds::ByteAlloc is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
+// ICF fold survivors, see notes/layout_rules.md section 12).
+int scChilds::ByteAlloc()
+{
+	int size = sizeof(scChilds);
+	size += m_numChildren * sizeof(scPhysics);
+	size += m_numChildren * sizeof(int);
+	size += m_numShells * sizeof(cCollisionShell*);
+
+	return size;
+}
+
 // FUNCTION: LEGORACERS2 0x4fa8b0
 scPhysics* scChilds::GetPhysics(int p_index) const
 {
 	return m_pPhysics + p_index;
-}
-
-// STAND-IN (op304): PS2 scChilds::IsEmpty is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int scChilds::IsEmpty()
-{
-	return m_numChildren == 0;
 }
