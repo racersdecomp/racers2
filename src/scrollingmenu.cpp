@@ -107,7 +107,7 @@ const float c_unk0x5326f8 = 0.49999f;
 // Dynamic initialisers (thunk + function pairs, not annotated):
 // 0x460500 / 0x460510: MF_IntoRunBlend = 1.0f / MF_IntoRunTime
 
-// 0x460530 / 0x460540: MF_BuilderAnimBlend = 1.0f / MF_BuilderAnimTime
+// 0x460530 / 0x460540: MF_FromBuilderAnimBlend = 1.0f / MF_BuilderAnimTime
 
 // 0x460560 / 0x460570
 // GLOBAL: LEGORACERS2 0x570cc8

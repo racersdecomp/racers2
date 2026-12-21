@@ -6,7 +6,7 @@
 
 
 // Unit 0x44b0d0 - 0x44b250. Static initialisers in order: 2 pi (0x44b0d0/0x44b0e0), NoName
-// (0x44b0f0/0x44b100), MF_IntoRunBlend (0x44b110/0x44b120), MF_BuilderAnimBlend (0x44b140/0x44b150) and the
+// (0x44b0f0/0x44b100), MF_IntoRunBlend (0x44b110/0x44b120), MF_FromBuilderAnimBlend (0x44b140/0x44b150) and the
 // factory (0x44b1f0/0x44b200).
 
 // FUNCTION: LEGORACERS2 0x44b170

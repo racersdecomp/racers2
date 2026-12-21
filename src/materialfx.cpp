@@ -14,7 +14,7 @@
 #include "bgra.h"
 
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
-// and 0x45e060 / 0x45e070 initialise RS_PowerPeakTime and RS_PowerRate below.
+// and 0x45e060 / 0x45e070 initialise RS_PowerPeakTime and RS_PowerFadeSpeed below.
 
 // GLOBAL: LEGORACERS2 0x532590
 const float c_unk0x532590 = 0.45f;
