@@ -9,7 +9,7 @@
 #include "aisupervisor.h"
 #include "cineslot.h"
 
-// Unit 0x45c230 - 0x45c490. Static initialisers in order: 2 pi (0x45c230/0x45c240), RS_PowerPeakTime
+// Unit 0x45c230 - 0x45c490. Static initialisers in order: 2 pi (0x45c230/0x45c240), RS_PowerOptimumTime
 // (0x45c250/0x45c260), RS_PowerDownInv (0x45c280/0x45c290), NoName (0x45c2b0/0x45c2c0),
 // MF_IntoRunBlend (0x45c2d0/0x45c2e0), MF_FromBuilderAnimBlend (0x45c300/0x45c310). The destructor at 0x45c340
 // (stores the abstract base's vtable 0x5324a0, deletes if bit 0 is set) is shared by both classes'
