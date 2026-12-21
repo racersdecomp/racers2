@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """fpres.py - log c2's x87 RESIDENCY decisions (which float variables live on the x87 stack) for one function.
 
-Rebuild of tie5's lost bplog/fpdec pair (notes/workers/tie5.md section 1, notes/vc6_x87.md "tie5"). c2 FUN_107645d8
+Rebuild of tie5's lost bplog/fpdec pair. c2 FUN_107645d8
 tries every float / double VARIABLE live range as a stack resident, in the order weight descending, then tie key
 descending, and accepts it only if its lifetime nests with the ones already accepted; a rejected range is split at the
 conflict points and its pieces are tried again in a later round.
@@ -16,7 +16,7 @@ plus `store-made` (pseudo-op 0x164, a piece boundary store) and `exit-store -> f
 with benefit < 1 is DROPPED there (stays in memory and is never tried, so fpforce cannot flip it).
 Reading it: a candidate tried AFTER the one it conflicts with loses; equal weights are ordered by the tie key
 (printed), so the lever is whatever changes the weights (number of defs + uses, loop depth) or the key.
-Rule X57 NEST-ORDER (x87s1, notes/matching_rules.md): the key is highest for the candidate whose LAST definition comes
+Rule X57 NEST-ORDER (x87s1): the key is highest for the candidate whose LAST definition comes
 first (in an if-arm redefinition: the one the arm defines first); a later candidate stays on the stack only if, on every
 path, it is defined after the accepted ones and its last use comes before theirs. A MEM line prints the accepted
 candidates it had to nest with. Unnamed candidates are scalarised aggregate pieces: `sym#ID+OFFSET` (fxorder.py

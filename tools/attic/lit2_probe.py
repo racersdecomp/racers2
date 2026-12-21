@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """lit2_probe.py TEMPLATE.cpp --sub NAME=v1,v2,... [--sub ...] [--dirlen N,N,...] [--flags "/O2"] [--show FN]
 
-Small codegen probe for prior-art claims (notes/prior_art_3.md). The template holds markers that are filled
+Small codegen probe for prior-art claims. The template holds markers that are filled
 from the --sub values:
     @NAME@          replaced by the value
     @PAD:NAME@      replaced by N lines `extern int lit2_pad_<i>;` where N is the value

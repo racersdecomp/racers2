@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Unit-level dependency graph of the original exe, for sequencing decompilation work.
 
-For every compilation unit (notes/unit_starts.txt) this finds which other units it depends on:
+For every compilation unit this finds which other units it depends on:
   * direct calls / tail jumps into another unit's functions,
   * references to vtables whose slots point into another unit (class use and inheritance).
 It then reports, per unit, how much of each dependency already exists in a given git ref (annotated

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""rename_scope.py - name-lookup check for tools/rename_apply.py (worker names2, notes/naming_pass.md).
+"""rename_scope.py - name-lookup check for tools/rename_apply.py (worker names2).
 
 A rename must never change which entity an identifier binds to. The compiler only catches the cases where the
 new binding does not type-check (controlconfig.cpp:481: a renamed derived `Begin` hid the renamed base `Begin`

@@ -5,7 +5,7 @@
   python tools/prisweep.py --fnindex [--classes register,slot,..] [--min-score 0] ...   every non-100 fnindex row
   python tools/prisweep.py --report TSV [--top 40]             ranked table of the leads found so far
 
-Why (notes/vc6_register_allocation.md "fr4 additions", SETTLED fr4 DUP-ARM): c2 ranks the global register priorities
+Why (SETTLED fr4 DUP-ARM): c2 ranks the global register priorities
 BEFORE it cross-jumps identical code, so a statement the author wrote twice (both arms, every return path) adds
 priority to every range referenced there with no trace in the final instructions. 0x507910 was found by hand: key
 k4#6 priority 10, `regsplit --force 'k4#6:pri=N'` + objscore gave 100 for N >= 27. This tool does that bisect for

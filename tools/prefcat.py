@@ -42,7 +42,7 @@ COLL_DEF = 0x107324d2      # FUN_10732216: R defined by `mov R <- P` ([esp+0x2c]
 COLL_USE = 0x10732876      # FUN_10732216: R used by `mov P <- R` (ebx = instruction, edx = P's range id)
 
 # Construct catalog: source construct -> IL -> preference edge (measured by rpref1 probes, build/scratch-rpref1/
-# probes; see notes/workers/rpref1.md). Filled from measurements; key = (site, register class).
+# probes). Filled from measurements; key = (site, register class).
 CATALOG = [
     # (site, register(s), round, source construct, IL, evidence probe)
     ('UPHYS', 'eax', 'r1+', 'local assigned from a call result `x = f(...)`', 'mov x <- eax(call)', 'P_callret'),

@@ -742,7 +742,7 @@ def cmd_merge(a):
 
 
 def write_md(a, fns, rows, skips):
-    """notes/ilsweep.md: legal HITs, legal GAINs by points, needs-human, illegal raw hits, totals and coverage"""
+    """: legal HITs, legal GAINs by points, needs-human, illegal raw hits, totals and coverage"""
     def best_per_fn(cls, hit, minpts=0.0):
         best = {}
         for r in rows:

@@ -4,7 +4,7 @@ FUN_10702771 asks FUN_10702e19(ecx = operand/symbol ref, edx = pointer index) wh
 pointer `edx` may touch symbol [ecx+8].  For a 02-flag (address-taken, not escaped) local the answer is yes only
 if edx >= DAT_1079d658 and the points-to list [DAT_1079d6b0 + edx*4] names the symbol (10703ffc..10704014).
 This prints, per query in FNNAME: index, symbol (sym#, class, flags), the list it walked, and the verdict.
-See notes/vc6_scheduling.md section 7.4 (xr27).
+See (xr27).
 
 Summary / batch mode (xr30):
   aliaswhy.py --summary UNIT FN [FN ...] [--var variant.py NAME]

@@ -2,7 +2,7 @@
 """Re-compute vs reuse scanner (fx10): pointer-based memory READS the original performs more often than ours
 (the original evaluates a value again where c2 reuses ours), or the reverse.
 
-Why it matters (fx10 rules CSE-1 .. CSE-4, notes/state_of_the_art.md "Re-compute vs reuse"):
+Why it matters (fx10 rules CSE-1.. CSE-4):
   c2 reuses an expression across statements and blocks when the two trees are IDENTICAL and nothing between them can
   write the memory they read. It evaluates again when
     * a store to a global, a store through ANY pointer (any type), a store to an address-taken local whose address

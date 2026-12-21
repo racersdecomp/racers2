@@ -15,7 +15,7 @@
                                                                        per-unit constraint view (one top shift or not)
   python tools/ctxsweep.py --selftest
 
-Why (rules G10 / G111; notes/vc6_g10.md, notes/ctxsweep.md): a function's bytes can depend on the count of symbols
+Why (rules G10 / G111;): a function's bytes can depend on the count of symbols
 declared before it in the translation unit (headers included). symsweep.py shifts ONE function's own local count;
 g10predict.py --scan lists the tie-sensitive functions of 64 shifts under the c2 logger. This tool asks the matcher's
 question for a whole unit: for each k, which functions leave 100, which reach 100 or improve.

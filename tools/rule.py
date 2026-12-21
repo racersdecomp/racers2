@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """rule.py <ID> [<ID> ...] | -k <keyword> [...] | --list | --selftest     (bd1, 2026-11-21)
 
-Looks rules up in notes/matching_rules.md (the shared checkout's notes/, not in git) so a worker does not have to
+Looks rules up (the shared checkout's notes/, not in git) so a worker does not have to
 carry the 155 KB book in context.
   rule.py G10 X16        print those rules in full (old IDs such as R1, R5b, W3 are mapped through the ID map)
   rule.py -k "fld st"    list IDs whose text contains ALL the keywords (case-insensitive), one line each

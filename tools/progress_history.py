@@ -86,7 +86,7 @@ def comparable(commit):
 
 
 def cache_scores(commit):
-    """{addr: score} from notes/reccmp_cache/<full sha>.json, or None when this commit has no cached result"""
+    """{addr: score} sha>.json, or None when this commit has no cached result"""
     full = git('rev-parse', '--verify', '-q', commit + '^{commit}').strip() or commit
     p = os.path.join(SHARED, 'notes', 'reccmp_cache', full + '.json')
     if not os.path.exists(p):

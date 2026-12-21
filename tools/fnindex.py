@@ -1,8 +1,7 @@
 #!/usr/bin/env python
-"""fnindex.py - per-function history index (notes/fnindex.md + notes/progress/fnindex.json).
+"""fnindex.py - per-function history index.
 
-One row per function below 100% (notes/progress/treemap.json for size / score, notes/reccmp.json for names),
-with its history scraped from notes/workers/*.md, notes/big_claims.md and notes/queue.md:
+One row per function below 100%, with its history scraped from the worker notes and queue:
 agents that touched it (tag + date), the LAST verdict (one line), a verdict class, the number of attempts
 mentioned, and a STALE flag when a rule set that covers the verdict's class is newer than the verdict.
 

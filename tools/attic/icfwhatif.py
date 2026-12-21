@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """What-if for the /OPT:ICF survivor (lay24): which fold groups change their kept copy when objects are added.
 
-Uses the exact LINK 6.00 survivor model of tools/icfsurv.py (notes/layout_rules.md section 9): every code COMDAT of
+Uses the exact LINK 6.00 survivor model of tools/icfsurv.py: every code COMDAT of
 the image, kept or discarded by /OPT:REF, is in one list sorted by (size, relocations) with an unstable quicksort,
 so adding any function anywhere can move the survivor of unrelated groups. This tool measures that before a build.
 
@@ -25,7 +25,7 @@ OBJ paths are relative to the build directory or absolute. New COMDAT import thu
 modelled: inside a library's search pass members are pulled in first-reference order (measured, lay24). Other new
 library-member pulls (CRT members) are only seen by `check`.
 
-Checked (lay24, notes/workers/lay24.md): the six lay23 variants (6 to 20 discarded COMDATs + up to 1 new dsound
+Checked (lay24): the six lay23 variants (6 to 20 discarded COMDATs + up to 1 new dsound
 thunk, 5 to 61 survivor moves each): `check` 0 of 95 groups wrong in every relink, offline `predict` equal to
 the linker in all six.
 What a survivor move costs (measured on 3 scored variants, reccmp 100% list):

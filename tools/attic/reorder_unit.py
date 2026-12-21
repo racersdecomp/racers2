@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """reorder_unit: put the function definitions of one .cpp into the original's address order, and prove that the
-reordering changed nothing but the order (lay6, notes/layout_rules.md section 4).
+reordering changed nothing but the order (lay6).
 
   python tools/reorder_unit.py sort SRC.cpp OUT.cpp     write a reordered copy (never edits SRC)
   python tools/reorder_unit.py check A.obj B.obj        compare the object of SRC with the object of OUT

@@ -4,7 +4,7 @@
 ALIAS-RELATION what-if on c2's scheduler log (tools/schedlog.py) and replay (tools/schedsim.py).
 
 c2 builds a memory edge between two instructions of a window when one of them stores and a memory operand of each
-"may alias" (notes/vc6_scheduling.md 2, 7, 9): store-store 0x80, store-load 0x20, load-store 0x40, latency 0, one edge
+"may alias": store-store 0x80, store-load 0x20, load-store 0x40, latency 0, one edge
 from EVERY earlier may-alias access of the same barrier segment (a call / jump clears the lists; no killing by later
 stores). [M] this reproduces the logged memory edges exactly in 19 / 19 windows of the deep5 alias rows. Which operands may alias is decided per operand by its ALIAS CLASS:
   ('#', n)         an indirect operand ([reg+disp], kind 6) with alias index n (1 unknown, 3 entry memory, 4 catch-all,

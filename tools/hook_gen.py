@@ -24,7 +24,7 @@ Table lines (all numbers hex; read by hook/hookmain.cpp):
   S <orig> <our rva> 0 <our size> <unit> <name>
                                               STUB / LIBRARY / reccmp-matched CRT: `jmp orig` at ours
   C <orig> <our rva> 0 <our size> crt <name>  LIBCMT function our DLL linked that also exists in the
-                                              game (notes/library_functions.csv, exact and near matches):
+                                              game (exact and near matches):
                                               `jmp orig` at ours, so our code uses the game's heap,
                                               stdio and locale state
 """

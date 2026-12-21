@@ -1,4 +1,4 @@
-"""Side-by-side data layout around one address: the original image vs our build (cx12, notes/vc6_data_order.md).
+"""Side-by-side data layout around one address: the original image vs our build (cx12).
 
   python tools/datalayout.py 0xORIG_ADDR [-n 12] [--build build]
 

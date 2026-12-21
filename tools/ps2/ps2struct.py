@@ -13,7 +13,7 @@ Signals (each a LEAD, not proof; read the PS2 listing `python tools/ps2/ps2dis.p
   TM   tail merge: extra PS2 call sites of a callee the PC original also calls out of line. VC6 cross-jumps
        identical tails the author wrote twice; write both sites (0x507a80 64 -> 100, rule PS2-TWO-SITES).
   RT   PS2 repeated tests (non-loop) minus repeated condition atoms in our source. > 0: the author probably wrote a
-       test twice (guard + work section, else-if re-test) - rule REDUNDANT-RETEST (notes/vc6_layout.md J).
+       test twice (guard + work section, else-if re-test) - rule REDUNDANT-RETEST.
   EX   PS2 early exits (branches into the epilogue) minus our source's early `return`s. > 0: a guard return we fold
        into an if-block; < 0: we return early where the author nested.
   CD   PS2 forward conditional branches minus our condition atoms (inlined helpers on either side add noise).

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """unitstatics: can each per-unit pi static (rule D18, `#define LR2_UNIT_PI`) be paired BY UNIT without its own name?
-(tools11, item 3; see notes/tooling.md "Per-unit same-named statics")
+(tools11, item 3)
 
 Background. maths.h gives every including unit its own copy of `const float g_pi` (and a dynamic `g_twoPi`); a name-only
 annotation of such a header static makes reccmp pick one of the same-named copies at random. Source therefore names the
@@ -26,7 +26,7 @@ This tool is the independent check of that mechanism, from bytes only (no reccmp
               disagree: do not remove)
     TWOPI-UNPAIRED the 2 pi copy of the unit is not paired to the original's today
 Limits: tests the alignment evidence, not staticpairs' 1:1 / sanity pruning over the whole program (that needs a build:
-the dry run in notes/workers/tools11.md did one unit); units whose pi is not loaded by the initialiser pattern are NO-INIT.
+the dry run did one unit); units whose pi is not loaded by the initialiser pattern are NO-INIT.
 
 usage (worktree root, after tools/cmp.sh):  python tools/unitstatics.py [--build build] [-v]   |   --selftest
 """

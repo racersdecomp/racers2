@@ -1,5 +1,5 @@
 """regwhy.py 0xADDR [--src FILE] [--all] [--scratch] | --batch RESIDUE.tsv [--out F]: explain a callee-saved register difference with the VC6 colour
-model (notes/vc6_register_allocation.md). STATIC ESTIMATOR, no instrumentation. Always ends with the reg3
+model. STATIC ESTIMATOR, no instrumentation. Always ends with the reg3
 scratch-register report (eax/ecx/edx round-robin of the local pass: first differing pick, rotation vs isolated
 skip, rules R21/R22/R26); --scratch prints only that.
 

@@ -47,7 +47,7 @@ no op-assign, no unknown opcode).
   E8 index    `v[j]` <-> pointer walk is not an IL-local edit: only LOGGED when an indexed load is seen in a loop
   E9 keyshift keys of the function's own address constants + N (mod 64), N = 1..63 (single level only) [U context]
   E10 ptrint  type byte of one node int <-> pointer (regscreen_il)                                       [U]
- Added by deep2-il (shapes from captured minimal source pairs, notes/workers/deep2-il.md):
+ Added by deep2-il (shapes from captured minimal source pairs):
   E11 opassign `L = L op Y` -> `L op= Y` [legal; nh if Y is not pure]; opjoin the reverse [legal];
               opsplit `L = X op Y` -> `L = X; L op= Y;` (Y pure, not reading L) [legal]; opmerge the reverse [legal]
   E12 ptrwalk for loop with `j = 0 ... j++` and reads `v[j]` -> `*v` with `v++` in the increment
@@ -68,7 +68,7 @@ no op-assign, no unknown opcode).
   scope records in step with the block opens: a missing one = rc 2); new labels get a fresh key at the end
   (the front end numbers the label where it parses it, so its later keys are +1: key ORDER is kept, values not).
       case       E16 caseswap / caseshare / casedup (switch case order); param: E17 paramcopy (deep2-il)
- Added by deep3-d (shapes: probe5 pairs + netsession 0x4b1fa0 pre/post, notes/workers/deep3-d.md):
+ Added by deep3-d (shapes: probe5 pairs + netsession 0x4b1fa0 pre/post):
   E20 into     callinto / nameinto: the value callname / name would put in a new local stored into an EXISTING plain
                local of the same type that is dead there (`value = atol(..); if (value >= n)`, netsession)
                [offered only when legal: the local is never read, or (callinto) only read before with no loop
@@ -91,7 +91,7 @@ no op-assign, no unknown opcode).
   keep their best code-changing legal state whatever its score (an order edit can lose alone and win in a pair).
   E26 embed    embed: `L = E;` then the next statement's first read of L -> `(L = E)` at that read (x87: the value
                stays on the FPU stack, `fld st(0); fmul [m]` at that use, register-local reads after it; 0x48c540,
-               0x4767c0) [legal]; unembed the reverse [legal]                            (res1, notes/workers/res1.md)
+               0x4767c0) [legal]; unembed the reverse [legal] (res1)
   E27 consttype a stored constant 0 int <-> float 0.0 (bit-identical; CONST-REG rule CR1) [legal]
   E28 constweb cmpzero `!x` <-> `x == 0`; constlocal / constlocal*: constant-0 uses read a new `int zero = 0;` [legal]
   E29 lmerge   two plain locals of one record type whose LIVE RANGES are disjoint by IL liveness (tools/ilmerge_live.py:
@@ -824,7 +824,7 @@ def e8_log(fn):
 
 # ============================================================================================ deep2-il kinds E11-E15
 # Shapes measured on captures of minimal source pairs (deep2-il, probe functions appended to a copy of
-# hulltriangle.cpp, and the landed pre/post pairs of 0x50bea0 0x485160 0x4e9b20 0x4d3a60); notes/workers/deep2-il.md.
+# hulltriangle.cpp, and the landed pre/post pairs of 0x50bea0 0x485160 0x4e9b20 0x4d3a60);.
 import ildiff as ID  # noqa: E402  (read-only: its operand-count table)
 
 CJ = {0x38, 0x39}                    # 0x38 jump when the condition is FALSE, 0x39 jump when TRUE (probe pr15c)
@@ -2088,7 +2088,7 @@ def e17_param(ctx):
 
 # ============================================================================================ deep3-d kinds E20-E25
 # Shapes from captures of minimal source pairs (deep3-d: probe5 = probe.cpp + prX* prC* prD* prE* prF*, and the
-# netsession 0x4b1fa0 pre-fix / landed pair of commit b70decee); notes/workers/deep3-d.md.
+# netsession 0x4b1fa0 pre-fix / landed pair of commit b70decee);.
 
 def _dead_class(fn, L, site, use):
     """reusing plain local L for a value stored at token `site` and read at `use` (indices in fn): 'legal' when L is
@@ -2569,7 +2569,7 @@ def e25_commute(ctx):
     return out
 
 
-# ---------------------------------------------------------------- res1 (2026-11-28, notes/workers/res1.md)
+# ---------------------------------------------------------------- res1 (2026-11-28)
 # Shapes measured on captures (res1 probes): float constant = 0x33 86 aa + 12-byte extended (0.0 = 10 zero bytes +
 # 04 00); int constant = 0x33 86 41 + V; the store conversion op_32 86 41 (int) / 86 45 (float). `if (x == 0)`
 # = `x; const 0; op_1f; jtrue K` where `if (!x)` = `x; op_39 K` (same label). An assignment used as a value,
@@ -3769,7 +3769,7 @@ SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             ('occlusion.cpp', '0x4d3a60', '5f107520', {'E15'}),
             # caseswap + the atol result named: callinto (E20) while HEAD kept the old `value = 0;` store in case
             # 4/5; since that store became `continue;` (deep4) the hit is caseswap + callname (E13). E20 itself is
-            # covered only by deep3-d's shape checks (notes/workers/deep3-d.md), not by this row.
+            # covered only by deep3-d's shape checks, not by this row.
             ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}),
             ('slizerdisk.cpp', '0x48c540', '10eedcce', {'E26'}),      # res1: embed (x87 operand rank), 1 run
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)

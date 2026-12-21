@@ -8,7 +8,7 @@ original's, grouped by file and by likely cause.
 
 Reads the last build (tools/cmp.sh: build/reccmp.json + build/LEGORacers2.exe) and the original exe; no compile.
 Frame kind: `push ebp; mov ebp, esp` within the first 6 instructions = EBP, else FPO.
-Why it matters (notes/vc6_x87.md / vc6_layout.md "asm frame flag", REGISTRY ASM-FRAME-FLAG): c2 keeps ebp as the frame
+Why it matters ("asm frame flag", ASM-FRAME-FLAG): c2 keeps ebp as the frame
 pointer whenever the function's flag bit 0 is set - set by the IL reader for ANY inline-asm record (also inside an
 expanded inline, the inliner ORs the callee's bit into the caller) and never cleared when the asm is later deleted as
 dead code. So an EBP original with no asm instruction left = asm in code the optimiser removed.

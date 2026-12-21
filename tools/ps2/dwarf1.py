@@ -739,7 +739,7 @@ def diff(dw, build, ta_json, classmap_path, out_path):
 
 
 def classmap_default():
-    for p in (os.path.join(SHARED, 'notes', 'ps2_names_classes.tsv'),   # local copy (notes/.gitignore: ps2*)
+    for p in (os.path.join(SHARED, 'notes', 'ps2_names_classes.tsv'), # local copy (: ps2*)
               os.path.join(ROOT, 'build', 'ps1', 'ps2_names_classes.tsv'),
               os.path.join(SHARED, 'build', 'ps1', 'ps2_names_classes.tsv'),
               os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'ps1', 'build', 'ps1', 'ps2_names_classes.tsv')):

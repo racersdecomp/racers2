@@ -1,5 +1,5 @@
 """Pair the anonymous "function-local static" operands of matched functions (installed into reccmp by
-tools/pysite/sitecustomize.py; notes/tooling.md "Static pairing", rule D8).
+tools/pysite/sitecustomize.py; rule D8).
 
 Problem: some operands have a name in neither image or only on our side, so reccmp prints raw addresses (or
 names that differ) although the code is the same:
@@ -526,7 +526,7 @@ def run(cmp):
                 batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=1)
                 batch.set(ImageId.RECOMP, r, type=EntityType.DATA)
             else:  # thunk: stays a LABEL in reccmp (regression gate untouched); identical ones are listed in
-                # staticpairs_thunks.txt, which tools/progress_common.py counts as exact matches (notes/tooling.md)
+                # staticpairs_thunks.txt, which tools/progress_common.py counts as exact matches
                 nm = er.best_name()
                 tsz = er.any_size(ImageId.RECOMP) or 0
                 if tsz:

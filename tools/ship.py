@@ -25,7 +25,7 @@ NO DOUBLE SHIPS (auto1): once the pool is held, a commit that ships.json already
 last pushed ship is skipped (its push would not be a fast-forward). --force verifies anyway.
 POST-SHIP HOOK: after a successful ship (and push when --push) tools/postship.py regenerates every dashboard dataset
 (progress_data/history/plan/treemap), updates the "Verified state" line of notes/HANDOFF.md (when pushed) and writes
-notes/progress/DASHBOARD_STALE for the coordinator's upload. A hook failure never fails the ship.
+ for the coordinator's upload. A hook failure never fails the ship.
 """
 import json
 import re
@@ -283,7 +283,7 @@ def main():
     with open(os.path.join(NOTES, 'reccmp_thunks.txt'), 'wb') as d:
         if os.path.exists(tf):
             d.write(open(tf, 'rb').read())
-    try:    # cache counts.py's output for `handback.py status` (notes/headline_cache.txt); never fails the ship
+    try:    # cache counts.py's output for `handback.py status`; never fails the ship
         cp = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'counts.py'), os.path.join(NOTES, 'reccmp.json')],
                             capture_output=True, text=True, timeout=120)
         if cp.returncode == 0 and 'HEADLINE' in cp.stdout:
@@ -355,7 +355,7 @@ def main():
             print(tail)
 
     lap('tracked files + rtgate')
-    # dashboard datasets (progress_data writes notes/progress/*.json from notes/reccmp.json)
+    # dashboard datasets (progress_data writes notes/progress/*.json)
     run([sys.executable, os.path.join(ROOT, 'tools', 'progress_data.py')], env=env, check=False)
     exact = None
     try:

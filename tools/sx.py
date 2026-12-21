@@ -1,4 +1,4 @@
-"""(copied from notes/scratch_keep/sched1/sx.py for tools/tieflip.py; ROOT = repo root)
+"""(copied for tools/tieflip.py; ROOT = repo root)
 Micro-benchmark harness on top of the permuter's scratch compile + exact scorer.
   Harness(root).compile(src, text=None, add=(), remove=()) -> obj path (or None + log)
   Harness.score_unit(src, obj) -> {addr: (ratio, effective)}

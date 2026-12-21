@@ -7,21 +7,21 @@ usage: python tools/worklist.py [--class SUBSTR] [--max-size N] [--hint-only] [-
        python tools/worklist.py --selftest
 
 Joins, per function below 100% (notes/ = the main checkout's notes, LR2_SHARED):
-  size, score, unit      notes/fnindex.md
+  size, score, unit      
   100%* rows             notes/reccmp.json (or build/reccmp.json, whichever is newest) entries flagged "effective" are DROPPED
                          (same instructions, other order: not open work) unless --effective is given (then only those are listed).
   residue classes        notes/residue_tally.tsv (tools/residue_tally.py output; rerun it for fresh classes). A warning is printed
                          when it is older than the newest reccmp.json. --residue FILE overrides.
-  earlier agents (A/B)   A = distinct notes/workers/*.md that mention the address (regex 0x[45][0-9a-f]{5}); B = of those, modified in
+  earlier agents (A/B) A = distinct that mention the address (regex 0x[45][0-9a-f]{5}); B = of those, modified
                          the last 48 h. Rows with A >= HARD_AGENTS (5) are HIDDEN unless --include-hard (the count is printed).
-  hints                  sched:<verdict>  a row in notes/schedhints.md whose verdict names a concrete cluster
+  hints                  sched:<verdict>  a row whose verdict names a concrete cluster
                                           (PRE-ORDER ALIAS-ORIG ALIAS-OURS CROSS-BARRIER FALSE-DEP-OURS; not UNEXPLAINED/KNOCK-ON/UNMAPPED/ARTEFACT)
-                         reg:<verdict>    a row in notes/reghints.md (SWAP SWAP-TIE ADD-WEIGHT REORDER ROTATION; not none/FAILED/ISOLATED-SKIP/MIXED)
+                         reg:<verdict>    a row (SWAP SWAP-TIE ADD-WEIGHT REORDER ROTATION; not none/FAILED/ISOLATED-SKIP/MIXED)
                                           and the row still has a register class in the FRESH residue tally. The table's age is printed;
                                           "STALE" when it is older than the residue tally or reccmp.json (regenerate: python tools/regwhy.py --batch).
                          tie              residue class "x87 operand order" / "commutative operand order" / "RNG imul operand order":
                                           the symbol-numbering levers apply (perm.sh route fpcommute; X16 X17 X27 X28).
-                         ps2              notes/ps2_names.md pair of band HIGH/MEDIUM for a function whose last verdict class is
+                         ps2 pair of band HIGH/MEDIUM for a function whose last verdict class is
                                           inline / slot / structure / shape: a pointer to `python tools/ps2/dossier.py ADDR`, not a verdict.
   untried (per kind)     a hint is TRIED only if some worker note mentions the address on the same line as (or within one line of) a
                          LEVER keyword of that kind (LEVER_WORDS below); otherwise it is untried and marked with *.
@@ -107,7 +107,7 @@ def load_ps2(path):
 
 
 def scan_notes(notes):
-    """-> (mentions {addr: {tag: (mtime, first line)}}, levers {addr: set(kind)}) from notes/workers/*.md.
+    """-> (mentions {addr: {tag: (mtime, first line)}}, levers {addr: set(kind)}).
     A kind is a lever for an address when a LEVER_WORDS[kind] match sits within WINDOW lines of a line carrying the address."""
     ment = collections.defaultdict(dict)
     levers = collections.defaultdict(set)
@@ -150,7 +150,7 @@ def why(notes, ad):
     for tag, (mt, line) in sorted(m.items(), key=lambda kv: -kv[1][0]):
         print("  %-10s %s (%.0f h ago)  %s" % (tag, time.strftime("%m-%d %H:%M", time.localtime(mt)), hours(mt), line[:300]))
     # style: rows of notes/style_deviations.tsv (tools/stylecensus.py). Context only: on validation the conforming form
-    # did not beat chance (notes/style_census.md "Validation"), so read it as "this differs from the unit", not as a lever.
+    # did not beat chance, so read it as "this differs from the unit", not as a lever.
     tsv = os.path.join(notes, "style_deviations.tsv")
     if os.path.exists(tsv):
         for line in open(tsv, encoding="utf-8", errors="replace"):

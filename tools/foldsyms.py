@@ -6,7 +6,7 @@ functions whose body the linker may fold (ICF) with identical bodies of other cl
 
 Why: reccmp's SYMBOL index is the PDB's S_PUB32 list, which keeps ONE name per address. For an ICF-folded
 body that is the name of whichever copy the linker kept, and that choice moves when unrelated objects change
-(notes/workers/chk1.md, L4c.md). A fixed SYMBOL then stops pairing, and a demangled-name annotation pairs by
+(L4c.md). A fixed SYMBOL then stops pairing, and a demangled-name annotation pairs by
 address order among duplicates - both flip the cMovieRenderer vtables in and out of 100%.
 
 The spec (third_party/strmbase/library_folds.txt) lists `0xORIG ?mangled@name` - any member of the fold group.

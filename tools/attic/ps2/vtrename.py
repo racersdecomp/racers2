@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""vtrename.py - class-aware renamer for virtual-slot placeholders (worker nm1, notes/naming_pass.md section 9c).
+"""vtrename.py - class-aware renamer for virtual-slot placeholders (worker nm1).
 
 names1-4 (tools/rename_apply.py) renamed a virtual token only tree-wide, so the 153 `VTable0xNN` tokens shared by
 unrelated hierarchies (and the virtual FUN_xxxxxxxx overloads) stayed placeholders. This tool renames per FAMILY:

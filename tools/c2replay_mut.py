@@ -6,7 +6,7 @@ change alone.
   python tools/c2replay.py mutate DIR --fn 0xADDR --kind K [--n N] [--at I] [--which W] [--keep]
   python tools/c2replay.py mutate DIR --fn 0xADDR --kind all|K1,K2 --sweep   (op194) every single edit of those kinds
              (every local x flag bit / class value / neighbour pair, every key shift 1..63, pads 1..11), one scorer,
-             one line each + BEST. 28 tail rows x ~430 edits: 0 real gains (notes/workers/op194.md)
+             one line each + BEST. 28 tail rows x ~430 edits: 0 real gains
 
 Controls (the object must stay identical):
   null       no edit: the files go through the decoder and the editor and come back byte-equal

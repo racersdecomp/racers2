@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Scanner for what the ORIGINAL keeps and our build deletes (fx1): dead frame slots and dead counters.
 
-Two source-level mechanisms were measured against c2 (notes/state_of_the_art.md, rules AGG-FRAME and DEAD-IV-KEEP):
+Two source-level mechanisms were measured against c2 (rules AGG-FRAME and DEAD-IV-KEEP):
 
 FRAME   The original's frame is larger than ours by whole dwords that nothing reads or writes. c2 keeps the full
         size of a local AGGREGATE (array or struct) in the frame even when it enregisters most of its elements; an

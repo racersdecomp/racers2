@@ -17,7 +17,7 @@ bss_gap (ours minus original, bytes), forms, unsure; a key is absent where it wa
 from before the file existed: the notes repo's history of exe_score / layout / checks.json, and the tag counts of the last
 pushed ship of each day (git grep); rows written by a ship are kept.
 Temp files go under <build>/progress_extra_tmp. tools/postship.py runs this after the other progress_*.py scripts.
-The plan steps (ENDGAME) and the cause wording (CAUSES) are hand-maintained here from notes/endgame_plan.md.
+The plan steps (ENDGAME) and the cause wording (CAUSES) are hand-maintained here.
 """
 import datetime
 import glob

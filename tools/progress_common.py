@@ -2,7 +2,7 @@
 
 THE FUNCTION SET ("game functions"): every row of ghidra_out3/functions.csv (ghidra_out2 if out3 is absent; the two
 differ only in import-thunk names) with address in 0x401000 .. 0x519e90 (exclusive), thunk == false, size > 0, and
-no row in notes/library_functions.csv (any match kind). Everything on the dashboard that counts or sizes "game
+no row (any match kind). Everything on the dashboard that counts or sizes "game
 functions" uses exactly this set. A split tail is not a row of its own: when Ghidra cut one function in several
 contiguous rows and tools/orig_sizes.csv gives the first row the sum of their sizes (the extent reccmp compares), the
 later rows are folded into the first (fold_split_tails); the byte total does not change.

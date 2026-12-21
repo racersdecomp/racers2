@@ -3,7 +3,7 @@
 
   REMAT-OURS  ours emits `lea r,[base+K]` more often than the original (ours rematerialises the address at each use,
               the original holds it in one register piece across blocks: 0x4ce7a0 line 274-284). Rule ADDR-REMAT
-              (notes/state_of_the_art.md): the address is a split piece of a pointer local (or a CSE temp) whose piece
+: the address is a split piece of a pointer local (or a CSE temp) whose piece
               LOST the colour race; raise its priority / lower the competitor's (N_b of blocks only one of them
               references: a named one-use local in a block adds 1 to its N_b).
   REMAT-ORIG  the original emits it more often (the original's piece has no register, or no cross-block temp).

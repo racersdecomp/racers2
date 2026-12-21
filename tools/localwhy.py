@@ -7,7 +7,7 @@ every address given must be in it). Needs the original exe (LR2_SHARED/iso/insta
 the eax/ecx/edx cursor in the original before the first event), POST-PASS, UNMAPPED.
 
 Classify a scratch-register (eax/ecx/edx) difference of a held function against the LOCAL pass of c2
-(notes/vc6_register_allocation.md Q1 (a), F2): per-function round-robin cursor over {eax, ecx, edx}, hinted and
+(Q1 (a), F2): per-function round-robin cursor over {eax, ecx, edx}, hinted and
 precoloured picks do not move it, busy / conflicting registers skipped.
 
 How:

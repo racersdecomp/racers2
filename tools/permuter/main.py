@@ -1,5 +1,5 @@
 """LR2 permuter: search meaning-preserving source rewrites of one function until its compiled bytes
-match the original exe (reccmp 100%). See notes/permuter.md. Use through tools/perm.sh.
+match the original exe (reccmp 100%). See. Use through tools/perm.sh.
 
   list [--min 0.9] [--max-size N] [--equiv] [--top N]   candidate targets
   run ADDR [--budget N] [--time S] [--jobs N] [...]     search one function (resumable)

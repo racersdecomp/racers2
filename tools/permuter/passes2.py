@@ -1,4 +1,4 @@
-"""Passes added by perm2: idioms taken from notes/match_cookbook.md.
+"""Passes added by perm2: idioms taken.
 
   temps       hoist_multi (one temp for a member load repeated over several statements), unhoist
               (remove such a temp / a reference temp), ref_temp (`T& r = p->m;`)

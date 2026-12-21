@@ -50,7 +50,7 @@ confirms:
   WINDOW-SPLIT    the moved instructions straddle the cut of a full (81-entry) scheduler window of ours: the
                   original's cut falls elsewhere (an entry more / fewer earlier in the block). vc6_scheduling.md 8.
   X87-ORDER       the only dependences of ours that the original's order breaks are x87 stack edges: the x87
-                  evaluation order differs upstream of the scheduler (operand order / fxch; notes/workers/cx10.md).
+                  evaluation order differs upstream of the scheduler (operand order / fxch).
   EDGE-ORIG       (tie5) last resort: ONE added dependence between ANY two of our nodes (any kinds, latency 0..5; then
                   pairs) reproduces the original's order; every single edge that does is listed. It is a symptom, not
                   always a real edge: on 0x408bf0 / 0x500580 the cause was a missing fp-pseudo entry (a named float
@@ -868,7 +868,7 @@ ALTS = []        # dep_search_any: every single added edge (from, to, latency) t
 
 def dep_any_text(w, res):
     """The report for a dep_search_any result: the edge, the kinds of its two ends, and what kind of dependence could
-    carry it (the source reading stays with the reader: notes/vc6_scheduling.md, tie5 section)."""
+    carry it (the source reading stays with the reader: tie5 section)."""
     nodes = w['nodes']
     drops, adds = res
     fpos = {p: k for k, p in enumerate(w['picks'])}

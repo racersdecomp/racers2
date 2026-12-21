@@ -4,7 +4,7 @@
 
 HEADLINE  "game functions at 100%": the dashboard / ship ledger figure (tools/ship.py prints it after a land, from
           notes/progress/summary.json functions_matched). The game-function set of tools/progress_common.py (Ghidra
-          rows 0x401000-0x519e90, no thunks, not in notes/library_functions.csv), identical = reccmp matching 1.0 and
+          rows 0x401000-0x519e90, no thunks, not), identical = reccmp matching 1.0 and
           not `effective`, plus the paired byte-identical atexit thunks (staticpairs_thunks.txt next to the JSON).
 Other bases printed for reference:
   reccmp exact   every type-1 entry with source at 1.0, not effective (library, $CRT initialisers and CRT rows

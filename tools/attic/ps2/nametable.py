@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""nametable.py - the PC <-> PS2 NAME PAIRING TABLE for the naming pass (worker names1, notes/naming_pass.md).
+"""nametable.py - the PC <-> PS2 NAME PAIRING TABLE for the naming pass (worker names1).
 
 usage: python tools/ps2/nametable.py [--build build] [--out DIR] [--sdk]
   --out   where the table goes (default <LR2_PS2_EXTRACT>/names1, OUTSIDE the repository: a full

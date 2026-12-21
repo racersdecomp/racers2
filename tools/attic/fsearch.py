@@ -1044,7 +1044,7 @@ def gen_L6(fn, types):
 
 
 # ================================================================ float residency levers F1-F6 (tools18)
-# tie5 (notes/workers/tie5.md): only NAMED float / double variables are kept on the x87 stack; expression temporaries
+# tie5: only NAMED float / double variables are kept on the x87 stack; expression temporaries
 # never are, and a named float adds an fp-pseudo scheduler entry. So naming / un-naming a float sub-expression changes
 # residency, fxch, fst vs fstp and the order of the x87 chain. Every generator here keeps the semantics: a `float` local
 # is only introduced for an expression whose operands are both KNOWN float (declarations in the function, `f` literals,
@@ -2795,7 +2795,7 @@ def selftest(a):
         fn = Fn(t, ad)
         vs = generate(fn, types, [L])[L]
         check('control 0x%x (%s) regenerates the b258 fix' % (ad, L), has(vs, *subs))
-    # controls on the current tree: the float levers regenerate tie5's five measured wins (notes/workers/tie5.md s8)
+    # controls on the current tree: the float levers regenerate tie5's five measured wins 
     tie5 = [(0x408bf0, 'F1', [r'float (fs_f\d+) = span \* 0\.7f; sGmBricksDesc bricks\(.*?second, \1 \+ p_a,']),
             (0x500580, 'F1', [r'float (fs_f\d+) = \(1\.0f / \(float\) m_desc\.m_numPoints\) \* \(float\) \(i \+ 1\); '
                               r'float step = \(\1 - prevT\) / \(float\) \(m_grid - 1\);']),

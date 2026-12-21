@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """c2replay_blk.py - show the back end's instruction/block order of one function at the tail-duplication pass
-(c2.dll FUN_1073663c) of a saved c2replay set, and which `jmp L` that pass MOVES or COPIES (notes/workers/deep5-c.md).
+(c2.dll FUN_1073663c) of a saved c2replay set, and which `jmp L` that pass MOVES or COPIES.
 
   python tools/c2replay_blk.py layout DIR --fn NAME|0xADDR [--loop 1|2] [--raw]
   python tools/c2replay_blk.py probe FILE.cpp [--fn NAME] [--loop 1|2]   capture a probe source, then layout

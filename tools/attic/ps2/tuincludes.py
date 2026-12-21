@@ -2,7 +2,7 @@
 
   python tools/ps2/tuincludes.py                    # summary table, every mapped unit
   python tools/ps2/tuincludes.py hudgraphics.cpp    # one of our units in detail (evidence per header)
-  python tools/ps2/tuincludes.py --md FILE          # write the per-unit report (notes/tu_includes.md)
+  python tools/ps2/tuincludes.py --md FILE          # write the per-unit report
   python tools/ps2/tuincludes.py --dwarf            # the two full-visibility units (DWARF type sets)
 
 WHY: rule G10 ties are decided by the number of symbols a unit has seen before a function, and that depends on which
@@ -24,7 +24,7 @@ EVIDENCE (PS2 build, Metrowerks; derived names only, nothing from the disc is wr
         not proof of absence (the original may have included a header it never used).
 
 OUR SIDE: transitive closure of `#include "x.h"` over src/ (in preprocessing order, first appearance), each of our
-classes mapped to the header(s) that DEFINE it, PS2 class -> our class from notes/ps2_names.md table (a) (plus equal
+classes mapped to the header(s) that DEFINE it, PS2 class -> our class table (a) (plus equal
 names), PS2 file -> our unit from table (b).
 """
 import argparse, collections, json, os, re, sys

@@ -4,7 +4,7 @@
   python tools/ivorder.py 0xADDR [0xADDR ...]
   python tools/ivorder.py --tally notes/residue_tally.tsv [--min 0.9] [--classes scheduling]
 
-Rule IVP (notes/matching_rules.md): before list scheduling, c2 orders the preheader as follows.
+Rule IVP: before list scheduling, c2 orders the preheader as follows.
   * Defs of source-level locals assigned before the loop (pointer walkers `p = base; ... p++`, index bases
     `T* p = base; ... p[i]`, counters `i = 0`) sit at their source position.
   * Address IVs that strength reduction creates from `base[i]` / `m_arr[i].f` are appended at the END of the preheader.

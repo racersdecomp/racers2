@@ -14,7 +14,7 @@ unpacked (zip with Python, exe/cab with 7-Zip) and hashed.
   python tools/fetch_toolchain.py --parts msvc600,msvc600-sp5   only some top-level parts
   python tools/fetch_toolchain.py --dest DIR       install somewhere else (testing)
 
-Sources (see README "Building" and notes/workers/fetch1.md):
+Sources (see README "Building"):
   msvc600/            github isledecomp/MSVC600-8168 @ 93d5bbe2582aa5b78a3a8dddd9498530fdd74061 (zip)
   dx8sdk/             github edgeforce/directx8 @ e6fa10f5f92bf523c15fdb068206ce25c8d2121d (zip)
   vs6sp6/cabs/os/system/msvcrt.dll  only that file, from archive.org item visual.-studio.v-6.0.-sp-6.-enterprise

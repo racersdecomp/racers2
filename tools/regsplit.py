@@ -26,7 +26,7 @@ usage:
         # in the priority pass (benefit += 2^depth; c2force action C on REFD/REFU), all integer rounds or R0-R1. Tests
         # "would this web / piece keep a register if that use counted" (G14: compare with int 0 and store to [reg]
         # cost 0, FUN_10725751). Pieces cut away at a split with only cost-0 uses are never inserted, so they cannot
-        # be forced in the round after the split: force the round that splits them (notes/research/const_cost_recipe.md).
+        # be forced in the round after the split: force the round that splits them.
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --kret '794:1:0[@4-5][/pcg]' [--kret ...]
         # op73 COST-FUNCTION RETURN FORCE: FUN_10725751 (per-use constant cost) RETURNS 1 for every call on an
         # instruction of source line 794 with constant 0, at the chosen consumer sites: p = priority pass REFD/REFU
@@ -56,7 +56,7 @@ written. It joins three logs that regprio --pieces / regwhatif keep apart:
   - the split record (regprio: starving commit, single scan / batched regions, cut markers, new pieces);
   - every counted reference of every range with its block and SOURCE LINE (regwhatif's REFD / REFU), so a block
     number, a cut and a piece can be read as lines of the function;
-  - new here: split trigger C (FUN_10752624, notes/vc6_register_allocation.md "spl1 additions"): FOLD (the range's
+  - new here: split trigger C (FUN_10752624): FOLD (the range's
     one definition is re-executed at every use; the range is deleted) and C-DEFER (its priority drops to one below
     the lowest operand range, so it is popped after them); and the batched mode's per-block free set
     (FUN_107216f1: registers & block +0x4c) with the region joins.

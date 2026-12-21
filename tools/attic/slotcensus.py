@@ -10,7 +10,7 @@ usage (from a worktree, after tools/cmp.sh - the solver reads our final code fro
    Resumable: finished functions are skipped; stops starting new ones after --budget seconds (default 430).
 3. summary OUTDIR/cens2.tsv: EQUAL (already at the original offsets: the difference FOLLOWS the code), SOLVED (all
    votes and cnt-bad 0), PARTIAL (all votes, cnt-bad lower), VOTES (votes only: another packing), NONE.
-Rules for reading the answers: notes/vc6_layout.md section G (FR-13 .. FR-15).
+Rules for reading the answers: (FR-13.. FR-15).
 """
 import collections
 import glob

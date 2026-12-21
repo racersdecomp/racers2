@@ -2,7 +2,7 @@
 """firstdiff.py 0xADDR [--all] [--json] [--no-ties] [--ties] [--max N]
 
 For ONE function: where does our code first diverge from the original, and WHY (what kind of divergence)?
-Meant for the TOP-DOWN ORDER of notes/big_brief.md: tells a worker whether the first difference is a root cause
+Meant for the TOP-DOWN ORDER of: tells a worker whether the first difference is a root cause
 (prefix-causal: operand-order tie, scheduling, block structure) or a likely knock-on (whole-function: registers,
 stack slots, frame, inlining budget).
 

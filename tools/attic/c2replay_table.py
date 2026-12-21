@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""c2replay_table.py - the mutation table of notes/c2replay.md: every mutation kind of tools/c2replay_mut.py on a list
+"""c2replay_table.py - the mutation table of: every mutation kind of tools/c2replay_mut.py on a list
 of functions, one line per run and a summary per (function, kind).
 
   python tools/c2replay_table.py OUT.tsv [UNIT:0xADDR ...]      (default list = FUNCS below)
@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 import c2replay as C  # noqa: E402
 import c2replay_mut as M  # noqa: E402
 
-# rule G10's examples (notes/vc6_g10.md) and register-only rows of notes/regwhatif_table.md
+# rule G10's examples and the register-only rows of the what-if table
 FUNCS = ['minifig.cpp:0x450e70', 'mech.cpp:0x446790', 'gmworld.cpp:0x49ae80', 'hudgraphics.cpp:0x434ed0',
          'hudgraphics.cpp:0x4360d0', 'gameflow.cpp:0x428650', 'controller.cpp:0x4b85a0', 'objectlist.cpp:0x4a3840',
          'textparse.cpp:0x45de20', 'display.cpp:0x4ab820']

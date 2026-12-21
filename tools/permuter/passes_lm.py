@@ -3,7 +3,7 @@
 Each pass is `fn(ctx) -> new token list | None` like the permuter passes (ctx = passes.Ctx over the function body);
 they are NOT registered in passes.PASSES (perm.sh campaigns keep their pass set). lastmile.py sets three extra
 attributes on the ctx: ret_type (text or None), param_types ({name: type text}), gtypes ({global: pointer type text}).
-Rule ids are those of notes/matching_rules.md.
+Rule ids are those of.
 
 | pass | rule | rewrite |
 | lm_step_perm     | LS4  | permute independent increments in a for-step list or a run of `x++;` statements |

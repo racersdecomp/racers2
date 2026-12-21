@@ -6,7 +6,7 @@
 Reads reccmp's aligned diff. Skips orig/recomp pairs that differ only in numbers (address / literal-pool noise).
 The first remaining pair is a "scratch swap" when both sides have the same instruction count and become identical
 once eax/ecx/edx (and their 16/8-bit parts) are replaced by one placeholder. Prints address, score, the orig address
-of that pair and the orig->ours register mapping, so the F7 walk-back (notes/vc6_register_allocation.md, xr43) can
+of that pair and the orig->ours register mapping, so the F7 walk-back (xr43) can
 start from it with tools/reglog.py. SCRATCH-ORDER = the first block has the same multiset under the mapping
 (order differs); SCRATCH-MIXED = some aligned pair of the first block is a scratch swap, the block also has other
 changes. Effective matches (reccmp 'effective', shown as 100.00%*) are skipped. --all also prints the first-residue kind of every other function.
