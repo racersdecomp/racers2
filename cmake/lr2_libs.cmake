@@ -259,8 +259,20 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
     endif()
     set_property(TARGET ${target} PROPERTY SOURCES ${srcs})
   endif()
-  set_source_files_properties(${strm_sources} PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
-  set_source_files_properties(${strm_after_app} PROPERTIES COMPILE_OPTIONS "/GX;/Gy;/LR2_CL=msvc600")
-  set_source_files_properties("${strm}/wxutil.cpp" PROPERTIES COMPILE_DEFINITIONS "_WIN32_DCOM")
+  # Precompiled header, as in Microsoft's project (baseclasses.dsp: /Yc"streams.h" on dllentry.cpp, /Yu"streams.h" on the
+  # rest, _WIN32_DCOM for all). It decides where the header inlines land: behind the unit's own functions, as in the
+  # original (0x49c040, 0x49d060, 0x49e340, 0x4a1930, 0x4a1ea0; notes/layout_rules.md C10). /Yd: full debug information
+  # in each object, so the header's own object (not in the original) need not be linked.
+  set(pch "${bin_dir}/strmbase_edited/streams.pch")
+  separate_arguments(pch_flags WINDOWS_COMMAND "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELWITHDEBINFO}")
+  execute_process(COMMAND python "${root}/tools/sdkpatch.py" --pch "${dx8sdk_dir}/../msvc600" "${strm}/dllentry.cpp" streams.h
+    "${pch}" "-I${root}/src" "-I${dx8sdk_dir}/include" "-I${strm}" ${pch_flags} -MT /GX /Gy /D_WIN32_DCOM RESULT_VARIABLE rc)
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "tools/sdkpatch.py --pch failed")
+  endif()
+  file(TO_NATIVE_PATH "${pch}" pch_native)
+  set_source_files_properties(${strm_sources} ${strm_after_app} PROPERTIES
+    COMPILE_OPTIONS "/GX;/Gy;/D_WIN32_DCOM;/Yustreams.h;/Fp${pch_native};/Yd;/LR2_CL=msvc600"
+    OBJECT_DEPENDS "${pch}")
   # Include directories stay with the callers (src/ first, then the DX8 include and baseclasses, then Xiph).
 endfunction()

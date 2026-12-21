@@ -6,6 +6,9 @@ says, for one SDK file, which edits to apply and which functions to keep or drop
 recovered from the original exe's code.
 
 usage: python tools/sdkpatch.py <SDK source file> <output file>
+       python tools/sdkpatch.py --pch <VC6 directory> <creator source> <header> <output.pch> <cl options ...>
+         writes the precompiled header of the base classes (cmake/lr2_libs.cmake). Skipped while the .pch is newer than
+         every header next to the creator source and was made with the same command.
 
 Recipe fields (all optional; applied in this order):
   edits     [(old text, new text, expected number of occurrences)] - literal replacements (b220).
@@ -17,12 +20,11 @@ An anchor is text that occurs exactly once in the file, inside the first line of
 definition runs from that line (plus the return-type lines directly above it) to the brace that closes its body
 and the rest of that line.
 
-Why trimmed copies: the original's ctlutil.obj, wxlist.obj and mtype.obj contain only the members the game links
-(the rest dropped out at /OPT:REF), and the linker's choice of which copy of an identical (/OPT:ICF-folded) body to
-keep moves when the set of COMDATs in the link changes (tools/foldsyms.py). Compiling exactly the member set that
-the former src/ reproductions had keeps every fold, and so the layout, as it was (sdk1, 2026-11-28).
+ctlutil.cpp, wxlist.cpp and mtype.cpp have no recipe: they are compiled whole, as in Microsoft's library. Their unused
+members drop out at /OPT:REF but still take part in LINK's choice of fold survivors (notes/layout_rules.md section 12).
 """
 import os
+import subprocess
 import sys
 
 RECIPES = {
@@ -32,55 +34,6 @@ RECIPES = {
             # same form CBaseFilter::JoinFilterGraph uses; the 8.0 SDK has a bare delete[] in both destructors.
             ('\n    delete[] m_pName;\n',
              '\n    if (m_pName) {\n        delete[] m_pName;\n        m_pName = NULL;\n    }\n', 2),
-        ],
-    },
-    # ctlutil.obj 0x4a0c50 - 0x4a1c90: CBaseDispatch, CMediaPosition, CPosPassThru, CRendererPosPassThru. The file is
-    # cut where CSourceSeeking starts (CSourceSeeking, CSourcePosition, CBasicAudio, CBaseVideoWindow, CBaseBasicVideo,
-    # CDispParams, CDeferredCommand, CCmdQueue are not in the game). CMediaControl / CMediaEvent (before the cut) are
-    # compiled and dropped at /OPT:REF (the unit is built with /Gy, cmake/lr2_libs.cmake).
-    'ctlutil.cpp': {
-        'cut_from': '\n// -- CSourceSeeking implementation ------------\n',
-        'drop': [
-            'CRendererPosPassThru::RegisterMediaTime(LONGLONG StartTime',   # the overload is not in the game
-        ],
-    },
-    # wxlist.obj 0x4a1ca0 - 0x4a1ea0 (CNodeCache::~CNodeCache, inline in wxlist.h, is emitted for the ~CBaseList
-    # unwind handler). GetHeadPositionI is folded (/OPT:ICF) into sIdPair::GetKey at 0x5078b0.
-    'wxlist.cpp': {
-        'preamble_until': 'CBaseList::CBaseList(TCHAR *pName,',
-        'keep': [
-            'CBaseList::CBaseList(TCHAR *pName) :',
-            'CBaseList::~CBaseList()',
-            'void CBaseList::RemoveAll()',
-            'POSITION CBaseList::GetHeadPositionI() const',
-            'void *CBaseList::GetNextI(POSITION& rp) const',
-            'void *CBaseList::GetI(POSITION p) const',
-            'POSITION CBaseList::FindI( void * pObj) const',
-            'POSITION CBaseList::AddTailI(void *pObject)',
-            'BOOL CBaseList::AddTail(CBaseList *pList)',
-            # lay22: referenced only from wxutil code that /OPT:REF drops; compiled so that nothing in the link is
-            # unresolved (no stubs object). They drop out again, as from the original's full wxlist.obj.
-            'void *CBaseList::RemoveHeadI()',
-            'void *CBaseList::RemoveI(POSITION pos)',
-        ],
-    },
-    # mtype.obj 0x4a1ec0 - 0x4a2100.
-    'mtype.cpp': {
-        'preamble_until': 'CMediaType::~CMediaType()',
-        'keep': [
-            'CMediaType::~CMediaType()',
-            'CMediaType::CMediaType()',
-            'CMediaType::operator=(const AM_MEDIA_TYPE& rt)',
-            'CMediaType::operator=(const CMediaType& rt)',
-            'void CMediaType::InitMediaType()',
-            'CMediaType::IsPartiallySpecified(void) const',
-            'CMediaType::MatchesPartial(const CMediaType* ppartial) const',
-            'void WINAPI DeleteMediaType(AM_MEDIA_TYPE *pmt)',
-            'void WINAPI CopyMediaType(AM_MEDIA_TYPE *pmtTarget, const AM_MEDIA_TYPE *pmtSource)',
-            'void WINAPI FreeMediaType(AM_MEDIA_TYPE& mt)',
-            # lay22: referenced only from amfilter code that /OPT:REF drops; compiled so nothing is unresolved.
-            'CMediaType::CMediaType(const AM_MEDIA_TYPE& rt)',
-            'AM_MEDIA_TYPE * WINAPI CreateMediaType(AM_MEDIA_TYPE const *pSrc)',
         ],
     },
 }
@@ -166,7 +119,31 @@ def apply(name, text):
     return text
 
 
+def make_pch(argv):
+    vc, src, header, out = [os.path.abspath(p) if i != 2 else p for i, p in enumerate(argv[:4])]
+    # /Yd (complete debug information in every user object) is ignored when it comes before /Yc
+    cmd = [os.path.join(vc, 'VC98', 'Bin', 'CL.EXE'), '/nologo', '/TP', '-c'] + argv[4:] + [
+        '/Yc' + header, '/Yd', '/Fp' + out, '/Fo' + out + '.obj', src]
+    stamp = out + '.cmd'
+    folder = os.path.dirname(src)
+    newest = max(os.path.getmtime(os.path.join(folder, f)) for f in os.listdir(folder) if f.lower().endswith('.h'))
+    if os.path.exists(out) and os.path.exists(stamp) and open(stamp).read() == '\n'.join(cmd) and os.path.getmtime(out) > newest:
+        return
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    for f in (out, out + '.obj', stamp):   # cl keeps part of an existing .pch
+        if os.path.exists(f):
+            os.remove(f)
+    env = dict(os.environ)
+    env['PATH'] = os.pathsep.join([os.path.join(vc, 'VC98', 'Bin'), os.path.join(vc, 'Common', 'MSDev98', 'Bin'), env.get('PATH', '')])
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=os.path.dirname(out))
+    if r.returncode:
+        fail('precompiled header failed:\n' + r.stdout + r.stderr)
+    open(stamp, 'w').write('\n'.join(cmd))
+
+
 def main():
+    if len(sys.argv) > 5 and sys.argv[1] == '--pch':
+        return make_pch(sys.argv[2:])
     if len(sys.argv) != 3:
         fail('usage: sdkpatch.py <SDK source file> <output file>')
     src, out = sys.argv[1], sys.argv[2]
