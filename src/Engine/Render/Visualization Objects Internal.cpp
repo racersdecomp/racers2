@@ -470,7 +470,8 @@ void vzTrianglePack::Reset(int p_count, unsigned short* p_data, int p_stride)
 // FUNCTION: LEGORACERS2 0x502a20
 void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
-	if (m_Count + p_count <= m_pBuffer->m_maxIndices / 3) {
+	int maxTriangles = m_pBuffer->m_maxIndices / 3;
+	if (m_Count + p_count <= maxTriangles) {
 		if (m_pBuffer->Open(0, (m_Count + p_count) * 3, 1) == 1) {
 			m_pBuffer->StackTriangles((unsigned short*) m_pData, m_Count, p_a, m_Stride, p_flip);
 			m_pBuffer->Close(1, 1);
