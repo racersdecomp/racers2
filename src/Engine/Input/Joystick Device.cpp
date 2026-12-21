@@ -966,7 +966,7 @@ int cJoystick::IsButtonDown(unsigned int p_button)
 	return m_State.rgbButtons[p_button] != 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4ee050
+// FUNCTION: LEGORACERS2 0x4ee050 FOLDED
 float cJoystick::GetButton(int p_button)
 {
 	return IsButtonDown(p_button) == 1 ? 1.0f : 0.0f;
