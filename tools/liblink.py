@@ -17,7 +17,7 @@ references are NOT linked, exactly as for any library.
 
 The link runs on a private copy of LINK.EXE that uses a 2001-era MSVCRT (tools/oldlink.py, made in <build>/oldlink):
 LINK orders folded functions and import slots with that DLL's qsort, and today's Windows sorts differently.
-LR2_OLDLINK=0 uses the normal linker; so does a toolchain without the old DLL (with a message).
+LR2_OLDLINK=0 uses the normal linker (experiments only). A toolchain without the old DLL fails the link: run tools/fetch_toolchain.py.
 
 After a successful link the map's "<lib>:" prefixes of these libraries are removed (LIBCMT:x.obj etc. stay), so the
 tools that read LEGORacers2.map keep seeing game objects by their object names; the unedited map is kept as

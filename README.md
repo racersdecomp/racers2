@@ -40,7 +40,7 @@ You need your own copy of the game (the repo contains no game data), Python 3, 7
 1. Install LEGO Racers 2 (or unpack the disc as under "Getting started") so that `iso/install/LEGO Racers 2.exe`
    exists in your checkout.
 2. `python tools/fetch_toolchain.py` downloads the compilers and SDKs from their original public sources
-   (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`;
+   (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`; It also installs `vs6sp6/cabs/os/system/msvcrt.dll` (just that file, from the VS6 SP6 package on archive.org): the 2001-era msvcrt that `tools/oldlink.py` runs LINK on (its qsort decides ICF survivors and import order). Without it the link fails with a message; `LR2_OLDLINK=0` opts out for experiments (the exe will not match).
    if anything fails to verify it installs nothing. The Processor Pack is not needed: the two libogg objects it
    compiles are committed (`third_party/xiph/ogg/prebuilt/`); `--all` also installs it (from archive.org and a
    Wayback capture of Microsoft's download) for rebuilding them with `-DLR2_LIBOGG_FROM_SOURCE=ON`.
