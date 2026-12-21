@@ -130,7 +130,7 @@ public:
 	sMaterial* FindMaterial(int p_id);
 	sMaterial* AddMaterial(int p_id);
 	int ConstructMainMaterial(cRenderGroup* p_group, int p_nvidia); // UNSURE-NAME
-	int ConstructFallbackMaterial(cRenderGroup* p_group, int p_nvidia);  // UNSURE-NAME
+	int ConstructDualPassMaterial(cRenderGroup* p_group, int p_nvidia);  // UNSURE-NAME
 	void AddRenderStates(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
 	int ValidateNewMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag); // rolls back on failure
 	void AliasMaterial(int p_id, int p_other); // makes mask p_id use p_other's material

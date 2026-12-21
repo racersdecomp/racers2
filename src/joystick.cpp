@@ -122,6 +122,7 @@ static DWORD s_effectAxes[2] = {0, 4};
 		dst = fist_i;                                                                                                  \
 	}
 
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4ec820
 LPCDIEFFECT FillConstantDescription(int p_numAxes, float p_x, float p_y)
 {
@@ -178,6 +179,7 @@ LPCDIEFFECT FillConstantDescription(int p_numAxes, float p_x, float p_y)
 	return (LPCDIEFFECT) s_eff;
 }
 
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4eca50
 LPCDIEFFECT FillSpringForceDescription(int p_numAxes, float p_coefficient)
 {
@@ -218,6 +220,7 @@ LPCDIEFFECT FillSpringForceDescription(int p_numAxes, float p_coefficient)
 	return (LPCDIEFFECT) s_eff;
 }
 
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4ecbe0
 LPCDIEFFECT FillFrictionForceDescription(int p_numAxes, float p_coefficient)
 {
@@ -258,6 +261,7 @@ LPCDIEFFECT FillFrictionForceDescription(int p_numAxes, float p_coefficient)
 	return (LPCDIEFFECT) s_eff;
 }
 
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4ecd70
 LPCDIEFFECT FillKnockDescription(int p_numAxes, float p_x, float p_y)
 {
@@ -322,6 +326,7 @@ LPCDIEFFECT FillKnockDescription(int p_numAxes, float p_x, float p_y)
 	return (LPCDIEFFECT) s_eff;
 }
 
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4ed030
 LPCDIEFFECT FillSineDescription(int p_numAxes, float p_frequency, float p_magnitude)
 {
@@ -373,6 +378,7 @@ LPCDIEFFECT FillSineDescription(int p_numAxes, float p_frequency, float p_magnit
 	return (LPCDIEFFECT) s_eff;
 }
 
+// UNSURE-NAME (NAME-FIT)
 // FUNCTION: LEGORACERS2 0x4ed250
 LPCDIEFFECT FillTremorDescription(int p_numAxes, float p_frequency, float p_magnitude, float p_duration)
 {

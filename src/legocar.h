@@ -16,8 +16,9 @@ class cPhysicsCollInfo;
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
-// The handling values a car description points at (12 bytes on PS2). NAME-FIT: CreateALegoCar's other four statics fix its
+// The handling values a car description points at (12 bytes on PS2). CreateALegoCar's other four statics fix its
 // signature, and with it the type cannot be Vector; the real type name is unknown, this one keys into the right place (op312).
+// UNSURE-NAME (NAME-FIT)
 // SIZE 0xc
 struct sHandlingValues {
 	sHandlingValues(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
