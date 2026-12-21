@@ -456,6 +456,26 @@ void cWeaponsManager::DeActivateAllWeapons()
 
 // The band's layer list constructor (0x479490) is called out of line here: the accessor calls below use up its inline share.
 
+// STAND-IN, size fitted: PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (160 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand(); rand(); rand(); rand();
+	fill++;
+
+	for (int i = 0; i < m_PairCount; i++) {
+		if (m_Pairs[i].m_pItem == p_weapon) {
+			m_PairCount--;
+			m_Pairs[i] = m_Pairs[m_PairCount];
+			return;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x490830
 void cWeaponPickupBandRenderer::Initialise()
 {
@@ -545,26 +565,6 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_ShellTextureId = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", tMapTypeBase, -1, 1, 1);
 	cRenderer::Instance()->MakeSphere(m_pShellGroup, m_ShellMaterialId, m_ShellTextureId, (((cRenderer::Instance()->DetailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
-}
-
-// STAND-IN, size fitted: PS2 cWeaponsManager::RemoveWeaponFromActiveList is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (160 bytes, 12 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cWeaponsManager::RemoveWeaponFromActiveList(cLegoWeapon* p_weapon)
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand(); rand(); rand(); rand();
-	fill++;
-
-	for (int i = 0; i < m_PairCount; i++) {
-		if (m_Pairs[i].m_pItem == p_weapon) {
-			m_PairCount--;
-			m_Pairs[i] = m_Pairs[m_PairCount];
-			return;
-		}
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x490dc0

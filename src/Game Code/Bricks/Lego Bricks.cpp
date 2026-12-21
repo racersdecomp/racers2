@@ -174,14 +174,6 @@ void cLegoBrickObject::TurnMD2IntoALegoBrickObject(char*)
 	ForceGameObjectLinking();
 }
 
-// STAND-IN, size fitted: PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
-void cLegoBrickObject::TagBrick()
-{
-	m_State |= 0x20;
-}
-
 // FUNCTION: LEGORACERS2 0x403d50
 void cLegoBrickObject::Deactivate()
 {
@@ -189,6 +181,14 @@ void cLegoBrickObject::Deactivate()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	DeselectBrick();
+}
+
+// STAND-IN, size fitted: PS2 cLegoBrickObject::TagBrick is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (16 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction.
+void cLegoBrickObject::TagBrick()
+{
+	m_State |= 0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x403da0

@@ -81,13 +81,14 @@ void cObjectChecker::BackupObject(void* p_object, int p_size)
 }
 
 // STAND-IN, size fitted: PS2 cObjectChecker::GetBackup is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (48 bytes, 7 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// Its section (48 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,
 // not evidence (layout rules section 12). Only the name and parameters are PS2's.
 void* cObjectChecker::GetBackup(void* p_object)
 {
+	volatile int fill;
+
 	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking(); ForceGameObjectLinking(); ForceGameObjectLinking();
-	ForceGameObjectLinking();
+	fill++; fill++;
 
 	return 0;
 }

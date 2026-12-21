@@ -242,27 +242,6 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 	m_pMesh->pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 }
 
-// STAND-IN, size fitted: PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Its section (128 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
-void cOcclusionDeterminer::CalculateStatistics()
-{
-	volatile int fill;
-
-	rand(); rand(); rand(); rand(); rand(); rand();
-	rand(); rand(); rand();
-	fill++; fill++;
-
-	int visible = 0;
-	for (int i = 0; i < m_VisSize; i++) {
-		if (m_pVisData[i]) {
-			visible++;
-		}
-	}
-
-	m_Hidden = visible == 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4d34d0
 cOcclusionDeterminer::~cOcclusionDeterminer()
 {
@@ -283,6 +262,27 @@ cOcclusionDeterminer::~cOcclusionDeterminer()
 		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(m_pInvisible); }
 	}
 	cOcclusionDeterminer::pOcclusionDeter = 0;
+}
+
+// STAND-IN, size fitted: PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Its section (128 bytes, 9 relocations) and its place decide which copy of a folded function survives; both are fitted,
+// not evidence (layout rules section 12). The name and parameters are PS2's, the body is a reconstruction behind filler.
+void cOcclusionDeterminer::CalculateStatistics()
+{
+	volatile int fill;
+
+	rand(); rand(); rand(); rand(); rand(); rand();
+	rand(); rand(); rand();
+	fill++; fill++;
+
+	int visible = 0;
+	for (int i = 0; i < m_VisSize; i++) {
+		if (m_pVisData[i]) {
+			visible++;
+		}
+	}
+
+	m_Hidden = visible == 0;
 }
 
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.

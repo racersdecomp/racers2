@@ -58,14 +58,10 @@ public:
 		// match-only DEAD-DEBUG-PAD: SIZE-FITTED, not evidence. The bytes only fix the helper's inline size: 0x43f9b0 (193..209 IL)
 		// and 0x44f250 (202..227) both call it at the first SetForcedMaterial and expand it at the second.
 		if (0) {
-			if (MaterialIndex != -1) {
-				MyPrintf("%s: material %d\n", Name.Name, MaterialIndex);
-			}
-			if (TextureBlend.Effect != -1) {
-				MyPrintf("%s: blend %d texture %d coord %d tiling %d\n", Name.Name, TextureBlend.Effect,
-					TextureBlend.TextureIndex, TextureBlend.CoordIndex, TextureBlend.TilingInfo);
-			}
-			MyPrintf("%s: flags %x, fade %f\n", Name.Name, Flags, Fade);
+			MyPrintf("%s: material %d, flags %x, fade %f, near %f, far %f, scale %f, distance %f\n", Name.Name, MaterialIndex, Flags,
+				Fade, Near, Far, FadeScalar, Dist);
+			MyPrintf("%s: blend %d texture %d coord %d tiling %d\n", Name.Name, TextureBlend.Effect, TextureBlend.TextureIndex,
+				TextureBlend.CoordIndex, TextureBlend.TilingInfo);
 		}
 	}
 	void SetForcedMaterial(short p_index) { MaterialIndex = p_index; UpdateMaterialFlag(); } // beside SetForcedTexture. UNSURE-NAME

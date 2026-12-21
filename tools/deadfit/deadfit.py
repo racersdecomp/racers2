@@ -15,6 +15,7 @@ ICF fold group keep the original's survivor (op317, op318; DF-13 ff.; model of t
   deadfit.py place apply|clean     put the stand-in bodies (bodies/*.txt, place.json) into src/ or take them out
 
   land.py FIT.tsv [--dry]          write a fit into src/ (the stand-ins of the last landing must be out first)
+  reland.py FIT.tsv                bring the landed stand-ins to another fit, touching only those that differ (keeps slot order)
   popcmp.py POP.pkl SOLUTION       the population a fit predicts against the built objects
   remodel.py POP.pkl SOL OUT.out NEWPOP.pkl         correct the model from the built link
 
