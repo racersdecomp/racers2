@@ -174,7 +174,7 @@ sCarBuilderEntry::sCarBuilderEntry()
 }
 
 // 0x467420
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x571480
 float g_maxCarModelSize = g_cbSubtitleX - 0.05f;
 
@@ -232,12 +232,12 @@ const Vector ThreeDCameraTargetOffset(0.0f, 2.0f, 0.0f);
 float CarBuilderAngleStep = g_pi * 0.2f;
 
 // 0x4676d0
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5714ac
 float g_displayTiltAngle = g_pi * 0.1f;
 
 // 0x467700
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5715f4
 float g_modelRotationSpeed = g_pi * 4.0f;
 

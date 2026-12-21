@@ -32,7 +32,7 @@ static inline void SetRigFade(cAnimMaster* p_display, float p_value, int p_slot)
 // GLOBAL: LEGORACERS2 0x5331b8
 extern const float g_rigFadeTime = 0.4f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x572b30
 float g_rigFadePerSecond = 1.0f / g_rigFadeTime;
 

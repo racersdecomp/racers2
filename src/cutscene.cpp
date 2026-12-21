@@ -62,7 +62,7 @@ cEventList* cEventList::m_pEventTable[64];
 
 // PS2 cEventList statics of Scripted Event List.cpp.
 // GLOBAL: LEGORACERS2 0x572f28
-char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
+char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's NoName
 
 // The explicitly zero-initialised statics: they follow the hashed .bss walk in declaration order (rule D10).
 // GLOBAL: LEGORACERS2 0x572f80

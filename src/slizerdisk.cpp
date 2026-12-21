@@ -67,7 +67,7 @@ sInitWeaponSlizer DefaultLWSlizerInit = sInitLegoWeapon(sInitGeneralMobile(sInit
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x576218
 float g_slizerSpinFreq = 1.0f / g_slizerSpinPeriod;
 
@@ -84,15 +84,15 @@ inline unsigned int PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_
 // GLOBAL: LEGORACERS2 0x576220
 unsigned int SLIZER_PARTICLE_COLOUR = PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x576358
 float g_slizerSpeedLoss = g_slizerMaxSpeed - g_slizerMinSpeed;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x57621c
 float g_slizerDecelPeriod = 0.8f * g_slizerLifeTime;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x576488
 float g_slizerDecelInv = 1.0f / g_slizerDecelPeriod;
 
@@ -269,7 +269,7 @@ struct sSlizerAngles {
 	float m_f[15];
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x57669c
 sSlizerAngles g_SpinAngles;
 

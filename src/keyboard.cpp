@@ -4,7 +4,7 @@
 
 #include "asmmem.h"
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6e455c
 HRESULT g_keyboardResult;
 

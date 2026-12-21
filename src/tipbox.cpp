@@ -45,6 +45,7 @@ const float c_tipHalf = 0.5f;
 // GLOBAL: LEGORACERS2 0x561170
 const float g_menuBoxTabDuration = c_tipHalf * 0.15f;
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56118c
 const float g_menuBoxOpenTime = c_tipHalf * 0.35f;
 
@@ -57,6 +58,7 @@ const float g_menuBoxMainStart = g_tipBoxOverallTime - g_menuBoxTabDuration;
 // GLOBAL: LEGORACERS2 0x5611a0
 const float g_menuBoxExpandTime = g_menuBoxMainStart - g_menuBoxOpenTime;
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5611b0
 const float MenuBoxGrowEndTime = g_menuBoxExpandTime - g_menuBoxOpenTime;
 

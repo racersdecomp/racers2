@@ -13,6 +13,7 @@
 // Sound file and DirectSound helpers (0x502cf0 - 0x5033c0, see oggutil.h). The unit starts with the
 // maths.h initialiser (0x502cf0 thunk, 0x502d00).
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6fc190
 WAVEFORMATEX g_aiffWaveFormat;
 

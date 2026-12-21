@@ -67,7 +67,7 @@ float g_arrowTimerRate = 1.0f / g_arrowSpeed;
 // GLOBAL: LEGORACERS2 0x530758
 const float g_unk0x530758 = 1.0f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56bc78
 float g_timerRate = 1.0f / g_unk0x530758;
 

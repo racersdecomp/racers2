@@ -75,7 +75,7 @@ const float g_unk0x5302a4 = 0.7f;
 // GLOBAL: LEGORACERS2 0x5302a8
 const float g_unk0x5302a8 = 0.7f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56123c
 float g_menuTitleYOffset = -(g_menuTitleGap * 0.5f + g_menuRowGap * 2.5f);
 
@@ -1229,6 +1229,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		at.m_Y = at.m_Y + 0.12f;
 		slider = (cSlider*) GetMenuItem(3);
 		if (slider != 0) {
+			// UNSURE-NAME (NAME-FIT)
 			static String24 modeNames[50];
 			cSecondaryManager* flow = gTheGameManager.pSecondaryManager;
 			int count = flow->m_NumAvailableScreenReses;

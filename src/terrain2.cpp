@@ -1121,6 +1121,7 @@ void InterpolateHMapHeights(unsigned short* p_out, const unsigned short* p_in, c
 	*p_out = (unsigned short) (sum / total);
 }
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x67b68c
 sTerrainEdgeFlags g_TerrainNoEdges;
 

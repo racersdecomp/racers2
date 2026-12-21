@@ -108,7 +108,7 @@ static const float AIProfiles[8][5] = {
 	{0.6f, 0.9f, 0.8f, 0.8f, 0.8f},
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56f7c8
 static float g_nearCarDistanceSq = k_unk0x5320ac * k_unk0x5320ac;
 

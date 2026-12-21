@@ -34,11 +34,11 @@ static const float k_unk0x534488 = 1.0f;
 // GLOBAL: LEGORACERS2 0x53448c
 static const float k_unk0x53448c = 3.0f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5781f0
 static float s_bobFrequency = 1.0f / k_unk0x534480;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5780d0
 static float s_spinFrequency = 1.0f / k_unk0x534488;
 
