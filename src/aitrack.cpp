@@ -880,7 +880,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 		sum += dir;
 	}
 
-	sum *= 0.2f;
+	sum /= 5.0f;
 	if (p_forward == 0) {
 		sum.x = -sum.x;
 		sum.z = -sum.z;

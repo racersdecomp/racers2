@@ -93,11 +93,14 @@ D3DMATRIX g_unk0x54ae30 = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 
 // GLOBAL: LEGORACERS2 0x54ae70
 D3DMATRIX g_unk0x54ae70 = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
 
+// GLOBAL: LEGORACERS2 0x536bac
+const int g_d3dPrimitiveTypes[6] = {4, 5, 6, 2, 3, 1}; // D3DPRIMITIVETYPE per our primitive type. UNSURE-NAME
+
 // GLOBAL: LEGORACERS2 0x536bc4
 const float g_unk0x536bc4 = 400.0f;
 
-// GLOBAL: LEGORACERS2 0x536bac
-const int g_d3dPrimitiveTypes[6] = {4, 5, 6, 2, 3, 1}; // D3DPRIMITIVETYPE per our primitive type. UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x536bc8
+const float g_shadowNearScale = 10.0f; // UNSURE-NAME
 
 // original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
@@ -1816,7 +1819,8 @@ void cDisplay::RenderShadow()
 		return;
 	}
 	sShadeVertex verts[4];
-	float z = (1.0f - m_Transforms.m_Near * 10.0f) * m_Transforms.m_Matrices[3].m_M[10];
+	float nearZ = m_Transforms.m_Near;
+	float z = (1.0f - nearZ * g_shadowNearScale) * m_Transforms.m_Matrices[3].m_M[10];
 	cBGRA diffuse(0xff, 0xff, 0xff, 0x30);
 	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {

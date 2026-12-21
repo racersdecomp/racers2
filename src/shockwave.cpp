@@ -48,8 +48,6 @@ const float cWeaponShockwave::m_ShockBuildTime = 3.0f;
 const float cWeaponShockwave::m_ShockFireTime = 4.0f;
 // GLOBAL: LEGORACERS2 0x533ab4
 const int cWeaponShockwave::m_TotalShocks = 8;
-// (0x533b9c is annotated in contactresponse.cpp)
-const float g_unk0x533b9c = 0.06666667f;
 
 // GLOBAL: LEGORACERS2 0x575cec
 float cWeaponShockwave::m_NextShockTime = cWeaponShockwave::m_ShockFireTime * 0.0625f;

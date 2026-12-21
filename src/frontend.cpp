@@ -24,6 +24,9 @@
 // Static initialisers of this unit. 0x41c000/10 is the 2 pi pair from maths.h; 0x41c020 - 0x41c060 are the
 // three pairs of gamestatics.h (noname, 1 / 0.5, 1 / 0.25); the rest follow in source order. Each
 // pair is a jmp thunk plus the initialiser; the globals are at 0x561238 - 0x561758.
+// GLOBAL: LEGORACERS2 0x530284
+const float g_menuFadeTime = 0.5f; // menu fade out + fade in time (each half). UNSURE-NAME
+
 #include "gamestatics.h"
 #include "startlights.h"
 #include "aisupervisor.h"
@@ -359,9 +362,6 @@ void cMenuManager::DestroySecondaryOnlyMenuItems()
 		}
 	}
 }
-
-// GLOBAL: LEGORACERS2 0x530284
-const float g_menuFadeTime = 0.5f; // menu fade out + fade in time (each half). UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x41caf0
 eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input)

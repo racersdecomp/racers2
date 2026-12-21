@@ -152,7 +152,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 		desc.dwSize = sizeof(desc);
 		desc.dwFlags = DSBCAPS_CTRL3D | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCDEFER;
 		desc.lpwfxFormat = format;
-		desc.guid3DAlgorithm = g_dsAlgorithm;
+		desc.guid3DAlgorithm = DS3DALG_NO_VIRTUALIZATION;
 
 		if (!m_pDs->CreateSoundBuffer(&desc, &buffer, 0)) {
 			if (buffer->Lock(0, length, &ptr1, &bytes1, &ptr2, &bytes2, DSBLOCK_ENTIREBUFFER)) {

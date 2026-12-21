@@ -468,9 +468,9 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 	Vector dir;
 	float width;
 	float unused;
+	float step = 0.01f;
 
-	// The clamped values jump straight to the forward / backward code (VC6 threads the constant compares;
-	// 0.99 is a literal: the threading needs its value).
+	// The clamped values jump straight to the forward / backward code (VC6 threads the constant compares).
 	if (p_t < 0.0f) {
 		p_t = 0.0f;
 	}
@@ -478,23 +478,23 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 		p_t = 1.0f;
 	}
 
-	if (p_t < 0.01f) {
+	if (p_t < step) {
 		// start of the curve: forward difference
 		GetBezierPoint(m_Desc, pts[0], width, p_t);
-		GetBezierPoint(m_Desc, pts[1], unused, p_t + 0.01f);
+		GetBezierPoint(m_Desc, pts[1], unused, p_t + step);
 		dir = pts[1] - pts[0];
 	}
-	else if (p_t > 0.99f) {
+	else if (p_t > 1.0f - step) {
 		// end of the curve: backward difference
 		GetBezierPoint(m_Desc, pts[0], width, p_t);
-		GetBezierPoint(m_Desc, pts[1], unused, p_t - 0.01f);
+		GetBezierPoint(m_Desc, pts[1], unused, p_t - step);
 		dir = pts[0] - pts[1];
 	}
 	else {
 		// middle: central difference
 		GetBezierPoint(m_Desc, pts[0], width, p_t);
-		GetBezierPoint(m_Desc, pts[1], unused, p_t - 0.01f);
-		GetBezierPoint(m_Desc, pts[2], unused, p_t + 0.01f);
+		GetBezierPoint(m_Desc, pts[1], unused, p_t - step);
+		GetBezierPoint(m_Desc, pts[2], unused, p_t + step);
 		dir = pts[0] - pts[1];
 		dir += pts[2] - pts[0];
 	}

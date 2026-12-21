@@ -91,15 +91,6 @@ const float c_unk0x5326dc = 2.8571427f;
 
 // 0x5326e0 (4.166667) and 0x5326e4 (0.24) are literals in 0x463390 (a const global loads first in the X16 compare).
 
-// GLOBAL: LEGORACERS2 0x5326f0
-const float c_unk0x5326f0 = 69.0f;
-
-// GLOBAL: LEGORACERS2 0x5326f4
-const float c_unk0x5326f4 = 0.0027777778f;
-
-// GLOBAL: LEGORACERS2 0x5326f8
-const float c_unk0x5326f8 = 0.49999f;
-
 
 // 0x4604e0 / 0x4604f0: initialiser of NoName.
 
@@ -1634,7 +1625,7 @@ void cScrollingMenu::InitArrows()
 			x = 3.0f;
 		}
 		else {
-			x = c_unk0x5326f0;
+			x = 69.0f;
 		}
 
 		desc.Texture.Uv[0] = cTextureUV(x * 0.0078125f, 0.1328125f);
@@ -1783,7 +1774,7 @@ void cScrollingTextString::RepeatString(wchar_t* p_text, int p_flags, float p_sp
 	float width = m_pText->StringWidth;
 	m_Width = width;
 	if (width > 0.0001f) {
-		count = FloatToInt(1.0f / width + c_unk0x5326f8);
+		count = FloatToInt(1.0f / width + 0.49999f);
 	}
 
 	for (int i = 0; i < count; i++) {

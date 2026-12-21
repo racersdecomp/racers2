@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
-#include "startlights.h"
 #include "legocar.h"
+#include "startlights.h"
 #include "mathmacros.h"
 #include <math.h>
 #include <string.h>
@@ -40,11 +40,6 @@ struct sGuardPad {
 // The unit starts with its static initialisers: 2 pi (maths.h), NoName, float constants, wheel model names and
 // the factory.
 
-// GLOBAL: LEGORACERS2 0x531580
-const float g_unk0x531580 = 0.1f;
-
-// GLOBAL: LEGORACERS2 0x531584
-const float g_unk0x531584 = 25.0f;
 // GLOBAL: LEGORACERS2 0x531590
 const float cLegoCar::m_CloseCamDist = 5.0f;
 // GLOBAL: LEGORACERS2 0x531594

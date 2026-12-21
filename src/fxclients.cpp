@@ -17,8 +17,6 @@
 
 
 // Own-unit constants.
-// GLOBAL: LEGORACERS2 0x532d54
-const float c_fxSixtieth = 1.0f / 60.0f;
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 

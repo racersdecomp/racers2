@@ -31,8 +31,17 @@
 // GLOBAL: LEGORACERS2 0x53205c
 static const float k_unk0x53205c = 0.05f;
 
+// GLOBAL: LEGORACERS2 0x532060
+static const float k_unk0x532060 = 0.6f;
+
+// GLOBAL: LEGORACERS2 0x532064
+static const float k_unk0x532064 = 10.0f;
+
 // GLOBAL: LEGORACERS2 0x532068
 static const float k_unk0x532068 = 0.9f;
+
+// GLOBAL: LEGORACERS2 0x53206c
+static const float k_unk0x53206c = 50.0f;
 
 // GLOBAL: LEGORACERS2 0x532070
 static const float k_unk0x532070 = 0.3f;
@@ -658,13 +667,13 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			m_FallbackPos = *body->GetPos();
 			m_PathOffset = m_LateralOffset;
 		}
-		steer = steer - (m_PathOffset - m_LateralOffset) * 0.6f;
+		steer = steer - (m_PathOffset - m_LateralOffset) * k_unk0x532060;
 		UpdateDesiredPathOffset();
 		lat = m_LateralOffset;
 		if (lat < 0.0f) {
 			lat = -lat;
 		}
-		if (absLat < 10.0f && lat > k_unk0x532068 && m_Speed > k_unk0x532090) {
+		if (absLat < k_unk0x532064 && lat > k_unk0x532068 && m_Speed > k_unk0x532090) {
 			m_Input.m_Buttons[1] = m_Input.m_Buttons[1] | 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_StateTimer += p_time;
@@ -1013,10 +1022,10 @@ int cCarAIObject::DoObstacleAvoid()
 	}
 	float angle;
 	if (side.Dot(aim) < 0.0f) {
-		angle = -((g_pi * 0.0055555557f) * 50.0f);
+		angle = -((g_pi * 0.0055555557f) * k_unk0x53206c);
 	}
 	else {
-		angle = (g_pi * 0.0055555557f) * 50.0f;
+		angle = (g_pi * 0.0055555557f) * k_unk0x53206c;
 	}
 	RotVectorAroundAnAxis(aim, axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_Dir = aim;

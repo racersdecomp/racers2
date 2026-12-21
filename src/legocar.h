@@ -10,6 +10,12 @@
 
 class cLegoWheel;
 
+// Declared before startlights.h's constants in legocar.cpp's .rdata, so they come from a header.
+// GLOBAL: LEGORACERS2 0x531580
+const float g_unk0x531580 = 0.1f;
+// GLOBAL: LEGORACERS2 0x531584
+const float g_unk0x531584 = 25.0f;
+
 struct cCollisionInfo;
 class cPhysicsCollInfo;
 

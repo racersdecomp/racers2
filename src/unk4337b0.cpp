@@ -27,8 +27,6 @@ const float g_unk0x5309c4 = 0.01171875f;
 const float g_unk0x5309c8 = 0.8489583f;
 // GLOBAL: LEGORACERS2 0x5309cc
 const float g_unk0x5309cc = 0.6770833f;
-// GLOBAL: LEGORACERS2 0x5309d8
-const float g_equaliserRateRange = 0.15f; // random range of an equaliser bar's target step. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x56be80
 const sPoint LoadingBarPosLeft(0.029296875f, g_unk0x5309c8 + g_loadingScreenOffsetY);
@@ -150,7 +148,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_BrickCurrSize[i] == m_BrickTargetSize[i]) {
-			float TargetDelta = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * g_equaliserRateRange + 0.05f;
+			float TargetDelta = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Range(0.05f, 0.2f);
 			float Dir;
 			if (m_BrickTargetSize[i] > 0.99f) {
 				Dir = -1.0f;
@@ -179,7 +177,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				m_BrickTargetSize[i] = 0;
 			}
 			cRandqfloat* r = &cRandom::GetRandomWrapper()->m_Float1;
-			m_BrickVel[i] = TargetDelta / (r->FUN_inline_Next01() * g_equaliserRateRange + 0.05f);
+			m_BrickVel[i] = TargetDelta / r->FUN_inline_Range(0.05f, 0.2f);
 		}
 		float DeltaSize = DeltaTime * m_BrickVel[i];
 		float diff = m_BrickTargetSize[i] - m_BrickCurrSize[i];
@@ -307,7 +305,7 @@ void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 	pOverlay->SetSize(TopSize);
 }
 
-// The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
+// The current time. cPauseMode and cLegoCheatDetector have the same function; the linker keeps this copy.
 // FUNCTION: LEGORACERS2 0x434150
 float cLoadingScreensManager::GetCurrentTimeInSeconds()
 {

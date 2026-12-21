@@ -15,8 +15,18 @@
 // The front-end character builder (unit 0x463b60 - 0x4654b0). The stubs from 0x463b60 to 0x463ca0 are the
 // maths.h initialiser and the dynamic initialisers of the globals below.
 
+// GLOBAL: LEGORACERS2 0x532724
+static const float k_unk0x532724 = 0.1f;
+// GLOBAL: LEGORACERS2 0x532728
+static const float k_unk0x532728 = 0.009f;
+// GLOBAL: LEGORACERS2 0x53272c
+static const float k_unk0x53272c = 0.055f;
 // GLOBAL: LEGORACERS2 0x532730
 static const float k_unk0x532730 = 0.9f;
+// GLOBAL: LEGORACERS2 0x532734
+static const float k_unk0x532734 = 0.5f;
+// GLOBAL: LEGORACERS2 0x532738
+static const float k_unk0x532738 = 0.005f;
 
 // UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x570d80
@@ -214,18 +224,6 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	return result;
 }
 
-// GLOBAL: LEGORACERS2 0x532728
-static const float k_unk0x532728 = 0.009f;
-
-// GLOBAL: LEGORACERS2 0x53272c
-static const float k_unk0x53272c = 0.055f;
-
-// GLOBAL: LEGORACERS2 0x532734
-static const float k_unk0x532734 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x532738
-static const float k_unk0x532738 = 0.005f;
-
 // Starts the screen for player p_player: shows the sprites, builds the minifig, takes the menu's current
 // selection and lays the texts out around the 3D view.
 // FUNCTION: LEGORACERS2 0x4644d0
@@ -281,21 +279,6 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_ApplyPending = 1;
 }
 
-// GLOBAL: LEGORACERS2 0x532750
-static const float k_unk0x532750 = 0.58f;
-
-
-// GLOBAL: LEGORACERS2 0x53274c
-static const float k_unk0x53274c = 0.762f;
-
-// GLOBAL: LEGORACERS2 0x532758
-static const float k_unk0x532758 = 0.55f;
-
-// GLOBAL: LEGORACERS2 0x53275c
-static const float k_unk0x53275c = 0.575f;
-
-// GLOBAL: LEGORACERS2 0x532760
-static const float k_unk0x532760 = 0.585f;
 
 
 // FUNCTION: LEGORACERS2 0x464700
@@ -492,30 +475,30 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 {
 	sPoint posA;
 	posA.m_X = 0.58f;
-	posA.m_Y = k_unk0x532758 - CB_TILE_HEIGHT * 0.5f;
+	posA.m_Y = 0.55f - CB_TILE_HEIGHT * 0.5f;
 	sPoint posB = posA;
 	if (m_SlideTimeLeft > p_time) {
 		m_SlideTimeLeft = m_SlideTimeLeft - p_time;
 		float slide = m_SlideTimeLeft * m_SlideRate;
 		switch (m_SlideDirection) {
 		case eSlideLeft:
-			posA.m_X = k_unk0x532750 - slide * 0.245f;
+			posA.m_X = 0.58f - slide * 0.245f;
 			posB.m_X = (1.0f - slide) * 0.245f + posB.m_X;
 			break;
 		case eSlideRight:
-			posA.m_X = slide * 0.245f + k_unk0x532750;
+			posA.m_X = slide * 0.245f + 0.58f;
 			posB.m_X = posB.m_X - (1.0f - slide) * 0.245f;
 			break;
 		case eSlideDown: {
 			float gap = CB_TILE_HEIGHT;
-			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
+			float step = ((0.762f - gap) - (0.55f - gap * 0.5f)) + gap;
 			posA.m_Y = step * slide + posA.m_Y;
 			posB.m_Y = posB.m_Y - (1.0f - slide) * step;
 			break;
 		}
 		case eSlideUp: {
 			float gap = CB_TILE_HEIGHT;
-			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
+			float step = ((0.762f - gap) - (0.55f - gap * 0.5f)) + gap;
 			posA.m_Y = posA.m_Y - step * slide;
 			posB.m_Y = (1.0f - slide) * step + posB.m_Y;
 			break;
@@ -560,8 +543,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 	size.m_X = 0.25f;
 	size.m_Y = CB_TILE_HEIGHT;
 	float d;
-	if (pos.m_X < k_unk0x532760) {
-		d = k_unk0x532760 - pos.m_X;
+	if (pos.m_X < 0.585f) {
+		d = 0.585f - pos.m_X;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
@@ -569,8 +552,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 		uv0.U = d * 4.0f;
 		size.m_X = (1.0f - uv0.U) * 0.25f;
 		pos.m_X = pos.m_X + d;
-	} else if (pos.m_X > k_unk0x53275c) {
-		d = pos.m_X - k_unk0x53275c;
+	} else if (pos.m_X > 0.575f) {
+		d = pos.m_X - 0.575f;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
@@ -588,7 +571,7 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 		size.m_Y = size.m_Y * uv0.V;
 		pos.m_Y = pos.m_Y + d;
 	} else {
-		float limit = k_unk0x53274c - CB_TILE_HEIGHT;
+		float limit = 0.762f - CB_TILE_HEIGHT;
 		if (pos.m_Y > limit) {
 			d = pos.m_Y - limit;
 			if (d > CB_TILE_HEIGHT) {
@@ -604,9 +587,6 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 	p_sprite->SetTexture(uv0, uv1, -1);
 	p_sprite->SetVisibility(1);
 }
-// GLOBAL: LEGORACERS2 0x532724
-static const float k_unk0x532724 = 0.1f;
-
 // FUNCTION: LEGORACERS2 0x465210
 void cCharacterBuilderManager::InitScrollingState(int p_direction, float p_duration)
 {
