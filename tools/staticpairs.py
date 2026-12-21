@@ -15,6 +15,8 @@ alignment) and read the address operands of each aligned pair. A pair (orig addr
 recorded when our address is one of the three kinds above and not yet matched; the pairs are kept only if
 they are 1:1 over the whole program. Both addresses then get one shared entity (name 's_<orig addr>' for a
 static, our PDB name for a guard / thunk) and are matched, so the diff shows the same name on both sides.
+The same hook gives reccmp the size of functions compiled without debug information (the DirectShow base classes,
+cmake/lr2_libs.cmake): their only size in the PDB is the COMDAT's, which ends in the padding to 16 bytes (trim_padding).
 Everything is derived from the current build on every reccmp run: nothing is generated, committed or stale.
 Disable with LR2_NOSTATICPAIRS=1; LR2_STATICPAIRS_VERBOSE=1 prints the statistics.
 """
@@ -559,8 +561,34 @@ def run(cmp):
     _log('%d functions scanned, pairs %s, %d dropped (ambiguous)' % (nfunc, dict(stats), drop))
 
 
+def trim_padding(nodes, image):
+    """Functions with no debug-information size: the section contribution without its trailing nop (0x90) padding"""
+    n = 0
+    for s in nodes:
+        size = s.section_contribution
+        if s.confirmed_size is not None or not size or size % 16 or not (s.decorated_name or '').startswith(('?', '_')):
+            continue
+        if (s.estimated_size is not None and s.estimated_size < size) or not image.is_valid_section(s.section):
+            continue
+        code = bytes(image.read(image.get_abs_addr(s.section, s.offset), size))
+        if code[-1] == 0x90:
+            s.confirmed_size = len(code.rstrip(b'\x90'))
+            n += 1
+    return n
+
+
 def install(core):
     """core: the freshly imported module reccmp.compare.core"""
+    orig_load = core.load_cvdump
+
+    def load_trimmed(analysis, db, image, *a, **k):
+        try:
+            _log('%d functions without debug information: padding taken off' % trim_padding(analysis.nodes, image))
+        except Exception as ex:  # reccmp then uses the padded sizes
+            sys.stderr.write('staticpairs: padding not trimmed (%s: %s)\n' % (type(ex).__name__, ex))
+        return orig_load(analysis, db, image, *a, **k)
+
+    core.load_cvdump = load_trimmed
     if os.environ.get('LR2_NOSTATICPAIRS'):
         return
     orig_run = core.Compare.run

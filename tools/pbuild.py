@@ -437,6 +437,8 @@ def parse_items(mk_rel, norm):
             if it.tc:
                 it.args = [t for t in args if not t.startswith('/LR2_CL=')]
                 it.cl = re.sub(r'(?i)([\\/])tools[\\/][^\\/]+([\\/]VC98)', lambda m: m.group(1) + 'tools' + m.group(1) + it.tc + m.group(2), cl, count=1)
+            if '/LR2_NOZ7' in it.args:   # per-source: no debug information (cl has no switch that takes /Z7 back)
+                it.args = [t for t in it.args if t not in ('/LR2_NOZ7', '/Z7')]
         items.append(it)
     return items
 

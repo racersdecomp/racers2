@@ -121,9 +121,8 @@ def apply(name, text):
 
 def make_pch(argv):
     vc, src, header, out = [os.path.abspath(p) if i != 2 else p for i, p in enumerate(argv[:4])]
-    # /Yd (complete debug information in every user object) is ignored when it comes before /Yc
     cmd = [os.path.join(vc, 'VC98', 'Bin', 'CL.EXE'), '/nologo', '/TP', '-c'] + argv[4:] + [
-        '/Yc' + header, '/Yd', '/Fp' + out, '/Fo' + out + '.obj', src]
+        '/Yc' + header, '/Fp' + out, '/Fo' + out + '.obj', src]
     stamp = out + '.cmd'
     folder = os.path.dirname(src)
     newest = max(os.path.getmtime(os.path.join(folder, f)) for f in os.listdir(folder) if f.lower().endswith('.h'))
