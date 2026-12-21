@@ -227,7 +227,7 @@ const Vector ThreeDCameraCircleCentre(0.0f, 5.0f, 0.0f);
 const Vector ThreeDCameraTargetOffset(0.0f, 2.0f, 0.0f);
 
 // 0x4676a0
-// match-only name: chosen so the global sorts into its original .bss position.
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5715b8
 float CarBuilderAngleStep = g_pi * 0.2f;
 

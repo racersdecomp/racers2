@@ -359,17 +359,15 @@ void cExplosionBlastRing::Render()
 	// 25 inner / outer point pairs round the ring. The offsets are added as whole vectors.
 	float angle = 0.0f;
 	for (int n = 25; n != 0; n--) {
-		// DOUBLE-AUTHOR: a double copy of the angle feeds sin, cos and the angle update.
-		double ang = angle;
-		float sinA = (float) sin(ang);
+		float sinA = sinf(angle);
 		*vertex = m_Pos;
-		float cosA = (float) cos(ang);
+		float cosA = cosf(angle);
 		*vertex += Vector(sinA * m_Radius, 0.0f, cosA * m_Radius);
 		vertex++;
 		*vertex = m_Pos;
 		*vertex += Vector(sinA * total, 0.0f, cosA * total);
 		vertex++;
-		angle = angleStep + ang;
+		angle += (double) angleStep; // UNSURE-FORM: the step is added in double
 	}
 
 	float fade;

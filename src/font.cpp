@@ -221,12 +221,9 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 		}
 		int last = FindRightColumn(src + (p_cellWidth - 1) * bytes, surf.GetBitsPerPixel(), p_cellWidth, image.GetWidth(), image.GetHeight());
 		size = p_cellWidth - last - 1;
-		// match-only DEAD-DEBUG-PAD (RECONSTRUCTION, op275): stands in for a compiled-out check of the glyph's columns. Here
-		// size is still the right column, so a right edge left of the left edge would be a bad cell. The bytes only show that
-		// some test was folded away between the two subtractions; which test, and its report, are not recoverable.
-		if (size < first) {
+		if (first != -1) { // UNSURE-FORM: always true here (tested above)
+			size -= first;
 		}
-		size -= first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;

@@ -895,12 +895,12 @@ void cDisplay::CheckNVidia()
 				break;
 			}
 			break;
-		// UNSURE-FORM: the original tests a second vendor above 0x10de whose body compiles to nothing. Neither the
-		// vendor number (3dfx here) nor the body is recoverable.
+		// UNSURE-FORM: the original tests a second vendor above 0x10de whose body compiles to nothing: here a
+		// device switch with no affected device. Neither the vendor number (3dfx here) nor the body is recoverable.
 		case 0x121a:
-			// match-only DEAD-DEBUG-PAD (RECONSTRUCTION): stands in for the compiled-out body.
-			if (0) {
-				m_Nvidia = 0;
+			switch (ids[1].DeviceId) {
+			default:
+				break;
 			}
 			break;
 		}

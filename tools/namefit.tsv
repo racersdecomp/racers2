@@ -31,3 +31,4 @@ modeNames	frontend.cpp	0x561250	bucket 0e3 at block 29 of CreateMenu (window 0ce
 g_keyboardResult	keyboard.cpp	0x6e455c	bucket 0ab fits the original order (op305)
 g_aiffWaveFormat	oggutil.cpp	0x6fc190	bucket 358 fits the original order (op305)
 g_TerrainNoEdges	terrain2.cpp	0x67b68c	bucket 3ee fits the original order (op305)
+CarBuilderAngleStep	carbuilderscreen.cpp	0x5715b8	bucket 2fb fits the original order (bss3, op307)
