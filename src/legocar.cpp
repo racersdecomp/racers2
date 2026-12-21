@@ -1017,35 +1017,22 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (m_Wheels[i]->m_pTouchedObject != 0) {
 			Vector contact = m_Wheels[i]->m_ContactNormal;
 			count++;
-			sum.x += contact.x;
-			sum.y += contact.y;
-			sum.z += contact.z;
+			sum += contact;
 		}
 	}
 	m_WheelsOnGround = count;
 	Matrix* m = GetMatrix();
-	Quaternion target;
 	Vector fwd;
-	float fx = m->m[0][2]; // float locals: the original copies through the FPU
-	fwd.x = fx;
-	float fy = m->m[1][2];
-	fwd.y = fy;
-	float fz = m->m[2][2];
-	fwd.z = fz;
-	target.V = Vector(0.0f, 0.0f, 0.0f);
-	target.R = 1.0f;
+	m->Column(2, fwd);
+	Quaternion target(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Quaternion rot = *GetRot();
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = Vel;
-	float fwdX = fwd.x; // own copy of fwd.m_x for the dot
-	if ((vel.z * fwd.z + vel.y * fwd.y) + vel.x * fwdX < 0.0f) {
+	if (from.Dot(vel) < 0.0f) {
 		backwards = 1;
 	}
-	Vector up;
-	up.x = 0.0f;
-	up.y = 1.0f;
-	up.z = 0.0f;
+	Vector up(0.0f, 1.0f, 0.0f);
 	if (count == 4) {
 		if (m_UprightState == 1) {
 			m_unk0x1e0++;
@@ -1098,10 +1085,9 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		double mx = m->m[0][1];
-		double my = m->m[1][1];
-		double mz = m->m[2][1];
-		float d = LR2MAX((float) ((up.z * mz + up.y * my) + up.x * mx), 0.0f);
+		Vector col;
+		m->Column(1, col);
+		float d = LR2MAX(up.Dot(col), 0.0f);
 		rot.LinearInterpolatation(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
@@ -1115,18 +1101,11 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (fwd.Dot(Vel) < 0.3f) {
 			return;
 		}
-		// The length sums (x*x + z*z) + y*y; a different order changes AI rotations by an ulp.
-		// DOUBLE-AUTHOR: y and z go through double locals.
-		double sy = sum.y;
-		double sz = sum.z;
-		float len = (float) sqrt((sum.x * sum.x + sz * sz) + sy * sy);
+		float len = sum.GetLength();
 		if (len < 0.01f) {
 			return;
 		}
-		double inv; // DOUBLE-AUTHOR
-		sum.x *= (inv = 1.0f / len);
-		sum.y *= inv;
-		sum.z *= inv;
+		sum *= 1.0f / len;
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}

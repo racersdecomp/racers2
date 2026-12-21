@@ -1,5 +1,4 @@
 #include "speedconv.h"
-#include "visualise.h"
 #include "gamestatics.h"
 #include "hud.h"
 #include "fontset.h"
@@ -1340,7 +1339,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		float alignment;
 		if (dist < threshold) {
 			limit = 0.0f;
-			Vector axis(targetMatrix.m[0][2], targetMatrix.m[1][2], targetMatrix.m[2][2]);
+			Vector axis;
+			targetMatrix.Column(2, axis);
 			if (delta.Dot(axis) < 0.0f) {
 				axis.x = -axis.x;
 				axis.y = -axis.y;
@@ -1378,8 +1378,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector forward;
 	int bob = 1;
 	float bobSize = 0.0f;
-	int state = ArrowMode;
-	if (state == tHUDArrowAtCar) {
+	if (ArrowMode == tHUDArrowAtCar) {
 		bobSize = g_unk0x53074c;
 		ChaseOffset(arrowPos, gpRaceData->ViewportSetup);
 		if (gTheGameManager.pSecondaryManager->m_pCheatDetector->IsCheatActive(tLegoCheatTopDown)) {
@@ -1417,7 +1416,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		right.Cross(up, forward);
 	}
-	else if (state == tHUDArrowAtTarget) {
+	else if (ArrowMode == tHUDArrowAtTarget) {
 		bobSize = g_unk0x530750;
 		if (gTheGameManager.GetGameState() == tGSRace) {
 			arrowPos = *pCPArrow->GetPos();
@@ -1443,7 +1442,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	else {
 		bob = 0;
 		Vector goal = targetPos;
-		if (state == tHUDArrowToTarget) {
+		if (ArrowMode == tHUDArrowToTarget) {
 			if (gTheGameManager.GetGameState() == tGSRace) {
 				view = CPArrowCPOffset;
 			}
@@ -1460,38 +1459,10 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		arrowPos = *pCPArrow->GetPos();
 		if (changed) {
-			Vector flight = view;
+			Vector flight;
+			flight.x = flight.y = flight.z = 0.0f; // UNSURE-INIT: never read; it orders the terms of the length below
+			flight = view;
 			flight -= arrowPos;
-			// match-only DEAD-DEBUG-PAD (RECONSTRUCTION): stands in for compiled-out checkpoint-arrow debug
-			// visualisation of the target zone, flight destination and flight path (checkpoint.cpp viz idiom).
-			// Names flight.x in Phase A (user pool 9, id 0x224) while flight -= arrowPos stays inlined so y/z
-			// remain FPU value temps, giving the original (x*x + z*z) + y*y sum order with delta.Dot(view)
-			// and up.Dot(delta) exact.
-			if (0) {
-				cRGBA colTarget;
-				colTarget.Red = 0xff;
-				colTarget.Green = 0;
-				colTarget.Blue = 0;
-				colTarget.Alpha = 0xff;
-				vizSetColour(colTarget);
-				vizAddSphere(targetPos, threshold);
-				cRGBA colDest;
-				colDest.Red = 0xff;
-				colDest.Green = 0xff;
-				colDest.Blue = 0;
-				colDest.Alpha = 0xff;
-				vizSetColour(colDest);
-				vizAddSphere(view, 0.5f);
-				cRGBA colPath;
-				colPath.Red = 0;
-				colPath.Green = 0xff;
-				colPath.Blue = 0;
-				colPath.Alpha = 0xff;
-				vizSetColour(colPath);
-				Vector dir(flight.x, flight.y, flight.z);
-				float d = dir.Normalise();
-				vizAddCylinder(arrowPos, dir, 0.2f, d);
-			}
 			float length = flight.GetLength();
 			if (length > 0.001f) {
 				flight.Normalise();

@@ -7,7 +7,6 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "pickup.h"
 
-// -2.0f: a pooled literal the original placed in corkscrew.cpp (0x533728), named there.
 #include "weaponpickup.h"
 #include "bonuspickup.h"
 #include "aisupervisor.h"

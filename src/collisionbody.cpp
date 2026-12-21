@@ -27,8 +27,6 @@ void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 {
 	m_Shape.m_numBoxes = 1;
 	*m_Shape.m_pBoxes = p_box;
-	Vector tmp1;
-	Vector tmp2;
 	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
 }
 
@@ -41,8 +39,6 @@ cCollisionShell::~cCollisionShell()
 cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	: m_Type(0x82), m_Shape(p_source), m_unk0x4c(0)
 {
-	Vector tmp1;
-	Vector tmp2;
 	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
 	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION, B16 son319): the PS2 constructor (scShell.cpp, 260 B) has no such
 	// block and nothing in the PS2 build reads these hooks, so the statements are NOT evidenced; they model
@@ -296,8 +292,6 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	box->m_Half = Vector(p_scale, 0.0f, 0.0f);
 
 	FUN_inline_UpdatePriority();
-	Vector tmp1;
-	Vector tmp2;
 	m_pModel->m_Bounds = scBoundingVolume(m_pModel->m_Shape.GetPmin(), m_pModel->m_Shape.GetPmax());
 
 	if (IsLinked()) {
