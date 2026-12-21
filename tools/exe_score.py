@@ -442,7 +442,7 @@ def render(R):
           '| PE header fields that differ | %d fields, %d section rows | %s | MEASURED |' % (len(h['field_diffs']), len(h['section_diffs']), '; '.join(h['field_diffs'][:8])),
           '| file size | ours %d vs original %d | %s | MEASURED |' % (*h['file_sizes'], 'equal' if h['file_sizes'][0] == h['file_sizes'][1]
                                                                    else 'differs by %+d' % (h['file_sizes'][0] - h['file_sizes'][1])),
-          '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in h['section_diffs']]
+          '', '## Section differences (orig / ours)', ''] + ['- ' + x for x in h['section_diffs'] or ['none: every section size matches']]
     L += ['', '## Header field differences (orig vs ours)', ''] + ['- ' + x for x in h['field_diffs']]
     return L
 
