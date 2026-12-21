@@ -8,15 +8,6 @@
 
 // 0x4c1630 / 0x4c1640: maths.h initialiser thunk (not annotated).
 
-// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimer is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cLapTimerManager::FreeLapTimer(cLapTimer* p_timer)
-{
-	FreeLapTimesMemStore(p_timer);
-	p_timer->GetControl().SetUpdateSleep(1);
-}
-
 // FUNCTION: LEGORACERS2 0x4c1650
 cTimerText::cTimerText(float p_time, unsigned char p_separator)
 {
@@ -35,19 +26,6 @@ void cTimerText::SetBlankTime(char p_c)
 	m_Text[3] = p_c;
 	m_Text[7] = p_c;
 	m_Text[6] = p_c;
-}
-
-// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimesMemStore is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cLapTimerManager::FreeLapTimesMemStore(cLapTimer* p_timer)
-{
-	m_PoolUsed -= p_timer->MaxLapTimesToStore;
-	m_PoolUsed -= p_timer->MaxBestLapTimesToStore;
-	p_timer->pLapTimes = 0;
-	p_timer->pBestLapTimes = 0;
-	p_timer->MaxLapTimesToStore = 0;
-	p_timer->MaxBestLapTimesToStore = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c16a0
@@ -149,6 +127,30 @@ cLapTimerManager::cLapTimerManager(sInitCObject* p_desc) : cObject(tGeneral, p_d
 	for (int i = 0; i < 8; i++) {
 		m_Timers[i] = 0;
 	}
+}
+
+// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimer is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cLapTimerManager::FreeLapTimer(cLapTimer* p_timer)
+{
+	FreeLapTimesMemStore(p_timer);
+	p_timer->GetControl().SetUpdateSleep(1);
+}
+
+// STAND-IN (op304): PS2 cLapTimerManager::FreeLapTimesMemStore is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cLapTimerManager::FreeLapTimesMemStore(cLapTimer* p_timer)
+{
+	m_PoolUsed -= p_timer->MaxLapTimesToStore;
+	m_PoolUsed -= p_timer->MaxBestLapTimesToStore;
+	p_timer->pLapTimes = 0;
+	p_timer->pBestLapTimes = 0;
+	p_timer->MaxLapTimesToStore = 0;
+	p_timer->MaxBestLapTimesToStore = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a60

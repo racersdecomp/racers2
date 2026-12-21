@@ -555,6 +555,15 @@ int cBonusGameManager::StateOutro(float p_time)
 	return 0;
 }
 
+// STAND-IN (op304): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cBonusGameManager::StatePostRaceMenu(float p_time)
+{
+	m_Timer += p_time;
+}
+
 // FUNCTION: LEGORACERS2 0x497a50
 int cBonusGameManager::StatePostAwardMenu(float p_time)
 {
@@ -582,14 +591,6 @@ void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
-}
-
-// STAND-IN (op304): PS2 cBonusGameManager::StatePostRaceMenu is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cBonusGameManager::StatePostRaceMenu(float p_time)
-{
-	m_Timer += p_time;
 }
 
 // FUNCTION: LEGORACERS2 0x497b10

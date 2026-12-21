@@ -899,16 +899,6 @@ void cLegoCar::GetBackWheelPos(Vector* p_out)
 	p_out->z = p_out->z * 0.5f;
 }
 
-// STAND-IN (op304): PS2 cLegoCar::RemoveTheWheels is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cLegoCar::RemoveTheWheels()
-{
-	for (int i = 0; i < 4; i++) {
-		m_Wheels[i] = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4438b0
 void cLegoCar::GetBackWheelOffset(Vector* p_out)
 {
@@ -1132,6 +1122,17 @@ void cLegoCar::SndCalcBestWheelSpeed()
 		}
 	}
 	m_SndWheelSpeed = best;
+}
+
+// STAND-IN (op304): PS2 cLegoCar::RemoveTheWheels is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cLegoCar::RemoveTheWheels()
+{
+	for (int i = 0; i < 4; i++) {
+		m_Wheels[i] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x444310

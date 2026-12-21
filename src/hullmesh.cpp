@@ -8,8 +8,9 @@
 // compiler-generated initialiser of this unit's TWOPI (0x6f9978) at 0x4fb020 / 0x4fb030.
 
 // STAND-IN (op304): PS2 scMesh::GetPmin is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
 Vector scMesh::GetPmin() const
 {
 	Vector min = m_pVerts[0].m_Position;
@@ -49,6 +50,28 @@ void scMesh::Delete()
 	}
 
 	Reset();
+}
+
+// STAND-IN (op304): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+Vector scMesh::GetPmax() const
+{
+	Vector max = m_pVerts[0].m_Position;
+	for (int i = 1; i < m_numVerts; i++) {
+		if (m_pVerts[i].m_Position.x > max.x) {
+			max.x = m_pVerts[i].m_Position.x;
+		}
+		if (m_pVerts[i].m_Position.y > max.y) {
+			max.y = m_pVerts[i].m_Position.y;
+		}
+		if (m_pVerts[i].m_Position.z > max.z) {
+			max.z = m_pVerts[i].m_Position.z;
+		}
+	}
+
+	return max;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb080
@@ -152,27 +175,6 @@ int scMesh::Intersect(scOBox& p_box, scColl& p_coll)
 	}
 
 	return hit;
-}
-
-// STAND-IN (op304): PS2 scMesh::GetPmax is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-Vector scMesh::GetPmax() const
-{
-	Vector max = m_pVerts[0].m_Position;
-	for (int i = 1; i < m_numVerts; i++) {
-		if (m_pVerts[i].m_Position.x > max.x) {
-			max.x = m_pVerts[i].m_Position.x;
-		}
-		if (m_pVerts[i].m_Position.y > max.y) {
-			max.y = m_pVerts[i].m_Position.y;
-		}
-		if (m_pVerts[i].m_Position.z > max.z) {
-			max.z = m_pVerts[i].m_Position.z;
-		}
-	}
-
-	return max;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb3e0

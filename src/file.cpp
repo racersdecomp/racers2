@@ -257,6 +257,14 @@ BOOL cFile::Write(const void* p_buf, int p_size)
 	return written == (DWORD) p_size;
 }
 
+// STAND-IN (op304): PS2 cFile::GetToEndOfFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place in this file is only fitted to the ICF
+// fold survivors, which is not evidence (notes/layout_rules.md section 12).
+int cFile::GetToEndOfFile()
+{
+	return SeekEnd() != 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4a4b40
 DWORD cFile::InternalSize()
 {
@@ -274,14 +282,6 @@ void cFile::InternalCloseFile()
 		CloseHandle(m_Handle);
 	}
 	m_Handle = INVALID_HANDLE_VALUE;
-}
-
-// STAND-IN (op304): PS2 cFile::GetToEndOfFile is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-int cFile::GetToEndOfFile()
-{
-	return SeekEnd() != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b80

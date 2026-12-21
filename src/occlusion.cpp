@@ -431,6 +431,22 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 	return 0;
 }
 
+// STAND-IN (op304): PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cOcclusionDeterminer::CalculateStatistics()
+{
+	int visible = 0;
+	for (int i = 0; i < m_VisSize; i++) {
+		if (m_pVisData[i]) {
+			visible++;
+		}
+	}
+
+	m_Hidden = visible == 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4d3e10
 int cOcclusionDeterminer::GetGridCluster(int p_x, int p_y)
 {
@@ -731,21 +747,6 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 		}
 	}
 	return 1;
-}
-
-// STAND-IN (op304): PS2 cOcclusionDeterminer::CalculateStatistics is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cOcclusionDeterminer::CalculateStatistics()
-{
-	int visible = 0;
-	for (int i = 0; i < m_VisSize; i++) {
-		if (m_pVisData[i]) {
-			visible++;
-		}
-	}
-
-	m_Hidden = visible == 0;
 }
 
 // Classifies the four boxes under one box of the level above (recursing where they straddle).

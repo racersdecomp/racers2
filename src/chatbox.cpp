@@ -93,17 +93,6 @@ void cChatHandler::ClearEditLine()
 	m_Dirty = 1;
 }
 
-// STAND-IN (op304): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
-{
-	sChatLine* line = GetChatLine(0);
-	memcpy(line, p_msg, sizeof(sChatLine));
-	ScrollEmUp();
-	m_Dirty = p_arg;
-}
-
 // FUNCTION: LEGORACERS2 0x495080
 void cChatHandler::ClearLines()
 {
@@ -137,6 +126,18 @@ sChatLine* cChatHandler::GetChatLine(int p_offset)
 		index -= 10;
 	}
 	return &m_Lines[index + 1];
+}
+
+// STAND-IN (op304): PS2 cChatHandler::AddNewLine is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cChatHandler::AddNewLine(sPacket_ChatMessage* p_msg, int p_arg)
+{
+	sChatLine* line = GetChatLine(0);
+	memcpy(line, p_msg, sizeof(sChatLine));
+	ScrollEmUp();
+	m_Dirty = p_arg;
 }
 
 // FUNCTION: LEGORACERS2 0x495130
@@ -181,12 +182,24 @@ void cChatHandler::AddMyLine()
 }
 
 // STAND-IN (op304): PS2 cPacketTracker::Initialise is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
 void cPacketTracker::Initialise()
 {
 	for (int i = 0; i < 0x80; i++) {
 		m_Slots[i] = 0;
+		m_Used[i] = 0;
+	}
+}
+
+// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
+// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
+// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
+// (notes/layout_rules.md section 12).
+void cPacketTracker::Shutdown()
+{
+	for (int i = 0; i < 0x80; i++) {
 		m_Used[i] = 0;
 	}
 }
@@ -247,15 +260,5 @@ void cPacketTracker::UpdateTrackers()
 				m_Used[i] = 0;
 			}
 		}
-	}
-}
-
-// STAND-IN (op304): PS2 cPacketTracker::Shutdown is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's; the body and its place in this file are reconstructions (place fitted to the
-// ICF fold survivors, see notes/layout_rules.md section 12).
-void cPacketTracker::Shutdown()
-{
-	for (int i = 0; i < 0x80; i++) {
-		m_Used[i] = 0;
 	}
 }
