@@ -399,8 +399,20 @@ int ConeInitialised = VizConeGeneric((Vector*) vzConeV, vzConeVnum, (unsigned sh
 // GLOBAL: LEGORACERS2 0x6fb788
 int ArrowInitialised = VizArrowGeneric((Vector*) vzArrowV, vzArrowVnum, (unsigned short*) vzArrowI, vzArrowInum);
 
-// FUNCTION: LEGORACERS2 0x5028d0
-void cVizBatch::Reset(int p_count, void* p_data, int p_stride)
+// FUNCTION: LEGORACERS2 0x5029f0 FOLDED
+vzVertexPack::vzVertexPack()
+{
+	Reset(0, 0, 0);
+}
+
+// FUNCTION: LEGORACERS2 0x502a10 FOLDED
+void vzVertexPack::SetBuffer(cVertexBuffer* p_buffer)
+{
+	m_pBuffer = p_buffer;
+}
+
+// FUNCTION: LEGORACERS2 0x5028d0 FOLDED
+void vzVertexPack::Reset(int p_count, Vector* p_data, int p_stride)
 {
 	m_Count = p_count;
 	m_pData = p_data;
@@ -410,50 +422,58 @@ void cVizBatch::Reset(int p_count, void* p_data, int p_stride)
 // FUNCTION: LEGORACERS2 0x5028f0
 void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
-	if (FUN_inline_Buffer()->Open(p_a, m_Count, 1, 0) == 1) {
+	if (m_pBuffer->Open(p_a, m_Count, 1, 0) == 1) {
 		cBGRA colour;
 		colour.Red = p_colour.Red;
 		colour.Green = p_colour.Green;
 		colour.Blue = p_colour.Blue;
 		colour.Alpha = p_colour.Alpha;
 		char* data = (char*) m_pData;
-		FUN_inline_Buffer()->SetVertex(p_a);
+		m_pBuffer->SetVertex(p_a);
 		for (int i = 0; i < m_Count; i++) {
 			Vector position = *(Vector*) data;
 			if (p_transform2) {
 				p_transform2->Transform(&position);
 			}
 			p_transform->Transform(&position);
-			FUN_inline_Buffer()->SetVector(position);
-			FUN_inline_Buffer()->SetColour(colour);
+			m_pBuffer->SetVector(position);
+			m_pBuffer->SetColour(colour);
 			cTextureUV uv(0.0f, 0.0f);
-			FUN_inline_Buffer()->SetTextureCoord(0, uv);
-			FUN_inline_Buffer()->SetNextVertex();
+			m_pBuffer->SetTextureCoord(0, uv);
+			m_pBuffer->SetNextVertex();
 			data += m_Stride;
 		}
-		FUN_inline_Buffer()->Close(1);
+		m_pBuffer->Close(1);
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x5029f0
-cVizBatch::cVizBatch()
+// FUNCTION: LEGORACERS2 0x5029f0 FOLDED
+vzTrianglePack::vzTrianglePack()
 {
 	Reset(0, 0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x502a10 FOLDED
-void cVizBatch::SetBuffer(void* p_buffer)
+void vzTrianglePack::SetBuffer(cPrimitiveBuffer* p_buffer)
 {
 	m_pBuffer = p_buffer;
+}
+
+// FUNCTION: LEGORACERS2 0x5028d0 FOLDED
+void vzTrianglePack::Reset(int p_count, unsigned short* p_data, int p_stride)
+{
+	m_Count = p_count;
+	m_pData = p_data;
+	m_Stride = p_stride;
 }
 
 // FUNCTION: LEGORACERS2 0x502a20
 void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
-	if (p_count + m_Count <= FUN_inline_Buffer()->m_maxIndices / 3) {
-		if (FUN_inline_Buffer()->Open(0, (p_count + m_Count) * 3, 1) == 1) {
-			FUN_inline_Buffer()->StackTriangles((unsigned short*) m_pData, m_Count, p_a, m_Stride, p_flip);
-			FUN_inline_Buffer()->Close(1, 1);
+	if (m_Count + p_count <= m_pBuffer->m_maxIndices / 3) {
+		if (m_pBuffer->Open(0, (m_Count + p_count) * 3, 1) == 1) {
+			m_pBuffer->StackTriangles((unsigned short*) m_pData, m_Count, p_a, m_Stride, p_flip);
+			m_pBuffer->Close(1, 1);
 		}
 	}
 }
@@ -560,11 +580,11 @@ void vzPhysics::Transform(Vector* p_vector)
 // FUNCTION: LEGORACERS2 0x502c90
 int vzVertexPack::Overflow(int p_count)
 {
-	return m_Count + p_count > FUN_inline_Buffer()->GetNumVertices();
+	return m_Count + p_count > m_pBuffer->GetNumVertices();
 }
 
 // FUNCTION: LEGORACERS2 0x502cc0
 int vzTrianglePack::Overflow(int p_count)
 {
-	return m_Count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
+	return m_Count + p_count > m_pBuffer->m_maxIndices / 3;
 }

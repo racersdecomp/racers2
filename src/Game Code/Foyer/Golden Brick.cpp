@@ -346,6 +346,15 @@ int cGoldenBrick::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x439b50 FOLDED
+void cGoldenBrick::SwitchVisOnOff(int p_param)
+{
+	unsigned int set = (p_param == 0);
+	GetControl().SetPhysicsSleep(set);
+	GetControl().SetRenderSleep(set);
+	GetControl().SetUpdateSleep(set);
+}
+
 // FUNCTION: LEGORACERS2 0x43c140
 void cGoldenBrick::StartFade(int p_collected)
 {

@@ -536,7 +536,7 @@ void cStoryManager::SetNewUnlockedTracks()
 	int hiddenBricks = awards->GetNumGoldenBricks();
 	int upgrades = m_Medals.GetNumCarUpgrades();
 	for (int i = 0; i < 5; i++) {
-		if (!m_RaceBits.IsControllerActive(i) && raceBricks >= WorldAccess[i][0] && hiddenBricks >= WorldAccess[i][1]
+		if (!m_RaceBits.IsWorldUnlocked(i) && raceBricks >= WorldAccess[i][0] && hiddenBricks >= WorldAccess[i][1]
 			&& upgrades >= WorldAccess[i][2]) {
 			m_RaceBits.UnlockWorld(i);
 		}
@@ -547,7 +547,7 @@ void cStoryManager::SetNewUnlockedTracks()
 			if (m_RaceBits.IsTrackUnlocked(i, j)) {
 				continue;
 			}
-			if (!m_RaceBits.IsControllerActive(i)) {
+			if (!m_RaceBits.IsWorldUnlocked(i)) {
 				continue;
 			}
 			if (i == 0) {
@@ -955,7 +955,7 @@ int cStoryManager::ActivateCheat(int p_i)
 
 	if (bBasics) {
 		for (i = 0; i < 5; i++) {
-			if (m_RaceBits.IsControllerActive(i) == 0) {
+			if (m_RaceBits.IsWorldUnlocked(i) == 0) {
 				m_RaceBits.UnlockWorld(i);
 			}
 		}

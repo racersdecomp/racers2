@@ -86,6 +86,19 @@ int cAIController::GetObjectSize()
 	return sizeof(*this);
 }
 
+// InitialiseObject and Recovering are identical to cMechAIObject's; the linker folded them together.
+// FUNCTION: LEGORACERS2 0x459950 FOLDED
+void cAIController::InitialiseObject()
+{
+	cObject::InitialiseObject();
+	m_Skill = gpRaceData->CurrentDifficulty;
+	m_PowerSkill = gpRaceData->CurrentDifficulty;
+	m_unk0x244 = 0.3f;
+	m_unk0x250 = 1.0f;
+	m_unk0x248 = 1.0f;
+	ResetObject();
+}
+
 // FUNCTION: LEGORACERS2 0x453500
 void cAIController::ResetObject()
 {
@@ -426,6 +439,48 @@ void cAIController::DecideWhereToGo(float p_time)
 	m_Input.m_D[0] = (signed char) (out * 127.0f);
 }
 
+// FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
+void cAIController::Recovering()
+{
+	if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
+		sAIQuadRec* quad = &m_pSection->m_Quads[m_Quad];
+		m_SameQuadTime += (FMUL(cMobilePhysics::DeltaTime, 0.2f));
+		m_Dir = quad->m_Pos;
+		Vector carPos = *m_pCar->GetPos();
+		carPos.y -= 4.0f;
+		m_Dir -= carPos;
+		if (m_Dir.GetLengthSquared() < 0.001f) {
+			m_Dir = Vector(0.0f, 0.0f, 1.0f);
+		}
+
+		float dist = m_Dir.Normalise();
+		float width = __min(quad->m_Width0, quad->m_Width1);
+		if (dist < width) {
+			m_State = tAIStateDriving;
+			m_SameQuadTime = 0.0f;
+		}
+		else if (width * 4.0f > dist) {
+			dist = (dist - width) / (width * 3.0f);
+			Matrix* matrix = m_pCar->GetMatrix();
+			Vector fwd;
+			fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
+			Vector track;
+			m_pSupervisor->GetAverageCurve(&m_pSection, &m_Quad, *m_pCar->GetPos(), m_Forward, track, 0, fwd);
+			track.x = (1.0f - dist) * track.x;
+			track.y = (1.0f - dist) * track.y;
+			track.z = (1.0f - dist) * track.z;
+			m_Dir.x = dist * m_Dir.x;
+			m_Dir.y = dist * m_Dir.y;
+			m_Dir.z = dist * m_Dir.z;
+			m_Dir += track;
+		}
+	}
+
+	m_Input.SetBit0(1);
+	m_Input.SetBit1(0);
+	m_Input.SetBit2(0);
+}
+
 // Choose which nearby object to avoid: sort the list by m_dot, then look for an object of each
 // class in PerceptPriority that is close enough and for which an avoidance manoeuvre can be started.
 // FUNCTION: LEGORACERS2 0x454070
@@ -746,58 +801,3 @@ void cAIController::BergSMASH()
 }
 
 // The deleting destructor (0x4534e0) is compiler generated and shared with the siblings.
-
-// InitialiseObject and Recovering are identical to cMechAIObject's; the linker folded them together.
-// FUNCTION: LEGORACERS2 0x459950 FOLDED
-void cAIController::InitialiseObject()
-{
-	cObject::InitialiseObject();
-	m_Skill = gpRaceData->CurrentDifficulty;
-	m_PowerSkill = gpRaceData->CurrentDifficulty;
-	m_unk0x244 = 0.3f;
-	m_unk0x250 = 1.0f;
-	m_unk0x248 = 1.0f;
-	ResetObject();
-}
-
-// FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
-void cAIController::Recovering()
-{
-	if (m_pSupervisor->m_Count > 0 && m_pSection != 0) {
-		sAIQuadRec* quad = &m_pSection->m_Quads[m_Quad];
-		m_SameQuadTime += (FMUL(cMobilePhysics::DeltaTime, 0.2f));
-		m_Dir = quad->m_Pos;
-		Vector carPos = *m_pCar->GetPos();
-		carPos.y -= 4.0f;
-		m_Dir -= carPos;
-		if (m_Dir.GetLengthSquared() < 0.001f) {
-			m_Dir = Vector(0.0f, 0.0f, 1.0f);
-		}
-
-		float dist = m_Dir.Normalise();
-		float width = __min(quad->m_Width0, quad->m_Width1);
-		if (dist < width) {
-			m_State = tAIStateDriving;
-			m_SameQuadTime = 0.0f;
-		}
-		else if (width * 4.0f > dist) {
-			dist = (dist - width) / (width * 3.0f);
-			Matrix* matrix = m_pCar->GetMatrix();
-			Vector fwd;
-			fwd.Set(matrix->m[0][2], matrix->m[1][2], matrix->m[2][2]);
-			Vector track;
-			m_pSupervisor->GetAverageCurve(&m_pSection, &m_Quad, *m_pCar->GetPos(), m_Forward, track, 0, fwd);
-			track.x = (1.0f - dist) * track.x;
-			track.y = (1.0f - dist) * track.y;
-			track.z = (1.0f - dist) * track.z;
-			m_Dir.x = dist * m_Dir.x;
-			m_Dir.y = dist * m_Dir.y;
-			m_Dir.z = dist * m_Dir.z;
-			m_Dir += track;
-		}
-	}
-
-	m_Input.SetBit0(1);
-	m_Input.SetBit1(0);
-	m_Input.SetBit2(0);
-}

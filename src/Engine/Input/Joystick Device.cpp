@@ -23,11 +23,6 @@ HRESULT g_hResult;
 #include "Game Code/Effects/Secondary Effects Manager.h"
 
 
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cForceEffect::~cForceEffect()
-{
-}
-
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e47d0
 cJoystick* g_pFeedbackJoystick;
@@ -39,6 +34,11 @@ cForceEffect::cForceEffect()
 	m_Effect = NULL;
 	m_Playing = 0;
 	m_Device = NULL;
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cForceEffect::~cForceEffect()
+{
 }
 
 // LIBRARY data of dxguid, named so reccmp pairs the original's copies.
@@ -439,6 +439,13 @@ LPCDIEFFECT FillTremorDescription(int p_numAxes, float p_frequency, float p_magn
 	s_attack[2] = FloatToInt(duration / 5.0f);
 	s_attack[4] = FloatToInt(duration / 3.0f);
 	return (LPCDIEFFECT) s_eff;
+}
+
+// The square-wave builder returns no effect (folded with the other `return 0` functions).
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+const DIEFFECT* FillSquareDescription(int, float, float, float)
+{
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ed520
@@ -1164,11 +1171,4 @@ void cJoystick::SetAutoCentre(int p_flag)
 	prop.dwData = p_flag != 0;
 
 	g_hResult = Device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
-}
-
-// The square-wave builder returns no effect (folded with the other `return 0` functions).
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-const DIEFFECT* FillSquareDescription(int, float, float, float)
-{
-	return 0;
 }

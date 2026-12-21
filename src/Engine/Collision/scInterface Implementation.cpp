@@ -132,6 +132,13 @@ int ciCollisionSystem::RayIntersect(const Vector& p_start, const Vector& p_end, 
 }
 
 
+// Returns 0; folded into the shared function 0x4047a0.
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int ciCollisionSystem::Interfer(cCollisionObject*)
+{
+	return 0;
+}
+
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
@@ -151,11 +158,11 @@ float ciCollisionSystem::RestObject(cCollisionObject* p_object, const Vector& p_
 	Vector saved = *pos;
 
 	while (step >= p_epsilon) {
-		if (!FUN_004047a0(p_object)) {
+		if (!Interfer(p_object)) {
 			do {
 				distance += step;
 				pos->AddScaled(p_dir, -step);
-			} while (!FUN_004047a0(p_object));
+			} while (!Interfer(p_object));
 		}
 
 		distance -= step;
@@ -191,10 +198,3 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 
 // SYNTHETIC: LEGORACERS2 0x4b96d0
 // cCollisionSystem::`scalar deleting destructor'
-
-// The shared "return 0" function 0x4047a0 (folded; annotated in third_party/strmbase/library_folds.txt).
-// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int ciCollisionSystem::FUN_004047a0(cCollisionObject*)
-{
-	return 0;
-}

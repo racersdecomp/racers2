@@ -48,15 +48,10 @@ cController::~cController()
 	pData = NULL;
 }
 
-// STAND-IN (op304): PS2 cController::ResetBuffer is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
+// Empty on PC (cControlInterface::Restart calls it on every record).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cController::ResetBuffer()
 {
-	m_HighInputFrame = 0xffffffff;
-	ValidForSaving = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c50
@@ -91,7 +86,7 @@ int cControlInterface::Restart(int p_keep)
 			m_Records[i]->RecordData = 1;
 		}
 
-		m_Records[i]->FUN_00479030();
+		m_Records[i]->ResetBuffer();
 		m_Records[i]->ValidForSaving = 1;
 	}
 
@@ -963,10 +958,4 @@ void sEdgeControlData::MergeControlData(const sEdgeControlData& p_other)
 	EdgeButtons |= p_other.EdgeButtons;
 	AxesBits |= p_other.AxesBits;
 	EdgeAxesBits |= p_other.EdgeAxesBits;
-}
-
-// Empty on PC (cControlInterface::Restart calls it on every record).
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cController::FUN_00479030()
-{
 }

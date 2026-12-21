@@ -273,6 +273,11 @@ void cLegoBergRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 {
 }
 
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cBergBody::ProcessMessage(String24& p_event, void* p_data)
+{
+}
+
 // FUNCTION: LEGORACERS2 0x43e770
 void cLegoBergRacer::SetupFootsteps()
 {
@@ -316,9 +321,4 @@ Vector* cLegoBergRacer::GetLastGroundContact()
 Vector* cLegoBergRacer::GetSurfaceNormal()
 {
 	return &m_pBody->m_SurfaceNormal;
-}
-
-// FUNCTION: LEGORACERS2 0x489970 FOLDED
-void cBergBody::ProcessMessage(String24& p_event, void* p_data)
-{
 }

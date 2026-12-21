@@ -456,6 +456,7 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `hierscan.py` - class hierarchy evidence from the ORIGINAL's constructors / destructors vs our class model. - notes: hierscan.md; queue.md; scratch_keep/hv2/scratch-hv2/h3.md
 - `hook_check_unredirected.py` - independent cross-check of `hook_gen.py`: absolute references the table does not redirect. - notes: hook_harness.md
 - `icfsurv.py` - which member of an ICF fold group survives in LINK 6.00 (predictor). - notes: endgame_plan.md; layout_rules.md; queue.md
+- `deadfit/deadfit.py` - the discarded functions as a constraint problem on top of `icfsurv.py`: model, solver (`solve.c`), placing of the stand-in bodies, evidence checks of the live population. - notes: workers/op317.md; workers/op318.md; layout_rules.md [DF-13 ff.]
 - `icfwhatif.py` - what-if for the ICF survivor: which fold groups change their kept copy when objects are added. - notes: layout_rules.md; research_backlog.md [lay23, lay24]; state_of_the_art.md [lay10]
 - `idiomscan.py` - signature detector for repeatable source idioms. - notes: workers/pat1.md
 - `idxfold_scan.py` - sub-100 functions whose diff shows the IDX-FOLD signature. - notes: matching_rules.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md

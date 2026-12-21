@@ -14,9 +14,9 @@ public:
 	cMessageBox();
 	~cMessageBox(); // PS2 out of line; empty on PC (ICF-folded into 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
-	void ShutDown(); // PS2 name (no PC body; return type not attested)
+	void ShutDown(); // 0x423a00 free the texts
 
-	void End();                                                      // free
+	void End(); // the same body, folded into ShutDown
 	void Begin(int p_id, const sPoint& p_pos, float p_maxWidth);              // show
 	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);                // clip rectangle
 	void GetBounds(sPoint& p_min, sPoint& p_max);                            // bounds

@@ -357,12 +357,12 @@ void cCubicSpline::CreateFirstDerivative()
 }
 
 // FUNCTION: LEGORACERS2 0x4d1800
-void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up)
+void cSpline::UpdateNormal(Vector& p_tangent, Vector* p_up)
 {
 	Vector saved = *p_up;
 	Vector c;
-	c.Cross(*p_tangent, *p_up);
-	p_up->Cross(c, *p_tangent);
+	c.Cross(p_tangent, *p_up);
+	p_up->Cross(c, p_tangent);
 	if (p_up->GetLengthSquared() != 0.0f) {
 		p_up->Normalise();
 	}
@@ -398,7 +398,7 @@ void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 		GetPoint(pos, p_index, t);
 		GetNormal(up, p_index, t);
 		GetDirection(tangent, p_index, t);
-		MakeUpPerpendicular(&tangent, &up);
+		UpdateNormal(tangent, &up);
 		AddVerticesForCrossSection(p_cursor, pos, tangent, up);
 	}
 }
@@ -543,19 +543,6 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	}
 
 	return total;
-}
-
-// STAND-IN (op304): PS2 cSpline::UpdateNormal is dead-stripped there and uncalled here, so /OPT:REF discards it.
-// Name and parameters are PS2's, the body is a reconstruction. Its place agrees with the order of PS2's list of
-// unreferenced symbols; within that it is fitted to the ICF fold survivors, which is not evidence
-// (notes/layout_rules.md section 12).
-// Size evidence: none.
-void cSpline::UpdateNormal(Vector& p_normal, Vector* p_up)
-{
-	float dot = p_normal.x * p_up->x + p_normal.y * p_up->y + p_normal.z * p_up->z;
-	p_up->x -= p_normal.x * dot;
-	p_up->y -= p_normal.y * dot;
-	p_up->z -= p_normal.z * dot;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1d90

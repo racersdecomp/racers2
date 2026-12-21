@@ -7,12 +7,6 @@
 #include "Game Code/Effects/Secondary Effects Manager.h"
 #include "Game Code/Cinematics/CinematicCamera.h"
 
-// The empty destructor is out of line: the shared bare ret 0x479030.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cCinematicOperator::~cCinematicOperator()
-{
-}
-
 // Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_cinematicManagerInit
 // (0x45b8b0/0x45b8c0).
 

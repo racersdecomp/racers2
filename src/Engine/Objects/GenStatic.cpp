@@ -41,7 +41,13 @@ void cGeneralStatic::ShutDownObject()
 class cRegisterGenStatic : public cObjectFactory {
 public:
 	cRegisterGenStatic(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* MakeGameObj(int p_unused, void* p_desc);
+	// FUNCTION: LEGORACERS2 0x4a3e60 FOLDED
+	cObject* MakeGameObj(int p_unused, void* p_desc)
+	{
+		((sInitGeneralStatic*) p_desc)->State.SetUpdateSleep(1);
+
+		return new cGeneralStatic(9, (sInitGeneralStatic*) p_desc);
+	}
 };
 
 // GLOBAL: LEGORACERS2 0x578c18
@@ -53,6 +59,13 @@ cRegisterGenStatic gRegisterGenStatic = cRegisterGenStatic("cGeneralStatic");
 class cRegisterMergedGenStatic : public cRegisterGenStatic {
 public:
 	cRegisterMergedGenStatic(const char* p_name) : cRegisterGenStatic(p_name) {}
+	// FUNCTION: LEGORACERS2 0x4a3e60 FOLDED
+	cObject* MakeGameObj(int p_unused, void* p_desc)
+	{
+		((sInitGeneralStatic*) p_desc)->State.SetUpdateSleep(1);
+
+		return new cGeneralStatic(9, (sInitGeneralStatic*) p_desc);
+	}
 };
 
 // GLOBAL: LEGORACERS2 0x578c38
@@ -64,11 +77,3 @@ cObjectFactory* pRegisterGenStatic = &gRegisterGenStatic;
 
 // GLOBAL: LEGORACERS2 0x549a78
 cObjectFactory* pRegisterMergedGenStatic = &gRegisterMergedGenStatic;
-
-// FUNCTION: LEGORACERS2 0x4a3e60
-cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)
-{
-	((sInitGeneralStatic*) p_desc)->State.SetUpdateSleep(1);
-
-	return new cGeneralStatic(9, (sInitGeneralStatic*) p_desc);
-}

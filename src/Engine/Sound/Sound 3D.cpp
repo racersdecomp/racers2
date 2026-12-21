@@ -204,6 +204,22 @@ void cSound3D::DestroyBuffer(IDirectSoundBuffer** p_buf)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4f0e60 FOLDED
+IDirectSoundBuffer* cSound3D::DuplicateBuffer(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	IDirectSoundBuffer* duplicate;
+	if (m_pDs->DuplicateSoundBuffer(p_buf, &duplicate)) {
+		return 0;
+	}
+
+	m_pDs->Compact();
+	return duplicate;
+}
+
 // FUNCTION: LEGORACERS2 0x4efd60
 void cSound3D::ReleaseSound(cSoundInstance* p_sound)
 {
@@ -242,6 +258,22 @@ int cSound3D::VTable0x20(void* p_wav, int p_unused)
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4f0ed0 FOLDED
+int cSound3D::Play(IDirectSoundBuffer* p_buf, int p_loop)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (!cSound3D::IsPlaying(p_buf)) {
+		if (p_buf->Play(0, 0, p_loop != 0)) {
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4efe40 FOLDED
 int cSound3D::StopBuffer(IDirectSoundBuffer* p_buf)
 {
@@ -256,6 +288,22 @@ int cSound3D::StopBuffer(IDirectSoundBuffer* p_buf)
 	}
 
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4f0f20 FOLDED
+int cSound3D::IsPlaying(IDirectSoundBuffer* p_buf)
+{
+	DWORD status;
+
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (p_buf->GetStatus(&status)) {
+		return 0;
+	}
+
+	return status & DSBSTATUS_PLAYING;
 }
 
 // FUNCTION: LEGORACERS2 0x4efe80
@@ -290,6 +338,16 @@ static inline long VolumeToDb3D(float p_volume)
 {
 	float level = LinearToLogVolume(p_volume);
 	return (long) ((level * 10.0f - 10.0f) * 1000.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x4f0fb0 FOLDED
+int cSound3D::Rewind(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	return p_buf->SetCurrentPosition(0) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4efee0
@@ -467,64 +525,6 @@ void cSound3D::VTable0x1c()
 			}
 		}
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x4f0e60 FOLDED
-IDirectSoundBuffer* cSound3D::DuplicateBuffer(IDirectSoundBuffer* p_buf)
-{
-	if (!p_buf) {
-		return 0;
-	}
-
-	IDirectSoundBuffer* duplicate;
-	if (m_pDs->DuplicateSoundBuffer(p_buf, &duplicate)) {
-		return 0;
-	}
-
-	m_pDs->Compact();
-	return duplicate;
-}
-
-// FUNCTION: LEGORACERS2 0x4f0ed0 FOLDED
-int cSound3D::Play(IDirectSoundBuffer* p_buf, int p_loop)
-{
-	if (!p_buf) {
-		return 0;
-	}
-
-	if (!cSound3D::IsPlaying(p_buf)) {
-		if (p_buf->Play(0, 0, p_loop != 0)) {
-			return 0;
-		}
-	}
-
-	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x4f0f20 FOLDED
-int cSound3D::IsPlaying(IDirectSoundBuffer* p_buf)
-{
-	DWORD status;
-
-	if (!p_buf) {
-		return 0;
-	}
-
-	if (p_buf->GetStatus(&status)) {
-		return 0;
-	}
-
-	return status & DSBSTATUS_PLAYING;
-}
-
-// FUNCTION: LEGORACERS2 0x4f0fb0 FOLDED
-int cSound3D::Rewind(IDirectSoundBuffer* p_buf)
-{
-	if (!p_buf) {
-		return 0;
-	}
-
-	return p_buf->SetCurrentPosition(0) == 0;
 }
 
 // STAND-IN (op290, research/discarded_imports_1220.md): the Rich header counts one more DirectX import than our callers

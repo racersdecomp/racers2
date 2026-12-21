@@ -36,7 +36,7 @@ void cMessageBox::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x423a00
-void cMessageBox::End()
+void cMessageBox::ShutDown()
 {
 	cTextString** text = &m_Texts[1];
 	int i = 2;
@@ -131,6 +131,21 @@ void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 			m_Texts[1]->SetText(second, 9, 0);
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x423a00 FOLDED
+void cMessageBox::End()
+{
+	cTextString** text = &m_Texts[1];
+	int i = 2;
+	do {
+		if (*text) {
+			(*text)->Free();
+			*text = 0;
+		}
+		text--;
+		i--;
+	} while (i);
 }
 
 // FUNCTION: LEGORACERS2 0x423d00

@@ -295,7 +295,7 @@ void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 	case tLegoCheatUnlockXalax: {
 		cTrackLockData* manager = &gpGameData->m_TrackLockData;
 		int device = p_cheat - 4;
-		if (manager->IsControllerActive(device)) {
+		if (manager->IsWorldUnlocked(device)) {
 			return;
 		}
 		manager->UnlockWorld(device);

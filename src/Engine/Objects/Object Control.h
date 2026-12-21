@@ -102,7 +102,6 @@ public:
 	void CreateRenderObject(const sFileName& p_a, const Vector* p_b, const Quaternion* p_c, int p_d);
 	void DeleteRenderObject();
 	int IsVisible();  // Object Rendering.cpp: visibility test, also sets the fade
-	void SwitchVisOnOff(int p_param); // Bonus Vortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
 
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 
