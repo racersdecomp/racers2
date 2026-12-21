@@ -386,7 +386,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6e00
-Vector* cMobilePhysics::GetAttachedPos() const
+const Vector& cMobilePhysics::GetAttachedPos() const
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
 	Vector rel = OffsetPos;
@@ -397,7 +397,7 @@ Vector* cMobilePhysics::GetAttachedPos() const
 	rel.z = rel.z + parentPos->z;
 	static Vector ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
 	ReturnPos = rel;
-	return &ReturnPos;
+	return ReturnPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ec0
@@ -434,20 +434,20 @@ void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
-Matrix* cMobilePhysics::GetAttachedMat() const
+const Matrix& cMobilePhysics::GetAttachedMat() const
 {
 	static Matrix Temp; // original: PS2 name Temp; atexit stub 0x4a7030
-	Temp.Matrix::operator=(*GetAttachedQ());
-	return &Temp;
+	Temp.Matrix::operator=(GetAttachedQ());
+	return Temp;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7040
-Quaternion* cMobilePhysics::GetAttachedQ() const
+const Quaternion& cMobilePhysics::GetAttachedQ() const
 {
 	static Quaternion Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
 	Temp = *pParentPhys->GetRot();
 	Temp *= OffsetOri;
-	return &Temp;
+	return Temp;
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0

@@ -135,9 +135,11 @@ public:
 	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
-	Vector* GetAttachedPos() const;                 // world position of an attached body (static result)
-	Matrix* GetAttachedMat() const;             // world matrix of an attached body (static result)
-	Quaternion* GetAttachedQ() const;                 // world rotation of an attached body (static result)
+private:
+	const Vector& GetAttachedPos() const;                 // world position of an attached body (static result)
+	const Matrix& GetAttachedMat() const;             // world matrix of an attached body (static result)
+	const Quaternion& GetAttachedQ() const;                 // world rotation of an attached body (static result)
+public:
 	void SetAttachedPos(const Vector& p_pos); // set the position of an attached body
 	void SetAttachedQ(const Quaternion& p_rot); // set the rotation of an attached body
 
@@ -151,8 +153,8 @@ public:
 	// cCollisionPhysics::MoveEmbeddedMobiles: the original loads both masses on the x87 stack (fld / fstp) for the
 	// by-value float arguments, the form of an inline float return; derived classes read m_mass directly. [0x4fc580]
 	float GetMass() const { return Mass; }
-	Vector* FUN_inline_GetPos() { return !pParentPhys ? &Pos : GetAttachedPos(); }
-	Quaternion* FUN_inline_GetRot() { return !pParentPhys ? &Rot : GetAttachedQ(); }
+	Vector* FUN_inline_GetPos() { return !pParentPhys ? &Pos : (Vector*) &GetAttachedPos(); }
+	Quaternion* FUN_inline_GetRot() { return !pParentPhys ? &Rot : (Quaternion*) &GetAttachedQ(); }
 
 	Vector OldPosition;                    // 0x5c position stored by VTable0x40
 	Quaternion OldOrientation;                    // 0x68 rotation stored by VTable0x40
@@ -186,7 +188,7 @@ inline Vector* cMobilePhysics::GetPos() const
 	if (!pParentPhys) {
 		return (Vector*) &Pos;
 	}
-	return GetAttachedPos();
+	return (Vector*) &GetAttachedPos();
 }
 
 // FUNCTION: LEGORACERS2 0x42f2d0
@@ -195,7 +197,7 @@ inline Matrix* cMobilePhysics::GetMatrix() const
 	if (!pParentPhys) {
 		return (Matrix*) &m_matrix;
 	}
-	return GetAttachedMat();
+	return (Matrix*) &GetAttachedMat();
 }
 
 // FUNCTION: LEGORACERS2 0x42f2f0
@@ -204,7 +206,7 @@ inline Quaternion* cMobilePhysics::GetRot() const
 	if (!pParentPhys) {
 		return (Quaternion*) &Rot;
 	}
-	return GetAttachedQ();
+	return (Quaternion*) &GetAttachedQ();
 }
 
 // FUNCTION: LEGORACERS2 0x42f310
