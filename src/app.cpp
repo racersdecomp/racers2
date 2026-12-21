@@ -268,8 +268,6 @@ void cLegoWorld::InitialiseObject()
 	cObject::InitialiseObject();
 
 	sObjectDesc* layerDesc = NULL;
-	sGmWorldRecord* layerRecord;
-	int layerDescSize;
 
 	cFile file(FileName.Name, tFileRead, 0);
 	int fileSize = file.Size();
@@ -307,6 +305,9 @@ void cLegoWorld::InitialiseObject()
 
 	pWorldFile = (sGmWorldRecord*) cMemorySystem::GetMemorySys()->GetMemory(fileSize, LoadingMessage);
 	dst = (char*) pWorldFile;
+
+	sGmWorldRecord* layerRecord;
+	int layerDescSize;
 
 	for (next = first; next < end;) {
 		char* record = next;
