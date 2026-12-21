@@ -35,10 +35,10 @@ static const float k_unk0x5303f8 = 1.8f;
 static const float k_unk0x53041c = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x5619f0
-float BottomRowOffset2X = AlphabetGridGap.m_X * 3.0f; // offsets of the second and third button
+float BottomRowOffset1X = AlphabetGridGap.m_X * 3.0f; // offsets of the second and third button
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5619f4
-float BottomRowOffset3X = AlphabetGridGap.m_X * 1.25f;
+float BottomRowOffset2X = AlphabetGridGap.m_X * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
 const sPoint BottomRowSpaceBarSize(0.25f, 1.0f / 24.0f); // size of the first button
@@ -195,10 +195,10 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		pos.m_Y = pos.m_Y + k_unk0x5303e4;
 		m_Sprites[tNameEntryButtonSpace]->SetPosition(pos);
 		m_Sprites[tNameEntryButtonSpace]->SetSize(BottomRowSpaceBarSize);
-		pos.m_X = pos.m_X + BottomRowOffset2X;
+		pos.m_X = pos.m_X + BottomRowOffset1X;
 		m_Sprites[tNameEntryButtonBackspace]->SetPosition(pos);
 		m_Sprites[tNameEntryButtonBackspace]->SetSize(BottomRowButtonSize);
-		pos.m_X = pos.m_X + BottomRowOffset3X;
+		pos.m_X = pos.m_X + BottomRowOffset2X;
 		m_Sprites[tNameEntryButtonOk]->SetPosition(pos);
 		m_Sprites[tNameEntryButtonOk]->SetSize(BottomRowButtonSize);
 

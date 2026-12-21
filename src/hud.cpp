@@ -361,15 +361,15 @@ void cHUD::InitialiseObject()
 	String24 sample("Power spin");
 
 	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
-	// ?s_file@?1??InitialiseObject@cHUD@@QAEXXZ@4VsFileName@@A
-	static sFileName s_file("Game Data\\sounds\\front end\\Powrspin.vag");
+	// ?SFXFileSpin@?1??InitialiseObject@cHUD@@QAEXXZ@4VsFileName@@A
+	static sFileName SFXFileSpin("Game Data\\sounds\\front end\\Powrspin.vag");
 
 	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
-	// ?s_desc@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
+	// ?SFXSpin@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
 	// Built with m_unk0xd8 = 0, like the start-light sounds (0x40f7e0).
-	static sInitSoundEffect s_desc(sample, s_file, Name, 0);
+	static sInitSoundEffect SFXSpin(sample, SFXFileSpin, Name, 0);
 
-	sound->SfxAddSound(&s_desc, this, 0);
+	sound->SfxAddSound(&SFXSpin, this, 0);
 	m_pSFXPowerSpin = sound->SfxGetSound(this, &sample);
 }
 

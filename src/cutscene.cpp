@@ -107,18 +107,18 @@ void cEventList::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		m_pActors = new cScriptActor[12];
 
-		// The guard of s_desc.
+		// The guard of init.
 		// static local at 0x572ddc (not a reccmp GLOBAL: D8)
 		// ?$S23@?4??InitialiseObject@cEventList@@UAEXXZ@4EA
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
-		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
-		static sInitSplineLinker s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+		// ?init@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
+		static sInitSplineLinker init(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 										String24(g_emptyName), String24(g_emptyName));
 
 		int i;
 		for (i = 0; i < 2; i++) {
-			m_Overlays[i] = new cSplineLinker(&s_desc);
+			m_Overlays[i] = new cSplineLinker(&init);
 			m_Overlays[i]->InitialiseObject();
 			m_Overlays[i]->GetControl().SetUpdateSleep(1);
 		}
