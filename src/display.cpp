@@ -98,6 +98,14 @@ int cD3DVertexBuffer::GetFlags()
 	return m_Format;
 }
 
+// 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and
+// cD3DPrimitiveBuffer::GetHardwareBuffer).
+// FUNCTION: LEGORACERS2 0x4ab850 FOLDED
+int cD3DVertexBuffer::GetVertexSize()
+{
+	return m_Stride;
+}
+
 // FUNCTION: LEGORACERS2 0x4ab5b0
 int cD3DVertexBuffer::GetNumVertices()
 {
@@ -241,14 +249,6 @@ void cD3DVertexBuffer::SetTextureCoord(int p_set, const cTextureUV& p_src)
 void cD3DVertexBuffer::SetTextureCoord(int p_index, int p_set, const cTextureUV& p_src)
 {
 	((cTextureUV*) GetTextureCoords(p_index))[p_set] = p_src;
-}
-
-// 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and
-// cD3DPrimitiveBuffer::GetHardwareBuffer).
-// FUNCTION: LEGORACERS2 0x4ab850 FOLDED
-int cD3DVertexBuffer::GetVertexSize()
-{
-	return m_Stride;
 }
 
 // Out of line in the original: the slot points at the extern body shared with cD3DVertexBuffer::GetVertexSize (D39).
@@ -507,6 +507,15 @@ cVertexBuffer* cDisplay::GetShadowBuffer()
 
 // FUNCTION: LEGORACERS2 0x4ac0e0
 int cDisplay::InitialisePlatformSpecificGeometry(cFile*, cModel*, int, int, int, int)
+{
+	return 0;
+}
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// Slot 0x164: 0x4abdd0 (cRenderer::SunIsVisibleAt above).
+// FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
+int cDisplay::GetPlatformSpecificGeometry(int, int, int)
 {
 	return 0;
 }
@@ -1774,15 +1783,6 @@ inline cD3DVertexBuffer::~cD3DVertexBuffer()
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 cDisplayCounters::~cDisplayCounters()
 {
-}
-
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// Slot 0x164: 0x4abdd0 (cRenderer::SunIsVisibleAt above).
-// FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
-int cDisplay::GetPlatformSpecificGeometry(int, int, int)
-{
-	return 0;
 }
 
 // Empty on PC; the render pass (0x4e2160) calls it before reading a state value.
