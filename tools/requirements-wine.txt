@@ -1,0 +1,19 @@
+# Linux/Wine counterpart of requirements.txt (installed by tools/build.py with --no-deps into the 32-bit Windows .venv).
+# capstone: the newest release with a working 32-bit Windows DLL (reccmp asks for 5.0.9; 5.0.2's wheel holds a 64-bit
+# one). setuptools: that capstone imports distutils and pkg_resources. pyghidra, which reccmp also asks
+# for, is left out: its JPype1 has no such wheel, and the build and the checks do not import it.
+reccmp==0.1.9
+cmake==4.4.4
+capstone==5.0.1
+setuptools==80.9.0
+pefile==2024.8.26
+unicorn==2.1.4
+annotated-types==0.8.0
+colorama==0.4.6
+pydantic==2.14.2
+pydantic_core==2.50.2
+pydemumble==0.0.1
+pystache==0.6.8
+ruamel.yaml==0.19.1
+typing-inspection==0.4.5
+typing_extensions==4.16.0

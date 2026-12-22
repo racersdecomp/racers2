@@ -1,10 +1,13 @@
 # Source this from Git Bash to put the VC6 toolchain and the project venv on PATH.
+# On Linux (bash) it also sets up Wine (tools/wine_env.sh).
 # usage: source tools/env.sh
 # Works from the main checkout or from any git worktree of it: the toolchain, venv, original exe,
 # Ghidra exports and notes are local-only and live in the main checkout, exported as LR2_SHARED.
 # LR2_MSVC selects the toolchain directory under tools/ (default: msvc600-sp5 if present, else msvc600).
 _root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 _common="$(git -C "$_root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+# Linux: the Windows programs run under Wine (this also links a worktree to the main checkout's toolchain)
+[ "$(uname -s)" != Linux ] || . "$_root/tools/wine_env.sh" || return 1
 # (this tree first: git answers with the real path when the tree is reached through a subst drive, tools/build.py)
 if [ -d "$_root/tools/msvc600" ]; then
   LR2_SHARED="$_root"
@@ -25,6 +28,9 @@ _vc="${LR2_MSVC:-msvc600-sp5}"
 export PATH="$LR2_SHARED/.venv/Scripts:$LR2_SHARED/tools/$_vc/VC98/Bin:$LR2_SHARED/tools/$_vc/VC/Common/MSDev98/Bin:$PATH"
 export INCLUDE="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Include")"
 export LIB="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Lib")"
+if [ -n "$LR2_HOSTPY" ]; then   # Wine: the same directories as Windows paths, for the Windows programs' PATH
+  export WINEPATH="X:\\.venv\\Scripts;X:\\tools\\$_vc\\VC98\\Bin;X:\\tools\\$_vc\\VC\\Common\\MSDev98\\Bin;C:\\py"
+fi
 unset _root _common _wshared _vc
 export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
 # Machine-local overrides (never committed), e.g. LR2_GAME_EXE when the installed original has another name.

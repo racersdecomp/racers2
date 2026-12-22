@@ -1,0 +1,10 @@
+#!/bin/bash
+# The part of Git Bash's cygpath the build uses, for Wine (Linux only): cygpath -w|-m PATH
+mode="$1"; p="$2"
+case "$p" in
+  "$LR2_ROOT") p='X:/' ;;
+  "$LR2_ROOT"/*) p="X:/${p#"$LR2_ROOT"/}" ;;
+  /*) p="Z:$p" ;;
+esac
+[ "$mode" = -w ] && p="${p//\//\\}"
+printf '%s\n' "$p"

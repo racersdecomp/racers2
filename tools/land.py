@@ -493,7 +493,10 @@ def light_check(wt):
 
 def check_only(wt, path):
     """--check: the fast land checks on wt as it stands, against its merge base with integration"""
-    base = git(wt, 'merge-base', 'HEAD', 'integration')
+    onto = 'integration'
+    if sh(['git', 'rev-parse', '--verify', '-q', onto], wt).returncode:
+        onto = 'origin/main'   # a plain clone has no integration branch
+    base = git(wt, 'merge-base', 'HEAD', onto)
     excused = set()
     if path:
         import expected_drops

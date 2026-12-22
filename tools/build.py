@@ -3,6 +3,9 @@
 
   python tools/build.py <disc image .iso | disc drive or folder | LEGO Racers 2.exe>
 
+On Linux (python3) the Windows programs run under Wine, and X: is a drive of the checkout's own Wine prefix instead of
+a subst drive (tools/winehost.py).
+
 Checks the prerequisites, copies the original exe to iso/install/, installs the toolchain (tools/fetch_toolchain.py)
 and .venv (requirements.txt), builds (tools/cmp.sh, in build-exe/, through a temporary subst drive), links without /debug (tools/liblink.py --nodebug) and compares
 the SHA-256 with the original. Finished steps are skipped, so it can be run again after any failure; the argument may
@@ -19,6 +22,7 @@ import tempfile
 # must parse on old Pythons, so that the version check below can speak: no f-strings
 MIN_PYTHON = (3, 11)  # reccmp's requirement
 BUILD_DIR = 'build-exe'  # its own directory: it is configured for a subst drive, which cmp.sh's build/ is not
+WINE_ROOT = 'X:/'  # the checkout's path under Wine
 EXE_NAME = 'LEGO Racers 2.exe'
 EXE_SIZE = 1400832
 EXE_SHA256 = '074899f5e94ecae323f4928b9bfed6d67d7c9414cd625ff506fe3bf4a748f168'
@@ -83,13 +87,18 @@ def find_bash():
 
 def check_prerequisites():
     step('prerequisites')
-    if os.name != 'nt':
-        fail('this build runs on Windows only, with a Windows Python (not WSL or an MSYS python)')
+    if os.name != 'nt' and not sys.platform.startswith('linux'):
+        fail('this build runs on Windows (with a Windows Python, not WSL or an MSYS python) or on Linux with Wine')
     if sys.version_info < MIN_PYTHON:
         fail('Python %d.%d or newer is needed, this is %s (https://www.python.org/downloads/)'
              % (MIN_PYTHON + (sys.version.split()[0],)))
-    bash = find_bash()
     sys.path.insert(0, TOOLS)
+    if os.name == 'nt':
+        bash = find_bash()
+    else:
+        import winehost
+        bash = shutil.which('bash')
+        os.environ['PATH'] = winehost.setup(ROOT)[1] + os.pathsep + os.environ['PATH']  # 7-Zip
     import fetch_toolchain
     try:
         sevenzip = fetch_toolchain.find_7z()
@@ -102,6 +111,8 @@ def check_prerequisites():
 def shared_root(bash):
     """the directory tools/env.sh takes the toolchain, .venv and original exe from: this checkout, or the main
     checkout of a git worktree"""
+    if os.name != 'nt':
+        return ROOT  # tools/winehost.py links the main checkout's toolchain into a worktree
     r = subprocess.run([bash, '-c', 'source tools/env.sh && cygpath -m "$LR2_SHARED"'], cwd=ROOT,
                        stdout=subprocess.PIPE, encoding='utf-8', errors='replace')
     lines = r.stdout.strip().splitlines()
@@ -148,7 +159,7 @@ def get_original(source, shared, sevenzip):
             if is_exe:
                 found = source
             else:
-                r = subprocess.run([sevenzip, 'e', '-y', '-o' + tmp, os.path.abspath(source), 'install\\' + EXE_NAME],
+                r = subprocess.run([sevenzip, 'e', '-y', '-o' + tmp, os.path.abspath(source), os.path.join('install', EXE_NAME)],
                                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 found = os.path.join(tmp, EXE_NAME)
                 if r.returncode or not os.path.isfile(found):
@@ -175,15 +186,21 @@ def toolchain(shared):
 
 def venv(shared):
     step('Python environment')
-    python = os.path.join(shared, '.venv', 'Scripts', 'python.exe')
+    python = installed = os.path.join(shared, '.venv', 'Scripts', 'python.exe')
+    if os.name != 'nt':
+        python = os.path.join(TOOLS, 'winebin', 'python')  # .venv's python under Wine once there is one
     requirements = os.path.join(ROOT, 'requirements.txt')
+    pip_args = ['install']
+    if os.name != 'nt':
+        requirements = os.path.join(TOOLS, 'requirements-wine.txt')
+        pip_args = ['install', '--no-deps']
     check = [python, '-c', VENV_CHECK, requirements]
-    if os.path.isfile(python) and subprocess.run(check, cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 0:
+    if os.path.isfile(installed) and subprocess.run(check, cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 0:
         print('already installed')
         return python
-    if not os.path.isfile(python):
-        run([sys.executable, '-m', 'venv', os.path.join(shared, '.venv')], 'could not create .venv')
-    run([python, '-m', 'pip', 'install', '-r', requirements], 'pip could not install requirements.txt')
+    if not os.path.isfile(installed):
+        run([sys.executable if os.name == 'nt' else python, '-m', 'venv', os.path.join(shared, '.venv')], 'could not create .venv')
+    run([python, '-m', 'pip'] + pip_args + ['-r', requirements], 'pip could not install ' + os.path.basename(requirements))
     run(check, '.venv does not have the versions of requirements.txt (delete .venv and run again)')
     return python
 
@@ -199,6 +216,10 @@ def fixed_path():
     """The checkout under a subst drive, as X:\\, removed afterwards. The compiler orders some functions by the lengths
     of its source and include paths (tools/pbuild.py), so the exe is identical only if those do not depend on where the
     checkout is."""
+    if os.name != 'nt':
+        print('building %s as %s' % (ROOT, WINE_ROOT))
+        yield ROOT  # X: is part of the Wine prefix
+        return
     letter = None
     for used, folder in substituted().items():  # left behind by a run that was killed
         if os.path.normcase(folder) == os.path.normcase(ROOT):
@@ -233,7 +254,8 @@ def build_in(bash, root):
     env.update(LR2_BUILD=BUILD_DIR, LR2_NOCACHE='1')
     bdir = os.path.join(root, BUILD_DIR)
     home = configured_for(bdir)
-    if home and os.path.normcase(os.path.normpath(home)) != os.path.normcase(os.path.normpath(root)):
+    here = root if os.name == 'nt' else WINE_ROOT
+    if home and os.path.normcase(os.path.normpath(home)) != os.path.normcase(os.path.normpath(here)):
         shutil.rmtree(bdir)  # this script's own directory, configured under another drive letter
     step('build (tools/cmp.sh)')
     run([bash, root.replace('\\', '/').rstrip('/') + '/tools/cmp.sh'], 'tools/cmp.sh failed', env, root)
@@ -249,7 +271,8 @@ def build_in(bash, root):
 
 def build(bash, shared, original):
     # reccmp-user.yml outlives the subst drive: write it now, with the real path
-    run([sys.executable, os.path.join(TOOLS, 'make_reccmp_user.py'), original], 'could not write reccmp-user.yml',
+    python = sys.executable if os.name == 'nt' else os.path.join(TOOLS, 'winebin', 'python')
+    run([python, os.path.join(TOOLS, 'make_reccmp_user.py'), original], 'could not write reccmp-user.yml',
         dict(os.environ, LR2_SHARED=shared))
     if os.path.normcase(shared) != os.path.normcase(ROOT):
         # a git worktree: the toolchain is in the main checkout, and the worktree is built where it is, as cmp.sh does

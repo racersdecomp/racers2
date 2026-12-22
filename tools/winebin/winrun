@@ -1,0 +1,24 @@
+#!/bin/bash
+# Run a Windows program of this checkout under Wine (Linux only): winrun python|cmake|reccmp-reccmp ARGS...
+# Arguments that are Linux paths become Windows paths (the checkout is X:\), and output loses its CRs.
+win() {
+  case "$1" in
+    "$LR2_ROOT") printf 'X:/' ;;
+    "$LR2_ROOT"/*) printf 'X:/%s' "${1#"$LR2_ROOT"/}" ;;
+    /*/*) if [ -e "${1%/*}" ]; then printf 'Z:%s' "$1"; else printf '%s' "$1"; fi ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+# called from outside tools/env.sh (tools/build.py): set up this checkout's Wine first
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+[ "$LR2_ROOT" = "$root" ] || . "$root/tools/env.sh"
+tool="$1"; shift
+case "$tool" in
+  python) exe='X:/.venv/Scripts/python.exe'; [ -f "$LR2_ROOT/.venv/Scripts/python.exe" ] || exe='C:/py/python.exe' ;;
+  *) exe="X:/.venv/Scripts/$tool.exe" ;;
+esac
+args=()
+for a in "$@"; do args+=("$(win "$a")"); done
+[ -z "$LR2_SHARED" ] || export LR2_SHARED="$(win "$LR2_SHARED")"
+wine "$exe" "${args[@]}" | sed -u 's/\r$//'
+exit "${PIPESTATUS[0]}"

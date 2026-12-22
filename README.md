@@ -61,6 +61,15 @@ Use `build.py` to get the identical exe. The compiler orders a few functions by 
 steps below give an identical exe only at some checkout paths. `build.py` avoids this with its `subst` drive, except in
 a git worktree, which it builds in place.
 
+### Linux (Wine)
+
+`python3 tools/build.py <path>` also works on Linux: the Windows programs (the VC6 toolchain, and a 32-bit Python,
+CMake and reccmp) run under Wine, with each checkout mapped to drive `X:` of its own Wine prefix. It needs Wine with
+32-bit support, Git, Python 3.11 or newer and a network connection for the first run; 7-Zip and the Windows Python are
+downloaded into `tools/winehost/` (`tools/winehost.py`). Several git worktrees can build at once.
+
+`tools/check.sh` (either system) is the check to run before pushing: the identical exe, and every function at 100%.
+
 ### Working on the code
 
 After one run of `build.py`, in Git Bash:
