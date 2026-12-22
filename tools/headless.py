@@ -242,7 +242,7 @@ def start(tag, st, prompt_file, resume):
         cmd += ["-p", msg]
         stdin = subprocess.DEVNULL
     else:
-        cmd = ["claude", "-p", "--model", st["model"], "--dangerously-skip-permissions",
+        cmd = ["claude", "-p", "--model", st["model"], "--permission-mode", "auto",
                "--output-format", "stream-json", "--verbose", "--name", tag]
         cmd += ["--resume", st["session"]] if resume else ["--session-id", st["session"]]
         stdin = open(prompt_file, "rb")
