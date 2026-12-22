@@ -149,7 +149,7 @@ int cTexture::Load()
 		}
 		else {
 			int result;
-			// DUP-TAIL (fr8): the check / upload / release tail is written in both arms
+			// DUP-TAIL: the check / upload / release tail is written in both arms
 			if (MapType == tMapTypeBump) {
 				result = LoadNormalMapMIPFile(m_Name, &image);
 				if (result != 1) {
