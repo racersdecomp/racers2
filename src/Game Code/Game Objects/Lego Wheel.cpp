@@ -544,7 +544,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	colour.Alpha = 0xff;
 
 	cRandom* rand = cRandom::GetRandomWrapper();
-	float scaled = rand->m_Float1.FUN_inline_Next01() * 255.0f;
+	float scaled = rand->m_Float1.GetScaledRand(255.0f);
 	unsigned int alpha = FloatToInt(scaled);
 	if (alpha & 0x80000000) {
 		alpha = 0;
