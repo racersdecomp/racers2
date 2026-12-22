@@ -42,14 +42,14 @@ cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	m_TilesX = p_desc->m_TilesX;
 	m_TilesY = p_desc->m_TilesY;
 	m_TileCount = m_TilesY * m_TilesX;
-	memcpy(m_TextureRect, p_desc->m_unk0xf4, sizeof(m_TextureRect));
+	memcpy(m_TextureRect, p_desc->m_TextureRect, sizeof(m_TextureRect));
 	m_Dir = p_desc->m_Dir;
 	m_Material = p_desc->m_Material;
 	m_Material.m_Blend = (eTransparencyType) (m_Material.m_Opacity != 0.0f);
 	m_UseTempModData = p_desc->m_Flags & 1;
 	m_UseTempHoles = (p_desc->m_Flags >> 2) & 1;
 	for (int i = 0; i < 16; i++) {
-		m_SurfacePropsCoverage[i] = p_desc->m_unk0x124[i];
+		m_SurfacePropsCoverage[i] = p_desc->m_SurfacePropsCoverage[i];
 	}
 }
 

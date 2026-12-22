@@ -328,20 +328,20 @@ struct sCounterPair {
 // SIZE 0xb60
 class cDisplayCounters {
 public:
-	cDisplayCounters() : m_unk0x00(0), m_unk0x04(0) {}
+	cDisplayCounters() : m_unk0x00(0), m_Frames(0) {}
 	~cDisplayCounters(); // empty
 
 	void UpdateStats(sDisplayStats* p_out);
 
 	int m_unk0x00;                  // 0x000
-	int m_unk0x04;                  // 0x004
-	sCounterPair m_unk0x08[0xac];   // 0x008
-	sCounterPair m_unk0x568[8];     // 0x568
+	int m_Frames;                  // 0x004. UNSURE-NAME
+	sCounterPair m_StateCounts[0xac];   // 0x008. UNSURE-NAME
+	sCounterPair m_StageCounts[8];     // 0x568. UNSURE-NAME
 	sCounterPair m_unk0x5a8;        // 0x5a8
 	int m_unk0x5b0;                 // 0x5b0 copy of m_unk0x00
-	int m_unk0x5b4;                 // 0x5b4 copy of m_unk0x04
-	sCounterPair m_unk0x5b8[0xac];  // 0x5b8 copy of m_unk0x08
-	sCounterPair m_unk0xb18[8];     // 0xb18 copy of m_unk0x568
+	int m_LastFrames;                 // 0x5b4 copy of m_unk0x04. UNSURE-NAME
+	sCounterPair m_LastStateCounts[0xac];  // 0x5b8 copy of m_StateCounts. UNSURE-NAME
+	sCounterPair m_LastStageCounts[8];     // 0xb18 copy of m_StageCounts. UNSURE-NAME
 	sCounterPair m_unk0xb58;        // 0xb58 copy of m_unk0x5a8
 };
 

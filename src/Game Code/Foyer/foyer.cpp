@@ -358,8 +358,8 @@ int cFoyerManager::UpdateObject(float p_time)
 	}
 	case tFoyerStatePrompt: {
 		unsigned int buttons = FUN_inline_SecondaryManager()->pControls->ReadButtons() & 0x202;
-		m_unk0x158 = m_unk0x158 - p_time;
-		if (m_unk0x158 < 0.0f || buttons != 0) {
+		m_Countdown = m_Countdown - p_time;
+		if (m_Countdown < 0.0f || buttons != 0) {
 			gTheGameManager.pNPCTextManager->RemoveNPCText();
 			FreezePlayers(0);
 			m_State = tFoyerStateIdle;

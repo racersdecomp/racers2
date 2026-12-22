@@ -39,13 +39,13 @@ class cLegoRacer;
 // SIZE 0x110
 struct sInitLegoCar : public sInitCar {
 	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, sBrickCreationWrapper* p_bricks, sHandlingValues* p_handling)
-		: sInitCar(p_car), m_pRacer(p_driver), m_pBricks(p_bricks), m_unk0x10c(p_handling)
+		: sInitCar(p_car), m_pRacer(p_driver), m_pBricks(p_bricks), m_Handling(p_handling)
 	{
 	}
 
 	cLegoRacer* m_pRacer; // 0x104 the driver. UNSURE-NAME
 	sBrickCreationWrapper* m_pBricks; // 0x108 the car's brick set. UNSURE-NAME
-	sHandlingValues* m_unk0x10c;  // 0x10c
+	sHandlingValues* m_Handling;  // 0x10c. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x5315a4

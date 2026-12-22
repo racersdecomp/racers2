@@ -66,8 +66,8 @@ int cScriptTrigger::UpdateObject(float p_dt)
 {
 	int result = 0;
 	cTriggerManager* marker = cTriggerManager::Instance();
-	if (marker->m_unk0x58 != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_SecondaryManager()->SecState == tSSSleep) {
-		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
+	if (marker->m_PlayerActive != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_SecondaryManager()->SecState == tSSSleep) {
+		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_pPlayer;
 		int inside = 1;
 		if (player->m_RacerControl != 1) {
 			return 0;
@@ -132,7 +132,7 @@ void cScriptTrigger::Activate()
 {
 	cStoryManager* checker = gTheGameManager.pStoryManager;
 	int arg = m_pCutscene1->m_StoryScript;
-	void* player = cTriggerManager::Instance()->m_unk0x5c;
+	void* player = cTriggerManager::Instance()->m_pPlayer;
 	if (arg != 0) {
 		if (checker->PlayStoryContinuationScript((eStoryScript) arg) != 0) {
 			m_pCutscene1->Activate((cLegoRacer*) player, 1);

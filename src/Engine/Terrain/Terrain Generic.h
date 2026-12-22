@@ -147,10 +147,10 @@ struct sInitTerrain2 : public sInitCObject {
 	Vector m_Scale;               // 0xe0
 	int m_TilesX;                 // 0xec
 	int m_TilesY;                 // 0xf0
-	float m_unk0xf4[4];           // 0xf4
+	float m_TextureRect[4];           // 0xf4. UNSURE-NAME
 	cShadeProps m_Material;   // 0x104
 	unsigned int m_Flags;         // 0x120
-	int m_unk0x124[16];           // 0x124
+	int m_SurfacePropsCoverage[16];           // 0x124. UNSURE-NAME
 };
 
 // The terrain object: a height map cut into tiles with mip levels; cObject plus cAtomPhysics at +0x58.
@@ -253,7 +253,7 @@ public:
 	sTerrainFreed* m_pOcclusion;       // 0x4a84 which tiles are hidden from where. UNSURE-NAME
 	unsigned short* m_pHeightMods;              // 0x4a88 per-cell height offsets from ModData.hmd. UNSURE-NAME
 	short* m_pPreOffsetHeights;        // 0x4a8c heights before m_heightMods (editor only). UNSURE-NAME
-	int m_SurfacePropsCoverage[16];              // 0x4a90
+	int m_SurfacePropsCoverage[16];              // 0x4a90. UNSURE-NAME
 	int m_unk0x4ad0;                  // 0x4ad0
 	int m_unk0x4ad4;                  // 0x4ad4
 	int m_WriteOnShutdown;                  // 0x4ad8. UNSURE-NAME

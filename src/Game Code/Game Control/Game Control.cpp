@@ -1020,8 +1020,8 @@ void cGameManager::LoadFoyer()
 	}
 
 	cTriggerManager* mode = cTriggerManager::Instance();
-	mode->m_unk0x58 = 1;
-	mode->m_unk0x5c = gpRaceData->m_pRacer[0];
+	mode->m_PlayerActive = 1;
+	mode->m_pPlayer = gpRaceData->m_pRacer[0];
 	pLoadingScreensManager->SetLoadingProgress(0.99f);
 	pLoadingScreensManager->Update(0);
 	cFireWorkManager* effects = pEffectsManager->m_pFireWorks;
@@ -1178,11 +1178,11 @@ void cGameManager::LoadTrack()
 	pLoadingScreensManager->Update(0);
 	cTriggerManager* mode = cTriggerManager::Instance();
 	if (gpRaceData->AdventureMode != 0) {
-		mode->m_unk0x58 = 1;
-		mode->m_unk0x5c = gpRaceData->m_pRacer[0];
+		mode->m_PlayerActive = 1;
+		mode->m_pPlayer = gpRaceData->m_pRacer[0];
 	}
 	else {
-		mode->m_unk0x58 = 0;
+		mode->m_PlayerActive = 0;
 	}
 
 	cFireWorkManager* effects = pEffectsManager->m_pFireWorks;

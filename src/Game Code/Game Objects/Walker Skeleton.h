@@ -69,7 +69,7 @@ public:
 	Vector m_TargetUpDir;          // 0x2d0 up captured at the last contact, blended back to upright
 	Vector m_LastGroundContact;     // 0x2dc
 	int m_AlignRotation;           // 0x2e8 nonzero: set the rotation from m_forwardDir / m_upDir
-	int m_unk0x2ec;                // 0x2ec
+	int m_AlignToGround;                // 0x2ec. UNSURE-NAME
 	float m_BlendTime;             // 0x2f0
 	float m_Traction;              // 0x2f4 up . surface normal: scales the movement force
 	float m_NoDriveTimer;          // 0x2f8 no force while it runs

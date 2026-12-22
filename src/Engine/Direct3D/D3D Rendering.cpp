@@ -489,7 +489,7 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 	}
 	if (now - g_lastStatsTime > 1000) {
 		if (g_lastStatsTime != 0) {
-			stats.m_Rates[0] = (float) (m_unk0x04 - m_unk0x5b4);
+			stats.m_Rates[0] = (float) (m_Frames - m_LastFrames);
 			float count = (float) (m_unk0x00 - m_unk0x5b0);
 			stats.m_Rates[1] = count;
 			if (stats.m_Rates[0] > 0.0f) {
@@ -498,7 +498,7 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 			stats.m_Rates[2] = count;
 			unsigned int sum = 0;
 			for (int i = 0; i < 8; i++) {
-				sum += m_unk0x568[i].m_Count - m_unk0xb18[i].m_Count;
+				sum += m_StageCounts[i].m_Count - m_LastStageCounts[i].m_Count;
 			}
 			if (stats.m_Rates[0] > 0.0f) {
 				stats.m_Rates[3] = sum / stats.m_Rates[0];
@@ -514,9 +514,9 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 			}
 		}
 		m_unk0x5b0 = m_unk0x00;
-		m_unk0x5b4 = m_unk0x04;
-		COPY_MEMORY2(m_unk0x5b8, m_unk0x08, 0x560, copy1)
-		COPY_MEMORY2(m_unk0xb18, m_unk0x568, 0x40, copy2)
+		m_LastFrames = m_Frames;
+		COPY_MEMORY2(m_LastStateCounts, m_StateCounts, 0x560, copy1)
+		COPY_MEMORY2(m_LastStageCounts, m_StageCounts, 0x40, copy2)
 		COPY_MEMORY2(&m_unk0xb58, &m_unk0x5a8, 8, copy3)
 		g_lastStatsTime = now;
 	}

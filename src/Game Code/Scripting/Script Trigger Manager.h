@@ -41,8 +41,8 @@ public:
 	void SetFFEffectEnabled(int p_active);
 	void SetFFSoundPitch(float p_pitch);
 
-	int m_unk0x58;                  // 0x58
-	void* m_unk0x5c;                // 0x5c
+	int m_PlayerActive;                  // 0x58. UNSURE-NAME
+	void* m_pPlayer;                // 0x5c. UNSURE-NAME
 	int m_Active;                   // 0x60
 	float m_Time;                   // 0x64
 	float m_Phase;                  // 0x68

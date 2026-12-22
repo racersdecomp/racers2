@@ -44,7 +44,7 @@ public:
 	cTextString* m_Values[10];  // 0x84
 	cTextString* m_pTitle;       // 0xac
 	float m_ValueWidth;             // 0xb0 width of a value. UNSURE-NAME
-	float m_unk0xb4;             // 0xb4
+	float m_TitleWidth;             // 0xb4. UNSURE-NAME
 	sPoint m_Mouse;          // 0xb8 last pointer position
 	int m_Hover;                 // 0xc0 row under the pointer
 };
