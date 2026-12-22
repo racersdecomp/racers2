@@ -1344,7 +1344,7 @@ int cSecondaryManager::GetCamera3D(cCamera*& p_out)
 		return -1;
 	}
 
-	int value = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	int value = cRandom::GetRandomWrapper()->m_Int1.Next();
 	Camera3DKey[i] = value;
 	if (value == -1) {
 		Camera3DKey[i] = 0;
@@ -1378,7 +1378,7 @@ int cSecondaryManager::GetMiniFig(cLegoMiniFig*& p_out)
 		return -1;
 	}
 
-	MiniFigKey = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	MiniFigKey = cRandom::GetRandomWrapper()->m_Int1.Next();
 	if (MiniFigKey == -1) {
 		MiniFigKey = 0;
 	}
@@ -1403,7 +1403,7 @@ int cSecondaryManager::GetAmbientLight(cAmbientLight*& p_out)
 		return -1;
 	}
 
-	AmbLightKey = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	AmbLightKey = cRandom::GetRandomWrapper()->m_Int1.Next();
 	if (AmbLightKey == -1) {
 		AmbLightKey = 0;
 	}
@@ -1433,7 +1433,7 @@ int cSecondaryManager::GetDirectionalLight(cDirectionalLight*& p_out)
 		return -1;
 	}
 
-	int value = cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next();
+	int value = cRandom::GetRandomWrapper()->m_Int1.Next();
 	DirLightKey[i] = value;
 	if (value == -1) {
 		DirLightKey[i] = 0;
@@ -1558,7 +1558,7 @@ int cSecondaryManager::SetScreenResolution(const sScreenResStore& p_mode)
 
 	int unit = -1;
 	if (m_FrontEndStarted) {
-		unit = gTheGameManager.pOverlayTextureManager->FUN_inline_Entry(0xb2)->Page;
+		unit = gTheGameManager.pOverlayTextureManager->GetTextureRect(0xb2)->Page;
 	}
 
 	cRenderer* display = gpRenderer;

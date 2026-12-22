@@ -66,7 +66,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 {
 	int result = 0;
 	cTriggerManager* marker = cTriggerManager::Instance();
-	if (marker->m_PlayerActive != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_SecondaryManager()->SecState == tSSSleep) {
+	if (marker->m_PlayerActive != 0 && cEventList::m_bAnyScriptActive == 0 && GetSecondaryManager()->SecState == tSSSleep) {
 		cLegoRacer* player = (cLegoRacer*) marker->m_pPlayer;
 		int inside = 1;
 		if (player->m_RacerControl != tRacerControlHuman) {

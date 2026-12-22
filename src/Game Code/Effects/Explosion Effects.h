@@ -186,7 +186,8 @@ public:
 		}
 	}
 
-	Vector* FUN_inline_GetPos() { return GetPosition(); } // slot 5 of the cMobilePhysics base (+0x58)
+	// UNSURE-NAME: invented helper name.
+	Vector* GetPos() { return GetPosition(); } // slot 5 of the cMobilePhysics base (+0x58)
 
 	int m_HasCollided;     // 0x180 set by CollisionCallBack; stops the debris effect spawning. UNSURE-NAME
 	float m_Fade;          // 0x184 model fade, 0..1. UNSURE-NAME

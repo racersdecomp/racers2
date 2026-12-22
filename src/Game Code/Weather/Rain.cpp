@@ -31,9 +31,9 @@ struct sGuardPad {
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::Regenerate(float p_aspect)
 {
-	float x = (gRandom()->m_Float1.FUN_inline_Next01()) * 0.01f;
+	float x = (gRandom()->m_Float1.Next01()) * 0.01f;
 	x += 0.015f;
-	sPoint pos(((gRandom()->m_Float1.FUN_inline_Next01()) - 0.1f) * 1.2f, ((gRandom()->m_Float1.FUN_inline_Next01()) - 0.1f) * 1.2f);
+	sPoint pos(((gRandom()->m_Float1.Next01()) - 0.1f) * 1.2f, ((gRandom()->m_Float1.Next01()) - 0.1f) * 1.2f);
 	m_pA->SetPosition(pos);
 
 	{
@@ -95,15 +95,15 @@ void cWorldRain::Initialise()
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
 	m_pLines = new cRenderGroup;
-	m_pLines->FUN_inline_SetNumPrims(m_numDrops);
-	m_pLines->FUN_inline_SetNumVertices(m_numDrops * 2);
-	m_pLines->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(9, m_numDrops * 6, 1, 1));
-	m_pLines->FUN_inline_SetMaterial(m_Material);
-	m_pLines->FUN_inline_SetFlag(0x20);
-	m_pLines->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_pLines->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_TexScale, 0, 0);
+	m_pLines->SetNumPrims(m_numDrops);
+	m_pLines->SetNumVertices(m_numDrops * 2);
+	m_pLines->SetVertices(gpRenderer->CreateVertexBuffer(9, m_numDrops * 6, 1, 1));
+	m_pLines->SetMaterial(m_Material);
+	m_pLines->SetEffectFlag(0x20);
+	m_pLines->GetTextureBlends()->Reset(1);
+	m_pLines->GetTextureBlends()->AddLayer(0, m_TexScale, 0, 0);
 
-	cVertexBuffer* vb = m_pLines->FUN_inline_GetVertices();
+	cVertexBuffer* vb = m_pLines->GetVertices();
 	if (vb->Open(0, 0, 1, 0) == 1) {
 		vb->SetVertex(0);
 		for (i = 0; i < m_numDrops; i++) {
@@ -136,8 +136,8 @@ void cWorldRain::Initialise()
 	}
 
 	if (m_LineMode == 1) {
-		m_pLines->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tLineListPrimitive, m_numDrops * 2));
-		ib = m_pLines->FUN_inline_GetIndices();
+		m_pLines->SetIndices(gpRenderer->CreatePrimitiveBuffer(tLineListPrimitive, m_numDrops * 2));
+		ib = m_pLines->GetIndices();
 		if (ib->Open(0, 0, 1) == 1) {
 			unsigned short* index = ib->m_pVertexIndices;
 			for (i = 0; i < m_numDrops; i++) {
@@ -154,16 +154,16 @@ void cWorldRain::Initialise()
 	if (m_Detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
 		m_pQuads = new cRenderGroup;
-		m_pQuads->FUN_inline_SetNumPrims(m_numDrops * 4);
-		m_pQuads->FUN_inline_SetNumVertices(m_numDrops * 6);
-		m_pQuads->FUN_inline_SetVertices(vb);
-		m_pQuads->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, m_numDrops * 12));
-		m_pQuads->FUN_inline_SetMaterial(m_Material);
-		m_pQuads->FUN_inline_SetFlag(0x20);
-		m_pQuads->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-		m_pQuads->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_TexScale, 0, 0);
+		m_pQuads->SetNumPrims(m_numDrops * 4);
+		m_pQuads->SetNumVertices(m_numDrops * 6);
+		m_pQuads->SetVertices(vb);
+		m_pQuads->SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, m_numDrops * 12));
+		m_pQuads->SetMaterial(m_Material);
+		m_pQuads->SetEffectFlag(0x20);
+		m_pQuads->GetTextureBlends()->Reset(1);
+		m_pQuads->GetTextureBlends()->AddLayer(0, m_TexScale, 0, 0);
 
-		ib = m_pQuads->FUN_inline_GetIndices();
+		ib = m_pQuads->GetIndices();
 		if (ib->Open(0, 0, 1) == 1) {
 			unsigned short* index = ib->m_pVertexIndices;
 			for (i = 0; i < m_numDrops; i++) {
@@ -274,7 +274,7 @@ int cWorldRain::Update()
 	if (m_GustTimer == -300) {
 		if (gRandom()->GetNonCriticalRandFloat() > 0.995f) {
 			// UNSURE-FORM: the two draws are spelled differently because only that gives the original's operand order.
-			m_Gust = Vector(((gRandom()->m_Float1.FUN_inline_Next01()) - 0.5f) * 0.15f, -0.3f, (((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f));
+			m_Gust = Vector(((gRandom()->m_Float1.Next01()) - 0.5f) * 0.15f, -0.3f, (((gRandom()->GetNonCriticalNext12() - 1.0f) - 0.5f) * 0.15f));
 			m_Gust -= m_Vel;
 			m_GustTimer = 400;
 			m_Gust *= 0.0025f;
@@ -344,7 +344,7 @@ int cWorldRain::Update()
 		sRainSplash* s = &m_Splash[i];
 		if (s->m_Active == 1) {
 			if (s->m_Age++ >= 30) {
-				s->m_Target = FloatToInt((gRandom()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
+				s->m_Target = FloatToInt((gRandom()->GetNonCriticalNext12() - 1.0f) * 8.0f) + 2;
 				m_Splash[i].m_Age = 0;
 			}
 			if (s->m_Cur < s->m_Target) {
@@ -387,14 +387,14 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_ThunderTimer < -0x78 && m_Outside == 1) {
-		m_ThunderTimer = FloatToInt(((gRandom()->FUN_inline_RandNext() - 1.0f) * (float) (int) cAtomPhysics::PhysicsFPS) * 30.0f);
+		m_ThunderTimer = FloatToInt(((gRandom()->GetNonCriticalNext12() - 1.0f) * (float) (int) cAtomPhysics::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_ThunderTimer == 0) {
 		m_Flashing = FloatToInt(gRandom()->GetNonCriticalRandFloat());
 		m_Sounds[m_Flashing]->StartSound();
 		if (m_Flashing == 1) {
-			float r = gRandom()->FUN_inline_RandNext();
+			float r = gRandom()->GetNonCriticalNext12();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_Flashing = 0;
 			}
@@ -504,7 +504,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 		Vector dir = side;
 		dir *= 0.8f;
 
-		cVertexBuffer* vb = m_pLines->FUN_inline_GetVertices();
+		cVertexBuffer* vb = m_pLines->GetVertices();
 		vb->SetDirectAccess(1);
 		if (vb->Open(0, 0, 1, 1) == 1) {
 			char* out = vb->GetVertexOffset(0) + vb->GetVectorOffset();
@@ -563,8 +563,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 		}
 		vb->SetDirectAccess(0);
 
-		m_pLines->FUN_inline_SetNumPrims(drawn);
-		m_pLines->FUN_inline_SetNumVertices(drawn * 6);
+		m_pLines->SetNumPrims(drawn);
+		m_pLines->SetNumVertices(drawn * 6);
 		if (drawn > 0) {
 			if (m_LineMode) {
 				float f = m_Intensity;
@@ -581,8 +581,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 			}
 
 			if (m_Detail) {
-				m_pQuads->FUN_inline_SetNumPrims(drawn * 4);
-				m_pQuads->FUN_inline_SetNumVertices(drawn * 6);
+				m_pQuads->SetNumPrims(drawn * 4);
+				m_pQuads->SetNumVertices(drawn * 6);
 				float f = m_Intensity;
 				if (m_LineMode) {
 					f *= 0.125f;
@@ -616,7 +616,7 @@ void cWorldRain::Shutdown()
 	gpRenderer->UnloadTexture(m_TexDrop1, 1);
 
 	if (m_pQuads != 0) {
-		m_pQuads->FUN_inline_SetVertices(0);
+		m_pQuads->SetVertices(0);
 		if (m_pQuads != 0) {
 			delete m_pQuads;
 		}
@@ -655,8 +655,8 @@ void cWorldRain::SetupRainDrops()
 
 	Vector* drop = m_pDrops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		Vector offset((gRandom()->m_Float1.FUN_inline_Next01() - 0.5f) * 20.0f, (gRandom()->m_Float1.FUN_inline_Next01() - 0.5f) * 20.0f,
-			(gRandom()->m_Float1.FUN_inline_Next01() - 0.5f) * 20.0f);
+		Vector offset((gRandom()->m_Float1.Next01() - 0.5f) * 20.0f, (gRandom()->m_Float1.Next01() - 0.5f) * 20.0f,
+			(gRandom()->m_Float1.Next01() - 0.5f) * 20.0f);
 		*drop = m_Pos;
 		*drop += offset;
 	}

@@ -129,14 +129,16 @@ struct sSunFlareColor : public cBGRA {
 	sSunFlareColor() {}
 	sSunFlareColor(unsigned char p_v) { Alpha = p_v; Blue = p_v; Green = p_v; Red = p_v; }
 
-	void FUN_inline_Modulate(cBGRA p_c)
+	// UNSURE-NAME: invented helper name.
+	void Modulate(cBGRA p_c)
 	{
 		Red = (Red * (unsigned int) p_c.Red) >> 8;
 		Green = (Green * (unsigned int) p_c.Green) >> 8;
 		Blue = (Blue * (unsigned int) p_c.Blue) >> 8;
 		Alpha = (Alpha * (unsigned int) p_c.Alpha) >> 8;
 	}
-	void FUN_inline_SetScaled(cBGRA p_c, unsigned int p_s)
+	// UNSURE-NAME: invented helper name.
+	void SetScaled(cBGRA p_c, unsigned int p_s)
 	{
 		Red = (p_c.Red * p_s) >> 8;
 		Green = (p_c.Green * p_s) >> 8;
@@ -215,7 +217,7 @@ void cSunFlare::Render()
 					for (i = 0; i < 21; i++) {
 						sPoint size((m_Size[i].m_X + m_Size[i].m_X) * aspect, m_Size[i].m_Y + m_Size[i].m_Y);
 						sSunFlareColor c = scale;
-						c.FUN_inline_Modulate(m_Color[i]);
+						c.Modulate(m_Color[i]);
 						m_Sprite[i]->SetPosition(pos[i]);
 						m_Sprite[i]->SetSize(size);
 						m_Sprite[i]->SetColour(c);
@@ -226,7 +228,7 @@ void cSunFlare::Render()
 					if (edge > 0.75f) {
 						unsigned int a = FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sSunFlareColor c;
-						c.FUN_inline_SetScaled(m_Color[0], a);
+						c.SetScaled(m_Color[0], a);
 						m_Sprite[21]->SetColour(c);
 						m_Sprite[21]->SetVisibility(1);
 					}

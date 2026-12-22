@@ -93,7 +93,7 @@ void cMenuItem::SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_lay
 		}
 		sprite->SetPosition(pos);
 		sprite->SetSize(size);
-		sprite->SetTextureRect(*table->FUN_inline_Entry(0xa8 + i));
+		sprite->SetTextureRect(*table->GetTextureRect(0xa8 + i));
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
 		i++;
@@ -313,7 +313,7 @@ void cDial::Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, flo
 		pos += DialOverlayPositions[i];
 		m_Sprites[i]->SetPosition(pos);
 		m_Sprites[i]->SetSize(DialOverlaySizes[i]);
-		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
+		m_Sprites[i]->SetTextureRect(*table->GetTextureRect(0xa4 + i));
 		m_Sprites[i]->SetVisibility(1);
 		i++;
 	} while (i < 4);
@@ -525,7 +525,7 @@ void cSlider::Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, 
 	for (i = 0; i < 4; i++) {
 		m_Sprites[i] = gOverlayManager.GetOverlay(desc);
 		// the original copies from table + 0xd60 = entry 0xab.
-		m_Sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
+		m_Sprites[i]->SetTextureRect(*table->GetTextureRect(0xab + i));
 		m_Sprites[i]->SetLayer((i == 3) + 9);
 		m_Sprites[i]->SetVisibility(1);
 	}
