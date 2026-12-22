@@ -74,7 +74,7 @@ void cLegoMechRacer::InitialiseObject()
 		created = 1;
 		m_pBody = new cMechBody(MechInitSkel);
 		m_pBody->GetControl().SetNoAutoDelete(1);
-		m_pBody->m_pRacer = this;
+		m_pBody->m_pMechRacer = this;
 		SetupFootsteps();
 	}
 
@@ -173,7 +173,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x446350
 int cMechBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_pRacer->ProcessNormalRacerCamera(p_camera, p_result, 20.0f, 1.0f);
+	m_pMechRacer->ProcessNormalRacerCamera(p_camera, p_result, 20.0f, 1.0f);
 	return 1;
 }
 

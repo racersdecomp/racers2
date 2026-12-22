@@ -25,7 +25,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }            // VTable0x50: 0x445ee0 (folded with cLegoSkeleton's)
 
-	cLegoMechRacer* m_pRacer;      // 0x39c. UNSURE-NAME
+	cLegoMechRacer* m_pMechRacer;      // 0x39c. UNSURE-NAME
 };
 
 extern sInitSkeleton MechInitSkel;
