@@ -749,7 +749,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         return 2
     new = git(wt, 'rev-parse', 'HEAD')
     ff = len(git(wt, 'rev-list', '--parents', '-n', '1', 'HEAD').split()) == 2
-    print('  merged cleanly (%s), running precheck + build ...' % ('fast-forward' if ff else 'merge commit'), flush=True)
+    print('  merged cleanly (%s), checking ...' % ('fast-forward' if ff else 'merge commit'), flush=True)
 
     problems = []
     full = {'precheck': {}, 'regressions': []}
