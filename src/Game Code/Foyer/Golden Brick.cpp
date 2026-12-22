@@ -229,7 +229,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x43bcb0
 float cRandqfloat::rand()
 {
-	return FUN_inline_Next() - 1.0f;
+	return FUN_inline_Next01();
 }
 
 // FUNCTION: LEGORACERS2 0x43bce0

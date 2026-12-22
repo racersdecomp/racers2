@@ -184,7 +184,7 @@ void cWaterSheet::Drop()
 		cRandom* rnd = cRandom::GetRandomWrapper();
 		int cols = m_Desc.m_GridW;
 		float range = (float) cols - 3.1f;
-		x = FloatToInt((rnd->m_Float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		x = FloatToInt((rnd->m_Float1.FUN_inline_Next01()) * range + 1.1f);
 		y = 2;
 	}
 	else {
@@ -192,7 +192,7 @@ void cWaterSheet::Drop()
 		cRandom* rnd = cRandom::GetRandomWrapper();
 		int rows = m_Desc.m_GridH;
 		float range = (float) rows - 3.1f;
-		y = FloatToInt((rnd->m_Float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		y = FloatToInt((rnd->m_Float1.FUN_inline_Next01()) * range + 1.1f);
 	}
 
 	int row = y - 1;

@@ -448,7 +448,7 @@ void cBonusGameManager::DropAllPickups()
 				float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next();
 				float rx = r - 1.0f;
 				velocity.x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.z = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.z = (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() - 0.5f) * c_unk0x534570 * 2.0f;
 				pickup->cMobilePhysics::P = velocity;
 				pickup->GetVel() = velocity;
 				m_numCarriedItems--;

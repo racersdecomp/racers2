@@ -539,8 +539,7 @@ int scOBox::Intersect(scOBox& p_other)
 		// through the other box's support point that contains the normal and the other edge oaxes[ia].
 		Vector cross;
 		cross.Cross(*n, oaxes[ia]);
-		// UNSURE-PAREN: one bracket on the denom dot (besides the one inside Vector::Dot)
-		float denom = (axes[ib].Dot(cross));
+		float denom = axes[ib].Dot(cross);
 		if (AbsBits(denom) < 1e-7f) {
 			return 0;
 		}

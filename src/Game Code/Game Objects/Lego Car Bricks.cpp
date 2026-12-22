@@ -728,15 +728,15 @@ void cLegoCollisionEffects::SpawnSparks(const Vector* p_pos, float p_strength, c
 		cRandqfloat* rnd = &random->m_Float1;
 		float minScale = 0.4f;
 		float maxScale = 1.0f;
-		p_strength = ((rnd->FUN_inline_Next() - 1.0f) * 0.8f + 0.6f) * ((p_strength - 10.0f) / 20.0f);
+		p_strength = ((rnd->FUN_inline_Next01()) * 0.8f + 0.6f) * ((p_strength - 10.0f) / 20.0f);
 		p_strength = p_strength * (maxScale - minScale) + minScale;
 		if (p_scale > 0.5f) {
 			p_scale = 0.5f;
 		}
 		p_colour *= p_scale * 0.4f;
 		Vector at = *p_pos;
-		at.x += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
-		at.z += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.x += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01()) * 0.5f - 0.25f;
+		at.z += (cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01()) * 0.5f - 0.25f;
 		at.y = p_strength * 0.5f + at.y;
 		gTheGameManager.pEffectsManager->m_pDustPuffs->MakeDustParticle(at, p_colour, p_strength, 0.0f);
 	}

@@ -538,11 +538,11 @@ void cNetworkControl::ServerStartingRace()
 	sNetMessage16 msg;
 	cNetworkManager* net = gpNetworkManager;
 	net->GetActiveGameIDs(ids, &count);
-	int n = FloatToInt((cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f) * 10.0f);
+	int n = FloatToInt((cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01()) * 10.0f);
 	int i;
 	for (int k = 0; k < n; k++) {
 		for (int j = 0; j < count - 1; j++) {
-			float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next() - 1.0f;
+			float r = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01();
 			if (r > 0.5f) {
 				int a = ids[j];
 				int b = ids[j + 1];
