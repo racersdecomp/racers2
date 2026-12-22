@@ -152,10 +152,6 @@ public:
 	}
 	sPhysicalSurfaceProps* GetSurfaceProps();                      // Rigid Physics.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
 	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested
-	void LinkToParentPhysics(cAtomPhysics* p_other, int p_flag);
-	void TryToSleep();
-	void GetRelativeAttachedPos(Vector& p_out);
-	void UnlinkFromParentPhysics(int p_flag);
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

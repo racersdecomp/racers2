@@ -70,7 +70,7 @@ cBaseTexture* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, i
 {
 	int i;
 	cTexture* item;
-	int hash = ComputeHash(p_name);
+	int hash = cBaseTexture::ComputeHash(p_name);
 	cTGABitmap image;
 	if (*p_name == 0) {
 		p_mode = 0;
@@ -114,7 +114,7 @@ void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 	DefaultSkybox = 0;
 	MapType = p_type;
 	AlphaMapType = 0;
-	hash = ComputeHash(m_Name);
+	hash = cBaseTexture::ComputeHash(m_Name);
 	m_nameHash = hash;
 }
 
@@ -174,7 +174,7 @@ int cTexture::Load()
 }
 
 // FUNCTION: LEGORACERS2 0x4bffb0
-int ComputeHash(const char* p_str)
+int cBaseTexture::ComputeHash(const char* p_str)
 {
 	int sum = 0;
 	char ch = *p_str;

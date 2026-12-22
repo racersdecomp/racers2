@@ -187,6 +187,7 @@ public:
 	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
 	// FUNCTION: LEGORACERS2 0x4be2f0
 	cBaseTexture(int p_flags) { m_inUse = 0; m_delayed = 0; m_type = p_flags; m_nameHash = 0; }
+	static int ComputeHash(const char* p_str); // name hash (byte sum)
 
 	virtual int Initialise(const char* p_name) = 0;         // init (0x49a640 / 0x4c0070)
 	virtual int Load() = 0;                                 // load (0x4bfd70 / 0x4c00c0)

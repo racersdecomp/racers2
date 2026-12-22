@@ -164,7 +164,7 @@ void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
 	if (pPhysicsObject && pPhysicsObject->IsMobile(0) && p_parent->pPhysicsObject) {
-		pPhysicsObject->LinkToParentPhysics(p_parent->pPhysicsObject, p_flag);
+		((cMobilePhysics*) pPhysicsObject)->LinkToParentPhysics(p_parent->pPhysicsObject, p_flag);
 	}
 
 	pParent = p_parent;
@@ -178,7 +178,7 @@ void cObject::LinkToParent(cObject* p_parent, int p_flag)
 void cObject::UnlinkFromParent(int p_flag)
 {
 	if (pPhysicsObject && pPhysicsObject->IsMobile(0) && pParent->pPhysicsObject) {
-		pPhysicsObject->UnlinkFromParentPhysics(p_flag);
+		((cMobilePhysics*) pPhysicsObject)->UnlinkFromParentPhysics(p_flag);
 	}
 
 	pParent = 0;

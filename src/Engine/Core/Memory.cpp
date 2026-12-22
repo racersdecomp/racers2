@@ -95,7 +95,7 @@ cMemorySystem::cMemorySystem()
 	m_pHeapStart = m_pHeap;
 	m_numFreeBlocks = 1;
 	m_pHeapEnd = (char*) m_pHeap + size;
-	InitBlock(m_pHeap, m_pHeapEnd, size);
+	InternalBlockInit(m_pHeap, m_pHeapEnd, size);
 
 	sMemBlock* block = m_pHeap;
 	gpHeaders = block;
@@ -526,7 +526,7 @@ sMemBlock* cMemorySystem::FindBestBlockHigh(sMemBlock** p_start, unsigned int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4a4510
-void cMemorySystem::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size)
+void cMemorySystem::InternalBlockInit(sMemBlock* p_block, void* p_end, unsigned int p_size)
 {
 	p_block->m_Size = p_size >> 4;
 	p_block->m_pNext = NULL;

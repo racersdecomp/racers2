@@ -7,8 +7,8 @@
 #include "Engine/Direct3D/D3D Renderer Setup.h"
 #include "Engine/Direct3D/D3D Render States.h"
 
-// UNIT-COUNT-PAD: 3 symbols; the file-context tie (G10) of BuildSingleMapMaterial 0x4e2850 (tools/header_pads.tsv).
-extern int g_tempRenderStatePad0, g_tempRenderStatePad1, g_tempRenderStatePad2;
+// UNIT-COUNT-PAD: 5 symbols; the file-context tie (G10) of BuildSingleMapMaterial 0x4e2850 (tools/header_pads.tsv).
+extern int g_tempRenderStatePad0, g_tempRenderStatePad1, g_tempRenderStatePad2, g_tempRenderStatePad3, g_tempRenderStatePad4;
 
 // Size of cMaterialList::m_Index in the ints it is cleared by. UNSURE-NAME
 static const int MaterialIndexSize = 0x200;
