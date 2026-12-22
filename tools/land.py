@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Integrator helper: land a worker branch on `integration` when it merges cleanly and does not regress.
 
-  tools/land.sh <branch|commit> [--wt DIR] [--no-build] [--name LABEL] [--expect-drops FILE]
+  tools/land.sh <branch|commit> [--wt DIR] [--no-build] [--name LABEL] [--expect-drops FILE] [--allow-exe-diff]
 
 --expect-drops FILE (hdr1): FILE is committed on the branch (tools/expected_drops.py has the format); check e drops of the
 listed addresses become INFO, unlisted drops still fail; accepted drops go to tools/repair_ledger.tsv in the land commit.
@@ -25,6 +25,10 @@ selects another worktree, e.g. a scratch worktree for testing). Steps:
   4. all good -> commit the regenerated stubs (amended into the merge commit, or a new commit after a
      fast-forward), print the delta, exit 0. Anything bad -> `git reset --hard ORIG`, print a short report, exit 1.
 Nothing is ever pushed.
+Every land that builds also checks the WHOLE exe: it is relinked without /debug (tools/liblink.py --nodebug, never
+reusing an old output) and its SHA-256 compared with the original's. A mismatch fails the land with the number of
+differing bytes; --allow-exe-diff (queue: submit --allow-exe-diff) reports it and lands anyway. A link that fails or an
+unreadable original fails the land with or without the flag.
 UNIT-COUNT-PADs belong to this script (son212): pad lines a branch changed are put back to integration's (also when they
 conflict), and after a merge that changes a header or a padded unit `g10solve --system --resolve-pads` re-solves them;
 the result goes into the land commit.
@@ -42,6 +46,7 @@ Kill switch: the file notes/landq/NOGATE (or LR2_LAND_NOGATE=1) -> the old in-pl
 branch, reset on failure). A final machine-readable line `LAND-DETAIL: {json}` carries the full problem lists
 (the LAND-RESULT line is cut at 300 characters) for tools/shipwatch.py's auto-retry.
 """
+import hashlib
 import os
 import re
 import shutil
@@ -421,6 +426,32 @@ def resolve_pads(wt, orig):
     return files, note
 
 
+def exe_check(wt):
+    """relink wt's build without /debug and compare with the original -> (identical, text); identical is None when
+    there is no verdict (link failed, original missing), which --allow-exe-diff does not excuse"""
+    out = os.path.join(wt, 'build', 'nodebug', 'LEGORacers2.exe')
+    original = os.path.join(SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
+    try:
+        if os.path.exists(out):
+            os.remove(out)      # liblink keeps an output newer than the /debug exe
+        p = sh(['bash', '-c', 'source tools/env.sh && python tools/liblink.py --nodebug build'], wt)
+        if p.returncode:
+            return None, 'link without /debug failed: ' + (p.stdout + p.stderr).strip()[-600:]
+        with open(out, 'rb') as f:
+            ours = f.read()
+        with open(original, 'rb') as f:
+            theirs = f.read()
+    except OSError as ex:
+        return None, str(ex)
+    sha, want = hashlib.sha256(ours).hexdigest(), hashlib.sha256(theirs).hexdigest()
+    if sha == want:
+        return True, 'exe identical'
+    diff = [i for i, (a, b) in enumerate(zip(ours, theirs)) if a != b]
+    n = len(diff) + abs(len(ours) - len(theirs))
+    return False, 'exe DIFFERS from the original in %d bytes%s (size %d, original %d; SHA-256 %s)' % (
+        n, ', first at file offset 0x%x' % diff[0] if diff else '', len(ours), len(theirs), sha[:16])
+
+
 def record_fixes(wt, orig, head, tag):
     """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
     if os.environ.get('LR2_LAND_NOFIXLEDGER'):      # perfB2: replays/measurements of a land must not record fixes
@@ -455,6 +486,7 @@ def main():
     name = a[a.index('--name') + 1] if '--name' in a else None
     if '--expect-drops' in a:
         EXPECT['path'] = a[a.index('--expect-drops') + 1]
+    ALLOW['exe_diff'] = '--allow-exe-diff' in a
     args = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--wt', '--name', '--expect-drops'))]
     if not os.environ.get('LR2_LAND_LOCKED'):
         # one land per integrator worktree at a time (queue runner, hand-run land.sh, ...): slot pool land-<dir>
@@ -533,6 +565,7 @@ def detail(**kw):
 # A queue runner started before mergequeue.py knew the flag does not pass it: then the RUNNING queue entry of this
 # commit is asked for its `expect_drops`.
 EXPECT = {'path': None}
+ALLOW = {'exe_diff': False}
 
 
 def expect_path(commit):
@@ -668,6 +701,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     rt_note = ''
     delta = ''
     order_note, order_detail, equiv_note, g10_note = '', [], '', ''
+    exe_note = ''
     if not nobuild:
         with PH('unit-count pads (resolve-pads)'):
             pad_files, pad_note = resolve_pads(wt, orig)
@@ -737,6 +771,15 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if g10_lines:
             print('%s (tools/g10watch.txt; base %s):' % (g10_note, orig[:7]))
             print(chr(10).join(g10_lines), flush=True)
+        if os.path.exists(os.path.join(wt, 'tools', 'liblink.py')):
+            with PH('whole-exe check (link --nodebug)'):
+                same, text = exe_check(wt)
+            print('  whole-exe check: ' + text, flush=True)
+            if same is None or not (same or ALLOW['exe_diff']):
+                problems.insert(0, 'whole-exe check: %s%s' % (
+                    text, '' if same is None else ' (intended: resubmit with --allow-exe-diff)'))
+            else:
+                exe_note = text if same else text.split(' (')[0] + ' (allowed)'
     else:
         before = {}
     rt_word, rt_lines = rtsmoke_finish(rts)
@@ -812,7 +855,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     if not nobuild:
         with PH('fixledger'):
             record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
-    extra = '; '.join(x for x in (order_note, equiv_note, rt_note, drop_note, pad_note, g10_note) if x)
+    extra = '; '.join(x for x in (exe_note, order_note, equiv_note, rt_note, drop_note, pad_note, g10_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
         print(chr(10).join('  ' + x for x in order_detail))
