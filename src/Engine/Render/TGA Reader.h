@@ -147,7 +147,7 @@ struct cTGABitmap : public cBitmap {
 
 	// Pixels of mip level p_level (PS2 cTGABitmap::GetBitmapData(int, int); no PS2 body survives). Reads through
 	// the getters and leaves through one return (0x4dac90 expands it eight times). The PS2 second parameter
-	// (bytes per pixel) is left out: every spelling of it tried scores 99.74 (sco21).
+	// (bytes per pixel) is left out: no spelling of it tried gives the original code.
 	unsigned char* GetBitmapData(int p_level) const
 	{
 		int bytes = GetBitsPerPixel() >> 3;

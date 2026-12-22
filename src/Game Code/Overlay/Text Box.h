@@ -56,7 +56,7 @@ enum eNPCType {
 	tNPCTypePlayer1 = 61,
 	tNPCTypePlayer2 = 62
 };
-// UNSURE-ENUM (hsolve4): count from the 63-entry speaker table g_textBoxSpeakers (0..0x3c named speakers,
+// UNSURE-ENUM: count from the 63-entry speaker table g_textBoxSpeakers (0..0x3c named speakers,
 // 0x3d / 0x3e = player 1 / 2 in cTextBox::Begin) and the -1 default of cTalkEvent; a trailing count enumerator unattested
 
 // Voice mode of a text box (PS2 Text Box.h).
