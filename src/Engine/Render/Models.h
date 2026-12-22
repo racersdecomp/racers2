@@ -315,10 +315,10 @@ struct sModelCacheEntry {
 	unsigned int m_RefCount; // 0x84
 };
 
-// Cache of loaded models, shared by name and reference counted. The name is a guess.
-class cModelCache {
+// Cache of loaded models, shared by name and reference counted.
+class cModelTracker {
 public:
-	cModelCache() : m_Count(0) {}
+	cModelTracker() : m_Count(0) {}
 
 	cModel* GetLoadedModelPointer(const char* p_name);
 	void StoreNewModel(cModel* p_model, const char* p_name);
@@ -329,7 +329,7 @@ public:
 	sModelCacheEntry m_Entries[0x200]; // 0x04
 };
 
-extern cModelCache ModelTracker;
+extern cModelTracker ModelTracker;
 
 
 #endif // MODEL_H

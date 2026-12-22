@@ -269,7 +269,7 @@ void sModelCacheEntry::StoreNewRecord(cModel* p_model, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a79e0
-cModel* cModelCache::GetLoadedModelPointer(const char* p_name)
+cModel* cModelTracker::GetLoadedModelPointer(const char* p_name)
 {
 	for (unsigned int i = 0; i < m_Count; i++) {
 		if (!m_Entries[i].m_pModel) {
@@ -285,7 +285,7 @@ cModel* cModelCache::GetLoadedModelPointer(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7a30
-void cModelCache::StoreNewModel(cModel* p_model, const char* p_name)
+void cModelTracker::StoreNewModel(cModel* p_model, const char* p_name)
 {
 	unsigned int i;
 	for (i = 0; i < 0x200; i++) {
@@ -299,7 +299,7 @@ void cModelCache::StoreNewModel(cModel* p_model, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7a70
-int cModelCache::DeleteModel(cModel* p_model)
+int cModelTracker::DeleteModel(cModel* p_model)
 {
 	unsigned int i;
 	for (i = 0; i < m_Count; i++) {
@@ -325,7 +325,7 @@ int cModelCache::DeleteModel(cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7b20
-void cModelCache::AddNewReference(cModel* p_model)
+void cModelTracker::AddNewReference(cModel* p_model)
 {
 	unsigned int i;
 	for (i = 0; i < m_Count; i++) {
@@ -339,7 +339,7 @@ void cModelCache::AddNewReference(cModel* p_model)
 
 // Built by the compiler-generated static initialiser at 0x4a7b60 / 0x4a7b70.
 // GLOBAL: LEGORACERS2 0x579168
-cModelCache ModelTracker;
+cModelTracker ModelTracker;
 
 // FUNCTION: LEGORACERS2 0x4a7ba0
 cModel::~cModel()
@@ -1255,16 +1255,17 @@ void cModelResources::SetMaterial(int p_index, int p_id)
 	pIndices[NumTextureIndices + p_index] = (short) p_id;
 }
 
-// STAND-IN: PS2 class that no PC code uses; only its discarded functions are declared.
-class cModelTracker {
+// STAND-IN: carries cModelTracker's discarded function, apart from the class. Declaring it in Models.h is one symbol more
+// for every includer, which reorders the this-adjusting thunks of Weapon Slizer.cpp. The class name here is invented.
+class sModelTrackerStandIn {
 public:
 	void DeleteAllModels();
 };
 
 // STAND-IN, size fitted: PS2 cModelTracker::DeleteAllModels is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (32 bytes, 0 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
-void cModelTracker::DeleteAllModels()
+// not evidence (layout rules section 12). Only the method name and parameters are PS2's.
+void sModelTrackerStandIn::DeleteAllModels()
 {
 	volatile int fill;
 
@@ -1273,7 +1274,7 @@ void cModelTracker::DeleteAllModels()
 
 // STAND-IN, size fitted: PS2 cModel::CalculateBoundingBox is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (80 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+// not evidence (layout rules section 12). Only the method name and parameters are PS2's.
 void cModel::CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius)
 {
 	volatile int fill;
@@ -1285,7 +1286,7 @@ void cModel::CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre
 
 // STAND-IN, size fitted: PS2 cModel::FindSupportVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (16 bytes, 2 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+// not evidence (layout rules section 12). Only the method name and parameters are PS2's.
 void cModel::FindSupportVertex(const Vector& p_dir, Vector& p_out) const
 {
 	rand(); rand();
@@ -1293,7 +1294,7 @@ void cModel::FindSupportVertex(const Vector& p_dir, Vector& p_out) const
 
 // STAND-IN, size fitted: PS2 cRenderGroup::FindSupportVertex is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (16 bytes, 1 relocations) and its place decide which copy of a folded function survives; both are fitted,
-// not evidence (layout rules section 12). Only the name and parameters are PS2's.
+// not evidence (layout rules section 12). Only the method name and parameters are PS2's.
 void cRenderGroup::FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const
 {
 	rand();
