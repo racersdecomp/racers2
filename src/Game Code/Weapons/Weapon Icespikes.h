@@ -28,7 +28,8 @@ struct sIceShardHead {
 	{
 		m_Type = p_type;
 		m_Flags = 0;
-		// match-only DEAD-DEBUG-PAD: SIZE-FITTED, not evidence; only the inline size is known.
+		// match-only DEAD-DEBUG-PAD: SIZE-FITTED, not evidence; only the inline size is known. Probably stands for
+		// compiled-out validation of the polygon header, or for a larger real constructor (UNVERIFIED).
 		if (0) {
 			MyPrintf("polygon type %d, blend %d, flags %x, texture %d\n", m_Type, m_Blend, m_Flags, m_Texture);
 			if (m_Type < 0 || m_Type > 7) {

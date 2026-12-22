@@ -869,7 +869,8 @@ int cDisplay::Init()
 // FUNCTION: LEGORACERS2 0x4acd00
 void cDisplay::CheckNVidia()
 {
-	// match-only AGG-FRAME: the original frame holds three identifiers and the middle one is filled.
+	// match-only AGG-FRAME: the original frame holds three identifiers and the middle one is filled. Probably
+	// stands for two more identifier-sized locals of the original whose use was compiled out (UNVERIFIED).
 	D3DADAPTER_IDENTIFIER8 ids[3];
 
 	m_Nvidia = 0;

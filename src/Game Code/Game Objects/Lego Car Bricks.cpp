@@ -481,7 +481,8 @@ void cLegoCarBrick::ShutDownObject()
 }
 
 // match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations; they give the next once-guard its number.
-// The original has 2 more counted declarations between these two guards. What they are is unknown.
+// The original has 2 more counted declarations between these two guards. What they are is unknown: probably
+// class statics, anonymous unions or const references bound to temporaries (rules D35).
 struct sGuardPadUpdate {
 	static int s_pad00, s_pad01;
 };
@@ -641,7 +642,8 @@ Vector* cLegoCarBrick::GetInitPosition() const
 }
 
 // match-only GUARD-PAD (rules D35, D37): 2 unused class-static declarations; they give the next once-guard its number.
-// The original has 2 more counted declarations between these two guards. What they are is unknown.
+// The original has 2 more counted declarations between these two guards. What they are is unknown: probably
+// class statics, anonymous unions or const references bound to temporaries (rules D35).
 struct sGuardPadOrientation {
 	static int s_pad00, s_pad01;
 };
