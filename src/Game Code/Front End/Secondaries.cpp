@@ -1,6 +1,3 @@
-// UNIT-COUNT-PAD: 16 symbols; the file-context tie (G10) of SetRaceData 0x428650 (tools/header_pads.tsv).
-extern int g_tempSecondariesPad0, g_tempSecondariesPad1, g_tempSecondariesPad2, g_tempSecondariesPad3, g_tempSecondariesPad4, g_tempSecondariesPad5, g_tempSecondariesPad6, g_tempSecondariesPad7, g_tempSecondariesPad8, g_tempSecondariesPad9, g_tempSecondariesPad10, g_tempSecondariesPad11, g_tempSecondariesPad12, g_tempSecondariesPad13, g_tempSecondariesPad14, g_tempSecondariesPad15;
-
 #include "Engine/Render/Display Options.h"
 #include "Engine/Render/Renderer.h"
 #include "Engine/Windows/Window Setup.h"

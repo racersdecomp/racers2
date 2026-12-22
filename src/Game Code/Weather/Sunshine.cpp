@@ -11,17 +11,6 @@
 #include "Engine/Render/Overlay.h"
 
 
-// The camera position object at gpCurrentCamera + 0x58 (slot 5 returns the position).
-class cSunFlareCameraPos {
-public:
-	virtual void IsMobile() = 0;
-	virtual void GetPhysicsGroup() = 0;
-	virtual void CanBePutToSleep() = 0;
-	virtual void GetSurfacePropsAtPos() = 0;
-	virtual void CollisionEffectCallBack() = 0;
-	virtual Vector* GetPosition() = 0;
-};
-
 // Static initialisers: 0x46ebb0 (2 pi, from maths.h), 0x46f6d0 (the factory).
 
 

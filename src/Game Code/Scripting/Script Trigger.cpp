@@ -67,19 +67,19 @@ int cScriptTrigger::UpdateObject(float p_dt)
 	int result = 0;
 	cTriggerManager* marker = cTriggerManager::Instance();
 	if (marker->m_PlayerActive != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_SecondaryManager()->SecState == tSSSleep) {
-		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_pPlayer;
+		cLegoRacer* player = (cLegoRacer*) marker->m_pPlayer;
 		int inside = 1;
-		if (player->m_RacerControl != 1) {
+		if (player->m_RacerControl != tRacerControlHuman) {
 			return 0;
 		}
 
-		if (player->m_RacerType != 1) {
+		if (player->m_RacerType != tRacerTypeNormal) {
 			return 0;
 		}
 
-		cTriggerPlayerObj* object = player->m_pCurrentMobile;
+		cGeneralMobile* object = player->m_pCurrentMobile;
 		Vector mine = m_Pos;
-		Vector* pos = object->m_MobilePhysics.GetPosition();
+		Vector* pos = object->GetPosition();
 		float dx = mine.x - pos->x;
 		float dy = mine.y - pos->y;
 		float dz = mine.z - pos->z;

@@ -365,11 +365,11 @@ int cDial::Update(int& p_changed, const sEdgeControlData& p_input)
 	if (m_Value != old) {
 		SetDotPosition();
 		if (m_Flags & 1) {
-			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
+			cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 			sound->CdSetVol(m_Value, m_Value);
 		}
 		if (m_Flags & 2) {
-			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
+			cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 			sound->MasterSetVolume(m_Value, m_Value);
 		}
 		p_changed = 3;

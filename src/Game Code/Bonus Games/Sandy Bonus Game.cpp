@@ -554,11 +554,11 @@ void cSandyBonusGame::Render()
 
 		pos.y = k_targetMarkerHeight + pos.y;
 
-		sBonusListener* listener = (sBonusListener*) cTriggerManager::Instance()->m_pNode;
+		cParticle* particle = cTriggerManager::Instance()->m_pNode;
 
-		listener->m_Position = pos;
+		particle->Position = pos;
 		int h = gpRenderer->GetZOrder(&pos);
 
-		gpRenderer->Caches[1]->Add(tParticle, 0, listener, h);
+		gpRenderer->Caches[1]->Add(tParticle, 0, particle, h);
 	}
 }

@@ -30,48 +30,12 @@ struct cCheckPointObjectInfo;
 // 0x5318b0, shared slot 15 = 0x44a280). Together with the replay recorder cRacerGhostCar. All names
 // are guesses.
 
-// STAND-IN view of cBonusGameManager (the object at 0x5544b4); slot names are its virtuals', arguments only where called.
-class cAIOverlay {
-public:
-	virtual void Destructor();
-	virtual void StoreSubFrameState();
-	virtual void YouveBeenLinked();
-	virtual void YouveBeenUnlinked();
-	virtual void InitialiseObject();
-	virtual void ReInitialisable();
-	virtual void UpdateObject();
-	virtual void ShutDownObject();
-	virtual void UpdatePhysics();
-	virtual void PreparePhysics();
-	virtual void UpdateCollision();
-	virtual void PreRenderFunc();
-	virtual void Render();
-	virtual void RenderDirectly();
-	virtual void GetSpecialType();
-	virtual void ProcessMessage();
-	virtual void GetCameraMode();
-	virtual void SpecialCameraControl();
-	virtual void LinkToOcclusion();
-	virtual void RelinkToOcclusion();
-	virtual void GetObjectSize();
-	virtual void Begin();
-	virtual void Restart();
-	virtual void QuitBonus();
-	virtual void LoadTextures();
-	virtual void FreeTextures();
-	virtual void ProcessPickup(void* p_data);
-	virtual void DropAllPickups();
-};
-
 // Data of the "PLAYER WANTS WEAPON" message.
 struct sAIMessage {
 	void* m_pRacer;  // 0x00 the sender; UNSURE-NAME
 	void* m_pPickup; // 0x04 the pickup that was hit, or 0; UNSURE-NAME
 };
 
-// 0x554484 is the cStoryManager (Story Control.h, used directly); 0x5544b4 Bonus Games Common.h's cBonusGameManager, viewed here.
-class cBonusGameManager;
-inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) gTheGameManager.pBonusGameManager; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 
 
