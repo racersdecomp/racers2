@@ -91,7 +91,7 @@ public:
 	int m_PartPage;                            // 0x2764 texture page of m_partOverlay
 	int m_PreviousPartPage;                    // 0x2768 texture page of m_previousPartOverlay
 	int m_PegTexture;                          // 0x276c
-	cFont* m_unk0x2770;                        // 0x2770 copy of the font
+	cFont* m_pFontCopy;                        // 0x2770 copy of the font. UNSURE-NAME
 	cTextString* m_pFirstPromptText;            // 0x2774
 	cTextString* m_pFirstPromptShadow;          // 0x2778
 	cTextString* m_pSecondPromptText;           // 0x277c

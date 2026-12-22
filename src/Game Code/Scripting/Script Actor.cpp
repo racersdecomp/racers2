@@ -60,7 +60,7 @@ void cScriptActor::Initialise()
 	camera->InitialiseObject();
 	camera->GetControl().SetNoAutoDelete(1);
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
-	unsigned int* state = &camera->m_unk0x9c;
+	unsigned int* state = &camera->m_Flags;
 	*state &= ~2;
 	camera->GetControl().SetUpdateSleep(1);
 

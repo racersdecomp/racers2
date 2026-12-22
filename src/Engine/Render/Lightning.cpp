@@ -116,7 +116,7 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 	renderer = gpRenderer;
 	renderer->FinaliseRenderGroup(*m_pMesh);
 	m_VerticesValid = i;
-	m_FramesPerCurve = FloatToInt((float) (int) cAtomPhysics::PhysicsFPS * m_pDesc->m_unk0x60);
+	m_FramesPerCurve = FloatToInt((float) (int) cAtomPhysics::PhysicsFPS * m_pDesc->m_SecondsPerCurve);
 	m_NewerCurve = i;
 
 	int n = 2;
@@ -296,8 +296,8 @@ void cLightningThread::UpdateVertexBuffer()
 {
 	if (m_VerticesValid == 0) {
 		cVertexBuffer* vertices = m_pMesh->pVertexBuffer;
-		m_Side *= m_pDesc->m_unk0x54;
-		m_Up *= m_pDesc->m_unk0x54;
+		m_Side *= m_pDesc->m_RibbonWidth;
+		m_Up *= m_pDesc->m_RibbonWidth;
 		if (vertices->Open(0, 0, 1, 0) == 1) {
 			char* out = vertices->GetVertexOffset(0) + vertices->GetVectorOffset();
 			int stride = vertices->GetVertexSize();
@@ -426,7 +426,7 @@ int cLightning::UpdateObject(float p_time)
 		}
 	}
 
-	if (m_Desc.m_unk0x68 != 1.0f && cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() < m_Desc.m_unk0x68) {
+	if (m_Desc.m_FlipChance != 1.0f && cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() < m_Desc.m_FlipChance) {
 		m_Visible ^= 1;
 	}
 

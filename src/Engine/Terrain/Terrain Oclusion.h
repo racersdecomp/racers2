@@ -148,7 +148,7 @@ public:
 	float m_invSizeX;                     // 0xe0
 	float m_invSizeZ;                     // 0xe4
 	int m_TilesPerCell;                   // 0xe8
-	int m_unk0xec;                        // 0xec height - 1
+	int m_HeightMask;                        // 0xec height - 1. UNSURE-NAME
 	int m_Log2Height;                     // 0xf0
 	int m_Log2TilesPerCell;               // 0xf4 (UNSURE-NAME)
 	sOcclusionGrid* m_pInvisible;          // 0xf8

@@ -50,7 +50,7 @@ public:
 	int m_Texture;       // 0x194 texture handle. UNSURE-NAME
 	sOilQuad m_Quad;     // 0x198
 	Vector m_Centre;     // 0x208 centre of the slick, just above the ground. UNSURE-NAME
-	Vector m_unk0x214;   // 0x214 ground normal under the slick (written, never read)
+	Vector m_GroundNormal;   // 0x214 ground normal under the slick (written, never read). UNSURE-NAME
 };
 
 #endif // OILSLICK_H

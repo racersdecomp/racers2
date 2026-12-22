@@ -19,7 +19,7 @@ struct sComboStep {
 // SIZE 0x0c
 struct sInputHistoryEntry {
 	int m_Key;     // 0x00
-	int m_unk0x04; // 0x04 1 = stick, 0 = button
+	int m_IsStick; // 0x04 1 = stick, 0 = button. UNSURE-NAME
 	float m_Time;  // 0x08
 };
 

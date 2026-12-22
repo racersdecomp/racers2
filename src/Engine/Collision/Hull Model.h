@@ -253,13 +253,13 @@ struct scAABBtree {
 		int m_Subdivision[8];
 		struct {
 			unsigned int m_LongAxisMask; // eLongAxis* flags (x 4, y 2, z 1)
-			int m_unk0x98;               // number of long axes
+			int m_numLongAxes;               // number of long axes. UNSURE-NAME
 			Vector m_Min; // box minimum
 			Vector m_Max; // box maximum
 		};
 	};
 	scFlatCorner m_FlatCorners[4]; // 0xb4 corners of a flat box in its plane
-	float m_unk0xd4[2];        // 0xd4 child offsets for one long axis
+	float m_LongAxisChildOffsets[2];        // 0xd4 child offsets for one long axis. UNSURE-NAME
 	char m_unk0xdc[0x24];      // 0xdc
 };
 

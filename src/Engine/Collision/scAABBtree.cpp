@@ -89,21 +89,21 @@ void scAABBtree::GetSubdivisionInfo()
 	int longZ = largest / m_Box.m_HalfExtents.z < 6.0f;
 
 	m_LongAxisMask = 0;
-	m_unk0x98 = 0;
+	m_numLongAxes = 0;
 
 	if (longX) {
 		m_LongAxisMask = eLongAxisX;
-		m_unk0x98 = 1;
+		m_numLongAxes = 1;
 	}
 
 	if (longY) {
 		m_LongAxisMask |= eLongAxisY;
-		m_unk0x98++;
+		m_numLongAxes++;
 	}
 
 	if (longZ) {
 		m_LongAxisMask |= eLongAxisZ;
-		m_unk0x98++;
+		m_numLongAxes++;
 	}
 
 	// Each corner is assigned from a vector temporary (stack stores, then int moves). The half extents

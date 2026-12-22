@@ -43,7 +43,7 @@ class cLegoCollisionEffects {
 public:
 	void SpawnSparks(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale); // 0x4403f0. UNSURE-NAME
 
-	cAtomPhysics m_unk0x00; // 0x00 UNSURE-NAME: never read on PC
+	cAtomPhysics m_pAtomPhysics; // 0x00 UNSURE-NAME: never read on PC
 };
 
 extern cLegoCollisionEffects* gpLegoCollisionEffects;

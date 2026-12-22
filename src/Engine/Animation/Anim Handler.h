@@ -10,7 +10,7 @@
 
 // First 0x20 bytes of a .bsa file.
 struct sAnmHeader {
-	int m_unk0x00[4];  // 0x00 "ANIMBIN" magic and version; never read
+	int m_Magic[4];  // 0x00 "ANIMBIN" magic and version; never read. UNSURE-NAME
 	short m_numFrames; // 0x10 UNSURE-NAME
 	short m_Flags;     // 0x12 bit 0: see sAnimLoaderEntry. UNSURE-NAME
 	float m_FrameRate; // 0x14 frames per second. UNSURE-NAME

@@ -76,7 +76,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_pFont = p_font;
 	m_Overlays.Build(CharBuilderProps, NumCharBuilderProps);
 	BuildScrollingMenu();
-	m_unk0x2770 = m_pFont;
+	m_pFontCopy = m_pFont;
 	sTextStringProps textDesc;
 	textDesc.m_font = m_pFont;
 	textDesc.Scale = 0.71428573f;

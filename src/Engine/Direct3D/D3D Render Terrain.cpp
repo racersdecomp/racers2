@@ -304,7 +304,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			}
 
 			if ((*(unsigned int*) &depth & 0x80000000) == 0) {
-				if ((grid->GetTerrainGridVisibility(i >> grid->m_Log2Height, grid->m_unk0xec & i) & 7) == 0) {
+				if ((grid->GetTerrainGridVisibility(i >> grid->m_Log2Height, grid->m_HeightMask & i) & 7) == 0) {
 					float distance[3];
 					int lod = maxLod;
 					float* f = thresholds;

@@ -108,7 +108,7 @@ public:
 	unsigned int m_ContactFrame; // 0x23c frame of the last ground contact. UNSURE-NAME
 	Vector m_ContactNormal;      // 0x240 UNSURE-NAME
 	char m_unk0x24c[0x258 - 0x24c]; // 0x24c
-	float m_unk0x258;            // 0x258 the last contact's depth
+	float m_ContactDepth;            // 0x258 the last contact's depth. UNSURE-NAME
 	float m_RollAngle;           // 0x25c radians, kept in [0, 2 pi]. UNSURE-NAME
 	float m_SpinSpeed;           // 0x260 UNSURE-NAME
 	float m_SmoothedCompression; // 0x264 what the wheel model is placed by. UNSURE-NAME

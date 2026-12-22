@@ -394,8 +394,8 @@ void cLegoCar::InitialiseObject()
 			dir = Vector(-0.8f, 0.0f, 1.5f);
 			break;
 		}
-		w->m_unk0x2a0 = dir;
-		w->m_unk0x294 = pos;
+		w->m_LayoutOffsetSub = dir;
+		w->m_LayoutOffsetAdd = pos;
 		WheelIniter.m_Body.InitAtomPhys.Pos = dir;
 		w->InitialiseObject();
 		w->LinkToParent(this, 0);
@@ -435,7 +435,7 @@ void cLegoCar::InitialiseObject()
 	cLegoRacer* params = m_pRacer;
 	m_UprightState = -1;
 	m_WheelsOnGround = 0;
-	m_unk0x1e0 = 0;
+	m_UprightStateFrames = 0;
 	m_TorqueBonus = params->m_EngineUpgrade + params->m_EngineUpgrade;
 	float f74 = params->m_WheelUpgrade;
 	m_GripBonus = f74;
@@ -1009,11 +1009,11 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	Vector up(0.0f, 1.0f, 0.0f);
 	if (count == 4) {
 		if (m_UprightState == 1) {
-			m_unk0x1e0++;
+			m_UprightStateFrames++;
 			return;
 		}
 		m_UprightState = 1;
-		m_unk0x1e0 = 0;
+		m_UprightStateFrames = 0;
 		return;
 	}
 	L *= 0.8f;
@@ -1025,13 +1025,13 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			return;
 		}
 		if (state == 0) {
-			m_unk0x1e0++;
+			m_UprightStateFrames++;
 			from = m_RecoveryDirection;
 		}
 		else {
 			m_UprightState = 0;
-			m_unk0x1e0 = 0;
-			m_unk0x1e4 = rot;
+			m_UprightStateFrames = 0;
+			m_UprightRotation = rot;
 			from = Vel;
 			from.y = 0.0f;
 			if (from.x == 0.0f && from.z == 0.0f) {
@@ -1066,11 +1066,11 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	else {
 		if (state == 1) {
-			m_unk0x1e0++;
+			m_UprightStateFrames++;
 		}
 		else {
 			m_UprightState = 1;
-			m_unk0x1e0 = 0;
+			m_UprightStateFrames = 0;
 		}
 		if (fwd.Dot(Vel) < 0.3f) {
 			return;
@@ -1413,7 +1413,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 					}
 					m_HitStrength = f;
 					m_HitCooldown = 0.2f;
-					m_unk0x234 = p_info->m_Normal;
+					m_CollisionNormal = p_info->m_Normal;
 				}
 			}
 			}

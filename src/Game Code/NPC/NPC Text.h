@@ -70,7 +70,7 @@ public:
 	cTextBox* m_pBubble; // 0x60
 	float m_Time;                // 0x64 time left
 	float m_Speed;               // 0x68
-	eTextBoxJibberFlags m_unk0x6c; // 0x6c voice mode of the bubbles
+	eTextBoxJibberFlags m_VoiceMode; // 0x6c voice mode of the bubbles. UNSURE-NAME
 };
 
 int mywcslen(wchar_t* p_text);

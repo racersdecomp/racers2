@@ -102,7 +102,7 @@ public:
 	float m_HeadMaxViewCos;            // 0x1b8 cos of the look-at limit angle; UNSURE-NAME
 	Quaternion m_LastHeadRot;            // 0x1bc last orientation of the controlled bone; UNSURE-NAME
 	float m_HeadBlendTime;            // 0x1cc blend time; UNSURE-NAME
-	unsigned int m_unk0x1d0;     // 0x1d0 bit 0: restart the blend (tested and cleared, never set)
+	unsigned int m_BlendFlags;     // 0x1d0 bit 0: restart the blend (tested and cleared, never set). UNSURE-NAME
 	Quaternion m_unk0x1d4;            // 0x1d4 written, never read
 	cAnimMaster* m_pAnimMaster;     // 0x1e4 the animation master (made by slot 4); UNSURE-NAME
 	int m_unk0x1e8;              // 0x1e8 no use in our source
@@ -112,7 +112,7 @@ public:
 	cRenderSkin* m_pRenderSkin;     // 0x284 the model's skin; UNSURE-NAME
 	Vector m_ExternalForce;            // 0x288
 	int m_unk0x294;              // 0x294 written when the physics freeze starts, never read
-	Vector m_unk0x298;            // 0x298 body position saved with m_unk0x294, never read
+	Vector m_FreezeBodyPos;            // 0x298 body position saved with m_unk0x294, never read. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x5365a4

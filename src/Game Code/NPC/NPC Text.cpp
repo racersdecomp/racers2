@@ -24,7 +24,7 @@ char g_voiceFileFormatPadded[] = "Game Data\\Sounds\\Voices\\%s0%d.vag";
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sInitNPCTextManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_pManager(0), m_Id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
+	: cObject(tGeneral, p_desc, 0), m_pManager(0), m_Id(-1), m_VoiceMode(tTextBoxJibberFlagNormal)
 {
 }
 
@@ -235,7 +235,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p
 	gTheGameManager.pLocalisationStringsManager->GetString(p_key, text);
 	m_Time = p_time;
 	m_Id = p_id;
-	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
+	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_VoiceMode, 2, p_arg);
 	float speed = m_pManager->ResetTextBoxCharTime();
 	int length = mywcslen(text);
 	if ((float) length * speed > p_time - 0.5f) {
@@ -254,7 +254,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, int p_textId, float p_time, in
 	gTheGameManager.pLocalisationStringsManager->GetString(p_textId, text);
 	m_Time = p_time;
 	m_Id = p_id;
-	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
+	m_pBubble = m_pManager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_VoiceMode, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x460050

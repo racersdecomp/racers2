@@ -95,7 +95,7 @@ void cCarSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_flag,
 		SetUpLights();
 	}
 
-	m_pView->m_unk0x04 = (char*) gTheGameManager.pSecondaryManager->pUniqueBlocksManager;
+	m_pView->m_pUniqueBricks = (char*) gTheGameManager.pSecondaryManager->pUniqueBlocksManager;
 	SetUpViewPort(m_Pos, m_Size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();

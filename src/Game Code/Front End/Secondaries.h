@@ -315,7 +315,7 @@ public: // PS2 method with no PC body
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
-inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) gTheGameManager.pSecondaryManager->pUniqueBlocksManager), m_Count(0), m_pNewCar(0) {}
+inline cCarDisplay::cCarDisplay() : m_pUniqueBricks((char*) gTheGameManager.pSecondaryManager->pUniqueBlocksManager), m_Count(0), m_pNewCar(0) {}
 
 extern int UnlockableCars[2];
 extern const char* DefaultCarNames[46];

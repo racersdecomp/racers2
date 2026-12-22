@@ -46,9 +46,9 @@ cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 	}
 
 	m_SheetSizeX = p_desc->m_SizeX;
-	m_unk0x60 = p_desc->m_UScale / p_desc->m_SizeX;
+	m_UScale = p_desc->m_UScale / p_desc->m_SizeX;
 	m_SheetSizeZ = p_desc->m_SizeZ;
-	m_unk0x64 = p_desc->m_vScale / p_desc->m_SizeZ;
+	m_VScale = p_desc->m_vScale / p_desc->m_SizeZ;
 	float half = __max(m_SheetSizeX, m_SheetSizeZ) * 0.5f;
 	m_Radius = sqrt(half * half * 2.0f);
 	for (int i = 0; i < 4; i++) {

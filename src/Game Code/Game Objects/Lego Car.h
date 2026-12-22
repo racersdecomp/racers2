@@ -173,8 +173,8 @@ public:
 	sPhysicalSurfaceProps* m_pSurface; // 0x1d4 the driver's surface record. UNSURE-NAME
 	int m_WheelsOnGround; // 0x1d8 UNSURE-NAME
 	int m_UprightState; // 0x1dc -1 unset, 0 recovering, 1 upright. UNSURE-NAME
-	int m_unk0x1e0;           // 0x1e0 frames in the current upright state
-	Quaternion m_unk0x1e4;    // 0x1e4 rotation saved by the upright recovery
+	int m_UprightStateFrames;           // 0x1e0 frames in the current upright state. UNSURE-NAME
+	Quaternion m_UprightRotation;    // 0x1e4 rotation saved by the upright recovery. UNSURE-NAME
 	float m_TurboBoost; // 0x1f4 0 - 1, raises the torque limit and decays. UNSURE-NAME
 	Vector m_RecoveryDirection; // 0x1f8 heading saved by the upright recovery. UNSURE-NAME
 	int m_unk0x204;           // 0x204
@@ -187,7 +187,7 @@ public:
 	int m_EngineSound; // 0x228 eEngineSound. UNSURE-NAME
 	float m_HitCooldown; // 0x22c while above 0, no new hit is taken. UNSURE-NAME
 	float m_HitStrength; // 0x230 pending hit, applied to the chassis as damage. UNSURE-NAME
-	Vector m_unk0x234;        // 0x234 collision normal
+	Vector m_CollisionNormal;        // 0x234 collision normal. UNSURE-NAME
 	float m_CamDistance; // 0x240 UNSURE-NAME
 	float m_CamScale; // 0x244 camera distance factor from the car length. UNSURE-NAME
 	int m_HasWheelSpheres; // 0x248 UNSURE-NAME

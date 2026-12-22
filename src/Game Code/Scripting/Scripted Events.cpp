@@ -386,7 +386,7 @@ cJibberEvent::cJibberEvent(sInitJibberEvent& p_desc) : cScriptedEvent(tEventJibb
 // FUNCTION: LEGORACERS2 0x480e80
 void cJibberEvent::Execute()
 {
-	gTheGameManager.pNPCTextManager->m_unk0x6c = (eTextBoxJibberFlags) m_Jibber;
+	gTheGameManager.pNPCTextManager->m_VoiceMode = (eTextBoxJibberFlags) m_Jibber;
 }
 
 // FUNCTION: LEGORACERS2 0x480e90

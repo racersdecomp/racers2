@@ -119,7 +119,7 @@ struct sMaterialSlot {
 // SIZE 0x3620
 class cMaterialList {
 public:
-	// Init-list form: the counts are stored before m_unk0x35f8 is constructed.
+	// Init-list form: the counts are stored before m_TextureBlends is constructed.
 	cMaterialList() : m_numMaterials(0), m_numNodes(0) {}
 
 	void InitializeTables(); // clears the index table and fills the tier and stage setup tables
@@ -145,7 +145,7 @@ public:
 	sMaterialTier m_Tiers[10];       // 0x3490
 	sMaterialSlot m_Slots[9];        // 0x34e0
 	char m_unk0x35dc[0x35f8 - 0x35dc]; // 0x35dc
-	cTextureBlends m_unk0x35f8;    // 0x35f8 (its constructor 0x479490 is called from cDisplay's)
+	cTextureBlends m_TextureBlends;    // 0x35f8 (its constructor 0x479490 is called from cDisplay's). UNSURE-NAME
 };
 
 #endif // RENDERSTATE_H

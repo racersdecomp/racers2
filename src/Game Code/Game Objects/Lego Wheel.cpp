@@ -324,8 +324,8 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	Quaternion carRot = ((cLegoCar*) GetpCar())->m_pRacer->FUN_inline_GetTilt();
 	rot *= carRot;
 	pos = OffsetPos;
-	pos += m_unk0x294;
-	pos -= m_unk0x2a0;
+	pos += m_LayoutOffsetAdd;
+	pos -= m_LayoutOffsetSub;
 	Matrix matrix;
 	matrix = model->Rot;
 	pos *= matrix;
@@ -358,7 +358,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 			}
 		}
 		m_ContactNormal = contact->m_Normal;
-		m_unk0x258 = contact->m_Depth;
+		m_ContactDepth = contact->m_Depth;
 		m_ContactFrame = cAtomPhysics::UniqueFrameID;
 	}
 }
