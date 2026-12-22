@@ -39,8 +39,8 @@ public:
 	void Deactivate();
 	void SelectBrick();
 	void DeselectBrick();
-	void StartFadingWireframeEffect(const Vector& p_target, const Vector& p_from, int p_unk);
-	void SetNewWireframeEffectPos(const Vector& p_target, const Vector& p_from, int p_unk);
+	void StartFadingWireframeEffect(const Vector& p_target, const Vector& p_from, int p_newWireframeEffectPos);
+	void SetNewWireframeEffectPos(const Vector& p_target, const Vector& p_from, int p_newWireframeEffectPos);
 	void EndFadingWireframeEffect();
 
 	// The position (cAtomPhysics slot 5) without a null check on the brick (Brick Builder.cpp).

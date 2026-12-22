@@ -149,7 +149,7 @@ public:
 	void AddBrickToGrid(int p_brick, int p_rot, const sBCDGridVector& p_cell);
 	void RemoveBrickFromGrid(int p_brick, int p_rot, const sBCDGridVector& p_cell);
 	int CheckBrickCollision(int p_brick, int p_rot, const sBCDGridVector& p_cell);
-	int FindBestGridPos(int p_brick, int p_rot, sBCDGridVector& p_cell, int p_unk);
+	int FindBestGridPos(int p_brick, int p_rot, sBCDGridVector& p_cell, int p_anyHeight);
 	int CheckBrickPins(int p_brick, int p_rot, const sBCDGridVector& p_cell);
 	void StoreOutCarCreationData(int p_save);
 	void CalcCarBounds(sBrickCreationWrapper* p_car);

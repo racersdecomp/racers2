@@ -812,11 +812,11 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, eNPCType p_id, eTextBoxJibberFlags p_jibberFlags, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (Boxes[i]->Active == 0) {
-			Boxes[i]->Begin(p_text, p_pos, p_size, p_id, p_unk, p_mode, p_arg);
+			Boxes[i]->Begin(p_text, p_pos, p_size, p_id, p_jibberFlags, p_mode, p_arg);
 			return Boxes[i];
 		}
 	}

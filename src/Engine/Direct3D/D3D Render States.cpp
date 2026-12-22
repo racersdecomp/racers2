@@ -365,17 +365,17 @@ int sRenderPass::Apply(cTextureBlends* p_tex)
 			switch (rs->m_Type) {
 			case c_renderStateSource2:
 				// An empty display member (FOLDED 0x479030), called before the value is fetched.
-				g_display.FUN_00479030();
+				g_display.FlushTextureFactor();
 				{
 				state = rs->m_State;
-				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.GetTextureFactor());
 				}
 				break;
 			case c_renderStateSource3:
-				g_display.FUN_00479030();
+				g_display.FlushTextureFactor();
 				{
 				state = rs->m_State;
-				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.GetInverseTextureFactor());
 				}
 				break;
 			case c_renderStateAlpha:

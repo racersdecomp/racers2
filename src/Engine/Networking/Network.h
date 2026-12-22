@@ -413,7 +413,7 @@ public:
 	virtual int IsServerReady();                                    // 0x40
 	virtual int GetConnectionStatus();                                    // 0x44 session state
 	virtual int TransmitMessage(void* p_data, int p_size, int p_flags, int p_target, int* p_out); // 0x48 send
-	int FUN_004047a0(int p_id); // returns 0 (ICF group 0x4047a0, library_folds.txt)
+	int IsPlayerCongested(int p_id); // returns 0 (ICF group 0x4047a0, library_folds.txt)
 	virtual int GetMessageStatus(int p_id);                // 0x4c state of a send
 	virtual void FreeMessage(int p_id);               // 0x50 release a send
 	virtual int Update();                          // 0x54 service

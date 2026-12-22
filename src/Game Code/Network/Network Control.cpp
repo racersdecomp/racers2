@@ -27,7 +27,7 @@
 // (NoName, a name), 0x493500 (MF_IntoRunBlend) and 0x493530 (MF_FromBuilderAnimBlend).
 
 // GLOBAL: LEGORACERS2 0x5342b8
-static const float k_unk0x5342b8 = 2.0f;
+static const float k_networkTimeout = 2.0f; // UNSURE-NAME
 
 // Hand-written fill macro (see D3D Renderer Setup.cpp): immediate size, destination in a spilled local.
 #define FILL_MEMORY(p_dst, p_value, p_size, p_label) \
@@ -621,7 +621,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 			}
 
 			if (!found) {
-				if ((player->m_MissingTime = p_time + player->m_MissingTime) > k_unk0x5342b8) {
+				if ((player->m_MissingTime = p_time + player->m_MissingTime) > k_networkTimeout) {
 					if (id == gpNetworkManager->GetHostPlayerGameID() && m_Mode == eNetControlModeClient) {
 						if (m_ClientState == eNetClientStateLobby) {
 							StopClient();
@@ -680,7 +680,7 @@ int cNetworkControl::CheckDataIsPresent(float p_time)
 	m_Countdown = m_Countdown - p_time;
 	if (m_Countdown < 0.0f) {
 		result = 1;
-		m_Countdown = k_unk0x5342b8;
+		m_Countdown = k_networkTimeout;
 		for (int i = 0; i < 8; i++) {
 			sNetPlayer* player = &m_Players[i];
 			int id = player->m_Id;

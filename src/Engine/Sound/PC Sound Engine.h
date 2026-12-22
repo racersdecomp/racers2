@@ -39,10 +39,10 @@ public:
 };
 
 // SIZE 0x34 (methods at 0x4b0fa0 - 0x4b1010)
-class cSoundUnk0x34 {
+class cSoundListener { // UNSURE-NAME
 public:
-	cSoundUnk0x34();  // 0x4b0fa0
-	~cSoundUnk0x34(); // 0x4b1000
+	cSoundListener();  // 0x4b0fa0
+	~cSoundListener(); // 0x4b1000
 
 	void Reset(); // reset
 	void Clear(); // calls Reset (the destructor's body)
@@ -218,8 +218,8 @@ public:
 	virtual void SetQuality(int p_mode) = 0;
 	virtual void CreateSoundSample() = 0;
 	virtual void UpdateSoundSystem(int p_time) = 0;
-	virtual void MasterSetVolume(float p_volume, float p_unk) = 0;
-	virtual void MasterGetVolume(float* p_volume, float* p_unk) = 0;
+	virtual void MasterSetVolume(float p_volume, float p_sfxVolume) = 0;
+	virtual void MasterGetVolume(float* p_volume, float* p_sfxVolume) = 0;
 	virtual void MasterSetReverb(float p_a, float p_b) = 0;
 	virtual void MasterPauseSounds(int p_flag) = 0;
 	virtual void MasterStopSounds(int, int) = 0;
@@ -281,8 +281,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void CreateSoundSample() {}                                                  // vtable+0x18
 	void UpdateSoundSystem(int p_time);                                          // vtable+0x1c update
-	void MasterSetVolume(float p_volume, float p_unk);                         // vtable+0x20
-	void MasterGetVolume(float* p_volume, float* p_unk);                       // vtable+0x24
+	void MasterSetVolume(float p_volume, float p_sfxVolume);                         // vtable+0x20
+	void MasterGetVolume(float* p_volume, float* p_sfxVolume);                       // vtable+0x24
 	void MasterSetReverb(float p_a, float p_b);                                // vtable+0x28
 	void MasterPauseSounds(int p_flag);                                          // vtable+0x2c
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
@@ -332,11 +332,11 @@ public:
 	cSoundSample* FindFreeSample();                   // a free sample slot
 	void MakeSampleFileName(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case
 	cSoundSample* GetSample(const char* p_file); // find or load a sample
-	cSoundUnk0x34* FindFreeListener();                  // a free listener slot
-	cSoundUnk0x34* FindListener(cObject* p_object); // the listener slot of an object
+	cSoundListener* FindFreeListener();                  // a free listener slot
+	cSoundListener* FindListener(cObject* p_object); // the listener slot of an object
 	void InitListeners();
 	void GetNearestListenerPosition(const Vector* p_pos, Vector* p_out);
-	void FindNearestListener(const Vector* p_pos, cSoundUnk0x34** p_out); // the listener nearest to a position
+	void FindNearestListener(const Vector* p_pos, cSoundListener** p_out); // the listener nearest to a position
 	int HasListeners();                 // true while any listener is registered
 	int QueueCommentary(int p_offset, int p_length); // queue a span of the commentary file
 	int PlayNextCommentary();                 // play the next queued sample
@@ -376,7 +376,7 @@ public:
 	WCHAR m_MusicFile[0x80]; // 0x248f4 the current file name, wide
 	cWavStream* m_pMusicStream; // 0x249f4
 	float m_MusicVolume; // 0x249f8
-	cSoundUnk0x34 m_Listeners[8];    // 0x249fc
+	cSoundListener m_Listeners[8];    // 0x249fc
 	int m_ListenerCount; // 0x24b9c
 	int m_CommentaryRunning; // 0x24ba0
 	cCommentaryPlayer* m_pCommentaryPlayer;       // 0x24ba4 commentary player

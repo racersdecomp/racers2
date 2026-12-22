@@ -1790,18 +1790,18 @@ void cDisplay::SetAmbientColour(float* p_colour)
 
 // Empty on PC; the render pass (0x4e2160) calls it before it reads either of the next two values.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cDisplay::FUN_00479030()
+void cDisplay::FlushTextureFactor()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4dff90
-int cDisplay::FUN_004dff90()
+int cDisplay::GetTextureFactor()
 {
 	return m_TextureFactor;
 }
 
 // FUNCTION: LEGORACERS2 0x4dffa0
-unsigned int cDisplay::FUN_004dffa0()
+unsigned int cDisplay::GetInverseTextureFactor()
 {
 	return ~m_TextureFactor & 0xffffff;
 }

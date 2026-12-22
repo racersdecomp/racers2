@@ -1,5 +1,5 @@
-#ifndef UNK463B60_H
-#define UNK463B60_H
+#ifndef CHARACTER_BUILDER_H
+#define CHARACTER_BUILDER_H
 
 #include "Engine/Core/maths.h"
 #include "Engine/Render/Camera.h"
@@ -107,4 +107,4 @@ public:
 	float m_FinishedTime;                      // 0x27b0 time spent on the finished step
 };
 
-#endif // UNK463B60_H
+#endif // CHARACTER_BUILDER_H

@@ -1,5 +1,5 @@
-#ifndef UNK5331F0_H
-#define UNK5331F0_H
+#ifndef SCRIPT_TRIGGER_MANAGER_H
+#define SCRIPT_TRIGGER_MANAGER_H
 
 #include "Engine/Objects/Object Control.h"
 struct cOverlay;
@@ -53,4 +53,4 @@ public:
 };
 
 
-#endif // UNK5331F0_H
+#endif // SCRIPT_TRIGGER_MANAGER_H

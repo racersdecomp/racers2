@@ -46,9 +46,9 @@ public:
 	DWORD Seek(int p_offset);                                              // 0x4a4740
 	DWORD InternalSeekCurrent(LONG p_offset);                                      // 0x4a4790
 	BOOL OpenFileForAppending(const char* p_name);                                   // 0x4a47b0
-	BOOL ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk); // 0x4a49f0
-	BOOL InternalRead(void* p_buf, DWORD p_size, int p_offset, int p_unk);         // 0x4a4a90
-	BOOL ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_unk);      // 0x4a4ac0
+	BOOL ReadCompressed(void* p_buf, int p_size, int p_offset, int p_mode); // 0x4a49f0
+	BOOL InternalRead(void* p_buf, DWORD p_size, int p_offset, int p_mode);         // 0x4a4a90
+	BOOL ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_mode);      // 0x4a4ac0
 	BOOL Write(const void* p_buf, int p_size);                          // 0x4a4b00
 	DWORD InternalSize();                                                       // 0x4a4b40
 	void InternalCloseFile();                                                          // 0x4a4b60

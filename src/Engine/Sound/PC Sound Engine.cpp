@@ -189,7 +189,7 @@ void cPS2SoundInterface::SetQuality(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4af710
-void cPS2SoundInterface::MasterSetVolume(float p_volume, float p_unk)
+void cPS2SoundInterface::MasterSetVolume(float p_volume, float p_sfxVolume)
 {
 	float volume = p_volume;
 	if (p_volume < 0.0f || p_volume > 1.0f) {
@@ -202,23 +202,23 @@ void cPS2SoundInterface::MasterSetVolume(float p_volume, float p_unk)
 	}
 	m_Volume = volume;
 
-	float unk = p_unk;
-	if (p_unk < 0.0f || p_unk > 1.0f) {
-		if (p_unk < 0.0f) {
-			unk = 0.0f;
+	float sfxVolume = p_sfxVolume;
+	if (p_sfxVolume < 0.0f || p_sfxVolume > 1.0f) {
+		if (p_sfxVolume < 0.0f) {
+			sfxVolume = 0.0f;
 		}
 		else {
-			unk = 1.0f;
+			sfxVolume = 1.0f;
 		}
 	}
-	m_SfxVolume = unk;
+	m_SfxVolume = sfxVolume;
 }
 
 // FUNCTION: LEGORACERS2 0x4af790
-void cPS2SoundInterface::MasterGetVolume(float* p_volume, float* p_unk)
+void cPS2SoundInterface::MasterGetVolume(float* p_volume, float* p_sfxVolume)
 {
 	*p_volume = m_Volume;
-	*p_unk = m_SfxVolume;
+	*p_sfxVolume = m_SfxVolume;
 }
 
 // FUNCTION: LEGORACERS2 0x4af7b0
@@ -1052,7 +1052,7 @@ void cSoundSample::FreeFileData()
 // FUNCTION: LEGORACERS2 0x4b0c20
 void cPS2SoundInterface::ListenerAdd(String24* p_name, cObject* p_owner)
 {
-	cSoundUnk0x34* listener = FindFreeListener();
+	cSoundListener* listener = FindFreeListener();
 	if (listener != 0) {
 		listener->m_Name = *p_name;
 		listener->m_Active = 1;
@@ -1065,7 +1065,7 @@ void cPS2SoundInterface::ListenerAdd(String24* p_name, cObject* p_owner)
 // FUNCTION: LEGORACERS2 0x4b0c60
 void cPS2SoundInterface::ListenerRemove(cObject* p_object)
 {
-	cSoundUnk0x34* listener = FindListener(p_object);
+	cSoundListener* listener = FindListener(p_object);
 	if (listener != 0) {
 		listener->m_Active = 0;
 		m_ListenerCount--;
@@ -1078,7 +1078,7 @@ void cPS2SoundInterface::ListenerRemove(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4b0ca0
 void cPS2SoundInterface::ListenerPause(cObject* p_object, int p_value)
 {
-	cSoundUnk0x34* listener = FindListener(p_object);
+	cSoundListener* listener = FindListener(p_object);
 	if (listener != 0) {
 		listener->m_Paused = p_value;
 	}
@@ -1087,7 +1087,7 @@ void cPS2SoundInterface::ListenerPause(cObject* p_object, int p_value)
 // FUNCTION: LEGORACERS2 0x4b0cc0
 void cPS2SoundInterface::ListenerReverb(cObject* p_object, int p_value)
 {
-	cSoundUnk0x34* listener = FindListener(p_object);
+	cSoundListener* listener = FindListener(p_object);
 	if (listener != 0) {
 		listener->m_Reverb = p_value;
 	}
@@ -1095,30 +1095,30 @@ void cPS2SoundInterface::ListenerReverb(cObject* p_object, int p_value)
 
 // Sets two values of a listener, each limited to 0 - 1.
 // FUNCTION: LEGORACERS2 0x4b0ce0
-void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p_unk0x2c)
+void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_sfxVolume, float p_engineVolume)
 {
-	cSoundUnk0x34* listener = FindListener(p_object);
+	cSoundListener* listener = FindListener(p_object);
 	if (listener != 0) {
-		float value28 = p_unk0x28;
-		if (value28 < 0.0f || value28 > 1.0f) {
-			if (value28 < 0.0f) {
-				value28 = 0.0f;
+		float sfxVolume = p_sfxVolume;
+		if (sfxVolume < 0.0f || sfxVolume > 1.0f) {
+			if (sfxVolume < 0.0f) {
+				sfxVolume = 0.0f;
 			}
 			else {
-				value28 = 1.0f;
+				sfxVolume = 1.0f;
 			}
 		}
-		listener->m_SfxVolume = value28;
-		float value2c = p_unk0x2c;
-		if (value2c < 0.0f || value2c > 1.0f) {
-			if (value2c < 0.0f) {
-				value2c = 0.0f;
+		listener->m_SfxVolume = sfxVolume;
+		float engineVolume = p_engineVolume;
+		if (engineVolume < 0.0f || engineVolume > 1.0f) {
+			if (engineVolume < 0.0f) {
+				engineVolume = 0.0f;
 			}
 			else {
-				value2c = 1.0f;
+				engineVolume = 1.0f;
 			}
 		}
-		listener->m_EngineVolume = value2c;
+		listener->m_EngineVolume = engineVolume;
 	}
 }
 
@@ -1126,7 +1126,7 @@ void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p
 void cPS2SoundInterface::InitListeners()
 {
 	int i = 0;
-	cSoundUnk0x34* listener = m_Listeners;
+	cSoundListener* listener = m_Listeners;
 	for (; i < 8; i++, listener++) {
 		listener->Reset();
 		listener->m_Index = i;
@@ -1134,10 +1134,10 @@ void cPS2SoundInterface::InitListeners()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0da0
-cSoundUnk0x34* cPS2SoundInterface::FindFreeListener()
+cSoundListener* cPS2SoundInterface::FindFreeListener()
 {
 	int i = 0;
-	cSoundUnk0x34* listener = m_Listeners;
+	cSoundListener* listener = m_Listeners;
 	for (; i < 8; i++, listener++) {
 		if (listener->m_Active == 0) {
 			return listener;
@@ -1148,10 +1148,10 @@ cSoundUnk0x34* cPS2SoundInterface::FindFreeListener()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0dc0
-cSoundUnk0x34* cPS2SoundInterface::FindListener(cObject* p_object)
+cSoundListener* cPS2SoundInterface::FindListener(cObject* p_object)
 {
 	int i = 0;
-	cSoundUnk0x34* listener = m_Listeners;
+	cSoundListener* listener = m_Listeners;
 	for (; i < 8; i++, listener++) {
 		if (listener->m_Active != 0 && listener->m_pObject == p_object) {
 			return listener;
@@ -1188,7 +1188,7 @@ void cPS2SoundInterface::GetNearestListenerPosition(const Vector* p_pos, Vector*
 
 // The listener nearest to a position.
 // FUNCTION: LEGORACERS2 0x4b0ed0
-void cPS2SoundInterface::FindNearestListener(const Vector* p_pos, cSoundUnk0x34** p_out)
+void cPS2SoundInterface::FindNearestListener(const Vector* p_pos, cSoundListener** p_out)
 {
 	float nearest = 1000000000.0f;
 	for (int i = 0; i < 8; i++) {
@@ -1215,13 +1215,13 @@ int cPS2SoundInterface::HasListeners()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0fa0
-cSoundUnk0x34::cSoundUnk0x34()
+cSoundListener::cSoundListener()
 {
 	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4b0fc0
-void cSoundUnk0x34::Reset()
+void cSoundListener::Reset()
 {
 	m_Active = 0;
 	m_Paused = 0;
@@ -1235,13 +1235,13 @@ void cSoundUnk0x34::Reset()
 
 // The destructor forwards to 0x4b1010, which forwards to the reset (two tail jumps).
 // FUNCTION: LEGORACERS2 0x4b1000
-cSoundUnk0x34::~cSoundUnk0x34()
+cSoundListener::~cSoundListener()
 {
 	Clear();
 }
 
 // FUNCTION: LEGORACERS2 0x4b1010
-void cSoundUnk0x34::Clear()
+void cSoundListener::Clear()
 {
 	Reset();
 }

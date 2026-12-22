@@ -217,14 +217,14 @@ public:
 	void Render(cRenderObject& p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cCollisionShell* p_data, unsigned int p_size);
-	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_unk); // UNSURE-NAME: PS2 cModel::Read?
+	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_flags); // UNSURE-NAME: PS2 cModel::Read?
 
 	static const float MAX_RADIUS; // PS2 name: the radius of the generated models (spline, AI quad)
 	// Mip selection (PS2 cModel statics, set by cRenderer::SetOptions).
 	static float MipScreenSize; // instances whose screen size is below it draw their second group
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
 	int ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size);
-	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
+	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_flags);
 	inline void ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_unique, int& totalVertices, int& totalMeshes);
 	inline void SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();

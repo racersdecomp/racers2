@@ -7,7 +7,7 @@
 // combination (map type mask), each with up to four passes. All struct and class names here are guesses.
 
 // Where a render state's value comes from when it is computed as the pass is applied (sRenderState::m_type;
-// see sRenderPass::Apply): 2 and 3 read cDisplay::FUN_004dff90 / FUN_004dffa0; the alpha sources give opaque
+// see sRenderPass::Apply): 2 and 3 read cDisplay::GetTextureFactor / GetInverseTextureFactor; the alpha sources give opaque
 // white with the alpha of cDisplay::m_drawMaterial.Ambient (4), that alpha scaled by m_customAlpha (5) or by
 // 1 - m_customAlpha (6). Names are ours.
 enum eRenderStateSource {

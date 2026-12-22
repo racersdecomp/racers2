@@ -258,9 +258,9 @@ void cLegoRacer2Application::PerformPostEngineInit()
 
 // Font used by the profiler's screen output (0x4e71c0 and others).
 // FUNCTION: LEGORACERS2 0x49adc0
-void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name)
+void TimeBar_UserFunc_SetParams(float& p_size, int& p_flags, sFileName& p_name)
 {
-	p_unk = 0;
+	p_flags = 0;
 	p_size = 66.666664f;
 	p_name = sFileName("game data\\fonts\\print_font.tga");
 }

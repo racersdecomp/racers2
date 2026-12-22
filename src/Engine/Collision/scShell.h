@@ -247,8 +247,8 @@ inline Vector MakeVector(float p_x, float p_y, float p_z)
 	return v;
 }
 
-struct sUnk0x70 {
-	sUnk0x70()
+struct sCollisionMotion { // UNSURE-NAME
+	sCollisionMotion()
 		: m_Velocity(MakeVector(0.0f, 0.0f, 0.0f)), m_Frame(0), m_State(0)
 	{
 	}
@@ -305,7 +305,7 @@ public:
 	int IsLinked() const { return m_PartitionerInfo.m_Index != -1; } // UNSURE-NAME
 	void SetFixed() { m_IndexAndFlags |= 0x80000000; }
 	scPartitionerInfo m_PartitionerInfo; // 0x3c UNSURE-NAME
-	sUnk0x70 m_Motion;             // 0x70 UNSURE-NAME
+	sCollisionMotion m_Motion;             // 0x70 UNSURE-NAME
 	cCollisionObject* m_pParent;         // 0x84
 	union {
 		union {

@@ -440,7 +440,7 @@ public:
 	virtual void RenderShadowVolume(int) = 0; // 0x150
 	virtual void RenderShadow() = 0; // 0x154
 	virtual cVertexBuffer* GetShadowBuffer() = 0; // 0x158 PS2 GetShadowBuffer
-	virtual int InitialisePlatformSpecificGeometry(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
+	virtual int InitialisePlatformSpecificGeometry(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_flags) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
 	virtual void DeletePlatformSpecificGeometry(cModel* p_model) = 0; // 0x160 forget a model that is being destroyed
 	virtual int GetPlatformSpecificGeometry(int, int, int) = 0; // 0x164
 	virtual void SetMapTypeTransform(int, const Matrix*, const Vector*) = 0; // 0x168

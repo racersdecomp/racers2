@@ -35,7 +35,7 @@ struct sMovieVertex {
 // VTABLE: LEGORACERS2 0x534814 IQualityControl
 class cMovieRenderer : public CBaseVideoRenderer {
 public:
-	cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result); // 0x499920
+	cMovieRenderer(LPUNKNOWN p_outer, HRESULT* p_result); // 0x499920
 	~cMovieRenderer();                                      // 0x499a00
 
 	HRESULT CheckMediaType(const CMediaType* p_type);       // 0x499a70

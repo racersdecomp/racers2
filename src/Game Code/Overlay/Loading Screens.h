@@ -1,5 +1,5 @@
-#ifndef UNK4337B0_H
-#define UNK4337B0_H
+#ifndef LOADING_SCREENS_H
+#define LOADING_SCREENS_H
 
 #include "Game Code/Front End/League Tracks.h" // AbsBits
 
@@ -44,4 +44,4 @@ public:
 	cOverlay* m_pOverlays[18]; // 0x50
 };
 
-#endif // UNK4337B0_H
+#endif // LOADING_SCREENS_H

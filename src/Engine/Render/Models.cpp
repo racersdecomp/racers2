@@ -61,12 +61,12 @@ void cModel::Render(cRenderObject& p_inst)
 	Vector pos;
 	p_inst.Bit3 = IsVisible(Radius, &p_inst.Pos);
 
-	int unk;
+	int zOrder;
 	if (p_inst.pBounds) {
-		unk = gpRenderer->GetZOrder(p_inst.GetCentreOffset());
+		zOrder = gpRenderer->GetZOrder(p_inst.GetCentreOffset());
 	}
 	else {
-		unk = GetZOrder(p_inst.Dist);
+		zOrder = GetZOrder(p_inst.Dist);
 	}
 
 	p_inst.pOwner->PreRenderFunc();
@@ -100,7 +100,7 @@ void cModel::Render(cRenderObject& p_inst)
 		}
 		else {
 			for (; mesh < end; mesh++) {
-				DrawMesh(gpRenderer, &p_inst, mesh, unk);
+				DrawMesh(gpRenderer, &p_inst, mesh, zOrder);
 			}
 		}
 	}
@@ -110,7 +110,7 @@ void cModel::Render(cRenderObject& p_inst)
 
 		for (; mesh < end; mesh++) {
 			if (gpRenderer->GetMaterial(mesh->Material)->m_TransparencyType) {
-				DrawMesh(gpRenderer, &p_inst, mesh, unk);
+				DrawMesh(gpRenderer, &p_inst, mesh, zOrder);
 			}
 			else {
 				cTextureBlend* layer = mesh->FUN_inline_GetLayers()->FUN_inline_FindBlend(0);
@@ -126,9 +126,9 @@ void cModel::Render(cRenderObject& p_inst)
 
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot, so
 // this was an inline in the original (restored; name UNSURE).
-inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
+inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_computeDir, cActiveLights& p_result)
 {
-	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
+	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_computeDir, p_result);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7510
@@ -424,7 +424,7 @@ inline int ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7d40
-cModel* cModel::Read(const char* p_name, int p_collision, int p_unique, int p_unk)
+cModel* cModel::Read(const char* p_name, int p_collision, int p_unique, int p_flags)
 {
 	cModel* model;
 	if (!p_unique && (model = ModelTracker.GetLoadedModelPointer(p_name)) != 0) {
@@ -441,7 +441,7 @@ cModel* cModel::Read(const char* p_name, int p_collision, int p_unique, int p_un
 	}
 
 	cRenderer::Instance()->SetDelayedTextureLoading(1);
-	model->ReadModel(p_name, file, p_unique, p_unk);
+	model->ReadModel(p_name, file, p_unique, p_flags);
 
 	int regenerate = 0;
 	int tag;
@@ -824,7 +824,7 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
-void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk)
+void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_flags)
 {
 	cFile* file = &p_file;
 	int streamed = 0;
@@ -925,7 +925,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		geoTag = 0x304f4547;
 	}
 	if (geoTag == 0x30473250) {
-		if (gpRenderer->InitialisePlatformSpecificGeometry(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
+		if (gpRenderer->InitialisePlatformSpecificGeometry(file, this, 0x30473250, chunkSize, p_unique, p_flags) != 0) {
 			streamed = 1;
 			file->Read(&geoTag, 4, 1);
 			file->Read(&chunkSize, 4, 1);

@@ -89,24 +89,24 @@ void cSound3D::Init(HWND p_hwnd)
 void cSound3D::Shutdown()
 {
 	if (m_pPrimary) {
-		IUnknown* unk = m_pPropertySet;
-		if (unk) {
-			unk->Release();
+		IUnknown* object = m_pPropertySet;
+		if (object) {
+			object->Release();
 		}
 
-		unk = m_pListener;
-		if (unk) {
-			unk->Release();
+		object = m_pListener;
+		if (object) {
+			object->Release();
 		}
 
-		unk = m_pSoundBuffer;
-		if (unk) {
-			unk->Release();
+		object = m_pSoundBuffer;
+		if (object) {
+			object->Release();
 		}
 
-		unk = m_pBuffer3D;
-		if (unk) {
-			unk->Release();
+		object = m_pBuffer3D;
+		if (object) {
+			object->Release();
 		}
 
 		m_pPrimary->Release();
@@ -368,7 +368,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 
 	IDirectSound3DBuffer* buf3d = (IDirectSound3DBuffer*) p_sound->m_pBuffer3D;
 	// One pointer serves as both the nearest listener and the manager's first listener.
-	cSoundUnk0x34* listener = 0;
+	cSoundListener* listener = 0;
 	{
 	Vector pos;
 

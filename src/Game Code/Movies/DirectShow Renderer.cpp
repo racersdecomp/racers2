@@ -203,8 +203,8 @@ int PlayMovieFile(const char* p_file, int p_skippable)
 	return 1;
 }
 // FUNCTION: LEGORACERS2 0x499920
-cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
-	: CBaseVideoRenderer(__uuidof(CLSID_TextureRenderer), NULL, p_unknown, p_result), m_numTextures(0)
+cMovieRenderer::cMovieRenderer(LPUNKNOWN p_outer, HRESULT* p_result)
+	: CBaseVideoRenderer(__uuidof(CLSID_TextureRenderer), NULL, p_outer, p_result), m_numTextures(0)
 {
 	for (int i = 0; i < 8; i++) {
 		m_SysTextures[i] = NULL;

@@ -20,11 +20,11 @@
 #include "Engine/Sound/PC Sound Engine.h"
 // (0x452360 / 0x452370).
 
-static const float k_unk0x52f2d0 = 1.0f;
+static const float k_walkerUnusedOne = 1.0f; // UNSURE-NAME
 
-static const float k_unk0x52f440 = 3.0f;
+static const float k_walkerUnusedThree = 3.0f; // UNSURE-NAME
 
-static const float k_unk0x52f2f0 = 0.0f;
+static const float k_walkerUnusedZero = 0.0f; // UNSURE-NAME
 
 static inline Vector Add(Vector p_a, const Vector& p_b)
 {

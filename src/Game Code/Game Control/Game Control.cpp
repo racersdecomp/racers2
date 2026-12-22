@@ -823,15 +823,15 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 // one of the original's identical empty functions). Declared here, not in Game Data.h: an extra
 // struct type in that header flips scheduling ties in other units (0x4297d0, 0x446790).
 // SIZE 0x14
-struct sGmUnk0x24 {
-	sGmUnk0x24();
+struct sGameControlRecord { // UNSURE-NAME
+	sGameControlRecord();
 
 	char m_pad0x00[0x14];
 };
 
 // 0x409190 is the shared empty constructor, annotated as sPoint::sPoint (stubs.cpp).
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
-sGmUnk0x24::sGmUnk0x24()
+sGameControlRecord::sGameControlRecord()
 {
 }
 

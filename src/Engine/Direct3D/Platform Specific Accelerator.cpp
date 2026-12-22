@@ -14,10 +14,10 @@ cPlatformSpecificAccelerator* GetPlatformSpecificAccelerator()
 {
 	// The guard of Accelerator.
 	// static local at 0x6e4e80
-	// ?$S4@?1??GetPlatformSpecificAccelerator@@YAPAVcUnk0x5370a4@@XZ@4EA
+	// ?$S4@?1??GetPlatformSpecificAccelerator@@YAPAVcPlatformSpecificAccelerator@@XZ@4EA
 
 	// static local at 0x6e4e88
-	// ?Accelerator@?1??GetPlatformSpecificAccelerator@@YAPAVcUnk0x5370a4@@XZ@4VcPCPlatformSpecificAccelerator@@A
+	// ?Accelerator@?1??GetPlatformSpecificAccelerator@@YAPAVcPlatformSpecificAccelerator@@XZ@4VcPCPlatformSpecificAccelerator@@A
 	static cPCPlatformSpecificAccelerator Accelerator;
 	return &Accelerator;
 }

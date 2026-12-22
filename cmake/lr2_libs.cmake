@@ -141,9 +141,9 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   set(xiph_options "/I${xiph}/vorbis/include;/I${xiph}/vorbis/lib;/I${xiph}/ogg/include")
   set_source_files_properties(${xiph_sources} PROPERTIES COMPILE_OPTIONS "${xiph_options}")
   # A game C++ unit with no code of its own (pi initialiser pair 0x511ff0 / 0x512000) sits between codebook.c and
-  # mapping0.c in the original (lay21: src/xiphgap/unk511ff0.cpp; outside the src/*.cpp glob). Game flags.
+  # mapping0.c in the original (lay21: src/xiphgap/DebugOutput.cpp; outside the src/*.cpp glob). Game flags.
   list(FIND xiph_sources "${xiph}/vorbis/lib/mapping0.c" gap_at)
-  list(INSERT xiph_sources ${gap_at} "${root}/src/xiphgap/unk511ff0.cpp")
+  list(INSERT xiph_sources ${gap_at} "${root}/src/xiphgap/DebugOutput.cpp")
   # Region A (block, info, framing, synthesis; notes/vorbis_library.md "Boundaries") sits right after "Sound Utilities.obj" in the
   # original, ahead of the game's Collision Helper.cpp: its code (0x5033f0-0x5052b8) and its strings ("buffered" .. "OggS",
   # 0x54c0cc, ahead of scPartitionerMobile's) both say so. Region B (bitwise.c on) follows the game units.

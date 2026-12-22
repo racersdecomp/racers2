@@ -17,8 +17,8 @@
 
 
 // SIZE 0x20
-struct sUnk0x6e4e30 {
-	sUnk0x6e4e30(const Vector& p_a, const Vector& p_b)
+struct sSplineControlPoint { // UNSURE-NAME
+	sSplineControlPoint(const Vector& p_a, const Vector& p_b)
 	{
 		m_Pos = p_a;
 		m_Up = p_b;
@@ -44,4 +44,4 @@ Vector DefaultPosition = Vector(0.0f, 0.0f, 7.0f);
 Vector DefaultNormal = Vector(0.0f, 1.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6e4e30
-sUnk0x6e4e30 DefaultSplineCPInit = sUnk0x6e4e30(DefaultPosition, DefaultNormal);
+sSplineControlPoint DefaultSplineCPInit = sSplineControlPoint(DefaultPosition, DefaultNormal);

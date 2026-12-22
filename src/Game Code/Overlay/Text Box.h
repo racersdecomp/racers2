@@ -144,7 +144,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	// The speech bubble calls of the voice player (NPC Text.cpp; stubs in stubs_ui.cpp).
-	cTextBox* StartTextBox(wchar_t* p_text, const sPoint& p_a, const sPoint& p_b, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
+	cTextBox* StartTextBox(wchar_t* p_text, const sPoint& p_a, const sPoint& p_b, eNPCType p_id, eTextBoxJibberFlags p_jibberFlags, int p_mode, int p_arg);
 	void EndAllTextBoxes(); // PS2 name: ends the active box
 	void SetTextSpeed(float p_speed);
 	void OverrideTextBoxCharTime(float p_speed);

@@ -22,13 +22,13 @@
 // (NoName), 0x498580/0x498590 and 0x4985b0/0x4985c0 are further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x53474c
-static const float k_unk0x53474c = 250.0f;
+static const float k_stopRadiusSq = 250.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x534750
-static const float k_unk0x534750 = 0.0f;
+static const float k_passengerEventDelay = 0.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x534754
-static const float k_unk0x534754 = 0.5f;
+static const float k_targetBlinkInterval = 0.5f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x534758
 static const float g_passengerPickupTextTime = 7.5f; // UNSURE-NAME
@@ -40,7 +40,7 @@ static const float g_passengerDropTextTime = 4.0f; // UNSURE-NAME
 static const int MyNPCs[7] = {30, 18, 23, 12, 14, 29, 26};
 
 // GLOBAL: LEGORACERS2 0x53477c
-static const float k_unk0x53477c = 3.0f;
+static const float k_targetMarkerHeight = 3.0f; // UNSURE-NAME
 
 // Indexed by m_timeGate: TimeGateValues (Bonus Games Common.cpp).
 
@@ -124,8 +124,8 @@ int cSandyBonusGame::StateActive(float p_time)
 	m_NearestPerson = -1;
 	m_BlinkTime = time;
 
-	if (time > k_unk0x534754) {
-		time = time - k_unk0x534754;
+	if (time > k_targetBlinkInterval) {
+		time = time - k_targetBlinkInterval;
 		m_bShowTarget = (m_bShowTarget == 0);
 		m_BlinkTime = time;
 	}
@@ -199,7 +199,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 					delta.z = pos.z - personPos->z;
 					float dist = delta.GetLengthSquared();
 
-					if (dist < p_time && dist < k_unk0x53474c) {
+					if (dist < p_time && dist < k_stopRadiusSq) {
 						m_NearestPerson = i;
 						p_time = dist;
 					}
@@ -234,7 +234,7 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 	delta.y = target.y - taxiPos->y;
 	delta.z = target.z - taxiPos->z;
 
-	if (delta.GetLengthSquared() < k_unk0x53474c) {
+	if (delta.GetLengthSquared() < k_stopRadiusSq) {
 		char name[16];
 
 		m_TaxiState = tTaxiStateDroppingOff;
@@ -266,7 +266,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 		p_time = p_time + m_StateTime;
 		m_StateTime = p_time;
 
-		if (p_time > k_unk0x534750) {
+		if (p_time > k_passengerEventDelay) {
 			if (m_pPickupEvents) {
 				m_pPickupEvents->Activate(m_pRacer, 1);
 				gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
@@ -303,7 +303,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 		p_time = p_time + m_StateTime;
 		m_StateTime = p_time;
 
-		if (p_time > k_unk0x534750) {
+		if (p_time > k_passengerEventDelay) {
 			if (m_pDropoffEvents) {
 				m_pDropoffEvents->Activate(m_pRacer, 1);
 				gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
@@ -552,7 +552,7 @@ void cSandyBonusGame::Render()
 	if (m_NearestPerson != -1) {
 		Vector pos = *m_Pickups[m_NearestPerson]->cObject::pPhysicsObject->GetPosition();
 
-		pos.y = k_unk0x53477c + pos.y;
+		pos.y = k_targetMarkerHeight + pos.y;
 
 		sBonusListener* listener = (sBonusListener*) cTriggerManager::Instance()->m_pNode;
 
