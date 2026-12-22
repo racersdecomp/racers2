@@ -22,7 +22,7 @@ struct sEdgeControlData;
 // The sound manager's volume slots, as used by the volume slider (cSoundInterface::GetSoundSystem returns it).
 class cMenuSound {
 public:
-	virtual void VTable0x00();
+	virtual void Destructor(); // UNSURE-NAME: cSoundInterface's virtual destructor
 	virtual void Suspend();
 	virtual void IsSuspended();
 	virtual void Restore();

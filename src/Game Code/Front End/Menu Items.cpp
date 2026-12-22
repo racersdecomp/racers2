@@ -33,7 +33,7 @@ cMenuItem::cMenuItem(int p_id)
 	Brackets[1] = 0;
 }
 
-// 0x419720 cMenuItem::VTable0x04 is in-class (Menu Items.h).
+// 0x419720 cMenuItem::Initialise is in-class (Menu Items.h).
 
 // FUNCTION: LEGORACERS2 0x419730
 cMenuItem::~cMenuItem()
@@ -1542,5 +1542,5 @@ void cStringSelect::FindMenuItemBounds()
 	SetText(m_Selected);
 }
 
-// The items' Initialise (VTable0x04): out of line in the PS2 Menu Items.cpp (global there). Identical
-// bodies, folded with cLeagueTracks::VTable0x04 into 0x416b80.
+// The items' Initialise: out of line in the PS2 Menu Items.cpp (global there). Identical
+// bodies, folded with cLeagueTracks::Initialise into 0x416b80.

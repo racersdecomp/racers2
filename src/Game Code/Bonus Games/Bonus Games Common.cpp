@@ -623,7 +623,7 @@ void cBonusGameManager::InitScoreHUDItems()
 	m_pScoreOverlay->SetTexturePage(m_PickupIconOn);
 }
 
-// The sprite loops of VTable0x80: the position / size scratch is four floats.
+// The sprite loops of InitCarriedHUDItems: the position / size scratch is four floats.
 struct sBonusSpriteStep {
 	sPoint m_pos;
 	sPoint m_size;

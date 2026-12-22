@@ -809,7 +809,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 	}
 	if (*name == LRMSG_HitRacer) {
 		if (gTheGameManager.GetGameState() == tGSBonus) {
-			FUN_inline_AIOverlay()->VTable0x6c();
+			FUN_inline_AIOverlay()->DropAllPickups();
 			return;
 		}
 		cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
@@ -845,7 +845,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 	}
 	if (*name == LRMSG_HitBonusPickup) {
 		if (m_RacerControl == tRacerControlHuman) {
-			FUN_inline_AIOverlay()->VTable0x68((void*) p_data);
+			FUN_inline_AIOverlay()->ProcessPickup((void*) p_data);
 		}
 	}
 }

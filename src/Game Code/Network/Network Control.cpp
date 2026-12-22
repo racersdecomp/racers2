@@ -94,7 +94,7 @@ void cNetworkControl::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// 0x493680 cNetworkControl::VTable0x50 is in-class (header).
+// 0x493680 cNetworkControl::GetObjectSize is in-class (header).
 
 // FUNCTION: LEGORACERS2 0x4936d0
 void cNetworkControl::ClearNetPlayerData()
