@@ -18,7 +18,6 @@
 #include <string.h>
 #include "Engine/Physics/Physical Surface Properties.h"
 #include "Engine/Render/TGA Reader.h"
-#include "Engine/Direct3D/D3D Buffers.h"
 #include "Engine/Core/Debug Handling.h"
 #include "Engine/Windows/Platform Support.h"
 

@@ -142,7 +142,7 @@ public:
 struct sInitTerrain2 : public sInitCObject {
 	sInitTerrain2(); // PS2 (Terrain Generic.cpp, dropped inline copy), unreferenced (no PC code); no PC site constructs it by default
 	sPlacementDesc m_Placement;   // 0x34
-	sFileName m_Dir;              // 0x5c
+	sDirectoryName m_Dir;         // 0x5c
 	char m_DirPadding[4];            // 0xdc UNSURE-NAME
 	Vector m_Scale;               // 0xe0
 	int m_TilesX;                 // 0xec
@@ -208,7 +208,7 @@ public:
 	void eInitEditorData();
 	int DataFileExists();
 
-	sFileName m_Dir;                  // 0xb4
+	sDirectoryName m_Dir;             // 0xb4
 	int m_numTexLayers;               // 0x134 number of texture layers (name from the "NumTexLayers < 1" check)
 	Vector m_Scale;                   // 0x138 grid cell size (x, height unit, z)
 	Vector m_invScale;                // 0x144 1 / m_scale per axis. UNSURE-NAME
