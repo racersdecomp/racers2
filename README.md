@@ -1,8 +1,9 @@
 # LEGO Racers 2 decompilation
 
-Work-in-progress reverse engineering of **LEGO Racers 2** (PC, Attention To Detail, 2001), in the
-style of [isledecomp/isle](https://github.com/isledecomp/isle) and
-[isledecomp/racers](https://github.com/isledecomp/racers).
+A byte-matching decompilation of **LEGO Racers 2** (PC, Attention To Detail, 2001), in the style of
+[isledecomp/isle](https://github.com/isledecomp/isle) and [isledecomp/racers](https://github.com/isledecomp/racers).
+With your own copy of the game, it builds an executable identical to the original. Work continues on names,
+readability and replacing stand-ins.
 
 No original game code or assets are included. You need your own copy of the game disc.
 
