@@ -37,7 +37,7 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 
 	cRandom* random = cRandom::GetRandomWrapper();
 	float twoPi = g_pi + g_pi;
-	m_WavePhase = random->m_Float1.FUN_inline_Next01() * twoPi;
+	m_WavePhase = random->m_Float1.GetScaledRand(twoPi);
 	m_WavePhaseStep = g_pi / 60.0f;
 
 	random = cRandom::GetRandomWrapper();
@@ -141,9 +141,9 @@ void cLightningThread::UpdateBezier(int p_init)
 		float extent = m_pDesc->m_ControlExtent;
 		float half = extent * 0.5f;
 		for (int point = 0; point < 8; point++) {
-			ControlPoints[point].x = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * extent - half;
+			ControlPoints[point].x = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(extent) - half;
 			ControlPoints[point].y = 0.0f;
-			ControlPoints[point].z = cRandom::GetRandomWrapper()->m_Float1.FUN_inline_Next01() * extent - half;
+			ControlPoints[point].z = cRandom::GetRandomWrapper()->m_Float1.GetScaledRand(extent) - half;
 		}
 
 		m_NewerCurve ^= 1;
@@ -230,7 +230,7 @@ int cLightningThread::Update()
 			{
 				r = cRandom::GetRandomWrapper();
 				w = m_pDesc->m_Scatter;
-				m_Points[i].z = (r->m_Float1.FUN_inline_Next01() * w + pos.z) - half;
+				m_Points[i].z = r->m_Float1.GetScaledRand(w) + pos.z - half;
 			}
 			i++;
 		} while (i < m_pDesc->m_numPoints - 1);

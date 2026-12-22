@@ -266,7 +266,7 @@ void cCarAIObject::StartSequenceInitiated()
 			// `* 2.0f` (emitted as fadd st,st) rather than `g + g`: one arithmetic node less, which sets
 			// the RNG imul operand tie (matching_rules X15).
 			cRandqfloat* stream = &random2->m_Float0;
-			jitter = stream->FUN_inline_Next01() * 2.0f - 1.0f;
+			jitter = stream->GetScaledRand(2.0f) - 1.0f;
 		}
 		m_StateTimer = RS_PowerStepTime * jitter + base;
 		m_DemandInterval = k_unk0x53208c;
@@ -1595,7 +1595,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 		cRandom* r = cRandom::GetRandomWrapper();
 		float lo = -f;
 		if (r->m_CriticalEnabled != 0) {
-			lo = (f - lo) * r->m_Float0.FUN_inline_Next01() + lo;
+			lo = r->m_Float0.FUN_inline_Range(lo, f);
 		}
 		float t = lo * 4.0f;
 		t += cWeaponNemesis::m_ReleaseTime - 1.0f;

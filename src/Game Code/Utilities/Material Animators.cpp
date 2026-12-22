@@ -308,7 +308,7 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 			}
 			else {
 				rnd = cRandom::GetRandomWrapper();
-				Scale = rnd->m_Float1.FUN_inline_Next01() * 0.25f;
+				Scale = rnd->m_Float1.GetScaledRand(0.25f);
 			}
 		}
 		float level = sinf(Angle) * Scale + 0.5f;
