@@ -74,16 +74,16 @@ const float g_menuTitleGap = 0.06f; // gap below the menu title. UNSURE-NAME
 
 // Layout values of CreateMenu (it copies them into locals).
 // GLOBAL: LEGORACERS2 0x53029c
-const float g_unk0x53029c = 0.1f;
+const float g_menuTailGap = 0.1f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x5302a0
-const float g_unk0x5302a0 = 0.5f;
+const float g_menuTitleScale = 0.5f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x5302a4
-const float g_unk0x5302a4 = 0.7f;
+const float g_menuHintScale = 0.7f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x5302a8
-const float g_unk0x5302a8 = 0.7f;
+const float g_menuHelpScale = 0.7f; // UNSURE-NAME
 
 // UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x56123c
@@ -1069,12 +1069,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	// The layout values are copied into locals (the screens below change some of them).
 	float titleOffset = g_menuTitleYOffset;
-	float titleScale = g_unk0x5302a0;
+	float titleScale = g_menuTitleScale;
 	float titleGap = g_menuTitleGap;
 	float rowGap = g_menuRowGap;
-	float tail = g_unk0x53029c;
-	float hintScale = g_unk0x5302a4;
-	float helpScale = g_unk0x5302a8;
+	float tail = g_menuTailGap;
+	float hintScale = g_menuHintScale;
+	float helpScale = g_menuHelpScale;
 	sPoint helpPos = DefaultHelpTextOutMenuPos;
 	MenuHasTab = 0;
 	MenuCancellable = 1;

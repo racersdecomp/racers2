@@ -82,11 +82,11 @@ sRaceData* gpRaceData = &gTheGameManager.RaceData;
 char LocalisationFileExtensions[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
 
 // GLOBAL: LEGORACERS2 0x53e3e8
-static char g_unk0x53e3e8[] = "Software\\LEGO media\\games\\LEGO Racers 2";
+static char g_registryKeyA[] = "Software\\LEGO media\\games\\LEGO Racers 2"; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e410
-static char g_unk0x53e410[] = "Software\\LEGO media\\games\\LEGO Racers 2";
+static char g_registryKeyB[] = "Software\\LEGO media\\games\\LEGO Racers 2"; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e438
-static char g_unk0x53e438[] = "Config";
+static char g_registryConfigValue[] = "Config"; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e440
 static char g_regKeyUser[] = "Software\\LEGO media\\games\\LEGO Racers 2"; // HKEY_CURRENT_USER key path. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e468

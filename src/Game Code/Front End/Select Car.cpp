@@ -15,7 +15,7 @@
 // initialisers behind them build the globals below, in this order.
 
 // GLOBAL: LEGORACERS2 0x53063c
-const float g_unk0x53063c = 25.0f;
+const float g_carSelectFov = 25.0f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56b990
 const sPoint CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
@@ -302,7 +302,7 @@ void cCarSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 				m_pCamera->SetDimensions(cRect(FloatToInt(corner.m_X * screenWidth), FloatToInt(corner.m_Y * screenHeight),
 					FloatToInt(screenWidth * p_size.m_X), FloatToInt(screenHeight * p_size.m_Y)));
 			}
-			float fov = g_unk0x53063c;
+			float fov = g_carSelectFov;
 			m_pCamera->Zoom = fov;
 			m_pCamera->SetCameraActive();
 			target = CarSelectCameraPos;

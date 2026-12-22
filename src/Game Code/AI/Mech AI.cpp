@@ -26,17 +26,17 @@
 const float g_aiSteerDamping = 0.5f; // fraction of the lateral correction taken off the steering. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x532228
-const float g_unk0x9000 = 9.0f;
+const float g_aiReverseMaxDist = 9.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53222c
-const float g_unk0x0700 = 0.7f;
+const float g_aiReverseMinDot = 0.7f; // UNSURE-NAME
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532230
 const float g_aiAvoidAngleDegrees = 50.0f;
 
 // GLOBAL: LEGORACERS2 0x532234
-const float g_unk1p5 = 1.5f;
+const float g_aiStuckTime = 1.5f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x532238
 const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-NAME
@@ -55,7 +55,7 @@ const float g_aiHighSpeed = 30.0f; // upper speed limit in slow-down quads and w
 const float g_aiTopSpeed = 45.0f; // top speed before the difficulty bonus. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53224c
-const float g_unk20 = 20.0f;
+const float g_aiCoastMinSpeed = 20.0f; // UNSURE-NAME
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532250
@@ -365,7 +365,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 			steer = steer - (dot - g_aiSteerDamping * dot);
 		}
 
-		if (dist < g_unk0x9000 && dot > g_unk0x0700 && m_Speed > g_aiLowSpeed) {
+		if (dist < g_aiReverseMaxDist && dot > g_aiReverseMinDot && m_Speed > g_aiLowSpeed) {
 			m_Input.SetBit1(1);
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_StateTimer = p_time + m_StateTimer;
@@ -399,7 +399,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 			m_Input.SetBit0(0);
 		}
 
-		if (m_StateTimer > g_unk1p5) {
+		if (m_StateTimer > g_aiStuckTime) {
 			m_pLastSection = m_pSection;
 			m_LastQuad = m_Quad;
 			m_pSupervisor->FindWhereIAm(&m_pSection, &m_Quad, *m_pCar->GetPosition());
@@ -643,7 +643,7 @@ int cMechAIObject::DoCheckpointInteraction()
 			m_Input.SetBit0(1);
 			m_Input.SetBit1(0);
 			m_Input.SetBit2(0);
-			if (d > 0.9f && m_Speed > g_unk20) {
+			if (d > 0.9f && m_Speed > g_aiCoastMinSpeed) {
 				m_Input.SetBit0(0);
 			}
 
@@ -744,7 +744,7 @@ void cMechAIObject::CheckpointTest(float p_time)
 		m_WrongWayTime = 0.0f;
 	}
 
-	if (m_WrongWayTime > g_unk1p5) {
+	if (m_WrongWayTime > g_aiStuckTime) {
 		m_Forward = (m_Forward == 0);
 		m_WrongWayTime = 0.0f;
 	}

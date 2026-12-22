@@ -53,7 +53,7 @@ const float cLegoMiniFig::m_FigRunSpeedHigh = 3.0f;
 const float cLegoMiniFig::m_FigRunSpeedHighest = 4.0f;
 
 // GLOBAL: LEGORACERS2 0x531b3c
-const float g_unk0x531b3c = 1.75f;
+const float g_figRunSpeedBias = 1.75f; // UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x44e420
 sInitLegoMiniFig::sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
@@ -943,7 +943,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		anim->SetManualSpeed(1, m_RunAnimSpeed);
 		anim->SetManualSpeed(2, m_RunAnimSpeed);
 		anim->SetManualSpeed(3, m_RunAnimSpeed);
-		m_pBody->MoveWalkerSkeleton(((g_unk0x531b3c + cLegoMiniFig::m_FigRunSpeedDefault) / (g_unk0x531b3c + m_RunAnimSpeed)) * 5.0f, 1);
+		m_pBody->MoveWalkerSkeleton(((g_figRunSpeedBias + cLegoMiniFig::m_FigRunSpeedDefault) / (g_figRunSpeedBias + m_RunAnimSpeed)) * 5.0f, 1);
 		if (m_RunAmount > 0.05f) {
 			m_pBody->ProcessFootsteps(1);
 		}

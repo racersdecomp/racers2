@@ -29,12 +29,12 @@ struct sTerrainVertex {
 };
 
 // GLOBAL: LEGORACERS2 0x54b07c
-static unsigned int g_unk0x54b07c[16] = {0xff000000, 0xff101010, 0xff202020, 0xff303030, 0xff404040, 0xff505050,
+static unsigned int g_greyColorsA[16] = {0xff000000, 0xff101010, 0xff202020, 0xff303030, 0xff404040, 0xff505050,
 										0xff606060, 0xff707070, 0xff808080, 0xff909090, 0xffa0a0a0, 0xffb0b0b0,
 										0xffc0c0c0, 0xffd0d0d0, 0xffe0e0e0, 0xfff0f0f0};
 
 // GLOBAL: LEGORACERS2 0x54b0bc
-static unsigned int g_unk0x54b0bc[16] = {0xff000000, 0xff101010, 0xff202020, 0xff303030, 0xff404040, 0xff505050,
+static unsigned int g_greyColorsB[16] = {0xff000000, 0xff101010, 0xff202020, 0xff303030, 0xff404040, 0xff505050,
 										0xff606060, 0xff707070, 0xff808080, 0xff909090, 0xffa0a0a0, 0xffb0b0b0,
 										0xffc0c0c0, 0xffd0d0d0, 0xffe0e0e0, 0xfff0f0f0};
 
@@ -446,7 +446,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 														mov edx, vertex
 														shr eax, cl
 														and eax, 0xf
-														mov eax, dword ptr g_unk0x54b07c[eax * 4]
+														mov eax, dword ptr g_greyColorsA[eax * 4]
 														mov dword ptr [edx + 0x18], eax
 													}
 													write += 0x24;
@@ -592,7 +592,7 @@ inline void TerrainVertexTable(sTerrainVertex* p_v, sHMapPoint* p_point, int p_c
 		fstp dword ptr [edx + 0x10]
 		and eax, 0xf
 		fstp dword ptr [edx + 0x14]
-		mov eax, dword ptr g_unk0x54b0bc[eax * 4]
+		mov eax, dword ptr g_greyColorsB[eax * 4]
 		fstp dword ptr [edx + 0xc]
 		mov dword ptr [edx + 0x18], eax
 	}

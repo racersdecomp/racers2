@@ -29,17 +29,17 @@
 const float g_aiSteerDamping = 0.5f; // fraction of the lateral correction taken off the steering. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531ee8
-const float g_unk0x9000 = 9.0f;
+const float g_aiReverseMaxDist = 9.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531eec
-const float g_unk0x0600 = 0.6f;
+const float g_aiReverseMinDot = 0.6f; // UNSURE-NAME
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531ef0
 const float g_aiAvoidAngleDegrees = 50.0f;
 
 // GLOBAL: LEGORACERS2 0x531ef4
-const float g_unk1p5 = 1.5f;
+const float g_aiStuckTime = 1.5f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531ef8
 const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-NAME
@@ -49,7 +49,7 @@ const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-N
 const float g_aiSameQuadTimeLimit = 2.5f;
 
 // GLOBAL: LEGORACERS2 0x531f00
-const float g_unk2 = 2.0f;
+const float g_aiWeaponInterval = 2.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531f04
 const float g_aiLowSpeed = 15.0f; // lower speed limit when cornering / in slow-down quads. UNSURE-NAME
@@ -61,7 +61,7 @@ const float g_aiHighSpeed = 30.0f; // upper speed limit in slow-down quads and w
 const float g_aiTopSpeed = 42.0f; // top speed before the difficulty bonus. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531f10
-const float g_unk20 = 20.0f;
+const float g_aiCoastMinSpeed = 20.0f; // UNSURE-NAME
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531f14
@@ -145,7 +145,7 @@ void cAIController::ResetObject()
 void cAIController::StartSequenceInitiated()
 {
 	m_StateTimer = RS_PowerWindowTime;
-	m_WeaponInterval = g_unk2;
+	m_WeaponInterval = g_aiWeaponInterval;
 }
 
 // The per-frame update. Work is spread over a 25 frame cycle (m_tick): every odd frame the track
@@ -383,7 +383,7 @@ void cAIController::DecideWhereToGo(float p_time)
 			steer = steer - (dot - g_aiSteerDamping * dot);
 		}
 
-		if (dist < g_unk0x9000 && dot > g_unk0x0600 && m_Speed > g_aiLowSpeed) {
+		if (dist < g_aiReverseMaxDist && dot > g_aiReverseMinDot && m_Speed > g_aiLowSpeed) {
 			m_Input.SetBit1(1);
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_StateTimer = p_time + m_StateTimer;
@@ -417,7 +417,7 @@ void cAIController::DecideWhereToGo(float p_time)
 			m_Input.SetBit0(0);
 		}
 
-		if (m_StateTimer > g_unk1p5) {
+		if (m_StateTimer > g_aiStuckTime) {
 			m_pLastSection = m_pSection;
 			m_LastQuad = m_Quad;
 			m_pSupervisor->FindWhereIAm(&m_pSection, &m_Quad, *m_pCar->GetPosition());
@@ -660,7 +660,7 @@ int cAIController::DoCheckpointInteraction()
 			m_Input.SetBit0(1);
 			m_Input.SetBit1(0);
 			m_Input.SetBit2(0);
-			if (d > 0.9f && m_Speed > g_unk20) {
+			if (d > 0.9f && m_Speed > g_aiCoastMinSpeed) {
 				m_Input.SetBit0(0);
 			}
 
@@ -764,7 +764,7 @@ void cAIController::CheckpointTest(float p_time)
 		m_WrongWayTime = 0.0f;
 	}
 
-	if (m_WrongWayTime > g_unk1p5) {
+	if (m_WrongWayTime > g_aiStuckTime) {
 		m_Forward = (m_Forward == 0);
 		m_WrongWayTime = 0.0f;
 	}

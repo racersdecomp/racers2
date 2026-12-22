@@ -13,10 +13,10 @@
 // 0x47e880 and 0x47e8b0 (the derived floats below), 0x47ede0 (the factory).
 
 // GLOBAL: LEGORACERS2 0x533258
-const float g_unk0x533258 = 3.0f;
+const float g_triggerCoolDownTime = 3.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53325c
-const float g_unk0x53325c = 3.0f;
+const float g_triggerMarkerHeight = 3.0f; // UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x47e8d0
 cScriptTrigger::cScriptTrigger(sInitScriptTrigger* p_desc)
@@ -115,7 +115,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 			break;
 		case tTriggerStateCoolingDown:
 			m_Timer = p_dt + m_Timer;
-			if (m_Timer > g_unk0x533258) {
+			if (m_Timer > g_triggerCoolDownTime) {
 				m_State = tTriggerStateWaiting;
 			}
 
@@ -163,7 +163,7 @@ void cScriptTrigger::Render()
 		if ((flags.RenderSleep | flags.EditorSleepAll) == 0) {
 			cObject* object = (cObject*) m_pCutscene1->GetTriggerObject();
 			Vector pos = *object->pPhysicsObject->GetPosition();
-			pos.y = g_unk0x53325c + pos.y;
+			pos.y = g_triggerMarkerHeight + pos.y;
 			cParticle* node = cTriggerManager::Instance()->m_pNode;
 			node->GetPosition() = pos;
 			cRenderer* renderer = gpRenderer;

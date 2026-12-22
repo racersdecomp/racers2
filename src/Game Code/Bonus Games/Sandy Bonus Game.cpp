@@ -31,10 +31,10 @@ static const float k_unk0x534750 = 0.0f;
 static const float k_unk0x534754 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x534758
-static const float g_unk0x534758 = 7.5f;
+static const float g_passengerPickupTextTime = 7.5f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53475c
-static const float g_unk0x53475c = 4.0f;
+static const float g_passengerDropTextTime = 4.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x534760
 static const int MyNPCs[7] = {30, 18, 23, 12, 14, 29, 26};
@@ -270,7 +270,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 			if (m_pPickupEvents) {
 				m_pPickupEvents->Activate(m_pRacer, 1);
 				gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
-				gTheGameManager.pNPCTextManager->StartNPCText((eNPCType) MyNPCs[m_Passenger], m_Passenger + 0x121, g_unk0x534758, 0);
+				gTheGameManager.pNPCTextManager->StartNPCText((eNPCType) MyNPCs[m_Passenger], m_Passenger + 0x121, g_passengerPickupTextTime, 0);
 				MakeThePassengerSitDown();
 				m_pRacer->FreezePlayer(1);
 				m_StateStep = 1;
@@ -307,7 +307,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 			if (m_pDropoffEvents) {
 				m_pDropoffEvents->Activate(m_pRacer, 1);
 				gTheGameManager.pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
-				gTheGameManager.pNPCTextManager->StartNPCText((eNPCType) MyNPCs[m_Passenger], 0x128, g_unk0x53475c, 0);
+				gTheGameManager.pNPCTextManager->StartNPCText((eNPCType) MyNPCs[m_Passenger], 0x128, g_passengerDropTextTime, 0);
 				MakeThePassengerStandUpAgain();
 				PutThePassengerByTheStopSign();
 				m_pRacer->FreezePlayer(1);

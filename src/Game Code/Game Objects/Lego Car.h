@@ -12,9 +12,9 @@ class cLegoWheel;
 
 // Declared before Race Start.h's constants in Lego Car.cpp's .rdata, so they come from a header.
 // GLOBAL: LEGORACERS2 0x531580
-const float g_unk0x531580 = 0.1f;
+const float g_turboDrainRate = 0.1f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531584
-const float g_unk0x531584 = 25.0f;
+const float g_boostForceScale = 25.0f; // UNSURE-NAME
 
 struct cCollisionInfo;
 class cPhysicsCollInfo;

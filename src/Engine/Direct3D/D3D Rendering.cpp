@@ -82,23 +82,23 @@ inline void SetMatrixElement(float* p_dst, float p_value)
 // The matrices are D3DMATRIX structs: a struct global of 8 bytes or more is 8-aligned, which starts this
 // unit's .data at 0x54add0 (a float array would start 4 bytes earlier).
 // GLOBAL: LEGORACERS2 0x54add0
-D3DMATRIX g_unk0x54add0 = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
+D3DMATRIX g_flipYMatrix = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f}; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x54ae10
 D3DTRANSFORMSTATETYPE g_textureTransformStates[8] = {D3DTS_TEXTURE0, D3DTS_TEXTURE1, D3DTS_TEXTURE2, D3DTS_TEXTURE3,
 	D3DTS_TEXTURE4, D3DTS_TEXTURE5, D3DTS_TEXTURE6, D3DTS_TEXTURE7}; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x54ae30
-D3DMATRIX g_unk0x54ae30 = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+D3DMATRIX g_envTexMatrixQuarter = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f}; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x54ae70
-D3DMATRIX g_unk0x54ae70 = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+D3DMATRIX g_envTexMatrix = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f}; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_d3dPrimitiveTypes[6] = {4, 5, 6, 2, 3, 1}; // D3DPRIMITIVETYPE per our primitive type. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x536bc4
-const float g_unk0x536bc4 = 400.0f;
+const float g_screenScaleBase = 400.0f; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x536bc8
 const float g_shadowNearScale = 10.0f; // UNSURE-NAME
@@ -988,7 +988,7 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	float rotation[16];
 	BuildRotationMatrix(&angles, rotation);
 	MultiplyMatrixInPlace(world, rotation);
-	MultiplyMatrixInPlace(world, (float*) &g_unk0x54add0);
+	MultiplyMatrixInPlace(world, (float*) &g_flipYMatrix);
 }
 
 // FUNCTION: LEGORACERS2 0x4de2e0
@@ -1014,7 +1014,7 @@ void cDisplay::SetProjectionMatrix(float p_scale, float p_fovX, float p_fovY, fl
 		projection[0] = aspect * p_scale;
 	}
 	SetRenderState(D3DRS_CULLMODE, m_Mirrored ? 2 : 3);
-	m_Transforms.m_ScreenScale = (((float) (unsigned int) gpDisplayChars->m_Width * 0.0015625f) * g_unk0x536bc4) * projection[0];
+	m_Transforms.m_ScreenScale = (((float) (unsigned int) gpDisplayChars->m_Width * 0.0015625f) * g_screenScaleBase) * projection[0];
 	if (m_Mirrored == 1) {
 		projection[0] = projection[0] * -1.0f;
 	}
@@ -1713,12 +1713,12 @@ void cDisplay::SetStageTextureTransform(cTextureBlend* p_ref, int p_stage)
 			return;
 		}
 		if (slot != 0) {
-			COPY_GLOBAL(local, g_unk0x54ae70, 0x40, copy2)
+			COPY_GLOBAL(local, g_envTexMatrix, 0x40, copy2)
 			MultiplyMatrixInPlace(local, slot->m_M);
 			m_pDevice->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 			return;
 		}
-		m_pDevice->SetTransform(g_textureTransformStates[p_stage], &g_unk0x54ae30);
+		m_pDevice->SetTransform(g_textureTransformStates[p_stage], &g_envTexMatrixQuarter);
 	}
 	else if (slot != 0) {
 		m_pDevice->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) slot->m_M);

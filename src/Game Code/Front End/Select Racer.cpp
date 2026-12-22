@@ -14,7 +14,7 @@
 // initialisers behind them build the globals below, in this order.
 
 // GLOBAL: LEGORACERS2 0x53066c
-const float g_unk0x53066c = 50.0f;
+const float g_racerSelectFov = 50.0f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba58
 const sPoint MiniFigViewPortSize = sPoint(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
@@ -320,7 +320,7 @@ void cMiniFigSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 				m_pCamera->SetDimensions(cRect(FloatToInt(corner.m_X * screenWidth), FloatToInt(corner.m_Y * screenHeight),
 					FloatToInt(screenWidth * p_size.m_X), FloatToInt(screenHeight * p_size.m_Y)));
 			}
-			float fov = g_unk0x53066c;
+			float fov = g_racerSelectFov;
 			m_pCamera->Zoom = fov;
 			m_pCamera->SetCameraActive();
 			target = MiniFigCameraPos;

@@ -20,7 +20,7 @@ const float g_ccTextScale = 0.75f; // controller config text scale. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x52fa84
 const float g_ccTitleGap = 0.02f; // gap below the controller config title. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x52fa88
-const float g_unk0x52fa88 = 0.1f;
+const float g_buttonStringMargin = 0.1f; // UNSURE-NAME
 // 0x52fb1c is the pooled literal 0.06f (also used by Menu.cpp 0x41dec0): written as a literal (D2).
 
 // Names of the sixteen pad buttons / the 256 keys: the string id of the key name when the id is
@@ -860,7 +860,7 @@ void cControllerConfig::FindMenuItemBounds()
 	float width = GetMaxOptionStringWidth();
 	float height = GetMaxButtonStringWidth();
 	float diff = (width - height) * 0.5f;
-	float margin = g_unk0x52fa88 * 0.5f;
+	float margin = g_buttonStringMargin * 0.5f;
 	BoundsMin = m_Pos;
 	BoundsMax = m_Pos;
 	m_ExtentL = (width * 0.5f + margin) - diff;

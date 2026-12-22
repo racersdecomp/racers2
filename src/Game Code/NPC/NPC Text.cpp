@@ -66,13 +66,13 @@ void cNPCTextManager::SetTimerSpeed(float p_speed)
 
 // Bubble position / size for the car builder prompts.
 // GLOBAL: LEGORACERS2 0x532618
-const float g_unk0x532618 = 0.15f;
+const float g_npcBubbleX = 0.15f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53261c
-const float g_unk0x53261c = 0.8275f;
+const float g_npcBubbleY = 0.8275f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532620
-const float g_unk0x532620 = 0.7f;
+const float g_npcBubbleWidth = 0.7f; // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532624
-const float g_unk0x532624 = 0.0f;
+const float g_npcBubbleHeight = 0.0f; // UNSURE-NAME
 
 // Show the bubble for a prompt: p_kind selects the text and where the bubble goes.
 // FUNCTION: LEGORACERS2 0x45faf0
@@ -197,8 +197,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		default:
 			return;
 		}
-		bubblePos = sPoint(g_unk0x532618, g_unk0x53261c);
-		bubbleSize = sPoint(g_unk0x532620, g_unk0x532624);
+		bubblePos = sPoint(g_npcBubbleX, g_npcBubbleY);
+		bubbleSize = sPoint(g_npcBubbleWidth, g_npcBubbleHeight);
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	}

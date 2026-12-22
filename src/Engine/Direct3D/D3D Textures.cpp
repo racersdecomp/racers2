@@ -52,7 +52,7 @@ int ReadBitmapOptions(const char* p_name, sMipOptions* p_options);
 
 int ReadNumberAfterKey(const char* p_haystack, const char* p_needle, int* p_out);
 // GLOBAL: LEGORACERS2 0x54acdc
-D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
+D3DCUBEMAP_FACES g_cubeMapFaces[6] = { // UNSURE-NAME
 	D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
 	D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
 };
@@ -1035,7 +1035,7 @@ void cTexture::UpdateVideoTexture()
 	}
 	if (D3d.m_Cube == 1) {
 		for (int i = 0; i < 6; i++) {
-			((IDirect3DCubeTexture8*) D3dTextures[0])->AddDirtyRect(g_unk0x54acdc[i], NULL);
+			((IDirect3DCubeTexture8*) D3dTextures[0])->AddDirtyRect(g_cubeMapFaces[i], NULL);
 		}
 	}
 	else {

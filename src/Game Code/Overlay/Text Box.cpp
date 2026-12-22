@@ -39,7 +39,7 @@ const float g_textBoxLineSpacing = 0.0f; // extra space between text lines. UNSU
 // GLOBAL: LEGORACERS2 0x530a04
 const float g_textBoxDefaultSpeed = 0.1f; // default text reveal speed. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x530a08
-const float g_unk0x530a08 = 0.6f;
+const float g_textBoxSkipDelay = 0.6f; // UNSURE-NAME
 
 // The three control codes that CheckForButtonString replaces (strings at 0x541b28).
 // GLOBAL: LEGORACERS2 0x541b1c
@@ -119,7 +119,7 @@ int cTextBox::UpdateObject(float p_dt)
 	}
 
 	TextBoxTimer = p_dt * TextSpeed + TextBoxTimer;
-	if (TextBoxTimer >= g_unk0x530a08 && CheckForDownPress() != 0) {
+	if (TextBoxTimer >= g_textBoxSkipDelay && CheckForDownPress() != 0) {
 		TextBoxTimer = 0.0f;
 		LineWaitTime = 0.0f;
 	}

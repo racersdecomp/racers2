@@ -485,7 +485,7 @@ public:
 cRegisterWorldProperties gRegisterWorldProperties;
 
 // GLOBAL: LEGORACERS2 0x549bc0
-cObjectFactory* g_unk0x549bc0 = &gRegisterWorldProperties;
+cObjectFactory* g_pRegisterWorldProperties = &gRegisterWorldProperties; // UNSURE-NAME
 
 // STAND-IN, size fitted: PS2 cAtomPhysics::eGetSurfaceIndex is dead-stripped there and uncalled here, so /OPT:REF discards it.
 // Its section (64 bytes, 3 relocations) and its place decide which copy of a folded function survives; both are fitted,

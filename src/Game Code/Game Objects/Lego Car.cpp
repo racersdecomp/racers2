@@ -677,7 +677,7 @@ int cLegoCar::UpdateObject(float p_time)
 		}
 	}
 	float oldForward = m_TurboBoost;
-	m_TurboBoost = m_TurboBoost - g_unk0x531580 * p_time;
+	m_TurboBoost = m_TurboBoost - g_turboDrainRate * p_time;
 	if (m_TurboBoost < 0.0f) {
 		m_TurboBoost = 0.0f;
 	}
@@ -861,7 +861,7 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x443790
 void cLegoCar::SpeedBoost(float p_boost)
 {
-	p_boost = (g_unk0x531584 * p_boost) * Mass;
+	p_boost = (g_boostForceScale * p_boost) * Mass;
 	Matrix mat = *GetRotationMat();
 	Vector dir;
 	dir.x = mat.Get(2);

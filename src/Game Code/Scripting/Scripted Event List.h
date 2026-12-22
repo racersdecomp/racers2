@@ -52,8 +52,8 @@ struct sCutsceneSlot {
 // gTheGameManager.m_pNPCTextManager: cNPCTextManager (Bonus Games Common.h). gTheGameManager.m_pFoyerManager: cFoyerManager (Hotspots.h).
 
 // cScriptActor::m_Speed: Script Actor.h.
-extern const float g_unk0x5332d8;
-extern const float g_unk0x5332dc;
+extern const float g_eventPreRollTime; // UNSURE-NAME
+extern const float g_fastForwardDelay; // UNSURE-NAME
 extern const float g_ffRampTime;
 extern const float g_ffMaxSpeed;
 
