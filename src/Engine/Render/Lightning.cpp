@@ -230,7 +230,7 @@ int cLightningThread::Update()
 			{
 				r = cRandom::GetRandomWrapper();
 				w = m_pDesc->m_Scatter;
-				m_Points[i].z = (r->m_Float1.GetScaledRand(w) + pos.z) - half;
+				m_Points[i].z = r->m_Float1.GetScaledRand(w) + pos.z - half;
 			}
 			i++;
 		} while (i < m_pDesc->m_numPoints - 1);

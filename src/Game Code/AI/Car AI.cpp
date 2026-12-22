@@ -1595,7 +1595,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 		cRandom* r = cRandom::GetRandomWrapper();
 		float lo = -f;
 		if (r->m_CriticalEnabled != 0) {
-			lo = (f - lo) * r->m_Float0.FUN_inline_Next01() + lo;
+			lo = r->m_Float0.FUN_inline_Range(lo, f);
 		}
 		float t = lo * 4.0f;
 		t += cWeaponNemesis::m_ReleaseTime - 1.0f;
