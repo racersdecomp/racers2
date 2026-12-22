@@ -44,7 +44,7 @@ const Vector MiniFigDirLight2Dir = Vector(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cMiniFigSelect::cMiniFigSelect()
-	: cHudWidget(-1), m_unk0x48(0), m_Count(0), m_Current(0), m_pCamera(0), m_CameraHandle(-1),
+	: cHudWidget(-1), m_HideArrows(0), m_Count(0), m_Current(0), m_pCamera(0), m_CameraHandle(-1),
 	  m_pSprite(0), m_SpriteHandle(-1), m_pScene(0), m_SceneHandle(-1), m_Size(0.0f, 0.0f),
 	  m_Pos(0.0f, 0.0f)
 {
@@ -82,7 +82,7 @@ void cMiniFigSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_f
 	cMenuItem::Begin();
 	Id = p_id;
 	Wrap = p_wrap;
-	m_unk0x48 = p_flag;
+	m_HideArrows = p_flag;
 	m_Count = 0;
 	m_Current = 0;
 	cSecondaryManager* figs = gTheGameManager.pSecondaryManager;
@@ -101,7 +101,7 @@ void cMiniFigSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_f
 	SetUpViewPort(m_Pos, m_Size);
 	m_pSprite->ChangeMiniFigMode(6);
 	m_pSprite->m_pBody->SetPosition(MiniFigPos);
-	if (!m_unk0x48) {
+	if (!m_HideArrows) {
 		FindMenuItemBounds();
 		sPoint centre = HudMin();
 		centre += HudMax();
@@ -130,7 +130,7 @@ void cMiniFigSelect::SetCurrMiniFig(int p_index)
 int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 {
 	p_out = -1;
-	if (!m_unk0x48) {
+	if (!m_HideArrows) {
 		int step = UpdateArrows(p_input, 1);
 		if (step) {
 			int cur = m_Current;
@@ -172,7 +172,7 @@ int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 // FUNCTION: LEGORACERS2 0x42c7a0
 void cMiniFigSelect::End()
 {
-	if (!m_unk0x48) {
+	if (!m_HideArrows) {
 		RemoveArrowOverlays();
 	}
 

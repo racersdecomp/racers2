@@ -691,7 +691,7 @@ void cSoundVoice::Reset()
 	m_Buffer = NULL;
 	m_pBuffer3D = 0;
 	m_Frequency = 0;
-	m_unk0xc8 = 0;
+	m_p3DBuffer = 0;
 	ZeroVector(m_Direction);
 	ZeroVector(m_Position);
 	ZeroVector(m_Velocity);

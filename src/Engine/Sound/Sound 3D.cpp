@@ -228,9 +228,9 @@ void cSound3D::ReleaseSound(cSoundInstance* p_sound)
 	if (voice->m_Buffer) {
 		StopBuffer(voice->m_Buffer);
 
-		if (voice->m_unk0xc8) {
-			((IUnknown*) voice->m_unk0xc8)->Release();
-			voice->m_unk0xc8 = 0;
+		if (voice->m_p3DBuffer) {
+			((IUnknown*) voice->m_p3DBuffer)->Release();
+			voice->m_p3DBuffer = 0;
 		}
 
 		if (voice->m_pBuffer3D) {

@@ -143,7 +143,7 @@ public:
 	cSoundSample* m_pSample;      // 0xbc
 	LPDIRECTSOUNDBUFFER m_Buffer; // 0xc0
 	IDirectSound3DBuffer* m_pBuffer3D; // 0xc4 QueryInterface of m_buffer
-	int m_unk0xc8;               // 0xc8
+	int m_p3DBuffer;               // 0xc8. UNSURE-NAME
 	int m_Frequency;             // 0xcc
 	cSoundVoice* m_pNext;         // 0xd0
 	float m_Distance;            // 0xd4

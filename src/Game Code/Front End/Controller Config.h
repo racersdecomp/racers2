@@ -144,7 +144,7 @@ public:
 	int m_Editing;                // 0x178 row being rebound, -1: none
 	cHudChoiceList* m_pList1;      // 0x17c
 	cHudChoiceList* m_pList2;      // 0x180
-	float m_unk0x184;             // 0x184
+	float m_MaxTextWidth;             // 0x184. UNSURE-NAME
 	int m_Waiting;                // 0x188
 };
 extern wchar_t g_unk0x6ff400[];
