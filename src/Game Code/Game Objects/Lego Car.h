@@ -166,7 +166,7 @@ public:
 	void DamageCar(float p_a);
 	void PinkEffectRepair();
 
-	char m_unk0x1b8[4];       // 0x1b8
+	char m_pad0x1b8[4];       // 0x1b8
 	cLegoRacer* m_pRacer; // 0x1bc the driver. UNSURE-NAME
 	cLegoWheel* m_Wheels[4];  // 0x1c0
 	sCarBuilderEntry* m_pWheelData; // 0x1d0 the chassis entry of WheelData. UNSURE-NAME
@@ -177,7 +177,7 @@ public:
 	Quaternion m_UprightRotation;    // 0x1e4 rotation saved by the upright recovery. UNSURE-NAME
 	float m_TurboBoost; // 0x1f4 0 - 1, raises the torque limit and decays. UNSURE-NAME
 	Vector m_RecoveryDirection; // 0x1f8 heading saved by the upright recovery. UNSURE-NAME
-	int m_unk0x204;           // 0x204
+	int m_WheelSoundsMuted;           // 0x204 UNSURE-NAME
 	Vector m_RenderOffset; // 0x208 body-local offset of the drawn car from its physics body. UNSURE-NAME
 	unsigned int m_CarFlags; // 0x214 1 terrain surface read, 2 object surface read, 4 boosting, 8 last step had 1. UNSURE-NAME
 	float m_TorqueBonus; // 0x218 twice the driver's 0x7c; adds to engine torque. UNSURE-NAME
@@ -201,12 +201,12 @@ public:
 	sBrickCreationWrapper* m_pBricks; // 0x294 the brick set. UNSURE-NAME
 	cCarBrickManager* m_pBrickManager; // 0x298 UNSURE-NAME
 	cCarShellManager* m_pShellManager; // 0x29c UNSURE-NAME
-	float m_unk0x2a0;         // 0x2a0
-	float m_unk0x2a4;         // 0x2a4
+	float m_PitFixTotal;         // 0x2a0 UNSURE-NAME
+	float m_PitFixAmount;         // 0x2a4 UNSURE-NAME
 	float m_PitFixCooldown; // 0x2a8 time until the next pit fix; no damage meanwhile. UNSURE-NAME
 	float m_PitTimer; // 0x2ac pit hum time left. UNSURE-NAME
 	float m_maxHealth; // 0x2b0 full chassis health. UNSURE-NAME
-	float m_unk0x2b4;         // 0x2b4
+	float m_BricksHealth;         // 0x2b4 UNSURE-NAME
 	float m_BareChassisHealth; // 0x2b8 health at or below this has no bricks left. UNSURE-NAME
 	float m_Health; // 0x2bc chassis health. UNSURE-NAME
 	float m_HealthPerBrick; // 0x2c0 UNSURE-NAME

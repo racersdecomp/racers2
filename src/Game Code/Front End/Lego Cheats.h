@@ -13,7 +13,7 @@ class cPauseMode;
 struct sComboStep {
 	int m_Key;   // 0x00 button (0 - 3 stick directions, otherwise the 16 buttons)
 	int m_Count; // 0x04 how often it must be pressed
-	int m_unk0x08; // 0x08 matched against the history's second field
+	int m_IsStick; // 0x08 matched against the history's second field UNSURE-NAME
 };
 
 // SIZE 0x0c

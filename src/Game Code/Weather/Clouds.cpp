@@ -74,7 +74,7 @@ void cClouds::InitialiseObject()
 			cloud->m_Vel = vel;
 			cloud->m_Alpha = m_Desc.m_Alphas[layer];
 			cPolygon* mesh = &cloud->m_Mesh;
-			int flags = m_Desc.m_unk0x170 ? 6 : 2;
+			int flags = m_Desc.m_AlternateBlend ? 6 : 2;
 			mesh->m_Blend = flags;
 			// A pointer local for the vertices: the loop pointer is anchored at its second use (&verts[1].m_color).
 			cPolygonVertex* verts = mesh->m_Verts;

@@ -288,7 +288,7 @@ void cWeaponCorkScrew::UseWeapon()
 
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
 	cCollisionSystem::EnableCollisions(m_pSensor->GetCollisionObject());
-	m_unk0x1f0 = 0;
+	m_SteerTime = 0;
 	m_WantedHeading = m_Heading;
 	m_Sounds[0]->StartSound();
 	m_Sounds[1]->StartSound();

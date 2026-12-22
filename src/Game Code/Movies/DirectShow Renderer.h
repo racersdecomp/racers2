@@ -60,7 +60,7 @@ public:
 	cTextureEntrySub m_FormatInfo;        // 0x230 channel shifts (6 bytes), bytes per pixel at +0x1c
 	int m_Ready;                          // 0x250
 	D3DSURFACE_DESC m_Desc;               // 0x254 the back buffer
-	int m_unk0x274;                       // 0x274
+	int m_IsPlaying;                       // 0x274 UNSURE-NAME
 };
 
 int PlayMovieFile(const char* p_file, int p_skippable); // UNSURE-NAME

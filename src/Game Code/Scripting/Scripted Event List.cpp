@@ -91,7 +91,7 @@ int cEventList::m_bAnyScriptActive = 0;
 cEventList::cEventList(sFileName& p_name)
 	: cObject(tGeneralM2, &init, 0), m_State(tEventListStateInactive), m_ValidTriggerObject(0), m_ActorCount(0), m_SoundCount(0),
 	  m_numEvents(0), m_EndTime(0), m_CanCancel(1), m_FadeIn(1), m_HasCarPosition(0), m_HasFigPosition(0), m_SavePositions(0),
-	  m_unk0xa2c(), m_Name(p_name), m_ScriptName("noname"), m_StoryScript(0), m_JumpPointWorld(0)
+	  m_LinkerData(), m_Name(p_name), m_ScriptName("noname"), m_StoryScript(0), m_JumpPointWorld(0)
 {
 }
 
@@ -632,7 +632,7 @@ void cEventList::EnterYesNoState()
 	pos.Set(0.5f, 0.65f);
 	FUN_inline_SecondaryManager()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
 	m_State = tEventListStateYesNo;
-	m_unk0xa2c.FUN_inline_Clear();
+	m_LinkerData.FUN_inline_Clear();
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_FastForwardState = tFastForwardOff;
 	SetSpeed(1.0f);

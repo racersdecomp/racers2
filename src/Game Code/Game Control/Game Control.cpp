@@ -782,7 +782,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	pLoadingScreensManager->SetLoadingProgress(second);
 	pLoadingScreensManager->Update(0);
 
-	// original: the address of this STACK array is stored in the object (m_gameData.m_unk0x1e0); nothing in the
+	// original: the address of this STACK array is stored in the object (cLegoUniqueBlocks::m_ppCars); nothing in the
 	// unique-bricks unit reads +0x1e0 back, so the dangling pointer is never used.
 	sBrickCreationWrapper* players[8];
 	for (int i = 0; i < 8; i++) {
@@ -826,7 +826,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 struct sGmUnk0x24 {
 	sGmUnk0x24();
 
-	char m_unk0x00[0x14];
+	char m_pad0x00[0x14];
 };
 
 // 0x409190 is the shared empty constructor, annotated as sPoint::sPoint (stubs.cpp).

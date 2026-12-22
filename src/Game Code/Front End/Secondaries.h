@@ -145,7 +145,7 @@ inline cGfSaveSystem* GfSave()
 
 struct sLegoControllerMappings; // PS2 type
 
-// The Game Manager's m_unk0x78 (gTheGameManager.m_pSecondaryManager, ctor 0x426f20); HUD Widget.h and the other users
+// The Game Manager's 0x78 (gTheGameManager.m_pSecondaryManager, ctor 0x426f20); HUD Widget.h and the other users
 // reach it through gTheGameManager.m_pSecondaryManager.
 // SIZE 0x4f8
 // PS2 enums of cSecondaryManager.

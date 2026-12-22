@@ -84,9 +84,9 @@ void cMechAIObject::InitialiseObject()
 	cObject::InitialiseObject();
 	m_Skill = gpRaceData->CurrentDifficulty;
 	m_PowerSkill = gpRaceData->CurrentDifficulty;
-	m_unk0x244 = 0.3f;
-	m_unk0x250 = 1.0f;
-	m_unk0x248 = 1.0f;
+	m_CorneringSkill = 0.3f;
+	m_AwarenessSkill = 1.0f;
+	m_BrakingSkill = 1.0f;
 	ResetObject();
 }
 
@@ -111,8 +111,8 @@ void cMechAIObject::ResetObject()
 	m_Tick = 1;
 	m_Speed = 0.0f;
 	m_SameQuadTime = 0.0f;
-	m_unk0x2ac = 0;
-	m_unk0x2c4 = 0;
+	m_ManoeuvreCount = 0;
+	m_StuckCount = 0;
 	m_WrongWayTime = 0.0f;
 	m_FireTimer = 0.0f;
 	m_CheckpointTestTime = 0.0f;
@@ -367,12 +367,12 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 
 		if (dist < g_aiReverseMaxDist && dot > g_aiReverseMinDot && m_Speed > g_aiLowSpeed) {
 			m_Input.SetBit1(1);
-			steer = (m_unk0x244 + 1.0f) * steer;
+			steer = (m_CorneringSkill + 1.0f) * steer;
 			m_StateTimer = p_time + m_StateTimer;
 		}
 		else if (dot > 1.0f) {
 			m_Input.SetBit0(0);
-			steer = (m_unk0x244 + 1.0f) * steer;
+			steer = (m_CorneringSkill + 1.0f) * steer;
 			m_StateTimer = p_time + m_StateTimer;
 		}
 		else {

@@ -67,7 +67,7 @@ void cLegoBrickObject::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
 	m_State = 1;
-	m_unk0xc8 = 0;
+	m_WireframeActive = 0;
 	m_CoverCount = 0;
 	m_Offset = Vector(0.0f, 0.0f, 0.0f);
 	m_pOrigModel = m_pModel = GetModelPointer();

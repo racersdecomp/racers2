@@ -13,8 +13,8 @@
 struct sIceVecPair {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sIceVecPair() {}
-	Vector m_unk0x00;
-	Vector m_unk0x0c;
+	Vector m_Position; // UNSURE-NAME
+	Vector m_Attributes; // UNSURE-NAME
 };
 
 // The primitive header of a shard (D3D Renderer Setup.h cPolygon): the renderer reads type, blend mode,
@@ -53,7 +53,7 @@ struct sIceShardHead {
 	int m_Type;      // 0x00 ePrimType UNSURE-NAME
 	int m_Blend;     // 0x04 eTransparencyType UNSURE-NAME
 	short m_Flags;   // 0x08 UNSURE-NAME
-	short m_unk0x0a; // 0x0a
+	short m_pad0x0a; // 0x0a
 	int m_Texture;   // 0x0c UNSURE-NAME
 };
 
@@ -73,7 +73,7 @@ struct sIceShard {
 	sIceShardHead m_Head;       // 0x00 UNSURE-NAME
 	sIceVecPair m_Vertices[3];  // 0x10 three sIceVertex UNSURE-NAME
 	Vector m_Centre;            // 0x58 pivot of the spin UNSURE-NAME
-	char m_unk0x64[0x0c];       // 0x64
+	char m_pad0x64[0x0c];       // 0x64
 	Vector m_Velocity;          // 0x70 UNSURE-NAME
 	float m_SpinSin;            // 0x7c sine of the spin step UNSURE-NAME
 	float m_SpinCos;            // 0x80 cosine of the spin step UNSURE-NAME

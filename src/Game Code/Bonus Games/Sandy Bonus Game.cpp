@@ -77,7 +77,7 @@ void cSandyBonusGame::Begin(int p_flag)
 	m_maxCarriedItems = 1;
 	m_GameTimer = m_StartTime;
 	m_bShowTarget = 0;
-	m_unk0x1a0 = 0;
+	m_PassengerCount = 0;
 	m_Passenger = -1;
 	m_BlinkTime = 0;
 	m_TaxiState = tTaxiStateDrivingSolo;
@@ -101,7 +101,7 @@ void cSandyBonusGame::Restart()
 	m_maxCarriedItems = 1;
 	m_GameTimer = m_StartTime;
 	m_bShowTarget = 0;
-	m_unk0x1a0 = 0;
+	m_PassengerCount = 0;
 	m_Passenger = -1;
 	m_BlinkTime = 0;
 	m_TaxiState = tTaxiStateDrivingSolo;
@@ -277,7 +277,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 				return;
 			}
 
-			m_unk0x1a0 = 0;
+			m_PassengerCount = 0;
 			m_pRacer->FreezePlayer(0);
 			MakeThePassengerSitDown();
 		}

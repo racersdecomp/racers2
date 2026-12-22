@@ -1294,7 +1294,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 			}
 
 			characters->GetCharacterInfo((char*) g_textBoxSpeakers[index].m_pName, *pc);
-			int model = g_textBoxSpeakers[index].m_unk0x10;
+			int model = g_textBoxSpeakers[index].m_Model;
 			*pm = model;
 			if (model == -2) {
 				*pm = i % count + base;

@@ -2,7 +2,7 @@
 #include "Game Code/Effects/Effects Manager.h"
 #include "Engine/Core/Random.h"
 
-// The wind of the effects manager (m_unk0x5c): a position that drifts with a random gust velocity,
+// The wind of the effects manager (m_pFXWind): a position that drifts with a random gust velocity,
 // re-rolled every m_interval seconds. The smoke and geyser particles move with it. Unit
 // 0x47b210 - 0x47b4f0; no static initialisers.
 

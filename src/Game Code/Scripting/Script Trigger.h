@@ -27,17 +27,17 @@ public:
 // Stand-in view of the parts of cGeneralMobile read here.
 class cTriggerPlayerObj {
 public:
-	char m_unk0x00[0x58];
+	char m_pad0x00[0x58];
 	cPosSource m_MobilePhysics; // UNSURE-NAME
 };
 
 // Stand-in view of the parts of cLegoRacer read here; the singleton's +0x5c points at it.
 class cTriggerPlayer {
 public:
-	char m_unk0x00[0x64];
+	char m_pad0x00[0x64];
 	int m_RacerType;                 // 0x64 UNSURE-NAME
 	int m_RacerControl;              // 0x68 UNSURE-NAME
-	char m_unk0x6c[0x1e8 - 0x6c];
+	char m_pad0x6c[0x1e8 - 0x6c];
 	cTriggerPlayerObj* m_pCurrentMobile; // 0x1e8 UNSURE-NAME
 };
 // Description of a script trigger (PS2 sInitScriptTrigger): the object description head, then the class-specific fields.
@@ -81,7 +81,7 @@ public:
 	int m_Enabled;            // 0x178 0 = not updated; cleared for a tiny radius or no trigger object. UNSURE-NAME
 	int m_ShowMarker;         // 0x17c player in range and no button yet: Render draws the marker. UNSURE-NAME
 	float m_Timer;            // 0x180
-	int m_unk0x184;           // 0x184
+	int m_TriggerCount;           // 0x184 UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x5332b0

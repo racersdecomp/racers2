@@ -30,7 +30,7 @@ struct sInitReverbArea : public sInitCObject {
 // reverb. UNSURE-NAME: PS2 names no cReverbInit ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern.
 // SIZE 0x58
 struct sInitReverbInit : public sInitCObject {
-	char m_unk0x34[0x18]; // 0x34
+	char m_pad0x34[0x18]; // 0x34
 	int m_Effect;        // 0x4c default reverb effect
 	float m_ReverbParam0;       // 0x50 default reverb parameter. UNSURE-NAME
 	float m_ReverbParam1;       // 0x54 default reverb parameter. UNSURE-NAME

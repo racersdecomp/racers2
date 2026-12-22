@@ -227,7 +227,7 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 				float previous = now;
 				float time;
 				while (1) {
-					if (m_ButtonPresses[index].m_Key == step->m_Key && m_ButtonPresses[index].m_IsStick == step->m_unk0x08
+					if (m_ButtonPresses[index].m_Key == step->m_Key && m_ButtonPresses[index].m_IsStick == step->m_IsStick
 						&& (time = m_ButtonPresses[index].m_Time, now - time <= m_TotalTimeLimit)) {
 						float limit;
 						if (repeat) {

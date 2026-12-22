@@ -86,7 +86,7 @@ void cBrickManager::InitialiseObject()
 	m_Held = -1;
 	m_pHeldBrick = 0;
 	m_ppBricks = (cLegoBrickObject**) cMemorySystem::GetMemorySys()->GetMemory(0x90, "lego brick array in brickmanager");
-	m_unk0x1a4 = 0;
+	m_HasSavedBricks = 0;
 	int n = 0x24;
 	do {
 		m_ppBricks[m_numBricks] = cLegoBrickUtils::CreateALegoBrick();

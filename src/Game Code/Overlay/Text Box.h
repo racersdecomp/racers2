@@ -26,7 +26,7 @@ struct sTextBoxSpeaker {
 	int m_Icon;         // 0x04 index into cOverlayTextureManager::TextureInfo, -1 none
 	int m_VoiceSet;     // 0x08 index into g_textBoxVoices
 	const char* m_pName; // 0x0c
-	int m_unk0x10;      // 0x10
+	int m_Model;      // 0x10 UNSURE-NAME
 };
 
 // One entry of the voice set table at 0x5436e0 (0x0c bytes).

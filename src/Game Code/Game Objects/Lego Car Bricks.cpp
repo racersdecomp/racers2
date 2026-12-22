@@ -100,7 +100,7 @@ void cDetachedBricksManager::RemoveBrick(cLegoCarBrick* p_brick)
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
-	: cObject(tGeneralP1, p_desc, 0), m_pCar(p_desc->m_pCar), m_pLayout(p_desc->m_pLayout), m_CarModel(0), m_unk0x6c(0)
+	: cObject(tGeneralP1, p_desc, 0), m_pCar(p_desc->m_pCar), m_pLayout(p_desc->m_pLayout), m_CarModel(0), m_ShellModel(0)
 {
 }
 
@@ -219,7 +219,7 @@ void cCarBrickManager::InitialiseObject()
 			AttatchBrickToCar(i, 0.0f);
 		}
 	}
-	m_unk0x74 = 0;
+	m_numBricksReturning = 0;
 
 	// match-only DEAD-DEBUG-PAD (RECONSTRUCTED): stands in for a compiled-out car-brick setup validation and
 	// table dump (also reproducible with a Visualization Objects.h brick-slot draw; exact body is not recoverable from the
@@ -454,7 +454,7 @@ cLegoCarBrick::cLegoCarBrick(sInitLegoCarBrick& p_desc)
 	: cGeneralMobileFadable(11, &p_desc), m_pManager(p_desc.m_owner), m_pInitPosition(p_desc.m_entry)
 {
 	m_OverrideFlags = 0;
-	m_unk0x1bc = 0;
+	m_ReturnState = 0;
 }
 
 // 0x43f910 cLegoCarBrick::GetObjectSize is in-class (header).

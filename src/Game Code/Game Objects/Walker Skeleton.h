@@ -24,7 +24,7 @@ struct cCollisionInfo; // scPartitionerStatic.h
 // SIZE 0x0c
 struct sSkelStep {
 	float m_Frame; // 0x00 animation frame
-	float m_unk0x04; // 0x04
+	float m_Dust; // 0x04 UNSURE-NAME
 	int m_VoiceIndex; // 0x08 index into sSkelFootsteps::m_voices
 };
 

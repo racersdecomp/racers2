@@ -204,15 +204,15 @@ void cCarAIObject::ResetObject()
 	m_Velocity = Vector(0.0f, 0.0f, 0.0f);
 	m_StuckTime = 0.0f;
 	m_FollowDist = 0.0f;
-	m_unk0x2dc = 0;
+	m_StuckCount = 0;
 	m_StraightTime = 0.0f;
 	m_WrongWayTime = 0.0f;
 	m_FireTimer = 0.0f;
 	m_WeaponHeldTime = 0.0f;
 	m_CheckpointTestTime = 0.0f;
-	m_unk0x2b8 = 0;
+	m_AvoidState = 0;
 	m_Locked = 1;
-	m_unk0x304 = 0;
+	m_FireAfterState = 0;
 	m_AiReachedTarget = 1;
 	m_SaveTimer = 0.0f;
 	m_LateralOffset = 0.0f;
@@ -235,10 +235,10 @@ void cCarAIObject::ResetObject()
 	m_NearCount = 0;
 	int p = m_CarNumber;
 	m_Skill = AIParam(p, 0) * gpRaceData->CurrentDifficulty;
-	m_unk0x244 = AIParam(p, 1);
-	m_unk0x248 = AIParam(p, 2);
+	m_CorneringSkill = AIParam(p, 1);
+	m_BrakingSkill = AIParam(p, 2);
 	m_PowerSkill = AIParam(p, 3) * gpRaceData->CurrentDifficulty;
-	m_unk0x250 = AIParam(p, 4);
+	m_AwarenessSkill = AIParam(p, 4);
 	m_Input.SetAxis(0, 0.0f);
 	m_Input.SetAxis(1, 0.0f);
 	m_Input.SetBit0(0);
@@ -408,7 +408,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		if (!IsCar(c)) {
 			m_TakeShortcuts = 1;
 		}
-		else if (c->m_Health / c->m_maxHealth < m_unk0x244 * 0.5f) {
+		else if (c->m_Health / c->m_maxHealth < m_CorneringSkill * 0.5f) {
 			m_TakeShortcuts = 1;
 		}
 		else {
@@ -675,13 +675,13 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		}
 		if (absLat < k_unk0x532064 && lat > k_unk0x532068 && m_Speed > k_unk0x532090) {
 			m_Input.m_Buttons[1] = m_Input.m_Buttons[1] | 2;
-			steer = (m_unk0x244 + 1.0f) * steer;
+			steer = (m_CorneringSkill + 1.0f) * steer;
 			m_StateTimer += p_time;
 		}
 		else if (lat > 1.0f) {
 			// releases accelerate only: bit 1 (brake) is not set here
 			m_Input.SetBit0(0);
-			steer = (m_unk0x244 + 1.0f) * steer;
+			steer = (m_CorneringSkill + 1.0f) * steer;
 			m_StateTimer += p_time;
 		}
 		else {
@@ -857,17 +857,17 @@ void cCarAIObject::Following(float p_time)
 		*target = Vector(0.0f, 0.0f, 1.0f);
 	}
 	float len = target->Normalise();
-	if (len > m_FollowDist || m_unk0x304 != 0) {
+	if (len > m_FollowDist || m_FireAfterState != 0) {
 		m_StateTimer = m_StateTimer - p_time;
 	}
 	m_FollowDist = len;
 	if (m_StateTimer < 0.0f) {
 		m_State = tCarAIStateDriving;
 		m_Locked = 0;
-		if (m_unk0x304 != 0) {
+		if (m_FireAfterState != 0) {
 			m_Input.SetBit3(1);
 			m_FireTimer = k_unk0x5320b4;
-			m_unk0x304 = 0;
+			m_FireAfterState = 0;
 		}
 	}
 	m_Input.SetBit0(1);
@@ -909,7 +909,7 @@ void cCarAIObject::ExaminePerception()
 				switch (type) {
 				case tAIDataWeapon: {
 					float r = gRandom()->FUN_inline_RandFloat();
-					if (r >= m_unk0x250) {
+					if (r >= m_AwarenessSkill) {
 						break;
 					}
 				}
@@ -968,7 +968,7 @@ void cCarAIObject::ExaminePerception()
 		char type = (char) m_Near[selected].m_pBody->pOwner->GetControl().GetAIData();
 		if (type == tAIDataRacerCar) {
 			float r = gRandom()->FUN_inline_RandFloat();
-			if (r < m_unk0x250) {
+			if (r < m_AwarenessSkill) {
 				m_pTargetCar = OwnerMobile(m_pTarget);
 			}
 		}
@@ -1408,7 +1408,7 @@ void cCarAIObject::DoRageUsage()
 		}
 	}
 	else {
-		float scaled = k_unk0x532084 * m_unk0x244;
+		float scaled = k_unk0x532084 * m_CorneringSkill;
 		if (scaled + k_unk0x532084 * 0.5f < m_StraightTime
 			&& ((cLegoCar*) m_pCar)->m_pRacer->GetRage() > m_PowerSkill * 0.5f) {
 			m_UsingRage = 1;
@@ -1524,7 +1524,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 			n--;
 		} while (n != 0);
 	}
-	float quarter = m_unk0x250 * 0.25f;
+	float quarter = m_AwarenessSkill * 0.25f;
 	float limit = quarter + m_Skill * 0.25f;
 	if ((near2 * 10.0f + far2 * 5.0f) * (1.0f / 70.0f) > limit) {
 		m_Input.SetBit3(1);
@@ -1551,7 +1551,7 @@ void cCarAIObject::UseBloodhound(int p_flag)
 void cCarAIObject::UseCorkscrew(int p_flag)
 {
 	StandardProjectileUsage();
-	float scaled = k_unk0x532084 * m_unk0x244;
+	float scaled = k_unk0x532084 * m_CorneringSkill;
 	if (p_flag && !(m_Input.m_Buttons[1] & 8) && scaled + k_unk0x532084 * 0.75f < m_StraightTime) {
 		m_Input.SetBit3(1);
 		m_FireTimer = 1.0f;

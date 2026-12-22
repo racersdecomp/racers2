@@ -7,7 +7,7 @@
 // Stand-in view of the owner's car (cLegoCar) for its flags byte.
 class cOilOwnerPart {
 public:
-	char m_unk0x00[0x214];     // 0x00
+	char m_pad0x00[0x214];     // 0x00
 	unsigned char m_CarFlags;  // 0x214 cLegoCar::m_carFlags; bit 8 is tested before a splat. UNSURE-NAME
 };
 

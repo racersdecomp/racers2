@@ -71,7 +71,7 @@ cRegisterLegoCar RegisterLegoCar = cRegisterLegoCar("cLegoCar");
 
 // FUNCTION: LEGORACERS2 0x4408a0
 cLegoCar::cLegoCar(sInitLegoCar* p_desc)
-	: cCar(p_desc), m_pRacer(p_desc->m_pRacer), m_pSurface(0), m_TurboBoost(0), m_unk0x204(0),
+	: cCar(p_desc), m_pRacer(p_desc->m_pRacer), m_pSurface(0), m_TurboBoost(0), m_WheelSoundsMuted(0),
 	  m_CarFlags(0), m_TorqueBonus(0), m_GripBonus(0), m_SndWheelSpeed(0), m_SndWheelSlip(0), m_SkidFade(0),
 	  m_BoostSoundLevel(0), m_LastImpactSoundFrame(0), m_pBricks(p_desc->m_pBricks), m_pShellManager(0), m_JoltImpact(0),
 	  m_SfxImpact(0), m_ImpactSfx(0)
@@ -442,7 +442,7 @@ void cLegoCar::InitialiseObject()
 	float f78 = params->m_ShieldUpgrade;
 	m_DamageResistance = f78;
 	m_BareChassisHealth = 3.0f;
-	m_unk0x2b4 = 12.0f;
+	m_BricksHealth = 12.0f;
 	m_maxHealth = 15.0f;
 	m_Health = 15.0f;
 	m_CamDistance = cLegoCar::m_CloseCamDist;
@@ -450,7 +450,7 @@ void cLegoCar::InitialiseObject()
 	if (count == 0) {
 		count = 1;
 	}
-	m_unk0x2a4 = 0.0f;
+	m_PitFixAmount = 0.0f;
 	m_pSurface = &params->m_Surface;
 	m_HealthPerBrick = 12.0f / (float) count;
 	m_PitFixCooldown = 0.0f;
@@ -1089,7 +1089,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 // FUNCTION: LEGORACERS2 0x444280
 void cLegoCar::SndCalcBestWheelSpeed()
 {
-	if (m_unk0x204) {
+	if (m_WheelSoundsMuted) {
 		m_SndWheelSpeed = 0;
 		return;
 	}
@@ -1112,7 +1112,7 @@ void cLegoCar::SndCalcBestWheelSpeed()
 // FUNCTION: LEGORACERS2 0x444310
 void cLegoCar::SndCalcBestWheelSlip()
 {
-	if (m_unk0x204) {
+	if (m_WheelSoundsMuted) {
 		m_SndWheelSlip = 0;
 		return;
 	}
@@ -1213,7 +1213,7 @@ void cLegoCar::NotifyPitFix(float p_amount)
 	m_PitTimer = cLegoCar::m_CMaxPitTimer;
 	if (m_PitFixCooldown == 0.0f) {
 		m_PitFixCooldown = 0.1f;
-		m_unk0x2a4 = p_amount;
+		m_PitFixAmount = p_amount;
 		FixCar(p_amount);
 	}
 }

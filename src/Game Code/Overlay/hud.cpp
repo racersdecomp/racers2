@@ -396,7 +396,7 @@ void cHUD::InitialiseObject()
 
 	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
 	// ?SFXSpin@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
-	// Built with m_unk0xd8 = 0, like the start-light sounds (0x40f7e0).
+	// Built with m_Positional = 0, like the start-light sounds (0x40f7e0).
 	static sInitSoundEffect SFXSpin(sample, SFXFileSpin, Name, 0);
 
 	sound->SfxAddSound(&SFXSpin, this, 0);

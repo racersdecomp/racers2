@@ -101,7 +101,7 @@ void cLegoMechRacer::InitialiseObject()
 	m_pAnim->SetManualParameters(1, 1.0f, 0.0f, 0);
 	m_RunScale = m_MinRunScale;
 	m_RunBlend = 0.0f;
-	m_unk0x214 = Vector(0.0f, 0.0f, 0.0f);
+	m_MoveVelocity = Vector(0.0f, 0.0f, 0.0f);
 	m_pBody->InitialiseWalkingValues(this, 1);
 	cLegoRacer::InitialiseObject();
 	if (CanHaveShield() == 1) {
@@ -397,22 +397,22 @@ void cLegoMechRacer::SetupFootsteps()
 	steps->m_numSteps = 6;
 	steps->m_Steps[0].m_Frame = 0.0f;
 	steps->m_Steps[0].m_VoiceIndex = 0;
-	steps->m_Steps[0].m_unk0x04 = 8.0f;
+	steps->m_Steps[0].m_Dust = 8.0f;
 	steps->m_Steps[1].m_Frame = 2.0f;
 	steps->m_Steps[1].m_VoiceIndex = 1;
-	steps->m_Steps[1].m_unk0x04 = 0.0f;
+	steps->m_Steps[1].m_Dust = 0.0f;
 	steps->m_Steps[2].m_Frame = 5.0f;
 	steps->m_Steps[2].m_VoiceIndex = 2;
-	steps->m_Steps[2].m_unk0x04 = 0.0f;
+	steps->m_Steps[2].m_Dust = 0.0f;
 	steps->m_Steps[3].m_Frame = 15.0f;
 	steps->m_Steps[3].m_VoiceIndex = 3;
-	steps->m_Steps[3].m_unk0x04 = 8.0f;
+	steps->m_Steps[3].m_Dust = 8.0f;
 	steps->m_Steps[4].m_Frame = 17.0f;
 	steps->m_Steps[4].m_VoiceIndex = 4;
-	steps->m_Steps[4].m_unk0x04 = 0.0f;
+	steps->m_Steps[4].m_Dust = 0.0f;
 	steps->m_Steps[5].m_Frame = 20.0f;
 	steps->m_Steps[5].m_VoiceIndex = 5;
-	steps->m_Steps[5].m_unk0x04 = 0.0f;
+	steps->m_Steps[5].m_Dust = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x447120

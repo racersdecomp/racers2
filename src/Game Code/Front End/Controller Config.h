@@ -147,6 +147,6 @@ public:
 	float m_MaxTextWidth;             // 0x184. UNSURE-NAME
 	int m_Waiting;                // 0x188
 };
-extern wchar_t g_unk0x6ff400[];
+extern wchar_t g_buttonNameBuffer[]; // UNSURE-NAME
 
 #endif // CONTROLCONFIG_H

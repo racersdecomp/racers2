@@ -582,7 +582,7 @@ cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_classNa
 	m_Agents[m_AgentCount] = (cAIObject*) object;
 	m_Agents[m_AgentCount]->m_pSupervisor = this;
 	m_Agents[m_AgentCount]->m_pCar = p_car;
-	m_Agents[m_AgentCount]->m_unk0x64 = p_extra;
+	m_Agents[m_AgentCount]->m_RegisterFlag = p_extra;
 	m_AgentCount++;
 	return m_Agents[m_AgentCount - 1];
 }

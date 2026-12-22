@@ -160,7 +160,7 @@ public:
 	float m_ProgressStart;               // 0x279fc UNSURE-NAME: loading bar fraction at the start (0.34)
 	float m_ProgressEnd;                 // 0x27a00 UNSURE-NAME: loading bar fraction at the end (0.7)
 	cBrickCollisionData* m_pCollision;   // 0x27a04
-	int m_unk0x27a08;                    // 0x27a08
+	int m_numTurnedBricks;                    // 0x27a08 UNSURE-NAME
 	int m_numModels;                     // 0x27a0c UNSURE-NAME: m_count as of the model load (carbuilder bound check)
 };
 

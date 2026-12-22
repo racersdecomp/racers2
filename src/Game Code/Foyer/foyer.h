@@ -190,6 +190,6 @@ public:
 	void FollowTheArrow(); // PS2 (no PC body; return type assumed)
 };
 
-// gTheGameManager.m_pFoyerManager (the Game Manager's m_unk0x84): Game Data.h.
+// gTheGameManager.m_pFoyerManager (the Game Manager's pFoyerManager): Game Data.h.
 
 #endif // FOYER_H
