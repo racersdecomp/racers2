@@ -37,7 +37,7 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 
 	cRandom* random = cRandom::GetRandomWrapper();
 	float twoPi = g_pi + g_pi;
-	m_WavePhase = (random->m_Float1.FUN_inline_Next01()) * twoPi;
+	m_WavePhase = random->m_Float1.FUN_inline_Next01() * twoPi;
 	m_WavePhaseStep = g_pi / 60.0f;
 
 	random = cRandom::GetRandomWrapper();
@@ -230,7 +230,7 @@ int cLightningThread::Update()
 			{
 				r = cRandom::GetRandomWrapper();
 				w = m_pDesc->m_Scatter;
-				m_Points[i].z = ((r->m_Float1.FUN_inline_Next01()) * w + pos.z) - half;
+				m_Points[i].z = (r->m_Float1.FUN_inline_Next01() * w + pos.z) - half;
 			}
 			i++;
 		} while (i < m_pDesc->m_numPoints - 1);

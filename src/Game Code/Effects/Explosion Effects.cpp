@@ -462,7 +462,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	cBGRA outer = p_col2;
 	if (inner.Packed() == FxZeroColor() && outer.Packed() == FxZeroColor()) {
 		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
-		int n = FloatToInt((rf->FUN_inline_Next01()) * 4.0f);
+		int n = FloatToInt(rf->FUN_inline_Next01() * 4.0f);
 		switch (n) {
 		case 0:
 			m_InnerColour = 0xffff0000;
