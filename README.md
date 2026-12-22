@@ -37,15 +37,40 @@ bytes, SHA-256 `074899f5e94ecae323f4928b9bfed6d67d7c9414cd625ff506fe3bf4a748f168
 
 ## Building
 
-You need your own copy of the game (this repository has no game data), Windows, Python 3.11 or newer, Git for Windows,
-7-Zip, an internet connection for the first run and about 1.5 GB of disk space.
+`tools/build.py` builds the exe on Windows, or on Linux with Wine. Either way you need your own copy of the game (this
+repository has no game data) and an internet connection for the first run. Give it one of: the disc image, the disc
+drive or folder, or the game's exe.
 
-In your checkout, from cmd, PowerShell or Git Bash, give one of: the disc image, the disc drive or folder, or the game's
-exe.
+### Windows
+
+Requirements: Python 3.11 or newer, Git for Windows, 7-Zip and about 1.5 GB of disk space.
+
+In your checkout, from cmd, PowerShell or Git Bash:
 
 ```sh
 python tools/build.py "path/to/LEGO Racers 2.iso"
 ```
+
+### Linux (Wine)
+
+Requirements: an x86-64 system, Wine with 32-bit support (`wine` and `wineserver` on `PATH`), Git, bash, Python 3.11 or
+newer and about 2 GB of disk space, plus temporary space while the first run unpacks the toolchain. 7-Zip and a Windows
+Python are downloaded into `tools/winehost/`; you don't install them yourself. Tried on Debian 13 with Wine 10.0
+(32-bit only).
+
+In your checkout:
+
+```sh
+python3 tools/build.py "path/to/LEGO Racers 2.exe"
+```
+
+The exe and folder forms have been tried on Linux; the disc image form has not.
+
+The Windows programs (the VC6 toolchain, and a 32-bit Python, CMake and reccmp) run under Wine, with each checkout
+mapped to drive `X:` of its own Wine prefix (`tools/winehost.py`). Git worktrees can build at the same time (tried with
+two); each has its own prefix, about 0.65 GB.
+
+### What build.py does
 
 It prints `IDENTICAL to the original` and exits with 0 when `build-exe/nodebug/LEGORacers2.exe` matches. It does all of
 this itself, and can be run again after a failure:
@@ -53,26 +78,20 @@ this itself, and can be run again after a failure:
 1. Copies the original exe to `iso/install/`, after checking its size and SHA-256.
 2. Downloads the compilers and SDKs from public sources (GitHub, archive.org) into `tools/`
    (`tools/fetch_toolchain.py`; nothing is installed unless every SHA-256 matches `tools/toolchain.sha256`).
-3. Creates `.venv` from `requirements.txt`.
-4. Builds and compares (`tools/cmp.sh`, no object cache) on a temporary `subst` drive.
+3. Creates `.venv` from `requirements.txt` (on Linux, `tools/requirements-wine.txt`).
+4. Builds and compares (`tools/cmp.sh`, no object cache).
 5. Links again without `/debug`, as the original was linked, and checks the SHA-256.
 
-Use `build.py` to get the identical exe. The compiler orders a few functions by the lengths of its paths, so the plain
-steps below give an identical exe only at some checkout paths. `build.py` avoids this with its `subst` drive, except in
-a git worktree, which it builds in place.
+Use `build.py` to get the identical exe. The compiler orders a few functions by the lengths of its paths. On Linux
+every checkout is built as `X:\`. On Windows `build.py` uses a temporary `subst` drive for this, except in a git
+worktree, which it builds in place; the plain steps below give an identical exe only at some checkout paths.
 
-### Linux (Wine)
-
-`python3 tools/build.py <path>` also works on Linux: the Windows programs (the VC6 toolchain, and a 32-bit Python,
-CMake and reccmp) run under Wine, with each checkout mapped to drive `X:` of its own Wine prefix. It needs Wine with
-32-bit support, Git, Python 3.11 or newer and a network connection for the first run; 7-Zip and the Windows Python are
-downloaded into `tools/winehost/` (`tools/winehost.py`). Several git worktrees can build at once.
-
-`tools/check.sh` (either system) is the check to run before pushing: the identical exe, and every function at 100%.
+`tools/check.sh` is the check to run before pushing: the identical exe, and every function at 100%. Run it from Git Bash
+on Windows or a shell on Linux, after one run of `build.py`.
 
 ### Working on the code
 
-After one run of `build.py`, in Git Bash:
+After one run of `build.py`, in Git Bash (Windows) or bash (Linux):
 
 ```sh
 source tools/env.sh
