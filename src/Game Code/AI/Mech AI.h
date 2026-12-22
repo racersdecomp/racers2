@@ -41,7 +41,7 @@ public:
 	int m_unk0x2c4;              // 0x2c4
 	Vector m_Vel;                // 0x2c8 the car's velocity, normalised
 	int m_Forward;               // 0x2d4 nonzero: driving along the track direction
-	float m_unk0x2d8;            // 0x2d8
+	float m_FireTimer;            // 0x2d8. UNSURE-NAME
 	float m_unk0x2dc;            // 0x2dc
 };
 

@@ -30,8 +30,8 @@ cRegisterTerrain2 RegisterTerrain2 = cRegisterTerrain2("cTerrain2");
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	: cObject(tGeneral, (sObjectDesc*) p_desc, this), cAtomPhysics(this, &p_desc->m_Placement), m_minHeight(-1), m_maxHeight(-1), m_HoleMaxLevel(-1),
-	  m_unk0x4a08(0), m_MaterialId(-1), m_MipMaterialId(-1), m_unk0x4a14(-1), m_RockTextureId(-1), m_pCollisionShell(0), m_pOcclusion(0),
-	  m_pHeightMods(0), m_pPreOffsetHeights(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_unk0x4ad8(0)
+	  m_pRenderGroup(0), m_MaterialId(-1), m_MipMaterialId(-1), m_MipTextureId(-1), m_RockTextureId(-1), m_pCollisionShell(0), m_pOcclusion(0),
+	  m_pHeightMods(0), m_pPreOffsetHeights(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_WriteOnShutdown(0)
 {
 
 	cAtomPhysics::SetPosition(p_desc->m_Placement.Pos);
@@ -69,8 +69,8 @@ void cTerrain2::InitialiseObject()
 		pRenderObject = new cRenderTerrain(this, "");
 
 		m_MaterialId = cRenderer::Instance()->LoadMaterial(m_Material, 1);
-		m_unk0x4a08 = new cRenderGroup;
-		m_unk0x4a08->FUN_inline_SetMaterial(m_MaterialId);
+		m_pRenderGroup = new cRenderGroup;
+		m_pRenderGroup->FUN_inline_SetMaterial(m_MaterialId);
 
 		int load = 1;
 		if (cApplication::GetApp()->IsEditor()) {
@@ -120,7 +120,7 @@ void cTerrain2::InitialiseObject()
 			m_LayerIds[i] = cRenderer::Instance()->LoadTexture(path.Name, tMapTypeBase, -1, 1, 1);
 		}
 
-		m_unk0x4a08->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_LayerIds[0], 0, 0);
+		m_pRenderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_LayerIds[0], 0, 0);
 
 		cAtomPhysics* body;
 		if (load != 0) {
@@ -326,7 +326,7 @@ void cTerrain2::ShutDownObject()
 
 		cRenderer::Instance()->UnloadTexture(m_RockTextureId, 1);
 		if (m_pPreOffsetHeights != 0) {
-			if (m_unk0x4ad8 != 0) {
+			if (m_WriteOnShutdown != 0) {
 				eWriteDataToDisk(0);
 			}
 
@@ -341,7 +341,7 @@ void cTerrain2::ShutDownObject()
 			m_pHeightMods = 0;
 		}
 
-		cRenderGroup* mesh = m_unk0x4a08;
+		cRenderGroup* mesh = m_pRenderGroup;
 		if (mesh != 0) {
 			delete mesh;
 		}
@@ -831,7 +831,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		mesh->FUN_inline_GetLayers()->Effects = 0;
 		mesh->FUN_inline_GetLayers()->NumEffects = 0;
 		mesh->FUN_inline_GetLayers()->NumCoords = 1;
-		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
+		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_MipTextureId, 0, 0);
 
 		cVertexBuffer* vb = mesh->pVertexBuffer;
 		vb->Open(0, 0, 1, 0);
@@ -1337,7 +1337,7 @@ void cTerrain2::SetupMipDists()
 		}
 	}
 
-	m_unk0x1f4 = flat;
+	m_TileFlatDiagonal = flat;
 	float half = diagonal * 0.5f;
 	m_TileDiagonal = diagonal;
 	m_NegTileRadius = -half;

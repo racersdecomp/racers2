@@ -224,8 +224,8 @@ void cPS2SoundInterface::MasterGetVolume(float* p_volume, float* p_unk)
 // FUNCTION: LEGORACERS2 0x4af7b0
 void cPS2SoundInterface::MasterSetReverb(float p_a, float p_b)
 {
-	m_unk0x34 = 1;
-	m_unk0x2c = p_a * 4000.0f - 2000.0f;
+	m_ReverbChanged = 1;
+	m_ReverbLevel = p_a * 4000.0f - 2000.0f;
 	m_unk0x30 = p_b / 10.0f;
 }
 

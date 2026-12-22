@@ -114,7 +114,7 @@ void cMechAIObject::ResetObject()
 	m_unk0x2ac = 0;
 	m_unk0x2c4 = 0;
 	m_WrongWayTime = 0.0f;
-	m_unk0x2d8 = 0.0f;
+	m_FireTimer = 0.0f;
 	m_CheckpointTestTime = 0.0f;
 	m_SaveTimer = 0.0f;
 	m_pTarget = 0;
@@ -251,8 +251,8 @@ int cMechAIObject::UpdateObject(float p_time)
 		DecideWhereToGo(p_time);
 	}
 
-	if (m_unk0x2d8 > 0.0f) {
-		m_unk0x2d8 -= p_time;
+	if (m_FireTimer > 0.0f) {
+		m_FireTimer -= p_time;
 	}
 	else {
 		m_Input.SetBit3(0);

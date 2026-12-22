@@ -359,9 +359,9 @@ public:
 	cSoundVoice* m_pList;              // 0x20 audible voices, by priority and distance
 	float m_Volume;                   // 0x24
 	float m_SfxVolume; // 0x28 scales every voice's IDirectSoundBuffer::SetVolume
-	float m_unk0x2c;                  // 0x2c
+	float m_ReverbLevel;                  // 0x2c. UNSURE-NAME
 	float m_unk0x30;                  // 0x30
-	int m_unk0x34;                    // 0x34
+	int m_ReverbChanged;                    // 0x34. UNSURE-NAME
 	int m_Paused;                    // 0x38
 	cSoundVoice m_Voices[0x200];      // 0x3c
 	cSoundSample m_Samples[0x100]; // 0x1b03c

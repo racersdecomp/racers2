@@ -33,7 +33,7 @@ struct sAINear {
 
 // The car's control state is Secondary Controls.h cControlData (PS2 cControlData). Button bits the AI writes: 0
 // accelerate, 1 brake / reverse, 2 set while the car is being reset, 3 fire (cAIController only clears it,
-// when m_unk0x2d8 runs out).
+// when m_FireTimer runs out).
 
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
@@ -229,7 +229,7 @@ public:
 	int m_unk0x2c4;              // 0x2c4
 	Vector m_Vel;                // 0x2c8 the car's velocity, normalised
 	int m_Forward;               // 0x2d4 nonzero: driving along the track direction
-	float m_unk0x2d8;            // 0x2d8
+	float m_FireTimer;            // 0x2d8. UNSURE-NAME
 	float m_unk0x2dc;            // 0x2dc
 	float m_WeaponTimer;         // 0x2e0 time since the last weapon use. UNSURE-NAME
 	float m_WeaponInterval;      // 0x2e4 weapon timer value that triggers a use. UNSURE-NAME

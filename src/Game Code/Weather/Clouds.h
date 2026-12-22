@@ -66,7 +66,7 @@ struct sInitClouds : public sInitCObject {
 	}
 
 	int m_Counts[3];       // 0x34 clouds per layer
-	float m_unk0x40[3];    // 0x40 per layer
+	float m_LayerSpeeds[3];    // 0x40 per layer. UNSURE-NAME
 	float m_Heights[3];    // 0x4c per layer
 	float m_HalfWidth;     // 0x58 largest cloud half width. UNSURE-NAME
 	float m_HalfHeight;    // 0x5c largest cloud half height. UNSURE-NAME

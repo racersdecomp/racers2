@@ -134,8 +134,8 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_GhostMode);
 		object->m_pGhostCar = replay;
 		if (replay != 0) {
-			object->m_unk0x114 = replay->m_PartnerPlayer;
-			object->m_unk0x118 = replay->m_GhostMode;
+			object->m_PartnerPlayer = replay->m_PartnerPlayer;
+			object->m_GhostMode = replay->m_GhostMode;
 			if ((desc->m_GhostMode & 0x18) == 0x10) {
 				int value = gpRaceData->m_pRacer[desc->m_GhostMode & 3]->m_PhysicsGroup;
 				object->m_PhysicsGroup = value;

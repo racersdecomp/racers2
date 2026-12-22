@@ -283,8 +283,8 @@ public:
 	sPhysicalSurfaceProps m_Surface;                     // 0xe4 the surface under the racer; UNSURE-NAME
 	cMagnaTrack m_MagnaTrack;               // 0xf8 magnet track state; UNSURE-NAME
 	float m_GripLoss;                       // 0x110 loss of wheel grip, 0 - 1, fades out (set by the tornado); UNSURE-NAME
-	int m_unk0x114;                    // 0x114
-	int m_unk0x118;                    // 0x118
+	int m_PartnerPlayer;                    // 0x114. UNSURE-NAME
+	int m_GhostMode;                    // 0x118. UNSURE-NAME
 	cRacerGhostCar* m_pGhostCar;             // 0x11c ghost recorder / player; UNSURE-NAME
 	cCheckPointObjectInfo* m_pRaceProgress;  // 0x120 lap and checkpoint progress; UNSURE-NAME
 	float m_StartBoost;                     // 0x124 start-line boost power; UNSURE-NAME
