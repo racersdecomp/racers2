@@ -44,7 +44,7 @@ void sRainSplash::Regenerate(float p_aspect)
 	m_pB->SetPosition(pos);
 	m_pB->SetSize(sPoint(x, x * p_aspect));
 
-	m_Life = FloatToInt((gRandom()->m_Float1.FUN_inline_Next01() * 100.0f) + 100.0f);
+	m_Life = FloatToInt((gRandom()->m_Float1.GetScaledRand(100.0f)) + 100.0f);
 	m_Cur = 0;
 	m_Age = 0;
 	m_Target = 0;
