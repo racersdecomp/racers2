@@ -93,8 +93,9 @@ const float g_unk0x532918 = 0.3f;
 const float g_unk0x53291c = 15.0f;
 // GLOBAL: LEGORACERS2 0x532920
 const float g_unk0x532920 = 15.0f;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532924
-const float g_unk0x532924 = 30.0f;
+const float g_carBuilderOrbitRadius = 30.0f;
 // GLOBAL: LEGORACERS2 0x532928
 const float g_unk0x532928 = 20.0f;
 // GLOBAL: LEGORACERS2 0x53292c
@@ -1495,7 +1496,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	m_Ptrs2[0]->PointAtThereFromHere(a, b, TopDownCameraUpDir);
 
 	Vector orbit;
-	orbit.Set((float) cos(m_OrbitAngle) * g_unk0x532924, 0.0f, sinf(m_OrbitAngle) * g_unk0x532924);
+	orbit.Set((float) cos(m_OrbitAngle) * g_carBuilderOrbitRadius, 0.0f, sinf(m_OrbitAngle) * g_carBuilderOrbitRadius);
 	orbit.x += ThreeDCameraCircleCentre.x;
 	orbit.y += ThreeDCameraCircleCentre.y;
 	orbit.z += ThreeDCameraCircleCentre.z;

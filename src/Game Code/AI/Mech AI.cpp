@@ -31,8 +31,9 @@ const float g_unk0x9000 = 9.0f;
 // GLOBAL: LEGORACERS2 0x53222c
 const float g_unk0x0700 = 0.7f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532230
-const float g_unk50 = 50.0f;
+const float g_aiAvoidAngleDegrees = 50.0f;
 
 // GLOBAL: LEGORACERS2 0x532234
 const float g_unk1p5 = 1.5f;
@@ -40,8 +41,9 @@ const float g_unk1p5 = 1.5f;
 // GLOBAL: LEGORACERS2 0x532238
 const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-NAME
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53223c
-const float g_unk2p5 = 2.5f;
+const float g_aiSameQuadTimeLimit = 2.5f;
 
 // GLOBAL: LEGORACERS2 0x532240
 const float g_aiLowSpeed = 15.0f; // lower speed limit when cornering / in slow-down quads. UNSURE-NAME
@@ -55,8 +57,9 @@ const float g_aiTopSpeed = 45.0f; // top speed before the difficulty bonus. UNSU
 // GLOBAL: LEGORACERS2 0x53224c
 const float g_unk20 = 20.0f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532250
-const float g_unk5 = 5.0f;
+const float g_aiAvoidMinSpeed = 5.0f;
 
 // Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
 // checkpoints (bonus objects), then obstacles (cars).
@@ -237,7 +240,7 @@ int cMechAIObject::UpdateObject(float p_time)
 			m_Locked = 0;
 		}
 	}
-	else if (m_SameQuadTime > g_unk2p5) {
+	else if (m_SameQuadTime > g_aiSameQuadTimeLimit) {
 		m_Input.m_D[0] = 0x7f;
 		m_Input.SetBit0(0);
 		m_Input.SetBit2(1);
@@ -526,7 +529,7 @@ void cMechAIObject::ExaminePerception()
 // FUNCTION: LEGORACERS2 0x45a8c0
 int cMechAIObject::DoObstacleAvoid()
 {
-	if (m_Speed < g_unk5) {
+	if (m_Speed < g_aiAvoidMinSpeed) {
 		return 0;
 	}
 
@@ -561,7 +564,7 @@ int cMechAIObject::DoObstacleAvoid()
 	up.z = 0.0f;
 	perp.Cross(up, tp);
 	perp.Normalise();
-	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
+	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_aiAvoidAngleDegrees) : (g_pi * (1.0f / 180.0f)) * g_aiAvoidAngleDegrees;
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;

@@ -24,7 +24,7 @@
 #include "Engine/Core/Asm Memory.h"
 #include "Engine/Core/Misc.h"
 
-// Options of a bitmap read from its .BIF file by FUN_004da9f0 (private to this unit).
+// Options of a bitmap read from its .BIF file by ReadBitmapOptions (private to this unit).
 // SIZE 0x14
 struct sMipOptions {
 	int m_magic;     // 0x00 "AIF1"
@@ -38,7 +38,7 @@ struct sMipOptions {
 	int GetAlpha() const { return m_alpha; }
 };
 
-int FUN_004da9f0(const char* p_name, sMipOptions* p_options);
+int ReadBitmapOptions(const char* p_name, sMipOptions* p_options);
 
 
 // Zero fill with the destination in a block local (the sequence D3D Renderer Setup.cpp uses as well).
@@ -50,7 +50,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options);
 
 #pragma comment(lib, "d3dx8.lib")
 
-int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out);
+int ReadNumberAfterKey(const char* p_haystack, const char* p_needle, int* p_out);
 // GLOBAL: LEGORACERS2 0x54acdc
 D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
 	D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
@@ -1236,7 +1236,7 @@ void cTexture::UploadBitmap(cBitmap& p_bitmap)
 int cDisplay::CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p_image)
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
-	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
+	// level alone as <name>.NOMIP. Options in the file name are parsed by ReadBitmapOptions.
 	cTGABitmap image;
 	char path[0x104];
 	sMipOptions options;
@@ -1257,7 +1257,7 @@ int cDisplay::CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p
 	options.m_allow = 1;
 	options.m_recommend = 1;
 	options.m_maxLevel = 100;
-	FUN_004da9f0(p_name, &options);
+	ReadBitmapOptions(p_name, &options);
 	image = *p_image;
 	image.SetLevels(CountMipLevels(image));
 	int maxLevel = options.m_maxLevel;
@@ -1336,8 +1336,9 @@ flags:
 }
 
 
+// UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x4da9f0
-int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
+int ReadBitmapOptions(const char* p_name, sMipOptions* p_options)
 {
 	// Reads the bitmap options of an image from <name>.BIF, or from "ALL FILES.BIF" in its
 	// directory: "MIP MAPS", "RECOMMEND COMPRESSION", "ALLOW COMPRESSION", "ALPHA CHANNEL".
@@ -1373,16 +1374,16 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 				text[size] = 0;
 				strupr(text);
 				int value;
-				if (FUN_004dabe0(text, "MIP MAPS", &value) == 1) {
+				if (ReadNumberAfterKey(text, "MIP MAPS", &value) == 1) {
 					p_options->m_maxLevel = value;
 				}
-				if (FUN_004dabe0(text, "RECOMMEND COMPRESSION", &value) == 1) {
+				if (ReadNumberAfterKey(text, "RECOMMEND COMPRESSION", &value) == 1) {
 					p_options->m_recommend = value;
 				}
-				if (FUN_004dabe0(text, "ALLOW COMPRESSION", &value) == 1) {
+				if (ReadNumberAfterKey(text, "ALLOW COMPRESSION", &value) == 1) {
 					p_options->m_allow = value;
 				}
-				if (FUN_004dabe0(text, "ALPHA CHANNEL", &value) == 1) {
+				if (ReadNumberAfterKey(text, "ALPHA CHANNEL", &value) == 1) {
 					p_options->m_alpha = value;
 				}
 				cMemorySystem::GetMemorySys()->FreeMemory(text);
@@ -1394,8 +1395,9 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 }
 
 // Reads the decimal number that follows p_needle in p_haystack.
+// UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x4dabe0
-int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
+int ReadNumberAfterKey(const char* p_haystack, const char* p_needle, int* p_out)
 {
 	char buffer[260] = "";
 	char* out = buffer;

@@ -103,17 +103,18 @@ int cLegoRacer2Application::GetMainIconHandle() const
 	return 101;
 }
 
-BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
+BOOL CALLBACK RenderingOptionsDialogProc(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
 
 // FUNCTION: LEGORACERS2 0x49a800
 void cLegoRacer2Application::RenderingOptions()
 {
-	DialogBoxParamA(g_appState.m_HInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
+	DialogBoxParamA(g_appState.m_HInstance, MAKEINTRESOURCE(102), NULL, RenderingOptionsDialogProc, 0);
 }
 
 // Rendering options dialog (resource 102).
+// UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x49a820
-BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+BOOL CALLBACK RenderingOptionsDialogProc(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	HKEY key;
 	DWORD disposition;

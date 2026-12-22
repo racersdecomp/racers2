@@ -34,8 +34,9 @@ const float g_unk0x9000 = 9.0f;
 // GLOBAL: LEGORACERS2 0x531eec
 const float g_unk0x0600 = 0.6f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531ef0
-const float g_unk50 = 50.0f;
+const float g_aiAvoidAngleDegrees = 50.0f;
 
 // GLOBAL: LEGORACERS2 0x531ef4
 const float g_unk1p5 = 1.5f;
@@ -43,8 +44,9 @@ const float g_unk1p5 = 1.5f;
 // GLOBAL: LEGORACERS2 0x531ef8
 const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-NAME
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531efc
-const float g_unk2p5 = 2.5f;
+const float g_aiSameQuadTimeLimit = 2.5f;
 
 // GLOBAL: LEGORACERS2 0x531f00
 const float g_unk2 = 2.0f;
@@ -61,8 +63,9 @@ const float g_aiTopSpeed = 42.0f; // top speed before the difficulty bonus. UNSU
 // GLOBAL: LEGORACERS2 0x531f10
 const float g_unk20 = 20.0f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531f14
-const float g_unk5 = 5.0f;
+const float g_aiAvoidMinSpeed = 5.0f;
 
 // Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
 // 5 (checkpoints), 0 (other obstacles).
@@ -253,7 +256,7 @@ int cAIController::UpdateObject(float p_time)
 			m_Locked = 0;
 		}
 	}
-	else if (m_SameQuadTime > g_unk2p5) {
+	else if (m_SameQuadTime > g_aiSameQuadTimeLimit) {
 		m_Input.m_D[0] = 0x7f;
 		m_Input.SetBit0(0);
 		m_Input.SetBit2(1);
@@ -543,7 +546,7 @@ void cAIController::ExaminePerception()
 // FUNCTION: LEGORACERS2 0x4541f0
 int cAIController::DoObstacleAvoid()
 {
-	if (m_Speed < g_unk5) {
+	if (m_Speed < g_aiAvoidMinSpeed) {
 		return 0;
 	}
 
@@ -578,7 +581,7 @@ int cAIController::DoObstacleAvoid()
 	up.z = 0.0f;
 	perp.Cross(up, tp);
 	perp.Normalise();
-	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
+	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_aiAvoidAngleDegrees) : (g_pi * (1.0f / 180.0f)) * g_aiAvoidAngleDegrees;
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;

@@ -16,8 +16,8 @@
 // The members are used directly; the few places that walk floats (half extents by axis number, the nine
 // axis floats in BuildBoundingBox) start from a member's address.
 
-void FUN_00507120(Vector* p_dst, Vector p_v);
-void FUN_00507170(Vector* p_dst, Vector p_v);
+void ExtendMinCorner(Vector* p_dst, Vector p_v);
+void ExtendMaxCorner(Vector* p_dst, Vector p_v);
 
 // FUNCTION: LEGORACERS2 0x505300
 scOBox::scOBox()
@@ -653,8 +653,8 @@ void scOBox::BuildBoundingBox(cCollisionObject** p_list, int p_count, const Vect
 				(*list)->GetOBox(box);
 				Vector bmax = box.GetPmax();
 				Vector bmin = box.GetPmin();
-				FUN_00507120(&lo, bmin);
-				FUN_00507170(&hi, bmax);
+				ExtendMinCorner(&lo, bmin);
+				ExtendMaxCorner(&hi, bmax);
 			}
 			list++;
 			count--;
@@ -724,8 +724,9 @@ haveBounds:
 	} while (base < 9);
 }
 
+// UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x507120
-void FUN_00507120(Vector* p_dst, Vector p_v)
+void ExtendMinCorner(Vector* p_dst, Vector p_v)
 {
 	if (p_v.x < p_dst->x) {
 		p_dst->x = p_v.x;
@@ -738,8 +739,9 @@ void FUN_00507120(Vector* p_dst, Vector p_v)
 	}
 }
 
+// UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x507170
-void FUN_00507170(Vector* p_dst, Vector p_v)
+void ExtendMaxCorner(Vector* p_dst, Vector p_v)
 {
 	if (p_v.x > p_dst->x) {
 		p_dst->x = p_v.x;
