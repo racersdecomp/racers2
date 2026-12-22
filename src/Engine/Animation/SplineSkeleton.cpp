@@ -11,7 +11,7 @@
 cSplineSkeleton::cSplineSkeleton(sInitSplineSkeleton* p_desc)
 	: cObject(tGeneralM2, p_desc, 0), m_pSpline(0), m_pTarget(0), m_Speed(0.0f), m_Drift(0.0f, 0.0f, 0.0f),
 	  m_OffsetX(p_desc->m_OffsetX), m_OffsetY(p_desc->m_OffsetY), m_StartPercent(p_desc->m_StartPercent),
-	  m_RunSpeed(p_desc->m_RunSpeed), m_unk0xbc(0)
+	  m_RunSpeed(p_desc->m_RunSpeed), m_AnimResetPending(0)
 {
 	m_Distance = 0;
 	m_Flags = 2;
@@ -48,7 +48,7 @@ void cSplineSkeleton::InitialiseObject()
 			m_Length = len;
 			float& startPercent = m_StartPercent; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			len = len * startPercent;
-			m_unk0xbc = 1;
+			m_AnimResetPending = 1;
 			m_Distance = len * 0.01f;
 			if (m_pTarget->m_pAnimMaster) {
 				ResetAnimParams();
@@ -106,7 +106,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		return 0;
 	}
 
-	if (m_unk0xbc && m_pTarget->m_pAnimMaster) {
+	if (m_AnimResetPending && m_pTarget->m_pAnimMaster) {
 		ResetAnimParams();
 	}
 
@@ -215,5 +215,5 @@ void cSplineSkeleton::ResetAnimParams()
 	m_pTarget->m_pAnimMaster->ResetAnimations();
 	float runSpeed = m_RunSpeed;
 	m_pTarget->m_pAnimMaster->m_RunSpeed = runSpeed;
-	m_unk0xbc = 0;
+	m_AnimResetPending = 0;
 }

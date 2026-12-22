@@ -52,12 +52,12 @@ public:
 	int m_Index;     // 0x08
 	String24 m_Name;    // 0x0c
 	cObject* m_pObject; // 0x24 the object the listener follows
-	float m_unk0x28;   // 0x28
-	float m_unk0x2c;   // 0x2c
+	float m_SfxVolume;   // 0x28 UNSURE-NAME
+	float m_EngineVolume;   // 0x2c UNSURE-NAME
 	int m_Reverb;     // 0x30
 };
 
-// cSoundVoice::m_unk0xb0, the phase of the on / off cycle. UNSURE-NAME.
+// cSoundVoice::m_FadePhase, the phase of the on / off cycle. UNSURE-NAME.
 enum eVoiceFade { eVoiceFade_Waiting, eVoiceFade_Out, eVoiceFade_In };
 
 // Interface of a playing sound. Only the destructor is not pure.
@@ -157,7 +157,7 @@ struct sInitSoundEffect {
 	sInitSoundEffect(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_positional = 1)
 		: m_OwnerName(p_ownerName), m_Name(p_name), m_File(p_file), m_Volume(1.0f), m_Pan(1.0f), m_Pitch(1.0f),
 		  m_UseOwnerVelocity(0), m_Positional(p_positional), m_Reverb(1), m_Priority(5), m_minDistance(30.0f), m_maxDistance(150.0f), m_AutoStart(0),
-		  m_Looped(0), m_TimedCycle(0), m_unk0xf8(0)
+		  m_Looped(0), m_TimedCycle(0), m_SyncGroup(0)
 	{
 		m_CycleTimes[0] = 0;
 		m_CycleTimes[1] = 0;
@@ -166,13 +166,13 @@ struct sInitSoundEffect {
 		m_CycleTimes[4] = 0;
 		m_CycleTimes[5] = 0;
 		m_PlayWhenPaused = 0;
-		m_unk0xb0 = String24("Empty");
+		m_GroupName = String24("Empty");
 	}
 
 	String24 m_OwnerName;     // 0x00
 	String24 m_Name;          // 0x18
 	sFileName m_File;        // 0x30
-	String24 m_unk0xb0;       // 0xb0
+	String24 m_GroupName;       // 0xb0 UNSURE-NAME
 	float m_Volume;          // 0xc8
 	float m_Pan;             // 0xcc
 	float m_Pitch;           // 0xd0
@@ -185,7 +185,7 @@ struct sInitSoundEffect {
 	int m_AutoStart; // 0xec flag 0x10: playing from the start
 	int m_Looped; // 0xf0 flag 0x400: DSBPLAY_LOOPING
 	int m_TimedCycle; // 0xf4 flags 0x210: switch on and off using m_cycleTimes
-	int m_unk0xf8;           // 0xf8
+	int m_SyncGroup;           // 0xf8 UNSURE-NAME
 	float m_CycleTimes[6]; // 0xfc off min / max, on min / max, fade in, fade out
 	int m_PlayWhenPaused; // 0x114 flag 0x4000: not silenced by MasterPauseSounds
 };
@@ -349,23 +349,23 @@ public:
 	void DestroyMusicStream();
 	int CheckResult(HRESULT p_result); // reports a failed DirectSound / COM result
 
-	int m_unk0x04;                    // 0x04
+	int m_Initialised;                    // 0x04 UNSURE-NAME
 	int m_Suspended;                    // 0x08
 	int m_Mode;                       // 0x0c SoundQuality
 	int m_Disabled;                   // 0x10
 	float m_Dt;                       // 0x14
-	int m_unk0x18;                    // 0x18
+	int m_LastVoice;                    // 0x18 UNSURE-NAME
 	int m_maxVoices;                  // 0x1c
 	cSoundVoice* m_pList;              // 0x20 audible voices, by priority and distance
 	float m_Volume;                   // 0x24
 	float m_SfxVolume; // 0x28 scales every voice's IDirectSoundBuffer::SetVolume
 	float m_ReverbLevel;                  // 0x2c. UNSURE-NAME
-	float m_unk0x30;                  // 0x30
+	float m_ReverbTime;                  // 0x30 UNSURE-NAME
 	int m_ReverbChanged;                    // 0x34. UNSURE-NAME
 	int m_Paused;                    // 0x38
 	cSoundVoice m_Voices[0x200];      // 0x3c
 	cSoundSample m_Samples[0x100]; // 0x1b03c
-	char m_unk0x2483c[0x10];          // 0x2483c
+	char m_SamplePadding[0x10];          // 0x2483c UNSURE-NAME
 	MCI_OPEN_PARMS m_MciOpen;         // 0x2484c
 	int m_CdTrack; // 0x24860
 	int m_CdOpen; // 0x24864 MCI device open
@@ -387,7 +387,7 @@ public:
 	int m_QueueUsed[8]; // 0x24bf0 set while the entry is queued
 	LPDIRECTSOUNDBUFFER m_StreamBuffer; // 0x24c10 movie / media stream buffer
 	int m_StreamPlaying; // 0x24c14
-	int m_unk0x24c18;                 // 0x24c18
+	int m_StreamActive;                 // 0x24c18 UNSURE-NAME
 	int m_StreamBufferSize; // 0x24c1c DSBUFFERDESC::dwBufferBytes
 	int m_StreamWritePos; // 0x24c20
 	char m_StreamData[0x2a624 - 0x24c24]; // 0x24c24 data staged for the Lock / copy

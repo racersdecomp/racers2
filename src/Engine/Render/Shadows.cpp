@@ -35,7 +35,7 @@ struct sShadowEdge {
 	int m_count;       // 0x38 number of faces
 };
 
-// The edge as the shadow data keeps it (sShadowInfo::m_unk0x00).
+// The edge as the shadow data keeps it (sShadowInfo::pEdges).
 // SIZE 0x24
 struct sShadowOutEdge {
 	Vector m_v[2];   // 0x00 the two end points
@@ -769,7 +769,7 @@ void sShadowInfo::SetNoOffset()
 }
 
 // The four corners of the projected shadow quad, in a strip order, around the centre (x and z) with
-// the half extents m_unk0x14 / m_unk0x18.
+// the half extents Width / Length.
 // FUNCTION: LEGORACERS2 0x4c7740
 void sShadowInfo::GetCorners(Vector* p_out)
 {

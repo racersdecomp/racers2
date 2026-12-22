@@ -20,10 +20,10 @@
 struct sUnk0x6e4e30 {
 	sUnk0x6e4e30(const Vector& p_a, const Vector& p_b)
 	{
-		m_unk0x00 = p_a;
-		m_unk0x0c = p_b;
-		m_unk0x1c.m_bit0 = 0;
-		m_unk0x1c.m_rest = 0;
+		m_Pos = p_a;
+		m_Up = p_b;
+		m_Flags.m_bit0 = 0;
+		m_Flags.m_rest = 0;
 	}
 
 	struct sFlags {
@@ -31,10 +31,10 @@ struct sUnk0x6e4e30 {
 		unsigned int m_rest : 31;
 	};
 
-	Vector m_unk0x00;  // 0x00
-	Vector m_unk0x0c;  // 0x0c
-	float m_unk0x18;  // 0x18 not initialised
-	sFlags m_unk0x1c; // 0x1c
+	Vector m_Pos;  // 0x00 UNSURE-NAME
+	Vector m_Up;  // 0x0c UNSURE-NAME
+	float m_Length;  // 0x18 not initialised UNSURE-NAME
+	sFlags m_Flags; // 0x1c UNSURE-NAME
 };
 
 // GLOBAL: LEGORACERS2 0x6e4e20

@@ -9,7 +9,7 @@ struct sMemBlock {
 	sMemBlock* m_pNext;    // 0x00
 	sMemBlock* m_pPrev;    // 0x04
 	unsigned int m_Size;  // 0x08
-	int m_unk0x0c;        // 0x0c
+	int m_pTag;        // 0x0c UNSURE-NAME
 };
 
 // size 0x24

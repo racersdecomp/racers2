@@ -1695,11 +1695,11 @@ int cDisplay::SetLoadingState(int p_mode)
 		switch (p_mode) {
 		case eLoadingRelease:
 			ReleaseDeviceResources();
-			m_unk0xc7ecc = 1;
+			m_ResourcesReleased = 1;
 			m_ResourcesLoaded = 0;
 			break;
 		case eLoadingEnd:
-			m_unk0xc7ecc = 1;
+			m_ResourcesReleased = 1;
 			m_ResourcesLoaded = 1;
 			break;
 		case eLoadingRebuild:
@@ -1725,7 +1725,7 @@ int cDisplay::SetLoadingState(int p_mode)
 				CreateVertexBuffers();
 			}
 			m_ResourcesLoaded = 1;
-			m_unk0xc7ecc = 0;
+			m_ResourcesReleased = 0;
 			break;
 		}
 	}
@@ -1736,7 +1736,7 @@ int cDisplay::SetLoadingState(int p_mode)
 void cDisplay::RefreshSkyBoxTextures()
 {
 	// With a sky box: refreshes every texture whose VTable0x18 says it mirrors the sky (cube
-	// textures from the six face textures m_unk0x4e0, others from m_defaultEnvironmentMap): same format as the
+	// textures from the six face textures DefaultSkyBoxTextures, others from m_defaultEnvironmentMap): same format as the
 	// source, then each mip level copied surface to surface.
 	if (DefaultSkyBox != 1) {
 		return;

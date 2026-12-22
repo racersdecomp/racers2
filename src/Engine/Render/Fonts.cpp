@@ -199,7 +199,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	surf.SetPalette(image.GetPalette());
 	surf.SetKind(image.GetKind());
 	surf.SetBitsPerPixel(image.GetBitsPerPixel());
-	surf.SetPaletteSize(image.m_Flags.m_unk0);
+	surf.SetPaletteSize(image.m_Flags.m_PaletteSize);
 	surf.SetData(bitmap);
 	int size = TextureSize;
 	surf.SetWidth(size);

@@ -685,7 +685,7 @@ int cLegoCar::UpdateObject(float p_time)
 	if (speed < 28.0f) {
 		f2 = speed * 0.035714287f;
 	}
-	m_EngineTorque = (2.0f - f2 * m_pSurface->m_unk0x04) * m_EngineTorque * 0.5f;
+	m_EngineTorque = (2.0f - f2 * m_pSurface->m_Drag) * m_EngineTorque * 0.5f;
 	if ((m_ControlFlags & 4) == 4) {
 		m_BrakeTorqueMagnitude = m_maxBrakeTorque;
 	}

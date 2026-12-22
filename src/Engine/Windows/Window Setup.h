@@ -48,7 +48,7 @@ struct sAppState {
 	{
 		m_Hwnd = 0;
 		m_HInstance = 0;
-		m_unk0x58 = 1;
+		m_Running = 1;
 		m_Active = 1;
 		m_DestroyRequested = 0;
 		m_Title[0] = 0;
@@ -61,10 +61,10 @@ struct sAppState {
 	WNDPROC m_WndProc;      // 0x4c
 	char* m_pCmdLine;        // 0x50 command line (lower-cased)
 	HACCEL m_Accel;         // 0x54
-	int m_unk0x58;          // 0x58 set to 1 by the constructor; no reader found
+	int m_Running;          // 0x58 set to 1 by the constructor; no reader found UNSURE-NAME
 	int m_Active;           // 0x5c frames run only while set
 	int m_DestroyRequested; // 0x60 set by game code: WinMain destroys the window
-	RECT m_unk0x64;         // 0x64 no reader found: 16 bytes up to the unit's 2 pi copy. UNSURE-TYPE (could be a separate object)
+	RECT m_WindowRect;         // 0x64 no reader found: 16 bytes up to the unit's 2 pi copy. UNSURE-TYPE (could be a separate object) UNSURE-NAME
 };
 
 extern sAppState g_appState;

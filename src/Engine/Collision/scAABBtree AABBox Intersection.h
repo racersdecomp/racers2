@@ -101,7 +101,7 @@ inline void sNodeQueue::Reset(float p_x, float p_y, float p_z)
 {
 	m_Tail = 0;
 	m_Head = 0;
-	m_unk0x1010 = 0;
+	m_Overflowed = 0;
 	m_pNext = m_Ring;
 	m_pCur = m_Ring;
 	Push(0, 1, p_x, p_y, p_z);

@@ -31,7 +31,7 @@ cRegisterTerrain2 RegisterTerrain2 = cRegisterTerrain2("cTerrain2");
 cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	: cObject(tGeneral, (sObjectDesc*) p_desc, this), cAtomPhysics(this, &p_desc->m_Placement), m_minHeight(-1), m_maxHeight(-1), m_HoleMaxLevel(-1),
 	  m_pRenderGroup(0), m_MaterialId(-1), m_MipMaterialId(-1), m_MipTextureId(-1), m_RockTextureId(-1), m_pCollisionShell(0), m_pOcclusion(0),
-	  m_pHeightMods(0), m_pPreOffsetHeights(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_WriteOnShutdown(0)
+	  m_pHeightMods(0), m_pPreOffsetHeights(0), m_pModDataBackup(0), m_pHolesBackup(0), m_WriteOnShutdown(0)
 {
 
 	cAtomPhysics::SetPosition(p_desc->m_Placement.Pos);
@@ -1461,7 +1461,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 				total = weight + total;
 				sPhysicalSurfaceProps* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_SurfacePropsCoverage[layer]);
 				nx = weight * surface->m_Grip + nx;
-				ny = weight * surface->m_unk0x04 + ny;
+				ny = weight * surface->m_Drag + ny;
 				nz = weight * surface->m_EffectScale + nz;
 				red = (float) surface->m_Colour.Red * weight + red;
 				green = (float) surface->m_Colour.Green * weight + green;
@@ -1495,7 +1495,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 
 	float inv = 1.0f / total;
 	p_out.m_Grip = inv * nx;
-	p_out.m_unk0x04 = inv * ny;
+	p_out.m_Drag = inv * ny;
 	p_out.m_EffectScale = inv * nz;
 	p_out.m_Colour.Red = (unsigned char) FloatToInt(inv * red);
 	p_out.m_Colour.Green = (unsigned char) FloatToInt(inv * green);

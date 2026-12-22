@@ -146,7 +146,7 @@ struct sSkinVertex {
 	sSkinInfluence m_Inf[2]; // 0x00
 	Vector m_Out;            // 0x20 the skinned position
 	short m_Count;           // 0x2c number of influences
-	short m_unk0x2e;         // 0x2e cleared
+	short m_Padding;         // 0x2e cleared UNSURE-NAME
 };
 
 // Skin of a model (the "SKN0" chunk). Unit 0x4e7ef0 (Skin Process.cpp).
@@ -161,7 +161,7 @@ public:
 
 	cSkeleton* m_pSkeleton;       // 0x00 owner skeleton, set when its render object links the skin (UNSURE-NAME)
 	cModel* m_pModel;              // 0x04
-	int m_unk0x08;                // 0x08
+	int m_Enabled;                // 0x08 UNSURE-NAME
 	int m_numBlendVertices;       // 0x0c number of sSkinVertex in m_blend (UNSURE-NAME)
 	int m_numVertices;            // 0x10 number of meshes (entries of m_vertices)
 	int m_BlendDirty;             // 0x14 set when the skeleton moved; the blend output is rebuilt then (UNSURE-NAME)

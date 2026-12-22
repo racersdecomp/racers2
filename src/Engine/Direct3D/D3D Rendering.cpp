@@ -490,7 +490,7 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 	if (now - g_lastStatsTime > 1000) {
 		if (g_lastStatsTime != 0) {
 			stats.m_Rates[0] = (float) (m_Frames - m_LastFrames);
-			float count = (float) (m_unk0x00 - m_unk0x5b0);
+			float count = (float) (m_Primitives - m_LastPrimitives);
 			stats.m_Rates[1] = count;
 			if (stats.m_Rates[0] > 0.0f) {
 				count /= stats.m_Rates[0];
@@ -507,17 +507,17 @@ void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 				stats.m_Rates[3] = sum;
 			}
 			if (stats.m_Rates[0] > 0.0f) {
-				stats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count) / stats.m_Rates[0];
+				stats.m_Rates[5] = (unsigned int) (m_TextureLoads.m_Count - m_LastTextureLoads.m_Count) / stats.m_Rates[0];
 			}
 			else {
-				stats.m_Rates[5] = (unsigned int) (m_unk0x5a8.m_Count - m_unk0xb58.m_Count);
+				stats.m_Rates[5] = (unsigned int) (m_TextureLoads.m_Count - m_LastTextureLoads.m_Count);
 			}
 		}
-		m_unk0x5b0 = m_unk0x00;
+		m_LastPrimitives = m_Primitives;
 		m_LastFrames = m_Frames;
 		COPY_MEMORY2(m_LastStateCounts, m_StateCounts, 0x560, copy1)
 		COPY_MEMORY2(m_LastStageCounts, m_StageCounts, 0x40, copy2)
-		COPY_MEMORY2(&m_unk0xb58, &m_unk0x5a8, 8, copy3)
+		COPY_MEMORY2(&m_LastTextureLoads, &m_TextureLoads, 8, copy3)
 		g_lastStatsTime = now;
 	}
 	*p_out = stats;
@@ -1025,7 +1025,7 @@ void cDisplay::SetProjectionMatrix(float p_scale, float p_fovX, float p_fovY, fl
 void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 {
 	LR2_DEAD_DEBUG_ASM();
-	// Builds the per-vertex bump map tangent / binormal pairs (p_group.m_unk0x08) of a triangle
+	// Builds the per-vertex bump map tangent / binormal pairs (p_group.pBumpData) of a triangle
 	// list once: per face from the positions and the coordinates of the base texture stage, then
 	// summed per vertex and normalised.
 	if (SupportsDotProduct3() == 1) {
@@ -1184,7 +1184,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 	}
 	else {
 		// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
-		// projected on the two per-vertex vectors in m_unk0x08.
+		// projected on the two per-vertex vectors in pBumpData.
 		Vector* vectors = (Vector*) p_call->pBumpData; // per vertex: tangent, binormal (0x4de460 writes them)
 		cTextureBlends* tex = &p_call->TextureBlends;
 		cTextureBlend* stage = tex->FindEffect(0);
@@ -1797,13 +1797,13 @@ void cDisplay::FUN_00479030()
 // FUNCTION: LEGORACERS2 0x4dff90
 int cDisplay::FUN_004dff90()
 {
-	return m_unk0x2459c;
+	return m_TextureFactor;
 }
 
 // FUNCTION: LEGORACERS2 0x4dffa0
 unsigned int cDisplay::FUN_004dffa0()
 {
-	return ~m_unk0x2459c & 0xffffff;
+	return ~m_TextureFactor & 0xffffff;
 }
 
 // FUNCTION: LEGORACERS2 0x4dffb0

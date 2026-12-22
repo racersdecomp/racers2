@@ -141,7 +141,7 @@ void cGroupedRenderCache::Render()
 	}
 }
 
-// Whether the instance's model has shadow data with a shadow mesh (cModel::m_shadow, m_unk0x04).
+// Whether the instance's model has shadow data with a shadow mesh (cModel::pShadowFaceInfo, pNormals).
 inline int HasShadowMesh(cModel* p_model)
 {
 	if (p_model->pShadowFaceInfo == 0) {

@@ -21,7 +21,7 @@ extern const char MIPExtention[] = ".MIP";
 
 // STAND-IN: 0x4c, read by nothing; the code that did was discarded. UNSURE-NAME, UNSURE-TYPE
 // GLOBAL: LEGORACERS2 0x5363c8
-extern const int g_unk0x5363c8 = 0x4c;
+extern const int g_unusedTextureConstant = 0x4c;
 
 // FUNCTION: LEGORACERS2 0x4bf920
 int cTexture::LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image)
@@ -857,7 +857,7 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 }
 
 // Look up the six sky box faces ("..._RT.", "_LF.", ...) among the textures of p_resources; all six
-// found: m_unk0x4dc = 1 and m_unk0x4f8 = p_value.
+// found: DefaultSkyBox = 1 and DefaultEnvironmentMap = p_value.
 // FUNCTION: LEGORACERS2 0x4c1540
 void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int p_value)
 {

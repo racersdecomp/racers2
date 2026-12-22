@@ -15,7 +15,7 @@ extern "C" int __cdecl rand(void); // for the stand-ins
 
 // STAND-IN: an external constant read by nothing; the code that did was discarded. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5375ec
-extern const float g_unk0x5375ec = 0.001f;
+extern const float g_unusedEpsilon = 0.001f;
 
 // The triangle cell list (a pool of u16 pairs); scAABBtree Ray Intersection.cpp fills and walks it. A class static (PS2
 // scAABBtree::TriList): VC6 guards a class static's atexit destructor with a once-flag ($S, 0x6fdff4).

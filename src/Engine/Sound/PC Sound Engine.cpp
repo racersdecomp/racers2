@@ -166,7 +166,7 @@ void cPS2SoundInterface::Initialise()
 	InitListeners();
 	MasterSetVolume(1.0f, 1.0f);
 	MasterSetReverb(0.0f, 0.0f);
-	m_unk0x18 = -1;
+	m_LastVoice = -1;
 	MasterPauseSounds(0);
 }
 
@@ -226,7 +226,7 @@ void cPS2SoundInterface::MasterSetReverb(float p_a, float p_b)
 {
 	m_ReverbChanged = 1;
 	m_ReverbLevel = p_a * 4000.0f - 2000.0f;
-	m_unk0x30 = p_b / 10.0f;
+	m_ReverbTime = p_b / 10.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4af7e0
@@ -1108,7 +1108,7 @@ void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p
 				value28 = 1.0f;
 			}
 		}
-		listener->m_unk0x28 = value28;
+		listener->m_SfxVolume = value28;
 		float value2c = p_unk0x2c;
 		if (value2c < 0.0f || value2c > 1.0f) {
 			if (value2c < 0.0f) {
@@ -1118,7 +1118,7 @@ void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p
 				value2c = 1.0f;
 			}
 		}
-		listener->m_unk0x2c = value2c;
+		listener->m_EngineVolume = value2c;
 	}
 }
 
@@ -1229,8 +1229,8 @@ void cSoundUnk0x34::Reset()
 	m_pObject = 0;
 	m_Name = name;
 	m_Reverb = 0;
-	m_unk0x28 = 0;
-	m_unk0x2c = 0;
+	m_SfxVolume = 0;
+	m_EngineVolume = 0;
 }
 
 // The destructor forwards to 0x4b1010, which forwards to the reset (two tail jumps).

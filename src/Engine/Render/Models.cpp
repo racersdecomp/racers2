@@ -559,7 +559,7 @@ int cModel::ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size)
 
 // Info read before the indices of a mesh (MDL1 and later).
 struct sModelIndexInfo {
-	int m_unk0x00;
+	int m_Flags; // UNSURE-NAME
 	ePrimitiveType m_type;  // PS2 ePrimitiveType
 	int m_count; // number of indices
 };
@@ -1062,13 +1062,13 @@ cModel& cModel::operator=(const cModel& p_other)
 
 // A new vertex buffer with the format and size of the group's buffer. The member is read at each use
 // through p_group inside the helper: the inlined parameter is a separate value-numbering base, so the caller's
-// earlier read of m_unk0x0c is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
+// earlier read of pVertexBuffer is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
 static inline cVertexBuffer* NewVertexBufferLike(cRenderGroup* p_group, int p_unique)
 {
 	return gpRenderer->CreateVertexBuffer(p_group->pVertexBuffer->GetFlags(), p_group->pVertexBuffer->GetNumVertices(), p_group->pVertexBuffer->GetNumTextureCoords(), p_unique);
 }
 
-// The same, keeping the buffer's own m_unk0x04.
+// The same, keeping the buffer's own Modifiable.
 static inline cVertexBuffer* CloneVertexBuffer(cRenderGroup* p_group)
 {
 	return gpRenderer->CreateVertexBuffer(

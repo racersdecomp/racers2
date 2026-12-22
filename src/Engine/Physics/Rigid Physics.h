@@ -30,8 +30,8 @@ struct sInitMobilePhysics {
 // Physical body derived from cAtomPhysics (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
 // constructor inlines cAtomPhysics's (stores 0x531c3c, then 0x535398), and the derived vtables keep
 // cAtomPhysics's slot 0x0c (0x4a6460). The inline functions are the copies at 0x42f190 - 0x42f350,
-// which the camera constructor inlines. cObject::m_unk0x54 of other objects points at bodies like
-// this one. A body can be attached to a parent body (m_unk0xa4, set by LinkToParentPhysics):
+// which the camera constructor inlines. cObject::pPhysicsObject of other objects points at bodies like
+// this one. A body can be attached to a parent body (pParentPhys, set by LinkToParentPhysics):
 // then it has no motion of its own, its position / rotation are relative to the parent and
 // GetPosition / GetRotationMat / GetQuaternion compute the world values into function statics.
 // SIZE 0x128

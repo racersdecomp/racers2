@@ -84,7 +84,7 @@ void InterpolateHMapHeights(unsigned short* p_out, const unsigned short* p_in, c
 // sVec3 (Vec3.h) and code that needs a Vector casts it. UNSURE-NAME UNSURE-TYPE
 struct sTerrainCorner {
 	sVec3 m_Pos;      // 0x00 (UNSURE-TYPE)
-	float m_unk0x0c;
+	float m_Padding; // UNSURE-NAME
 };
 
 struct sTerrainTile {
@@ -93,13 +93,13 @@ struct sTerrainTile {
 	short m_OriginY;      // 0x0e
 	sTerrainCorner m_Corner[8]; // 0x10 the eight corners (low and high of the four cell corners); [0] = min, [7] = max
 	sMapGrid m_Mip[4]; // 0x90
-	char m_unk0x110[8];
+	char m_MipPadding[8]; // UNSURE-NAME
 	union {
 		int m_LayerWord;          // 0x118 the four layer ids as one word (-1 = empty)
 		signed char m_Layers[4];   // 0x118 texture layer ids, -1 ends the list
 	};
 	signed char m_Lod;    // 0x11c mip level picked by the last RenderTerrain, -1 = not drawn. UNSURE-NAME
-	char m_unk0x11d;
+	char m_LodPadding; // UNSURE-NAME
 	union {
 		unsigned char m_Flags; // 0x11e
 		struct {
@@ -114,7 +114,7 @@ struct sTerrainTile {
 struct sTerrainMeshSlot {
 	short m_Rect[4];  // 0x00 the cells of the terrain this mesh covers: x0, z0, x1, z1
 	cRenderGroup m_Mesh; // 0x08
-	int m_unk0x44;     // 0x44
+	int m_Visible;     // 0x44 UNSURE-NAME
 };
 
 // The render object the terrain draws with: Render() draws its terrain under a profiler bar named after it.
@@ -143,7 +143,7 @@ struct sInitTerrain2 : public sInitCObject {
 	sInitTerrain2(); // PS2 (Terrain Generic.cpp, dropped inline copy), unreferenced (no PC code); no PC site constructs it by default
 	sPlacementDesc m_Placement;   // 0x34
 	sFileName m_Dir;              // 0x5c
-	char m_unk0xdc[4];            // 0xdc
+	char m_DirPadding[4];            // 0xdc UNSURE-NAME
 	Vector m_Scale;               // 0xe0
 	int m_TilesX;                 // 0xec
 	int m_TilesY;                 // 0xf0
@@ -254,8 +254,8 @@ public:
 	unsigned short* m_pHeightMods;              // 0x4a88 per-cell height offsets from ModData.hmd. UNSURE-NAME
 	short* m_pPreOffsetHeights;        // 0x4a8c heights before m_heightMods (editor only). UNSURE-NAME
 	int m_SurfacePropsCoverage[16];              // 0x4a90. UNSURE-NAME
-	int m_unk0x4ad0;                  // 0x4ad0
-	int m_unk0x4ad4;                  // 0x4ad4
+	int m_pModDataBackup;                  // 0x4ad0 UNSURE-NAME
+	int m_pHolesBackup;                  // 0x4ad4 UNSURE-NAME
 	int m_WriteOnShutdown;                  // 0x4ad8. UNSURE-NAME
 	int m_UseTempModData;             // 0x4adc use the temporary copy of ModData.hmd. UNSURE-NAME
 	int m_UseTempHoles;               // 0x4ae0 use the temporary copy of newholes.tga. UNSURE-NAME

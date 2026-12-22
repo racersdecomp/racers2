@@ -70,7 +70,7 @@ public:
 	float m_OffsetY;           // 0xb0 UNSURE-NAME
 	float m_StartPercent;      // 0xb4 UNSURE-NAME
 	float m_RunSpeed;          // 0xb8 UNSURE-NAME
-	int m_unk0xbc;            // 0xbc
+	int m_AnimResetPending;            // 0xbc UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x536aa4

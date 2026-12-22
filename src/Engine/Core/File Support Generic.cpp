@@ -26,7 +26,7 @@ cFile::cFile(const char* p_name, FileAccessType p_mode, int* p_result)
 	m_Size = -1;
 	m_Offset = 0;
 	m_Pos = 0;
-	m_unk0x10 = -1;
+	m_CatIndex = -1;
 	m_Compressed = 0;
 	OpenFile(p_name, p_mode, p_result);
 }

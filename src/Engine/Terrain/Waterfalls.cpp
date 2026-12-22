@@ -715,7 +715,7 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_Color2 = m_Color;
 	m_Color2 *= m_Desc.m_Opacity;
 
-	m_numParticles = FloatToInt(m_Desc.m_unk0x68 * 16.0f);
+	m_numParticles = FloatToInt(m_Desc.m_ParticleDensity * 16.0f);
 	m_Rate = m_Desc.m_Height / ((float) (int) cAtomPhysics::PhysicsFPS * m_Desc.m_Lifetime);
 
 	m_FadeInEnd = FloatToInt((m_Desc.m_Lifetime * 0.2f) * 256.0f);

@@ -12,9 +12,9 @@
 // Bone of the owner.
 // SIZE 0x48
 struct sAnimBone {
-	char m_unk0x00[0x1c]; // 0x00
+	char m_BoneHeader[0x1c]; // 0x00 UNSURE-NAME
 	Quaternion m_Rot;          // 0x1c
-	char m_unk0x2c[0x1c]; // 0x2c
+	char m_BoneTail[0x1c]; // 0x2c UNSURE-NAME
 };
 
 class cSkeleton;
@@ -23,19 +23,19 @@ class cAnimMaster;
 // The animated object that owns an animation master (not decompiled; only the fields used here).
 // The head of the animation list file.
 struct sAnimListHead {
-	char m_unk0x00[0x18];
+	char m_FileHeader[0x18]; // UNSURE-NAME
 	int m_numAnims;     // 0x18
 	int m_NameOffset;   // 0x1c offset of the first name
 };
 
 struct sAnimOwner {
-	char m_unk0x00[0x18c];
+	char m_OwnerHead[0x18c]; // UNSURE-NAME
 	unsigned int m_Flags;        // 0x18c bit 0: pose changed, bit 14: snap the bones
 	int m_numBones;              // 0x190
 	sAnimBone* m_pBones;          // 0x194
-	char m_unk0x198[0x1e4 - 0x198];
+	char m_HeadLookAtData[0x1e4 - 0x198]; // UNSURE-NAME
 	cAnimMaster* m_pAnimMaster;   // 0x1e4
-	int m_unk0x1e8;              // 0x1e8
+	int m_AnimReserved;              // 0x1e8 UNSURE-NAME
 	Vector m_Pos;                 // 0x1ec
 	Vector m_Velocity;            // 0x1f8 as cSkeleton::m_velocity. UNSURE-NAME
 	char m_AnimFile[0x100];      // 0x204 path of the animation list
@@ -76,7 +76,7 @@ public:
 	void BlendTwoFrames(sAnimFrame& p_a, sAnimFrame& p_b, float p_t, int p_flag); // m_pose = blend
 	void ProcessAutoAnimation(float p_dt);                         // start the run loop
 
-	int m_unk0x58;            // 0x58
+	int m_AnimFlags;            // 0x58 UNSURE-NAME
 	sAnimOwner* m_pOwner;      // 0x5c
 	sAnimFrame m_Pose;         // 0x60 blended pose
 	int m_numBones;           // 0x80

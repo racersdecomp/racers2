@@ -400,7 +400,7 @@ void cObjectList::InitialiseAllObjects()
 		}
 	}
 
-	m_unk0x00 = 1;
+	m_ObjectsInitialised = 1;
 	ForceEngineObjectLinking();
 	ForceGameObjectLinking();
 }

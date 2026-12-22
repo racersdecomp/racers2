@@ -9,7 +9,7 @@
 class cObject;
 
 // Placed model: a cModel (shared through the model cache unless m_flags bit 0 is set) with its own
-// position, rotation, bounding box and fade distances. cObject::m_unk0x48 points at one; it is
+// position, rotation, bounding box and fade distances. cObject::pRenderObject points at one; it is
 // created by cObject::CreateRenderObject. PS2 cRenderObject: one class, no bases.
 // SIZE 0xe4
 // VTABLE: LEGORACERS2 0x530f98

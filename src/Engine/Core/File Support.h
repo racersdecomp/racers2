@@ -23,7 +23,7 @@ public:
 		m_Size = -1;
 		m_Offset = 0;
 		m_Pos = 0;
-		m_unk0x10 = -1;
+		m_CatIndex = -1;
 		m_Compressed = 0;
 	}
 
@@ -59,7 +59,7 @@ public:
 	int m_Size;        // 0x04 size inside the archive, -1 for a loose file
 	int m_Offset;      // 0x08 offset of the file inside the archive
 	int m_Pos;         // 0x0c read position relative to m_offset
-	int m_unk0x10;     // 0x10
+	int m_CatIndex;     // 0x10 UNSURE-NAME
 	BOOL m_Compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
 	static char* ChangeFileExtension(const char* p_name, const char* p_extension); // PS2; dead on PC, see File Support Generic.cpp
 	// 1 when the file lives inside the archive, 0 for a loose file (PS2 declaration; return type assumed).
@@ -81,8 +81,8 @@ struct sCompressedChunkInfo {
 	int m_Offset;     // 0x00 offset of the chunk in GameData.gtc
 	int m_CompSize;   // 0x04 compressed size
 	int m_PaddedSize; // 0x08 size on disk; >= 0x20000 means stored uncompressed
-	int m_unk0x0c;    // 0x0c
-	int m_unk0x10;    // 0x10
+	int m_Checksum;    // 0x0c UNSURE-NAME
+	int m_Flags;    // 0x10 UNSURE-NAME
 };
 
 // Cache of the most recently decompressed 0x20000-byte chunk of GameData.gtc. UNSURE-NAME

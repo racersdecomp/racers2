@@ -59,7 +59,7 @@ struct cBitmap {
 		m_Height = 0;
 		m_Bpp = 0;
 		m_Levels = 1;
-		m_Flags.m_unk0 = 0x100;
+		m_Flags.m_PaletteSize = 0x100;
 		m_Flags.m_Bit9 = 0;
 		m_Flags.m_Bit10 = 1;
 		m_Kind = -1;
@@ -114,7 +114,7 @@ struct cBitmap {
 	void SetBitsPerPixel(unsigned char p) { m_Bpp = p; }
 	void SetLevels(unsigned char p) { m_Levels = p; }
 	void SetKind(int p) { m_Kind = p; }
-	void SetPaletteSize(int p) { m_Flags.m_unk0 = p; }
+	void SetPaletteSize(int p) { m_Flags.m_PaletteSize = p; }
 	void SetFlag9(int p) { m_Flags.m_Bit9 = p; }
 	void SetFlag10(int p) { m_Flags.m_Bit10 = p; }
 	void SetFlag11(int p) { m_Flags.m_Bit11 = p; }

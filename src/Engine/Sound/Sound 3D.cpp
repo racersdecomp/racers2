@@ -24,11 +24,11 @@
 // FUNCTION: LEGORACERS2 0x4ef930
 cSound3D::cSound3D(HWND p_hwnd)
 {
-	m_unk0x10 = 0;
+	m_pNotify = 0;
 	m_pListener = 0;
-	m_unk0x18 = 0;
-	m_unk0x20 = 0;
-	m_unk0x1c = 0;
+	m_pPropertySet = 0;
+	m_pSoundBuffer = 0;
+	m_pBuffer3D = 0;
 	m_pPrimary = 0;
 	m_Ok = 0;
 	m_pDs = 0;
@@ -89,7 +89,7 @@ void cSound3D::Init(HWND p_hwnd)
 void cSound3D::Shutdown()
 {
 	if (m_pPrimary) {
-		IUnknown* unk = m_unk0x18;
+		IUnknown* unk = m_pPropertySet;
 		if (unk) {
 			unk->Release();
 		}
@@ -99,12 +99,12 @@ void cSound3D::Shutdown()
 			unk->Release();
 		}
 
-		unk = m_unk0x20;
+		unk = m_pSoundBuffer;
 		if (unk) {
 			unk->Release();
 		}
 
-		unk = m_unk0x1c;
+		unk = m_pBuffer3D;
 		if (unk) {
 			unk->Release();
 		}

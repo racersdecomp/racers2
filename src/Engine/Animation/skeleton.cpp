@@ -224,7 +224,7 @@ int cSkeleton::UpdatePhysics()
 		m_SkeletonDisplayOff |= 0x10000;
 		Vector* bodyPos = cObject::pPhysicsObject->GetPosition();
 		m_FreezeBodyPos = *bodyPos;
-		m_unk0x294 = 0;
+		m_FreezeTime = 0;
 	}
 
 	cMobilePhysics* body = FUN_inline_MobileBody();
@@ -341,7 +341,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	root->m_Rot = result;
 	root->CalcBonePos();
 	m_LastHeadRot = result;
-	m_unk0x1d4 = result;
+	m_PrevHeadRot = result;
 }
 
 // A matrix column as a vector, and back (file-local: the original copies the columns through vector temporaries).

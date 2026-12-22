@@ -61,8 +61,8 @@ public:
 	LPDIRECTINPUTEFFECT m_Effect;  // 0x04
 	int m_Playing;                 // 0x08 started, not yet stopped
 	int m_numAxes;                 // 0x0c DIEFFECT::cAxes, at most 2
-	char m_unk0x10[0xd0];          // 0x10
-	int m_unk0xe0;                 // 0xe0
+	char m_EffectDesc[0xd0];          // 0x10 UNSURE-NAME
+	int m_Duration;                 // 0xe0 UNSURE-NAME
 };
 
 // One axis of the DIJOYSTATE and its DIPROP_RANGE.

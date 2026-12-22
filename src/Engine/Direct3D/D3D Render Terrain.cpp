@@ -97,7 +97,7 @@ float g_tileOffsetZ = 0.0f;
 // STAND-IN: 4 zero bytes at 0x6e4550 that nothing refers to, between this unit's last variable and Mouse Device.cpp's first.
 // They may equally be Mouse Device.cpp's; put here because this unit's variables are floats with an explicit 0 in this order.
 // UNSURE-NAME, UNSURE-TYPE
-float g_unk0x6e4550 = 0.0f;
+float g_unusedTileOffset = 0.0f;
 
 // FUNCTION: LEGORACERS2 0x4ea550
 void MarkCoarserNeighbours(cTerrain2* p_terrain)

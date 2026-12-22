@@ -65,7 +65,7 @@ cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, u
 	}
 
 	m_numAxes = p_numAxes;
-	m_unk0xe0 = 0;
+	m_Duration = 0;
 	m_Effect = NULL;
 	m_Playing = 0;
 	m_Device = p_device;
@@ -565,7 +565,7 @@ int cForceEffect::Stop()
 	g_hResult = m_Effect->Stop();
 	m_Playing = 0;
 	for (int i = 0; i < 2; i++) {
-		m_unk0xe0 = 0;
+		m_Duration = 0;
 	}
 	return g_hResult == 0;
 }
