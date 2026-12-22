@@ -136,7 +136,11 @@ def make_prefix(root, python):
         env = wine_env(prefix)
         # to /dev/null: Wine's service processes keep whatever they inherit open
         quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+        if os.path.isdir(prefix):   # left half made or half deleted: wineboot can hang on it
+            subprocess.call(['wineserver', '-k'], **quiet)   # this prefix's server only
+            shutil.rmtree(prefix)
         if subprocess.call(['wineboot', '--init'], **quiet) != 0:
+            subprocess.call(['wineserver', '-k'], **quiet)
             sys.exit('winehost: wineboot failed for ' + prefix)
         subprocess.call(['wineserver', '--wait'], **quiet)
         for link, target in ((os.path.join(prefix, 'dosdevices', DRIVE + ':'), root),
