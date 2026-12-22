@@ -486,7 +486,7 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `paritysolve.py` - joint temp-parity solver for the X16 operand-order compares of one function (`dag | sites | measure`). - notes: parked.md; research_cycle.md; classes/scOBox.md
 - `pesections.py` - name / size / sha1 of each PE section (proves two builds have identical code+data). - notes: tooling.md; scratch_keep/tool7/scratch-tool7/tooling_add.md
 - `pickwhy.py` - explain one pop's pick decision, or find which pick gives a wanted register. - notes: workers/c2replay1.md; workers/deep1-pick.md; workers/deep2-tool.md
-- `prebuild_libogg.py` - rebuild the prebuilt libogg objects in `third_party/xiph/ogg/prebuilt/`. - notes: workers/pp2.md
+- `attic/prebuild_libogg.py` - rebuild the prebuilt libogg objects in `third_party/xiph/ogg/prebuilt/`. - notes: workers/pp2.md
 - `preevscan.py` - rule INLINE-ARG-PREEVAL: calls reached through an inline function pre-assign arguments before the push sequence; counts pre-evaluated argument values in the original and in ours. - notes: research_cycle.md; classes/cBrickManager.md; research/REGISTRY.md
 - `prilever.py` - given a register-priority GAP, the cheapest source lever that closes it. - notes: queue.md; state_of_the_art.md [res4]; research/REGISTRY.md
 - `prisweep.py` - systematic DUP-ARM / DUP-TAIL lead finder: force round-1 priorities in the REAL c2. - notes: state_of_the_art.md; vc6_register_allocation.md; research/REGISTRY.md
